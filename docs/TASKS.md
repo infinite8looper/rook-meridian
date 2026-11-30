@@ -1,0 +1,24 @@
+# Cleanup checklist
+
+- [x] Preserve and push the untouched original (`9296e75` on `main`).
+- [x] Split the editable game into source, styles, and external assets; retain the original HTML.
+- [x] Eliminate distance-triggered image/mesh swaps for ships and installations.
+- [x] Preserve ship position and mesh through docking and launch; fade into port interiors.
+- [x] Remove opaque-square jump/explosion effects and separate radio/status panels.
+- [x] Fix cruise secondary fire, dockside mission departures, lane exit, and overlapping solid bodies.
+- [x] Restore left-drag steering alongside Space-toggle mouse flight.
+- [x] Add stable character voices, recorded dialogue, captions, cancellation, and fallback.
+- [x] Add three ship variants, three weapons, and three contract types.
+- [x] Add display aliases while retaining compatible route/save identities.
+- [x] Add simulation/audio tests and static GitHub Pages packaging.
+- [x] Rewrite README controls, feature descriptions, and development/deployment instructions.
+- [x] Inspect sampled frames from three downloaded Freelancer footage sections; record timestamped observations.
+- [ ] Compare full-speed flight and completed station docking with the unmodified game.
+- [ ] Re-test the final graphics/HUD/voice changes in the browser.
+- [ ] Capture actual screenshots of flight, port, and ship dealer; add them to README.
+- [ ] Play-test combat, contract completion, trade, save/restore, and both campaign openings in browser.
+- [ ] Verify small-window layout and controller operation; sample a second browser.
+- [ ] Review voices by listening; replace preview takes with production voices if desired.
+- [ ] Enable GitHub Pages, publish the verified build, and verify its public URL.
+
+Browser note: native Chrome automation follows the active window. The game window must be foregrounded for a testing pass. A sensitive unrelated page was active during the attempted second pass, so that pass was stopped by approval review. Do not inspect unrelated windows to find the game.

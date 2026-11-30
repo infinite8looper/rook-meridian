@@ -1,0 +1,42 @@
+# Freelancer reference and implementation notes
+
+## Primary reference
+
+[Digital Anvil / Microsoft pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), especially the HUD illustration and sections on free flight, maneuvers, travel, and combat.
+
+Applied principles:
+
+- Cursor aiming and left-drag steering; Space toggles continuous mouse flight.
+- Distinct Go To, Dock, Formation, and Free Flight commands.
+- Cruise disables weapon fire; afterburner consumes a regenerating reserve.
+- Trade lanes connect local destinations; gates and holes change systems.
+- Manual lane exit, inertial engine kill, lead aiming, and salvage collection.
+
+The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
+
+## Footage selected for visual comparison
+
+- [Full unmodified-game longplay](https://www.youtube.com/watch?v=lZLymo573F8).
+- [First-flight mission, HD graphics](https://www.youtube.com/watch?v=ZRWW06eDjhY).
+- [HD Edition campaign](https://www.youtube.com/watch?v=JqtNN2-J1yc).
+
+Examined sequential frames at five-second intervals from the HD first-flight video's 6:30–7:10, 13:20–14:00, and 15:40–16:30 sections. Observations are limited to those samples, not a full playback or a measurement of animation timing:
+
+- 6:30–7:10: hangar dialogue uses deliberate camera cuts between characters and the ship, with consistent scene lighting and ship geometry.
+- 13:20–13:45: the ship stays low in the chase view while a lane ring grows continuously ahead; the ring has a bright transparent perimeter and transit streaks radiate through the surrounding scene. It does not become a rectangular image panel.
+- Around 13:50–14:00: lane travel gives way to combat with target brackets, small peripheral threat markers, and a largely unobstructed center view.
+- 15:40–16:30: inventory/status panels overlay the flight scene; lane entry retains the same ship silhouette and chase framing. The sample does not show a completed station docking or landing.
+
+These samples support the continuous mesh rendering, transparent effects, and unobstructed central HUD work. They do not establish matching turn response, animation smoothness, or docking timing. Full-speed comparison and a completed station docking reference remain pending. The HD footage may differ from the original release; cross-check the unmodified-game longplay before treating its visual details as original behavior. Reference frames are research material only and are not shipped as game assets or README screenshots.
+
+## Current verification
+
+Automated scenarios exercise all system spawns, nonintersecting bodies, 30/60/144 Hz simulation, docking and launch endpoints, skipped approaches, dockside contract launch, cruise weapons, lane cancellation, eight contract types, expansion inventory, display aliases, and speech playback/fallback/cancellation.
+
+A local Chrome pass confirmed the unified geometric flight view and completed a dock/launch cycle. That pass exposed opaque effect squares and overlapping radio/status panels; fixes followed. A second visual pass and final screenshots are still required. Automated simulation checks do not establish visual smoothness or subjective voice quality.
+
+## Voice production
+
+[Breeze TTS 2 official inference project](https://github.com/breezeblue-ai/breeze-tts) supports voice design and reference-guided generation. The documented runtime requires Linux, a CUDA GPU, and a checkpoint. Its model/output terms differ from its Apache-licensed source code; check the model terms before using generated takes in a commercial release.
+
+The shipped recordings currently use local macOS system voices as preview takes. They are not Breeze output. The runtime uses a clip manifest and falls back to stable character-specific Web Speech voices, with captions in both cases. No model weights or credentials ship to the browser.

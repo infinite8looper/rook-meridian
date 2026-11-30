@@ -1,0 +1,427 @@
+/* Hand-built Sirius flight meshes. Dimensions are in model space, forward is +Z. */
+(() => {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship'];
+  const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
+  const rgb = x => {
+    if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
+    if (typeof x !== 'string') return [0.5,0.55,0.6];
+    x = swatches[x] || x;
+    let hex = x.replace('#','');
+    if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+    if (!/^[0-9a-f]{6}$/i.test(hex)) return [0.5,0.55,0.6];
+    const n = parseInt(hex,16);
+    return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255];
+  };
+  const tint = (col, light) => rgb(col).map(v=>Math.min(1,v * light));
+  const mix = (a,b,t) => rgb(a).map((n,i)=>n+(rgb(b)[i]-n)*t);
+  const add = (a,b) => [a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mul = (a,b) => [a[0]*b,a[1]*b,a[2]*b];
+  const cross = (a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const unit = v => mul(v,1/(Math.sqrt(dot(v,v))||1));
+  const between = (a,b,t) => add(a,mul(sub(b,a),t));
+  const mean = pts => mul(pts.reduce((p,v)=>add(p,v),[0,0,0]),1/pts.length);
+  function rng(seed) { let s = seed>>>0; return () => { s = Math.imul(s,1664525)+1013904223>>>0; return s/4294967296; }; }
+  function mesh() {return {p:[],n:[],c:[],e:[],exhaust:[]};}
+  function tri(m,a,b,c,color,emit=0,inside=null) {
+    let n=cross(sub(b,a),sub(c,a));
+    if (inside && dot(n,sub(a,inside))<0) {const t=b;b=c;c=t;n=mul(n,-1);}
+    const d=Math.sqrt(dot(n,n)); if(d<1e-10)return;
+    n=mul(n,1/d);
+    const col=rgb(color);
+    m.p.push(...a,...b,...c); m.n.push(...n,...n,...n); m.c.push(...col,...col,...col); m.e.push(emit,emit,emit);
+  }
+  function quad(m,a,b,c,d,col,em=0,inside=null) {tri(m,a,b,c,col,em,inside);tri(m,a,c,d,col,em,inside);}
+  function cap(m,points,col,em,inside) {for(let i=1;i<points.length-1;i++)tri(m,points[0],points[i],points[i+1],col,em,inside);}
+  function box(m,pos,size,col,em=0) {
+    const [x,y,z]=pos,[w,h,d]=mul(size,.5), p=[[x-w,y-h,z-d],[x+w,y-h,z-d],[x+w,y+h,z-d],[x-w,y+h,z-d],[x-w,y-h,z+d],[x+w,y-h,z+d],[x+w,y+h,z+d],[x-w,y+h,z+d]];
+    for(const f of [[0,1,2,3],[4,5,6,7],[0,4,7,3],[1,5,6,2],[2,3,7,6],[0,1,5,4]])quad(m,p[f[0]],p[f[1]],p[f[2]],p[f[3]],col,em,pos);
+  }
+  // Tapered revolved sections can also be aligned to arbitrary structural struts.
+  function tube(m,a,b,r0,r1,col,segments=8,em=0) {
+    const axis=unit(sub(b,a)), u=unit(cross(axis,Math.abs(axis[1])>.8?[1,0,0]:[0,1,0])), v=cross(axis,u), A=[],B=[];
+    for(let n=0;n<segments;n++) {
+      const t=TAU*(n+.5)/segments, d=add(mul(u,Math.cos(t)),mul(v,Math.sin(t)));
+      A.push(add(a,mul(d,r0))); B.push(add(b,mul(d,r1)));
+    }
+    const mid=between(a,b,.5);
+    for(let i=0;i<segments;i++){const j=(i+1)%segments;quad(m,A[i],A[j],B[j],B[i],col,em,mid);}
+    cap(m,A,col,em,mid);cap(m,B,col,em,mid);
+  }
+  // A chamfered fuselage is lofted through authored cross sections [z,width,height,centerY].
+  const section=[[-.63,1],[.63,1],[1,.36],[1,-.39],[.59,-1],[-.59,-1],[-1,-.39],[-1,.36]];
+  function body(m,x,rings,top,side,bottom=side) {
+    const vs=rings.map(([z,w,h,y])=>section.map(([sx,sy])=>[x+sx*w,(y||0)+sy*h,z]));
+    for(let j=1;j<vs.length;j++){
+      const [z,,,y]=rings[j], prev=rings[j-1], mid=[x,((y||0)+(prev[3]||0))/2,(z+prev[0])/2];
+      for(let k=0;k<8;k++) {
+        const l=(k+1)%8, col=k===0?top:k===1||k===7?mix(top,side,.35):k>=3&&k<=5?bottom:side;
+        quad(m,vs[j-1][k],vs[j-1][l],vs[j][l],vs[j][k],col,0,mid);
+      }
+    }
+    const c=[x,rings[0][3]||0,(rings[0][0]+rings[rings.length-1][0])/2];
+    cap(m,vs[0],side,0,c);cap(m,vs[vs.length-1],top,0,c);
+  }
+  function slab(m,outline,thickness,top,side) {
+    const lower=outline.map(p=>[p[0],p[1]-thickness,p[2]]), mid=add(mean(outline),[0,-thickness/2,0]);
+    cap(m,outline,top,0,mid); cap(m,lower,side,0,mid);
+    for(let i=0;i<outline.length;i++){const j=(i+1)%outline.length;quad(m,outline[i],outline[j],lower[j],lower[i],side,0,mid);}
+  }
+  // Vertical panels use three-dimensional outlines, allowing splayed rudders.
+  function fin(m,p,thickness,col,trim) {
+    const left=p.map(q=>add(q,[-thickness*.5,0,0])), right=p.map(q=>add(q,[thickness*.5,0,0])), mid=mean(p);
+    cap(m,left,col,0,mid); cap(m,right,col,0,mid);
+    for(let i=0;i<p.length;i++) {const j=(i+1)%p.length;quad(m,left[i],left[j],right[j],right[i],i===1?trim:'steel',0,mid);}
+    for(const sx of [-1,1]) {
+      const off=[sx*(thickness*.5+.001),0,0];
+      const stripe=[between(p[0],p[1],.48),between(p[0],p[1],.62),between(p[3],p[2],.62),between(p[3],p[2],.48)].map(v=>add(v,off));
+      quad(m,...stripe,trim,0,mid);
+    }
+  }
+  function cylinderZ(m,x,y,z0,z1,r0,r1,col,n=8,em=0) {tube(m,[x,y,z0],[x,y,z1],r0,r1,col,n,em);}
+  function engine(m,x,y,back,radius,plate,core='ice') {
+    // Recessed nozzle lip, alternating ceramic and steel collars, converging exhaust petals.
+    cylinderZ(m,x,y,back+.75*radius,back+.35*radius,radius*.88,radius,'steel',12);
+    cylinderZ(m,x,y,back+.38*radius,back+.14*radius,radius*1.02,radius,'dark',12);
+    cylinderZ(m,x,y,back+.14*radius,back-.13*radius,radius,radius*.86,'edge',12);
+    cylinderZ(m,x,y,back-.135*radius,back-.15*radius,radius*.74,radius*.74,'black',12);
+    cylinderZ(m,x,y,back-.155*radius,back-.165*radius,radius*.59,radius*.59,core,12,.95);
+    cylinderZ(m,x,y,back-.17*radius,back-.18*radius,radius*.32,radius*.32,'#e7fcff',10,1);
+    for(let i=0;i<10;i++) {
+      const a=i*TAU/10, n=[Math.cos(a),Math.sin(a),0];
+      const A=[x+n[0]*radius*.87,y+n[1]*radius*.87,back+.69*radius],B=[x+n[0]*radius*.93,y+n[1]*radius*.93,back+.18*radius];
+      tube(m,A,B,radius*.065,radius*.052,plate,4);
+    }
+    m.exhaust.push({x,y,z:back-.18*radius,r:radius*.59});
+  }
+  function cockpit(m,x,y,z,scale,glazing='glass') {
+    const R=(zz,w,h,cy)=>[z+zz*scale,w*scale,h*scale,y+cy*scale];
+    const rings=[R(-.68,.22,.075,-.02),R(-.41,.292,.20,.058),R(.07,.275,.25,.06),R(.55,.16,.11,.014),R(.73,.10,.05,-.04)];
+    body(m,x,rings,'#577d83',glazing,'dark');
+    // Raised cockpit framing tracks the cross section and divides the leading windscreen.
+    for(const i of [1,2,3]) {
+      const [zz,w,h,cy]=rings[i];
+      const rim=[[-w,cy+h*.34],[-w*.63,cy+h],[w*.63,cy+h],[w,cy+h*.34]];
+      for(let s=0;s<3;s++) tube(m,[x+rim[s][0],rim[s][1]+.003,zz],[x+rim[s+1][0],rim[s+1][1]+.003,zz],scale*.012,scale*.012,'edge',4);
+    }
+    for(const sx of [-1,1])for(let j=1;j<rings.length-1;j++) {
+      const a=rings[j],b=rings[j+1];
+      tube(m,[x+sx*a[1]*.63,a[3]+a[2]+.003,a[0]],[x+sx*b[1]*.63,b[3]+b[2]+.003,b[0]],.010*scale,.010*scale,'gun',4);
+    }
+  }
+  const families={
+    star:    [1.66, -.95, .13, .24, '#d3cec1','#ce542a'],
+    bird:    [1.71,-1.34, .29, .18, '#a6b0b1','#d89d45'],
+    liberty: [1.53,-1.04, .03, .26, '#a7b4bf','#4f7da3'],
+    breton:  [1.35, .66, .20, .27, '#c2c8b5','#507a69'],
+    kusari:  [1.71, .41,-.25, .15, '#bcc0c0','#b3423c'],
+    rhein:   [1.48,-.48,-.20, .34, '#8b9783','#ba7137'],
+    hunter:  [1.64,-.78, .20, .19, '#b69b70','#8a4f39'],
+    border:  [1.32, .37,-.06, .27, '#a9a7a6','#925b46'],
+    corsair: [1.57,-1.26,-.18, .32, '#c4b190','#96663c'],
+    outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
+    order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
+  };
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1]];
+  function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
+    const root=.34, length=w-root, y = t => innerY+slope*t;
+    const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
+    const point=(t,chord,h=0)=>[s*(root+length*t),y(t)+h,back(t)+(front(t)-back(t))*chord];
+    const plate=(a,b,c,d,h,th,col,edge) => slab(m,[point(a,c,h),point(a,d,h),point(b,d,h),point(b,c,h)],th,col,edge);
+    plate(0,1,0,1,0,.12,'dark','seam');
+    // Separate upper-surface metal tiles leave real recessed panel gaps.
+    for(const [a,b] of [[.01,.32],[.33,.57],[.58,.89],[.90,.987]]){
+      plate(a,b,.20,.956,.026,.03,b>.9?accent:hull,'gun');
+      plate(a,b,.025,.17,.012,.03,tint(hull,.66),'dark');
+    }
+    plate(.34,.57,.66,.78,.030,.008,accent,accent);
+    plate(.59,.89,.66,.78,.030,.008,accent,accent);
+    for(let i=0;i<3;i++) {
+      const a=.37+i*.056;
+      plate(a,a+.017,.38,.55,.031,.006,'gun','dark');
+    }
+    const p=point(.96,.45,.035);box(m,p,[.046,.04,.068],s>0?'green':'red',.92);
+    const hinge=point(.53,.095,.015);
+    cylinderZ(m,hinge[0],hinge[1],hinge[2]-.12,hinge[2]+.11,.037,.044,'gun',6);
+    return [point(.99,.7,.03), point(.72,.53,-.07)];
+  }
+  function gun(m,x,y,z,size=1) {
+    body(m,x,[[z-.45*size,.082*size,.072*size,y],[z-.20*size,.102*size,.079*size,y],[z+.24*size,.058*size,.054*size,y]],'steel','gun');
+    cylinderZ(m,x,y,z+.2*size,z+.61*size,.035*size,.025*size,'gun',7);
+    cylinderZ(m,x,y,z+.50*size,z+.62*size,.044*size,.043*size,'edge',7);
+    cylinderZ(m,x,y,z+.62*size,z+.625*size,.029*size,.026*size,'black',7);
+  }
+  function fighter(family,level,faction) {
+    const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
+    const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
+    const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
+    const cockpitZ=family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
+    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]],hull,mix(hull,'steel',.61),'gun');
+    body(m,0,[[-1.56,width*.36,height*.70,-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
+    cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
+    // A separate dorsal equipment bay, side service hatches, and vent louvers.
+    body(m,0,[[-1.70,.22,.07,height*.75],[-1.42,.275,.12,height*.87],[-.96,.25,.13,height*.95],[-.15,.18,.09,height]],hull,'steel');
+    for(let j=0;j<7;j++){
+      const z=-1.48+j*.129;
+      box(m,[0,height*.94+.105,z],[.32+Math.sin(j*.5)*.04,.024,.072],'seam');
+      box(m,[0,height*.94+.122,z+.026],[.33,.012,.017],'edge');
+    }
+    if(family==='hunter'&&level===2) {
+      body(m,0,[[1.05,.34,.12,.04],[1.23,.87,.12,.04],[1.58,.92,.14,.04],[1.73,.59,.075,.04]],hull,'gun');
+    }
+    const pairDist=family==='star'?.70:family==='border'?.51:family==='rhein'?.74:.54;
+    const back=-1.72-level*.06, radius=.203+level*.035+(family==='rhein'?.05:0);
+    for(const s of [-1,1]) {
+      const podX=s*(pairDist+level*.04);
+      const [outer,gunPos]=wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      body(m,podX,[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]],hull,'steel','dark');
+      // Engine-side cowling with thermal strips and staged inlet vents.
+      for(let n=0;n<4;n++){
+        const z=back+.43+n*.11;
+        box(m,[podX,.035+radius*1.03,z],[radius*1.04,.022,.043],'dark');
+      }
+      box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
+      box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
+      engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
+      gun(m,gunPos[0],gunPos[1],gunPos[2]+.27,.86+level*.10);
+      if(level>0||family==='border'||family==='breton') gun(m,s*width*.94,-.085,.58,level?.96:.76);
+      if(family==='kusari'||family==='breton'||family==='border') {
+        const pz=outer[2];
+        body(m,outer[0],[[pz-.45,.055,.061,outer[1]],[pz-.17,.083,.082,outer[1]],[pz+.46+level*.15,.046,.047,outer[1]+.045],[pz+.68+level*.15,.011,.018,outer[1]+.065]],hull,accent,'dark');
+      }
+      if(!['outlaw','corsair','border','rhein'].includes(family)){
+        const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
+        fin(m,[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]],.057,hull,accent);
+      }
+      if(family==='corsair'||family==='rhein') {
+        const p=outer;
+        fin(m,[[p[0]*.86,p[1]-.07,p[2]+.58],[p[0]*1.02,p[1]+.44,p[2]+.24],[p[0]*1.05,p[1]+.36,p[2]-.26],[p[0]*.86,p[1]-.07,p[2]-.18]],.099,hull,accent);
+      }
+      if(family==='bird'||family==='kusari'||family==='order'){
+        const reach=family==='kusari'?.80:.61;
+        slab(m,[[s*.20,.07,1.34],[s*.22,.09,.64],[s*reach,.12,.28],[s*reach,.12,.57]],.045,hull,accent);
+      }
+      if(family==='rhein'){
+        for(let j=0;j<4;j++)box(m,[podX+s*.16,.10,-.70+j*.20],[.19,.14,.14],'steel');
+      }
+      if(family==='outlaw') {
+        fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
+      }
+    }
+    if(['border','corsair','rhein','order'].includes(family))
+      fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
+    if(level===2||family==='order')engine(m,0,-.065,-1.83,.185,hull,'amber');
+    return m;
+  }
+  function cargo(variant,faction) {
+    const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f']];
+    const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
+    const end=-1.98,front=1.98,rows=variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
+    body(m,0,[[end,.27,.19,0],[-1.76,width*.86,.23,0],[.91,width*.83,.21,0],[1.40,width*.56,.25,.03],[front,.19,.13,.02]],'steel','gun','dark');
+    body(m,0,[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]],hull,'steel');
+    cockpit(m,0,.34,1.32,.49);
+    for(const s of [-1,1]) {
+      const x=s*(width+.16), length=2.36/rows;
+      for(let r=0;r<rows;r++)for(let l=0;l<layers;l++) {
+        const z=-1.27+r*length, y=.035+l*.30;
+        if(bulb) {
+          const R=.29-(variant===2?.055:0);
+          cylinderZ(m,x,y,z,z+.09,R*.58,R,hull,10);
+          cylinderZ(m,x,y,z+.09,z+length-.16,R,R,tint(hull,.89+(r%2)*.07),10);
+          cylinderZ(m,x,y,z+length-.16,z+length-.06,R,R*.66,hull,10);
+          for(const d of [.16,length-.22])cylinderZ(m,x,y,z+d,z+d+.055,R*1.04,R*1.04,'dark',10);
+          box(m,[x,y+R,z+length*.48],[.12,.025,.18],stripe);
+        }else{
+          const w=variant===6?.37:train?.50:.55, h=layers===2?.285:.4, d=length-.07;
+          box(m,[x,y,z+d/2],[w,h,d],mix(hull,stripe,(r+l+variant)%3===0?.46:.13));
+          for(const zz of [z+.03,z+d-.03])box(m,[x,y,zz],[w+.018,h+.025,.043],'gun');
+          for(let i=1;i<4;i++)box(m,[x,y+h*.5,z+d*i/4],[w-.04,.023,.025],'edge');
+          box(m,[x+s*w*.50,y+.012,z+d*.56],[.018,.065,d*.27],stripe);
+        }
+      }
+      const xEngine=s*width*.78;
+      body(m,xEngine,[[end,.225,.205,.07],[-1.66,.25,.24,.08],[-1.22,.21,.18,.08],[-.86,.14,.095,.09]],hull,'gun');
+      engine(m,xEngine,.065,end,.203,hull,train?'amber':'ice');
+      if(!train) {
+        const x=s*(width+.18);
+        fin(m,[[x,.18,-.66],[x+s*.10,.55,-1.2],[x+s*.13,.51,-1.68],[x,.18,-1.56]],.07,hull,stripe);
+      }
+      gun(m,s*.26,-.02,1.24,.65);
+      tube(m,[s*.20,.08,-1.42],[s*(width+.24),.11,-1.60],.07,.07,'gun',5);
+    }
+    if(train||variant===3){
+      for(let k=0;k<3;k++)box(m,[0,.29,-1.1+k*.55],[.38,.15,.34],hull);
+      tube(m,[0,.29,-1.2],[0,.66,-1.2],.038,.016,'edge',6);
+    }
+    return m;
+  }
+  function capital(variant,faction) {
+    const m=mesh(),hull=variant===2?'#999baa':'#b4babd',stripe=faction||(variant===2?'#6a5887':'#657c91');
+    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun');
+    for(const s of [-1,1]) {
+      const width=variant===0?.48:.65;
+      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun');
+      for(let j=0;j<8;j++){
+        const z=-1.36+j*.324;
+        box(m,[s*width,.21,z],[.21,.062,.20],j%3? hull:stripe);
+        box(m,[s*(width+.218),.03,z],[.055,.10,.18],'dark');
+        box(m,[s*(width+.25),.047,z],[.01,.024,.099],'amber',.86);
+      }
+      for(let j=0;j<(variant?3:2);j++) {
+        const z=-.89+j*.68, x=s*.48;
+        tube(m,[x,.23,z],[x,.32,z],.096,.084,'gun',8);
+        tube(m,[x,.31,z],[x+s*.30,.345,z+.18],.032,.02,'edge',6);
+      }
+      engine(m,s*.36,.02,-1.83,.157,hull,'ice');
+    }
+    for(const [z,w,h,d,y] of [[-.54,.64,.17,1.04,.29],[-.64,.48,.13,.60,.43],[-.68,.35,.12,.31,.54],[-.73,.59,.075,.20,.635]]) {
+      box(m,[0,y,z],[w,h,d],hull);
+    }
+    for(let j=-2;j<=2;j++)box(m,[j*.089,.645,-.622],[.06,.028,.018],'ice',.8);
+    for(const x of [-.10,.16])tube(m,[x,.62,-.70],[x,.88+Math.abs(x),-.71],.024,.008,'edge',6);
+    engine(m,0,-.045,-2.0,.167,hull,'ice');return m;
+  }
+  function nomad(large) {
+    const m=mesh(),shell=large?'#5f5e97':'#7778aa',edge='#515a8c',vein='#a597ff';
+    body(m,0,[[-1.63,.12,.11,0],[-1.07,.32,.21,.02],[-.34,.41,.27,.04],[.35,.35,.31,.06],[1.05,.24,.22,.07],[1.72,.13,.10,.04],[2.0,.018,.018,.01]],shell,edge,'#383f67');
+    for(let k=0;k<(large?5:3);k++){
+      const a=TAU*k/(large?5:3)+Math.PI/2;
+      const axis=[Math.cos(a),Math.sin(a),0], tangent=[-axis[1],axis[0],0];
+      const sections=[[-1.92,1.09,.014],[-1.45,1.05,.088],[-.96,.87,.18],[-.46,.63,.21],[.20,.50,.17],[.56,.48,.10],[1.07,.63,.022]];
+      const pts=sections.map(([z,dist])=>[axis[0]*dist,axis[1]*dist,z]);
+      for(let i=1;i<pts.length;i++) {
+        tube(m,pts[i-1],pts[i],sections[i-1][2],sections[i][2],i%2?edge:shell,7);
+        const p=add(pts[i-1],mul(tangent,sections[i-1][2]*.91)), q=add(pts[i],mul(tangent,sections[i][2]*.91));
+        tube(m,p,q,.019,.014,vein,5,.77);
+      }
+      for(const z of [-.78,.08])tube(m,[axis[0]*.18,axis[1]*.18,z-.10],[axis[0]*(z<0?.78:.51),axis[1]*(z<0?.78:.51),z+.04],.12,.13,shell,6);
+      const e=pts[1];m.exhaust.push({x:e[0],y:e[1],z:e[2],r:.07});
+    }
+    return m;
+  }
+  // A true open annulus: inner surfaces, side walls, and end faces are individually oriented.
+  function ring(m,R,thick,depth,segments,col,axis='z',center=[0,0,0],start=0,end=TAU,em=0) {
+    const pt=(a,r,d) => add(center,axis==='z'?[Math.cos(a)*r,Math.sin(a)*r,d]:[Math.cos(a)*r,d,Math.sin(a)*r]);
+    for(let i=0;i<segments;i++) {
+      const a=start+(end-start)*i/segments,b=start+(end-start)*(i+1)/segments,Ri=R-thick,h=depth/2;
+      const p=[pt(a,R,-h),pt(b,R,-h),pt(b,R,h),pt(a,R,h),pt(a,Ri,-h),pt(b,Ri,-h),pt(b,Ri,h),pt(a,Ri,h)];
+      const inside=mean(p);for(const f of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[3,2,6,7]])quad(m,p[f[0]],p[f[1]],p[f[2]],p[f[3]],col,em,inside);
+      if(i===0)quad(m,p[0],p[3],p[7],p[4],col,em,inside);
+      if(i===segments-1)quad(m,p[1],p[2],p[6],p[5],col,em,inside);
+    }
+  }
+  function gate() {
+    const m=mesh(),metal='#9da9ad';
+    for(const z of [-.25,.25]) {
+      ring(m,2.08,.19,.18,48,'steel','z',[0,0,z]);
+      ring(m,1.94,.047,.048,48,'ice','z',[0,0,z+(z<0?-.10:.10)],0,TAU,.79);
+    }
+    for(let k=0;k<8;k++) {
+      const a=k*TAU/8, u=[Math.cos(a),Math.sin(a),0];
+      const P=(r,t,z)=>[u[0]*r-u[1]*t,u[1]*r+u[0]*t,z];
+      const R=k%2?2.36:2.53;
+      for(const z of [-.27,.27]){
+        tube(m,P(2,.0,z),P(R,.0,z),.14,.095,metal,6);
+        tube(m,P(R,.0,z),P(R,.0,-z),.088,.09,'gun',7);
+      }
+      for(const t of [-.12,.12])tube(m,P(1.99,t,-.26),P(1.99,-t,.26),.035,.035,'edge',5);
+      tube(m,P(R+.006,0,-.21),P(R+.006,0,.21),.045,.045,k%2?'amber':'ice',7,.78);
+      ring(m,2.18,.095,.13,5,metal,'z',[0,0,-.34],a+.07,a+.55);
+      ring(m,2.18,.095,.13,5,metal,'z',[0,0,.34],a+.07,a+.55);
+      tube(m,P(1.88,0,-.16),P(1.88,0,.16),.073,.073,'ice',6,.6);
+    }
+    return m;
+  }
+  function station(variant=0) {
+    const m=mesh(),kind=Math.abs(Math.floor(variant)||0)%3,base=['#bac2bf','#a6b0b5','#b0a48d'][kind],dark='#414c56',stripe=['#e3964b','#83b0c1','#bb7841'][kind];
+    const shaft=(a,b,r0,r1,col,n=16)=>tube(m,[0,a,0],[0,b,0],r0,r1,col,n);
+    shaft(-1.65,-.91,.09,.29,'steel');shaft(-.91,-.34,.29,.46,'gun');shaft(-.34,.45,.48,.51,base);shaft(.45,.82,.51,.37,'steel');shaft(.82,1.17,.35,.22,base);shaft(1.16,1.49,.18,.095,'gun');shaft(1.46,1.83,.045,.024,'edge');
+    for(const [y,r] of [[-.68,.39],[-.32,.56],[.26,.56],[.48,.53],[.78,.43],[1.13,.28]]){
+      shaft(y-.045,y+.045,r,r,'gun'); ring(m,r+.004,.016,.035,24,'amber','y',[0,y,0],0,TAU,.83);
+    }
+    const spokes=kind===1?4:kind===2?6:8,R=kind===1?1.72:1.90;
+    if(kind!==1){
+      ring(m,R+.13,.26,.22,48,base,'y');
+      for(const y of [-.145,.145])ring(m,R+.14,.23,.043,48,'gun','y',[0,y,0]);
+      ring(m,R+.143,.015,.025,48,stripe,'y',[0,.074,0],0,TAU,.28);
+      for(let n=0;n<48;n++) {
+        const a=TAU*n/48;
+        ring(m,R+.143,.016,.04,1,n%5?'ice':'amber','y',[0,-.035,0],a+.021,a+.076,.86);
+      }
+    }
+    for(let i=0;i<spokes;i++){
+      const a=TAU*i/spokes, d=[Math.cos(a),0,Math.sin(a)],t=[-d[2],0,d[0]],pt=(r,y,offset=0)=>add(add(mul(d,r),mul(t,offset)),[0,y,0]);
+      for(const side of [-1,1]){
+        tube(m,pt(.38,-.07,.08*side),pt(R,-.07,.12*side),.056,.061,dark,5);
+        tube(m,pt(.44,.30,.075*side),pt(R,.10,.12*side),.034,.04,'edge',5);
+        for(let j=0;j<4;j++)tube(m,pt(.48+j*.28,-.05,.08*side),pt(.75+j*.28,.15,.10*side),.022,.022,'steel',4);
+      }
+      tube(m,pt(.36,.02),pt(R,.02),kind===1?.12:.079,.10,base,8);
+      const q=pt(R,0), rr=kind===1?.34:i%2?.18:.24,top=kind===2?.65:kind===1?.36:.28;
+      tube(m,add(q,[0,-.26,0]),add(q,[0,.20,0]),rr*.72,rr,base,8);
+      tube(m,add(q,[0,.20,0]),add(q,[0,top,0]),rr,rr*.69,'steel',8);
+      tube(m,add(q,[0,.085,0]),add(q,[0,.12,0]),rr*1.02,rr*1.02,'amber',8,.70);
+      if(i%2===0){
+        tube(m,add(q,[0,top,0]),add(q,[0,top+.28,0]),.031,.014,'edge',6);
+        tube(m,add(q,[0,top+.28,0]),add(q,[0,top+.317,0]),.028,.018,'red',5,.9);
+      }
+      if(kind===1){
+        tube(m,pt(R,-.10,-.60),pt(R,-.10,.60),.112,.11,base,8);
+        for(const j of [-1,1]){
+          const q=pt(R,-.08,.5*j);box(m,q,[.19,.34,.20],dark);
+          box(m,add(q,[0,.18,0]),[.16,.02,.12],'amber',.73);
+        }
+      }
+    }
+    return m;
+  }
+  function rock(seed=1) {
+    const m=mesh(),random=rng(Number(seed)||1),n=10,lat=7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
+    const top=[0,ry*1.01,0],bottom=[0,-ry*.93,0],middle=[0,0,0];
+    for(let j=1;j<lat;j++) {
+      const phi=Math.PI*j/lat,row=[];
+      for(let i=0;i<n;i++){
+        const a=(i+(j%2)*.42)*TAU/n+phase,R=.8+random()*.25+Math.sin(3*a+j*.75)*.11;
+        row.push([Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz]);
+      }rings.push(row);
+    }
+    const base=mix('#675e57','#7d8185',random()), shade=()=>tint(base,.72+random()*.36);
+    for(let i=0;i<n;i++){
+      const k=(i+1)%n;tri(m,top,rings[0][i],rings[0][k],shade(),0,middle);
+      for(let j=0;j<rings.length-1;j++){
+        tri(m,rings[j][i],rings[j+1][i],rings[j+1][k],shade(),0,middle);
+        tri(m,rings[j][i],rings[j][k],rings[j+1][k],shade(),0,middle);
+      }
+      tri(m,bottom,rings.at(-1)[i],rings.at(-1)[k],shade(),0,middle);
+    }
+    return m;
+  }
+  function buoy() {
+    const m=mesh();tube(m,[0,-.69,0],[0,-.33,0],.09,.27,'gun',6);
+    tube(m,[0,-.34,0],[0,.21,0],.27,.29,'orange',6);tube(m,[0,.21,0],[0,.43,0],.29,.16,'edge',6);
+    tube(m,[0,.38,0],[0,.68,0],.062,.043,'gun',6);tube(m,[0,.68,0],[0,.77,0],.075,.04,'amber',6,1);
+    for(let i=0;i<3;i++) {
+      const a=i*TAU/3,x=Math.cos(a),z=Math.sin(a);
+      tube(m,[x*.24,-.13,z*.24],[x*.54,-.32,z*.54],.043,.031,'steel',5);
+      tube(m,[x*.54,-.32,z*.54],[x*.54,-.27,z*.54],.05,.05,'ice',5,.8);
+    }
+    return m;
+  }
+  function shipIndex(kind) {
+    if(typeof kind==='string'){
+      let q=kind.trim().toLowerCase(); if(q==='valkyre')q='valkyrie'; if(q==='combat service vehicle')q='csv';
+      const i=names.findIndex(n=>n.toLowerCase()===q); if(i>=0)return i;
+    }
+    const n=Number(kind);return Number.isFinite(n)?((Math.trunc(n)%names.length)+names.length)%names.length:0;
+  }
+  const memo=new Map();
+  function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
+  function ship(kind=0,factionColor) {
+    const i=shipIndex(kind),[family,variant]=specifications[i];
+    return cached('s'+i+'_'+(factionColor||''),()=>family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+  }
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
+})();

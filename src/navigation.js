@@ -1,0 +1,125 @@
+'use strict';
+let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0,lockAge=0,lockIdent=null;
+function standing(faction){return p.rep[faction]??p.rep[sys().house]??0}
+function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
+ return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
+function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39;lockAge=0;lockIdent=null}
+function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
+ for(let e of world.filter(c=>c.kind==='traffic')){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ if(turns>=2&&random()>(.24+.76*l.traffic))e.dead=true;e.scale=U.ships[mi]?.role==='Freighter'?4.8:2.8;e.personality=patrol?'patrol':'merchant';turns++}
+ for(let e of world.filter(c=>c.kind==='rock')){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
+ world=world.filter(e=>!e.dead);
+}
+function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
+ if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),e.patrol?e.faction:'merchant','hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
+ if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;p.rep[l.faction]=clamp(standing(l.faction)-6,-100,100);log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if(!radio||radio.time<=0)say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
+ if(lockIdent!==focusId){lockIdent=focusId;lockAge=0}lockAge=Math.min(4,lockAge+dt)
+}
+function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
+function transitStart(e){if(transit||warp)return;flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+ const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:22));
+ transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
+ say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':Voices.line(sys(),'port','clearance',standing(localProfile.faction),Math.floor(simTime)),lane?'Lane control':hole?'Ship computer':e.name);
+ sound('jump');notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
+}
+function updateTransit(dt){const t=transit;if(!t)return false;t.age+=dt;let f=flight,d=t.axis;
+ if(t.age<t.align){const a=clamp(t.age/t.align,0,1),s=a*a*(3-2*a);f.pos=V.mix(t.from,t.pre,s);f.yaw+=normAngle(Math.atan2(d[0],d[2])-f.yaw)*Math.min(1,dt*5);f.pitch+=(Math.asin(clamp(d[1],-1,1))-f.pitch)*Math.min(1,dt*5);f.roll*=Math.exp(-dt*5);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.speed=40*(1-a);return true}
+ const travelAxis=V.unit(V.sub(t.to,t.pre));if(t.lane){f.yaw=Math.atan2(travelAxis[0],travelAxis[2]);f.pitch=Math.asin(clamp(travelAxis[1],-1,1));f.direction=V.basis(f.yaw,f.pitch)}
+ const phase=clamp((t.age-t.align)/t.duration,0,1),end=t.lane?V.add(t.to,V.mul(travelAxis,95)):V.add(t.e.pos,V.mul(d,195));f.pos=V.mix(t.pre,end,phase*phase*(3-2*phase));f.speed=dist(t.pre,end)*6*phase*(1-phase)/t.duration;f.boost=true;
+ if(phase>=1){transit=null;f.boost=false;if(t.lane){f.pos=end;f.vel=V.mul(f.direction[2],60);f.speed=60;f.throttle=60/ship().speed;save();say('Lane release confirmed. You have the controls.','Lane control')}else{const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}}return true}
+function portalVFX(w,h){const g=pen;g.save();
+ for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
+ const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
+ g.save();g.translate(pp.x*w,pp.y*h);g.rotate(simTime*.13);
+ const glow=g.createRadialGradient(0,0,radius*.07,0,0,radius);glow.addColorStop(0,'rgba(4,2,14,.9)');glow.addColorStop(.28,'rgba(119,65,201,.6)');glow.addColorStop(.65,'rgba(97,77,183,.14)');glow.addColorStop(1,'rgba(97,77,183,0)');g.fillStyle=glow;g.fillRect(-radius,-radius,radius*2,radius*2);
+ for(let arm=0;arm<4;arm++){g.beginPath();for(let j=0;j<70;j++){const t=j/69,a=t*5.2+arm*Math.PI/2,r=radius*(.12+.76*t),x=Math.cos(a)*r,y=Math.sin(a)*r*.72;if(j)g.lineTo(x,y);else g.moveTo(x,y)}g.strokeStyle='rgba(178,140,255,.45)';g.lineWidth=Math.max(1,radius*.018);g.stroke()}g.restore();
+ }
+ if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
+ g.restore();
+}
+function sensorReadout(){let e=target();if(!e)return '';const hostile=e.kind==='enemy',d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':localLabels(e.kind))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(hostile?' · '+(d<1150&&lockAge>.5?'MISSILE LOCK':'ACQUIRING'):'')+'</small>'+(h==null?'':'<small>SHIELD '+s+' &nbsp; HULL '+h+'%</small>')}
+function aimSolution(e){if(!e||e.kind!=='enemy')return null;return intercept(e,gun().projectileSpeed||600,flight.pos)}
+function drawLead(w,h){let e=target(),pos=aimSolution(e);if(!pos)return;let pp=renderer.project(pos),pp0=renderer.project(e.pos);if(pp.z<0||pp.x<0||pp.y<0||pp.x>1||pp.y>1)return;let x=w*pp.x,y=h*pp.y,g=pen;g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);g.beginPath();g.moveTo(pp0.x*w,pp0.y*h);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();g.restore()}
+function pickUnderPointer(){let u=(mouse.x+1)/2,v=(mouse.y+1)/2,best=null,score=Infinity;
+ for(let e of world){if(e.dead||e.kind==='mine')continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
+ if(best){focusId=best.id;lockAge=0;flight.auto=null;sound('select');notify(best.name,1000)}}
+function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotion,canvas=c.el;if(!canvas.isConnected)return;c.t+=dt;let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.4);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=w*d;canvas.height=h*d}const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let t=c.t;const bar=lastPortTab==='bar';for(let i=0;i<(bar?2:4);i++){let period=18+i*8,ph=(t/period+c.seed+i*.239)%1,dir=i%2===0?1:-1,size=w*(bar?.024:.039)*(1+.37*(i%3)),x=dir===1?(-.08+ph*1.2)*w:(1.12-ph*1.2)*w,y=(bar?.25:.24)*h+(i%3)*.066*h+Math.sin(ph*6+i)*h*.016;let a=Art.image('art/traffic-'+(i%2?'tug':'shuttle')+'.webp');if(!a)continue;g.save();g.globalAlpha=.72;g.translate(x,y);g.scale(dir,1);g.drawImage(a,-size/2,-size*a.height/a.width/2,size,size*a.height/a.width);g.globalCompositeOperation='screen';const sz=5+size*.14;g.drawImage(Art.glow('#8fd5ff'),-size*.49-sz/2,-sz/2,sz,sz);g.restore()}
+ const t0=t%6.4,beacon=Math.max(0,1-Math.abs(t0-.18)/.13)+Math.max(0,1-Math.abs(t0-.54)/.11);
+ if(beacon>.02){g.globalAlpha=beacon*.78;let light=Art.glow('#ffb771');for(let i=0;i<3;i++){let x=w*(.65+i*.081),y=h*(.74-i*.018);g.drawImage(light,x-11,y-9,22,18)}g.globalAlpha=1}
+}
+function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=='station')return;let c=document.createElement('canvas');c.id='portTraffic';backdrop.appendChild(c);portMotion={el:c,t:0,seed:(hash(p.port)%103)/103}}
+function aimAt(frame,spec,origin){
+ const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=focus?.kind==='enemy'?intercept(focus,spec.projectileSpeed||600,origin):null;
+ const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
+ const r=.057*(stick.active?1.55:1);let assist=false;if(look&&look.z>2&&look.z<spec.range&&prefs.assist&&Math.hypot((look.x*2-1-x)*l[0]/l[1],look.y*2-1-y)<r){x=look.x*2-1;y=look.y*2-1;assist=true}
+ const ray=V.unit(V.add(b[2],V.add(V.mul(b[0],x*l[0]),V.mul(b[1],-y*l[1]))));const z=near&&near.z>10&&near.z<spec.range&&(Math.hypot((near.x*2-1-x)*l[0]/l[1],near.y*2-1-y)<.45||assist)?(look?.z||near.z):spec.range||800;
+ const hit=V.add(frame.cam.eye,V.mul(ray,z/Math.max(.05,V.dot(ray,b[2]))));return {hit,x:(x+1)/2,y:(y+1)/2,assist}
+}
+function intercept(e,speed,from){const rel=V.sub(e.pos,from),v=e.vel||[0,0,0],a=V.dot(v,v)-speed*speed,b=2*V.dot(rel,v),c=V.dot(rel,rel),disc=b*b-4*a*c;if(disc<0)return null;const ts=Math.abs(a)<1e-7?[-c/(b||1)]:[(-b-Math.sqrt(disc))/(2*a),(-b+Math.sqrt(disc))/(2*a)];const t=Math.min(...ts.filter(v=>v>0));return Number.isFinite(t)&&t<4?V.add(e.pos,V.mul(v,t)):null}
+function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b=flight.direction,eye=flight.pos,lens=[1,.6];return {cam:{eye,basis:b},lens,project(q){const d=V.sub(q,eye),z=V.dot(d,b[2]);return {x:.5+.5*V.dot(d,b[0])/(lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,b[1])/(lens[1]*Math.max(z,.01)),z}}}}
+function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
+const smoothStep=t=>t*t*(3-2*t);
+function approachPose(s,q){
+ const f=flight,e=s.port,t=smoothStep(q),dock=s.kind==='dock';
+ // Preserve the real approach position; never teleport to an arbitrary animation start.
+ f.pos=V.mix(s.start,s.end,t);
+ f.yaw=s.yaw+normAngle(s.endYaw-s.yaw)*smoothStep(Math.min(1,q*2));
+ f.pitch=s.pitch+(s.endPitch-s.pitch)*smoothStep(Math.min(1,q*2));
+ f.roll=s.roll*(1-smoothStep(Math.min(1,q*2)));
+ f.direction=V.basis(f.yaw,f.pitch,f.roll);
+ f.speed=V.len(V.sub(s.end,s.start))*6*q*(1-q)/s.duration;
+ f.vel=V.mul(V.unit(V.sub(s.end,s.start)),f.speed);
+}
+function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
+function stationTransition(kind,port,done){if(!port||flight.sequence)return;
+ if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
+ const f=flight,axis=V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
+ const near=V.add(port.pos,V.mul(axis,port.r+18)),far=V.add(port.pos,V.mul(axis,port.r+145));
+ const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
+ const camera=renderer.cam;
+ if(!dock){f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
+ f.sequence={kind,port,done,t:0,duration:3.8,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
+   camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
+ mode='approach';page='';setBackdrop('');ui.className='';
+ ui.innerHTML='<div class="cineinfo approach-info"><span class="eyebrow">'+esc(dock?'Arrival clearance':'Departure clearance')+'</span><h1>'+esc(port.name)+'</h1></div><div class="cineactions">'+button('Skip approach','skipapproach','smallBtn')+'</div>';
+ f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
+}
+function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);flight.sequence=null;
+ if(s.kind==='dock'){const cover=transitionCover(1);s.done();requestAnimationFrame(()=>requestAnimationFrame(()=>{cover.style.transition='opacity .65s ease';cover.style.opacity='0'}))}
+ else {transitionCover(0);s.done()}
+}
+function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+ const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
+ let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
+ if(s.camera){const blend=smoothStep(Math.min(1,q/.45)),eye=V.mix(s.camera.eye,camera.eye,blend),forward=V.unit(V.mix(s.camera.basis[2],camera.basis[2],blend));camera=lookAt(eye,V.add(eye,forward),s.camera.fov+(1.05-s.camera.fov)*blend)}
+ f.cam=camera.eye.slice();renderWorld(camera,true);resizeOverlay();
+ transitionCover(s.kind==='dock'?smoothStep(clamp((q-.78)/.22,0,1)):1-smoothStep(Math.min(1,q/.22)));
+ if(q>=1)finishApproach();
+}
+function maneuver(kind,e=target()){
+ if(!e||e.dead){notify('Select a contact first.');return}
+ if(transit||flight.sequence)return;
+ if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
+ if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
+ flight.auto=e.id;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ if(kind==='dock'){say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
+ notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
+}
+function manualFlight(){if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function autopilotObstacle(auto,f){let delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta),best=null,bestAlong=Infinity;
+ for(const e of world){if(e===auto||e.dead||!['rock','planet','station'].includes(e.kind))continue;let rel=V.sub(e.pos,f.pos),along=V.dot(rel,forward),margin=e.r+Math.min(60,16+f.speed*.13);if(along<0||along>Math.min(780,d)||along>bestAlong)continue;let offset=V.sub(rel,V.mul(forward,along)),l=V.len(offset);if(l>=margin)continue;let side=l>2?V.mul(offset,-1/l):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));best=V.add(e.pos,V.mul(side,margin+26));bestAlong=along}
+ return best
+}
+const wreckRegistry={
+ 'New York':[['Flintlock','Cardamine',8],['Stern Reckoning','Scrap Metal',5]],
+ 'Sigma-13':[['Old Imperial wreck','DIAMONDBACK',1],['Derelict gunship','ONYX',1]],
+ 'Omega-11':[['Derelict prospecting vessel','GOLDEN BLADE',1]],
+ 'Tau-37':[['Abandoned fighter','DARK BLOSSOM',1]],'Omicron Alpha':[['Outcast wreck','CERBERUS',1]],
+ 'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
+};
+function spawnWrecks(){const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');p.discovered=p.discovered||{};for(let [name,loot,count] of entries){const entry=p.system+'/'+name;if(p.discovered[entry])continue;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
+function searchWreck(e){if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+ if(gun>=0){let inventory=inventoryCounts();inventory[gun]=(inventory[gun]||0)+1;if(!p.gunOwned.includes(gun))p.gunOwned.push(gun);notify('Recovered '+e.loot+' · equipment locker',5000)}else{let n=Math.min(e.amount,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500)}
+ p.discovered[e.entry]=true;e.dead=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}

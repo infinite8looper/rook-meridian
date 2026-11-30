@@ -1,0 +1,147 @@
+/* Physical models for the dealer's inspection turntable. +Y up, +Z muzzle. */
+(() => {
+  'use strict';
+  const TAU=2*Math.PI, steel='#657585',silver='#c1ccd1',dark='#263744',black='#15232d',gold='#dfaa52',white='#d7d8cd',amber='#ffb65e',ice='#9ae9ff';
+  const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]), mul=(a,s)=>a.map(v=>v*s), len=a=>Math.hypot(...a), unit=a=>mul(a,1/(len(a)||1)), dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], avg=a=>mul(a.reduce(add,[0,0,0]),1/a.length);
+  const rgb=c=>Array.isArray(c)?c:(c=parseInt(c.slice(1),16),[(c>>16)/255,((c>>8)&255)/255,(c&255)/255]);
+  const tint=(c,k)=>rgb(c).map(x=>Math.min(x*k,1));
+  const seed=str=>[...str].reduce((n,c)=>((Math.imul(n,31)+c.charCodeAt(0))>>>0),9);
+  function noise(k){return()=>((k=(Math.imul(k,1664525)+1013904223)>>>0)/4294967296);}
+  const fresh=()=>({p:[],n:[],c:[],e:[]});
+  function tri(m,a,b,c,col,em,inside){let v=cross(sub(b,a),sub(c,a));if(dot(v,sub(a,inside))<0){[b,c]=[c,b];v=mul(v,-1);} if(len(v)<1e-9)return;v=unit(v);col=rgb(col);m.p.push(...a,...b,...c);m.n.push(...v,...v,...v);m.c.push(...col,...col,...col);m.e.push(em,em,em);}
+  function cap(m,A,col,e,inside){for(let i=1;i<A.length-1;i++)tri(m,A[0],A[i],A[i+1],col,e,inside);}
+  function join(m,A,B,col,e=0){const p=avg([avg(A),avg(B)]);for(let i=0;i<A.length;i++){const j=(i+1)%A.length;tri(m,A[i],A[j],B[j],col,e,p);tri(m,A[i],B[j],B[i],col,e,p);}}
+  function frustum(m,a,b,r0,r1,col,n=9,em=0,twist=0){
+    const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u),ring=(p,r)=>Array.from({length:n},(_,i)=>{const t=twist+TAU*i/n;return add(p,add(mul(u,r*Math.cos(t)),mul(v,r*Math.sin(t))));}),A=ring(a,r0),B=ring(b,r1),inside=avg([a,b]);join(m,A,B,col,em);cap(m,A,col,em,inside);cap(m,B,col,em,inside);
+  }
+  function block(m,p,size,col,em=0,yaw=0,top=1){
+    const c=Math.cos(yaw),s=Math.sin(yaw),h=mul(size,.5),ring=(y,k)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>[p[0]+(h[0]*x*c+h[2]*z*s)*k,p[1]+y,p[2]+(-h[0]*x*s+h[2]*z*c)*k]),A=ring(-h[1],1),B=ring(h[1],top);join(m,A,B,col,em);cap(m,A,col,em,p);cap(m,B,col,em,p);
+  }
+  function ztube(m,x,y,z1,z2,r1,r2,c,n=10,e=0){frustum(m,[x,y,z1],[x,y,z2],r1,r2,c,n,e);}
+  function ytube(m,x,z,y1,y2,r1,r2,c,n=10,e=0){frustum(m,[x,y1,z],[x,y2,z],r1,r2,c,n,e);}
+  function ring(m,center,r,w,col,axis='y',n=20,e=0){const points=Array.from({length:n},(_,i)=>{const a=TAU*i/n;return add(center,axis==='y'?[r*Math.cos(a),0,r*Math.sin(a)]:[r*Math.cos(a),r*Math.sin(a),0]);});for(let i=0;i<n;i++)frustum(m,points[i],points[(i+1)%n],w,w,col,5,e);}
+  function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;return m;}
+  function crystal(m,base,axis,r,colors,n=6,em=0){const ortho=unit(cross(unit(axis),[0,0,1])),v=unit(cross(unit(axis),ortho)),tip=add(base,axis),center=add(base,mul(axis,.50));let A=[],B=[];for(let i=0;i<n;i++){const s=add(mul(ortho,Math.cos(i*TAU/n)*r),mul(v,Math.sin(i*TAU/n)*r));A.push(add(base,mul(s,.77)));B.push(add(add(base,mul(axis,.65)),s));}for(let i=0;i<n;i++){let j=(i+1)%n,col=colors[i%colors.length];tri(m,A[i],A[j],B[j],col,em,center);tri(m,A[i],B[j],B[i],col,em,center);tri(m,B[i],B[j],tip,colors[j%colors.length],em+.03,center);}cap(m,A,colors[0],em,center);}
+  function crate(m,p,size,col,stripe){block(m,p,size,col,0,0,.97);let [x,y,z]=p,[w,h,d]=size;
+    for(const s of [-1,1]){block(m,[x+w*.30*s,y,z],[.07*w,h*1.035,d*1.024],stripe);block(m,[x,y-h*.51,z+s*d*.34],[w*1.03,.055*h,.10*d],dark);}
+    block(m,[x,y+h*.515,z],[.30*w,.024*h,.26*d],white);for(let i=0;i<4;i++)block(m,[x+(i-1.5)*w*.04,y+h*.533,z],[.017*w,.017*h,.15*d],dark);
+  }
+  function vessel(m,x,z,y,r,h,col,band,shape=0){
+    ytube(m,x,z,y,y+h*.11,r*.76,r,col,12);ytube(m,x,z,y+h*.11,y+h*.77,r,r,col,12);ytube(m,x,z,y+h*.77,y+h*.91,r,r*(shape?.38:.68),col,12);
+    ytube(m,x,z,y+h*.91,y+h*.96,r*(shape?.24:.43),r*(shape?.24:.43),dark,10);ytube(m,x,z,y+h*.96,y+h,r*(shape?.31:.52),r*(shape?.31:.52),band,10);
+    for(const t of [.16,.65])ytube(m,x,z,y+h*t,y+h*(t+.042),r*1.025,r*1.025,band,12);
+  }
+  function pallet(m,w,d){for(const x of [-w*.37,w*.37])block(m,[x,-.10,0],[w*.14,.18,d],dark);for(let n=0;n<4;n++)block(m,[0,.02,(-.38+n*.25)*d],[w,.09,d*.19],steel);}
+  function stackBars(m,col,shape){pallet(m,1.65,1.25);const n=shape===2?2:3;for(let row=0;row<2;row++)for(let i=0;i<n-row;i++){
+    const x=(i-(n-row-1)/2)*.48,z=0,y=.24+row*.32;
+    if(shape===1){frustum(m,[x,y,-.60],[x,y,.60],.226,.226,col,8);frustum(m,[x,y,-.36],[x,y,-.30],.231,.231,dark,8);}
+    else {block(m,[x,y,z],[.45,.30,1.08],tint(col,.92+i*.055),0,0,shape===2?.96:.78);block(m,[x,y+.153,z-.23],[.17,.013,.09],tint(col,.72));}
+  }}
+  const itemLines={
+    'Food Rations':'Shelf-stable meal packs are pressed into moisture-resistant bricks for long freight runs.',Water:'Sealed potable water tanks carry a metered flow port and independently serviceable valves.',Oxygen:'Portable breathing-oxygen bottles travel upright in a shock-isolated rack.','H-Fuel':'Insulated propellant casks keep a volatile shipment behind reinforced collars.',Pharmaceuticals:'Temperature-controlled medical vials travel in a padded field case.','Consumer Goods':'Sealed cartons consolidate household goods for transfer between local markets.','Scrap Metal':'Twisted beams and used hull offcuts are strapped as a single salvage lot.','Hull Panels':'Replacement armor plates are nested with separator rails to protect the mounting edges.','Engine Components':'A stripped turbine cartridge exposes its inlet blades and armored bearing case.',Optronics:'Calibrated optical heads and lenses share a rigid alignment bench.','Mining Machinery':'A replaceable industrial boring head has a ring of wear teeth around its central cutter.','Construction Machinery':'A compact powered lifter carries its telescoping boom folded for transport.',Diamonds:'Uncut industrial diamonds are packed in a mineral matrix for weighing at the exchange.',Niobium:'Refined niobium billets retain the temper colors from their last processing cycle.',Gold:'Stamped bullion bars are nested on a reinforced assay pallet.',Silver:'Refined silver ingots are stacked in a compact bonded lot.',Copper:'Conductive copper stock ships as tied lengths with clean exposed ends.',Cobalt:'Dense cobalt metal is supplied as blue-gray industrial stock.',Beryllium:'Lightweight structural stock is banded and tagged as a controlled metal shipment.',Boron:'Brittle, dark boron fragments are presented as a crystalline raw-material sample.','Basic Alloy':'General-purpose structural billets are bundled to standard freight dimensions.','Super Alloy':'Precision-finished alloy stock is destined for turbine and pressure hardware.','High-Temperature Alloy':'Heat-resistant metal carries a protective oxide finish on its outer faces.',Hydrocarbons:'Hydrocarbon feedstock travels in heavy drums with reinforced sealing rings.',Superconductors:'Nested low-temperature windings are secured to an insulating spool assembly.',Polymers:'Industrial polymer stock is wound into dense extruded reels.','Optical Chips':'Precision dies are clipped into a transport carrier to protect the polished optical surfaces.','Gate/Lane Parts':'A field-coil segment includes its reinforced yoke and service contacts.','Light Arms':'A secured shipment of compact sidearm assemblies travels in a fitted case.','Luxury Consumer Goods':'Precision-made instruments are presented in a fitted lacquered transit case.','Luxury Food':'Climate-controlled provisions are packed in a partitioned, insulated crate.',Fertilizer:'Sealed nutrient sacks are battened down on a load-bearing pallet.','Terraforming Gases':'Color-coded pressure vessels isolate the component gases until delivery.',MOX:'Ceramic fuel elements travel in a shielded cask with external handling ribs.','Toxic Waste':'Sealed hazardous waste drums are secured in a spill-containment frame.','Alien Organisms':'An unfamiliar specimen rests inside a sealed, instrumented life-support cage.',Artifacts:'The excavation frame protects a faceted object with an unfamiliar internal light.',Cardamine:'Dark, sealed packages travel in an unmarked case with tamper-evident bindings.'
+  };
+  function mineral(m,type){
+    const c=type==='Diamonds'?['#cbf3ff','#7ca9c3','#e4f8fd','#91bdcd']:['#615759','#82756b','#464c50','#9a8d78'];const r=noise(seed(type));
+    block(m,[0,.05,0],[1.2,.17,.94],'#68655c',0,.12,.86);
+    for(let i=0;i<10;i++){let a=TAU*i/10,R=i<7?.43:.18,x=Math.cos(a)*R,z=Math.sin(a)*R;crystal(m,[x,.08,z],[x*(.38+r()*.3),.55+r()*.62,z*.39],.12+r()*.13,c,5+i%3,type==='Diamonds'?.08:0);}
+  }
+  function machine(m,name){
+    if(name==='Engine Components'){
+      ztube(m,0,0,-.67,.50,.36,.54,steel,14);ztube(m,0,0,.48,.63,.56,.56,dark,14);ztube(m,0,0,.63,.65,.48,.47,black,14);
+      for(let i=0;i<14;i++){const a=i*TAU/14,b=a+.21;frustum(m,[Math.cos(a)*.13,Math.sin(a)*.13,.68],[Math.cos(b)*.43,Math.sin(b)*.43,.68],.026,.06,silver,4);}
+      ztube(m,0,0,.65,.77,.13,.05,silver);for(let z=-.48;z<.44;z+=.12)ztube(m,0,0,z,z+.035,.43+(z+.48)*.09,.44+(z+.48)*.09,steel,14);
+    }else if(name==='Mining Machinery'){
+      ytube(m,0,0,-.55,-.12,.24,.30,dark,8);ytube(m,0,0,-.12,.17,.30,.67,steel,12);ytube(m,0,0,.17,.28,.67,.64,gold,12);
+      for(let i=0;i<11;i++){const a=i*TAU/11;frustum(m,[.53*Math.cos(a),.22,.53*Math.sin(a)],[.65*Math.cos(a+.08),.52,.65*Math.sin(a+.08)],.12,.027,'#ded6ba',4);}ytube(m,0,0,.28,.57,.21,.075,dark,7);
+    }else if(name==='Construction Machinery'){
+      block(m,[0,.15,0],[.82,.32,1.18],'#d99340');for(const x of [-.46,.46]){block(m,[x,-.02,0],[.23,.25,1.31],dark);for(let j=0;j<8;j++)block(m,[x,-.10,-.54+j*.15],[.27,.085,.068],steel);}
+      block(m,[-.17,.43,-.30],[.36,.36,.42],steel);block(m,[-.17,.51,-.09],[.28,.14,.029],'#6697a2');frustum(m,[.21,.40,-.41],[.18,.84,.27],.12,.092,'#efb851',5);frustum(m,[.18,.84,.27],[.18,.67,.73],.09,.062,steel,5);block(m,[.18,.56,.72],[.39,.24,.13],dark);
+    }else if(name==='Optronics'){
+      block(m,[0,-.12,0],[1.02,.18,.93],steel);for(const [x,z,h] of [[-.25,-.13,.32],[.21,.03,.51],[0,.28,.22]]){ytube(m,x,z,0,h,.16,.17,dark);ytube(m,x,z,h,h+.043,.18,.18,silver);ytube(m,x,z,h+.045,h+.072,.12,.12,'#5caac8',12,.22);}
+    }else if(name==='Superconductors'||name==='Polymers'){
+      const cold=name==='Superconductors';ztube(m,0,0,-.59,.59,.21,.21,steel,12);for(const z of [-.45,.45])ztube(m,0,0,z-.045,z+.045,.53,.53,cold?silver:'#c4ad8e',12);
+      for(let j=0;j<12;j++)ring(m,[0,0,-.37+j*.067],.35,.067,cold?['#b57c57','#c9936e'][j%2]:['#f1e6bf','#d3c49e'][j%2],'z',13);
+    }else if(name==='Optical Chips'){
+      block(m,[0,0,0],[1.17,.13,.87],'#526e66');for(let x=0;x<4;x++)for(let z=0;z<3;z++){block(m,[(x-1.5)*.236,.094,(z-1)*.24],[.18,.061,.15],dark);block(m,[(x-1.5)*.236,.137,(z-1)*.24],[.086,.032,.076],['#b3b0ca','#7ca9bc'][x%2],.12);}
+      for(let x=0;x<14;x++)block(m,[(x-6.5)*.074,.078,.409],[.036,.016,.08],gold);
+    }else{
+      for(let j=0;j<3;j++){const a=(j-1)*.64;const A=[Math.sin(a-.32)*.91,.12,Math.cos(a-.32)*.91],B=[Math.sin(a+.32)*.91,.12,Math.cos(a+.32)*.91];frustum(m,A,B,.18,.18,silver,6);const c=avg([A,B]);block(m,c,[.25,.41,.34],dark,0,a);block(m,add(c,[0,.22,0]),[.18,.038,.19],ice,.70,a);}
+    }
+  }
+  function commodity(good){const name=typeof good==='string'?good:good?.name||'Consumer Goods',m=fresh(),metals={'Niobium':['#9b94ab',1],Gold:['#e5aa45',0],Silver:['#c7cfd3',0],Copper:['#c87b4f',1],Cobalt:['#718193',0],Beryllium:['#a6a69e',2],'Basic Alloy':['#88969c',2],'Super Alloy':['#a3a6b1',1],'High-Temperature Alloy':['#9c7d71',2]};
+    if(metals[name])stackBars(m,...metals[name]);
+    else if(name==='Diamonds'||name==='Boron')mineral(m,name);
+    else if(['Optronics','Engine Components','Mining Machinery','Construction Machinery','Polymers','Superconductors','Optical Chips','Gate/Lane Parts'].includes(name))machine(m,name);
+    else if(['Oxygen','Water','H-Fuel','Hydrocarbons','Terraforming Gases','Toxic Waste','MOX'].includes(name)){
+      const setups={Oxygen:[3,.20,1.19,'#becbd2','#568ac1',1],Water:[1,.46,.95,'#b9d7d9','#4a97b1',0],'H-Fuel':[2,.27,1.16,'#d08d4b','#664c43',0],Hydrocarbons:[3,.29,.80,'#6b624f','#c6aa6c',0],'Terraforming Gases':[3,.22,1.23,'#afb8b7','#4a9181',1],'Toxic Waste':[3,.275,.83,'#b8a84b','#454c50',0],MOX:[1,.44,1.13,'#92a09a','#c88a4b',0]};
+      const [n,r,h,col,trim,shape]=setups[name];pallet(m,1.5,1.22);for(let j=0;j<n;j++){const x=n===1?0:n===2?(j-.5)*.61:(j-1)*.47,z=n===3&&j===1?-.24:.10;vessel(m,x,z,.075,r,h,col,name==='Terraforming Gases'?['#ba7354','#6597a7','#aeb173'][j]:trim,shape);if(name==='MOX'){for(let t=0;t<14;t++){const a=TAU*t/14;frustum(m,[x+Math.cos(a)*r,.30,z+Math.sin(a)*r],[x+Math.cos(a)*r,.92,z+Math.sin(a)*r],.033,.033,steel,4);}}}
+      if(name==='Toxic Waste'){for(const z of [-.50,.5])block(m,[0,.19,z],[1.51,.24,.065],dark);}
+    }else if(name==='Hull Panels'||name==='Scrap Metal'){
+      pallet(m,1.50,1.11);const rand=noise(seed(name));for(let j=0;j<(name==='Hull Panels'?6:11);j++){const tidy=name==='Hull Panels',w=tidy?1.31:.40+rand()*.94,z=tidy?0:(rand()-.5)*.55;block(m,[(rand()-.5)*(tidy?.04:.40),.13+j*.065,z],[w,.052,tidy?.79:.105+rand()*.20],tint(tidy?silver:steel,.69+rand()*.35),0,tidy?.04:(rand()-.5)*1.4);}
+    }else if(name==='Alien Organisms'||name==='Artifacts'){
+      const alien=name==='Alien Organisms',r=.53;ytube(m,0,0,-.06,.07,r,r,steel,8);ytube(m,0,0,.07,.12,r*.88,r*.88,dark,8);
+      if(alien){for(let j=0;j<6;j++){const a=TAU*j/6;const A=[0,.39,0],B=[Math.cos(a)*.22,.38,Math.sin(a)*.23],C=[Math.cos(a+.37)*.31,.58+(j%2)*.13,Math.sin(a+.37)*.35];frustum(m,A,B,.09,.061,'#9b9285',7);frustum(m,B,C,.062,.012,'#bb8c98',7);}crystal(m,[0,.16,0],[.02,.63,.01],.20,['#a29789','#bd9eaa','#867f82'],8);}
+      else{for(let i=0;i<4;i++){const a=TAU*i/4;crystal(m,[Math.cos(a)*.24,.13,Math.sin(a)*.24],[-Math.cos(a)*.22,.78,-Math.sin(a)*.22],.112,['#727587','#b3b2b8','#7f8499'],5,.04);}crystal(m,[0,.21,0],[.03,.50,.02],.14,['#9d85cd','#cac4e3'],6,.45);}
+      for(let i=0;i<4;i++){const a=TAU*i/4+.3;ytube(m,Math.cos(a)*r*.89,Math.sin(a)*r*.89,.08,1.0,.029,.028,silver,6);}
+      ring(m,[0,.99,0],r*.89,.035,steel);ring(m,[0,.94,0],r*.89,.013,alien?'#6bd5c9':'#b29cde','y',16,.5);
+    }else if(['Luxury Consumer Goods','Luxury Food','Light Arms','Pharmaceuticals','Cardamine'].includes(name)){
+      const luxury=name.startsWith('Luxury'),caseCol=luxury?'#724d3b':name==='Cardamine'?'#484e42':'#697a7a';
+      block(m,[0,0,0],[1.34,.10,.95],caseCol);for(const x of [-.63,.63])block(m,[x,.12,0],[.07,.26,.95],caseCol);for(const z of [-.445,.445])block(m,[0,.12,z],[1.32,.26,.062],caseCol);
+      if(name==='Pharmaceuticals'||name==='Luxury Food'){for(let i=0;i<6;i++){const x=(i%3-1)*.37,z=(Math.floor(i/3)-.5)*.36;if(name==='Luxury Food')vessel(m,x,z,.05,.122,.44,'#7a8062',gold,1);else{vessel(m,x,z,.05,.107,.48,'#accad2','#b6bbc4',0);ytube(m,x,z,.245,.35,.111,.111,['#728e9f','#e3e6d4','#977e85'][i%3],10);}}}
+      else if(name==='Cardamine'){for(let i=0;i<6;i++){let p=[(i%3-1)*.38,.19,((i/3|0)-.5)*.37];crate(m,p,[.32,.26,.31],'#626d52','#474d44');}}
+      else if(name==='Light Arms'){for(const x of [-.29,.29]){block(m,[x,.16,-.08],[.16,.16,.45],steel);block(m,[x,.20,.20],[.11,.12,.24],dark);block(m,[x,.112,-.18],[.24,.15,.16],'#8b7860');}}
+      else{for(const x of [-.30,.29]){ytube(m,x,0,.06,.13,.22,.18,gold);ytube(m,x,0,.13,.21,.17,.16,'#a7b3bc',14);ytube(m,x,0,.21,.242,.138,.138,'#3a6675',14,.09);block(m,[x,.26,0],[.023,.013,.17],gold,0,.7);}}
+    }else if(name==='Fertilizer'){
+      pallet(m,1.40,1.18);for(let i=0;i<5;i++){let x=i<3?(i-1)*.42:(i-3.5)*.43,y=i<3?.23:.52;block(m,[x,y,0],[.44,.29,.96],'#b4a57a',0,0,.84);for(const z of [-.39,.39])block(m,[x,y+.135,z],[.35,.026,.065],'#83845d');}
+    }else{const ration=name==='Food Rations';pallet(m,1.42,1.08);for(let j=0;j<(ration?5:3);j++){const x=ration?(j%3-1)*.41:(j%2-.5)*.61,y=j<(ration?3:2)?.29:.75;crate(m,[x,y,0],[ration?.38:.56,.43,ration?.78:.86],ration?'#b3a985':'#b99a72',ration?'#87865f':'#5e7484');}}
+    return normalize(m);
+  }
+  const familyNotes={laser:'A straight optical path ends at a recessed focusing lens.',plasma:'A broad magnetic chamber holds the discharge behind a heavily shielded muzzle.',pulse:'Two energized arms form the emitter of this shield-stripping pulse gun.',photon:'A precision optical assembly contains a multi-element photon emitter.',particle:'Staged accelerator housings surround the central particle channel.',neutron:'A thick, armored containment assembly encloses the neutron emitter.',tachyon:'Spaced field rings surround a narrow tachyon projector.',prototype:'Experimental field hardware combines exposed conductors with a reinforced firing head.',nomad:'A luminous crystalline organ grows inside the weapon’s curved alien shell.',missile:'A clustered launcher holds individual conventional missile canisters.',homing:'Seeker-equipped rounds sit in independent tracking-missile cells.',torpedo:'A large launch cradle supports a heavy anti-ship torpedo.',disruptor:'A short launch pack carries cruise-disruption rounds.'};
+  const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f'};
+  function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
+    if(kind==='nomad'){
+      crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
+      for(let j=0;j<4;j++){const a=j*TAU/4;const P=(r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z],pts=[P(.12,-1.45),P(.43,-.85),P(.49,-.14),P(.38,.73),P(.21,1.49+zshift)];for(let k=1;k<pts.length;k++){frustum(m,pts[k-1],pts[k],k===1?.06:.15,k===4?.018:.15,'#746e95',6);frustum(m,add(pts[k-1],[.024,.024,0]),add(pts[k],[.024,.024,0]),.018,.018,accent,5,.8);}}
+      return normalize(m);
+    }
+    if(['missile','homing','torpedo','disruptor'].includes(kind)){
+      const single=kind==='torpedo',hw=single?.45:.23,rows=single?1:kind==='disruptor'?1:2,cols=single?1:tier>5?3:2;
+      block(m,[0,-.27,-.29],[single?.92:cols*.45,.24,1.52],steel);
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const x=(i-(cols-1)/2)*.46,y=(j-(rows-1)/2)*.45+.05+bias(i)*.021;
+        ztube(m,x,y,-1.3,.84,hw,hw,armor,8);for(const z of [-1.13,-.48,.56])ztube(m,x,y,z,z+.11,hw*1.06,hw*1.06,dark,8);
+        ztube(m,x,y,.84,.874,hw*.88,hw*.88,black,10);ztube(m,x,y,.88,1.22,hw*.67,hw*.60,silver,10);ztube(m,x,y,1.22,1.61+(single?.15:0),hw*.60,.024,kind==='homing'?'#324d5a':accent,10,kind==='disruptor'?.09:0);
+      }return normalize(m);
+    }
+    // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
+    block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);
+    if(turret){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,12);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,12);}
+    ztube(m,0,0,-1.64,-1.36,.17,.36*bulk,dark,8);ztube(m,0,0,-1.36,-.18,.36*bulk,.39*bulk,armor,8);ztube(m,0,0,-.18,.10,.41*bulk,.29*bulk,steel,8);
+    for(const s of [-1,1]){
+      block(m,[s*.31*bulk,.04,-.77],[.13,.30,.84],dark);block(m,[s*.384*bulk,.05,-.86],[.027,.109,.37],accent,.33);
+      for(let j=0;j<3+tier%3;j++)block(m,[s*.22,.282*bulk,-1.21+j*.131],[.12,.06,.057],steel);
+    }
+    block(m,[0,.34*bulk,-.63],[.35,.11,.65+zshift],armor);block(m,[0,.407*bulk,-.72],[.23,.025,.22],dark);
+    if(kind==='pulse'||kind==='prototype'){
+      const n=kind==='pulse'?2:3;ztube(m,0,0,.06,.88,.23,.105,dark,8);
+      for(let i=0;i<n;i++){const a=TAU*i/n,x=Math.cos(a),y=Math.sin(a),P=(r,z)=>[x*r,y*r,z],ps=[P(.18,-.08),P(.39,.22),P(.43,1.10),P(.25,1.55+zshift)];for(let j=1;j<ps.length;j++)frustum(m,ps[j-1],ps[j],j===1?.12:.10,j===3?.049:.10,armor,6);for(let z=.26;z<1.0;z+=.22)frustum(m,P(.41,z),P(.41,z+.065),.12,.12,accent,6,.52);}
+    }else if(kind==='tachyon'||kind==='particle'){
+      ztube(m,0,0,-.02,1.67,.15,.064,dark,9);const N=kind==='tachyon'?4:6;
+      for(let i=0;i<N;i++){const z=.08+i*1.30/N,r=(kind==='tachyon'?.40:.30)-i*.018;ring(m,[0,0,z],r,.05,steel,'z',12);ring(m,[0,0,z+.047],r*.94,.020,accent,'z',12,.67);}
+      for(const s of [-1,1])frustum(m,[s*.29,-.13,-.12],[s*.22,-.13,1.44],.045,.025,silver,6);
+    }else if(kind==='plasma'||kind==='neutron'){
+      const radius=(kind==='plasma'?.45:.37)*bulk;
+      ztube(m,0,0,.05,.44,.28,radius,armor,10);ztube(m,0,0,.44,1.25,radius,radius*.95,dark,10);
+      for(let j=0;j<6;j++){const a=j*TAU/6, x=radius*.96*Math.cos(a),y=radius*.96*Math.sin(a);frustum(m,[x,y,.48],[x,y,1.18],.045,.04,kind==='neutron'?silver:accent,6,kind==='plasma'?.42:0);}
+      ztube(m,0,0,1.25,1.48,radius,radius*1.03,armor,10);ztube(m,0,0,1.48,1.51,radius*.77,radius*.77,black,10);ztube(m,0,0,1.51,1.52,radius*.47,radius*.47,accent,10,.64);
+    }else{
+      const photon=kind==='photon';const r=photon?.23:.16;ztube(m,0,0,.02,1.60,.24,r,armor,photon?12:8);
+      for(let j=0;j<4;j++){const z=.19+j*.22;ztube(m,0,0,z,z+.09,.25-j*.013,.25-j*.013,dark,8);}
+      ztube(m,0,0,1.26,1.60,r*1.20,r*(photon?1.47:1.16),steel,photon?14:8);ztube(m,0,0,1.60,1.65,r*.96,r*.96,black,12);ztube(m,0,0,1.65,1.67,r*.70,r*.70,accent,12,.74);
+      if(photon)for(const s of [-1,1])ztube(m,s*.20,.01,.08,.94,.076,.050,gold,7);
+    }return normalize(m);
+  }
+  function bias(i){return i%2?1:-1;}
+  const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
+  globalThis.Items=Object.freeze({commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+})();

@@ -1,0 +1,3598 @@
+[
+  {
+    "key": "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "line": "Last thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "speaker": "Elias Rook",
+    "text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.",
+    "line": "I checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.",
+    "speaker": "Kade",
+    "text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Elias Rook\nHe owes me a fortune. At the moment I can't afford the trip to go collect it.",
+    "line": "He owes me a fortune. At the moment I can't afford the trip to go collect it.",
+    "speaker": "Elias Rook",
+    "text": "He owes me a fortune. At the moment I can't afford the trip to go collect it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nThen take the Waylark. Ellis Ward needs an extra gun on the Pittsburgh run. Bring it back with the paint on.",
+    "line": "Then take the Waylark. Ellis Ward needs an extra gun on the Pittsburgh run. Bring it back with the paint on.",
+    "speaker": "Kade",
+    "text": "Then take the Waylark. Ellis Ward needs an extra gun on the Foundry run. Bring it back with the paint on.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ward\nPittsburgh has its supplies. That ore convoy might actually ship on time.",
+    "line": "Pittsburgh has its supplies. That ore convoy might actually ship on time.",
+    "speaker": "Ward",
+    "text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nMeanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
+    "line": "Meanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
+    "speaker": "Kade",
+    "text": "Meanwhile a Iron Directorate admiral died over Hearth. Everyone who saw the Isar burn will be giving statements for a week.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Elias Rook\nPut mine down as 'first day on the job.'",
+    "line": "Put mine down as 'first day on the job.'",
+    "speaker": "Elias Rook",
+    "text": "Put mine down as 'first day on the job.'",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ward\nStart with that signal ahead. Get close and scan it so I can put you in the convoy.",
+    "line": "Start with that signal ahead. Get close and scan it so I can put you in the convoy.",
+    "speaker": "Ward",
+    "text": "Start with that signal ahead. Get close and scan it so I can put you in the convoy.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nThe diplomatic cruiser is hit! Break off and cover the survivors.",
+    "line": "The diplomatic cruiser is hit! Break off and cover the survivors.",
+    "speaker": "Ward",
+    "text": "The diplomatic cruiser is hit! Break off and cover the survivors.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nThere's our freighter. Match her pace and keep her in sight.",
+    "line": "There's our freighter. Match her pace and keep her in sight.",
+    "speaker": "Ward",
+    "text": "There's our freighter. Match her pace and keep her in sight.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nLane disruption. The Rogues like to catch a freighter while her drives are cold.",
+    "line": "Lane disruption. The Rogues like to catch a freighter while her drives are cold.",
+    "speaker": "Ward",
+    "text": "Lane disruption. The Rogues like to catch a freighter while her drives are cold.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nBeta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.",
+    "line": "Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.",
+    "speaker": "Ward",
+    "text": "Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nWard says you kept your head. Pittsburgh control has your clearance.",
+    "line": "Ward says you kept your head. Pittsburgh control has your clearance.",
+    "speaker": "Kade",
+    "text": "Ward says you kept your head. Foundry control has your clearance.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Silas Lonner\nLook at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "line": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "speaker": "Silas Lonner",
+    "text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98
+    }
+  },
+  {
+    "key": "Elias Rook\nI found you. Although I liked you better when I thought you were going to pay me.",
+    "line": "I found you. Although I liked you better when I thought you were going to pay me.",
+    "speaker": "Elias Rook",
+    "text": "I found you. Although I liked you better when I thought you were going to pay me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nA smuggler's trying to cross the Colorado border. Bring me Ashby and I'll see what I can find out about your friend.",
+    "line": "A smuggler's trying to cross the Colorado border. Bring me Ashby and I'll see what I can find out about your friend.",
+    "speaker": "Kade",
+    "text": "A smuggler's trying to cross the Red Mesa border. Bring me Ashby and I'll see what I can find out about your friend.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nWard brought him in with all his teeth. That's rarer than you'd think.",
+    "line": "Ward brought him in with all his teeth. That's rarer than you'd think.",
+    "speaker": "Kade",
+    "text": "Ward brought him in with all his teeth. That's rarer than you'd think.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Elias Rook\nDid anybody get a name off his buyers?",
+    "line": "Did anybody get a name off his buyers?",
+    "speaker": "Elias Rook",
+    "text": "Did anybody get a name off his buyers?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nI asked to sit in on the questioning. Somebody higher up had me taken off the list.",
+    "line": "I asked to sit in on the questioning. Somebody higher up had me taken off the list.",
+    "speaker": "Kade",
+    "text": "I asked to sit in on the questioning. Somebody higher up had me taken off the list.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ward\nRead its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
+    "line": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
+    "speaker": "Ward",
+    "text": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nPueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
+    "line": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
+    "speaker": "Ward",
+    "text": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Ward\nHis ship's gone. We've got a live transmitter on the pod. Bring him aboard.",
+    "line": "His ship's gone. We've got a live transmitter on the pod. Bring him aboard.",
+    "speaker": "Ward",
+    "text": "His ship's gone. We've got a live transmitter on the pod. Bring him aboard.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nPrisoner transfer is ready. I'll meet the transport myself.",
+    "line": "Prisoner transfer is ready. I'll meet the transport myself.",
+    "speaker": "Kade",
+    "text": "Prisoner transfer is ready. I'll meet the transport myself.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Elias Rook\nThe news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
+    "line": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
+    "speaker": "Elias Rook",
+    "text": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nWillard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+    "line": "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+    "speaker": "Kade",
+    "text": "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Strider\nCalifornia patrol to incoming convoy. I'll keep a channel open for you.",
+    "line": "California patrol to incoming convoy. I'll keep a channel open for you.",
+    "speaker": "Strider",
+    "text": "Sunward patrol to incoming convoy. I'll keep a channel open for you.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Strider\nMy people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.",
+    "line": "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.",
+    "speaker": "Strider",
+    "text": "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nA Rheinland warship opens fire in Liberty. Before my engines cool, the report on my desk says it never happened.",
+    "line": "A Rheinland warship opens fire in Liberty. Before my engines cool, the report on my desk says it never happened.",
+    "speaker": "Kade",
+    "text": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nSan Diego traffic has cleared the route. Stay near the lead transport.",
+    "line": "San Diego traffic has cleared the route. Stay near the lead transport.",
+    "speaker": "Kade",
+    "text": "San Diego traffic has cleared the route. Stay near the lead transport.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nThose returns weren't there a moment ago. Have a closer look.",
+    "line": "Those returns weren't there a moment ago. Have a closer look.",
+    "speaker": "Kade",
+    "text": "Those returns weren't there a moment ago. Have a closer look.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Strider\nBreak up their formation. Willard's civilian decks are still occupied.",
+    "line": "Break up their formation. Willard's civilian decks are still occupied.",
+    "speaker": "Strider",
+    "text": "Break up their formation. Willard's civilian decks are still occupied.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nWillard is still answering. Let's talk somewhere we can close the door.",
+    "line": "Willard is still answering. Let's talk somewhere we can close the door.",
+    "speaker": "Kade",
+    "text": "Willard is still answering. Let's talk somewhere we can close the door.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Freeport survivor\nThey took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "line": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "speaker": "Freeport survivor",
+    "text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Kade\nRook, the officer who just shot him had my own security clearance. Get moving.",
+    "line": "Rook, the officer who just shot him had my own security clearance. Get moving.",
+    "speaker": "Kade",
+    "text": "Rook, the officer who just shot him had my own security clearance. Get moving.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ward\nThe Navy's broadcasting your pictures. Strider and I can buy you a few minutes in the Badlands.",
+    "line": "The Navy's broadcasting your pictures. Strider and I can buy you a few minutes in the Badlands.",
+    "speaker": "Ward",
+    "text": "The Navy's broadcasting your pictures. Strider and I can buy you a few minutes in the Badlands.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nBeckford just went off the scope. Van Esch stayed aboard.",
+    "line": "Beckford just went off the scope. Van Esch stayed aboard.",
+    "speaker": "Kade",
+    "text": "Beckford just went off the scope. Van Esch stayed aboard.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Elias Rook\nThe old gate's taken us into Magellan. I know a man on Leeds. He taught me to fly.",
+    "line": "The old gate's taken us into Magellan. I know a man on Leeds. He taught me to fly.",
+    "speaker": "Elias Rook",
+    "text": "The old gate's taken us into Wayfarer. I know a man on Greyhaven. He taught me to fly.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Tobin\nYoung Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "line": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "speaker": "Tobin",
+    "text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08
+    }
+  },
+  {
+    "key": "Ward\nThat's our escort they've bracketed. Draw those ships away from her.",
+    "line": "That's our escort they've bracketed. Draw those ships away from her.",
+    "speaker": "Ward",
+    "text": "That's our escort they've bracketed. Draw those ships away from her.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nBeckford runs on a weak locator. It ought to be buried in the noise here.",
+    "line": "Beckford runs on a weak locator. It ought to be buried in the noise here.",
+    "speaker": "Kade",
+    "text": "Beckford runs on a weak locator. It ought to be buried in the noise here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Van Esch\nLook for Rowan Quill in Cambridge. My station guns will cover your departure.",
+    "line": "Look for Rowan Quill in Cambridge. My station guns will cover your departure.",
+    "speaker": "Van Esch",
+    "text": "Look for Rowan Quill in Scholar’s Reach. My station guns will cover your departure.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06
+    }
+  },
+  {
+    "key": "Kade\nVoss flew Dr. Senet out to Sprague. If the gunfire keeps following us, we should get there before it does.",
+    "line": "Voss flew Dr. Senet out to Sprague. If the gunfire keeps following us, we should get there before it does.",
+    "speaker": "Kade",
+    "text": "Voss flew Dr. Senet out to Golden Anchor. If the gunfire keeps following us, we should get there before it does.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Mara Senet\nThat piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "line": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "speaker": "Mara Senet",
+    "text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Elias Rook\nSo we've returned some lost property. Could you tell us why everyone's trying to kill the finder?",
+    "line": "So we've returned some lost property. Could you tell us why everyone's trying to kill the finder?",
+    "speaker": "Elias Rook",
+    "text": "So we've returned some lost property. Could you tell us why everyone's trying to kill the finder?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Mara Senet\nI photographed that stone before it was stolen. The markings have changed since I last saw it.",
+    "line": "I photographed that stone before it was stolen. The markings have changed since I last saw it.",
+    "speaker": "Mara Senet",
+    "text": "I photographed that stone before it was stolen. The markings have changed since I last saw it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nThen we'd better put the actual thing in front of Quill. There's a pilot in Dublin who knows where he went.",
+    "line": "Then we'd better put the actual thing in front of Quill. There's a pilot in Dublin who knows where he went.",
+    "speaker": "Kade",
+    "text": "Then we'd better put the actual thing in front of Quill. There's a pilot in Greenwater who knows where he went.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nThey're going after the excavation. Break up that first wing.",
+    "line": "They're going after the excavation. Break up that first wing.",
+    "speaker": "Kade",
+    "text": "They're going after the excavation. Break up that first wing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Senet\nMy notes are aboard. Give me room to turn. She was built for digging equipment.",
+    "line": "My notes are aboard. Give me room to turn. She was built for digging equipment.",
+    "speaker": "Senet",
+    "text": "My notes are aboard. Give me room to turn. She was built for digging equipment.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nBaxter is coming apart. Two Rheinland deserters know a way into Leeds. Clear their exit.",
+    "line": "Baxter is coming apart. Two Rheinland deserters know a way into Leeds. Clear their exit.",
+    "speaker": "Kade",
+    "text": "Baxter is coming apart. Two Iron Directorate deserters know a way into Greyhaven. Clear their exit.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Denny Hollis\nEveryone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "line": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "speaker": "Denny Hollis",
+    "text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08
+    }
+  },
+  {
+    "key": "Elias Rook\nOne lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
+    "line": "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
+    "speaker": "Elias Rook",
+    "text": "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Denny Hollis\nNow you're getting the hang of Dublin.",
+    "line": "Now you're getting the hang of Dublin.",
+    "speaker": "Denny Hollis",
+    "text": "Now you're getting the hang of Greenwater.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "line": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "speaker": "Rowan Quill",
+    "text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Elias Rook\nAny chance the instructions tell us where to find the book?",
+    "line": "Any chance the instructions tell us where to find the book?",
+    "speaker": "Elias Rook",
+    "text": "Any chance the instructions tell us where to find the book?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Rowan Quill\nFor that we need a man called Krell.",
+    "line": "For that we need a man called Krell.",
+    "speaker": "Rowan Quill",
+    "text": "For that we need a man called Krell.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Hollis\nFly clean through each marker. Miss a ring and the clock keeps running.",
+    "line": "Fly clean through each marker. Miss a ring and the clock keeps running.",
+    "speaker": "Hollis",
+    "text": "Fly clean through each marker. Miss a ring and the clock keeps running.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08
+    }
+  },
+  {
+    "key": "Kade\nHollis kept his word. That's Glorious up ahead, and she could use a little help.",
+    "line": "Hollis kept his word. That's Glorious up ahead, and she could use a little help.",
+    "speaker": "Kade",
+    "text": "Hollis kept his word. That's Glorious up ahead, and she could use a little help.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Quill\nIf Mara's alive, she can explain why I've had to change my name twice this month.",
+    "line": "If Mara's alive, she can explain why I've had to change my name twice this month.",
+    "speaker": "Quill",
+    "text": "If Mara's alive, she can explain why I've had to change my name twice this month.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Tobin\nI still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
+    "line": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
+    "speaker": "Tobin",
+    "text": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08
+    }
+  },
+  {
+    "key": "Kade\nOutcast space begins beyond the gas field. Quill, do you trust Krell?",
+    "line": "Outcast space begins beyond the gas field. Quill, do you trust Krell?",
+    "speaker": "Kade",
+    "text": "Outcast space begins beyond the gas field. Quill, do you trust Krell?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Rowan Quill\nWith my life. Which, I appreciate, includes yours at the moment.",
+    "line": "With my life. Which, I appreciate, includes yours at the moment.",
+    "speaker": "Rowan Quill",
+    "text": "With my life. Which, I appreciate, includes yours at the moment.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Krell\nThe Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
+    "line": "The Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
+    "speaker": "Krell",
+    "text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nMy father once took me through this system. Funny what comes back when you stop watching the guns.",
+    "line": "My father once took me through this system. Funny what comes back when you stop watching the guns.",
+    "speaker": "Kade",
+    "text": "My father once took me through this system. Funny what comes back when you stop watching the guns.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Hasumi\nThe museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "line": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "speaker": "Hasumi",
+    "text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Kade\nThe transports can't shake them. Press in and draw their fire.",
+    "line": "The transports can't shake them. Press in and draw their fire.",
+    "speaker": "Kade",
+    "text": "The transports can't shake them. Press in and draw their fire.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Shear One\nKeep your wing close to our guide. The safe route through the gas is narrow.",
+    "line": "Keep your wing close to our guide. The safe route through the gas is narrow.",
+    "speaker": "Shear One",
+    "text": "Keep your wing close to our guide. The safe route through the gas is narrow.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Krell\nYou have my clearance. We'll keep the scientists and their work safe here.",
+    "line": "You have my clearance. We'll keep the scientists and their work safe here.",
+    "speaker": "Krell",
+    "text": "You have my clearance. We'll keep the scientists and their work safe here.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Onda\nA museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
+    "line": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
+    "speaker": "Onda",
+    "text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nHasumi told me I'd find the Blood Dragons useful. I didn't expect him to arrange the introduction in Shinagawa.",
+    "line": "Hasumi told me I'd find the Blood Dragons useful. I didn't expect him to arrange the introduction in Shinagawa.",
+    "speaker": "Kade",
+    "text": "Hasumi told me I'd find the Red Serpents useful. I didn't expect him to arrange the introduction in Shinagawa.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Onda\nRespectable people seldom look for us in a respectable place.",
+    "line": "Respectable people seldom look for us in a respectable place.",
+    "speaker": "Onda",
+    "text": "Respectable people seldom look for us in a respectable place.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Onda\nThe governor's cases were aboard. The governor and the Tome were not.",
+    "line": "The governor's cases were aboard. The governor and the Tome were not.",
+    "speaker": "Onda",
+    "text": "The governor's cases were aboard. The governor and the Tome were not.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Elias Rook\nSo where does a man go when somebody's just stolen his getaway ship?",
+    "line": "So where does a man go when somebody's just stolen his getaway ship?",
+    "speaker": "Elias Rook",
+    "text": "So where does a man go when somebody's just stolen his getaway ship?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Onda\nHome. My men have found him at the Arch.",
+    "line": "Home. My men have found him at the Arch.",
+    "speaker": "Onda",
+    "text": "Home. My men have found him at the Arch.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Onda\nThe transport needs to leave in one piece. Give our boarding party a corridor.",
+    "line": "The transport needs to leave in one piece. Give our boarding party a corridor.",
+    "speaker": "Onda",
+    "text": "The transport needs to leave in one piece. Give our boarding party a corridor.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nIncoming naval ships. Keep them off the Blood Dragons.",
+    "line": "Incoming naval ships. Keep them off the Blood Dragons.",
+    "speaker": "Kade",
+    "text": "Incoming naval ships. Keep them off the Red Serpents.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Onda\nWe've taken the bridge. Set course for the Kyoto passage.",
+    "line": "We've taken the bridge. Set course for the Kyoto passage.",
+    "speaker": "Onda",
+    "text": "We've taken the bridge. Set course for the Kyoto passage.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Onda\nFour generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
+    "line": "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
+    "speaker": "Onda",
+    "text": "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Elias Rook\nI assumed opening the door was the easy part.",
+    "line": "I assumed opening the door was the easy part.",
+    "speaker": "Elias Rook",
+    "text": "I assumed opening the door was the easy part.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Onda\nIt is.",
+    "line": "It is.",
+    "speaker": "Onda",
+    "text": "It is.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Hasumi\nOnda gave you the Tome and stayed when Takase rose again. Remember him when you open it.",
+    "line": "Onda gave you the Tome and stayed when Takase rose again. Remember him when you open it.",
+    "speaker": "Hasumi",
+    "text": "Onda gave you the Tome and stayed when Takase rose again. Remember him when you open it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Elias Rook\nI saw what came out of that man. How many more are walking around wearing our faces?",
+    "line": "I saw what came out of that man. How many more are walking around wearing our faces?",
+    "speaker": "Elias Rook",
+    "text": "I saw what came out of that man. How many more are walking around wearing our faces?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Hasumi\nWe call them Nomads. Someone in Rheinland knows how far they have reached.",
+    "line": "We call them Nomads. Someone in Rheinland knows how far they have reached.",
+    "speaker": "Hasumi",
+    "text": "We call them The Choir. Someone in Iron Directorate knows how far they have reached.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Onda\nRyuku's wing is in position. Take the scouts before they can box us in.",
+    "line": "Ryuku's wing is in position. Take the scouts before they can box us in.",
+    "speaker": "Onda",
+    "text": "Ryuku's wing is in position. Take the scouts before they can box us in.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Onda\nThe shield feeds are exposed around the entrance. Hit each one.",
+    "line": "The shield feeds are exposed around the entrance. Hit each one.",
+    "speaker": "Onda",
+    "text": "The shield feeds are exposed around the entrance. Hit each one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Hasumi\nThe barrier is down. I can reach the governor's chambers from the docking bay.",
+    "line": "The barrier is down. I can reach the governor's chambers from the docking bay.",
+    "speaker": "Hasumi",
+    "text": "The barrier is down. I can reach the governor's chambers from the docking bay.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Hasumi\nWe crossed a fleet in Sigma-13 to reach this man. I hope you like his answer.",
+    "line": "We crossed a fleet in Sigma-13 to reach this man. I hope you like his answer.",
+    "speaker": "Hasumi",
+    "text": "We crossed a fleet in Veil-13 to reach this man. I hope you like his answer.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "von Kessel\nMy own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "line": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "speaker": "von Kessel",
+    "text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Elias Rook\nI'm beginning to miss simple freight work.",
+    "line": "I'm beginning to miss simple freight work.",
+    "speaker": "Elias Rook",
+    "text": "I'm beginning to miss simple freight work.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Orrel\nWelcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.",
+    "line": "Welcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.",
+    "speaker": "Orrel",
+    "text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Elias Rook\nThe first man Liberty paid me to fight is the one offering me a bunk.",
+    "line": "The first man Liberty paid me to fight is the one offering me a bunk.",
+    "speaker": "Elias Rook",
+    "text": "The first man Concord paid me to fight is the one offering me a bunk.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Orrel\nUse it while you can. We need to go back for your president.",
+    "line": "Use it while you can. We need to go back for your president.",
+    "speaker": "Orrel",
+    "text": "Use it while you can. We need to go back for your president.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "von Kessel\nHolstein's behind us. The Bruchsal pilots know the gap in the mines.",
+    "line": "Holstein's behind us. The Bruchsal pilots know the gap in the mines.",
+    "speaker": "von Kessel",
+    "text": "Juniper Rest's behind us. The Bruchsal pilots know the gap in the mines.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "von Kessel\nThose hulls in the yard. Get me a scan before they can move them.",
+    "line": "Those hulls in the yard. Get me a scan before they can move them.",
+    "speaker": "von Kessel",
+    "text": "Those hulls in the yard. Get me a scan before they can move them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Kade\nThey're sealing the way out. Give von Kessel enough room to turn.",
+    "line": "They're sealing the way out. Give von Kessel enough room to turn.",
+    "speaker": "Kade",
+    "text": "They're sealing the way out. Give von Kessel enough room to turn.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Orrel\nYou're looking at empty space because our ship is cloaked. Hold your course.",
+    "line": "You're looking at empty space because our ship is cloaked. Hold your course.",
+    "speaker": "Orrel",
+    "text": "You're looking at empty space because our ship is cloaked. Hold your course.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Kade\nBuffalo Base gave shelter to every Liberty officer who refused the new orders. Quite a place for a reunion, Captain.",
+    "line": "Buffalo Base gave shelter to every Liberty officer who refused the new orders. Quite a place for a reunion, Captain.",
+    "speaker": "Kade",
+    "text": "Lantern Reach Station gave shelter to every Concord officer who refused the new orders. Quite a place for a reunion, Captain.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Strider\nThey'd tear down their own flag to get at Ivers. Let's get her out before they do.",
+    "line": "They'd tear down their own flag to get at Ivers. Let's get her out before they do.",
+    "speaker": "Strider",
+    "text": "They'd tear down their own flag to get at Ivers. Let's get her out before they do.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Ward\nI've got your wing again, Rook. Feels almost like a proper job.",
+    "line": "I've got your wing again, Rook. Feels almost like a proper job.",
+    "speaker": "Ward",
+    "text": "I've got your wing again, Rook. Feels almost like a proper job.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nThe convoy is through. Strider didn't come back with it.",
+    "line": "The convoy is through. Strider didn't come back with it.",
+    "speaker": "Kade",
+    "text": "The convoy is through. Strider didn't come back with it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "President Ivers\nHe gave me his seat at the table. I intend to use it.",
+    "line": "He gave me his seat at the table. I intend to use it.",
+    "speaker": "President Ivers",
+    "text": "He gave me his seat at the table. I intend to use it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Orrel\nWe have the president. Now we find out what this artifact can do.",
+    "line": "We have the president. Now we find out what this artifact can do.",
+    "speaker": "Orrel",
+    "text": "We have the president. Now we find out what this artifact can do.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Kade\nThat satellite can see the Night Ferry through her cloak. Knock it out.",
+    "line": "That satellite can see the Night Ferry through her cloak. Knock it out.",
+    "speaker": "Kade",
+    "text": "That satellite can see the Night Ferry through her cloak. Knock it out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Strider\nKade's breaking the gate lock. Put yourself between her and those guns.",
+    "line": "Kade's breaking the gate lock. Put yourself between her and those guns.",
+    "speaker": "Strider",
+    "text": "Kade's breaking the gate lock. Put yourself between her and those guns.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Kade\nHer cell is at Mitchell. I'll take the security team in.",
+    "line": "Her cell is at Mitchell. I'll take the security team in.",
+    "speaker": "Kade",
+    "text": "Her cell is at Mitchell. I'll take the security team in.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Strider\nKeep going. My ship will clear the gate. See the president home.",
+    "line": "Keep going. My ship will clear the gate. See the president home.",
+    "speaker": "Strider",
+    "text": "Keep going. My ship will clear the gate. See the president home.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Mara Senet\nThe artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
+    "line": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
+    "speaker": "Mara Senet",
+    "text": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Orrel\nThere is a power cell in the lair. The hole that brought us here is already shrinking.",
+    "line": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
+    "speaker": "Orrel",
+    "text": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Ward\nJust once I'd like to steal something that fits in an envelope.",
+    "line": "Just once I'd like to steal something that fits in an envelope.",
+    "speaker": "Ward",
+    "text": "Just once I'd like to steal something that fits in an envelope.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe map extends beyond Sirius. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
+    "line": "The map extends beyond Sirius. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
+    "speaker": "Rowan Quill",
+    "text": "The map extends beyond Meridian. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Mara Senet\nChanging the flow through the network could draw the Nomads away. We have to reach its control point.",
+    "line": "Changing the flow through the network could draw the Nomads away. We have to reach its control point.",
+    "speaker": "Mara Senet",
+    "text": "Changing the flow through the network could draw the The Choir away. We have to reach its control point.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nTake a look outside. They know it too.",
+    "line": "Take a look outside. They know it too.",
+    "speaker": "Kade",
+    "text": "Take a look outside. They know it too.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nThree feeds on the rim. Take them down and the structure opens up.",
+    "line": "Three feeds on the rim. Take them down and the structure opens up.",
+    "speaker": "Kade",
+    "text": "Three feeds on the rim. Take them down and the structure opens up.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ward\nThat's the cell. Pull it aboard and get clear of its radiation.",
+    "line": "That's the cell. Pull it aboard and get clear of its radiation.",
+    "speaker": "Ward",
+    "text": "That's the cell. Pull it aboard and get clear of its radiation.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nFollow the marked escape corridor. The readings are falling by the second.",
+    "line": "Follow the marked escape corridor. The readings are falling by the second.",
+    "speaker": "Kade",
+    "text": "Follow the marked escape corridor. The readings are falling by the second.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "von Kessel\nYou have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
+    "line": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
+    "speaker": "von Kessel",
+    "text": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94
+    }
+  },
+  {
+    "key": "Orrel\nOrder ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
+    "line": "Order ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
+    "speaker": "Orrel",
+    "text": "Order ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Mara Senet\nWhen you get inside the sphere, don't look for the horizon. Look for the city and the shield feeds around it.",
+    "line": "When you get inside the sphere, don't look for the horizon. Look for the city and the shield feeds around it.",
+    "speaker": "Mara Senet",
+    "text": "When you get inside the sphere, don't look for the horizon. Look for the city and the shield feeds around it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nWhatever else you see in there, you'll see my ship on your wing.",
+    "line": "Whatever else you see in there, you'll see my ship on your wing.",
+    "speaker": "Kade",
+    "text": "Whatever else you see in there, you'll see my ship on your wing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ward\nEvery contact just changed direction. They're being pulled through the gate.",
+    "line": "Every contact just changed direction. They're being pulled through the gate.",
+    "speaker": "Ward",
+    "text": "Every contact just changed direction. They're being pulled through the gate.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nRook? Answer me. Or at least put a dent in my wing so I know you're still there.",
+    "line": "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.",
+    "speaker": "Kade",
+    "text": "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "President Ivers\nLiberty awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
+    "line": "Liberty awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
+    "speaker": "President Ivers",
+    "text": "Concord awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Orrel\nI'll need someone in Liberty who can tell me what the official reports leave out. You know where to find me.",
+    "line": "I'll need someone in Liberty who can tell me what the official reports leave out. You know where to find me.",
+    "speaker": "Orrel",
+    "text": "I'll need someone in Concord who can tell me what the official reports leave out. You know where to find me.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Elias Rook\nManhattan bar. Same view as the day I got here. This time I can afford the drink.",
+    "line": "Manhattan bar. Same view as the day I got here. This time I can afford the drink.",
+    "speaker": "Elias Rook",
+    "text": "Hearth bar. Same view as the day I got here. This time I can afford the drink.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Orrel\nForm up on the battleship. We need time to get the last transport off the ground.",
+    "line": "Form up on the battleship. We need time to get the last transport off the ground.",
+    "speaker": "Orrel",
+    "text": "Form up on the battleship. We need time to get the last transport off the ground.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Ward\nTransport away. The Night Ferry is holding her bay open on the far side.",
+    "line": "Transport away. The Night Ferry is holding her bay open on the far side.",
+    "speaker": "Ward",
+    "text": "Transport away. The Night Ferry is holding her bay open on the far side.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93
+    }
+  },
+  {
+    "key": "Kade\nThat surface fills the whole canopy. Work around the entrance. Four shield feeds.",
+    "line": "That surface fills the whole canopy. Work around the entrance. Four shield feeds.",
+    "speaker": "Kade",
+    "text": "That surface fills the whole canopy. Work around the entrance. Four shield feeds.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Orrel\nWe have the fleet's attention. Open the city shield while they're looking our way.",
+    "line": "We have the fleet's attention. Open the city shield while they're looking our way.",
+    "speaker": "Orrel",
+    "text": "We have the fleet's attention. Open the city shield while they're looking our way.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Senet\nThe network is reading you. Take the ship close enough for the artifact to answer.",
+    "line": "The network is reading you. Take the ship close enough for the artifact to answer.",
+    "speaker": "Senet",
+    "text": "The network is reading you. Take the ship close enough for the artifact to answer.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nI owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.",
+    "line": "I owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.",
+    "speaker": "Kade",
+    "text": "I owe a tug captain in Hearth a drink. Dock Control says he died yesterday.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Rook\nYou sound unconvinced.",
+    "line": "You sound unconvinced.",
+    "speaker": "Rook",
+    "text": "You sound unconvinced.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nHe called this morning to ask if he could bring his wife. Start with the approach beacon.",
+    "line": "He called this morning to ask if he could bring his wife. Start with the approach beacon.",
+    "speaker": "Kade",
+    "text": "He called this morning to ask if he could bring his wife. Start with the approach beacon.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nHear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "line": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "speaker": "Kojo Vale",
+    "text": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nI hear another engine behind yours.",
+    "line": "I hear another engine behind yours.",
+    "speaker": "Kade",
+    "text": "I hear another engine behind yours.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nTwenty-seven more. Nobody at the claims desk wants to hear that part.",
+    "line": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
+    "speaker": "Kojo Vale",
+    "text": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nStraight ahead. Get close enough to read its clock.",
+    "line": "Straight ahead. Get close enough to read its clock.",
+    "speaker": "Kade",
+    "text": "Straight ahead. Get close enough to read its clock.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kade\nSomebody else came for the recording. Watch your shields.",
+    "line": "Somebody else came for the recording. Watch your shields.",
+    "speaker": "Kade",
+    "text": "Somebody else came for the recording. Watch your shields.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Vale\nAh, there you are. First round's on whoever declared me dead.",
+    "line": "Ah, there you are. First round's on whoever declared me dead.",
+    "speaker": "Vale",
+    "text": "Ah, there you are. First round's on whoever declared me dead.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kojo Vale\nShe's forty-three years old. She rattles at eighty. If you see a blue flame, that's normal.",
+    "line": "She's forty-three years old. She rattles at eighty. If you see a blue flame, that's normal.",
+    "speaker": "Kojo Vale",
+    "text": "She's forty-three years old. She rattles at eighty. If you see a blue flame, that's normal.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Rook\nWhat would a bad flame look like?",
+    "line": "What would a bad flame look like?",
+    "speaker": "Rook",
+    "text": "What would a bad flame look like?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kojo Vale\nAda will tell you. Loudly.",
+    "line": "Ada will tell you. Loudly.",
+    "speaker": "Kojo Vale",
+    "text": "Ada will tell you. Loudly.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nThat's what he pays me for.",
+    "line": "That's what he pays me for.",
+    "speaker": "Ada Linn",
+    "text": "That's what he pays me for.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada Linn\nOur cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "line": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "speaker": "Ada Linn",
+    "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nCan you tell me who signed?",
+    "line": "Can you tell me who signed?",
+    "speaker": "Kade",
+    "text": "Can you tell me who signed?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ada Linn\nGive me the pieces of the claim buoy. I used to mend those things.",
+    "line": "Give me the pieces of the claim buoy. I used to mend those things.",
+    "speaker": "Ada Linn",
+    "text": "Give me the pieces of the claim buoy. I used to mend those things.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nHold close. At this speed you could walk alongside and sell us a paper.",
+    "line": "Hold close. At this speed you could walk alongside and sell us a paper.",
+    "speaker": "Vale",
+    "text": "Hold close. At this speed you could walk alongside and sell us a paper.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nCompany on the port side. They've painted over their tail numbers.",
+    "line": "Company on the port side. They've painted over their tail numbers.",
+    "speaker": "Ada",
+    "text": "Company on the port side. They've painted over their tail numbers.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nAll hands accounted for. I keep a pencil list now.",
+    "line": "All hands accounted for. I keep a pencil list now.",
+    "speaker": "Vale",
+    "text": "All hands accounted for. I keep a pencil list now.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nPeople think the orange paint means danger. It means the memory inside survives a furnace.",
+    "line": "People think the orange paint means danger. It means the memory inside survives a furnace.",
+    "speaker": "Ada Linn",
+    "text": "People think the orange paint means danger. It means the memory inside survives a furnace.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nYou might have mentioned that before I spent my morning in a scrapyard with a teaspoon.",
+    "line": "You might have mentioned that before I spent my morning in a scrapyard with a teaspoon.",
+    "speaker": "Kojo Vale",
+    "text": "You might have mentioned that before I spent my morning in a scrapyard with a teaspoon.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nI enjoyed your photographs.",
+    "line": "I enjoyed your photographs.",
+    "speaker": "Ada Linn",
+    "text": "I enjoyed your photographs.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada Linn\nUnderwriter's stamp, New London. Twenty-eight ships sold as one lot.",
+    "line": "Underwriter's stamp, New London. Twenty-eight ships sold as one lot.",
+    "speaker": "Ada Linn",
+    "text": "Underwriter's stamp, Crownwell. Twenty-eight ships sold as one lot.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Rook\nDate of sale?",
+    "line": "Date of sale?",
+    "speaker": "Rook",
+    "text": "Date of sale?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nSix hours before they left port.",
+    "line": "Six hours before they left port.",
+    "speaker": "Ada Linn",
+    "text": "Six hours before they left port.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada\nLook for a second pulse under the first. The casing's still spinning.",
+    "line": "Look for a second pulse under the first. The casing's still spinning.",
+    "speaker": "Ada",
+    "text": "Look for a second pulse under the first. The casing's still spinning.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada\nBring me both halves. The stamp lives in one and its time of issue in the other.",
+    "line": "Bring me both halves. The stamp lives in one and its time of issue in the other.",
+    "speaker": "Ada",
+    "text": "Bring me both halves. The stamp lives in one and its time of issue in the other.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nKeep the seals intact. We'll open them in front of witnesses.",
+    "line": "Keep the seals intact. We'll open them in front of witnesses.",
+    "speaker": "Kade",
+    "text": "Keep the seals intact. We'll open them in front of witnesses.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Marta Yarrow\nIf you're here about the convoy, you've been quoted the wrong price.",
+    "line": "If you're here about the convoy, you've been quoted the wrong price.",
+    "speaker": "Marta Yarrow",
+    "text": "If you're here about the convoy, you've been quoted the wrong price.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Kade\nI'm here for the passenger manifest, Ms Yarrow.",
+    "line": "I'm here for the passenger manifest, Ms Yarrow.",
+    "speaker": "Kade",
+    "text": "I'm here for the passenger manifest, Ms Yarrow.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Marta Yarrow\nThen you have the wrong building. We only count things you can insure.",
+    "line": "Then you have the wrong building. We only count things you can insure.",
+    "speaker": "Marta Yarrow",
+    "text": "Then you have the wrong building. We only count things you can insure.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Kojo Vale\nLot number seven includes an infirmary launch. My niece was working the night it sailed.",
+    "line": "Lot number seven includes an infirmary launch. My niece was working the night it sailed.",
+    "speaker": "Kojo Vale",
+    "text": "Lot number seven includes an infirmary launch. My niece was working the night it sailed.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Marta Yarrow\nAsk him what route he filed for that launch.",
+    "line": "Ask him what route he filed for that launch.",
+    "speaker": "Marta Yarrow",
+    "text": "Ask him what route he filed for that launch.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Kojo Vale\nLeeds. I filed Leeds. And I wasn't the only one who lied that day.",
+    "line": "Leeds. I filed Leeds. And I wasn't the only one who lied that day.",
+    "speaker": "Kojo Vale",
+    "text": "Greyhaven. I filed Greyhaven. And I wasn't the only one who lied that day.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nListen on the outgoing side. That's where the winning bid goes.",
+    "line": "Listen on the outgoing side. That's where the winning bid goes.",
+    "speaker": "Kade",
+    "text": "Listen on the outgoing side. That's where the winning bid goes.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Vale\nThose cutters have the same blank tails as the ones in Colorado.",
+    "line": "Those cutters have the same blank tails as the ones in Colorado.",
+    "speaker": "Vale",
+    "text": "Those cutters have the same blank tails as the ones in Red Mesa.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nThe receipt survived in its courier case. Bring it aboard.",
+    "line": "The receipt survived in its courier case. Bring it aboard.",
+    "speaker": "Ada",
+    "text": "The receipt survived in its courier case. Bring it aboard.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nThe heat went out in a workers' block. Our insurer wouldn't cover an evacuation without an inspector.",
+    "line": "The heat went out in a workers' block. Our insurer wouldn't cover an evacuation without an inspector.",
+    "speaker": "Kojo Vale",
+    "text": "The heat went out in a workers' block. Our insurer wouldn't cover an evacuation without an inspector.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nThe inspector came on Tuesday. It froze on Friday.",
+    "line": "The inspector came on Tuesday. It froze on Friday.",
+    "speaker": "Ada Linn",
+    "text": "The inspector came on Tuesday. It froze on Friday.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nSo we put the families down as spare pump assemblies. Half the freight rate.",
+    "line": "So we put the families down as spare pump assemblies. Half the freight rate.",
+    "speaker": "Kojo Vale",
+    "text": "So we put the families down as spare pump assemblies. Half the freight rate.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nAll twenty-eight ships were carrying people off the books.",
+    "line": "All twenty-eight ships were carrying people off the books.",
+    "speaker": "Ada Linn",
+    "text": "All twenty-eight ships were carrying people off the books.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nThen the public register never held a single passenger name.",
+    "line": "Then the public register never held a single passenger name.",
+    "speaker": "Kade",
+    "text": "Then the public register never held a single passenger name.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nThe night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Cambridge.",
+    "line": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Cambridge.",
+    "speaker": "Kojo Vale",
+    "text": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Scholar’s Reach.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Vale\nFollow the freighter. We haven't flown this run in daylight before.",
+    "line": "Follow the freighter. We haven't flown this run in daylight before.",
+    "speaker": "Vale",
+    "text": "Follow the freighter. We haven't flown this run in daylight before.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nI used to tap the housing twice for luck. You'll hear it.",
+    "line": "I used to tap the housing twice for luck. You'll hear it.",
+    "speaker": "Ada",
+    "text": "I used to tap the housing twice for luck. You'll hear it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nIf I get called to answer for the paperwork, fair enough. First we bring them back.",
+    "line": "If I get called to answer for the paperwork, fair enough. First we bring them back.",
+    "speaker": "Vale",
+    "text": "If I get called to answer for the paperwork, fair enough. First we bring them back.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nEvery jump gate sings a little flat. Cambridge is a third of a tone low. My students hate it.",
+    "line": "Every jump gate sings a little flat. Cambridge is a third of a tone low. My students hate it.",
+    "speaker": "Ena Senda",
+    "text": "Every jump gate sings a little flat. Scholar’s Reach is a third of a tone low. My students hate it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Rook\nYou can hear one ship in a whole gate?",
+    "line": "You can hear one ship in a whole gate?",
+    "speaker": "Rook",
+    "text": "You can hear one ship in a whole gate?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nNo. But a loose plate on Vale's infirmary launch plays a perfectly awful B.",
+    "line": "No. But a loose plate on Vale's infirmary launch plays a perfectly awful B.",
+    "speaker": "Ena Senda",
+    "text": "No. But a loose plate on Vale's infirmary launch plays a perfectly awful B.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena Senda\nThere. One bad note all the way through the gate to Kusari. They're under their own power.",
+    "line": "There. One bad note all the way through the gate to Kusari. They're under their own power.",
+    "speaker": "Ena Senda",
+    "text": "There. One bad note all the way through the gate to Jade Compact. They're under their own power.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nPlay it once more.",
+    "line": "Play it once more.",
+    "speaker": "Kojo Vale",
+    "text": "Play it once more.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nI've sent you the recording, Captain.",
+    "line": "I've sent you the recording, Captain.",
+    "speaker": "Ena Senda",
+    "text": "I've sent you the recording, Captain.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena\nThree recordings make a bearing. Two make a very convincing guess.",
+    "line": "Three recordings make a bearing. Two make a very convincing guess.",
+    "speaker": "Ena",
+    "text": "Three recordings make a bearing. Two make a very convincing guess.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena\nNow give me a note whose source we actually know.",
+    "line": "Now give me a note whose source we actually know.",
+    "speaker": "Ena",
+    "text": "Now give me a note whose source we actually know.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena\nThey're trying to make the whole observatory go quiet.",
+    "line": "They're trying to make the whole observatory go quiet.",
+    "speaker": "Ena",
+    "text": "They're trying to make the whole observatory go quiet.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena Senda\nThe tender's pilot is my brother. We haven't spoken in nine years.",
+    "line": "The tender's pilot is my brother. We haven't spoken in nine years.",
+    "speaker": "Ena Senda",
+    "text": "The tender's pilot is my brother. We haven't spoken in nine years.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Rook\nHow did you get him to answer?",
+    "line": "How did you get him to answer?",
+    "speaker": "Rook",
+    "text": "How did you get him to answer?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nI rang twice, waited, then rang again. We grew up with one bedroom door.",
+    "line": "I rang twice, waited, then rang again. We grew up with one bedroom door.",
+    "speaker": "Ena Senda",
+    "text": "I rang twice, waited, then rang again. We grew up with one bedroom door.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena Senda\nThe infirmary launch flashed a quarantine code. Customs sent the whole convoy to Kyushu.",
+    "line": "The infirmary launch flashed a quarantine code. Customs sent the whole convoy to Kyushu.",
+    "speaker": "Ena Senda",
+    "text": "The infirmary launch flashed a quarantine code. Customs sent the whole convoy to Azure Coast.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nWhat did the medical team find?",
+    "line": "What did the medical team find?",
+    "speaker": "Kade",
+    "text": "What did the medical team find?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ena Senda\nThey had the coordinates. Nobody ever ordered a medical team.",
+    "line": "They had the coordinates. Nobody ever ordered a medical team.",
+    "speaker": "Ena Senda",
+    "text": "They had the coordinates. Nobody ever ordered a medical team.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nMake a hole for the tender. Leave the cargo traffic room to turn.",
+    "line": "Make a hole for the tender. Leave the cargo traffic room to turn.",
+    "speaker": "Kade",
+    "text": "Make a hole for the tender. Leave the cargo traffic room to turn.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ena\nEasy on the throttle. My brother gets seasick in his own ship.",
+    "line": "Easy on the throttle. My brother gets seasick in his own ship.",
+    "speaker": "Ena",
+    "text": "Easy on the throttle. My brother gets seasick in his own ship.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nThe tender's in the clear. I've saved her a berth.",
+    "line": "The tender's in the clear. I've saved her a berth.",
+    "speaker": "Vale",
+    "text": "The tender's in the clear. I've saved her a berth.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kojo Vale\nMy niece's name is Nell. I don't think I've said it out loud to you.",
+    "line": "My niece's name is Nell. I don't think I've said it out loud to you.",
+    "speaker": "Kojo Vale",
+    "text": "My niece's name is Nell. I don't think I've said it out loud to you.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Rook\nTell me something I'll recognize.",
+    "line": "Tell me something I'll recognize.",
+    "speaker": "Rook",
+    "text": "Tell me something I'll recognize.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kojo Vale\nShe writes a seven with two crossbars. Her mother does it too.",
+    "line": "She writes a seven with two crossbars. Her mother does it too.",
+    "speaker": "Kojo Vale",
+    "text": "She writes a seven with two crossbars. Her mother does it too.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kojo Vale\nSeventy-seven. Look at all four little crossbars.",
+    "line": "Seventy-seven. Look at all four little crossbars.",
+    "speaker": "Kojo Vale",
+    "text": "Seventy-seven. Look at all four little crossbars.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nNell wrote her own transfer order. The captains took everyone out before the cutters came.",
+    "line": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
+    "speaker": "Kade",
+    "text": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nOf course she did. Always was the first sensible one in the family.",
+    "line": "Of course she did. Always was the first sensible one in the family.",
+    "speaker": "Kojo Vale",
+    "text": "Of course she did. Always was the first sensible one in the family.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nNo pressure signatures. The berths are cold. Try the emergency recorder.",
+    "line": "No pressure signatures. The berths are cold. Try the emergency recorder.",
+    "speaker": "Ada",
+    "text": "No pressure signatures. The berths are cold. Try the emergency recorder.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nGet the cases with the yellow handles. That's where crews keep written orders.",
+    "line": "Get the cases with the yellow handles. That's where crews keep written orders.",
+    "speaker": "Vale",
+    "text": "Get the cases with the yellow handles. That's where crews keep written orders.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena\nI can read the carbon impressions if the sheets got wet.",
+    "line": "I can read the carbon impressions if the sheets got wet.",
+    "speaker": "Ena",
+    "text": "I can read the carbon impressions if the sheets got wet.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Marta Yarrow\nYou have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
+    "line": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
+    "speaker": "Marta Yarrow",
+    "text": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Kade\nIdentical orders. Including the coffee ring on page four.",
+    "line": "Identical orders. Including the coffee ring on page four.",
+    "speaker": "Kade",
+    "text": "Identical orders. Including the coffee ring on page four.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Marta Yarrow\nTake that to a hearing. See how long a hearing takes.",
+    "line": "Take that to a hearing. See how long a hearing takes.",
+    "speaker": "Marta Yarrow",
+    "text": "Take that to a hearing. See how long a hearing takes.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Ena Senda\nYarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
+    "line": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
+    "speaker": "Ena Senda",
+    "text": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Rook\nAnd if they come home?",
+    "line": "And if they come home?",
+    "speaker": "Rook",
+    "text": "And if they come home?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nThen twenty-eight claimants get to sit across a table from her.",
+    "line": "Then twenty-eight claimants get to sit across a table from her.",
+    "speaker": "Kade",
+    "text": "Then twenty-eight claimants get to sit across a table from her.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ada\nThe courier can open the archive for exactly one bearer. Stay with it.",
+    "line": "The courier can open the archive for exactly one bearer. Stay with it.",
+    "speaker": "Ada",
+    "text": "The courier can open the archive for exactly one bearer. Stay with it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nFour armed arguments coming your way. The courier still needs a berth.",
+    "line": "Four armed arguments coming your way. The courier still needs a berth.",
+    "speaker": "Vale",
+    "text": "Four armed arguments coming your way. The courier still needs a berth.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nThe courier's dropped the seal for you. Get it before anybody bids on it.",
+    "line": "The courier's dropped the seal for you. Get it before anybody bids on it.",
+    "speaker": "Ada",
+    "text": "The courier's dropped the seal for you. Get it before anybody bids on it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada Linn\nWe can send it to the authorities or we can send it to everyone.",
+    "line": "We can send it to the authorities or we can send it to everyone.",
+    "speaker": "Ada Linn",
+    "text": "We can send it to the authorities or we can send it to everyone.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nI am the authorities, Ada.",
+    "line": "I am the authorities, Ada.",
+    "speaker": "Kade",
+    "text": "I am the authorities, Ada.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ada Linn\nGood. Saves us sending it twice.",
+    "line": "Good. Saves us sending it twice.",
+    "speaker": "Ada Linn",
+    "text": "Good. Saves us sending it twice.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nThirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.",
+    "line": "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.",
+    "speaker": "Kojo Vale",
+    "text": "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nThere's a reply from the launch itself. The ship can hear us. Can you hear her?",
+    "line": "There's a reply from the launch itself. The ship can hear us. Can you hear her?",
+    "speaker": "Ena Senda",
+    "text": "There's a reply from the launch itself. The ship can hear us. Can you hear her?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nI can. Nell says their water plant is down.",
+    "line": "I can. Nell says their water plant is down.",
+    "speaker": "Kojo Vale",
+    "text": "I can. Nell says their water plant is down.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena\nIt'll ask for an owner. Give it the courier seal.",
+    "line": "It'll ask for an owner. Give it the courier seal.",
+    "speaker": "Ena",
+    "text": "It'll ask for an owner. Give it the courier seal.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nHold the frequency open. The data's going out on ordinary freight weather.",
+    "line": "Hold the frequency open. The data's going out on ordinary freight weather.",
+    "speaker": "Kade",
+    "text": "Hold the frequency open. The data's going out on ordinary freight weather.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ada\nGet that transmission copy into a station log where a clerk can sign for it.",
+    "line": "Get that transmission copy into a station log where a clerk can sign for it.",
+    "speaker": "Ada",
+    "text": "Get that transmission copy into a station log where a clerk can sign for it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nLast time I came this far out, the locals bought our spare ice, then tried to sell it back as tea.",
+    "line": "Last time I came this far out, the locals bought our spare ice, then tried to sell it back as tea.",
+    "speaker": "Kojo Vale",
+    "text": "Last time I came this far out, the locals bought our spare ice, then tried to sell it back as tea.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nThey answered the distress call in four minutes. New London is still asking which form we filed.",
+    "line": "They answered the distress call in four minutes. New London is still asking which form we filed.",
+    "speaker": "Ena Senda",
+    "text": "They answered the distress call in four minutes. Crownwell is still asking which form we filed.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nI'll buy the tea.",
+    "line": "I'll buy the tea.",
+    "speaker": "Kojo Vale",
+    "text": "I'll buy the tea.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nWater plant's running. And I've finally got the refuge on a clear channel.",
+    "line": "Water plant's running. And I've finally got the refuge on a clear channel.",
+    "speaker": "Ena Senda",
+    "text": "Water plant's running. And I've finally got the refuge on a clear channel.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nTell them Second Shift is coming to tow them home.",
+    "line": "Tell them Second Shift is coming to tow them home.",
+    "speaker": "Kojo Vale",
+    "text": "Tell them Second Shift is coming to tow them home.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nThey've sent a reply. 'Bring cups.'",
+    "line": "They've sent a reply. 'Bring cups.'",
+    "speaker": "Ena Senda",
+    "text": "They've sent a reply. 'Bring cups.'",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada\nLook for the pressure cylinders. We can build the rest out of what we've got.",
+    "line": "Look for the pressure cylinders. We can build the rest out of what we've got.",
+    "speaker": "Ada",
+    "text": "Look for the pressure cylinders. We can build the rest out of what we've got.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Vale\nCargo secured. Keep pace with the tender until she clears the ice.",
+    "line": "Cargo secured. Keep pace with the tender until she clears the ice.",
+    "speaker": "Vale",
+    "text": "Cargo secured. Keep pace with the tender until she clears the ice.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nTail's getting crowded. Give the tender room to leave.",
+    "line": "Tail's getting crowded. Give the tender room to leave.",
+    "speaker": "Kade",
+    "text": "Tail's getting crowded. Give the tender room to leave.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Marta Yarrow\nI can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.",
+    "line": "I can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.",
+    "speaker": "Marta Yarrow",
+    "text": "I can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Rook\nThat sounds like a lot of paperwork.",
+    "line": "That sounds like a lot of paperwork.",
+    "speaker": "Rook",
+    "text": "That sounds like a lot of paperwork.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Marta Yarrow\nIt is. My husband is on one of those ships. Ask him who lent me the money.",
+    "line": "It is. My husband is on one of those ships. Ask him who lent me the money.",
+    "speaker": "Marta Yarrow",
+    "text": "It is. My husband is on one of those ships. Ask him who lent me the money.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999
+    }
+  },
+  {
+    "key": "Kojo Vale\nWe'll give him a seat at the hearing too.",
+    "line": "We'll give him a seat at the hearing too.",
+    "speaker": "Kojo Vale",
+    "text": "We'll give him a seat at the hearing too.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada Linn\nAll twenty-eight through. They're coming into Alaska in two columns, like they practiced it.",
+    "line": "All twenty-eight through. They're coming into Alaska in two columns, like they practiced it.",
+    "speaker": "Ada Linn",
+    "text": "All twenty-eight through. They're coming into Frostline in two columns, like they practiced it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kojo Vale\nThey've had quite a lot of time to practice.",
+    "line": "They've had quite a lot of time to practice.",
+    "speaker": "Kojo Vale",
+    "text": "They've had quite a lot of time to practice.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nAlaska wants somebody to sign responsibility for their entry. That'll be me.",
+    "line": "Alaska wants somebody to sign responsibility for their entry. That'll be me.",
+    "speaker": "Kade",
+    "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ena\nNell's little B is in there. Put the scanner on the beacon.",
+    "line": "Nell's little B is in there. Put the scanner on the beacon.",
+    "speaker": "Ena",
+    "text": "Nell's little B is in there. Put the scanner on the beacon.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nWe've got slow haulers and children aboard. Take the blockade apart.",
+    "line": "We've got slow haulers and children aboard. Take the blockade apart.",
+    "speaker": "Kade",
+    "text": "We've got slow haulers and children aboard. Take the blockade apart.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Vale\nFirst ship's underway. Stay on her wing. The rest will follow.",
+    "line": "First ship's underway. Stay on her wing. The rest will follow.",
+    "speaker": "Vale",
+    "text": "First ship's underway. Stay on her wing. The rest will follow.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nThe harbor master asked if these are freight arrivals or passenger arrivals.",
+    "line": "The harbor master asked if these are freight arrivals or passenger arrivals.",
+    "speaker": "Kade",
+    "text": "The harbor master asked if these are freight arrivals or passenger arrivals.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nTell him we'll unload the tea first. That'll give him time to think.",
+    "line": "Tell him we'll unload the tea first. That'll give him time to think.",
+    "speaker": "Kojo Vale",
+    "text": "Tell him we'll unload the tea first. That'll give him time to think.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ena Senda\nOne more thing, pilot. Turn your receiver up. They want to hear their names when they're called.",
+    "line": "One more thing, pilot. Turn your receiver up. They want to hear their names when they're called.",
+    "speaker": "Ena Senda",
+    "text": "One more thing, pilot. Turn your receiver up. They want to hear their names when they're called.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ada Linn\nTwenty-eight hulls. Six hundred and nineteen people. One passenger added during the crossing.",
+    "line": "Twenty-eight hulls. Six hundred and nineteen people. One passenger added during the crossing.",
+    "speaker": "Ada Linn",
+    "text": "Twenty-eight hulls. Six hundred and nineteen people. One passenger added during the crossing.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Ena Senda\nThe entry says 'Baby'. Is that enough for the register?",
+    "line": "The entry says 'Baby'. Is that enough for the register?",
+    "speaker": "Ena Senda",
+    "text": "The entry says 'Baby'. Is that enough for the register?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nIt's enough to get in the door.",
+    "line": "It's enough to get in the door.",
+    "speaker": "Kade",
+    "text": "It's enough to get in the door.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Kojo Vale\nRook. Manhattan. Two drinks, whenever it's convenient.",
+    "line": "Rook. Manhattan. Two drinks, whenever it's convenient.",
+    "speaker": "Kojo Vale",
+    "text": "Rook. Hearth. Two drinks, whenever it's convenient.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Kade\nThe last cutters are breaking cover. You have a clear line.",
+    "line": "The last cutters are breaking cover. You have a clear line.",
+    "speaker": "Kade",
+    "text": "The last cutters are breaking cover. You have a clear line.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Vale\nSecond Shift to all ships. Come across in your own time. We're all getting counted.",
+    "line": "Second Shift to all ships. Come across in your own time. We're all getting counted.",
+    "speaker": "Vale",
+    "text": "Second Shift to all ships. Come across in your own time. We're all getting counted.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96
+    }
+  },
+  {
+    "key": "Ada\nThat's the new clock. Let's see if it'll keep an honest minute.",
+    "line": "That's the new clock. Let's see if it'll keep an honest minute.",
+    "speaker": "Ada",
+    "text": "That's the new clock. Let's see if it'll keep an honest minute.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03
+    }
+  },
+  {
+    "key": "Kade\nWe're keeping both books. Bring yours inside.",
+    "line": "We're keeping both books. Bring yours inside.",
+    "speaker": "Kade",
+    "text": "We're keeping both books. Bring yours inside.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05
+    }
+  },
+  {
+    "key": "Ship computer\nIncoming missile. Deploy countermeasures.",
+    "line": "Incoming missile. Deploy countermeasures.",
+    "speaker": "Ship computer",
+    "text": "Incoming missile. Deploy countermeasures.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1
+    }
+  },
+  {
+    "key": "Lane control\nLane coupling confirmed. Maintain formation.",
+    "line": "Lane coupling confirmed. Maintain formation.",
+    "speaker": "Lane control",
+    "text": "Lane coupling confirmed. Maintain formation.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Lane control\nLane release confirmed. You have the controls.",
+    "line": "Lane release confirmed. You have the controls.",
+    "speaker": "Lane control",
+    "text": "Lane release confirmed. You have the controls.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04
+    }
+  },
+  {
+    "key": "Ship computer\nLane disengaged. Manual flight.",
+    "line": "Lane disengaged. Manual flight.",
+    "speaker": "Ship computer",
+    "text": "Lane disengaged. Manual flight.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1
+    }
+  }
+]

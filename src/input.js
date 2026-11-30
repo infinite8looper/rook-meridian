@@ -1,0 +1,53 @@
+'use strict';
+let lastPad=[],lastPadId='',lastMove=0,lastTouch=0,gameClock=0,saveDelay=0;
+function items(){return [...ui.querySelectorAll('button:not(:disabled),a[href]')].filter(e=>e.offsetParent!==null)}
+function ensurePadFocus(){if(!padActive)return;requestAnimationFrame(()=>{if(mode==='flight')return;let list=items();if(!list.includes(document.activeElement))list.find(e=>e.classList.contains('primary'))?.focus({preventScroll:true});if(!list.includes(document.activeElement))list[0]?.focus({preventScroll:true})})}
+function moveMenu(delta){let list=items();if(!list.length)return;let i=list.indexOf(document.activeElement);i=(i+delta+list.length)%list.length;list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest',inline:'nearest'})}
+function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=items().find(e=>e.classList.contains('primary'))||items()[0];c?.click()}
+function missionTarget(){let e=obj()||routeTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
+function changeView(){flight.view=flight.view==='chase'?'cockpit':'chase';prefs.cockpit=flight.view==='cockpit';cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
+function keyFlight(code,e){
+ switch(code){case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge)manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':findTarget();break;case 'KeyR':findTarget(true);break;case 'KeyQ':secondary();break;case 'KeyB':collect();break;case 'KeyE':interact();break;case 'F2':maneuver('goto');break;case 'F3':maneuver('dock');break;case 'F4':maneuver('formation');break;case 'KeyC':toggleCruise();break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');toggleCruise()}break;
+ case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'Space':flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'F5':changeView();break;
+ default:if(/^Digit[1-6]$/.test(code)){const n=Number(code.slice(-1))-1,bank=p.mounts||[p.gun];if(n<bank.length){flight.muted=flight.muted||{};flight.muted[n]=!flight.muted[n];notify('Mount '+(n+1)+' · '+(flight.muted[n]?'standby':'armed'))}}}
+}
+document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input[type=search]')||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+ if(mode==='flight'){if(['Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
+ else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
+ else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
+});
+document.addEventListener('keyup',e=>keys.delete(e.code));
+ui.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.target.closest('button,.tele,.gear,.obj,.targetpanel,.comms')){mouse.inside=false;return;}let r=ui.getBoundingClientRect();mouse.x=clamp((e.clientX-r.left)/r.width*2-1,-1,1);mouse.y=clamp((e.clientY-r.top)/r.height*2-1,-1,1);mouse.inside=true;if(mode==='flight'&&e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false});
+ui.addEventListener('pointerleave',()=>{mouse.inside=false;mouse.x=mouse.y=0});
+ui.addEventListener('pointerdown',e=>{AudioDeck.unlock();if(mode==='flight'&&!e.target.closest('button')){e.preventDefault();const rect=ui.getBoundingClientRect();mouse.x=2*(e.clientX-rect.left)/rect.width-1;mouse.y=2*(e.clientY-rect.top)/rect.height-1;mouse.inside=true;stick.active=false;if(e.button===2)mouse.fire=true;else if(e.button===0){mouse.steer=true;pickUnderPointer()}}});
+addEventListener('pointerup',()=>{mouse.fire=false;mouse.steer=false});addEventListener('pointercancel',()=>{mouse.fire=false;mouse.steer=false});ui.addEventListener('contextmenu',e=>e.preventDefault());
+ui.addEventListener('wheel',e=>{if(mode==='flight'){e.preventDefault();flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
+function releaseInputs(){keys.clear();mouse.fire=false;mouse.steer=false;Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
+addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}});
+addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
+function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pads&&Array.from(pads).find(x=>x?.connected);if(!gp){if(lastPadId){lastPadId='';lastPad=[];Object.assign(stick,{x:0,y:0,strafe:0,lift:0,fire:false,boost:false,throttle:0,active:false});padActive=false;if(mode==='flight'){openPage('pause');notify('Controller disconnected · flight paused')}}return}
+ const buttons=gp.buttons.map(b=>typeof b==='number'?b>.45:b.pressed||b.value>.48),down=i=>buttons[i]&&!lastPad[i],dz=v=>Math.abs(v||0)<.15?0:Math.sign(v)*(Math.abs(v)-.15)/.85;
+ if(lastPadId!==gp.id){lastPadId=gp.id;lastPad=buttons.map(()=>false);padActive=true;let e=$('#inputstatus');if(e)e.textContent='CONTROLLER CONNECTED';notify('Controller connected · '+gp.id.replace(/\s*\(.*/,'').slice(0,52));ensurePadFocus()}
+ const about=$('#aboutDialog[open]');if(about){let elems=[...about.querySelectorAll('button,a')],ix=elems.indexOf(document.activeElement);if(down(0))document.activeElement?.click();else if(down(1)||down(9))about.close();else if(down(12)||down(13))elems[(ix+(down(13)?1:-1)+elems.length)%elems.length]?.focus();lastPad=buttons;return}
+ const activity=buttons.some((v,i)=>v&&!lastPad[i])||gp.axes.some(v=>Math.abs(v)>.2);if(activity){stick.active=true;padActive=true;AudioDeck.unlock()}
+ if(mode==='flight'){
+  Object.assign(stick,{x:dz(gp.axes[0]),y:dz(gp.axes[1]),strafe:dz(gp.axes[2]),lift:-dz(gp.axes[3]),fire:!!buttons[7],boost:!!buttons[6],throttle:buttons[4]?0:(buttons[12]?1:0)-(buttons[13]?1:0)});
+  if(down(9))openPage('pause');else if(down(8)||down(17))openPage('map');else if(buttons[4]&&down(12))maneuver('goto');else if(buttons[4]&&down(13))maneuver('dock');else if(buttons[4]&&down(15))maneuver('formation');else if(buttons[4]&&down(14))manualFlight();else if(buttons[4]&&down(5)){const oldx=mouse.x,oldy=mouse.y;mouse.x=mouse.y=0;pickUnderPointer();mouse.x=oldx;mouse.y=oldy}else if(down(15))openPage('contacts');else if(down(14))missionTarget();else if(down(10))toggleCruise();else if(down(11))changeView();else if(down(5))findTarget();
+  else if(buttons[4]){if(down(0))useSupply('bat');if(down(1))useSupply('mine');if(down(2))useSupply('bot');if(down(3))useSupply('cm')}
+  else{if(down(0))interact();if(down(1))collect();if(down(2))secondary();if(down(3))findTarget(true)}
+ }else if(mode==='approach'){if(down(1)||down(0)||down(9))finishApproach()}else if(mode==='cine'){if(down(1)||down(9))advanceScene(true);else if(down(0))advanceScene()}
+ else {stick.fire=false;stick.boost=false;let axis=Math.abs(gp.axes[1])>.55?Math.sign(gp.axes[1]):Math.abs(gp.axes[0])>.55?Math.sign(gp.axes[0]):0;
+ if(mode==='station'&&counter.view?.el?.isConnected){let dx=dz(gp.axes[2]),dy=dz(gp.axes[3]);if(dx||dy){counter.spin=false;counter.heading+=dx*.048;counter.tilt=clamp(counter.tilt+dy*.038,-1.37,1.37)}}
+ if(down(1)||down(9))back();else if(down(0))focusedClick();else if(down(12)||down(14)){moveMenu(-1);lastMove=t}else if(down(13)||down(15)){moveMenu(1);lastMove=t}else if((axis||buttons[12]||buttons[13])&&t-lastMove>.25){moveMenu(axis||(buttons[12]?-1:1));lastMove=t}}
+ lastPad=buttons
+}
+function gameLoop(now){let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;lastRender=now;gameClock+=dt;pollPad(now/1000);
+ if(mode==='flight'){
+  let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
+  if(mode==='flight'){renderWorld(chaseCam(dt));overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
+ }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){animatePort(dt);viewerFrame(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}renderWorld(cinemaCam(),true);resizeOverlay()}
+ AudioDeck.tick(dt,{mode:mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':mode==='flight'?'flight':'menu',combat:mode==='flight'&&world.some(e=>e.kind==='enemy'&&dist(e.pos,flight.pos)<850),speed:flight?.speed||0,maxSpeed:p?ship().speed:94,threat:mode==='flight'&&localProfile?1-localProfile.security:0,boost:mode==='flight'&&flight.boost,cruise:mode==='flight'&&flight.cruise});
+ requestAnimationFrame(gameLoop)
+}
+try{renderer=new SpaceRenderer($('#space'));cfg();showHome();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

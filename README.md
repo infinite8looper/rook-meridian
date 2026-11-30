@@ -1,2 +1,68 @@
-# rook-meridian
-Open world space epic that runs in a browser!
+# Rook Meridian
+
+A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard or a gamepad, dock at ports, trade cargo, refit your ship, and follow two campaigns or independent contracts.
+
+## Play locally
+
+Use Python 3 to serve the repository:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Open **http://127.0.0.1:8080/**. The current game starts at `index.html`. `Rook-Meridian.html` is the unchanged original prototype, preserved as a backup at commit `9296e75`.
+
+Use a desktop browser with WebGL enabled. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
+
+## Flight controls
+
+| Action | Controls |
+| --- | --- |
+| Steer | Hold left mouse and drag; Space toggles continuous mouse flight |
+| Aim / fire | Mouse / right mouse or J |
+| Throttle | W / S or mouse wheel |
+| Strafe / lift | A / D, I / K |
+| Afterburner / cruise | Tab / C or Shift+W |
+| Engine kill / reverse | Z / X |
+| Select / closest hostile | Left click or T / R |
+| Go To / Dock / Formation | F2 / F3 / F4 |
+| Cancel maneuver or leave a lane | Esc or Free flight |
+| Interact / salvage / missile | E / B / Q |
+| Nanobots / shield battery | G / F |
+| Map / contacts / pause | M / L / F1 |
+| Cockpit / rear view | F5 / hold V |
+
+The in-game flight manual includes gamepad controls and weapon-mount bindings.
+
+## Current content
+
+- 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
+- Two 13-chapter campaigns and eight contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, and time trial.
+- The existing ship and weapon catalog plus three Meridian refit variants and three new weapons.
+- Continuous geometric rendering through flight, docking, launch, and dealer inspection.
+- Procedural engine, combat, and music audio; 253 recorded dialogue previews and character-specific speech fallback for other lines.
+
+The recordings currently use macOS system voices, not Breeze. See [voice production](docs/VOICE-PRODUCTION.md) for replacing them with finished takes. Browser fallback voices vary by device.
+
+## Screenshots
+
+Final gameplay screenshots will be captured after the pending visual verification pass. See [verification notes](docs/RESEARCH.md) for what has and has not been checked.
+
+## Development and GitHub Pages
+
+No package installation or runtime backend is required. Node.js 22+ is used for checks and packaging:
+
+```sh
+npm test
+npm run build
+```
+
+The build creates `dist/` with relative URLs, suitable for a GitHub Pages project URL. `.github/workflows/pages.yml` tests pull requests and builds/deploys `main`. Set the repository's Pages source to **GitHub Actions** before its first deployment. Do not upload only `index.html`; it needs `src/` and `assets/`.
+
+Source files are separated by system in `src/`; image/font/audio assets are in `assets/`. Rendering and simulation regression checks are in `tests/`. The unchanged single-file prototype is excluded from the published build.
+
+## Status and references
+
+This is an actively developed prototype. Full campaign playthroughs, detailed gameplay-video comparison, final screenshots, and cross-browser/controller validation remain to be completed. The game is not an exact reproduction of Freelancer's physics or campaign pacing. See [research and verification notes](docs/RESEARCH.md).
+
+The source repository includes an MIT license. Embedded font notices are retained in `assets/FONT-LICENSES.txt`. Freelancer is the reference game, developed by Digital Anvil and published by Microsoft; Rook Meridian is an independent project.

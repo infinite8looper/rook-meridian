@@ -1,0 +1,188 @@
+/* Campaign landmark silhouettes. Flight +Z is forward and +Y is up. */
+(() => {
+  'use strict';
+  const TAU=Math.PI*2;
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const scale=(a,n)=>[a[0]*n,a[1]*n,a[2]*n];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=v=>scale(v,1/(Math.hypot(...v)||1));
+  const midway=(a,b)=>scale(add(a,b),.5);
+  const mean=points=>scale(points.reduce(add,[0,0,0]),1/points.length);
+  const colorCache=new Map();
+  function rgb(color) {
+    if(Array.isArray(color))return color;
+    if(!colorCache.has(color)){const c=parseInt(color.slice(1),16);colorCache.set(color,[(c>>16)/255,((c>>8)&255)/255,(c&255)/255]);}
+    return colorCache.get(color);
+  }
+  const shade=(color,n)=>rgb(color).map(c=>Math.min(1,c*n));
+  const steel='#566273', titanium='#a4adad', dark='#222c38', amber='#ffb964', charcoal='#383f50', ice='#a4eaff';
+  function grow(seed) {let s=seed>>>0;return()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);}
+  function mesh(){return {p:[],n:[],c:[],e:[]};}
+  function tri(m,a,b,c,color,e=0,inside=null){
+    let n=cross(sub(b,a),sub(c,a)); if(inside&&dot(n,sub(a,inside))<0){const t=b;b=c;c=t;n=scale(n,-1);}
+    if(dot(n,n)<1e-14)return;n=unit(n);const col=rgb(color);
+    m.p.push(...a,...b,...c);m.n.push(...n,...n,...n);m.c.push(...col,...col,...col);m.e.push(e,e,e);
+  }
+  function quad(m,a,b,c,d,col,e=0,inside=null){tri(m,a,b,c,col,e,inside);tri(m,a,c,d,col,e,inside);}
+  function cap(m,ring,col,e,inside){for(let i=1;i<ring.length-1;i++)tri(m,ring[0],ring[i],ring[i+1],col,e,inside);}
+  function join(m,A,B,col,e=0){
+    const inside=midway(mean(A),mean(B));for(let i=0;i<A.length;i++){const j=(i+1)%A.length;quad(m,A[i],A[j],B[j],B[i],col,e,inside);}
+  }
+  function tube(m,a,b,r0,r1,col,n=8,e=0,angle=0){
+    const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.85?[1,0,0]:[0,1,0])),v=cross(axis,u),A=[],B=[];
+    for(let i=0;i<n;i++){const t=TAU*i/n+angle,d=add(scale(u,Math.cos(t)),scale(v,Math.sin(t)));A.push(add(a,scale(d,r0)));B.push(add(b,scale(d,r1)));}
+    join(m,A,B,col,e);const inside=midway(a,b);cap(m,A,col,e,inside);cap(m,B,col,e,inside);
+  }
+  function box(m,p,size,col,e=0,az=0){
+    const h=scale(size,.5),u=[Math.cos(az),0,-Math.sin(az)],v=[Math.sin(az),0,Math.cos(az)],
+      ring=y=>[[-1,-1],[-1,1],[1,1],[1,-1]].map(([x,z])=>add(add(add(p,scale(u,h[0]*x)),scale(v,h[2]*z)),[0,y,0])),A=ring(-h[1]),B=ring(h[1]);
+    join(m,A,B,col,e);cap(m,A,col,e,p);cap(m,B,col,e,p);
+  }
+  const radial=(a,r,y,t=0)=>[Math.cos(a)*r-Math.sin(a)*t,y,Math.sin(a)*r+Math.cos(a)*t];
+  const disc=(m,y0,y1,r0,r1,col,n=12,e=0)=>tube(m,[0,y0,0],[0,y1,0],r0,r1,col,n,e);
+  function ring(m,R,r,y,segments,col,e=0,start=0,end=TAU){
+    const section=a=>[radial(a,R+r,y-r),radial(a,R+r,y+r),radial(a,R-r,y+r),radial(a,R-r,y-r)];
+    for(let i=0;i<segments;i++){const A=section(start+(end-start)*i/segments),B=section(start+(end-start)*(i+1)/segments);join(m,A,B,col,e);}
+  }
+  function platform(){
+    const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
+    // Fixed armored base and rotating weapon cradle; the turret points along +Z.
+    disc(m,-.76,-.52,.28,.70,steel,8);disc(m,-.52,-.34,.70,1.03,dark,8);
+    disc(m,-.34,-.09,1.04,1.04,plate,8);disc(m,-.09,.03,1.04,.86,steel,8);
+    disc(m,.03,.17,.66,.66,dark,16);ring(m,.64,.026,.10,32,'#cf9461',.5);
+    disc(m,.17,.29,.69,.73,plate,8);disc(m,.29,.61,.73,.55,steel,8);
+    disc(m,.61,.68,.55,.43,plate,8);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8+Math.PI/8;
+      const q=radial(a,.97,-.21);box(m,q,[.37,.14,.085],dark,0,Math.PI/2-a);
+      const f=radial(a,1.02,-.21);box(m,f,[.23,.038,.016],i%2?amber:ice,.83,Math.PI/2-a);
+    }
+    for(let i=0;i<3;i++){
+      const a=TAU*i/3-.4, root=radial(a,.72,-.28),tip=radial(a,1.52,-.57),sole=radial(a,1.54,-.76);
+      tube(m,root,tip,.19,.14,steel,6);tube(m,radial(a,.61,-.49),radial(a,1.36,-.61),.069,.055,titanium,6);
+      tube(m,tip,sole,.16,.22,plate,6);tube(m,sole,add(sole,[0,-.052,0]),.21,.19,dark,6);
+      tube(m,add(sole,[0,-.06,0]),add(sole,[0,-.064,0]),.115,.115,ice,6,.89);
+    }
+    for(const s of [-1,1]){
+      box(m,[s*.32,.64,-.20],[.36,.25,.78],plate);box(m,[s*.32,.765,-.32],[.31,.055,.34],steel);
+      for(let j=0;j<4;j++)box(m,[s*.32,.799,-.48+j*.083],[.23,.022,.035],dark);
+      tube(m,[s*.58,.55,.10],[s*.63,.55,.10],.23,.20,charcoal,10);
+      tube(m,[s*.634,.55,.10],[s*.646,.55,.10],.131,.13,stripe,10);
+      const mount=[s*.33,.60,.14],breech=[s*.33,.60,.52],muzzle=[s*.33,.66,1.89];
+      tube(m,mount,breech,.181,.172,dark,8);tube(m,breech,muzzle,.12,.082,titanium,8);
+      for(const z of [.56,.67,.78,.89])tube(m,[s*.33,.604+(z-.56)*.043,z],[s*.33,.607+(z-.56)*.043,z+.063],.15,.144,steel,8);
+      tube(m,[s*.33,.644,1.49],[s*.33,.66,1.85],.10,.138,dark,8);
+      tube(m,[s*.33,.66,1.85],[s*.33,.663,1.92],.138,.125,titanium,8);
+      tube(m,[s*.33,.663,1.921],[s*.33,.663,1.928],.078,.079,'#1c252b',8);
+      tube(m,[s*.33,.663,1.929],[s*.33,.663,1.932],.029,.029,amber,8,.78);
+    }
+    box(m,[0,.77,-.49],[.22,.24,.27],dark);box(m,[0,.78,-.346],[.12,.059,.015],'#f74d46',.95);
+    tube(m,[-.53,.58,-.47],[-.53,.95,-.47],.028,.013,titanium,6);return m;
+  }
+  function arch(){
+    const m=mesh(),random=grow(5519),N=34,S=11,cliffs=[],centers=[],stone=['#786f68','#8c847b','#8d8274','#7c7369','#696764','#9b8b77'];
+    for(let i=0;i<=N;i++){
+      const f=i/N, a=-.54+(Math.PI+1.08)*f;
+      const ry=1.43+.13*Math.sin(3*a+.6),x=(1.54+.13*Math.cos(4*a))*Math.cos(a),y=ry*Math.sin(a)-.19,z=.13*Math.sin(2*a-.65);
+      const center=[x,y,z],ring=[],root=i===0||i===N?.36:i===1||i===N-1?.72:1,w=root*(.30+.13*Math.pow(Math.cos(a),2)+.09*Math.sin(a*4-.5));
+      for(let j=0;j<S;j++){
+        const phi=TAU*(j+(i%2)*.16)/S,noise=.84+random()*.33;
+        ring.push([x+Math.cos(phi)*Math.cos(a)*w*noise+.04*(random()-.5),y+Math.cos(phi)*Math.sin(a)*w*noise+.06*(random()-.5),z+Math.sin(phi)*w*(1.20+random()*.18)]);
+      }centers.push(center);cliffs.push(ring);
+    }
+    for(let i=0;i<N;i++){
+      const A=cliffs[i],B=cliffs[i+1],center=midway(centers[i],centers[i+1]);
+      for(let j=0;j<S;j++){
+        const k=(j+1)%S,lithology=stone[(Math.floor(j*.55)+Math.floor(i/6))%stone.length];
+        tri(m,A[j],A[k],B[k],shade(lithology,.89+random()*.18),0,center);
+        tri(m,A[j],B[k],B[j],shade(lithology,.89+random()*.19),0,center);
+      }
+    }
+    cap(m,cliffs[0],stone[1],0,centers[1]);cap(m,cliffs[N],stone[2],0,centers[N-1]);
+    // Splintered cliff faces and two chipped rock teeth at the edges of the opening.
+    for(let i=0;i<26;i++){
+      const index=2+Math.floor(random()*(N-4)),j=Math.floor(random()*S),pos=cliffs[index][j];
+      const outward=unit(sub(pos,centers[index]));const len=.11+random()*.15;
+      tube(m,sub(pos,scale(outward,.10)),add(pos,scale(outward,len)),.10+random()*.10,.022,stone[i%stone.length],4,0,.17*i);
+    }
+    for(const index of [0,N]){
+      const tip=centers[index],s=index===0?1:-1;
+      tube(m,add(tip,[0,.05,0]),add(tip,[-s*.12,-.40,.12]),.13,.019,stone[1],5);
+    }
+    const wall='#74858a',tiles='#364a58',red='#9a503c',roofEdge='#bcc0af';
+    function tower(x,y,z,k,floors){
+      box(m,[x,y-.10*k,z],[.48*k,.25*k,.45*k],tiles);
+      for(let f=0;f<floors;f++){
+        const s=k*(1-f*.13),cy=y+f*.28*k;
+        box(m,[x,cy+.09*k,z],[.35*s,.20*k,.33*s],wall);
+        for(const side of [-1,1]){
+          for(let w=-1;w<=1;w++){
+            box(m,[x+w*.088*s,cy+.125*k,z+side*.167*s],[.050*s,.046*k,.008*k],amber,.73);
+            box(m,[x+side*.177*s,cy+.125*k,z+w*.078*s],[.008*k,.045*k,.04*s],amber,.65);
+          }
+        }
+        const b=cy+.18*k, e=.27*s;
+        const low=[[-e,-e],[e,-e],[e,e],[-e,e]].map(([dx,dz])=>[x+dx,b,z+dz]);
+        const ridge=[[-e*.61,-e*.55],[e*.61,-e*.55],[e*.61,e*.55],[-e*.61,e*.55]].map(([dx,dz])=>[x+dx,b+.12*k,z+dz]);
+        join(m,low,ridge,tiles);cap(m,ridge,wall,0,[x,b,z]);
+        for(let j=0;j<4;j++)tube(m,low[j],low[(j+1)%4],.016*k,.016*k,roofEdge,4);
+      }
+      const peak=y+floors*.28*k;tube(m,[x,peak,z],[x,peak+.22*k,z],.021*k,.009*k,red,6);
+    }
+    box(m,[0,1.22,.01],[1.05,.23,.65],tiles);box(m,[0,1.345,.01],[1.10,.053,.68],roofEdge);
+    tower(-.10,1.37,.01,1.03,3);tower(.56,1.24,.04,.63,2);tower(-.66,1.13,-.05,.58,2);
+    for(const s of [-1,1]){
+      const path=[[.53,1.27],[.84,1.08],[1.10,.92],[1.34,.55],[1.48,.16],[1.55,-.16]];
+      const z=s>0?.34:.28;
+      for(let i=0;i<path.length;i++){
+        const [x,y]=path[i],p=[s*x,y,z];
+        box(m,p,[.21,.21,.30],wall);box(m,add(p,[0,.10,0]),[.24,.034,.34],tiles);
+        box(m,add(p,[0,.012,.154]),[.122,.036,.012],amber,.79);
+        if(i<path.length-1){
+          const [xx,yy]=path[i+1];const q=[s*xx,yy,z];
+          tube(m,p,q,.083,.081,steel,6);tube(m,add(p,[0,.081,.088]),add(q,[0,.079,.088]),.024,.024,red,6);
+        }
+      }
+      tower(s*1.22,.80,.04,.54,1);
+    }return m;
+  }
+  function nomad(){
+    const m=mesh(),enamel='#525472',purple='#7e75ab',vein='#a68cff',gem='#a089ed',light='#efe1ff';
+    // A tall cut crystal with asymmetric facet coloring, suspended within hooked outer spires.
+    const layers=[[-1.70,.015,0],[-1.12,.20,.15],[-.48,.32,.32],[.03,.48,.42],[.49,.35,.52],[.83,.17,.64],[1.24,.015,.72]],facets=7;
+    const sections=layers.map(([y,r,twist])=>Array.from({length:facets},(_,i)=>radial(TAU*i/facets+twist,r,y)));
+    for(let j=1;j<sections.length;j++){
+      const A=sections[j-1],B=sections[j],inside=[0,(layers[j][0]+layers[j-1][0])/2,0];
+      for(let i=0;i<facets;i++){
+        const k=(i+1)%facets;
+        tri(m,A[i],A[k],B[k],i%3===0?light:i%3===1?gem:'#705fd2',i%3===0?.39:.22,inside);
+        tri(m,A[i],B[k],B[i],i%3===0?'#bc93f4':i%3===1?'#937de5':'#8971bd',.25,inside);
+      }
+    }
+    // Darker fluted structural shells frame the self-lit crystal without hiding its outline.
+    for(let j=0;j<5;j++){
+      const phase=TAU*j/5,curve=[[-1.79,.10,.14],[-1.49,.44,.22],[-1.02,.85,.235],[-.45,1.04,.19],[.13,1.06,.134],[.64,1.02,.095],[1.15,.83,.067],[1.48,.59,.010]],ribs=[],strips=[];
+      for(let k=0;k<curve.length;k++){
+        const [y,r,w]=curve[k],a=phase+.64*k/(curve.length-1),center=radial(a,r,y);
+        const ring=[radial(a,r+w*.77,y),radial(a,r,y,w),radial(a,r-w*.70,y),radial(a,r,y,-w)];
+        ribs.push(ring);strips.push(radial(a,r+w*.79,y));
+        if(k>0){
+          join(m,ribs[k-1],ring,k%4===2?purple:enamel);
+          tube(m,strips[k-1],strips[k],.016+k*.002,.016+k*.002,vein,5,.76);
+        }
+        if(k===2)tube(m,radial(a,.15,y+.16),center,.098,.126,enamel,6);
+        if(k===4)tube(m,radial(a,r-.06,y),radial(a,.68,y+.28),.097,.021,purple,5);
+      }
+      const a=phase+.22;ring(m,1.23,.034,-.73,13,enamel,0,a,a+.89);
+      ring(m,1.233,.013,-.689,13,vein,.70,a+.04,a+.82);
+      const A=radial(a+.35,1.23,-.73),B=radial(a+.36,1.36,-.54),C=radial(a+.38,1.44,-.32);
+      tube(m,A,B,.043,.079,purple,5);tube(m,B,C,.078,.008,vein,5,.45);
+    }
+    disc(m,-1.83,-1.52,.10,.31,enamel,7);disc(m,-1.87,-1.83,.037,.10,vein,7,.70);
+    return m;
+  }
+  const cache={};
+  globalThis.Landmarks=Object.freeze({platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+})();
