@@ -1,0 +1,28 @@
+# Freelancer feature audit
+
+This is a working implementation audit, not a claim of complete Freelancer parity. Reference: [Digital Anvil / Microsoft pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), especially flight/combat, equipment, base services, and multiplayer. Further full-speed footage comparison and a content-by-content audit remain necessary.
+
+| Area | Current implementation | Remaining parity work |
+| --- | --- | --- |
+| Flight | Free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
+| Navigation | Go To, Dock, Formation, lanes, jump gates/holes, route chart | Lane disruption/repair and hostile interdiction; discovery-based chart visibility |
+| Combat | Lead indicator, six gun mounts, projectile guns, missiles, homing missiles, torpedoes, disruptors, mines, decoys | Turret-specific arcs and turret view, destructible hardpoints, richer enemy tactics and missile lock rules |
+| Equipment | Gun/launcher inventory and classes, armor/shield/reactor/drive/hold upgrades, nanobots and batteries | Distinct shield-generator technologies and damage interactions; thruster/mine/decoy hardware catalogs; equipment wear |
+| Economy | Regional quotes, commodity holds, purchase/sale, ship trade-in | Rank/reputation-gated stock and missions; broader smuggling consequences and cargo jettison |
+| Exploration | Mining, fixed wrecks, system travel; unique artifact archive added in expansion | Radiation, nebula visibility, minefields, volatile gas, hidden sensor contacts; more authored discoveries |
+| Factions | Standing, patrol chatter, customs, hostile responses, bar dialogue | Allied/enemy reputation propagation, faction-specific docking denial, paid information and bribes |
+| Missions | Eight procedural contract types, escort/race/scan/salvage/dock/kill stages | Assassination, prisoner capture, contraband destruction, multi-system procedural chains, stronger failure/checkpoint rules |
+| Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue | Full playthrough validation; authored staging, pacing and branching consequences; richer character animation |
+| Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
+| Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
+
+## Current expansion
+
+- 18 regional refits built on existing hull geometry, with separate handling, cargo, armor, colors and market availability.
+- Four beam families at classes 1/4/7: Sunline thermal, Ionshear shield-focused, Violet Lance long-range, Quarry cutting. Twelve additional regional projectile guns.
+- Eight expedition commodities with producer/consumer markets.
+- Twelve named artifacts with persistent research records, physical cargo, bar clues and resale.
+- Visible tractor tethers and traveling particles for loose cargo, wreck recovery and artifacts. Projectile weapons also gain longer tracers.
+- Partial wreck recovery retains remaining cargo for a later visit.
+
+These additions need browser visual verification before promotion to the live game. They do not close the remaining parity gaps above.

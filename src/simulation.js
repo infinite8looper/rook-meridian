@@ -22,7 +22,7 @@ function save(){if(!p||mode==='dead')return;p.last=Date.now();p.route=routeEnd;p
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
 function add(kind,name,pos,extra={}){let o=Object.assign({id:++entityId,kind,name,pos,vel:[0,0,0],yaw:0,pitch:0,roll:0,scale:1,r:5},extra);world.push(o);return o}
 function systemPath(a,b){if(a===b)return [a];let prev=new Map([[a,null]]),queue=[a];for(let i=0;i<queue.length;i++){let cur=queue[i];for(let n of systemByName(cur)?.links||[]){if(prev.has(n)||!systemByName(n))continue;prev.set(n,cur);if(n===b){let path=[b];while(prev.get(path[0])!==null)path.unshift(prev.get(path[0]));return path}queue.push(n)}}return []}
-function spawnLocal(restore=false){world=[];bolts=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;resetRegion();
+function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;resetRegion();
  const typeFor=i=>['terran','gas','ice','volcanic','desert'][(i+hash(s.name)%5)%5];
  const ports=(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]).filter(o=>o.name);
  const primary=ports.find(o=>o.name===s.planet||o.type==='planet'||o.kind==='planet'),hub=ports.find(o=>o.name===s.base&&(o.type||o.kind)!=='planet')||ports.find(o=>(o.type||o.kind)!=='planet');
@@ -46,7 +46,7 @@ function spawnLocal(restore=false){world=[];bolts=[];debris=[];eventsFX=[];focus
  for(let i=0;i<5;i++){let a=rand()*6.28;const e=add('traffic',['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'][i],[Math.sin(a)*(350+i*190),(rand()-.5)*140,200+Math.cos(a)*660],{r:i===2?13:6,scale:i===2?4.6:2.7,model:[5,1,7,8,6][i],yaw:a+1.2,t0:a,pace:18+i*2});e.home=e.pos.slice()}
  // Keep solid bodies disjoint: small ports must not spawn inside a planet.
  const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+e.id;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
- regionalTraffic();spawnWrecks();
+ regionalTraffic();spawnWrecks();spawnArtifacts();
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0}
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch);buildStage(false);if(!p.mission)focusId=routeTarget()?.id||world[0].id;
 }
@@ -102,7 +102,7 @@ function interact(e=target()||obj(),auto=false){if(!e){notify('Select a contact 
  case 'gate':case 'hole':case 'lane':transitStart(e);break;
  case 'wreck':searchWreck(e);break;
  case 'beacon':sound('scan');e.dead=true;flight.auto=null;progressStage();break;
- case 'salvage':if(e.mission){e.dead=true;flight.auto=null;sound('tractor');progressStage()}else if(load()<holdSize()){e.dead=true;p.cargo[e.good]=(p.cargo[e.good]||0)+1;sound('tractor');notify('Tractored · '+e.good);save()}else notify('Cargo hold full');break;
+ case 'salvage':if(e.mission){tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else if(load()<holdSize()){tractorEffect(e);e.dead=true;p.cargo[e.good]=(p.cargo[e.good]||0)+1;sound('tractor');notify('Tractored · '+e.good);save()}else notify('Cargo hold full');break;
  case 'traffic':case 'escort':case 'enemy':navigate(e);break;
  case 'rock':notify('Fire on the asteroid to release ore');break;
  case 'ring':if(!auto)navigate(e);break;
@@ -115,7 +115,7 @@ function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;c
  for(let i=0;i<mounts.length;i++){let g=U.guns[mounts[i]];if(!g||flight.muted?.[i]||(timers[i]||0)>simTime||flight.energy<g.energy)continue;flight.energy-=g.energy;timers[i]=simTime+1/g.rate;
  let speed=g.projectileSpeed||600,side=mounts.length===1?(flight.alternate?-2:2):(i-(mounts.length-1)/2)*1.45;flight.alternate=!flight.alternate;
  const frame=fireFrame(),origin=muzzleWorld(frame,side),solution=aimAt(frame,g,origin),axis=V.unit(V.sub(solution.hit,origin)),distance=dist(solution.hit,origin);
- launchBolt(origin,V.mul(axis,speed),{ttl:distance/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,radius:1.55,endpoint:solution.hit});fired=true;warm=warm||g.kind==='plasma'}
+ if(g.beam)fireBeam(origin,axis,g,i);else launchBolt(origin,V.mul(axis,speed),{ttl:distance/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,radius:1.55,endpoint:solution.hit});fired=true;warm=warm||g.kind==='plasma'}
  if(fired)sound(warm?'plasma':'laser')}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}let spec=U.secondaries[p.secondary],t=target();if(!t||t.kind!=='enemy'){t=nearest(world.filter(e=>!e.dead&&e.kind==='enemy'))}if(!t){notify('No hostile missile lock');return}
  const d=V.sub(t.pos,flight.pos);if(V.len(d)>1150){notify('Target outside missile range');return}p.missiles--;flight.missileCD=1.4;let axis=V.unit(d),speed=spec.kind==='torpedo'?165:250;launchBolt(forwardPoint(9),V.mul(axis,speed),{ttl:6.5,col:'#ffa664',radius:3.6,damage:spec.damage,track:spec.tracking+1.7,lock:t.id,speed,disrupt:spec.kind==='disruptor'});sound('missile')}
@@ -124,7 +124,7 @@ function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hul
  if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;let e=add('mine','Proximity mine',forwardPoint(-12),{scale:1.8,r:4,life:20});sound('mine');notify('Mine deployed')}save()}
 function takeHit(n){if(mode!=='flight'||warp)return;flight.lastHit=simTime;const was=p.shield,gain=prefs.difficulty==='Cadet'?.45:prefs.difficulty==='Ace'?1.35:.78;n*=gain;p.shield=Math.max(0,p.shield-n);p.hull=Math.max(0,p.hull-Math.max(0,n-was));shake=Math.max(shake,.35);flash=Math.min(.4,flash+.12);sound(was>0?'shield':'hit');if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function hurt(e,damage,shieldDamage){let shield=e.shield||0;e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(.05,1-shield/(shieldDamage||damage)):1);if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
- e.dead=true;effect3D('detonation',e.pos,e.capital||e.structure?90:40);burst(e.pos,'#ff9a4c',32,65);sound('explosion');p.kills++;p.credits+=85+p.chapter*12;let loot=U.goods[(hash(e.name)+p.kills)%U.goods.length].name;add('salvage',loot+' canister',e.pos.slice(),{good:loot,r:3,scale:2});if(e.mission&&step()?.kind==='kill')progressStage();else if(e.id===focusId){focusId=nearest(world.filter(v=>v.kind==='enemy'&&!v.dead))?.id||objectiveId} }
+ e.dead=true;effect3D('detonation',e.pos,e.capital||e.structure?90:40);burst(e.pos,'#ff9a4c',32,65);sound('explosion');p.kills++;p.credits+=85+p.chapter*12;let lootPool=U.goods.filter(g=>!g.artifact),loot=lootPool[(hash(e.name)+p.kills)%lootPool.length].name;add('salvage',loot+' canister',e.pos.slice(),{good:loot,r:3,scale:2});if(e.mission&&step()?.kind==='kill')progressStage();else if(e.id===focusId){focusId=nearest(world.filter(v=>v.kind==='enemy'&&!v.dead))?.id||objectiveId} }
 function segmentGap(a,b,point){const ab=V.sub(b,a),q=clamp(V.dot(V.sub(point,a),ab)/(V.dot(ab,ab)||1),0,1);return dist(V.add(a,V.mul(ab,q)),point)}
 function respawn(){p.hull=maxHull();p.shield=maxShield();p.credits=Math.max(0,p.credits-250);p.loc=null;p.port=null;spawnLocal();enterFlight();buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
@@ -132,7 +132,7 @@ function findTarget(enemyOnly=false){let contacts=world.filter(e=>!e.dead&&(enem
 function scanTarget(){const t=target();if(!t){notify('Select a contact first');return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
 function hail(){const e=target();if(!e)return;const role=e.kind==='enemy'?localProfile.rival:e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,e.kind==='enemy'?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 function updateFlight(dt){
- simTime+=dt;worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;spawnClock-=dt;if(radio)radio.time-=dt;shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
+ simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;spawnClock-=dt;if(radio)radio.time-=dt;shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
  if(updateTransit(dt))return;ambient(dt);
  if(warp){warp.age+=dt;if(warp.age>=warp.dur){const w=warp;warp=null;if(w.to)arrive(w.to);else{flight.pos=V.add(w.lane,[0,20,110]);flight.auto=null;flight.cam=null;flight.vel=[0,0,0];save()}}return}
  const f=flight,model=ship(),turn=model.turn*prefs.sens;f.missileCD=Math.max(0,f.missileCD-dt);f.fireCD=Math.max(0,f.fireCD-dt);

@@ -1,0 +1,15 @@
+/* Persistent unique discoveries, separate from cargo ownership. */
+function spawnArtifacts(){
+ p.artifacts=p.artifacts||{};
+ for(const a of U.artifacts.filter(a=>a.system===p.system&&!p.artifacts[a.id])){
+  const rand=seeded(a.id),pos=[-1400-rand()*500,180+rand()*220,-700-rand()*900];
+  add('wreck','Uncharted signal · '+a.name,pos,{entry:a.id,artifact:a.id,loot:a.name,amount:1,scale:5.1,r:14,model:29,roll:.6,yaw:rand()*6});
+ }
+}
+function recoverArtifact(e){const a=U.artifacts.find(a=>a.id===e.artifact);if(!a||p.artifacts?.[a.id])return;
+ if(load()>=holdSize()){notify('One cargo unit required to recover this artifact.');return}
+ p.artifacts=p.artifacts||{};p.artifacts[a.id]={system:p.system,recoveredAt:Date.now()};p.cargo[a.name]=(p.cargo[a.name]||0)+1;
+ tractorEffect(e);e.dead=true;flight.auto=null;log('Artifact recovered · '+a.name);sound('tractor');say(a.lore,'Scanner');notify('Discovery archived · '+a.name,5000);save();
+}
+function artifactArchive(){const found=U.artifacts.filter(a=>p.artifacts?.[a.id]);return '<div class="section"><h2>Discovery archive · '+found.length+' / '+U.artifacts.length+'</h2><p>Follow uncharted signals in Contacts. Recover artifacts with E or B at close range. Sell recovered cargo at a commodity exchange; its research record stays here.</p>'+found.map(a=>'<article class="card"><h3>'+esc(a.name)+'</h3><p>'+esc(a.lore)+'</p><small>Recovered in '+esc(a.system)+'</small></article>').join('')+'</div>'}
+function discoveryRumor(){const a=U.artifacts.find(a=>a.system===p.system&&!p.artifacts?.[a.id]);return a?'Survey crews report an uncharted signal in this system. Look for '+a.name+' in Contacts; reserve one unit of cargo space.':null}

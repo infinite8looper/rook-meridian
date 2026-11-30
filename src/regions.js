@@ -296,8 +296,9 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     if(/battleship|shipyard|freeport/i.test(p.name)||black)secondaries.push(3,8,11);
     if(["Crete","Tripoli Shipyard","Ruiz Base","Freeport 9","Order Anchorage","Toledo"].includes(p.name))secondaries.push(4,7,9);
     // Local refit yards stock the new scout; major markets offer heavier variants.
-    U.ships.forEach((ship,index)=>{if(ship.expansion&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
-    U.guns.forEach((gun,index)=>{if(gun.expansion&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
+    U.ships.forEach((ship,index)=>{if(ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
+    U.guns.forEach((gun,index)=>{if(gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
+    U.goods.forEach(g=>{if(g.expansion&&g.supply.includes(s.house))stock.push(g.name)});
     const result={ships,guns:guns.sort((a,b)=>U.guns[a].tier-U.guns[b].tier||a-b),
       secondaries:knownIndex(U.secondaries,secondaries),goods:goodsIndices(stock),exports:union(profileData.exports,special.exports),imports:union(profileData.imports,special.imports)};
     docks.set(p.name,result);return result;
@@ -310,6 +311,8 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     const ex=special.exports.includes(name),im=special.imports.includes(name);
     if(ex)return .53+localBias;
     if(im)return 1.74+localBias;
+    if(U.goods.find(g=>g.name===name)?.supply.includes(s.house))return .68+localBias;
+    if(U.goods.find(g=>g.name===name)?.demand.includes(s.house))return 1.52+localBias;
     if(d.exports.includes(name))return .72+localBias;
     if(d.imports.includes(name))return 1.43+localBias;
     return 1+localBias;

@@ -123,7 +123,7 @@ globalThis.Codex = (() => {
     return [table,typeof item==='number' ? list[item] : item];
   }
   function describe(type,item) {
-    const [table,r]=resolve(type,item); if(!r) return '';
+    const [table,r]=resolve(type,item); if(!r) return ''; if(r.description)return Registry.text(r.description);
     if(table==='ships') return Registry.text(hulls[r.registry]) || `${r.maker} ${r.role.toLowerCase()} with ${r.mounts} forward mounts and space for ${r.cargo} freight units.`;
     if(table==='goods') return cargo[r.name] || 'Compare the local buy quote against the price a destination port is paying.';
     if(table==='secondaries') return Registry.text(launchers[r.registry]) || 'A guided secondary weapon. Each launch consumes one round from the ship’s stores.';

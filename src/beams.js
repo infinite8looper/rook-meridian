@@ -1,0 +1,18 @@
+'use strict';
+let beamShots=[];
+function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
+function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
+ for(const e of world){if(e.dead||!['enemy','rock','traffic','station','planet','wreck'].includes(e.kind))continue;const t=raySphere(origin,axis,e.pos,e.r);if(t!==null&&t<range){range=t;hit=e}}
+ const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
+ if(hit?.kind==='enemy')hurt(hit,spec.damage,spec.shieldDamage);
+ if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;for(let i=0;i<(hit.ore||1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
+ if(hit?.kind==='traffic'&&target()?.id===hit.id){p.rep[sys().house]=clamp((p.rep[sys().house]||0)-8,-100,100);hit.kind='enemy';hit.health=hit.maxHealth=70;hit.shield=30;hit.t0=0;hit.slow=0;hit.fire=1;hit.mission=false;say('Unprovoked attack logged.',sys().house+' dispatch');save()}
+}
+function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
+function renderBeams(r){
+ // Longer, depth-tested tracers make projectile weapons readable in motion.
+ for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const from=b.tractor?forwardPoint(3):b.from,fade=Math.min(1,(b.life-age)*8);r.beam(from,b.to,b.color,b.width*fade);
+  if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
+ }
+}

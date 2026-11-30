@@ -40,11 +40,16 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings.
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and eight contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, and time trial.
-- The existing ship and weapon catalog plus three Meridian refit variants and three new weapons.
+- 52 ship configurations (including regional refits using existing hull geometry), 188 primary weapons, and 12 secondary launchers.
+- Four beam-weapon families, visible tractor tethers, eight expedition trade goods, and 12 unique recoverable artifacts with a persistent discovery archive.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Procedural engine, combat, and music audio; 253 recorded dialogue previews and character-specific speech fallback for other lines.
 
 The recordings currently use macOS system voices, not Breeze. See [voice production](docs/VOICE-PRODUCTION.md) for replacing them with finished takes. Browser fallback voices vary by device.
+
+Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
+
+See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
 ## Screenshots
 

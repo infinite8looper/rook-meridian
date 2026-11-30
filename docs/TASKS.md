@@ -23,3 +23,13 @@
 - [x] Enable GitHub Pages, publish the tested prototype, and verify public home screen and 3D flight in Chrome.
 
 Browser note: native Chrome automation follows the active window. Keep the game window foregrounded during testing; do not inspect unrelated windows to find it.
+
+## Expansion verification
+
+- [x] Add regional refits, projectile weapons, four beam families, and expedition trade goods.
+- [x] Add unique artifact recovery, bar clues and persistent discovery archive.
+- [x] Add tractor tethers and longer projectile tracers.
+- [x] Preserve remaining cargo after partial wreck recovery.
+- [x] Document feature parity gaps in FEATURE-PARITY.md.
+- [ ] Visually verify beams, tractor recovery, archive, dealer stock and market quotes in Chrome.
+- [ ] Publish expansion after visual verification.

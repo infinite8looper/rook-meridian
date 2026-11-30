@@ -14,3 +14,44 @@
  ];
  for(const weapon of weapons)U.guns.push({...weapon,expansion:true});
 })();
+
+/* Regional refits reuse proven hull geometry, with distinct handling and roles. */
+(()=>{
+ const U=Universe,regions=['Liberty','Bretonia','Kusari','Rheinland','Border Worlds','Edge Worlds'];
+ const families=[['Lantern','Liberty',5,7,'#70c5ed'],['Briar','Bretonia',8,10,'#c8af70'],['Kestrel','Kusari',11,13,'#e8799f'],['Anvil','Rheinland',14,16,'#8dbb84'],['Wayfarer','Border Worlds',20,23,'#b090de'],['Tempest','Edge Worlds',24,29,'#de815b']];
+ for(const [name,region,fighter,freighter,livery] of families){
+  for(const [suffix,base,stats] of [
+   ['Interceptor',fighter,{hull:1.05,shield:1.12,cargo:.8,speed:1.12,turn:1.1,price:1.8}],
+   ['Vanguard',fighter,{hull:1.65,shield:1.5,cargo:1.2,speed:.96,turn:.84,price:3.1}],
+   ['Expedition',freighter,{hull:1.35,shield:1.35,cargo:1.25,speed:1.03,turn:.96,price:2.4}]
+  ]){const b=U.ships[base],ship={...b,name:name+' '+suffix,registry:name+' '+suffix,maker:region+' frontier yards',region,livery,expansion:true,role:suffix==='Expedition'?'Freighter':suffix==='Interceptor'?'Light fighter':'Heavy fighter'};
+   for(const [key,mult] of Object.entries(stats))ship[key]=key==='turn'?+(b[key]*mult).toFixed(2):Math.round(b[key]*mult);
+   ship.weaponClass=Math.min(10,b.weaponClass+(suffix==='Vanguard'?2:1));ship.price=Math.max(4800,ship.price);ship.description=suffix==='Expedition'?'Long-range cargo refit with reinforced shielding and expanded stores. Its large hold rewards planned trading routes.':suffix==='Interceptor'?'Fast interception refit. Trades cargo volume for speed and a responsive helm.':'Armored escort refit. Stronger shields and heavier mounts come at the cost of turning response.';U.ships.push(ship);
+  }
+ }
+ const beamFamilies=[
+  ['Sunline','laser','#ffca63',9,8,2.4,900,12,.24,'A narrow amber thermal beam: efficient sustained hull damage.'],
+  ['Ionshear','pulse','#5deeff',3,23,3.2,720,12,.38,'A broad cyan ion beam: strips shields rapidly, but does little hull damage.'],
+  ['Violet Lance','tachyon','#ca95ff',42,32,12,1400,3,.3,'A long violet beam: powerful discrete shots with high reactor demand.'],
+  ['Quarry','plasma','#9bff8d',17,5,4,520,8,.55,'A thick green cutting beam for mining and close-range hull damage.']
+ ];
+ for(const [family,kind,color,damage,shieldDamage,energy,range,rate,width,description] of beamFamilies)for(let tier of [1,4,7]){const power=1+(tier-1)*.22;U.guns.push({name:family+' '+['I','','','IV','','','VII'][tier-1],registry:family+' '+tier,kind,tier,color,damage:Math.round(damage*power),shieldDamage:Math.round(shieldDamage*power),energy:+(energy*power).toFixed(1),range,rate,projectileSpeed:100000,price:Math.round(1100+tier*tier*390),beam:true,beamWidth:width,beamLife:rate<=3?.18:.11,description,expansion:true});}
+ for(let r=0;r<regions.length;r++)for(let tier of [3,6]){const kind=r%2?'neutron':'photon';U.guns.push({name:['Daybreak','Bramble','Petal','Forge','Crosswind','Ember'][r]+' '+tier,registry:'Meridian '+r+' '+tier,kind,tier,damage:18+tier*6,shieldDamage:16+tier*5,energy:6+tier*2,rate:3.3,price:900+tier*tier*270,color:['#ffc96b','#8cf8b5'][r%2],projectileSpeed:680+r*35,range:850+r*40,expansion:true,region:regions[r]});}
+ const cargo=[['Survey Drones',340,0,4],['Habitat Seeds',215,1,5],['Cryogenic Cells',425,2,0],['Fusion Lattices',610,3,2],['Salvage Robotics',375,4,1],['Deepfield Sensors',690,5,3],['Medical Cultures',285,0,5],['Radiation Liners',195,3,4]];
+ for(const [name,base,s,d] of cargo)U.goods.push({name,base,supply:[regions[s]],demand:[regions[d]],expansion:true,description:'Specialist expedition cargo. Produced in '+regions[s]+' and in demand in '+regions[d]+'. Compare destination quotes before loading a full hold.'});
+ U.artifacts=[
+ ['Meridian Lens','New York','A crystalline lens that resolves stars absent from current navigation charts.'],
+ ['Tidal Archive','California','Layered ceramic plates preserve the tidal history of an ocean that no longer exists.'],
+ ['Pilgrim Compass','Colorado','A compass that points toward an ancient relay rather than magnetic north.'],
+ ['Choir Seed','Texas','An inert resonator bearing twelve interlocking frequency channels.'],
+ ['Verdant Memory','New London','A sealed botanical memory containing extinct pollen signatures.'],
+ ['Clockwork Pearl','Cambridge','Concentric shells turn without any visible bearing or power source.'],
+ ['Winter Cipher','New Tokyo','A patterned alloy encodes a sequence in changes of temperature.'],
+ ['Silent Bell','Hokkaido','A bell-shaped field coil suppresses nearby electronic noise.'],
+ ['Cinder Tablet','New Berlin','Heat-resistant script describes an evacuation from a binary star.'],
+ ['Folded Horizon','Frankfurt','An optical lattice repeats distant horizons at impossible angles.'],
+ ['Wanderer Seal','Omega-3','A transit seal minted by a civilization absent from every registry.'],
+ ['Last Dawn Prism','Omicron Theta','The prism retains a faint spectrum from an unknown stellar event.']
+ ].map(([name,system,lore],i)=>({id:'relic-'+i,name,system,lore,base:1800+i*430}));
+ for(const a of U.artifacts)U.goods.push({name:a.name,base:a.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:a.lore+' Unique expedition recovery; its discovery remains in your archive even after sale.'});
+})();
