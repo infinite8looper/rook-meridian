@@ -40,3 +40,7 @@ A local Chrome pass confirmed the unified geometric flight view and completed a 
 [Breeze TTS 2 official inference project](https://github.com/breezeblue-ai/breeze-tts) supports voice design and reference-guided generation. The documented runtime requires Linux, a CUDA GPU, and a checkpoint. Its model/output terms differ from its Apache-licensed source code; check the model terms before using generated takes in a commercial release.
 
 The shipped recordings currently use local macOS system voices as preview takes. They are not Breeze output. The runtime uses a clip manifest and falls back to stable character-specific Web Speech voices, with captions in both cases. No model weights or credentials ship to the browser.
+
+## Published prototype
+
+[GitHub Pages game](https://infinite8looper.github.io/rook-meridian/) is enabled with the Actions workflow. Run `46522234779` passed tests, built the static artifact, and deployed revision `2b13b89`. A fresh public-origin Chrome session loaded the home artwork and entered 3D free flight with HUD, meshes, planet textures, and caption rendering. Public saves are separate from localhost. This is a prototype deployment, not completion of the remaining campaign, controller, voice-quality, or full-speed animation checks.

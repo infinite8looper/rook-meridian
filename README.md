@@ -2,6 +2,8 @@
 
 A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard or a gamepad, dock at ports, trade cargo, refit your ship, and follow two campaigns or independent contracts.
 
+[**Play Rook Meridian in your browser**](https://infinite8looper.github.io/rook-meridian/)
+
 ## Play locally
 
 Use Python 3 to serve the repository:
@@ -63,7 +65,7 @@ npm test
 npm run build
 ```
 
-The build creates `dist/` with relative URLs, suitable for a GitHub Pages project URL. `.github/workflows/pages.yml` tests pull requests and builds/deploys `main`. Set the repository's Pages source to **GitHub Actions** before its first deployment. Do not upload only `index.html`; it needs `src/` and `assets/`.
+The build creates `dist/` with relative URLs, suitable for a GitHub Pages project URL. `.github/workflows/pages.yml` tests pull requests and builds/deploys `main`. The repository's Pages source is configured as **GitHub Actions**. Do not upload only `index.html`; it needs `src/` and `assets/`.
 
 Source files are separated by system in `src/`; image/font/audio assets are in `assets/`. Rendering and simulation regression checks are in `tests/`. The unchanged single-file prototype is excluded from the published build.
 

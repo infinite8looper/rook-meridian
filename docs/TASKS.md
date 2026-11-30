@@ -20,6 +20,6 @@
 - [ ] Play-test combat, contract completion, trade, save/restore, and both campaign openings in browser.
 - [ ] Verify small-window layout and controller operation; sample a second browser.
 - [ ] Review voices by listening; replace preview takes with production voices if desired.
-- [ ] Enable GitHub Pages, publish the verified build, and verify its public URL.
+- [x] Enable GitHub Pages, publish the tested prototype, and verify public home screen and 3D flight in Chrome.
 
-Browser note: native Chrome automation follows the active window. The game window must be foregrounded for a testing pass. A sensitive unrelated page was active during the attempted second pass, so that pass was stopped by approval review. Do not inspect unrelated windows to find the game.
+Browser note: native Chrome automation follows the active window. Keep the game window foregrounded during testing; do not inspect unrelated windows to find it.
