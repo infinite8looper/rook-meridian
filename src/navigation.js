@@ -79,7 +79,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;
  const near=V.add(port.pos,V.mul(axis,port.r+18)),far=V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
- if(!dock){f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
+ if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
  f.sequence={kind,port,done,t:0,duration:3.8,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
  mode='approach';page='';setBackdrop('');ui.className='';

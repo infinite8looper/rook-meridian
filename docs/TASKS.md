@@ -14,8 +14,9 @@
 - [x] Rewrite README controls, feature descriptions, and development/deployment instructions.
 - [x] Inspect sampled frames from three downloaded Freelancer footage sections; record timestamped observations.
 - [ ] Compare full-speed flight and completed station docking with the unmodified game.
-- [ ] Re-test the final graphics/HUD/voice changes in the browser.
-- [ ] Capture actual screenshots of flight, port, and ship dealer; add them to README.
+- [x] Re-test graphics/HUD, docking, launch, dealer controls, and commodity trading in Chrome.
+- [ ] Listen to voice playback and verify cinematic timing.
+- [x] Capture actual screenshots of flight, port, and ship dealer; add them to README.
 - [ ] Play-test combat, contract completion, trade, save/restore, and both campaign openings in browser.
 - [ ] Verify small-window layout and controller operation; sample a second browser.
 - [ ] Review voices by listening; replace preview takes with production voices if desired.

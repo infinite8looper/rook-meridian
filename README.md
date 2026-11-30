@@ -46,7 +46,13 @@ The recordings currently use macOS system voices, not Breeze. See [voice product
 
 ## Screenshots
 
-Final gameplay screenshots will be captured after the pending visual verification pass. See [verification notes](docs/RESEARCH.md) for what has and has not been checked.
+Captured from the running browser build.
+
+![Flight in the Meridian system](docs/screenshots/flight.png)
+
+![Waystation Nine concourse](docs/screenshots/port.png)
+
+![Interactive ship dealer](docs/screenshots/dealer.png)
 
 ## Development and GitHub Pages
 
@@ -63,6 +69,6 @@ Source files are separated by system in `src/`; image/font/audio assets are in `
 
 ## Status and references
 
-This is an actively developed prototype. Full campaign playthroughs, detailed gameplay-video comparison, final screenshots, and cross-browser/controller validation remain to be completed. The game is not an exact reproduction of Freelancer's physics or campaign pacing. See [research and verification notes](docs/RESEARCH.md).
+This is an actively developed prototype. Full campaign playthroughs, detailed gameplay-video comparison, full-speed animation comparison, and cross-browser/controller validation remain to be completed. The game is not an exact reproduction of Freelancer's physics or campaign pacing. See [research and verification notes](docs/RESEARCH.md).
 
 The source repository includes an MIT license. Embedded font notices are retained in `assets/FONT-LICENSES.txt`. Freelancer is the reference game, developed by Digital Anvil and published by Microsoft; Rook Meridian is an independent project.
