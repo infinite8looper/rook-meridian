@@ -109,7 +109,7 @@ VoiceDesign supports natural-language performance directions ([upstream implemen
 
 ## Hearth and Foundry performances
 
-The current recording catalog contains 402 installed MP3s across 34 identities. The Hearth meetings use 18 takes for the two conversations and two further Kade takes for the Chapter 2 callbacks. Rook and Kade use their conversational audition references for these scenes. Search the listening page for the bartender, equipment clerk, Alder, Iona, or Kestrel Four to hear the five additional voices. Cinder 19, Slate Lead and Linden Lead have separate recorded voices for the second sortie. The return flight uses nine additional takes from Ward, Rook and Kade, including the order to leave the depot. The three supporting patrol voices’ references and exact transcripts are in `docs/voice-auditions/supporting-cast/`.
+The current recording catalog contains 437 installed MP3s across 36 identities. The Hearth meetings use 18 takes for the two conversations and two further Kade takes for the Chapter 2 callbacks. Rook and Kade use their conversational audition references for these scenes. Search the listening page for the bartender, equipment clerk, Alder, Iona, or Kestrel Four to hear the five additional voices. Cinder 19, Slate Lead and Linden Lead have separate recorded voices for the second sortie. The return flight uses nine additional takes from Ward, Rook and Kade, including the order to leave the depot. The three supporting patrol voices’ references and exact transcripts are in `docs/voice-auditions/supporting-cast/`.
 
 Use `--scene hearth` with the Qwen recorder to select the recruitment dialogue and its callbacks. Add `--missing-only` to record newly cataloged lines while preserving existing performances. Runtime radio lines outside the catalog still need recording. Speech-recognition checks cover wording, while acting and timing require listening in game.
 
@@ -121,3 +121,5 @@ The outer customs watch and Verdant Reach defense add sixteen takes. Merrit Fenn
 
 
 The prisoner transport uses 27 additional recordings for Ashby, Rook, Ward, Kade, Slate Lead and lane control. These cover the artifact conversation, beacon check, change of berth, patrol scramble, ship identification and medical transfer. The MP3s play directly from GitHub Pages.
+
+The return to Hearth and Copper Reach adds 35 takes, including a new voice for freight engineer Milo Rell and a separate Meridian Wire newsreader. Rook has two recorded accounts of the gate interception. His account depends on whether the lighter survives. The new synthetic cast references are under `docs/voice-auditions/supporting-cast/`.

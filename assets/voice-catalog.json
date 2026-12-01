@@ -667,6 +667,74 @@
     }
   },
   {
+    "key": "Kade\nI kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
+    "line": "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
+    "speaker": "Kade",
+    "text": "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nWho had the authority to do that?",
+    "line": "Who had the authority to do that?",
+    "speaker": "Elias Rook",
+    "text": "Who had the authority to do that?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nPeople in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.",
+    "line": "People in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.",
+    "speaker": "Kade",
+    "text": "People in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Meridian Wire\nConcord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.",
+    "line": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.",
+    "speaker": "Meridian Wire",
+    "text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
     "key": "Elias Rook\nThe news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
     "line": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
     "speaker": "Elias Rook",
@@ -682,6 +750,23 @@
       "id": "Elias Rook",
       "slot": 0,
       "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nYou spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
+    "line": "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
+    "speaker": "Kade",
+    "text": "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -748,6 +833,58 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, I’m back in Meridian. Come to the Hearth arrivals bar when you can. I have news about Ashby.",
+    "line": "Rook, I’m back in Meridian. Come to the Hearth arrivals bar when you can. I have news about Ashby.",
+    "speaker": "Kade",
+    "text": "Rook, I’m back in Meridian. Come to the Hearth arrivals bar when you can. I have news about Ashby.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, they moved my assignment. Ashby gave us a location. I can explain in person at the terraforming station on California Minor. I need an independent pilot for this.",
+    "line": "Rook, they moved my assignment. Ashby gave us a location. I can explain in person at the terraforming station on California Minor. I need an independent pilot for this.",
+    "speaker": "Kade",
+    "text": "Rook, they moved my assignment. Ashby gave us a location. I can explain in person at the terraforming station on Copper Reach. I need an independent pilot for this.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nI need to tell Kade what happened at that gate.",
+    "line": "I need to tell Kade what happened at that gate.",
+    "speaker": "Elias Rook",
+    "text": "I need to tell Kade what happened at that gate.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -6083,6 +6220,455 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Milo Rell\nRook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn’t stop shaking.",
+    "line": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn’t stop shaking.",
+    "speaker": "Milo Rell",
+    "text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn’t stop shaking.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    }
+  },
+  {
+    "key": "Milo Rell\nI called two people who sat across from us. Both their rooms are empty. Somebody has been following my ship since I left the dock.",
+    "line": "I called two people who sat across from us. Both their rooms are empty. Somebody has been following my ship since I left the dock.",
+    "speaker": "Milo Rell",
+    "text": "I called two people who sat across from us. Both their rooms are empty. Somebody has been following my ship since I left the dock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    }
+  },
+  {
+    "key": "Milo Rell\nMeet me on Los Angeles. The old fish market has a place where they used to weigh the catch. I’ll have our half of the passenger ledger.",
+    "line": "Meet me on Los Angeles. The old fish market has a place where they used to weigh the catch. I’ll have our half of the passenger ledger.",
+    "speaker": "Milo Rell",
+    "text": "Meet me on Willow Reach. The old fish market has a place where they used to weigh the catch. I’ll have our half of the passenger ledger.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    }
+  },
+  {
+    "key": "Shear One\nLighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.",
+    "line": "Lighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.",
+    "speaker": "Shear One",
+    "text": "Lighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Milo Rell\nI’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.",
+    "line": "I’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.",
+    "speaker": "Milo Rell",
+    "text": "I’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    }
+  },
+  {
+    "key": "Shear One\nAll sections, release on the marked lighter.",
+    "line": "All sections, release on the marked lighter.",
+    "speaker": "Shear One",
+    "text": "All sections, release on the marked lighter.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nIndependent pilot, this channel is closed. Continue to your destination. The operation is classified.",
+    "line": "Independent pilot, this channel is closed. Continue to your destination. The operation is classified.",
+    "speaker": "Shear One",
+    "text": "Independent pilot, this channel is closed. Continue to your destination. The operation is classified.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Milo Rell\nTheir formation has broken. I can make the port from here. Keep the name from that ledger to yourself.",
+    "line": "Their formation has broken. I can make the port from here. Keep the name from that ledger to yourself.",
+    "speaker": "Milo Rell",
+    "text": "Their formation has broken. I can make the port from here. Keep the name from that ledger to yourself.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    }
+  },
+  {
+    "key": "Silas Lonner\nHands on the side of the ship, Rook. I need you to listen a minute.",
+    "line": "Hands on the side of the ship, Rook. I need you to listen a minute.",
+    "speaker": "Silas Lonner",
+    "text": "Hands on the side of the ship, Rook. I need you to listen a minute.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nSilas? I went back to the hospital. They’d stripped your bed.",
+    "line": "Silas? I went back to the hospital. They’d stripped your bed.",
+    "speaker": "Elias Rook",
+    "text": "Silas? I went back to the hospital. They’d stripped your bed.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThey put my coat on a dead man and wheeled him past the ward desk. I followed the orderly down to the laundry. He saw me there. I killed him getting out.",
+    "line": "They put my coat on a dead man and wheeled him past the ward desk. I followed the orderly down to the laundry. He saw me there. I killed him getting out.",
+    "speaker": "Silas Lonner",
+    "text": "They put my coat on a dead man and wheeled him past the ward desk. I followed the orderly down to the laundry. He saw me there. I killed him getting out.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nPut that thing down. Whatever happened in there, I can take you to Kade.",
+    "line": "Put that thing down. Whatever happened in there, I can take you to Kade.",
+    "speaker": "Elias Rook",
+    "text": "Put that thing down. Whatever happened in there, I can take you to Kade.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nOne of them had a patrol badge. I spent thirty years clearing freight at this port. I know a real seal when I see one.",
+    "line": "One of them had a patrol badge. I spent thirty years clearing freight at this port. I know a real seal when I see one.",
+    "speaker": "Silas Lonner",
+    "text": "One of them had a patrol badge. I spent thirty years clearing freight at this port. I know a real seal when I see one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhy did you wait for me here?",
+    "line": "Why did you wait for me here?",
+    "speaker": "Elias Rook",
+    "text": "Why did you wait for me here?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nOn the rescue boat you took off your belt and strapped my leg to the bench. I could still walk on it when I needed to. I owe you for that.",
+    "line": "On the rescue boat you took off your belt and strapped my leg to the bench. I could still walk on it when I needed to. I owe you for that.",
+    "speaker": "Silas Lonner",
+    "text": "On the rescue boat you took off your belt and strapped my leg to the bench. I could still walk on it when I needed to. I owe you for that.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThe people buying those stones knew which beds to empty at Haven. Get out of Concord space while your name still opens a gate. Please let me go.",
+    "line": "The people buying those stones knew which beds to empty at Haven. Get out of Concord space while your name still opens a gate. Please let me go.",
+    "speaker": "Silas Lonner",
+    "text": "The people buying those stones knew which beds to empty at Haven. Get out of Concord space while your name still opens a gate. Please let me go.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Bartender\nIf it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
+    "line": "If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
+    "speaker": "Bartender",
+    "text": "If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nSomebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.",
+    "line": "Somebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.",
+    "speaker": "Elias Rook",
+    "text": "Somebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nI saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
+    "line": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
+    "speaker": "Bartender",
+    "text": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nDid Kade leave a number?",
+    "line": "Did Kade leave a number?",
+    "speaker": "Elias Rook",
+    "text": "Did Kade leave a number?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nA place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
+    "line": "A place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
+    "speaker": "Bartender",
+    "text": "A place. The terraforming station on Copper Reach. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’d better get going. Keep the change for her. She’ll come looking for it.",
+    "line": "I’d better get going. Keep the change for her. She’ll come looking for it.",
+    "speaker": "Elias Rook",
+    "text": "I’d better get going. Keep the change for her. She’ll come looking for it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThat little girl and her father made it off the ward. I heard her counting the steps again. That was how I knew.",
+    "line": "That little girl and her father made it off the ward. I heard her counting the steps again. That was how I knew.",
+    "speaker": "Silas Lonner",
+    "text": "That little girl and her father made it off the ward. I heard her counting the steps again. That was how I knew.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThe one you could see the stars through. They showed me a print of it in the ward and asked me to mark the empty sky. Somebody else saw it too.",
+    "line": "The one you could see the stars through. They showed me a print of it in the ward and asked me to mark the empty sky. Somebody else saw it too.",
+    "speaker": "Silas Lonner",
+    "text": "The one you could see the stars through. They showed me a print of it in the ward and asked me to mark the empty sky. Somebody else saw it too.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nMilo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
+    "line": "Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
+    "speaker": "Elias Rook",
+    "text": "Milo Rell sent his clearance. I heard the acknowledgment. They fired anyway. I’ve got the time and the flight numbers.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.",
+    "line": "I got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.",
+    "speaker": "Elias Rook",
+    "text": "I got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nUse my personal receiver. I’ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.",
+    "line": "Use my personal receiver. I’ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.",
+    "speaker": "Kade",
+    "text": "Use my personal receiver. I’ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

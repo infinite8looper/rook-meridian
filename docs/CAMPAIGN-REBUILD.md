@@ -124,7 +124,9 @@ In the [next section of the gameplay recording](https://www.youtube.com/watch?v=
 | 1:12:30–1:15:10 | The bartender passes along a change of rendezvous. The player visits the dealers and saves. After launch, Juni explains the change herself over a private channel. |
 | 1:15:10–1:19:00 | The pilot flies to California. A second survivor approaches in a freighter and asks for a meeting on Los Angeles. Three Navy fighters intercept him. The survivors’ exchange ends in missile fire and a warning to the player. |
 
-Port newspapers now retain the public account of campaign events, and Rook can keep the full reports alongside his own log. The bulletin identifying Lonner becomes accessible once its broadcast is heard. Establishing each intervening meeting, flight leg and encounter remains part of the third chapter rebuild.
+Port newspapers now retain the public account of campaign events, and Rook can keep the full reports alongside his own log. The bulletin identifying Lonner becomes accessible once its broadcast is heard. After rank 5, Kade’s invitation opens a real return to Hearth. On the landing apron Lonner recognizes the lead Rook chose on the service stairs. The bartender sends Rook to Copper Reach. On launch Kade explains the change of plan. After crossing the gate, pilot Milo Rell approaches in a lighter. Three Navy ships order him to stop and fire tracking missiles. Destroying all three interceptors before the missiles hit allows Rell to escape. Rook reports the outcome to Kade on Copper Reach. The bulletin airs during their meeting. The reader keeps public reporting separate from the pilot’s private testimony.
+
+In Chrome on Pilot difficulty, the hailing, interception and final warning lasted 64 simulated seconds. All three naval ships fired. A second check exercised the rescue outcome. A pilot who declines Kade’s assignment can take an independent contract and later return to the same line. The convoy, station defense and subsequent chapters still need their full sequences. Exact retail economic thresholds and a real-time comparison of the complete chapter remain open.
 
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>
@@ -132,5 +134,18 @@ Port newspapers now retain the public account of campaign events, and Rook can k
 Create a new widescreen 16:9 cinematic frame for Rook Meridian. Use the reference for the faces, clothing and photographic style of Elias Rook, the blond pilot at left, and Nami Kade, the dark-haired woman in the middle. Move them to the receiving deck of Slate Reach Command immediately after a difficult prisoner transfer. Rook stands beside the landing gear of his weathered ivory small fighter, tired and looking at Kade. She is returning his small scratched brass customs key in its open metal case. Behind them two uniformed shipboard guards and a medic wheel a closed, person-sized orange and graphite rescue capsule toward a pressure door. Ward has already left. Wide medium two-shot, both faces in three-quarter view in the upper two-thirds, lower edge available for in-game subtitles. Cold steel deck with warm work lights and realistic worn materials. Natural restrained expressions. No typography, logos, subtitles or UI.
 
 ImageGen used the [Hearth customs key scene](../assets/art/hearth-customs-key.webp) as its reference. The [finished WebP](../assets/art/slate-receiving-deck.webp) ships with the game.
+
+</details>
+
+<details id="rendezvous-art">
+<summary>Landing apron and terraforming station illustration prompts</summary>
+
+ImageGen used the [service stairs](../assets/art/hearth-service-stairs.webp) as the reference for the [return to Hearth](../assets/art/hearth-apron-warning.webp).
+
+Create a widescreen cinematic illustration of a second encounter between these same two men at Hearth spaceport. Preserve the reference faces and worn flight clothes. This time it is night and they stand in the shadow of the blond pilot’s parked fighter. The exhausted dark-haired survivor is on his feet, wearing the same gray coat. His shaking hand holds a small holstered-looking sci-fi sidearm low, aimed toward the decking. The blond pilot has both palms against a warm-lit hull panel. Their eyes meet across the narrow space. Show the survivor’s weight resting on his good leg, an open laundry exit behind him, and a pair of distant yellow pin lights reflected in the wet apron. Natural, conflicted expressions, no wounds or uniforms. Compose both faces in the upper center with clear space low in the frame for subtitles. Photographic light, grounded materials, original science-fiction film still, 16:9. No text or interface.
+
+The [terraforming station](../assets/art/sunward-briefing.webp) used the [receiving deck](../assets/art/slate-receiving-deck.webp) as its reference.
+
+Widescreen 16:9 cinematic scene for a spaceflight game. Use the reference to preserve the identities and clothes of the blond civilian pilot Elias Rook and dark-haired commander Nami Kade. Place them in a small staff canteen on a terraforming moon. Rook and Kade sit on opposite sides of the same table, in three-quarter view. A silent news terminal on the wall has just caught their attention. Both have turned toward the screen. An indistinct official speaking on the screen is small and out of focus. Beyond the windows is an ochre desert and a bank of tall atmospheric condensers. Kade has set down a pencil on a folded convoy route. A cooling cup of tea sits by Rook’s wrist. Cropped documentary composition, upper two-thirds clear on both faces, realistic industrial daylight, the material detail and quiet tension of the reference. No typography, lettering, UI, captions or readable maps.
 
 </details>

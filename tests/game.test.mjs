@@ -97,12 +97,18 @@ test('contract acceptance enforces rank and employer standing before departure',
 test('every refreshed board includes a rank-one assignment',()=>{const run=game();assert.equal(run(`(()=>{p.port=sys().base;for(boardSeed=0;boardSeed<100;boardSeed++)if(!jobs().some(job=>job.rankRequired===1))return false;return true})()`),true);});
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();run(`p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
 for(let chapter=0;chapter<allStory().length;chapter++){
+ if(p.slot==='classic'&&chapter===2)p.rank=5;
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(ashbyAtHearth()){
+  if(mode==='station'){if(atWillardMeeting()){
+   warningAction('open');const atStep=p.mission.step,room=step().willardMeeting==='moon'?'moon':p.mission.warningRoom||'apron';
+   for(let i=0;i<warningDialogue(room).length;i++)warningAction('next');
+   if(p.mission.step!==atStep)completedSteps++;
+   continue;
+  }if(ashbyAtHearth()){
    ashbyAction('open');const a=p.mission.ashby,room=a.room,lines=ashbyDialogue(room);
    while(a.line<lines.length-1)ashbyAction('next');
    ashbyAction(({bar:'accept',pad:'faces',after:'follow',witness:'leave'})[room]);
@@ -153,6 +159,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<32;i++)updateCustodyEscort(1);
    flight.pos=V.add(receivingShip().pos,[0,240,0]);
    for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
+  }
+  else if(stage.kind==='witness'){
+   flight.pos=V.add(witnessShip('lighter').pos,[-65,26,0]);
+   for(let i=0;i<1200&&step()?.kind==='witness';i++)updateLocalWorld(.1);
   }
   else if(stage.bondedManifest){
    flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);
@@ -1217,4 +1227,53 @@ test('station news withholds the official identification until the broadcast and
  p.log=[];const filed=clippingArchive();p=newPilot('free');stationPage('news');`);
  assert.ok(run("withheld&&before.includes('Slate Reach')&&!before.includes('Silas Lonner')"));
  assert.ok(run("article.includes('Three ships')&&filed.includes('identification')&&filed.match(/<summary>/g).length===1&&!ui.innerHTML.includes('Haven survivor')"));
+});
+
+test('Lonner recalls the pilot’s question, the bartender redirects the flight, and the broadcast waits for the moon',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.rank=5;p.ashbyQuestion='windows';p.system='New York';p.port='Manhattan';spawnLocal();
+ startMission('story',2);const stayed=p.port==='Manhattan'&&!p.lonnerBulletin;
+ for(let i=0;i<5;i++)warningAction('next');const remembered=ui.innerHTML.includes('empty sky');
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');warningAction('open');
+ const resumed=ui.innerHTML.includes('empty sky');while((p.mission.warningRoom||'apron')==='apron')warningAction('next');
+ for(let i=0;i<warningDialogue('bar').length;i++)warningAction('next');const crossing=step().kind==='witness';
+ p.mission.step++;p.system='California';p.port='California Minor';spawnLocal();openWarningRoom();
+ const quiet=!p.lonnerBulletin;for(let i=0;i<3;i++)warningAction('next');warningAction('later');
+ const free=!p.mission&&p.willardBookmark.line===3;startMission('story',2);const voiced=ui.innerHTML.includes('Meridian Wire');
+ for(let i=3;i<warningDialogue('moon').length;i++)warningAction('next');`);
+ assert.ok(run("stayed&&remembered&&resumed&&crossing&&quiet&&free&&voiced&&p.lonnerBulletin&&step().kind==='escort'&&p.port==='California Minor'"));
+});
+
+test('Sunward interception restores surviving ships and resolves through tracking missiles',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;
+ p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:1};spawnLocal();enterFlight();
+ flight.pos=V.add(witnessShip('lighter').pos,[-65,50,0]);
+ for(let i=0;i<360;i++)updateLocalWorld(.1);
+ hurt(witnessShip('navy2'),1e4);const before=witnessShip('lighter').pos.slice();save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const restored=!witnessShip('navy2')&&dist(before,witnessShip('lighter').pos)<.001;
+ let tracked=false;for(let i=0;i<800&&step().kind==='witness';i++){updateLocalWorld(.1);tracked||=bolts.some(b=>b.witnessVolley&&b.track)}
+ `);assert.ok(run("restored&&tracked&&p.sunwardWitness==='silence'&&step().targetName==='California Minor'"));
+});
+
+test('Kade’s next private invitation follows independent net worth and never interrupts a live contract',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.port='Battleship Platte';spawnLocal();stationPage('dispatch');
+ const waiting=ui.innerHTML.includes('pilot rank 5');startMission('story',2);const remained=!p.mission;
+ p.credits=rankThresholds[4];p.mission={source:'job',def:jobs()[0],system:p.system,step:0,n:0};radio=null;contactFromKade();const quiet=!p.willardInvited;
+ p.mission=null;enterFlight();contactFromKade();const first=p.log.length;radio=null;contactFromKade();`);
+ assert.ok(run("waiting&&remained&&quiet&&p.willardInvited&&p.log.length===first&&pilotRank()>=5"));
+});
+
+test('the survivor can escape if all three interceptors fall and Kade hears that account',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';
+ p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:1};spawnLocal();enterFlight();flight.pos=witnessShip('lighter').pos.slice();
+ for(let i=0;i<310;i++)updateWitness(.1);
+ for(const role of ['navy0','navy1','navy2'])hurt(witnessShip(role),1e4);
+ for(let i=0;i<100&&step().kind==='witness';i++)updateWitness(.1);
+ const escaped=world.find(e=>e.name.includes('Milo Rell')&&!e.dead);
+ `);assert.ok(run("p.sunwardWitness==='saved'&&escaped.routeDestination&&step().willardMeeting==='moon'&&warningDialogue('moon').some(line=>line[1]===witnessReport.saved[1])"));
+});
+
+test('earlier third-chapter saves keep their convoy, scan, combat or berth progress',()=>{
+ for(let i=0;i<4;i++){const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:${i},n:0,system:p.system};
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.ok(run("p.mission.step==="+(i+3)+"&&p.mission.willardRevision===1&&p.lonnerBulletin"))}
 });

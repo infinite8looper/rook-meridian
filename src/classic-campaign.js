@@ -78,11 +78,19 @@
     mission(3, "The Willard Incident", "California", "Barrera Passage · Willard Research Station",
       "A routine research convoy crosses a poorly charted stretch of California. Kade is flying escort in person.", 7100,
       [
-        {...say("Elias Rook", "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.", "planet"),bulletin:true},
+        say("Kade", "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.", "station"),
+        say("Elias Rook", "Who had the authority to do that?", "ship"),
+        say("Kade", "People in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.", "station"),
+        {...say("Meridian Wire", "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.", "signal"),bulletin:true},
+        say("Elias Rook", "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.", "planet"),
+        say("Kade", "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.", "station"),
         say("Kade", "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.", "station"),
         say("Strider", "California patrol to incoming convoy. I'll keep a channel open for you.", "convoy")
       ],
       [
+        action("dock", "Return to the Hearth arrivals bar to meet Kade.", "Kade — Rook, I’m back in Meridian. Come to the Hearth arrivals bar when you can. I have news about Ashby.", {system:"New York",targetName:"Manhattan",briefing:"willard",willardMeeting:"hearth"}),
+        action("witness", "Cross into California and answer a civilian hailing your ship.", "Kade — Rook, they moved my assignment. Ashby gave us a location. I can explain in person at the terraforming station on California Minor. I need an independent pilot for this.", {system:"California"}),
+        action("dock", "Find Kade at the terraforming station on California Minor.", "Elias Rook — I need to tell Kade what happened at that gate.", {system:"California",targetName:"California Minor",willardMeeting:"moon"}),
         action("escort", "Escort the research transport through the passage.", "Kade — San Diego traffic has cleared the route. Stay near the lead transport.", {targetName:"Research transport"}),
         action("scan", "Investigate the unidentified signal.", "Kade — Those returns weren't there a moment ago. Have a closer look.", {targetName:"Cloak signature"}),
         action("kill", "Repel the Rheinland attack on Willard.", "Strider — Break up their formation. Willard's civilian decks are still occupied.", {count:3,enemyName:"Rheinland attacker"}),
