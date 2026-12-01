@@ -619,3 +619,11 @@ test('external equipment rendering uses installed weapon identities and is absen
 test('player missiles launch from the external rack and retain their projectile model',()=>{
  const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;let start=V.add(missileRackPosition(),V.mul(flight.direction[2],.8));secondary()`);assert.ok(run('dist(bolts[0].pos,start)')<1e-10);assert.equal(run('bolts[0].missileModel'),true);assert.equal(run('bolts[0].missileKind'),run('U.secondaries[p.secondary].kind'));
 });
+
+test('weapon articulation keeps base fixed while yoke and recoiling barrel move independently',()=>{
+ const run=game();run(`let draws=[];renderer.mesh=(key,build,pos,scale,basis)=>draws.push({key,pos:pos.slice(),basis:basis.map(v=>v.slice())});let anchor=[1,2,3],axis=V.unit([1,.6,1]),center=V.sub(anchor,V.mul(axis,.2));renderArticulatedWeapon(0,anchor,axis,center,V.basis(.2,.1,.4));`);
+ assert.equal(run('draws.length'),3);assert.equal(run('JSON.stringify(draws[0].pos)'),run('JSON.stringify(anchor)'));assert.equal(run('JSON.stringify(draws[1].pos)'),run('JSON.stringify(anchor)'));assert.equal(run('JSON.stringify(draws[2].pos)'),run('JSON.stringify(center)'));assert.ok(run('dist(draws[0].basis[2],draws[2].basis[2])')>.1);assert.ok(Math.abs(run('V.dot(draws[1].basis[2],V.basis(.2,.1,.4)[1])'))<1e-10);
+});
+test('weapon aim basis remains orthonormal at vertical aim and respects banked hull orientation',()=>{
+ const run=game();assert.equal(run(`[false,true].every(ventral=>{const b=V.basis(.4,.2,.7);return [b[1],V.mul(b[1],-1),b[2]].every(axis=>{const q=equipmentAimBasis(axis,b,ventral);return q.flat().every(Number.isFinite)&&q.every(v=>Math.abs(V.len(v)-1)<1e-8)&&Math.abs(V.dot(q[0],q[2]))<1e-8&&Math.abs(V.dot(q[1],q[2]))<1e-8})})`),true);
+});

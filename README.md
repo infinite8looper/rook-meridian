@@ -48,7 +48,7 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
-- Visible fitted guns and missile rack, gun aiming/recoil, missile projectile meshes, and cockpit/external HUD instruments.
+- Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - Procedural engine, combat, and music audio; 254 prerecorded Qwen3 dialogue clips across 24 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.

@@ -214,4 +214,9 @@ External player views now render the fitted gun/turret models and the selected m
 
 F5 cockpit view retains its canopy/interior and adds a heading tape, pitch ladder, speed and throttle indications. The external HUD retains target brackets, lead markers, reserves, radar and weapons, with a heading tape and external-view label. Rear view suppresses the cockpit instruments. Equipment is hidden with the player hull in cockpit view.
 
-Remaining work includes per-hull hardpoint review, smooth articulated turret bases/barrels, physical loading/ammo depletion animation, mounted thrusters/mines/countermeasure models, and distinct authored cockpit interiors by hull. The current aiming animation rotates the complete weapon mesh, not separate mechanical joints. These are still requirements of the requested equipment/HUD presentation work.
+Remaining work includes per-hull hardpoint review, smooth articulated turret bases/barrels, physical loading/ammo depletion animation, mounted thrusters/mines/countermeasure models, and distinct authored cockpit interiors by hull. Weapon bases, yaw yokes and pitch/recoil barrels are now separate meshes; tracking smoothness and mechanical joint limits remain unfinished. These are still requirements of the requested equipment/HUD presentation work.
+
+
+## Weapon mount articulation
+
+The mounted variant of each gun omits its dealer-display mounting shoe. A separate pedestal stays aligned with the hull, a yoke turns in the hull plane, and the barrel follows the firing solution and recoils independently. Ventral mounts invert their mounting orientation. A banked or vertically aiming ship retains a finite orthonormal weapon basis. Dealer inspection models retain their complete static assembly.

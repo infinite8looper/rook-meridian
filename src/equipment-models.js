@@ -114,8 +114,8 @@
       }return normalize(m);
     }
     // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
-    block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);
-    if(turret){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,12);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,12);}
+    if(!item.mounted){block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);}
+    if(turret&&!item.mounted){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,12);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,12);}
     ztube(m,0,0,-1.64,-1.36,.17,.36*bulk,dark,8);ztube(m,0,0,-1.36,-.18,.36*bulk,.39*bulk,armor,8);ztube(m,0,0,-.18,.10,.41*bulk,.29*bulk,steel,8);
     for(const s of [-1,1]){
       block(m,[s*.31*bulk,.04,-.77],[.13,.30,.84],dark);block(m,[s*.384*bulk,.05,-.86],[.027,.109,.37],accent,.33);
@@ -143,6 +143,8 @@
   }
   function bias(i){return i%2?1:-1;}
   function projectile(item){const m=fresh(),heavy=item?.kind==='torpedo',r=heavy?.18:.11;ztube(m,0,0,-.8,.55,r,r,silver,10);ztube(m,0,0,.55,.95,r,.008,gold,10);ztube(m,0,0,-.86,-.8,r*.8,r*.8,dark,10);for(const a of [0,Math.PI/2])block(m,[0,0,-.5],[r*4,.035,.4],steel,0,a);return normalize(m);}
+  function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
+  function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();
