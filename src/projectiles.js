@@ -8,7 +8,7 @@ function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(del
  if(b.who==='enemy'){const hit=raySphere(from,axis,flight.pos,6.5);if(hit!==null&&hit<=length&&hit<best)nearest={player:true,point:V.add(from,V.mul(axis,hit))}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(hit.player){takeHit(b.damage,b.weaponKind);return}const e=hit.entity,player=b.who==='player';
+function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind);return}const e=hit.entity,player=b.who==='player';
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.kind==='mine'){detonateMine(e);return}
  if(e.contraband){damageContraband(e,b.damage);return}

@@ -1,4 +1,7 @@
 'use strict';
+function secondarySpeed(spec){return spec.kind==='disruptor'?(spec.tier>=6?800:700):spec.kind==='torpedo'?165:250}
+function disruptPlayerCruise(){flight.cruise=false;flight.charge=0;p.cruiseDisabled=5;notify('Cruise disrupted · drive restart in 5 seconds',3000);sound('alert')}
+
 function missileReadiness(target){if(!isHostile(target)||!sensorVisible(target))return 'NO HOSTILE TARGET';const offset=V.sub(target.pos,flight.pos),range=V.len(offset);if(range>1150)return 'OUT OF RANGE';if(V.dot(V.unit(offset),flight.direction[2])<.5)return 'AIM FORWARD';
  const origin=forwardPoint(9),ray=V.unit(V.sub(target.pos,origin)),distance=dist(origin,target.pos);for(const e of world){if(e===target||e.dead||!['station','planet','rock'].includes(e.kind))continue;const hit=raySphere(origin,ray,e.pos,e.r);if(hit!==null&&hit<distance)return 'TARGET OBSCURED'}return 'MISSILE READY'}
 function missileTarget(){const selected=target();if(isHostile(selected))return selected;return nearest(world.filter(e=>missileReadiness(e)==='MISSILE READY'))}

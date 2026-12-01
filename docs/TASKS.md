@@ -212,3 +212,12 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Test repeat hull hits and frame-rate independence.
 - [ ] Verify original per-generator rebuild time, restart strength and recharge rates.
 - [ ] Inspect the countdown and listen to the shield-failure announcement in combat.
+
+## Cruise disruption pass
+
+- [x] Cancel player cruise/charging on disruptor impact and prevent immediate restart.
+- [x] Use disruptor speeds that exceed cruise speed; show actual speeds in the dealer.
+- [x] Give NPC fighters finite disruptor launches against player cruise attempts.
+- [x] Verify countermeasure interception prevents the disruption.
+- [ ] Implement full NPC cruise, fleeing and pursuit states with symmetric disruption behavior.
+- [ ] Verify interception and countdown feedback in browser combat.
