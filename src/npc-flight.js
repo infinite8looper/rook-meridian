@@ -57,15 +57,22 @@ function startNpcLane(e,entry){
  const exit=getE(entry.mate);if(!exit||laneOffline(entry))return false;
  const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
  e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
- e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;return true;
+ e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
 }
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
  if(!entry||!exit||laneOffline(entry)){e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
- lane.age=Math.min(lane.duration,lane.age+dt);const q=lane.age/lane.duration,q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start);
- e.pos=V.add(V.mix(lane.start,lane.end,3*q2-2*q3),V.mul(lane.axis,lane.duration*(lane.startSpeed*(q3-2*q2+q)+90*(q3-q2))));
- e.vel=V.add(V.mul(delta,6*q*(1-q)/lane.duration),V.mul(lane.axis,lane.startSpeed*(3*q2-4*q+1)+90*(3*q2-2*q)));
- const alignment=smoothStep(Math.min(1,lane.age/.6));e.yaw=lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*alignment;e.pitch=lane.startPitch+(Math.atan2(lane.axis[1],Math.hypot(lane.axis[0],lane.axis[2]))-lane.startPitch)*alignment;e.roll=(e.roll||0)*Math.exp(-dt*3);
- if(q>=1)e.npcLane=null;return true;
+ lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
+ e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
+ if(lane.age>=lane.duration)e.npcLane=null;return true;
+}
+function npcLanePose(lane,age){
+ const q=clamp(age/lane.duration,0,1),q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start),alignment=smoothStep(Math.min(1,age/.6));
+ return {
+  pos:V.add(V.mix(lane.start,lane.end,3*q2-2*q3),V.mul(lane.axis,lane.duration*(lane.startSpeed*(q3-2*q2+q)+90*(q3-q2)))),
+  vel:V.add(V.mul(delta,6*q*(1-q)/lane.duration),V.mul(lane.axis,lane.startSpeed*(3*q2-4*q+1)+90*(3*q2-2*q))),
+  yaw:lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*alignment,
+  pitch:lane.startPitch+(Math.atan2(lane.axis[1],Math.hypot(lane.axis[0],lane.axis[2]))-lane.startPitch)*alignment
+ };
 }

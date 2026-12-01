@@ -22,7 +22,7 @@ function transitStart(e){if(transit||warp)return;rememberLocation(e);if(laneOffl
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':Voices.line(sys(),'port','clearance',standing(localProfile.faction),Math.floor(simTime)),lane?'Lane control':hole?'Ship computer':e.name);
  sound('jump');notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
-function updateTransit(dt){const t=transit;if(!t)return false;if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}t.age+=dt;let f=flight,d=t.axis;
+function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}t.age+=dt;let f=flight,d=t.axis;
  if(t.age<t.align){const a=clamp(t.age/t.align,0,1),s=a*a*(3-2*a);f.pos=V.mix(t.from,t.pre,s);f.yaw+=normAngle(Math.atan2(d[0],d[2])-f.yaw)*Math.min(1,dt*5);f.pitch+=(Math.asin(clamp(d[1],-1,1))-f.pitch)*Math.min(1,dt*5);f.roll*=Math.exp(-dt*5);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.speed=40*(1-a);return true}
  const travelAxis=V.unit(V.sub(t.to,t.pre));if(t.lane){f.yaw=Math.atan2(travelAxis[0],travelAxis[2]);f.pitch=Math.asin(clamp(travelAxis[1],-1,1));f.direction=V.basis(f.yaw,f.pitch)}
  const phase=clamp((t.age-t.align)/t.duration,0,1),end=t.lane?V.add(t.to,V.mul(travelAxis,95)):V.add(t.e.pos,V.mul(d,195));f.pos=V.mix(t.pre,end,phase*phase*(3-2*phase));f.speed=dist(t.pre,end)*6*phase*(1-phase)/t.duration;f.boost=true;
@@ -138,4 +138,22 @@ function autopilotDriveSpeed(requested,allowCruise){
  if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
  if(!flight.cruise&&flight.charge<=0)flight.charge=1.75;
  return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
+}
+
+
+function joinFormationLane(leader,entry){
+ const lane=leader.npcLane,f=flight;
+ if(mode!=='flight'||transit||warp||!lane||lane.age>.6||laneOffline(entry)||isHostile(leader)||f.autoMode!=='formation'||f.auto!==leader.id||dist(f.pos,leader.pos)>150||dist(f.pos,entry.pos)>200)return false;
+ const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
+ transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
+ f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;rememberLocation(entry);sound('jump');say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+}
+function updateFormationLane(dt){
+ const t=transit,leader=getE(t.formation),lane=t.path;
+ if(!leader||!getE(lane.entry)||!getE(lane.exit)||laneOffline(t.e)||leader.npcLane!==lane&&lane.age<lane.duration){releaseDisruptedLane();return true;}
+ t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
+ f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
+ f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:leader.id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);save();}
+ return true;
 }

@@ -283,3 +283,22 @@ test('disrupting either lane end releases traveling NPCs at their current positi
 test('NPC lane movement continues while the player is in transit',()=>{
  const run=game();run(`let entry=world.find(e=>e.kind==='lane'),trader=world.find(e=>e.kind==='traffic');startNpcLane(trader,entry);transitStart(entry);let before=trader.pos.slice();updateFlight(.1)`);assert.ok(run('dist(before,trader.pos)')>0);
 });
+
+const formationLaneFixture=`world=[];let entry=add('lane','Entry',[0,0,0],{r:42}),exit=add('lane','Exit',[0,0,1800],{r:42});entry.mate=exit.id;exit.mate=entry.id;let leader=add('traffic','Wing leader',[0,0,0],{r:6,model:0,faction:'Zoners',yaw:0,pitch:0,vel:[0,0,40]});flight.pos=[-36,0,-54];flight.vel=[0,0,40];flight.yaw=flight.pitch=flight.roll=0;flight.auto=leader.id;flight.autoMode='formation';`;
+test('nearby formation couples without teleporting and resumes following at lane exit',()=>{
+ const run=game();run(formationLaneFixture+`let before=flight.pos.slice();startNpcLane(leader,entry);updateTransit(0)`);
+ assert.equal(run('transit.formation'),run('leader.id'));assert.ok(run('dist(before,flight.pos)')<1e-9);
+ run('for(let i=0;i<600&&transit;i++)updateFlight(1/120)');assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.equal(run('flight.auto'),run('leader.id'));assert.equal(run('flight.autoMode'),'formation');assert.ok(run('dist(V.sub(flight.pos,leader.pos),[-36,0,-54])')<1e-6);assert.ok(run('dist(flight.vel,leader.vel)')<1e-6);
+});
+test('formation lane disruption releases player and leader at their current positions',()=>{
+ const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);for(let i=0;i<80;i++)updateFlight(1/120);let playerBefore=flight.pos.slice(),leaderBefore=leader.pos.slice();damageLane(exit,999);updateFlight(1/120)`);
+ assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.ok(run('dist(playerBefore,flight.pos)')<1e-9);assert.ok(run('dist(leaderBefore,leader.pos)')<1e-9);assert.equal(run('flight.auto'),null);
+});
+test('manual lane disengagement leaves the leader traveling and cannot recouple remotely',()=>{
+ const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);updateFlight(.1);let before=flight.pos.slice();manualFlight()`);
+ assert.equal(run('transit'),null);assert.ok(run('leader.npcLane'));assert.equal(run('flight.auto'),null);assert.ok(run('dist(before,flight.pos)')<1e-9);
+ run(`flight.auto=leader.id;flight.autoMode='formation';flight.pos=[0,0,-1000]`);assert.equal(run('joinFormationLane(leader,entry)'),false);
+});
+test('loss of a lane formation leader releases control without nonfinite motion',()=>{
+ const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);updateFlight(.1);leader.dead=true;updateFlight(.01)`);assert.equal(run('transit'),null);assert.equal(run('flight.auto'),null);assert.equal(run('flight.pos.every(Number.isFinite)&&flight.vel.every(Number.isFinite)'),true);
+});

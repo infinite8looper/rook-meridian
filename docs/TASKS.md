@@ -343,3 +343,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Eject NPC travelers in place when either lane endpoint is disabled.
 - [x] Keep NPC lane travel advancing while the player is in transit.
 - [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.
+
+## Formation lane coupling
+
+- [x] Couple a nearby player formation into an ambient leader’s lane path without teleporting.
+- [x] Resume formation at normal exit with matching position offset and velocity.
+- [x] Handle manual disengagement, lane disruption and leader loss.
+- [x] Verify a timed coupling-to-following sequence in Chrome.
+- [ ] Extend convoy coordination and formation continuity across multi-pair routes, docking and jumps.
