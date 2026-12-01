@@ -58,7 +58,7 @@ function makeEnemy(pos,mission=false,i=0,spec=null){let lev=(p.mission?.source==
  const structure=staticKind==='platform',capital=staticKind==='capital',e=add('enemy',spec?.enemyName||(structure?'Defense installation':capital?'Hostile cruiser':(['Rogue interceptor','Raider lead','Outlaw fighter','Corsair wing'][i%4])),pos,{model:structure?1:capital?35:[27,28,24,18][i%4],scale:structure?10:capital?9:3,r:structure?26:capital?26:8,mission,structure,capital,health:(structure?100:capital?175:35+lev*4)*scale,shield:(11+lev*2)*scale,t0:i*2.3+Math.random()*2,fire:2.5+i*.6,slow:0});if(!mission){e.faction=localProfile.rival;e.name=e.faction+' interceptor';e.model=localProfile.hostileModels[i%localProfile.hostileModels.length]}else if(/nomad/i.test(e.name)&&!e.structure)e.model=e.capital?39:38;if(mission&&p.mission?.source==='job')e.faction=p.mission.def?.targetFaction||localProfile.rival;const choices=localProfile.gunCatalog||[0];e.gunIndex=choices[(hash(e.name)+i)%choices.length]||0;
  if(/nomad/i.test(e.name)){const alienGuns=U.guns.map((g,index)=>g.kind==='nomad'?index:-1).filter(index=>index>=0);e.gunIndex=alienGuns[i%alienGuns.length]}
  e.shieldType=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}
-function routeTarget(){let path=chartedPath(p.system,routeEnd);return path.length>1?world.find(e=>e.destination===path[1]):null}
+function routeTarget(){let path=chartedPath(p.system,routeEnd);return path.length>1?world.filter(e=>e.destination===path[1]).sort((a,b)=>(a.kind==='gate'?0:1)-(b.kind==='gate'?0:1)).find(e=>e.kind==='gate'||locationKnown(e)):null}
 function buildStage(announce=true){world=world.filter(e=>!e.mission);objectiveId=null;stageTime=0;ringTime=0;let m=p.mission,d=currentDef(),st=step();if(!m||!d||!st){if(routeEnd){const g=routeTarget();if(g)focusId=g.id}return}
  m.system=st.system||d.system||m.system;
  if(p.system!==m.system){routeEnd=m.system;let g=routeTarget();if(g)focusId=objectiveId=g.id;if(announce)say('Assignment route set. Travel to '+m.system+'.');return}
@@ -110,7 +110,7 @@ function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify(
  case 'ring':if(!auto)navigate(e);break;
  default:break
  }}
-function collect(){let list=world.filter(e=>!e.dead&&e.kind==='salvage'&&dist(flight.pos,e.pos)<fieldRange(e));if(!list.length){let wreck=world.find(e=>e.kind==='wreck'&&dist(e.pos,flight.pos)<fieldRange(e));if(wreck){searchWreck(wreck);return}notify('No salvage in tractor range');return}for(let e of list){if(mode!=='flight'||!world.includes(e))break;interact(e)}}
+function collect(){let list=world.filter(e=>!e.dead&&e.kind==='salvage'&&dist(flight.pos,e.pos)<fieldRange(e));if(!list.length){let wreck=world.find(e=>e.kind==='wreck'&&!e.salvaged&&!p.discovered?.[e.entry]&&dist(e.pos,flight.pos)<fieldRange(e));if(wreck){searchWreck(wreck);return}notify('No salvage in tractor range');return}for(let e of list){if(mode!=='flight'||!world.includes(e))break;interact(e)}}
 function launchBolt(pos,vel,opt){bolts.push(Object.assign({pos:pos.slice(),vel:vel.slice(),age:0,ttl:2,damage:12,col:'#8be9ff',radius:1.5,who:'player',track:0},opt))}
 function burst(pos,color,n=16,force=53){for(let i=0;i<n;i++){let v=V.unit([Math.random()-.5,Math.random()-.5,Math.random()-.5]);debris.push({pos:pos.slice(),vel:V.mul(v,force*(.2+Math.random())),age:0,ttl:.26+Math.random()*.58,col:color,size:2+Math.random()*5})}}
 function weaponArcAllows(axis,turret,slot){return turret?V.dot(axis,flight.direction[1])*(slot%2?-1:1)>=-.06:V.dot(axis,flight.direction[2])>=.5}
@@ -172,7 +172,7 @@ function updateFlight(dt){
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
  if(!f.engineKill||auto||boosting)f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));else f.vel=V.add(f.vel,V.mul(V.add(V.mul(b[0],strafe),V.mul(b[1],lift)),dt*46));
- f.pos=V.add(f.pos,V.mul(f.vel,dt));updateEnvironment(dt);if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
+ f.pos=V.add(f.pos,V.mul(f.vel,dt));updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  if(simTime-f.lastHit>5)p.shield=Math.min(maxShield(),p.shield+dt*maxShield()*hardwareSpec('shield').regen);
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.dead);

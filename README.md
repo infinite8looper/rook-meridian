@@ -92,3 +92,5 @@ Pilot rank now tracks retained net-worth milestones. Dealers show rank and facti
 Combat salvage can include the defeated ship’s weapon. Tractor it into the equipment locker, fit it at a dealer, or jettison spare copies from the cargo manifest. Mounted copies cannot be jettisoned. Drop rates are still provisional.
 
 The sector chart now grows through exploration, accepted assignments and purchased surveys. Unvisited transit destinations remain unsurveyed until you visit or buy their information from a station bar’s survey broker.
+
+Wrecks, artifact signals and hidden jump holes must now be approached within sensor range before their locations are recorded. Nebula interference reduces discovery range. Recovered ordinary wrecks remain as empty landmarks.

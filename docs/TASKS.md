@@ -166,4 +166,14 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add station survey purchases with persisted route and system information.
 - [x] Plot courses through known systems and preserve older saved courses.
 - [ ] Visually verify chart styling, hidden details and survey broker menus.
-- [ ] Add local-contact/jump-hole discovery and audit original broker offerings.
+- [x] Add persistent wreck, artifact-signal and jump-hole discovery.
+- [ ] Audit original broker offerings and scanner ranges.
+
+## Local discovery pass
+
+- [x] Hide uncharted wreck/hole contacts beyond sensor discovery range.
+- [x] Persist discoveries and retain static locations on the chart under interference.
+- [x] Learn hole-only passages on discovery without revealing parallel hidden holes from public gates.
+- [x] Keep required mission waypoints accessible.
+- [x] Preserve recovered ordinary wrecks as empty landmarks.
+- [ ] Visually verify discovery feedback, chart markers and empty-wreck readouts.
