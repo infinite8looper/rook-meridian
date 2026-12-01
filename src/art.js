@@ -24,13 +24,7 @@ const Art={
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;
  let v=typeof color==='string'?rgb(color):color,cs=v.map(i=>Math.round(255*i)).join(',');bitmap=document.createElement('canvas');bitmap.width=bitmap.height=60;let ctx=bitmap.getContext('2d'),g=ctx.createRadialGradient(30,30,0,30,30,30);g.addColorStop(0,'rgba(255,252,239,1)');g.addColorStop(.11,'rgba('+cs+',.97)');g.addColorStop(.29,'rgba('+cs+',.65)');g.addColorStop(.58,'rgba('+cs+',.18)');g.addColorStop(1,'rgba('+cs+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,60,60);this.glowCache.set(key,bitmap);return bitmap},
 };
-function loadFlightArt(){const a=['cockpit','disc-terran','sky-liberty','planet-terran','material-hull','material-rock','material-hull-surface','material-rock-surface'];for(const type of ['terran','ice','desert','gas','volcanic'])a.push('planet-'+type,'disc-'+type);for(const n of new Set(a))Art.cache('art/'+n+'.webp')}
-function paintPilot(w,h){
- const ctx=pen,f=flight;if(keys.has('KeyV'))return;
- if(f.view==='cockpit'){let im=Art.image('art/cockpit.webp');if(im){let roll=f.roll*.027;ctx.save();ctx.translate(w/2,h/2);ctx.rotate(roll);ctx.drawImage(im,-w*.513,-h*.518,w*1.026,h*1.036);ctx.restore()}return}
- // The chase ship is rendered in world space, with the same mesh used during docking.
-}
-
+function loadFlightArt(){const a=['cockpit-courier','disc-terran','sky-liberty','planet-terran','material-hull','material-rock','material-hull-surface','material-rock-surface'];for(const type of ['terran','ice','desert','gas','volcanic'])a.push('planet-'+type,'disc-'+type);for(const n of new Set(a))Art.cache('art/'+n+'.webp')}
 let eventsFX=[];
 function effect3D(type,pos,size){
  const blast=type==='detonation',large=size>=80,ttl=blast?(large?4.2:size>45?2.35:1.28):.55;
@@ -70,7 +64,7 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
 
 function drawFlightInstruments(w,h){
  if(keys.has('KeyV')||w<720)return;
- const g=pen,f=flight,cx=w/2,heading=((f.yaw*180/Math.PI)%360+360)%360,top=76,span=Math.min(w*.22,260);
+ const g=pen,f=flight,cx=w/2,heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*.19):76,span=Math.min(w*.22,260);
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='10px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(cx-span,top);g.lineTo(cx+span,top);g.stroke();
  for(let delta=-40;delta<=40;delta+=10){const value=Math.round(heading/10)*10+delta,offset=normAngle((value-heading)*Math.PI/180)*180/Math.PI;if(Math.abs(offset)>45)continue;const x=cx+offset/45*span;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+5);g.stroke();g.fillText(String((value+360)%360).padStart(3,'0'),x,top+18);}

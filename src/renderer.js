@@ -134,14 +134,15 @@ class SpaceRenderer{
     }
     void main(){
      vec2 p=point*vec2(aspect,1.);
-     p-=vec2(.045*sin(phase*.83),.035*cos(phase*.7));
+     // A fixed cloud has decreasing eye-space depth as the spacecraft advances.
      float radius=max(.015,length(p)),depth=1./(.12+radius),angle=atan(p.y,p.x)/6.283185+.5;
-     vec2 uv=vec2(depth*.38-phase*.63,angle+depth*.044+.018*sin(depth*2.2-phase));
+     float along=depth*.38+phase*.51;
+     vec2 uv=vec2(along,angle+along*.095+.014*sin(along*4.));
      vec3 cloud=mist(uv);
-     vec3 back=mist(uv*vec2(.61,2.)+vec2(-phase*.16,.24));
+     vec3 back=mist(uv*vec2(.61,2.)+vec2(0.,.24));
      vec3 field=(cloud*.81+back*.31)*(.55+.49*smoothstep(0.,.8,radius));
      if(materialMix<1.){
-      float thread=.5+.5*cos(31.*uv.x+3.*sin(25.1327*uv.y+phase));
+      float thread=.5+.5*cos(31.*uv.x+3.*sin(25.1327*uv.y));
       float veil=.5+.5*cos(25.1327*uv.y+4.*sin(6.2832*uv.x));
       vec3 mistColor=vec3(.033,.062,.12)+vec3(.14,.24,.37)*(pow(thread,5.)*.65+pow(veil,8.)*.34);
       field=mix(mistColor,field,materialMix);
@@ -237,7 +238,8 @@ class SpaceRenderer{
   this.use(this.ray);gl.bindBuffer(gl.ARRAY_BUFFER,this.rayBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);this.attr(this.ray,'aP',3,28,0);this.attr(this.ray,'aC',3,28,12);this.attr(this.ray,'aE',1,28,24);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,data.length/7);gl.depthMask(true);gl.disable(gl.BLEND);
  }
  drawJumpSpace(state){
-  if(!state||state.opacity<=0||!this.gl)return false;
+  if(!state||state.opacity<=0)return false;
+  if(!this.gl){drawCanvasJumpTunnel(this.ctx,this.canvas.width,this.canvas.height,state);return true;}
   const gl=this.gl,p=this.tunnel,path='art/transit-filaments.webp',tex=this.tex(path);
   this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(p,'uv',2,0,0);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);
@@ -245,6 +247,12 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(p,'hole'),state.hole?1:0);gl.uniform1f(this.loc(p,'aspect'),this.canvas.width/this.canvas.height);
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);return true;
+ }
+ beginJumpForeground(){
+  // Flush the local system before compositing jump space. Render the pilot's
+  // hull, fittings and exhaust over it using the same depth-tested camera.
+  this.particles=[];this.rays=[];this.fields=[];this.cards=[];
+  if(this.gl)this.use(this.geo);else this.faces=[];
  }
  field(f){
   const proj=this.project(f.pos);if(proj.z< -f.radius)return;

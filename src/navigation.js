@@ -16,22 +16,73 @@ function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;con
  if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
+// Within the plane itself, momentum (or the nose of a stationary ship) chooses the face.
+function gateTravelAxis(gate,toward,fallback){
+ const normal=V.basis(gate.yaw,gate.pitch,gate.roll)[2];
+ let along=V.dot(normal,toward);
+ if(Math.abs(along)<1e-7)along=V.dot(normal,fallback);
+ return V.mul(normal,along<0?-1:1);
+}
+function gateRunIn(gate,axis,from){
+ const relative=V.sub(from,gate.pos),depth=-V.dot(relative,axis);
+ const offset=V.len(V.add(relative,V.mul(axis,depth)));
+ // Inside the clear bore a centered pilot can continue forward from their present depth.
+ // A ship arriving abeam needs enough stand-off to clear the frame before centering.
+ const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
+ return clamp(depth*.68,clearance,gate.scale*2.9+18);
+}
 function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
- const normal=V.basis(e.yaw,e.pitch,e.roll)[2],d=e.kind==='gate'?V.mul(normal,V.dot(approach,normal)<0?-1:1):approach;
- const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:e.scale*1.9+25));
+ const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
+ const d=e.kind==='gate'?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
+ const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
- if(!lane){Art.cache('art/transit-filaments.webp');if(!hole)transit.align=Math.max(1.42,dist(from,pre)/78);transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;transit.entry={from,end:pre,startVelocity:flight.vel.slice(),finishVelocity:V.mul(d,40),axis:d,duration:transit.align};transit.passage={from:pre,end:V.add(e.pos,V.mul(d,195)),startVelocity:V.mul(d,40),finishVelocity:V.mul(d,60),axis:d,duration:transit.duration};}
+ if(!lane){
+  Art.cache('art/transit-filaments.webp');
+  if(!hole)transit.align=Math.max(1.05,dist(from,pre)/65);
+  transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
+  let entryFrom=from,entryVelocity=flight.vel.slice();
+  if(!hole){
+   const delta=V.sub(from,e.pos),depth=-V.dot(delta,d),offset=V.len(V.add(delta,V.mul(d,depth)));
+   const standOff=e.scale*.72+8;
+   if(depth<standOff&&offset>e.scale*1.45){
+    entryFrom=V.sub(from,V.mul(d,standOff-depth+6));
+    transit.withdraw={from,end:entryFrom,startVelocity:entryVelocity,finishVelocity:[0,0,0],axis:d,duration:.85,brakeTime:.045};
+    entryVelocity=[0,0,0];
+    transit.align=Math.max(1.05,dist(entryFrom,pre)/65);
+   }
+  }
+  const axialDistance=V.dot(V.sub(pre,entryFrom),d);
+  const entrySpeed=hole?40:clamp(1.4*axialDistance/transit.align,0,40);
+  const coupled=V.mul(d,entrySpeed);
+  transit.entry={from:entryFrom,end:pre,startVelocity:entryVelocity,finishVelocity:coupled,axis:d,duration:transit.align};
+  if(!hole){
+   const depth=Math.max(.001,V.dot(V.sub(e.pos,entryFrom),d));
+   transit.entry.brakeTime=Math.min(.52,depth*.42/Math.max(.01,V.dot(entryVelocity,d)));
+  }
+  transit.align+=transit.withdraw?.duration||0;
+  transit.passage={from:pre,end:V.add(e.pos,V.mul(d,195)),startVelocity:coupled,finishVelocity:V.mul(d,60),axis:d,duration:transit.duration};
+  if(!hole){
+   // Start the mist when the pilot actually crosses the gate plane.
+   let lo=0,hi=transit.duration;
+   for(let i=0;i<24;i++){
+    const mid=(lo+hi)/2,pos=playerLanePose(transit.passage,mid).pos;
+    if(V.dot(V.sub(pos,e.pos),d)<0)lo=mid;else hi=mid;
+   }
+   transit.threshold=hi;
+  }
+ }
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
  sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
- const pose=t.age<t.align?playerLanePose(t.entry,t.age):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/t.align,0,1));
+ const withdraw=t.withdraw?.duration||0;
+ const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=t.e.rescueMouth==='shortIn'?rescueMouth('shortOut'):t.e.rescueMouth==='shortOut'?rescueMouth('shortIn'):world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const inward=V.unit(V.mul(reciprocal.pos,-1)),normal=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll)[2];const direction=reciprocal.kind==='gate'?V.mul(normal,V.dot(inward,normal)<0?-1:1):inward;flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=t.e.rescueMouth==='shortIn'?rescueMouth('shortOut'):t.e.rescueMouth==='shortOut'?rescueMouth('shortIn'):world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const inward=V.unit(V.mul(reciprocal.pos,-1));const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,t.axis):inward;flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
- g.restore();drawJumpTunnel(w,h);
+ g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||striderAlly(e)||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
  return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')+(['salvage','wreck'].includes(e.kind)?button('Tractor target','tractortarget','smallBtn','Shift+B · Recover only this target',d>fieldRange(e)||!!transit||!!warp||!!e.salvaged):'')}
@@ -183,8 +234,13 @@ function advanceLocalCourse(){
 // Cubic Hermite lane motion preserves velocity at coupling and normal-flight release.
 function playerLanePose(t,age){
  const q=clamp(age/t.duration,0,1),q2=q*q,q3=q2*q,finishVelocity=t.finishVelocity||V.mul(t.axis,60),delta=V.sub(t.end,t.from);
- return {pos:V.add(V.mix(t.from,t.end,3*q2-2*q3),V.add(V.mul(t.startVelocity,t.duration*(q3-2*q2+q)),V.mul(finishVelocity,t.duration*(q3-q2)))),
- vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,3*q2-4*q+1),V.mul(finishVelocity,3*q2-2*q)))};
+ // Bound the displacement due to a fast incoming velocity during gate capture.
+ // Its derivative still matches the pilot's actual velocity at the first frame.
+ const decay=t.brakeTime?1/(1+q*t.duration/t.brakeTime):1;
+ const tangent=t.duration*q*(1-q)*(1-q)*decay;
+ const tangentRate=(3*q2-4*q+1)*decay-(t.brakeTime?tangent*decay/t.brakeTime:0);
+ return {pos:V.add(V.mix(t.from,t.end,3*q2-2*q3),V.add(V.mul(t.startVelocity,tangent),V.mul(finishVelocity,t.duration*(q3-q2)))),
+ vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,tangentRate),V.mul(finishVelocity,3*q2-2*q)))};
 }
 function updatePlayerLane(dt){
  const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
@@ -207,7 +263,7 @@ function localCourseGuides(){
 
 
 function jumpPresentation(){
- if(transit&&!transit.lane){const age=Math.max(0,transit.age-transit.align);return {opacity:smoothStep(clamp(age/(transit.duration*.72),0,1)),phase:age,hole:transit.hole};}
+ if(transit&&!transit.lane){const age=Math.max(0,transit.age-transit.align);const threshold=transit.threshold||0;return {opacity:smoothStep(clamp((age-threshold)/((transit.duration-threshold)*.63),0,1)),phase:age,hole:transit.hole};}
  if(jumpArrival)return {opacity:1-smoothStep(clamp((jumpArrival.age-.15)/.85,0,1)),phase:jumpArrival.phase+jumpArrival.age,hole:jumpArrival.hole};
  return null;
 }
@@ -228,10 +284,8 @@ function canvasTransitCloud(){
  }
  g.putImageData(dest,0,0);transitCloudDisc=canvas;return canvas;
 }
-function drawJumpTunnel(w,h){
- if(renderer.jumpDrawn)return;
- const state=jumpPresentation();if(!state||state.opacity<=0)return;
- const g=pen,cx=w*.5,cy=h*.47,radius=Math.hypot(w,h)*.65;
+function drawCanvasJumpTunnel(g,w,h,state){
+ const cx=w*.5,cy=h*.5,radius=Math.hypot(w,h)*.65;
  g.save();g.globalAlpha=state.opacity;
  const glow=g.createRadialGradient(cx,cy,0,cx,cy,radius);
  glow.addColorStop(0,'#d2e7fa');glow.addColorStop(.09,state.hole?'#7865ae':'#507bb0');glow.addColorStop(.4,'#182440');glow.addColorStop(1,'#050a16');g.fillStyle=glow;g.fillRect(0,0,w,h);
