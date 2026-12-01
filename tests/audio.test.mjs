@@ -7,9 +7,9 @@ function audio(){
  const param=()=>({value:0,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop});
  const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
  class Context{sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
- class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
+ class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.paused=false;this.plays=(this.plays||0)+1;this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
  const speechSynthesis={speaking:false,pending:false,cancel:noop,getVoices:()=>[{name:'Daniel',lang:'en-GB'},{name:'Samantha',lang:'en-US'}],speak(u){spoken.push(u);u.onstart?.()}};
- const c=vm.createContext({console,Audio,AudioContext:Context,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{addEventListener:noop},setTimeout:noop});
+ const c=vm.createContext({console,Audio,AudioContext:Context,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
  for(const name of ['voice-bank','audio'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
  const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded};
 }
@@ -22,3 +22,28 @@ test('production voice directions distinguish the principal cast and aliases sha
 
 test('recorded-only default leaves missing or failed lines silent without stuck playback',()=>{const {run,spoken,recorded}=audio();run('AudioDeck.speak("Unrecorded dialogue","Ward")');assert.equal(spoken.length,0);assert.equal(run('AudioDeck.isSpeaking()'),false);run('VoiceBank.clips[VoiceBank.key("Broken take","Ward")]="missing.mp3";AudioDeck.speak("Broken take","Ward")');assert.equal(recorded.length,1);recorded[0].onerror();assert.equal(spoken.length,0);assert.equal(run('AudioDeck.isSpeaking()'),false);});
 test('disabling device fallback cancels an active synthetic voice',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Unrecorded","Ward")');assert.equal(spoken.length,1);assert.equal(run('AudioDeck.isSpeaking()'),true);run('AudioDeck.setVoiceFallback(false)');assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Another unrecorded line","Ward")');assert.equal(spoken.length,1);});
+
+test('returning to a conversation resumes its current take and leaves ended and muted takes silent',()=>{
+ const {run,recorded}=audio();
+ run(`VoiceBank.clips[VoiceBank.key("The key","Onda")]="key.mp3";
+ const visible=on=>{document.hidden=!on;document.visibilitychange()};
+ AudioDeck.speak("The key","Onda");visible(false)`);
+ assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),true);
+ recorded[0].currentTime=2.5;run('visible(true)');
+ assert.equal(recorded[0].plays,2);assert.equal(recorded[0].currentTime,2.5);
+ recorded[0].onended();run('visible(false);visible(true)');assert.equal(recorded[0].plays,2);
+ run('visible(false);AudioDeck.speak("The key","Onda");AudioDeck.setVoice(false);visible(true)');
+ assert.equal(recorded[1].plays,undefined);assert.equal(run('AudioDeck.isSpeaking()'),false);
+});
+
+test('a rejected play request from before the tab switch cannot cancel the resumed recording',async()=>{
+ const {run,recorded,spoken}=audio();
+ run(`let rejectFirst;const play=Audio.prototype.play;
+ Audio.prototype.play=function(){Audio.prototype.play=play;return new Promise((_,reject)=>{rejectFirst=reject})};
+ AudioDeck.setVoiceFallback(true);VoiceBank.clips[VoiceBank.key("Gate open","Ward")]="gate.mp3";
+ AudioDeck.speak("Gate open","Ward");document.hidden=true;document.visibilitychange();
+ document.hidden=false;document.visibilitychange();rejectFirst(new Error("play interrupted"))`);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(spoken.length,0);assert.equal(recorded[0].paused,false);
+ assert.equal(run('AudioDeck.isSpeaking()'),true);
+});

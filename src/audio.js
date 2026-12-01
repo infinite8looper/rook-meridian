@@ -8,7 +8,7 @@
   let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, scoreHeat = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
-  let voiceAudio=null,voiceBusy=false;
+  let voiceAudio=null,voiceBusy=false,voicePlayAttempt=0;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
 
@@ -101,15 +101,27 @@
   }
   function setVoice(on) { voiceOn=!!on; if(!voiceOn) stopVoice(); }
   function setVoiceFallback(on) { const next=!!on;if(next!==voiceFallback)stopVoice();voiceFallback=next; }
+  function syncRecordedVoice() {
+    const audio = voiceAudio;
+    const attempt = ++voicePlayAttempt;
+    if (document.hidden) {
+      audio.pause();
+      return;
+    }
+    audio.play().catch(() => {
+      // Hiding the tab can reject an earlier play() after the same take has resumed.
+      if (voiceAudio === audio && attempt === voicePlayAttempt) audio.onerror();
+    });
+  }
   function speak(line,speaker='') {
     if(!voiceOn||!unlocked||!line)return;
     stopVoice();const token=speechToken;voiceBusy=true;
-    const done=()=>{if(token===speechToken){voiceBusy=false;duck=false;updateVolumes()}};
+    const done=()=>{if(token===speechToken){voiceAudio=null;voiceBusy=false;duck=false;updateVolumes()}};
     const display=global.DisplayNames?.text||String;
     let fellBack=false;
     const fallback=()=>{
-      if(token!==speechToken||fellBack)return;fellBack=true;
-      if(!voiceFallback||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
+      if(token!==speechToken||fellBack)return;fellBack=true;voiceAudio=null;
+      if(!voiceFallback||document.hidden||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
       try{const profile=VoiceBank.profile(speaker),u=new global.SpeechSynthesisUtterance(display(line));
         u.voice=VoiceBank.selectVoice(speaker,global.speechSynthesis.getVoices());
         u.lang=u.voice?.lang||'en-US';u.rate=profile.rate;u.pitch=profile.pitch;u.volume=masterLevel;
@@ -117,7 +129,7 @@
       }catch{done()}
     };
     const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
-    if(clip){voiceAudio=new Audio(clip);voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;voiceAudio.play().catch(fallback)}else fallback();
+    if(clip){voiceAudio=new Audio(clip);voiceAudio.volume=masterLevel;voiceAudio.onplaying=()=>{if(token===speechToken){duck=true;updateVolumes()}};voiceAudio.onended=done;voiceAudio.onerror=fallback;syncRecordedVoice()}else fallback();
   }
   function groupForTrack(name) {
     if(/battle|danger|fight|combat|chase|hostile|ambush/.test(name)) return 'combat';
@@ -381,7 +393,8 @@
     }
   }
   if(global.document) document.addEventListener('visibilitychange',()=>{
-    if(document.hidden) {if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);stopVoice();}
+    if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
+    if(document.hidden) {if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
   global.AudioDeck={unlock,cue,tick,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
