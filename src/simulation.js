@@ -94,10 +94,19 @@ function buildStage(announce=true){
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
  if(source==='job'){const restriction=contractRestriction(d);if(restriction){notify(restriction);return false}}
  p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=2;learnMissionRoutes();log('Accepted · '+d.title);if(p.system!==d.system)routeEnd=d.system;save();
+ if(source==='story'&&index===0&&p.recruitment){
+  delete p.recruitment;
+  stationPage('concourse');save();
+  notify('Waylark released · launch to meet Ellis Ward');
+  return;
+ }
  const depart=()=>{if(port){stationTransition('launch',port,()=>{finishLaunch();buildStage(true);save()})}else{enterFlight();buildStage(true);save()}};
  if(source==='story'){
   const reply=p.slot==='classic'&&index===1&&wardReplies[p.wardReply];
-  const frames=reply?[...d.scenes,{speaker:'Ward',line:reply.callback,shot:'ship'}]:d.scenes;
+  const frames=[...d.scenes];
+  const meeting=p.slot==='classic'&&index===1&&Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
+  if(meeting)frames.push({speaker:'Kade',line:meeting.callback,shot:'station'});
+  if(reply)frames.push({speaker:'Ward',line:reply.callback,shot:'ship'});
   playScene(frames,d,depart);
  }else depart();
 }
@@ -141,7 +150,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
   if(p.mission.step>=4)p.mission.step++;
   p.mission.foundryRevision=2;
  }
- routeEnd=p.route;spawnLocal(!!stored);if(!stored&&slot!=='free'){startMission('story',0);return}
+ routeEnd=p.route;spawnLocal(!!stored);if(!stored&&slot==='classic'){beginHearthRecruitment();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(p.port){stationPage('concourse');return}enterFlight();if(stored)resumeFoundryFormation();if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
@@ -149,6 +158,7 @@ function arrive(dest){if(dest!==p.system&&p.mission?.source==='job'&&p.system===
 function dockAt(e){flight.auto=null;flight.cruise=false;p.port=e.name;flight.vel=[0,0,0];p.shield=maxShield();p.shieldRecovery=0;log('Docked · '+e.name);sound('dock');
  if(p.mission?.system===p.system&&step()?.kind==='dock'&&(step().targetName?e.name===step().targetName:e.id===objectiveId)){progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
 function launch(){
+ if(p.recruitment){stationPage(p.recruitment.room);return}
  if(wardOnPad()&&!p.wardReply){stationPage('concourse');setFocusAction('wardreply:warn');return}
  const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
 function finishLaunch(){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;const departingPatrol=wardOnPad();if(departingPatrol)delete p.mission.landingBrief;enterFlight(true);buildStage(departingPatrol);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}

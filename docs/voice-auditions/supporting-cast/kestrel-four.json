@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3287058639,
+  "record": {
+    "key": "Kestrel Four\nSending my last fix now. Follow the contact into the cloud. I need to get this ship home.",
+    "line": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.",
+    "speaker": "Kestrel Four",
+    "text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Kestrel Four",
+      "slot": 3331409608,
+      "direction": "A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses."
+    },
+    "audition_seed": 3287058639
+  }
+}

@@ -847,3 +847,23 @@ test('Iona answers Rook on the pad and Ward remembers her gift on the next assig
  run("startMission('story',1)");
  assert.ok(run("cinema.frames.some(f=>f.speaker==='Ward'&&f.line===wardReplies.iona.callback)"));
 });
+
+test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
+ for(const concern of ['lonner','ship']){
+  const run=game();
+  run(`mountViewer=()=>{};readStore=()=>null;startPilot('classic');`);
+  assert.ok(run("mode==='station'&&lastPortTab==='bar'&&!p.mission&&p.port==='Manhattan'"));
+  run("stationPage('outfit');hearthAction('accept');launch()");
+  assert.ok(run("mode==='station'&&!p.mission&&p.recruitment.outfit===0"));
+  run(`stationPage('bar');hearthAction('next');let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+  while(p.recruitment.bar<hearthMeetings.bar.length)hearthAction('next');
+  hearthAction('${concern}');stationPage('outfit');hearthAction('next');stored=JSON.stringify(p);startPilot('classic');`);
+  assert.ok(run(`lastPortTab==='outfit'&&p.recruitment.outfit===1&&p.hearthConcern==='${concern}'`));
+  run("while(p.recruitment.outfit<=hearthMeetings.outfit.length)hearthAction('next');stationPage('bar');stationPage('outfit');hearthAction('accept')");
+  assert.ok(run("mode==='station'&&!p.recruitment&&p.mission.index===0&&step().kind==='meet'"));
+  run("stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
+  assert.ok(run("mode==='flight'&&p.port===null&&step().kind==='meet'&&obj().name.includes('Ward')"));
+  run("startMission('story',1)");
+  assert.ok(run(`cinema.frames.some(f=>f.speaker==='Kade'&&f.line===hearthConcerns['${concern}'].callback)`));
+ }
+});

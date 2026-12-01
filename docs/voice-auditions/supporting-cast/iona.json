@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 306355214,
+  "record": {
+    "key": "Iona\nThree green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.",
+    "line": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.",
+    "speaker": "Iona",
+    "text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    },
+    "audition_seed": 306355214
+  }
+}

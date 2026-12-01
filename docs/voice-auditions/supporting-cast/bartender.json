@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1046642307,
+  "record": {
+    "key": "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "line": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "speaker": "Bartender",
+    "text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "hearth",
+    "audition_seed": 1046642307
+  }
+}

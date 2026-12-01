@@ -49,15 +49,15 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 254 prerecorded Qwen3 dialogue clips across 24 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 291 prerecorded Qwen3 dialogue clips across 29 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The existing 254 catalog lines use prerecorded, reference-based Qwen3 takes on the expansion branch. Each of the 24 identities has a reusable synthetic voice reference. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 291 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 29 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
-In The Hollow Choir, meet Ward above Hearth and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane to the depot. Select the Alder, Rowan, or Larch and press **F4** to take a formation slot. When the relay jams, protect the transports until the downstream ring comes back online. A second flight gives chase. Stay with the freight crews all the way to Foundry. On the landing pad you can collect your advance, ask second-watch engineer Iona why she held the tow switch, and refit for the rescue patrol. The surviving pilot’s coordinates lead to a scout pursuit and a depot in the Badlands. Clear the gun platforms and protect Kiln wing while its bombers make their torpedo run. Ward remembers your answer in Chapter 2. The new exchanges currently use captions.
+In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner or about work, meet her at the equipment counter, and decide when to take the Waylark. You can leave either conversation and resume it later. The pilot log keeps the exchange, and Kade remembers your concern in Chapter 2. Launch to meet Ward and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane to the depot. Select the Alder, Rowan, or Larch and press **F4** to take a formation slot. When the relay jams, protect the transports until the downstream ring comes back online. A second flight gives chase. Stay with the freight crews all the way to Foundry. On the landing pad you can collect your advance, ask second-watch engineer Iona why she held the tow switch, and refit for the rescue patrol. The surviving pilot’s coordinates lead to a scout pursuit and a depot in the Badlands. Clear the gun platforms and protect Kiln wing while its bombers make their torpedo run. Ward remembers your answer in Chapter 2. The opening, convoy crews, landing replies and callbacks have prerecorded dialogue. Some later scripted exchanges still use captions alone.
 
 The current campaigns remain abridged prototypes. The target is a complete, uncompressed baseline with expanded content and developed character interactions; see the [campaign rebuild requirements](docs/CAMPAIGN-REBUILD.md).
 
@@ -72,6 +72,8 @@ The latest HUD and dealer styling share graphite panels, cyan instruments and am
 ![Updated flight HUD](docs/screenshots/hud-theme.png)
 
 ![Updated ship dealer](docs/screenshots/dealer-theme.png)
+
+![Kade offering Rook the Waylark at the Hearth equipment counter](docs/screenshots/hearth-handover.png)
 
 ![The Isar under attack during the Waystation Nine approach broadcast](docs/screenshots/isar-arrival.png)
 

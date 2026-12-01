@@ -95,6 +95,25 @@ try{
  await evaluate(`scanContact.pos=V.add(flight.pos,[0,0,2000]);contactsPage()`);assert.equal(await evaluate(`document.querySelector('[data-action="contactscan:'+scanContact.id+'"]').disabled`),true);
  const jump=await evaluate(`(()=>{p=newPilot('free');spawnLocal();enterFlight();const gate=world.find(e=>e.kind==='gate');flight.pos=V.add(gate.pos,[0,0,-90]);transitStart(gate);updateTransit(transit.align+transit.duration-1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const before=pen.getImageData(0,0,1,1).data[3];updateTransit(1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const after=pen.getImageData(0,0,1,1).data[3];return {before,after,opacity:jumpPresentation().opacity,system:p.system,destination:gate.destination}})()`);
  assert.equal(jump.before,255);assert.equal(jump.after,255);assert.equal(jump.opacity,1);assert.equal(jump.system,jump.destination);
+ const handover=await evaluate(`(async()=>{
+   const read=readStore,write=save;
+   try{
+     readStore=(key,fallback)=>key===slotKey('classic')?null:read(key,fallback);
+     save=()=>{};
+     const click=action=>ui.querySelector('[data-action="'+action+'"]').click();
+     showHome();click('campaigns');click('slot:classic');
+     const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
+     const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
+     click('hearth:skip');click('hearth:lonner');click('dock:outfit');
+     const room=new Image();room.src=Art.url('art/hearth-handover.webp');await room.decode();
+     click('hearth:skip');click('hearth:next');click('hearth:accept');
+     const docked=mode==='station'&&p.port==='Manhattan'&&!p.recruitment;
+     click('launch');finishApproach();
+     return {docked,mission:step().kind,mode,choice:p.hearthConcern,width:room.naturalWidth,duration:pcm.duration};
+   }finally{readStore=read;save=write}
+ })()`);
+ assert.ok(handover.docked&&handover.width>1200&&handover.duration>1);
+ assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
  assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, ship dealer, voiced recruitment and first launch, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

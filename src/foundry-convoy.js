@@ -1,5 +1,20 @@
 'use strict';
 
+const foundryDialogue={
+  roll:['Alder','Roll call. Alder, Rowan, Larch. Second watch, take the board.'],
+  switch:['Alder','Larch is coupled. You can let go of the switch now, Iona.'],
+  latch:['Iona','Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.'],
+  tow:['Iona','I pulled that switch once before the last boat was in. I can hold it a few more seconds.'],
+  land:['Alder','Alder, Rowan, Larch. That’s everyone. We can see the landing lights.'],
+  payment:['Ward','You held up your end, Captain. Sending the hazard payment.'],
+  terms:['Elias Rook','Hazard payment? Ellis, what exactly did I sign on for?']
+};
+
+function foundryRadio(cue){
+  const [speaker,line]=foundryDialogue[cue];
+  say(line,speaker);
+}
+
 const foundryFreighters = [
   {name:'USV Alder', model:33, side:0, aft:0},
   {name:'USV Rowan', model:32, side:-36, aft:71},
@@ -125,8 +140,8 @@ function beginFoundryRide(leader,state,entry){
     duration:2+dist(leader.pos,end)/135,age:0};
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
-  if(state.leg===0)say('Roll call. Alder, Rowan, Larch. Second watch, take the board.','Alder');
-  else say('Larch is coupled. You can let go of the switch now, Iona.','Alder');
+  if(state.leg===0)foundryRadio('roll');
+  else foundryRadio('switch');
   save();
 }
 
@@ -171,9 +186,9 @@ function advanceFoundryConvoy(leader,dt){
     const before=ride.age;
     ride.age=Math.min(ride.duration,ride.age+dt);
     if(state.leg===0&&before<6&&ride.age>=6)
-      say('Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck.','Iona');
+      foundryRadio('latch');
     if(state.leg===1&&before<5&&ride.age>=5)
-      say('I pulled that switch once before the last boat was in. I can hold it a few more seconds.','Iona');
+      foundryRadio('tow');
     const pose=npcLanePose(ride,ride.age);state.pos=pose.pos.slice();
     foundryPose(leader,state.pos,ride.axis,V.len(pose.vel));
     if(step().kind==='escort'&&ride.age>=ride.duration-.55){
@@ -190,12 +205,12 @@ function advanceFoundryConvoy(leader,dt){
   }
   if(state.phase==='arrive'&&dist(flight.pos,leader.pos)<480){
     state.phase='report';state.time=0;
-    say('Alder, Rowan, Larch. That’s everyone. We can see the landing lights.','Alder');
+    foundryRadio('land');
     save();
   }else if(state.phase==='report'){
     const before=state.time;state.time+=dt;
-    if(before<7&&state.time>=7)say('You held up your end, Captain. Sending the hazard payment.','Ward');
-    if(before<14&&state.time>=14)say('Hazard payment? Ellis, what exactly did I sign on for?','Elias Rook');
+    if(before<7&&state.time>=7)foundryRadio('payment');
+    if(before<14&&state.time>=14)foundryRadio('terms');
     if(state.time>=21)progressStage();
   }
 }

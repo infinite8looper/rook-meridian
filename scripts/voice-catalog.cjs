@@ -4,5 +4,17 @@ const lines=[];
 function add(line,speaker='Flight control'){if(!line)return;const split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}const key=VoiceBank.key(line,speaker);if(lines.some(x=>x.key===key))return;lines.push({key,line,speaker,text:DisplayNames.text(line),profile:VoiceBank.profile(speaker)});}
 for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(const f of [...(chapter.scenes||[]),...(chapter.outro||[])])add(f.line,f.speaker);for(const st of chapter.steps)add(st.radio||st.text);}
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
+const vm=require('node:vm');
+const convoy=vm.runInNewContext(fs.readFileSync('src/foundry-convoy.js','utf8')+'\nObject.values(foundryDialogue)');
+const replies=vm.runInNewContext(fs.readFileSync('src/foundry-patrol.js','utf8')+
+  "\nObject.values(wardReplies).flatMap(r=>[[r.speaker||'Ward',r.answer],['Ward',r.callback]])");
+for(const [speaker,line] of [...convoy,...replies])add(line,speaker);
+const opening=vm.runInNewContext(fs.readFileSync('src/hearth-recruitment.js','utf8')+
+  '\n[...hearthMeetings.bar,...hearthMeetings.outfit,...Object.values(hearthCounterLines),'+
+  '...Object.values(hearthConcerns).flatMap(c=>[[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');
+for(const [speaker,line] of opening){
+  add(line,speaker);
+  lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

@@ -1,0 +1,111 @@
+'use strict';
+
+// These conversations take place before flight. The pilot can step away from
+// either counter and return to the same line, even after loading the game.
+const hearthMeetings={
+  bar:[
+    ['Bartender','The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.'],
+    ['Elias Rook','You work the patrol desk? The hospital says I need a local address before they’ll tell me anything about my passenger.'],
+    ['Kade','I work missing freight. That wristband is from the Haven shuttle. What was your passenger’s name?'],
+    ['Elias Rook','Silas Lonner. We weren’t on my ship when it happened. I’d just signed over the load. He was reaching for his pen.'],
+    ['Kade','Then you’re the man who got him onto the shuttle. The rescue sheet had your thumbprint where a signature should have been.'],
+    ['Elias Rook','Somebody was holding a dressing on his mouth. Might have been me.']
+  ],
+  outfit:[
+    ['Kade','Mind the step. The deck plate comes up with your boot if you catch the corner. I put in for a new one when I was a cadet.'],
+    ['Elias Rook','That your ship under the tarp?'],
+    ['Kade','Motor pool’s. Waylark, one serviceable gun, no clearance for a jump. I picked her because I know which mechanic put the engine back in.'],
+    ['Elias Rook','And what do I owe that mechanic?'],
+    ['Kade','A circuit with Ellis Ward. Three civilian boats, food and medical freight. Meet Ward above the docking ring. His transport captains decide when they’re ready to go.']
+  ]
+};
+const hearthConcerns={
+  lonner:{ask:'Can you get word to Lonner?',answer:'I can leave your name with the night nurse. My mother used to work that desk. If a patient squeezed her hand she wrote down the time, even when the doctors weren’t asking.',returnLine:'I left a pencil and paper by his bed. The nurse said she’d call us the minute he could hold it.',callback:'Remember the pencil I left by Lonner’s bed? The nurse found a list in his handwriting. All names. Rook, when you see him, ask him where he got them.'},
+  ship:{ask:'Do you have work for someone without a ship?',answer:'I did my first six months on loaners. I still remember sitting in the dispatch hall with my helmet on my lap, hoping the next name off the board was mine. Come see me at Equipment.',returnLine:'I signed for the engine myself. When you bring her back you can sign the log under my name.',callback:'The mechanic brought me the Waylark’s log. Saw your name under mine. He’s stopped calling her my loaner.'}
+};
+
+const hearthCounterLines={
+  waiting:['Equipment clerk','Officer Kade hasn’t left a requisition. She usually gets her coffee downstairs.'],
+  concern:['Kade','What do you need first, Rook?'],
+  offer:['Kade','Ward wants a second pair of eyes. The Waylark is yours for the run, if you want the job.']
+};
+
+function beginHearthRecruitment(){
+  p.port='Manhattan';
+  p.recruitment={bar:0,outfit:0,room:'bar'};
+  stationPage('bar');
+}
+
+function recruitmentPage(tab){
+  const r=p.recruitment;
+  const room=tab==='outfit'?'outfit':'bar';
+  r.room=room;lastPortTab=room;
+  const bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
+  const concern=invited&&hearthConcerns[p.hearthConcern];
+  if(!bar&&invited)r.visitedBay=true;
+  const pageNumber=r[room];
+  const script=hearthMeetings[room];
+  let speaker,line,actions;
+  if(!bar&&!invited){
+    [speaker,line]=hearthCounterLines.waiting;
+    actions=button('Go to the bar','dock:bar','act primary');
+  }else if(pageNumber<script.length){
+    [speaker,line]=script[pageNumber];actions=button('Continue','hearth:next','act primary')+
+      button('Skip conversation','hearth:skip','smallBtn');
+  }else if(bar&&!invited){
+    [speaker,line]=hearthCounterLines.concern;
+    actions=Object.entries(hearthConcerns).map(([id,c])=>button(c.ask,'hearth:'+id)).join('');
+  }else if(bar){
+    speaker='Kade';line=concern.answer;
+    actions=button('Meet Kade at Equipment','dock:outfit','act primary');
+  }else if(pageNumber===script.length){
+    speaker='Kade';line=concern.returnLine;actions=button('Ask to see the assignment','hearth:next','act primary');
+  }else{
+    [speaker,line]=hearthCounterLines.offer;
+    actions=button('Accept the convoy assignment','hearth:accept','act primary')+button('Come back later','dock:bar');
+  }
+  setBackdrop(bar?'bar':'dock');
+  if(bar||invited)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 44%),url("'+
+    Art.url('art/hearth-'+(bar?'bar':'handover')+'.webp')+'")';
+  ui.className='hearth-meeting';
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
+    (bar?'Arrivals bar':'Equipment bay')+'</h1></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
+    button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+
+    '</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
+  ensurePadFocus();
+  AudioDeck.speak(line,speaker);
+  save();
+}
+
+function hearthAction(action){
+  const r=p?.recruitment;
+  if(!r||mode!=='station')return;
+  const room=r.room,bar=room==='bar',invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
+  const length=hearthMeetings[room].length;
+  if(!bar&&!invited)return;
+  if(action==='next'&&r[room]<length+(bar?0:1))r[room]++;
+  else if(action==='skip'&&r[room]<length)r[room]=length;
+  else if(bar&&r.bar===length&&!invited&&Object.hasOwn(hearthConcerns,action)){
+    p.hearthConcern=action;
+    log('Arrivals bar · '+hearthConcerns[action].ask+' '+hearthConcerns[action].answer);
+  }else if(action==='accept'&&!bar&&r.outfit>length){
+    AudioDeck.stopVoice();
+    startMission('story',0);
+    return;
+  }else return;
+  stationPage(room);
+}
+
+function hearthLogEntry(){
+  const concern=Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
+  if(!concern||p.slot!=='classic')return '';
+  const lines=[...hearthMeetings.bar,hearthCounterLines.concern,['Elias Rook',concern.ask],['Kade',concern.answer]];
+  const r=p.recruitment;
+  if(!r||r.visitedBay){
+    lines.push(...hearthMeetings.outfit.slice(0,r?r.outfit+1:undefined));
+    if(!r||r.outfit>=hearthMeetings.outfit.length)lines.push(['Kade',concern.returnLine]);
+    if(!r||r.outfit>hearthMeetings.outfit.length)lines.push(hearthCounterLines.offer);
+  }
+  return '<details class="section"><summary>Hearth · Meeting Nami Kade</summary>'+
+    lines.map(([speaker,line])=>'<p><b>'+esc(speaker)+'</b> '+esc(line)+'</p>').join('')+'</details>';
+}

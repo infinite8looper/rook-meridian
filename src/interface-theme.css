@@ -40,3 +40,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight[data-broadcast="true"] > :not(.isar-broadcast):not(.comms){visibility:hidden}
 .flight[data-broadcast="true"] .isar-broadcast{display:flex;position:absolute;inset:1rem 1.5rem auto;align-items:center;justify-content:space-between;color:#e4eff4;font:600 .8rem var(--mono,monospace);text-shadow:0 1px 3px #000;pointer-events:auto}
 .flight[data-broadcast="true"] .comms{bottom:5%;left:50%;right:auto;width:min(650px,84vw);transform:translateX(-50%)}
+
+#ui.hearth-meeting{pointer-events:auto;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,64px);overflow:auto}
+.hearth-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;text-shadow:0 1px 8px #031018}
+.hearth-top h1{font:650 clamp(24px,3vw,46px) var(--display);margin:.25rem 0}
+.hearth-top nav{display:flex;gap:.5rem}
+.hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
+.hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
+.hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}

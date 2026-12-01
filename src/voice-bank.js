@@ -39,6 +39,9 @@ globalThis.VoiceBank={clips:{},
 "President Ivers":"An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority.",
 "Marta Yarrow":"An adult female voice with a husky middle register, lightly Irish-accented English, warm conversational rhythm and practical confidence.",
 "Lane control":"An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction.",
+'Alder':'A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table.',
+'Iona':'A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend.',
+'Kestrel Four':'A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses.',
 'Ship computer':'A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements.'};
 VoiceBank.profile=speaker=>{const id=VoiceBank.canonical(speaker),base=original(id);let hash=0;for(const c of id)hash=(hash*31+c.charCodeAt(0))>>>0;const slot=cast.includes(id)?cast.indexOf(id):hash;return {...base,id,slot,direction:directions[id]||'A distinctive adult English-speaking voice, '+(slot%2?'higher':'lower')+' middle register, clear articulation and '+(slot%3?'measured conversational':'brisk professional')+' delivery.'}};
 })();

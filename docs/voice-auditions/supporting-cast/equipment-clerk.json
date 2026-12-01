@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3578347751,
+  "record": {
+    "key": "Equipment clerk\nOfficer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs.",
+    "line": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs.",
+    "speaker": "Equipment clerk",
+    "text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    },
+    "scene": "hearth",
+    "audition_seed": 3578347751
+  }
+}

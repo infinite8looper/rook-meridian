@@ -106,3 +106,9 @@ HF_HOME=/tmp/rook-hf-cache /tmp/rook-voice-env/bin/python scripts/audition-voice
 ```
 
 VoiceDesign supports natural-language performance directions ([upstream implementation](https://github.com/QwenLM/Qwen3-TTS/blob/main/qwen_tts/inference/qwen3_tts_model.py)); a different instruction or seed is a casting experiment, not evidence that the result sounds better.
+
+## Hearth and Foundry performances
+
+The current recording catalog contains 291 installed MP3s across 29 identities. The Hearth meetings use 18 takes for the two conversations and two further Kade takes for the Chapter 2 callbacks. Rook and Kade use their conversational audition references for these scenes. Search the listening page for the bartender, equipment clerk, Alder, Iona, or Kestrel Four to hear the five additional voices. Their references and exact transcripts are in `docs/voice-auditions/supporting-cast/`.
+
+Use `--scene hearth` with the Qwen recorder to select the recruitment dialogue and its callbacks. Add `--missing-only` to record newly cataloged lines while preserving existing performances. Runtime radio lines outside the catalog still need recording. Speech-recognition checks cover wording, while acting and timing require listening in game.

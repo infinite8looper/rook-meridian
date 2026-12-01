@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 315137404,
+  "record": {
+    "key": "Alder\nCargo is intact. Ward, our agreement ends at the landing pad.",
+    "line": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+    "speaker": "Alder",
+    "text": "Cargo is intact. Ward, our agreement ends at the landing pad.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "audition_seed": 315137404
+  }
+}

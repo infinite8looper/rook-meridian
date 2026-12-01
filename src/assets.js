@@ -56,6 +56,8 @@ globalThis.SIRIUS_ART={
   "art/fx-shield.webp": "assets/art/fx-shield.webp",
   "art/hero-starflier-turn.webp": "assets/art/hero-starflier-turn.webp",
   "art/hero-starflier.webp": "assets/art/hero-starflier.webp",
+  "art/hearth-bar.webp": "assets/art/hearth-bar.webp",
+  "art/hearth-handover.webp": "assets/art/hearth-handover.webp",
   "art/hovis.webp": "assets/art/hovis.webp",
   "art/material-hull-surface.webp": "assets/art/material-hull-surface.webp",
   "art/material-hull.webp": "assets/art/material-hull.webp",
