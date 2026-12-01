@@ -10,6 +10,19 @@
 - [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
 - [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
 
+## After the storyline · navigation and presentation
+
+- [ ] Measure original approach distances, cruise times, trade-lane journeys, formation speeds and encounter spacing on representative opening and late-game routes. Refactor world coordinates and dependent triggers together. Compare the same routes at normal speed in both games, including independent travel and detours.
+- [ ] Give docking ports and rings an approach axis, approach point and clearance envelope. Autopilot must line up, match speed and orientation, then fly through the opening. Test approaches from behind, above and abeam in different hulls. Check launch continuity from cockpit and chase views.
+- [ ] Use collision geometry that follows the complete shapes of ships, stations, terrain, rings and protruding equipment. Preserve openings. Sweep fast ships and weapons through a whole simulation step to catch pass-throughs. Check glancing collisions, near misses and moving obstructions.
+- [ ] Make autopilot find a clear path around static and moving obstacles, including while docking, cruising and following a formation. Verify it can recover when a traffic ship crosses the approach.
+- [ ] Replace visibly faceted silhouettes and flat materials with detailed hull shapes, surface textures, varied materials and lighting that hold up beside the welcome artwork. Expand the visual range of planets, stations and equipment. Review close flybys and distant silhouettes in motion.
+- [ ] Rework abrupt or stiff animation across flight, docking, port scenes and equipment. Tie cockpit levers, switches, gauges and annunciator lights to actual input and ship state, including throttle, cruise charge, damage and weapon use. Verify timing in cockpit and external views.
+- [ ] Unify HUD and menu typography, transparency, glow, focus and contrast. Check legibility against bright planetary surfaces, dark space and lit station interiors at several window sizes.
+- [ ] Animate planet surfaces subtly with independently moving clouds, atmosphere and lighting. Verify that slow changes remain visible during a stationary observation and preserve surface geography.
+- [ ] Render outdoor views and views through port windows from the location’s actual setting. Camera direction, nearby traffic, weather or sky, and relevant events outside must agree with the flight scene across docking and relaunch.
+- [ ] Refresh the README with browser captures of the revised flight, cockpit, docking approaches, menus and location-specific exterior views.
+
 ## Prototype cleanup checklist
 
 - [x] Preserve and push the untouched original (`9296e75` on `main`).
