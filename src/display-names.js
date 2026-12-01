@@ -9,8 +9,11 @@ globalThis.DisplayNames=(()=>{
  const last=['Reach','Harbor','Crossing','Landing','Spire','Rest','Anchor','Gate','Hollow','Beacon','Cairn','Watch','Basin','Quay','Loom','Crown','Shelter','Step','Hearth','Sound'];
  let n=0;for(const s of Universe.systems)for(const port of s.ports||[]){if(map[port.name])continue;map[port.name]=first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length]+(port.type==='planet'?'':/battleship/i.test(port.name)?' Command':/shipyard/i.test(port.name)?' Shipyard':' Station');n++}
  map['Barrera Passage']='Sable Passage';
+ map.Willard=map['Willard Research Station'].replace(/ Station$/,'');
  map.Silverton='Brasswater';
  map.Pueblo=map['Pueblo Station'].replace(/ Station$/,'');
+ // Several navigation headers arrive here already capitalized by the flight UI.
+ for(const [name,alias] of Object.entries(map))map[name.toUpperCase()]=alias.toUpperCase();
  const pattern=new RegExp('\\b(?:'+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');
  const text=s=>Registry.text(String(s??'')).replace(pattern,key=>map[key]);
  function rewrite(root){if(root.nodeType===3){const value=text(root.nodeValue);if(value!==root.nodeValue)root.nodeValue=value;return}for(const child of root.childNodes||[])rewrite(child)}

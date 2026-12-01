@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--speaker', default='Elias Rook')
     parser.add_argument('--limit', type=int, default=3)
+    parser.add_argument('--line', help='Re-record one exact catalog line for this speaker')
     parser.add_argument('--missing-only', action='store_true', help='Record only lines without an installed clip')
     parser.add_argument('--scene', help='Limit the session to lines tagged with this scene in the catalog')
     parser.add_argument('--references', type=Path, default=ROOT/'docs'/'voice-auditions')
@@ -23,6 +24,8 @@ def main():
     records = json.loads((ROOT/'assets/voice-catalog.json').read_text())
     identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
     records = [r for r in records if r['profile']['id']==identity and (not args.scene or r.get('scene')==args.scene)]
+    if args.line:
+        records = [r for r in records if r['line'] == args.line]
     if args.missing_only:
         records = [r for r in records if not (ROOT/'assets'/'voices'/(hashlib.sha256(r['key'].encode()).hexdigest()[:20]+'.mp3')).exists()]
     records = records[:max(0,args.limit)]

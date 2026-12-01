@@ -35,6 +35,13 @@ test('expansion stock is available and old alien weapon identities are preserved
 test('trade lane can be disengaged without teleporting',()=>{const run=game();run(`let lane=world.find(e=>e.kind==='lane');transitStart(lane);updateTransit(1);let before=flight.pos.slice();manualFlight()`);assert.equal(run('transit'),null);assert.ok(run('dist(before,flight.pos)')<1e-10);assert.equal(run(finite),true);});
 test('solid bodies do not intersect in generated systems',()=>{const run=game();assert.equal(run(`systems.every(s=>{p.system=s.name;spawnLocal();const solids=world.filter(e=>['planet','station','rock'].includes(e.kind));return solids.every((e,i)=>solids.slice(i+1).every(o=>dist(e.pos,o.pos)>=e.r+o.r))})`),true);});
 test('display aliases keep canonical navigation and saves intact',()=>{const run=game();assert.equal(run('DisplayNames.text("New York / Liberty")'),'Meridian / Concord');assert.equal(run('p.system'),'New York');assert.equal(run('systemPath("New York","California").length>1'),true);});
+test('port headers and radio use the same Pale Reach names',()=>{
+ const run=game();
+ assert.equal(run('DisplayNames.text("CALIFORNIA / LIBERTY")'),'SUNWARD / CONCORD');
+ assert.equal(run('DisplayNames.text("Willard Research Station")'),'Pale Reach Station');
+ assert.equal(run('DisplayNames.text("Willard has the instruments.")'),'Pale Reach has the instruments.');
+ assert.equal(run('ClassicStory[2].title'),'The Pale Reach Incident');
+});
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 

@@ -75,7 +75,7 @@
         say("Elias Rook", "Did anybody get a name off his buyers?", "ship"),
         say("Kade", "I asked to sit in on the questioning. Somebody higher up had me taken off the list.", "signal")
       ]),
-    mission(3, "The Willard Incident", "California", "Barrera Passage · Willard Research Station",
+    mission(3, "The Pale Reach Incident", "California", "Barrera Passage · Willard Research Station",
       "A routine research convoy crosses a poorly charted stretch of California. Kade is flying escort in person.", 7100,
       [
         say("Kade", "I kept Ashby’s docket open until a real person signed for him. His interview gave us a warehouse full of the same stones. Someone cleared the convoy before my office even filed for a route.", "station"),

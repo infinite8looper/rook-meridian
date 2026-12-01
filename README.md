@@ -107,7 +107,7 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 
 ![Fenn’s published account beside Rook’s own entry in the custody log](docs/screenshots/port-news.webp)
 
-**The Willard Incident** opens after independent flight brings your pilot to rank 5. Kade’s invitation takes you back to Hearth. On the landing apron, Lonner remembers what you asked him on the service stairs. Ask the bartender where Kade went, then fly to Sunward. Another survivor hails you near the jump gate. Three naval interceptors close on his lighter. What happens to him changes what Rook tells Kade at the terraforming station on Copper Reach. You can leave her briefing for local work and come back to the same line.
+**The Pale Reach Incident** opens after independent flight brings your pilot to rank 5. Kade’s invitation takes you back to Hearth. On the landing apron, Lonner remembers what you asked him on the service stairs. Ask the bartender where Kade went, then fly to Sunward. Another survivor hails you near the jump gate. Three naval interceptors close on his lighter. What happens to him changes what Rook tells Kade at the terraforming station on Copper Reach. You can leave her briefing for local work and come back to the same line.
 
 ![Lonner returning to warn Rook on the Hearth landing apron](docs/screenshots/lonner-warning.webp)
 
