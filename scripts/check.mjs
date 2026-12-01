@@ -3,6 +3,9 @@ import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
+const css=fs.readFileSync('src/styles.css','utf8');
+assert.ok(css.includes('@font-face')&&css.includes(':root')&&css.includes('#game'),'Game stylesheet is missing core layout rules');
+assert.ok(!/^\s*(?:function |const |let |['\"]use strict)/m.test(css),'JavaScript was written into the stylesheet');
 for(const [,file] of html.matchAll(/<script src="([^"]+)"/g)){
  assert.ok(fs.existsSync(file),'Missing script '+file);new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
 }

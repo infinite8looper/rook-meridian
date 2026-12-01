@@ -292,3 +292,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Make automatic high-speed travel charge the cruise engine and respect disruptor lockouts.
 - [x] Allow formation to match cruise speed without bypassing disrupted engines through direct velocity copying.
 - [ ] Compare automatic cruise, formation catch-up and arrival braking against full-speed gameplay footage.
+
+## Browser layout recovery
+
+- [x] Restore the stylesheet accidentally overwritten with flight-rendering JavaScript; restore weapon-bank styling.
+- [x] Verify full-viewport WebGL flight, timed docking completion and ship dealer in isolated headless Chrome.
+- [x] Refresh README screenshots from the current expansion branch.
+- [x] Add static stylesheet regression guards and a real-browser smoke script.
+- [ ] Inspect beam effects and docking/launch motion frame by frame; basic browser smoke does not establish animation quality.

@@ -60,7 +60,7 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Screenshots
 
-Captured from the running browser build.
+Captured from the expansion branch in Chrome at 1440 × 900 after restoring the stylesheet.
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)
 
