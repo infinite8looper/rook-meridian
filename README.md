@@ -279,9 +279,11 @@ At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Sl
 
 Fly the lane with Onda, join three Serpent pilots, and take the unregistered hole to Heartwater. Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
 
-| The Heron clearing its cradle | Kade opening the museum case |
-| --- | --- |
-| ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
+The boarding party crosses the gangway in a sealed pressure car. Watch the bridge retract into the shipyard before Glass Heron accelerates out from under the cranes.
+
+| Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |
+| --- | --- | --- |
+| ![Quiet Landing’s pressure car crossing the gangway, seen from the Waylark cockpit](docs/screenshots/quiet-landing-car.webp) | ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
 
 Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** in Heartwater, bring her the scan. You can visit while carrying a contract. Onda sends for you when his scouts return and you reach rank 16.
 

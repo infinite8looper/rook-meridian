@@ -312,14 +312,15 @@ function recoverYardPatient(e){
  w.state='aboard';tractorEffect(e);sound('tractor');e.dead=true;flight.auto=null;
  log('Quiet Landing · '+w.name+' recovered from the pressure bridge.');notify(w.name+' · safe aboard');save();return true;
 }
+const yardBridgeTime=4,yardReleaseShotTime=13;
 function heronCameraActive(){
  const s=p?.mission?.expeditionState;
- return !!(s?.leg==='yardRaid'&&s.phase==='release'&&s.age<8&&!s.manualCamera&&p.system==='Honshu'&&yardShip('heron'));
+ return !!(s?.leg==='yardRaid'&&s.phase==='release'&&s.age<yardReleaseShotTime&&!s.manualCamera&&p.system==='Honshu'&&yardShip('heron'));
 }
 function heronCamera(chase){
  const s=expeditionState(),heron=yardShip('heron'),berth=yardBerth();
  const eye=V.add(berth,[140,77,148+s.age*8]),aim=V.add(V.mix(berth,heron.pos,.56),[-35,4,0]);
- return blendCamera(chase,lookAt(eye,aim,.97),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((8-s.age)/1.5,0,1)));
+ return blendCamera(chase,lookAt(eye,aim,.97),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((yardReleaseShotTime-s.age)/1.5,0,1)));
 }
 function leaveYardCradle(){
  const m=p.mission;m.yardDeparture={};
@@ -345,7 +346,7 @@ function updateYardFlight(dt){
    if(!survivors.length){queueExpedition('bridge','escorts');yardCheckpoint('board')}
   }
   if(phase==='board'&&s.age>=18&&!expeditionHostiles().length){queueExpedition('free');yardCheckpoint('release')}
-  if(phase==='release'&&s.age>=8&&heron&&dist(heron.pos,yardBerth())>365)leaveYardCradle();
+  if(phase==='release'&&s.age>=yardReleaseShotTime&&heron&&dist(heron.pos,yardBerth())>365)leaveYardCradle();
  }else if(leg==='yardConvoy'){
   if(phase==='start'){queueExpedition('join');if(yardNear(heron,350))yardCheckpoint('escort')}
   if(phase==='escort'){
@@ -366,7 +367,14 @@ function moveYardShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
  if(role==='heron'){
-  if(s.leg==='yardRaid'){if(s.phase==='release')steerPatrol(e,V.add(yardBerth(),[0,50,520]),48,dt);else e.vel=[0,0,0];return true}
+  if(s.leg==='yardRaid'){
+   if(s.phase!=='release'||s.age<=yardBridgeTime)e.vel=[0,0,0];
+   else{
+    const moving=s.age-yardBridgeTime;
+    steerPatrol(e,V.add(yardBerth(),[0,50,520]),48*smoothStep(clamp(moving/2,0,1)),Math.min(dt,moving));
+   }
+   return true;
+  }
   const sailing=['escort','run','inbound'].includes(s.phase)||s.leg==='yardHome'&&s.phase==='start';
   if(sailing&&yardNear(e,1900))steerPatrol(e,yardEscortFix(),s.leg==='yardHome'?240:225,dt);else e.vel=[0,0,0];
   return true;
@@ -393,7 +401,7 @@ function yardCasualty(e){
 function drawYardGantry(e,r,rot,t){
  r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
  const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
- const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/4,0,1)):s?.leg==='yardConvoy'?1:0;
+ const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/yardBridgeTime,0,1)):s?.leg==='yardConvoy'?1:0;
  for(let i=0;i<4;i++){
   const overlap=i*.94*(1-retracted);
   r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);

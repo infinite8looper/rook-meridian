@@ -1458,6 +1458,29 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
 });
 
+test('Glass Heron waits for the boarding bridge to withdraw before leaving the cradle',()=>{
+ const run=game();
+ const result=run(`(()=>{
+  p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',mission:{source:'story',index:7,system:'Honshu',step:2,n:0,yardRevision:1}});
+  spawnLocal();yardCheckpoint('release');
+  const heron=yardShip('heron'),yard=laneRoutePort('Yukawa Shipyard'),s=expeditionState(),fixed=new Map();
+  const start=heron.pos.slice(),basis=V.basis(yard.yaw,yard.pitch,yard.roll),hits=[];
+  let early=0;
+  for(let i=1;i<=130;i++){
+   const before=heron.pos.slice();s.age=i/10;moveYardShip(heron,.1);
+   if(s.age<=yardBridgeTime)early=Math.max(early,dist(heron.pos,start));
+   if(dist(heron.pos,before)<1e-9)continue;
+   drawYardGantry(yard,{glow(){},mesh(key,make,pos,size,axes){
+    if(!fixed.has(key))fixed.set(key,make());
+    const hit=sweepHullMesh(shipMesh(heron.model),before,heron.pos,V.basis(heron.yaw,heron.pitch,heron.roll),heron.scale,fixed.get(key),pos,axes,size);
+    if(hit)hits.push(key);
+   }},basis,s.age);
+  }
+  return {early,hits,travel:dist(heron.pos,start)};
+ })()`);
+ assert.equal(result.early,0);assert.deepEqual(Array.from(result.hits),[]);assert.ok(result.travel>365);
+});
+
 test('the boarding car rolls along the rotated shipyard gangway with all four wheels on deck',()=>{
  const run=game();
  const check=run(`(()=>{
