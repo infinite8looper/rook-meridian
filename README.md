@@ -21,7 +21,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Action | Controls |
 | --- | --- |
 | Steer | Hold left mouse and drag; Space toggles continuous mouse flight |
-| Aim / fire | Mouse / right mouse or J |
+| Aim / fire | Aim with the mouse and hold the right button or J to fire, including while dragging with the left button |
 | Throttle | W / S or mouse wheel |
 | Strafe / lift | A / D, I / K |
 | Afterburner / cruise | Tab / C or Shift+W |
@@ -32,7 +32,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Interact / salvage / missile | E / B / Q |
 | Nanobots / shield battery | G / F |
 | Map / contacts / pause | M / L / F1 |
-| Cockpit / rear view | F5 / hold V |
+| Cockpit ↔ chase / rear view | F5 / hold V |
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 
@@ -87,13 +87,19 @@ Select a station or planet and press **F3**. Wait for port control if another sh
 | --- | --- | --- |
 | ![The Waylark aligned with the illuminated ribs inside the Waystation Nine berth](docs/screenshots/waystation-berth.webp) | ![Hearth’s orbital ring through the Waylark windshield](docs/screenshots/hearth-landing-ring.webp) | ![Terraced terrain, waterways and broken cloud seen through the cockpit after clearing the ring](docs/screenshots/hearth-low-orbit.webp) |
 
+Night Ferry receives ships through a pressure door below its stern engines. At Pale Reach, the route takes you through the illuminated opening in the asteroid. The shutters retract on clearance. Departures wait on the pad when an earlier arrival is still using the corridor.
+
+| Night Ferry stern approach | Bale entering Pale Reach |
+| --- | --- |
+| ![Bale approaching the carrier flight deck beneath Night Ferry’s engines](docs/screenshots/night-ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](docs/screenshots/pale-reach-berth.webp) |
+
 Go To steers around intervening planets, asteroids and port hardware. The ship’s hull geometry determines whether its wingtip clears a ring or clips an outcrop. Rocky and icy fragments have individual shapes and surface relief.
 
 ![The Waylark flying beside a fractured ice outcrop in the Wayfarer system](docs/screenshots/wayfarer-ice.webp)
 
 ![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](docs/screenshots/cockpit-approach.webp)
 
-Press **F5** to take the pilot’s seat. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.
+Flight starts in the cockpit unless you have a saved camera preference. **F5** switches between cockpit and chase view and remembers your choice. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.
 
 | Capstan salvage tug | Mainspring circuit racer | Lintel strike fighter |
 | --- | --- | --- |

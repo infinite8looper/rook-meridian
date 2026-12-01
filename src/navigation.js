@@ -111,7 +111,9 @@ function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
 const smoothStep=t=>t*t*(3-2*t);
 function approachPose(s,q){
- const f=flight,t=smoothStep(q),dock=s.kind==='dock';
+ const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0);
+ if(s.launchDelay)q=clamp((q*s.duration-s.launchDelay)/movingTime,0,1);
+ const t=smoothStep(q);
  if(s.berthRoute){
   const age=q*s.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);
   Object.assign(f,pose,{yaw:orientation.yaw,pitch:orientation.pitch,roll:orientation.roll,direction:orientation.basis,speed:V.len(pose.vel)});
@@ -119,34 +121,47 @@ function approachPose(s,q){
  }
  // Preserve the real approach position; never teleport to an arbitrary animation start.
  if(dock)f.pos=V.mix(s.start,s.end,t);
- else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,s.duration*h))}
+ else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,movingTime*h))}
  f.yaw=s.yaw+normAngle(s.endYaw-s.yaw)*smoothStep(Math.min(1,q*2));
  f.pitch=s.pitch+(s.endPitch-s.pitch)*smoothStep(Math.min(1,q*2));
- f.roll=s.roll*(1-smoothStep(Math.min(1,q*2)));
+ f.roll=dock?s.roll*(1-smoothStep(Math.min(1,q*2))):s.roll;
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
  const delta=V.sub(s.end,s.start);
- f.vel=V.mul(delta,6*q*(1-q)/s.duration);
+ f.vel=V.mul(delta,6*q*(1-q)/movingTime);
  if(!dock)f.vel=V.add(f.vel,V.mul(V.unit(delta),(s.exitSpeed??35)*(3*q*q-2*q)));
  f.speed=V.len(f.vel);
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
 function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&(holdCustodyBerth(port)||!checkDocking(port)))return;
- if(kind==='dock'&&portCorridorBusy(port)){if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');flight.dockingWait=port.id;if(kind==='dock'){flight.auto=port.id;flight.autoMode='dock';}return;}
- flight.dockingWait=null;
- if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
+ if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
+ if(portCorridorBusy(port)){
+  if(kind==='dock'){
+   if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');
+   flight.dockingWait=port.id;flight.auto=port.id;flight.autoMode='dock';
+  }else{
+   notify('Launch requested · holding for flight traffic');
+   for(const button of ui.querySelectorAll('[data-action="launch"]')){
+    button.dataset.launchLabel??=button.textContent;button.textContent='Cancel launch request';
+   }
+  }
+  return;
+ }
+ clearPortRequest();if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
- if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
+ if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(1)}
  f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
  if(dock&&berth){f.sequence.berthRoute=dockingRoute(port,f);f.sequence.duration=f.sequence.berthRoute.duration;}
+ if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
+ reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
  if(!ui.classList.contains('flight'))showHUD();
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
-function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);flight.sequence=null;
+function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
  if(s.kind==='dock'){
   const cover=transitionCover(1);s.done();
   // Commit the covered frame before fading the berth in. A pending animation-frame
@@ -175,13 +190,14 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
+ if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  flight.auto=e.id;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
-function manualFlight(){flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function manualFlight(){clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f){
  const delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
@@ -210,9 +226,9 @@ function autopilotObstacle(auto,f){
  }
  for(const e of world){
   if(e===auto||e.dead)continue;
-  if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)&&e.kind==='station'?e.scale*2.22:e.r);
-  if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+(e.kind==='planet'?e.r:e.scale*2.22)+140){
-   const b=berthFrame(e);skirt(b.mouth,b.planet?46:66,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
+  if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
+  if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
+   const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,e.scale*(e.kind==='lane'?1.7:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit));
   }

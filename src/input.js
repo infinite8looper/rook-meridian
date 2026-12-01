@@ -9,7 +9,7 @@ function changeView(){flight.view=flight.view==='chase'?'cockpit':'chase';prefs.
 function keyFlight(code,e){
  if(code==='Escape'&&flightBroadcastName()){leaveFlightBroadcast();return}
  switch(code){case 'Escape':if(transit||flight.auto||flight.cruise||flight.charge)manualFlight();else openPage('pause');break;case 'F1':openPage('pause');break;case 'Slash':openPage('manual');break;case 'KeyM':case 'F6':openPage('map');break;case 'KeyL':openPage('contacts');break;case 'KeyN':missionTarget();break;case 'KeyT':findTarget();break;case 'KeyR':findTarget(true);break;case 'KeyQ':secondary();break;case 'KeyB':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight')}collect(!!e.shiftKey);break;case 'KeyE':interact();break;case 'F2':pilotCommand('goto');break;case 'F3':pilotCommand('dock');break;case 'F4':pilotCommand('wing');break;case 'KeyC':pilotCommand('cruise');break;case 'KeyW':if(e.shiftKey){keys.delete('ShiftLeft');keys.delete('ShiftRight');pilotCommand('cruise')}break;
- case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':if(flight.view==='turret'){changeView()}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify('Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
+ case 'KeyG':useSupply('bot');break;case 'KeyF':useSupply('bat');break;case 'KeyH':useSupply('mine');break;case 'KeyY':useSupply('cm');break;case 'KeyO':scanTarget();break;case 'KeyP':hail();break;case 'Space':pilotCommand('mouse');break;case 'KeyZ':flight.engineKill=!flight.engineKill;flight.cruise=false;flight.charge=0;flight.auto=null;notify(flight.engineKill?'Engines cut · inertial drift':'Engines engaged');break;case 'KeyU':if(flight.view==='turret'){flight.view=prefs.cockpit?'cockpit':'chase';flight.cam=null;notify(prefs.cockpit?'Cockpit view':'Chase view')}else if(ship().turrets){flight.view='turret';flight.turretYaw=Math.PI;flight.turretPitch=0;flight.cam=null;notify('Turret view · mouse turns guns · U returns to flight')}else notify('This hull has no turret hardpoints');break;case 'F5':changeView();break;
  default:if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
@@ -19,12 +19,46 @@ document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.ma
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
-ui.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.target.closest('button,.deck-glass,.deck-center,.tele,.gear,.obj,.targetpanel,.comms')){mouse.inside=false;return;}let r=ui.getBoundingClientRect();mouse.x=clamp((e.clientX-r.left)/r.width*2-1,-1,1);mouse.y=clamp((e.clientY-r.top)/r.height*2-1,-1,1);mouse.inside=true;if(mode==='flight'&&e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false});
-ui.addEventListener('pointerleave',()=>{mouse.inside=false;mouse.x=mouse.y=0});
-ui.addEventListener('pointerdown',e=>{AudioDeck.unlock();if(mode==='flight'&&!e.target.closest('button,.gear,.deck-glass,.deck-center')){e.preventDefault();const rect=ui.getBoundingClientRect();mouse.x=2*(e.clientX-rect.left)/rect.width-1;mouse.y=2*(e.clientY-rect.top)/rect.height-1;mouse.inside=true;stick.active=false;if(e.button===2)mouse.fire=true;else if(e.button===0){mouse.steer=true;pickUnderPointer()}}});
-addEventListener('pointerup',()=>{mouse.fire=false;mouse.steer=false});addEventListener('pointercancel',()=>{mouse.fire=false;mouse.steer=false});ui.addEventListener('contextmenu',e=>e.preventDefault());
+let flightPointer=null;
+const flightPanel='button,.deck-glass,.deck-center,.tele,.gear,.obj,.targetpanel,.comms';
+function pointFlightMouse(e){
+ const r=ui.getBoundingClientRect();mouse.x=clamp(2*(e.clientX-r.left)/r.width-1,-1,1);mouse.y=clamp(2*(e.clientY-r.top)/r.height-1,-1,1);mouse.inside=true;
+}
+function readFlightButtons(buttons){
+ const wasSteering=mouse.steer;mouse.steer=!!(buttons&1);mouse.fire=!!(buttons&2);
+ if(mouse.steer&&!wasSteering)pickUnderPointer();
+}
+function resetFlightPointer(){
+ const id=flightPointer;flightPointer=null;mouse.steer=false;mouse.fire=false;
+ if(id!==null&&ui.hasPointerCapture(id))ui.releasePointerCapture(id);
+}
+ui.addEventListener('pointerdown',e=>{
+ AudioDeck.unlock();
+ if(mode!=='flight'||flightPointer!==null||!(e.buttons&3)||e.target.closest(flightPanel))return;
+ e.preventDefault();flightPointer=e.pointerId;ui.setPointerCapture(e.pointerId);stick.active=false;
+ pointFlightMouse(e);readFlightButtons(e.buttons);
+});
+ui.addEventListener('pointermove',e=>{
+ if(mode!=='flight')return;
+ if(flightPointer!==null){
+  if(flightPointer!==e.pointerId)return;
+  pointFlightMouse(e);
+  // A chord change is a pointermove until the last physical button is up.
+  readFlightButtons(e.buttons);
+ }else{
+  if(e.pointerType==='touch')return;
+  if(e.target.closest(flightPanel)){mouse.inside=false;return;}
+  pointFlightMouse(e);
+ }
+ if(e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false;
+});
+ui.addEventListener('pointerleave',()=>{if(flightPointer===null){mouse.inside=false;mouse.x=mouse.y=0;}});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])addEventListener(event,e=>{
+ if(e.pointerId===flightPointer)resetFlightPointer();
+});
+ui.addEventListener('contextmenu',e=>e.preventDefault());
 ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
-function releaseInputs(){keys.clear();mouse.fire=false;mouse.steer=false;Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
+function releaseInputs(){keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}});
 addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
@@ -80,7 +114,7 @@ function gameLoop(now){let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;
  if(mode==='flight'){
   let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){const broadcast=flightBroadcastName();renderWorld(flightCamera(dt),!!broadcast);if(broadcast)resizeOverlay();else overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
- }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){animatePort(dt);viewerFrame(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
+ }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){updatePortDeparture(dt);if(mode==='station'){animatePort(dt);viewerFrame(dt)}}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
  tickSoundtrack(dt);
  requestAnimationFrame(gameLoop)
 }

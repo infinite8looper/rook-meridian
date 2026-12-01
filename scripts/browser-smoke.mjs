@@ -22,6 +22,21 @@ try{
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
  await new Promise(r=>setTimeout(r,500));
+ const pressMouse=(type,button,buttons,x,y)=>send('Input.dispatchMouseEvent',{type,button,buttons,x,y,pointerType:'mouse',clickCount:type==='mouseMoved'?0:1});
+ for(const [first,mask,second] of [['left',1,'right'],['right',2,'left']]){
+  await pressMouse('mousePressed',first,mask,710,320);
+  await pressMouse('mouseMoved','none',mask,865,290);
+  await pressMouse('mousePressed',second,3,865,290);
+  const active=await evaluate(`(()=>{
+   const yaw=flight.yaw;flight.gunTimers=[];flight.energy=100;updateFlight(1/30);
+   return [mouse.steer,mouse.fire,Math.abs(normAngle(flight.yaw-yaw))>0,Object.values(flight.mountFired||{}).includes(simTime)];
+  })()`);
+  assert.deepEqual(active,[true,true,true,true],first+' first: steering and shooting together');
+  await pressMouse('mouseReleased',first,3-mask,865,290);
+  assert.deepEqual(await evaluate('[mouse.steer,mouse.fire]'),[mask===2,mask===1]);
+  await pressMouse('mouseReleased',second,0,865,290);
+  assert.deepEqual(await evaluate('[mouse.steer,mouse.fire]'),[false,false]);
+ }
  const deckCheck=await evaluate(`(async()=>{
   flight.view='cockpit';const img=Art.images.get(cockpitFit(ship()).path);await img.decode();overlayFlight();updateHUD();
   const deck=ui.deck,button=deck.rail.querySelector('[data-mode="mouse"]'),box=button.getBoundingClientRect();

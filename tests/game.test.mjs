@@ -115,6 +115,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
+  if(mode==='station'&&flight.portRequest?.kind==='launch'){updatePortDeparture(.5);continue;}
   if(mode==='station'){if(evacuationRoom()&&p.mission?.index===12){
    const before=p.mission.step;showEvacuationRoom();while(p.mission?.step===before)evacuationAction(({terms:'keep',confirm:'secure'})[evacuationLine(evacuationRoom())]||'next');
    completedSteps++;continue;
@@ -2432,4 +2433,63 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepAsteroids(from);`);
  assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
+});
+
+test('Night Ferry and Pale Reach clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
+ for(const lab of [false,true]){
+  const run=game();const result=run(`(()=>{
+   p.ship=U.ships.findIndex(h=>h.model===45);
+   const port=add('station',${lab?"'Willard Research Station'":"'Battleship Night Ferry'"},[400,64,-32],{scale:43,r:${lab?46:88},carrier:${!lab},model:37,yaw:.62,pitch:.15,roll:-.28});
+   const b=berthFrame(port),inward=V.mul(b.axis,-1),origin=mountToWorld([0,0,18],b.mouth,b.basis,1);
+   const ray=()=>berthSurface(port,origin,inward,200)?.distance;
+   const closed=ray(),saved=renderer.mesh,models=new Map(),parts=[];
+   // Record the same hardware geometry and orientations used by the flight renderer.
+   renderer.mesh=(key,make,pos,scale,basis)=>{if(!models.has(key))models.set(key,typeof make==='function'?make():make);parts.push([models.get(key),pos,scale,basis]);};
+   const contacts=[];
+   for(const off of [[0,0,1],[0,0,-1],[.7,.7,-.2]]){
+    const outward=V.unit(mountToWorld(off,[0,0,0],b.basis,1)),at=V.add(port.pos,V.mul(outward,b.body+65));
+    const craft={pos:at,vel:V.mul(outward,-26),yaw:.22,pitch:.12,roll:.25};
+    const route=dockingRoute(port,craft),start=worldClock;reserveShutters(port,route.duration);
+    let prev=at;
+    for(let i=1;i<=72;i++){
+     const t=i*route.duration/72;worldClock=start+t;
+     const next=dockingRoutePose(route,t).pos,att=dockingAttitude(route,t,craft.yaw,craft.pitch,craft.roll);
+     const delta=V.sub(next,prev);parts.length=0;
+     parts.push([shipMesh(ship().model),next,pilotHullScale,att.basis]);
+     renderPlayerEquipment({...flight,pos:next,direction:att.basis});
+     for(const [mesh,point,scale,basis] of parts){
+      const against=(obstacle,base,orientation,size)=>sweepHullMesh(mesh,V.sub(point,delta),point,basis,scale,obstacle,base,orientation,size);
+      if(berthBodyContact(port,against)||(b.mesh&&against(b.mesh(),b.mouth,b.basis,b.scale))||shutterContact(port,b,against)){
+       contacts.push({off,i});break;
+      }
+     }
+     prev=next;
+    }
+    worldClock+=4;
+   }
+   renderer.mesh=saved;reserveShutters(port,8);worldClock+=shutterTravelTime/2;const half=shutterOpening(port);worldClock+=shutterTravelTime/2;
+   const open=ray();worldClock+=10;const closedAgain=ray();stationTransition('launch',port,()=>{});
+   const seq=flight.sequence;approachPose(seq,.1/seq.duration);const held=dist(flight.pos,b.inside);
+   approachPose(seq,1);return {contacts,closed,open,closedAgain,half,held,align:V.dot(flight.direction[1],b.basis[1]),exit:dist(flight.pos,b.exit),equipment:models.size};
+  })()`);
+  assert.deepEqual(Array.from(result.contacts),[]);assert.ok(result.open>result.closed+4);
+  assert.ok(Math.abs(result.closedAgain-result.closed)<1e-7);assert.ok(Math.abs(result.half-.5)<1e-7);
+  assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
+ }
+});
+
+test('a fresh pilot starts in the cockpit and an F5 choice is kept on the next flight',()=>{
+ const run=game();assert.equal(run('flight.view'),'cockpit');
+ run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'chase');
+ run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'cockpit');
+});
+
+test('a pilot departure waits on the pad for earlier traffic and leaves ahead of later requests',()=>{
+ const run=game();run(npcPortFixture+`mode='station';p.port=port.name;const earlier=add('traffic','First waiting',[0,0,155],{model:0}),later=add('traffic','Last waiting',[160,0,0],{model:0});
+ startNpcPortVisit(earlier,port);stationTransition('launch',port,finishLaunch);startNpcPortVisit(later,port);`);
+ assert.equal(run('flight.portRequest.kind'),'launch');assert.equal(run('flight.sequence??null'),null);
+ run('updatePortDeparture(trader.npcPort.duration);updatePortDeparture(.01)');
+ assert.equal(run('earlier.npcPort.phase'),'approach');assert.equal(run('later.npcPort.phase'),'queue');
+ run('updatePortDeparture(earlier.npcPort.duration+.01)');
+ assert.equal(run('flight.sequence.kind'),'launch');assert.equal(run('later.npcPort.phase'),'queue');
 });

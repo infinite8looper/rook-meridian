@@ -4,7 +4,7 @@ let systems=U.systems.slice(),imported=null,renderer=null,mode='home',page='',fr
 let flight,focusId=null,objectiveId=null,routeEnd=null,radio=null,cinema=null,sceneDone=null,sceneTimer=0,lastSources=[],mapChoice=null,navChoice=null,menuParent='home',lastPortTab='concourse',pauseFrom='flight',shake=0,flash=0,warp=null;
 const keys=new Set(),stick={x:0,y:0,strafe:0,lift:0,throttle:0,active:false,fire:false,boost:false},mouse={x:0,y:0,fire:false,inside:false,steer:false}, prefsKey='sirius.prefs.3',slotKey=s=>'sirius.pilot.3.'+s;
 function readStore(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
-const prefs=Object.assign({volume:.6,music:true,voice:true,voiceFallback:false,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',cockpit:false},readStore(prefsKey,{}));
+const prefs=Object.assign({volume:.6,music:true,voice:true,voiceFallback:false,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',cockpit:true},readStore(prefsKey,{}));
 function cfg(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{} AudioDeck.setVolume(prefs.volume);AudioDeck.setMusic(prefs.music);AudioDeck.setVoice(prefs.voice);AudioDeck.setVoiceFallback(prefs.voiceFallback)}
 function sound(name,detail){AudioDeck.cue(name,detail?.pan,detail)}
 function soundAt(name,pos,detail={}){
@@ -300,7 +300,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const end=()=>{notify(balance?'Mission complete · '+num(balance)+' credits':st.archRoom==='home'?'Meridian Folio delivered':'Mission complete · account settled',4500);if(p.port)stationPage('dispatch');else if(st.kind==='standDown')enterFlight(true,true);else enterFlight()};
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
-function enterFlight(keepCamera=false,preserveManeuver=false){Art.cache(cockpitFit(ship()).path);mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
+function enterFlight(keepCamera=false,preserveManeuver=false){Art.cache(cockpitFit(ship()).path);mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;flight.portRequest=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
 function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pilot(stored?.slot===slot?stored:newPilot(slot));if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&!p.mission.foundryRevision){
   if(p.mission.step>=4)p.mission.step+=3;
   p.mission.foundryRevision=1;
