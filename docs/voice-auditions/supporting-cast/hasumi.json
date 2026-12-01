@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2124371368,
+  "record": {
+    "key": "Hasumi\nThe museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "line": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "speaker": "Hasumi",
+    "text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

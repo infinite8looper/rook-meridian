@@ -1,0 +1,27 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1092450118,
+  "record": {
+    "key": "Kojo Vale\nHear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "line": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "speaker": "Kojo Vale",
+    "text": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

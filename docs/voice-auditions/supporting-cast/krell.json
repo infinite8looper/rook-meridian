@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3742960744,
+  "record": {
+    "key": "Krell\nThe Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
+    "line": "The Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
+    "speaker": "Krell",
+    "text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

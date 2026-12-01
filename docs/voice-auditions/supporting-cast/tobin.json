@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 875718645,
+  "record": {
+    "key": "Tobin\nYoung Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "line": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "speaker": "Tobin",
+    "text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

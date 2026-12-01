@@ -1,0 +1,27 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2903194407,
+  "record": {
+    "key": "Mara Senet\nThat piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "line": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "speaker": "Mara Senet",
+    "text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

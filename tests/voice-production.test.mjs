@@ -55,3 +55,8 @@ with tempfile.TemporaryDirectory() as work:
   else:raise AssertionError('Invalid candidate was accepted')
 `],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);
 });
+
+test('cast audition tool accepts supporting roles and rejects unknown names',()=>{
+ const valid=spawnSync('python3',['scripts/audition-voices.py','--speaker','Kojo Vale','--speaker','Ada Linn','--dry-run'],{encoding:'utf8'});assert.equal(valid.status,0,valid.stderr);const rows=JSON.parse(valid.stdout);assert.deepEqual(rows.map(r=>r.profile.id),['Kojo Vale','Ada Linn']);assert.notEqual(rows[0].profile.direction,rows[1].profile.direction);
+ const invalid=spawnSync('python3',['scripts/audition-voices.py','--speaker','No such character','--dry-run'],{encoding:'utf8'});assert.notEqual(invalid.status,0);assert.match(invalid.stderr,/Unknown character/);
+});

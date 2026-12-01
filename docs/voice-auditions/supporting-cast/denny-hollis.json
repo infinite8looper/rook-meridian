@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3107616499,
+  "record": {
+    "key": "Denny Hollis\nEveryone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "line": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "speaker": "Denny Hollis",
+    "text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3748650745,
+  "record": {
+    "key": "Marta Yarrow\nIf you're here about the convoy, you've been quoted the wrong price.",
+    "line": "If you're here about the convoy, you've been quoted the wrong price.",
+    "speaker": "Marta Yarrow",
+    "text": "If you're here about the convoy, you've been quoted the wrong price.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "An adult female voice with a husky middle register, lightly Irish-accented English, warm conversational rhythm and practical confidence."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

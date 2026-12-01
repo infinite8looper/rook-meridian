@@ -1,0 +1,27 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2150385449,
+  "record": {
+    "key": "Ena Senda\nEvery jump gate sings a little flat. Cambridge is a third of a tone low. My students hate it.",
+    "line": "Every jump gate sings a little flat. Cambridge is a third of a tone low. My students hate it.",
+    "speaker": "Ena Senda",
+    "text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

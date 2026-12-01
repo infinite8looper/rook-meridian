@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3403726387,
+  "record": {
+    "key": "von Kessel\nMy own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "line": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "speaker": "von Kessel",
+    "text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

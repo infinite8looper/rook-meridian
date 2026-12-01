@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2720227308,
+  "record": {
+    "key": "Freeport survivor\nThey took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "line": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "speaker": "Freeport survivor",
+    "text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

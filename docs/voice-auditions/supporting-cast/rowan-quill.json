@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1166803047,
+  "record": {
+    "key": "Rowan Quill\nMara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "line": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "speaker": "Rowan Quill",
+    "text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

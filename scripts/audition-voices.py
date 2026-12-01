@@ -15,11 +15,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-audition')
     parser.add_argument('--limit', type=int, default=4)
+    parser.add_argument('--speaker', action='append', help='Repeat for each canonical character to audition')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     catalog = json.loads((ROOT/'assets/voice-catalog.json').read_text())
-    cast = ['Elias Rook', 'Nami Kade', 'Ellis Ward', 'Ship computer'][:args.limit]
-    records = [next(r for r in catalog if r['profile']['id']==speaker and len(r['text'])>=40) for speaker in cast]
+    cast = (args.speaker or ['Elias Rook', 'Nami Kade', 'Ellis Ward', 'Ship computer'])[:max(0,args.limit)]
+    records=[]
+    for speaker in cast:
+        matches=[r for r in catalog if r['profile']['id']==speaker]
+        if not matches: raise SystemExit('Unknown character: '+speaker)
+        records.append(next((r for r in matches if len(r['text'])>=40),max(matches,key=lambda r:len(r['text']))))
     if args.dry_run:
         print(json.dumps(records, indent=2)); return
     import mlx.core as mx

@@ -1,0 +1,27 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3691924099,
+  "record": {
+    "key": "Ada Linn\nOur cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "line": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "speaker": "Ada Linn",
+    "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

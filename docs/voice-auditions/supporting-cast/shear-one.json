@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 658935323,
+  "record": {
+    "key": "Shear One\nKeep your wing close to our guide. The safe route through the gas is narrow.",
+    "line": "Keep your wing close to our guide. The safe route through the gas is narrow.",
+    "speaker": "Shear One",
+    "text": "Keep your wing close to our guide. The safe route through the gas is narrow.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

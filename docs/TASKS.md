@@ -277,3 +277,5 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add a listening page for installed recordings.
 - [ ] Listen to the installed cast in isolation and in game; correct acting/pronunciation issues.
 - [ ] Replace the remaining 150 system-voice previews.
+- [x] Generate and back up distinct references for the remaining 20 character/radio identities.
+- [ ] Finish and validate the remaining 150-line recording batch, then install it for review.

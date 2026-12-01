@@ -1,0 +1,25 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 606121904,
+  "record": {
+    "key": "Van Esch\nLook for Rowan Quill in Cambridge. My station guns will cover your departure.",
+    "line": "Look for Rowan Quill in Cambridge. My station guns will cover your departure.",
+    "speaker": "Van Esch",
+    "text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}
