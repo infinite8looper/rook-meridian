@@ -245,3 +245,22 @@ test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=
  const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
  assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);
 });
+
+test('civilian routes charge cruise, brake at destinations, and choose a different next stop',()=>{
+ const run=game();run(`world=[];let a=add('station','A',[0,0,3000],{r:50}),b=add('station','B',[1000,0,0],{r:50}),trader=add('traffic','Route trader',[0,0,0],{r:6,model:0,yaw:0,pitch:0,vel:[0,0,0]});trader.routeDestination=a.id;for(let i=0;i<240;i++)updateNpcRoute(trader,1/120)`);
+ assert.equal(run('trader.cruise'),true);assert.ok(run('trader.pos[2]')>100);
+ run('for(let i=0;i<120*50&&!trader.routeWait;i++)updateNpcRoute(trader,1/120)');assert.ok(run('trader.routeWait')>0);assert.equal(run('trader.cruise'),false);assert.ok(run('dist(trader.pos,a.pos)')>run('a.r'));
+ run('updateNpcRoute(trader,6);updateNpcRoute(trader,.01)');assert.equal(run('trader.routeDestination'),run('b.id'));
+});
+test('routed traffic obeys cruise disruption and avoids a solid obstruction',()=>{
+ const run=game();run(`world=[];let a=add('station','A',[0,0,4000],{r:50}),b=add('station','B',[1000,0,0],{r:50}),trader=add('traffic','Route trader',[0,0,0],{r:6,model:0,yaw:0,pitch:0,vel:[0,0,565]});trader.routeDestination=a.id;trader.cruise=true;disruptNpcCruise(trader);for(let i=0;i<480;i++){updateNpcEscape(trader,1/120);updateNpcRoute(trader,1/120)}`);
+ assert.equal(run('trader.cruise'),false);assert.equal(run('trader.cruiseCharge'),0);assert.ok(run('V.len(trader.vel)')<run('U.ships[trader.model].speed+1'));
+ run(`trader.pos=[0,0,0];trader.vel=[0,0,0];trader.yaw=0;trader.cruiseDisabled=0;let rock=add('rock','Blocker',[0,0,150],{r:60});for(let i=0;i<480;i++)updateNpcRoute(trader,1/120)`);assert.ok(run('dist(trader.pos,rock.pos)')>run('rock.r+trader.r'));assert.ok(run('Math.abs(trader.pos[0])')>20);
+});
+test('scripted traffic is not reassigned to ambient destination routes',()=>{
+ const run=game();run(`let scripted={kind:'traffic',mission:true,pos:[0,0,0]}`);assert.equal(run('updateNpcRoute(scripted,1)'),false);assert.equal(run('scripted.routeDestination'),undefined);
+});
+
+test('hailing peaceful routed traffic reports its actual destination',()=>{
+ const run=game();run(`world=[];let port=add('station','Destination port',[0,0,1000],{r:50}),trader=add('traffic','Merchant',[0,0,20],{faction:'Zoners',r:6});trader.routeDestination=port.id;focusId=trader.id;hail()`);assert.equal(run('radio.line'),'En route to Destination port.');run('trader.routeWait=3;hail()');assert.equal(run('radio.line'),'Holding near Destination port.');
+});

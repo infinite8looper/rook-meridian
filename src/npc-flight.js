@@ -18,3 +18,25 @@ function updateNpcEscape(e,dt){
  if(dist(e.pos,flight.pos)>6000){e.dead=true;if(focusId===e.id)focusId=null;notify(e.name+' escaped sensor range')}
  return true;
 }
+
+function updateNpcRoute(e,dt){
+ if(e.kind!=='traffic'||e.mission||e.dead||e.fleeing)return false;
+ const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
+ if(ports.length<2)return false;
+ let destination=getE(e.routeDestination);
+ if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;}
+ if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
+ const delta=V.sub(destination.pos,e.pos),distance=V.len(delta),clearance=distance-destination.r-90;
+ if(clearance<20){e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ let direction=V.unit(delta),obstacle=null,nearest=Infinity;
+ for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
+ if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];direction=V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
+ const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
+ e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
+ const canCruise=!obstacle&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ if(canCruise){if(!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}}else{e.cruise=false;e.cruiseCharge=0;}
+ const normal=U.ships[e.model]?.speed||90,speed=Math.min(clearance*.8,e.cruise?565:normal)*(obstacle?.6:clamp(1-Math.abs(error)*.4,.15,1));
+ e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ for(const body of world){if(body.dead||!['station','planet','rock'].includes(body.kind))continue;const offset=V.sub(e.pos,body.pos),radius=body.r+(e.r||6)+5,d=V.len(offset);if(d<radius){e.pos=V.add(body.pos,V.mul(d?V.mul(offset,1/d):[0,1,0],radius));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;}}
+ return true;
+}
