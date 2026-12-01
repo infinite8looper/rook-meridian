@@ -1956,3 +1956,12 @@ test('the Keystone reaches a stationary target at the displayed lock range',()=>
  if(missileReadiness(targetShip)!=='MISSILE READY')throw Error('No lock');secondary();const torpedo=bolts.at(-1);for(let i=0;i<600&&torpedo.age<torpedo.ttl;i++)updateProjectile(torpedo,1/60);`);
  assert.equal(run('p.missiles'),1);assert.equal(run('targetShip.health'),252);
 });
+
+test('the Arch dispatch preserves the physical rendezvous when the pilot docks off course',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:'Honshu',port:'Yukawa Shipyard',
+ mission:{source:'story',index:8,system:'Chugoku',step:1,n:0,archRevision:1}});spawnLocal()`);
+ assert.doesNotMatch(run('dispatchBody()'),/Charter to mission system/);
+ run("AudioDeck.unlock=()=>{};doAction('transfer')");assert.equal(run('p.system'),'Honshu');
+ run("p.mission={source:'story',index:9,system:'Frankfurt',step:0,n:0}");
+ assert.match(run('dispatchBody()'),/Charter to mission system/);
+});
