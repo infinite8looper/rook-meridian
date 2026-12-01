@@ -290,6 +290,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
       const basic=black?[5,7,10,12,20,24]:military?[0,2,8,9,13,18]:[3,4,11,16,14,15];
       guns.push(basic[h%basic.length],basic[(h+3)%basic.length]);
     }
+    if(p.carrier&&p.owner==='The Order')ships.push(30);
     let secondaries=[0];
     if(military||black||p.type==="planet")secondaries.push(1,5,10);
     if(military||black||profileData.security<.6)secondaries.push(2,6);

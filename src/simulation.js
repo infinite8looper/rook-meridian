@@ -24,12 +24,12 @@ function add(kind,name,pos,extra={}){let o=Object.assign({id:++entityId,kind,nam
 function systemPath(a,b){if(a===b)return [a];let prev=new Map([[a,null]]),queue=[a];for(let i=0;i<queue.length;i++){let cur=queue[i];for(let n of systemByName(cur)?.links||[]){if(prev.has(n)||!systemByName(n))continue;prev.set(n,cur);if(n===b){let path=[b];while(prev.get(path[0])!==null)path.unshift(prev.get(path[0]));return path}queue.push(n)}}return []}
 function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;resetRegion();
  const typeFor=i=>['terran','gas','ice','volcanic','desert'][(i+hash(s.name)%5)%5];
- const ports=(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]).filter(o=>o.name);
+ const ports=[...(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]),...campaignPortRecords()].filter(o=>o.name);
  const primary=ports.find(o=>o.name===s.planet||o.type==='planet'||o.kind==='planet'),hub=ports.find(o=>o.name===s.base&&(o.type||o.kind)!=='planet')||ports.find(o=>(o.type||o.kind)!=='planet');
  const deck=hub||{name:s.base||s.name+' Anchorage',type:'station'};add('station',deck.name,[-174,50,620],{scale:35,r:89,model:hash(deck.name)%3});
  let planetName=primary?.name||s.planet||s.name+' I';add('planet',planetName,[1270,-850,3650],{r:1140,scale:1140,texture:s.name==='New York'?'terran':typeFor(0),spin:rand()*6});
  const remaining=ports.filter(o=>o.name!==deck.name&&o.name!==planetName);
- for(let [i,o] of remaining.entries()){let theta=i*2.399+rand()*.3+.8,R=2050+i*165,planet=(o.type||o.kind)==='planet',q=[Math.sin(theta)*R,(rand()-.5)*(planet?950:470),Math.cos(theta)*R];const grid=String(o.sector||'').match(/^([A-H])([1-8])$/);if(grid){q=[(grid[1].charCodeAt(0)-68.5)*630+rand()*140-70,q[1],(4.5-Number(grid[2]))*630+rand()*140-70];if(V.len(q)<350)q[2]+=420}if(Array.isArray(o.pos)&&o.pos.length===3&&V.len(o.pos)>10){const f=V.unit(o.pos);q=V.mul(f,R)}add(planet?'planet':'station',o.name,q,{r:planet?180+i*9:46,scale:planet?180+i*9:18,model:i%3,texture:typeFor(i+1),spin:rand()*6})}
+ for(let [i,o] of remaining.entries()){let theta=i*2.399+rand()*.3+.8,R=2050+i*165,planet=(o.type||o.kind)==='planet',q=[Math.sin(theta)*R,(rand()-.5)*(planet?950:470),Math.cos(theta)*R];const grid=String(o.sector||'').match(/^([A-H])([1-8])$/);if(grid){q=[(grid[1].charCodeAt(0)-68.5)*630+rand()*140-70,q[1],(4.5-Number(grid[2]))*630+rand()*140-70];if(V.len(q)<350)q[2]+=420}if(Array.isArray(o.pos)&&o.pos.length===3&&V.len(o.pos)>10){const f=V.unit(o.pos);q=V.mul(f,R)}add(planet?'planet':'station',o.name,q,{r:planet?180+i*9:o.carrier?65:46,scale:planet?180+i*9:18,model:o.carrier?37:i%3,carrier:!!o.carrier,owner:o.owner,texture:typeFor(i+1),spin:rand()*6})}
  for(const [i,name] of s.links.entries()){
   const key=[s.name,name].sort().join('|'),link=PassageDetails[key],angle=2*Math.PI*i/s.links.length+.33;
   for(const [j,port] of link.portals.entries()){
@@ -69,7 +69,7 @@ function buildStage(announce=true){world=world.filter(e=>!e.mission);objectiveId
  if(st.kind==='salvage'){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true});if(!e)e=pod}}
  if(st.kind==='escort'){e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:150,maxHealth:150,progress:0});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
  if(st.kind==='race'){const total=st.count||6;let j=m.n;let base=V.basis(flight.yaw,flight.pitch);for(let i=j;i<total;i++){let k=i-j+1;let way=forwardPoint(225*k,Math.sin(k*1.1)*Math.min(85,k*28),Math.sin(k*.9)*32);let ring=add('ring',(st.targetName||'Race gate')+' '+(i+1)+' / '+total,way,{r:45,scale:18,mission:true,seq:i,yaw:flight.yaw});if(!e)e=ring}ringTime=Math.max(24,(total-j)*8.5);if(e&&p.slot==='classic'&&m.index===5){const rival=add('racer','Dexter Hovis',forwardPoint(16,-23,6),{model:2,scale:2.4,r:7,mission:true,seq:j,yaw:flight.yaw});rival.finish=total}}
- if(st.kind==='dock'){e=world.find(x=>x.name===st.targetName)||(m.source==='story'?world.find(x=>x.kind==='station'):null)}
+ if(st.kind==='dock'){e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
  if(announce){say(st.radio||st.text);notify(st.text,3500)}
 }
@@ -92,7 +92,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
 function arrive(dest){if(dest!==p.system&&p.mission?.source==='job'&&p.system===p.mission.system&&['assassinate','capture'].includes(step()?.kind))failContract('Search area abandoned before the warrant was secured.');p.system=dest;p.port=null;p.loc=null;if(!p.visited.includes(dest))p.visited.push(dest);if(routeEnd===dest)routeEnd=null;spawnLocal();enterFlight();if(p.mission?.system===dest)buildStage(true);else{let g=routeTarget();if(g)focusId=g.id;say('Jump complete. '+dest+' traffic control online.')}save()}
 function dockAt(e){flight.auto=null;flight.cruise=false;p.port=e.name;flight.vel=[0,0,0];p.shield=maxShield();log('Docked · '+e.name);sound('dock');
- if(p.mission?.system===p.system&&step()?.kind==='dock'&&(p.mission.source==='job'?e.name===step().targetName:(!obj()||e.id===objectiveId))){progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
+ if(p.mission?.system===p.system&&step()?.kind==='dock'&&(step().targetName?e.name===step().targetName:e.id===objectiveId)){progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
 function launch(){const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
 function finishLaunch(){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;enterFlight(true);buildStage(false);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}

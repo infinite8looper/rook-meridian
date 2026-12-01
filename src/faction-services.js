@@ -1,5 +1,5 @@
 'use strict';
-function portOwner(port){const name=typeof port==='string'?port:port?.name;return sys().ports?.find(o=>o.name===name)?.owner||sys().house}
+function portOwner(port){const name=typeof port==='string'?port:port?.name;return sys().ports?.find(o=>o.name===name)?.owner||campaignPortRecords().find(o=>o.name===name)?.owner||sys().house}
 // Original tuning: direct, one-hop empathy. Never recursively amplify a change.
 const factionFamilies={
  Liberty:['Liberty Security Force','Liberty Navy','Liberty Police, Inc.','Ageira Technologies'],

@@ -13,7 +13,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  for(let e of world){if(e.dead)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  switch(e.kind){
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
- case 'station':if(e.special==='arch'){r.mesh('arch',()=>Landmarks.arch(),e.pos,e.scale,rot);break}
+ case 'station':if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);break}if(e.special==='arch'){r.mesh('arch',()=>Landmarks.arch(),e.pos,e.scale,rot);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));break;
  case 'hole':break;

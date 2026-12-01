@@ -109,3 +109,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Ensure a rank-one job appears on every refreshed board.
 - [ ] Audit original rank thresholds, campaign gates and per-market requirements.
 - [ ] Visually verify requirements in the dealer, hardware and dispatch screens.
+
+## Campaign progression audit
+
+- [x] Exercise all current objectives in both thirteen-chapter campaigns through runtime handlers.
+- [x] Replace the missing Night Ferry rendezvous with a persistent dockable carrier.
+- [x] Retain carrier owner, ship stock and departure berth after save/reload.
+- [x] Prevent named story destinations from silently using unrelated stations.
+- [ ] Play both campaigns visually at full speed; assess balance, staging and pacing.
+- [ ] Replace remaining condensed travel and generic custody encounters with authored sequences.
+- [ ] Visually verify carrier scale, docking approach and interior transitions.

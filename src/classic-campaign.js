@@ -181,7 +181,7 @@
         action("escort", "Follow von Kessel's group through the perimeter.", "von Kessel — Holstein's behind us. The Bruchsal pilots know the gap in the mines.", {targetName:"Bruchsal lead"}),
         action("scan", "Scan the experimental ships.", "von Kessel — Those hulls in the yard. Get me a scan before they can move them.", {targetName:"Experimental berth"}),
         action("kill", "Fight off the shipyard patrol.", "Kade — They're sealing the way out. Give von Kessel enough room to turn.", {count:4,enemyName:"Shipyard guard"}),
-        action("dock", "Rendezvous with the Order after the escape.", "Orrel — You're looking at empty space because our ship is cloaked. Hold your course.", {targetName:"Battleship Night Ferry"})
+        action("dock", "Rendezvous with the Order after the escape.", "Orrel — You're looking at empty space because our ship is cloaked. Hold your course.", {targetName:"Battleship Night Ferry",carrier:true})
       ],
       [
         say("Orrel", "Welcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.", "ship"),
