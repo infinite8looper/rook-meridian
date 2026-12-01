@@ -76,6 +76,8 @@ function approachPose(s,q){
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
 function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&!checkDocking(port))return;
+ if(kind==='dock'&&portCorridorBusy(port)){if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');flight.dockingWait=port.id;if(kind==='dock'){flight.auto=port.id;flight.autoMode='dock';}return;}
+ flight.dockingWait=null;
  if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const f=flight,axis=V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const near=V.add(port.pos,V.mul(axis,port.r+18)),far=V.add(port.pos,V.mul(axis,port.r+145));
@@ -115,7 +117,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'){say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
-function manualFlight(){flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function manualFlight(){flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f){let delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta),best=null,bestAlong=Infinity;
  for(const e of world){if(e===auto||e.dead||!['rock','planet','station'].includes(e.kind))continue;let rel=V.sub(e.pos,f.pos),along=V.dot(rel,forward),margin=e.r+Math.min(60,16+f.speed*.13);if(along<0||along>Math.min(780,d)||along>bestAlong)continue;let offset=V.sub(rel,V.mul(forward,along)),l=V.len(offset);if(l>=margin)continue;let side=l>2?V.mul(offset,-1/l):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));best=V.add(e.pos,V.mul(side,margin+26));bestAlong=along}
  return best

@@ -116,3 +116,5 @@ Open **Saved pilots** from the home or pause menu. While docked, name and create
 ![Named pilot saves](docs/screenshots/named-saves.png)
 
 Civilian merchants now approach and dock at stations/planets, leave flight sensors while berthed, refresh their cargo manifest, and launch back into local traffic. Patrols retain exterior holding patterns. Formation following disengages before a civilian leader docks; request your own docking clearance. NPC routes remain local to a system.
+
+Ports now queue civilian arrivals and departures through one active corridor. Docked ships wait inside until departure clearance; player docking holds automatically when the corridor is occupied and continues when it clears. The HUD shows **Awaiting clearance** during the wait.

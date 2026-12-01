@@ -86,7 +86,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const end=()=>{notify('Mission complete · '+num(d.reward)+' credits',4500);if(p.port)stationPage('dispatch');else enterFlight()};
  if(wasStory&&d.outro?.length)playScene(d.outro,d,end);else end()
 }
-function enterFlight(keepCamera=false,preserveManeuver=false){mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
+function enterFlight(keepCamera=false,preserveManeuver=false){mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
 function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pilot(stored?.slot===slot?stored:newPilot(slot));routeEnd=p.route;spawnLocal(!!stored);if(!stored&&slot!=='free'){startMission('story',0);return}
  if(p.port){stationPage('concourse');return}enterFlight();if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }
@@ -158,7 +158,7 @@ function updateFlight(dt){
  if(f.autoMode==='formation'){const wing=V.basis(auto.yaw||0,auto.pitch||0);intended=V.add(auto.pos,V.add(V.mul(wing[0],-36),V.mul(wing[2],-54)))}
  let to=V.sub(avoid||intended,f.pos),d=dist(auto.pos,f.pos),aimD=V.len(to),yd=normAngle(Math.atan2(to[0],to[2])-f.yaw),pd=Math.asin(clamp(to[1]/Math.max(1,aimD),-1,1))-f.pitch;
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
-  if(stationary)stop=auto.r+56;
+  if(stationary)stop=auto.r+56;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
   if(f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);

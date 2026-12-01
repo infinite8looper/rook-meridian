@@ -109,7 +109,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   const before=p.mission.step;
   if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
-  else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);if(mode==='approach')finishApproach()}
+  else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.kind==='escort'){for(const e of [...world])if(e.kind==='enemy'&&e.mission){e.shield=0;hurt(e,100000)}for(let tick=0;tick<200&&p.mission?.step===before;tick++){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.1)}}
   else throw Error('Unhandled stage '+stage.kind);
@@ -532,4 +532,21 @@ test('attacks abort visible NPC approaches while patrols retain exterior holding
 });
 test('formation releases before the leader begins its independent docking approach',()=>{
  const run=game();run(npcPortFixture+`trader.npcPort=null;flight.auto=trader.id;flight.autoMode='formation';flight.throttle=1;startNpcPortVisit(trader,port)`);assert.equal(run('flight.auto'),null);assert.equal(run('flight.throttle'),0);
+});
+
+
+test('NPC arrival queue admits one approach at a time in request order',()=>{
+ const run=game();run(npcPortFixture+`let second=add('traffic','Second',[0,0,160],{r:6,model:0,vel:[0,0,-20]}),third=add('traffic','Third',[160,0,0],{r:6,model:0,vel:[-20,0,0]});startNpcPortVisit(second,port);startNpcPortVisit(third,port);updateNpcPort(second,.2)`);
+ assert.equal(run('second.npcPort.phase'),'queue');assert.ok(run('dist(second.pos,port.pos)')>run('port.r'));run('updateNpcPort(trader,3.5);updateNpcPort(third,.1)');assert.equal(run('third.npcPort.phase'),'queue');run('updateNpcPort(second,.1)');assert.equal(run('second.npcPort.phase'),'approach');
+});
+test('departing merchants remain hidden until an occupied corridor clears',()=>{
+ const run=game();run(npcPortFixture+`updateNpcPort(trader,3.5);let otherShip=add('traffic','Arrival',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(otherShip,port);updateNpcPort(trader,6)`);
+ assert.equal(run('trader.npcPort.phase'),'launchqueue');assert.equal(run('trader.docked'),true);run('updateNpcPort(otherShip,3.5);updateNpcPort(trader,.1)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);
+});
+test('player docking waits for civilian clearance then starts automatically',()=>{
+ const run=game();run(npcPortFixture+`flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;maneuver('dock',port)`);
+ assert.equal(run('mode'),'flight');assert.equal(run('flight.dockingWait'),run('port.id'));run(`for(let i=0;i<120*12&&mode==='flight';i++)updateFlight(1/120)`);assert.equal(run('mode'),'approach');assert.equal(run('flight.dockingWait'),null);
+});
+test('destroyed or aborted queue members cannot reserve the corridor indefinitely',()=>{
+ const run=game();run(npcPortFixture+`let next=add('traffic','Next',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(next,port);trader.dead=true;updateNpcPort(next,.1)`);assert.equal(run('next.npcPort.phase'),'approach');run('next.retaliating=true;updateNpcPort(next,.1)');assert.equal(run('portCorridorBusy(port)'),false);
 });

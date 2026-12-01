@@ -1,8 +1,14 @@
 'use strict';
+let portQueueTicket=0;
+function portCorridorBusy(port,ship=null){
+ if(flight.sequence?.port?.id===port.id)return true;
+ return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(['approach','launch'].includes(other.npcPort.phase)||ship&&['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ship.npcPort.ticket));
+}
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission||!['station','planet'].includes(port.kind))return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
- e.npcPort={port:port.id,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
+ e.npcPort={ticket:++portQueueTicket,port:port.id,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
+ if(portCorridorBusy(port,e))e.npcPort.phase='queue';
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
 }
@@ -13,9 +19,16 @@ function npcPortPose(s,age){
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;const port=getE(s.port);
  if(!port||(!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
+ if(s.phase==='queue'){
+  const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
+  const offset=V.sub(e.pos,port.pos),radius=port.r+70;if(V.len(offset)<radius){e.pos=V.add(port.pos,V.mul(s.axis,radius));e.vel=[0,0,0];}
+  if(portCorridorBusy(port,e))return true;
+  Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return true;
+ }
  s.age=Math.min(s.duration,s.age+dt);
- if(s.phase==='docked'){
-  if(s.age<s.duration)return true;
+ if(s.phase==='docked'||s.phase==='launchqueue'){
+  if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
+  if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;npcCargo(e);
   const start=V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:0});e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.docked=false;return true;
  }

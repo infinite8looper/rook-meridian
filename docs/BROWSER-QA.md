@@ -123,4 +123,8 @@ Tests verify snapshot independence, restore/recovery swapping, docking restricti
 
 A timed Chrome run followed a real traffic entity through approach, six seconds berthed, launch and resumed route selection. Samples changed from visible approach (185 → 26 units from port center), to hidden docked state (22), to visible launch (47 → 221), then route flight (265). The ship retained finite coordinates and recorded the visited port. These are simulation observations, not proof of precise hangar alignment or completed full-speed visual QA.
 
-Tests cover approach position/velocity continuity, hidden berth state, new manifest on departure, 35 m/s launch release, next destination, immunity to exterior targeting/damage while docked, attack interruption and formation release. Ports currently use a radial approach into their existing mesh; authored berth geometry, docking queues, animated doors and NPC intersystem jumps remain unfinished.
+Tests cover approach position/velocity continuity, hidden berth state, new manifest on departure, 35 m/s launch release, next destination, immunity to exterior targeting/damage while docked, attack interruption and formation release. Ports currently use a radial approach into their existing mesh; authored berth geometry, animated doors and NPC intersystem jumps remain unfinished.
+
+## Docking corridor queues
+
+Tests cover ordered civilian arrivals, hidden departure waits, automatic player hold/clearance and cleanup of destroyed or aborted reservations. The campaign objective-flow tests now advance simulation while awaiting docking clearance. Browser smoke places a civilian on approach before requesting player docking, checks the waiting state, then observes station arrival. Queueing is per port rather than per authored physical berth; player departures retain priority because docked gameplay pauses exterior simulation.
