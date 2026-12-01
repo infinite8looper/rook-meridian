@@ -376,7 +376,7 @@
     }
     return m;
   }
-  function rock(seed=1) {
+  function rock(seed=1,ice=false) {
     const m=mesh(),random=rng(Number(seed)||1),n=10,lat=7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
     const top=[0,ry*1.01,0],bottom=[0,-ry*.93,0],middle=[0,0,0];
     for(let j=1;j<lat;j++) {
@@ -386,7 +386,7 @@
         row.push([Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz]);
       }rings.push(row);
     }
-    const base=mix('#675e57','#7d8185',random()), shade=()=>tint(base,.72+random()*.36);
+    const base=ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random()), shade=()=>tint(base,.72+random()*.36);
     for(let i=0;i<n;i++){
       const k=(i+1)%n;tri(m,top,rings[0][i],rings[0][k],shade(),0,middle);
       for(let j=0;j<rings.length-1;j++){

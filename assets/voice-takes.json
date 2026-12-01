@@ -5858,5 +5858,495 @@
     "text": "My firing board still works. So does the old survey gate out to Wayfarer. I\u2019m sending the coordinates. Leave by the lower collar.",
     "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
     "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "9ee7404538c74e4d1f9f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2665955397,
+    "speaker": "Mair Bell",
+    "text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "08881db1a30f0a978f50.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 143138225,
+    "speaker": "Mair Bell",
+    "text": "I had to tell his little girl where he\u2019d gone. Cutters, break them off those two ships.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "6519e357a6dff916e831.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1696195415,
+    "speaker": "Mair Bell",
+    "text": "Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "b52773cc7a524d6cbb71.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3039261644,
+    "speaker": "Mair Bell",
+    "text": "You can keep your sidearm. Could one of you hold this bolt while I get the socket on it?",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "cd01f67bd69b59912e4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3439457915,
+    "speaker": "Mair Bell",
+    "text": "No. His daughter lived with us that winter. She\u2019s at the traffic desk now. She knows which ships I used to run with.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "fe964acbff74e2a470f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4271262411,
+    "speaker": "Mair Bell",
+    "text": "You can have the Greyhaven and Scholar\u2019s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "e5c01b4f190f224b35db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3854572367,
+    "speaker": "Mair Bell",
+    "text": "Four heavy ships just cleared the ice. Those aren\u2019t warrant boats. They\u2019re coming straight for the lantern.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "2bd0f16c6feb509cb390.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 735113580,
+    "speaker": "Mair Bell",
+    "text": "That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you\u2019ll know whose it is.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "57dc3cfd4e26bab0c583.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1474051325,
+    "speaker": "Writ Seven",
+    "text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece."
+  },
+  "f8ca3ec92601b7187804.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4174003913,
+    "speaker": "Writ Seven",
+    "text": "You have my receipt for that pilot, Vale. There\u2019s money here for both of us if you stand aside.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece."
+  },
+  "e8fcdf9bd86072ee4ca4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3908886427,
+    "speaker": "Elias Rook",
+    "text": "Four, eight, two. Doctor, the last figure is in pencil.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "a6d815feace21e89ead2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2799179262,
+    "speaker": "Elias Rook",
+    "text": "Two on your tail. That one under your wing is lining up on the drive.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "b4d9844898123096e66f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3034154056,
+    "speaker": "Elias Rook",
+    "text": "I wondered who was flashing that little lamp when we came in.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "5bd77d68eb479ac755c9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1540849000,
+    "speaker": "Elias Rook",
+    "text": "There\u2019s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "d894510c872067568386.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3633598732,
+    "speaker": "Elias Rook",
+    "text": "Nami. When you get there, call me. You don\u2019t have to have news.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c7257dd1da903963c544.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3341123025,
+    "speaker": "Elias Rook",
+    "text": "It hung like that when your apprentice arrived. There\u2019s a washer under the cash drawer you kept meaning to put in.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c52546a78049810e8430.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3307554471,
+    "speaker": "Elias Rook",
+    "text": "A man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e8d095b866f376f527fc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3905983928,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "5b958fa813d18f02ba70.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1536528296,
+    "speaker": "Elias Rook",
+    "text": "You wrote my name in the book for that? All I did was scrape the gasket.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "dabd5f0cc7ffd6b7ccab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3669843724,
+    "speaker": "Nami Kade",
+    "text": "Rook, I told him there was room. I\u2019m going back around. Cover my turn.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5583ddc4cc16db3bbefd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1434705348,
+    "speaker": "Nami Kade",
+    "text": "Doctor, bring your bag down. I can put my cockpit beside the lock and you can step across.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "59a47c9f81920b4802f7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1503952031,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m here, Doctor. I can see the room where you kept the cups. Doctor?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "08ff0ac55e1ae9248462.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 150932165,
+    "speaker": "Nami Kade",
+    "text": "He let me pull it, Rook. He stood behind me with his hands over mine. Come on. We\u2019ll use his figures.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "65d80e85b2e5190bb3de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1708658309,
+    "speaker": "Nami Kade",
+    "text": "The survey ring is taking current. See you on the other side.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "625b69da33ad181da4c1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1650158042,
+    "speaker": "Nami Kade",
+    "text": "My shoulder belt won\u2019t release. I think I\u2019ve bent the seat. There\u2019s a repair berth at Slate Anchor. Head that way.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "af1b466c093fea667684.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2937800300,
+    "speaker": "Nami Kade",
+    "text": "Here. That pilot you mentioned outside. Did he ever get home?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "db75e126693e22832fa5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3681935654,
+    "speaker": "Nami Kade",
+    "text": "Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "764b74c421b88a9add45.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1984656580,
+    "speaker": "Nami Kade",
+    "text": "Directorate fighters. They were over Pale Reach, too. Keep them off Vale\u2019s people.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "fa5c973f4477e3dc0fa2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4200372031,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m going on to Scholar\u2019s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Vale did for us.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "311a7a4047b143088f5a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 823818816,
+    "speaker": "Nami Kade",
+    "text": "All right. Even if I\u2019ve got nothing. I\u2019ll call.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1415efd2d6c8d11bb7d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 336981970,
+    "speaker": "Nami Kade",
+    "text": "Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "174de265bbe3f81bd731.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 390980197,
+    "speaker": "Shear One",
+    "text": "Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "b2ecf698f6ab52ececb4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3001874072,
+    "speaker": "Shear One",
+    "text": "Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "9647b46d9452d92868c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2521281645,
+    "speaker": "Shear One",
+    "text": "The second flight has them. Bring both ships back to Hearth.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "4a3847ea880f7c27e9a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1245202410,
+    "speaker": "Van Esch",
+    "text": "Captain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "9afe447cfe453cb4f876.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2600354940,
+    "speaker": "Van Esch",
+    "text": "Nami, the door behind me is hot to the touch. I want you to read back the first three figures on that gate card.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "cc64083ad2ebc0ccffea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3429107770,
+    "speaker": "Van Esch",
+    "text": "Eight. I wrote it on the day the first boat came through. Nami was twelve. She wanted to pull the switch.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "db378bf07dfa13461ad3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3677850608,
+    "speaker": "Tobin",
+    "text": "Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "291530dcbbce434bd6fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 689254620,
+    "speaker": "Tobin",
+    "text": "Well, look what the weather\u2019s dragged in. Turn round, Elias. You\u2019re bleeding through that jacket. Sit down.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "a0c1f4764f56cb953599.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2697065590,
+    "speaker": "Tobin",
+    "text": "The harbour watch came twice today. I kept thinking, if my boy\u2019s in that much trouble, why hasn\u2019t he come home?",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "52cc89621c6f216e7b9a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1389136226,
+    "speaker": "Tobin",
+    "text": "Tell me the man\u2019s name, then. You don\u2019t have to tell me what the thing does. We can at least put the kettle on for somebody by name.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "3f8780ac3515450a3ccc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1065844908,
+    "speaker": "Tobin",
+    "text": "Take all night. I used to sit on that same step after the yard shut down. You\u2019d bring me a cold cup because you weren\u2019t tall enough to reach the stove.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "8d8e5a2e9c1571f26c97.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2374916654,
+    "speaker": "Tobin",
+    "text": "Lift the tray in your old tool tin. Twenty-five thousand. That\u2019s your half of the shop\u2019s first engine rebuild. I never could get a forwarding address.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "45b7a5c8906c673c432a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1169663432,
+    "speaker": "Tobin",
+    "text": "For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.",
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "c27446c32dc381214579.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3262400195,
+    "speaker": "Elias Rook",
+    "text": "Doctor Van Esch. I never asked his first name. I thought we\u2019d go back for those coats.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "babfc877742d2408e060.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3133130871,
+    "speaker": "Nami Kade",
+    "text": "Rook, I found someone who flew out of Quill\u2019s district. There\u2019s a dig at Golden Anchor. I left the details at dispatch.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "211f7ef0f107e94f9edf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 555712240,
+    "speaker": "Elias Rook",
+    "text": "His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "b2ef3fe2cb478b9635a1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3002023906,
+    "speaker": "Mair Bell",
+    "text": "She counts us twice. Tonight she has all three cutters and the pair of you. I\u2019ll leave your names out of the book.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "3a06894828f2acde046e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 973506888,
+    "speaker": "Mair Bell",
+    "text": "She still has a lamp lit for the cutters we lost. I\u2019ll go up and sit with her when we\u2019ve got your seat straight.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
   }
 }

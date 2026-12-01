@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 575 prerecorded Qwen3 dialogue clips across 36 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 620 prerecorded Qwen3 dialogue clips across 38 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 575 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 36 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 620 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 38 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -144,6 +144,18 @@ The **Resolute** holds the academy trade lane. You can engage its fighters or ma
 Beyond Cresset, follow Kade into the dust cloud and dock at **Beckford Research Station**. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room.
 
 ![Van Esch examining Kez’s stone in the collection laboratory](docs/screenshots/beckford-examination.webp)
+
+Back in flight, Kade tries to get Van Esch off the station. Cover her as the cruisers fire. If you can get close to Beckford’s pressure hull after it breaks apart, **B** will recover the station log. You can carry it all the way to Greyhaven.
+
+![Flying with the Lane Cutters in Wayfarer’s ice field](docs/screenshots/wayfarer-ice.webp)
+
+Warrant pilots intercept you on the way to Slate Anchor. Mair Vale brings her cutters out to help. At **Lantern Anchor**, she and Kade work on a bent ejector seat while the traffic desk counts the returning ships. You can repair, trade and change equipment before taking off again.
+
+![Kade and Mair at the repair press aboard Lantern Anchor](docs/screenshots/lantern-repair.webp)
+
+After the Directorate attack, Kade takes a separate route to look for Quill. Land on **Greyhaven** and visit the equipment counter. Tobin has kept Rook’s tool tin and his share of their first engine job. You choose what to tell him and how to spend the 25,000 credits. Kade calls when she arrives. At rank 9 she has a lead for you.
+
+![Tobin asking Rook why he waited so long to come home](docs/screenshots/tobin-reunion.webp)
 
 Earlier gameplay captures:
 

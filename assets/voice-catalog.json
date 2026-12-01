@@ -1056,57 +1056,6 @@
     }
   },
   {
-    "key": "Kade\nBeckford just went off the scope. Van Esch stayed aboard.",
-    "line": "Beckford just went off the scope. Van Esch stayed aboard.",
-    "speaker": "Kade",
-    "text": "Beckford just went off the scope. Van Esch stayed aboard.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Elias Rook\nThe old gate's taken us into Magellan. I know a man on Leeds. He taught me to fly.",
-    "line": "The old gate's taken us into Magellan. I know a man on Leeds. He taught me to fly.",
-    "speaker": "Elias Rook",
-    "text": "The old gate's taken us into Wayfarer. I know a man on Greyhaven. He taught me to fly.",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Tobin\nYoung Elias. Last time you came home I had to tow the instructor's ship back myself.",
-    "line": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
-    "speaker": "Tobin",
-    "text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
-    "profile": {
-      "names": [
-        "Samantha"
-      ],
-      "rate": 1.045,
-      "pitch": 1.08,
-      "id": "Tobin",
-      "slot": 80980108,
-      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
-    }
-  },
-  {
     "key": "Kade\nRook, I’m back on Hearth. I have a casualty report I want you to read with your own eyes. I’ll wait by your ship.",
     "line": "Rook, I’m back on Hearth. I have a casualty report I want you to read with your own eyes. I’ll wait by your ship.",
     "speaker": "Kade",
@@ -1155,22 +1104,6 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Van Esch\nLook for Rowan Quill in Cambridge. My station guns will cover your departure.",
-    "line": "Look for Rowan Quill in Cambridge. My station guns will cover your departure.",
-    "speaker": "Van Esch",
-    "text": "Look for Rowan Quill in Scholar’s Reach. My station guns will cover your departure.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1.06,
-      "id": "Van Esch",
-      "slot": 2927273136,
-      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
     }
   },
   {
@@ -6925,6 +6858,825 @@
       "id": "Van Esch",
       "slot": 2927273136,
       "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Shear One\nBeckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
+    "line": "Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
+    "speaker": "Shear One",
+    "text": "Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Van Esch\nCaptain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.",
+    "line": "Captain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.",
+    "speaker": "Van Esch",
+    "text": "Captain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Shear One\nBattery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.",
+    "line": "Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.",
+    "speaker": "Shear One",
+    "text": "Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, I told him there was room. I’m going back around. Cover my turn.",
+    "line": "Rook, I told him there was room. I’m going back around. Cover my turn.",
+    "speaker": "Kade",
+    "text": "Rook, I told him there was room. I’m going back around. Cover my turn.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nDoctor, bring your bag down. I can put my cockpit beside the lock and you can step across.",
+    "line": "Doctor, bring your bag down. I can put my cockpit beside the lock and you can step across.",
+    "speaker": "Kade",
+    "text": "Doctor, bring your bag down. I can put my cockpit beside the lock and you can step across.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Van Esch\nNami, the door behind me is hot to the touch. I want you to read back the first three figures on that gate card.",
+    "line": "Nami, the door behind me is hot to the touch. I want you to read back the first three figures on that gate card.",
+    "speaker": "Van Esch",
+    "text": "Nami, the door behind me is hot to the touch. I want you to read back the first three figures on that gate card.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Elias Rook\nFour, eight, two. Doctor, the last figure is in pencil.",
+    "line": "Four, eight, two. Doctor, the last figure is in pencil.",
+    "speaker": "Elias Rook",
+    "text": "Four, eight, two. Doctor, the last figure is in pencil.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Van Esch\nEight. I wrote it on the day the first boat came through. Nami was twelve. She wanted to pull the switch.",
+    "line": "Eight. I wrote it on the day the first boat came through. Nami was twelve. She wanted to pull the switch.",
+    "speaker": "Van Esch",
+    "text": "Eight. I wrote it on the day the first boat came through. Nami was twelve. She wanted to pull the switch.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Kade\nI’m here, Doctor. I can see the room where you kept the cups. Doctor?",
+    "line": "I’m here, Doctor. I can see the room where you kept the cups. Doctor?",
+    "speaker": "Kade",
+    "text": "I’m here, Doctor. I can see the room where you kept the cups. Doctor?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThe second flight has them. Bring both ships back to Hearth.",
+    "line": "The second flight has them. Bring both ships back to Hearth.",
+    "speaker": "Shear One",
+    "text": "The second flight has them. Bring both ships back to Hearth.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nHe let me pull it, Rook. He stood behind me with his hands over mine. Come on. We’ll use his figures.",
+    "line": "He let me pull it, Rook. He stood behind me with his hands over mine. Come on. We’ll use his figures.",
+    "speaker": "Kade",
+    "text": "He let me pull it, Rook. He stood behind me with his hands over mine. Come on. We’ll use his figures.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe survey ring is taking current. See you on the other side.",
+    "line": "The survey ring is taking current. See you on the other side.",
+    "speaker": "Kade",
+    "text": "The survey ring is taking current. See you on the other side.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nMy shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.",
+    "line": "My shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.",
+    "speaker": "Kade",
+    "text": "My shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Writ Seven\nNami Kade, cut your engines. The warrant pays for the ship as well. I’d appreciate finding it in one piece.",
+    "line": "Nami Kade, cut your engines. The warrant pays for the ship as well. I’d appreciate finding it in one piece.",
+    "speaker": "Writ Seven",
+    "text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I’d appreciate finding it in one piece.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Writ Seven",
+      "slot": 3665396915,
+      "direction": "A mature man with a clear midrange, patient Australian English, slightly cold and businesslike. Natural conversational pacing."
+    }
+  },
+  {
+    "key": "Elias Rook\nTwo on your tail. That one under your wing is lining up on the drive.",
+    "line": "Two on your tail. That one under your wing is lining up on the drive.",
+    "speaker": "Elias Rook",
+    "text": "Two on your tail. That one under your wing is lining up on the drive.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nWrit Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "line": "Writ Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "speaker": "Mair Bell",
+    "text": "Writ Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Writ Seven\nYou have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.",
+    "line": "You have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.",
+    "speaker": "Writ Seven",
+    "text": "You have my receipt for that pilot, Vale. There’s money here for both of us if you stand aside.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Writ Seven",
+      "slot": 3665396915,
+      "direction": "A mature man with a clear midrange, patient Australian English, slightly cold and businesslike. Natural conversational pacing."
+    }
+  },
+  {
+    "key": "Mair Bell\nI had to tell his little girl where he’d gone. Cutters, break them off those two ships.",
+    "line": "I had to tell his little girl where he’d gone. Cutters, break them off those two ships.",
+    "speaker": "Mair Bell",
+    "text": "I had to tell his little girl where he’d gone. Cutters, break them off those two ships.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nSet a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
+    "line": "Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
+    "speaker": "Mair Bell",
+    "text": "Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nYou can keep your sidearm. Could one of you hold this bolt while I get the socket on it?",
+    "line": "You can keep your sidearm. Could one of you hold this bolt while I get the socket on it?",
+    "speaker": "Mair Bell",
+    "text": "You can keep your sidearm. Could one of you hold this bolt while I get the socket on it?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Kade\nHere. That pilot you mentioned outside. Did he ever get home?",
+    "line": "Here. That pilot you mentioned outside. Did he ever get home?",
+    "speaker": "Kade",
+    "text": "Here. That pilot you mentioned outside. Did he ever get home?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nNo. His daughter lived with us that winter. She’s at the traffic desk now. She knows which ships I used to run with.",
+    "line": "No. His daughter lived with us that winter. She’s at the traffic desk now. She knows which ships I used to run with.",
+    "speaker": "Mair Bell",
+    "text": "No. His daughter lived with us that winter. She’s at the traffic desk now. She knows which ships I used to run with.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI wondered who was flashing that little lamp when we came in.",
+    "line": "I wondered who was flashing that little lamp when we came in.",
+    "speaker": "Elias Rook",
+    "text": "I wondered who was flashing that little lamp when we came in.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nShe counts us twice. Tonight she has all three cutters and the pair of you. I’ll leave your names out of the book.",
+    "line": "She counts us twice. Tonight she has all three cutters and the pair of you. I’ll leave your names out of the book.",
+    "speaker": "Mair Bell",
+    "text": "She counts us twice. Tonight she has all three cutters and the pair of you. I’ll leave your names out of the book.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nShe still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.",
+    "line": "She still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.",
+    "speaker": "Mair Bell",
+    "text": "She still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Kade\nLook at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.",
+    "line": "Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.",
+    "speaker": "Kade",
+    "text": "Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nYou can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.",
+    "line": "You can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.",
+    "speaker": "Mair Bell",
+    "text": "You can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
+    "line": "There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
+    "speaker": "Elias Rook",
+    "text": "There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nFour heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.",
+    "line": "Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.",
+    "speaker": "Mair Bell",
+    "text": "Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Kade\nDirectorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.",
+    "line": "Directorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.",
+    "speaker": "Kade",
+    "text": "Directorate fighters. They were over Pale Reach, too. Keep them off Vale’s people.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nThat last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.",
+    "line": "That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.",
+    "speaker": "Mair Bell",
+    "text": "That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Kade\nI’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.",
+    "line": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.",
+    "speaker": "Kade",
+    "text": "I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Vale did for us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nNami. When you get there, call me. You don’t have to have news.",
+    "line": "Nami. When you get there, call me. You don’t have to have news.",
+    "speaker": "Elias Rook",
+    "text": "Nami. When you get there, call me. You don’t have to have news.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nAll right. Even if I’ve got nothing. I’ll call.",
+    "line": "All right. Even if I’ve got nothing. I’ll call.",
+    "speaker": "Kade",
+    "text": "All right. Even if I’ve got nothing. I’ll call.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nWhoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
+    "line": "Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
+    "speaker": "Tobin",
+    "text": "Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nIt hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.",
+    "line": "It hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.",
+    "speaker": "Elias Rook",
+    "text": "It hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nWell, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.",
+    "line": "Well, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.",
+    "speaker": "Tobin",
+    "text": "Well, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThe harbour watch came twice today. I kept thinking, if my boy’s in that much trouble, why hasn’t he come home?",
+    "line": "The harbour watch came twice today. I kept thinking, if my boy’s in that much trouble, why hasn’t he come home?",
+    "speaker": "Tobin",
+    "text": "The harbour watch came twice today. I kept thinking, if my boy’s in that much trouble, why hasn’t he come home?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nA man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.",
+    "line": "A man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.",
+    "speaker": "Elias Rook",
+    "text": "A man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.",
+    "line": "I’ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.",
+    "speaker": "Elias Rook",
+    "text": "I’ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nTell me the man’s name, then. You don’t have to tell me what the thing does. We can at least put the kettle on for somebody by name.",
+    "line": "Tell me the man’s name, then. You don’t have to tell me what the thing does. We can at least put the kettle on for somebody by name.",
+    "speaker": "Tobin",
+    "text": "Tell me the man’s name, then. You don’t have to tell me what the thing does. We can at least put the kettle on for somebody by name.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nTake all night. I used to sit on that same step after the yard shut down. You’d bring me a cold cup because you weren’t tall enough to reach the stove.",
+    "line": "Take all night. I used to sit on that same step after the yard shut down. You’d bring me a cold cup because you weren’t tall enough to reach the stove.",
+    "speaker": "Tobin",
+    "text": "Take all night. I used to sit on that same step after the yard shut down. You’d bring me a cold cup because you weren’t tall enough to reach the stove.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nLift the tray in your old tool tin. Twenty-five thousand. That’s your half of the shop’s first engine rebuild. I never could get a forwarding address.",
+    "line": "Lift the tray in your old tool tin. Twenty-five thousand. That’s your half of the shop’s first engine rebuild. I never could get a forwarding address.",
+    "speaker": "Tobin",
+    "text": "Lift the tray in your old tool tin. Twenty-five thousand. That’s your half of the shop’s first engine rebuild. I never could get a forwarding address.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou wrote my name in the book for that? All I did was scrape the gasket.",
+    "line": "You wrote my name in the book for that? All I did was scrape the gasket.",
+    "speaker": "Elias Rook",
+    "text": "You wrote my name in the book for that? All I did was scrape the gasket.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nFor three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.",
+    "line": "For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.",
+    "speaker": "Tobin",
+    "text": "For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nHis name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.",
+    "line": "His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.",
+    "speaker": "Elias Rook",
+    "text": "His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nDoctor Van Esch. I never asked his first name. I thought we’d go back for those coats.",
+    "line": "Doctor Van Esch. I never asked his first name. I thought we’d go back for those coats.",
+    "speaker": "Elias Rook",
+    "text": "Doctor Van Esch. I never asked his first name. I thought we’d go back for those coats.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nRook, I found someone who flew out of Quill’s district. There’s a dig at Sprague. I left the details at dispatch.",
+    "line": "Rook, I found someone who flew out of Quill’s district. There’s a dig at Sprague. I left the details at dispatch.",
+    "speaker": "Kade",
+    "text": "Rook, I found someone who flew out of Quill’s district. There’s a dig at Golden Anchor. I left the details at dispatch.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "line": "Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "speaker": "Kade",
+    "text": "Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

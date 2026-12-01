@@ -2,6 +2,7 @@
 // Authored local zones in Rook Meridian coordinates; not original atlas copies.
 const EnvironmentZones={
  'New York':[['Morrow Badlands','nebula',[-1650,150,-1250],1050],['Cresset dust cloud','nebula',[-42200,350,-41200],7550]],
+ 'Magellan':[['Lantern ice field','ice',[-15000,20,-16700],22100]],
  'California':[['Cinder Veil','gas',[-2250,0,-1650],900],['Sable Passage','nebula',[1400,680,14500],7200]],
  'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
@@ -19,11 +20,23 @@ const EnvironmentZones={
 };
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
- for(const z of hazardZones){if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
+ for(const z of hazardZones){if(z.kind==='ice')populateLanternIce();if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
  }
 }
-function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
+function populateLanternIce(){
+ const rand=seeded('Lantern ice field'),inbound=world.find(e=>e.destination==='New York'&&e.kind==='gate').pos,anchor=laneRoutePort('Mactan Base').pos;
+ const target=laneRoutePort('Freeport 4').pos,fix=V.mix(inbound,target,.48);
+ for(const [from,to,amount,spread] of [[inbound,fix,45,1800],[fix,anchor,55,1700],[anchor,anchor,28,1200]]){
+  for(let i=0;i<amount;i++){
+   const center=V.mix(from,to,rand()),angle=rand()*Math.PI*2,rad=190+rand()*spread;
+   const pos=V.add(center,[Math.cos(angle)*rad,(rand()-.5)*650,Math.sin(angle)*rad]),r=12+rand()**2*70;
+   if(world.some(e=>['station','planet','gate','hole','rock'].includes(e.kind)&&dist(pos,e.pos)<r+e.r+85))continue;
+   add('rock','Ice fragment '+(i+1),pos,{ice:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:1,good:'Water'});
+  }
+ }
+}
+function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
 function sensorVisible(e){if(!e||e.dead||e.docked||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);sound('explosion');const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}

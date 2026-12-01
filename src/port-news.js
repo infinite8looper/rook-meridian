@@ -22,13 +22,20 @@ const portReports=[
       'The announcement lists the charges against Orrel. It gives no time or place for the identification. A request for the surviving passengers to be interviewed together was referred to the officer who signed the announcement.']},
   {id:'hearth-warrant',chapter:4,desk:'Meridian Wire',place:'Hearth',title:'Two pilots named in Haven warrant',
     body:['A flight officer and an independent pilot left the Hearth apron shortly before a patrol cordon closed the academy lane. The Navy named Nami Kade and Elias Rook in a warrant distributed to patrol and licensed recovery pilots.',
-      'The notice lists murder, artifact trafficking and the destruction of Haven Seven. It omits the name of the mechanic who died at the foot of the boarding ladder.']}
+      'The notice lists murder, artifact trafficking and the destruction of Haven Seven. It omits the name of the mechanic who died at the foot of the boarding ladder.']},
+  {id:'beckford',chapter:4,desk:'Greyhaven Harbour Chronicle',place:'Greyhaven',title:'One reader still subscribed to the Beckford weather sheet',
+    body:['The Beckford receiver missed its noon report yesterday. The harbour office has kept the line open. A retired surveyor who used to take bearings off the collection booms says the numbers never varied much, but the man who signed them always spelled her name right.',
+      'At the equipment shop, a kettle sat on a low step with three clean cups beside it. The owner had a customer and asked us to come back tomorrow.']}
 ];
 let currentReport=null;
 function availablePortReports(){
   return portReports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
+  if(report.id==='beckford'&&p.tobinGift){
+    if(p.beckfordLedger)return 'The station log is aboard my ship. I can give the harbour office the date and time of the last entry.';
+    return p.tobinReply==='tell'?'I told Tobin the doctor’s name. He set out the third cup for him.':'Tobin let the kettle go cold while he sat with me on the step.';
+  }
   if(report.id==='hearth-warrant'&&p.havenStone)return 'His name was Kez Marr. You have the delivery he brought off the station.';
   if(report.id==='lonner'){
     const lead=ashbyQuestions[p.ashbyQuestion];

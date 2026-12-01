@@ -1,4 +1,6 @@
 globalThis.SIRIUS_ART={
+  "art/tobin-workshop.webp": "assets/art/tobin-workshop.webp",
+  "art/lantern-workshop.webp": "assets/art/lantern-workshop.webp",
   "art/beckford-lab.webp": "assets/art/beckford-lab.webp",
   "art/hearth-artifact.webp": "assets/art/hearth-artifact.webp",
   "art/hearth-casualty-roll.webp": "assets/art/hearth-casualty-roll.webp",

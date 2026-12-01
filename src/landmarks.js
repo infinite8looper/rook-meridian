@@ -458,13 +458,16 @@
     tube(m,[.42,.60,-.65],[.42,1.04,-.65],.036,.014,titanium,7);
     return m;
   }
-  function collectionStation(){
+  function collectionStation(part=null){
     const m=mesh();
+    if(part===null||part===-1){
     tube(m,[0,-.48,0],[0,.42,0],.43,.38,steel,12);
     box(m,[0,.29,0],[.78,.30,.74],titanium);
     box(m,[0,-.36,.36],[.44,.23,.38],charcoal);
     for(let i=-1;i<=1;i++)box(m,[i*.13,-.30,.56],[.034,.047,.027],amber,.9);
+    }
     for(let k=0;k<3;k++){
+      if(part!==null&&part!==k)continue;
       const angle=k*TAU/3+.4,rad=[Math.cos(angle),0,Math.sin(angle)],side=[-rad[2],0,rad[0]];
       const pt=(r,y,s=0)=>add(add(scale(rad,r),[0,y,0]),scale(side,s));
       tube(m,pt(.34,.12),pt(1.16,.19),.055,.035,titanium,6);

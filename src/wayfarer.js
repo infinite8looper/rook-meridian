@@ -1,0 +1,301 @@
+'use strict';
+
+const wayfarerTalk={
+ seize:['Shear One','Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.'],
+ claim:['Van Esch','Captain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.'],
+ fire:['Shear One','Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.'],
+ stay:['Kade','Rook, I told him there was room. I’m going back around. Cover my turn.'],
+ pickup:['Kade','Doctor, bring your bag down. I can put my cockpit beside the lock and you can step across.'],
+ refuse:['Van Esch','Nami, the door behind me is hot to the touch. I want you to read back the first three figures on that gate card.'],
+ read:['Elias Rook','Four, eight, two. Doctor, the last figure is in pencil.'],
+ final:['Van Esch','Eight. I wrote it on the day the first boat came through. Nami was twelve. She wanted to pull the switch.'],
+ silent:['Kade','I’m here, Doctor. I can see the room where you kept the cups. Doctor?'],
+ chase:['Shear One','The second flight has them. Bring both ships back to Hearth.'],
+ gate:['Kade','He let me pull it, Rook. He stood behind me with his hands over mine. Come on. We’ll use his figures.'],
+ crossing:['Kade','The survey ring is taking current. See you on the other side.'],
+ bound:['Kade','My shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.'],
+ bounty:['Writ Seven','Nami Kade, cut your engines. The warrant pays for the ship as well. I’d appreciate finding it in one piece.'],
+ beware:['Elias Rook','Two on your tail. That one under your wing is lining up on the drive.'],
+ shelter:['Mair Bell','Writ Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.'],
+ decline:['Writ Seven','You have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.'],
+ join:['Mair Bell','I had to tell his little girl where he’d gone. Cutters, break them off those two ships.'],
+ invite:['Mair Bell','Set a course for Lantern Anchor. Come in behind me so the lookout can count us. We have a press for that bent seat.'],
+ door:['Mair Bell','You can keep your sidearm. Could one of you hold this bolt while I get the socket on it?'],
+ bolt:['Kade','Here. That pilot you mentioned outside. Did he ever get home?'],
+ child:['Mair Bell','No. His daughter lived with us that winter. She’s at the traffic desk now. She knows which ships I used to run with.'],
+ lamp:['Elias Rook','I wondered who was flashing that little lamp when we came in.'],
+ daughter:['Mair Bell','She counts us twice. Tonight she has all three cutters and the pair of you. I’ll leave your names out of the book.'],
+ lost:['Mair Bell','She still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.'],
+ price:['Kade','Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.'],
+ routes:['Mair Bell','You can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.'],
+ home:['Elias Rook','There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.'],
+ second:['Mair Bell','Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.'],
+ artifact:['Kade','Directorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.'],
+ farewell:['Mair Bell','That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.'],
+ split:['Kade','I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.'],
+ wait:['Elias Rook','Nami. When you get there, call me. You don’t have to have news.'],
+ promise:['Kade','All right. Even if I’ve got nothing. I’ll call.'],
+ knock:['Tobin','Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.'],
+ hinge:['Elias Rook','It hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.'],
+ welcome:['Tobin','Well, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.'],
+ case:['Tobin','The harbour watch came twice today. I kept thinking, if my boy’s in that much trouble, why hasn’t he come home?'],
+ tell:['Elias Rook','A man put a stone in my hand and died before he could tell me why. A friend let us out through his back door. He died there, too.'],
+ quiet:['Elias Rook','I’ve brought trouble to two people who opened a door for me. Give me a minute before I tell you the rest.'],
+ answer:['Tobin','Tell me the man’s name, then. You don’t have to tell me what the thing does. We can at least put the kettle on for somebody by name.'],
+ kettle:['Tobin','Take all night. I used to sit on that same step after the yard shut down. You’d bring me a cold cup because you weren’t tall enough to reach the stove.'],
+ box:['Tobin','Lift the tray in your old tool tin. Twenty-five thousand. That’s your half of the shop’s first engine rebuild. I never could get a forwarding address.'],
+ loan:['Elias Rook','You wrote my name in the book for that? All I did was scrape the gasket.'],
+ gift:['Tobin','For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.'],
+ ledger:['Elias Rook','His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.'],
+ name:['Elias Rook','Doctor Van Esch. I never asked his first name. I thought we’d go back for those coats.'],
+ invitation:['Kade','Rook, I found someone who flew out of Quill’s district. There’s a dig at Sprague. I left the details at dispatch.'],
+ call:['Kade','Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.']
+};
+
+const surveyPositions={'New York|Magellan':[-52600,920,-56400],'Magellan|New York':[-25600,400,-29200],'Magellan|Leeds':[13100,-490,21700],'Magellan|Manchester':[-8900,520,10800]};
+const beckfordPosition=[-44500,470,-43500];
+function surveyGate(destination){return world.find(e=>e.destination===destination&&e.kind===(destination==='Magellan'?'gate':'hole'))}
+function outlawStage(){return step()?.wayfarer}
+function outlawState(){
+ const m=p.mission;
+ if(m.outlaw?.leg!==outlawStage())m.outlaw={leg:outlawStage(),age:0,cue:0,lost:[],ships:{}};
+ return m.outlaw;
+}
+function outlawShip(role){return world.find(e=>e.outlawRole===role&&!e.dead&&!e.docked)}
+function outlawGroup(){return world.filter(e=>e.outlawRole&&!e.dead&&!e.docked)}
+function snapshotOutlaws(){
+ const s=p?.mission?.outlaw;if(!s||p.system!==p.mission.system)return;
+ if(step()?.refugeRoom==='lantern'){
+  for(const e of world.filter(q=>q.lanternGuide))s.ships[e.lanternGuide]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,docked:!!e.docked};
+  return;
+ }
+ if(s.leg!==outlawStage())return;
+ for(const e of outlawGroup())s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire};
+}
+function outlawActor(role,name,model,pos,hull,faction,foe=false,options={}){
+ const s=outlawState();if(s.lost.includes(role)||outlawShip(role))return;
+ add(foe?'enemy':'traffic',name,pos,{mission:true,outlawRole:role,outlawFoe:foe,model,r:8,scale:3.1,health:hull,maxHealth:hull,shield:foe?45:110,
+  faction,gunIndex:foe?4:6,fire:2,t0:role.length,...options,...s.ships[role]});
+}
+function outlawFix(){
+ const leg=outlawStage();
+ if(leg==='siege')return beckfordPosition;
+ if(leg==='hunters'){
+  const inbound=world.find(e=>e.kind==='gate'&&e.destination==='New York');
+  return V.mix(inbound.pos,laneRoutePort('Freeport 4').pos,.48);
+ }
+ return laneRoutePort('Mactan Base').pos;
+}
+function buildOutlawGroup(){
+ const s=outlawState(),leg=s.leg,fix=outlawFix(),at=(x,y,z)=>V.add(fix,[x,y,z]);
+ if(leg==='siege')world=world.filter(e=>e.formerEscapeRole!=='kade');
+ const kadeStart=leg==='hunters'&&!s.engaged?world.find(e=>e.kind==='gate'&&e.destination==='New York').pos:fix;
+ if(!s.departed)outlawActor('kade','Nami Kade',6,V.add(kadeStart,[130,80,160]),630,'Liberty Security Force');
+ if(leg==='siege'){
+  for(let i=0;i<2;i++)outlawActor('cruiser'+i,['CNS Inquest','CNS Docket'][i],35,at(i?520:-410,90+i*84,300),1400,'Liberty Navy',true,{capital:true,escapeBattery:true,blockadeFoe:true,r:40,scale:17,gunIndex:reliefGunIndex()});
+  for(let i=0;i<(s.pursuit?6:3);i++){
+   const pos=i<3?at(-220+i*205,180,480+i*35):V.add(surveyGate('Magellan').pos,[(i-4)*155,110,430]);
+   outlawActor('patrol'+i,'Beckford patrol '+(i+1),6,pos,118,'Liberty Navy',true);
+  }
+ }else{
+  const hunters=leg==='hunters';
+  if(s.engaged||!hunters&&s.cue>=2)for(let i=0;i<4;i++)outlawActor('wing'+i,hunters?['Writ Seven','Writ Three','Writ Eight','Writ Nine'][i]:'Directorate heavy '+(i+1),
+   hunters?18:22,at((i-1.5)*145,100+i*23,-365-i*50),hunters?105:160,hunters?'Bounty Hunters Guild':'Rheinland Military',true);
+  if(s.aided||!hunters)for(let i=0;i<3;i++){
+   if(!hunters&&p.lanternMissing?.includes('cutter'+i))continue;
+   outlawActor('cutter'+i,['Mair Bell','Lantern Two','Lantern Three'][i],i?24:25,at(-340+i*125,70,310+i*52),i?230:490,'Lane Hackers');
+  }
+ }
+ return outlawObjective();
+}
+function outlawObjective(){
+ const s=outlawState();
+ if(s.leg==='siege')return s.open?surveyGate('Magellan'):outlawShip('patrol0')||outlawGroup().find(e=>e.outlawFoe&&!e.capital)||outlawShip('kade');
+ if(s.leg==='hunters'&&!s.engaged)return laneRoutePort('Freeport 4');
+ if(s.leg==='raid'&&s.open)return surveyGate('Leeds');
+ return outlawGroup().find(e=>e.outlawFoe)||outlawShip('cutter0')||outlawShip('kade');
+}
+function selectOutlawObjective(){
+ const e=outlawObjective();objectiveId=e?.id;if(!target()||!isHostile(target())||outlawState().open)focusId=e?.id;
+}
+function outlawVictim(e){
+ const s=outlawState(),role=e.outlawRole;
+ if(e.capital)return !p.beckfordDestroyed&&s.cue>=3?laneRoutePort('Beckford Research Station'):null;
+ if(e.outlawFoe){
+  if(s.leg==='siege'&&s.cue<3||s.leg==='hunters'&&s.cue<2)return null;
+  if(/[13]$/.test(role))return outlawShip('cutter1')||outlawShip('kade');
+  return null;
+ }
+ return outlawGroup().filter(q=>q.outlawFoe&&!q.capital&&dist(q.pos,e.pos)<710).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+}
+function moveOutlaw(e,dt){
+ const s=outlawState();
+ if(e.capital){const victim=outlawVictim(e);if(victim)updateDefenseBattery(e,victim,dt);return true}
+ if(s.leg==='siege'&&s.cue<3||s.leg==='hunters'&&s.engaged&&s.cue<2){if(e.outlawFoe)e.vel=[0,0,0];else followWingSlot(e,dt);return true}
+ if(e.outlawRole==='kade'&&s.open){const gate=surveyGate(s.leg==='siege'?'Magellan':'Leeds');
+  const goal=s.leg==='raid'?world.find(q=>q.kind==='hole'&&q.destination==='Manchester')||gate:gate;
+  if(dist(e.pos,goal.pos)>65)steerPatrol(e,goal.pos,420,dt);
+  else if(!e.docked){effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}return true;
+ }
+ if(e.outlawFoe||outlawVictim(e))return false;
+ if(s.leg==='siege'&&e.outlawRole==='kade'&&s.cue>=4&&!p.beckfordDestroyed){steerPatrol(e,V.add(beckfordPosition,[105,-35,35]),80,dt);return true}
+ followWingSlot(e,dt,e.outlawRole==='kade'?[52,18,75]:[e.outlawRole==='cutter1'?100:-90,34,-115]);return true;
+}
+function outlawLoss(e,credit){
+ if(e.lanternGuide){
+  const role=e.lanternGuide,s=p.mission.outlaw;
+  if(role==='kade'||role==='cutter0'){
+   snapshotOutlaws();delete s.ships[role];world=world.filter(q=>!q.lanternGuide);bolts=[];buildLanternApproach();
+   notify(e.name+' lost · approach checkpoint restored.');
+  }else{
+   if(!s.lost.includes(role))s.lost.push(role);p.lanternMissing=s.lost.filter(id=>id.startsWith('cutter'));
+  }
+  save();return true;
+ }
+ if(!e.outlawRole)return false;
+ const s=outlawState(),role=e.outlawRole;
+ if(role==='kade'||role==='cutter0'){
+  world=world.filter(q=>!q.outlawRole);bolts=[];
+  const at=outlawFix();flight.pos=V.add(at,[110,110,210]);flight.vel=[0,0,0];flight.auto=null;
+  s.ships={};s.lost=s.lost.filter(id=>!id.startsWith('wing')&&!id.startsWith('patrol'));
+  buildOutlawGroup();selectOutlawObjective();notify(e.name+' lost · escort checkpoint restored.');save();return true;
+ }
+ s.lost.push(role);delete s.ships[role];
+ const receipts=p.mission.wayfarerKills??=[];const key=s.leg+'/'+role;
+ if(credit&&e.outlawFoe&&!receipts.includes(key)){receipts.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.id===objectiveId||e.id===focusId)selectOutlawObjective();save();return true;
+}
+function outlawOrders(){
+ const s=outlawState();
+ if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
+ if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
+ return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Bell.'];
+}
+function outlawCue(sequence){
+ const s=outlawState(),next=sequence[s.cue];
+ if(!next||s.age<next[0]||radio?.priority>=1&&radio.time>0)return false;
+ const [speaker,line]=wayfarerTalk[next[1]];say(line,speaker,1);s.cue++;save();return true;
+}
+function updateOutlaw(dt){
+ const s=outlawState();s.age+=dt;
+ if(s.leg==='siege'){
+  outlawCue([[0,'seize'],[9,'claim'],[19,'fire'],[27,'stay'],[55,'pickup'],[66,'refuse'],[77,'read'],[89,'final'],[103,'silent'],[115,'chase'],[128,'gate'],[140,'crossing']]);
+  if(s.cue>=3&&!p.beckfordDestroyed){const lab=laneRoutePort('Beckford Research Station');lab.reachDamage=Math.min(.95,(s.age-18)/90);
+   if(s.cue>=9){p.beckfordDestroyed=true;p.beckfordWreckAge=0;lab.dead=true;effect3D('detonation',lab.pos,165);burst(lab.pos,'#ffb45e',55,90);sound('explosion');placeBeckfordWreck();log('Beckford went off the air. Van Esch stayed at the pressure door.');save()}
+  }
+  if(!s.pursuit&&s.cue>=10){s.pursuit=true;buildOutlawGroup()}
+  if(s.cue>=11&&!s.open){s.open=true;selectOutlawObjective();save()}
+ }else if(s.leg==='hunters'){
+  if(!s.engaged){
+   outlawCue([[0,'bound']]);
+   const freeport=laneRoutePort('Freeport 4'),inbound=world.find(e=>e.destination==='New York'&&e.kind==='gate');
+   if(s.cue&&dist(flight.pos,freeport.pos)<dist(inbound.pos,freeport.pos)*.57){s.engaged=true;s.age=0;s.cue=0;buildOutlawGroup();selectOutlawObjective();save()}
+   return;
+  }
+  const seq=[[0,'bounty'],[11,'beware'],[22,'shelter'],[33,'decline'],[44,'join'],[55,'invite']];
+  if(s.cue===3&&s.lost.includes('wing0')){s.cue++;save()}
+  if(s.cue<5||!outlawGroup().some(e=>e.outlawFoe))outlawCue(seq);
+  if(s.cue>=3&&!s.aided){s.aided=true;buildOutlawGroup();save()}
+  if(s.cue===6){p.lanternMissing=s.lost.filter(id=>id.startsWith('cutter'));snapshotOutlaws();progressStage()}
+ }else{
+  const seq=[[0,'home'],[12,'second'],[22,'artifact'],[39,'farewell'],[50,'split'],[62,'wait'],[69,'promise']];
+  if(s.cue<3||!outlawGroup().some(e=>e.outlawFoe))outlawCue(seq);
+  if(s.cue>=2&&!s.engaged){s.engaged=true;buildOutlawGroup();selectOutlawObjective()}
+  if(s.cue===7&&!s.open){s.open=true;selectOutlawObjective();save()}
+ }
+}
+function outlawCrossing(e){
+ const leg=outlawStage();return !!leg&&outlawState().open&&(leg!=='siege'||outlawState().cue>=12)&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
+}
+function holdOutlawRoute(e){
+ const leg=outlawStage();if(!leg||!e||p.system!==p.mission.system)return false;
+ const port=['station','planet'].includes(e.kind),portal=['hole','gate'].includes(e.kind);
+ if(!port&&!portal||portal&&outlawCrossing(e))return false;
+ flight.auto=null;flight.cruise=false;flight.throttle=0;notify(port?'Berth unavailable while your wing is under pursuit':'Stay with your wing · follow Kade’s flight plan');return true;
+}
+function placeBeckfordWreck(){
+ if(!p.beckfordDestroyed||p.system!=='New York')return;
+ for(let part=-1;part<3;part++){
+  const e=add(part<0?'wreck':'beckfordDebris',part<0?'Beckford pressure hull':'Beckford collector '+(part+1),beckfordPosition.slice(),{part,collectorFragment:true,entry:part<0?'New York/Beckford pressure hull':undefined,salvaged:part<0&&!!p.beckfordLedger,r:part<0?35:17,scale:83*.82});
+  moveCollector(e);
+ }
+}
+function moveCollector(e){
+ const age=Math.min(p.beckfordWreckAge??18,18),angle=e.part*2*Math.PI/3+.4,arm=e.part>=0;
+ e.pos=V.add(beckfordPosition,arm?[Math.cos(angle)*age*4,age*(e.part-1)*1.8,Math.sin(angle)*age*4]:[0,-age*.7,0]);
+ e.yaw=age*(arm?.025:.009);e.roll=age*(arm?(e.part-1)*.014:.008);
+}
+
+function outlawRoom(){
+ const st=step();
+ return st?.refugeRoom&&p.port===st.targetName&&p.system===st.system?st.refugeRoom:null;
+}
+function roomDialogue(room){
+ if(room==='lantern')return ['door','bolt','child','lamp',p.lanternMissing?.length?'lost':'daughter','price','routes'];
+ const answer=p.tobinReply==='tell'?['tell','answer',p.beckfordLedger?'ledger':'name']:['quiet','kettle'];
+ return ['knock','hinge','welcome','case',...answer,'box','loan','gift'];
+}
+function showOutlawRoom(){
+ const room=outlawRoom();if(!room)return;
+ clearTimeout(notify.timer);$('#toast').classList.remove('show');
+ const line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
+ const lantern=room==='lantern',choosing=!lantern&&line===3;
+ mode='station';page='station';lastPortTab='refuge';
+ setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+(lantern?'lantern-workshop':'tobin-workshop')+'.webp')+'")';
+ const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):
+  button(line===keys.length-1?(lantern?'Stay and refit':'Open the equipment counter'):'Continue','refuge:next','act primary');
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p><div class="actions">'+buttons+'</div></section>';
+ ensurePadFocus();AudioDeck.speak(spoken,speaker);save();
+}
+function outlawRoomAction(key){
+ const room=outlawRoom();if(!room||lastPortTab!=='refuge'||mode!=='station')return;
+ const m=p.mission,line=m.refugeLine||0;
+ if(room==='tobin'&&line===3){if(!['tell','quiet'].includes(key))return;p.tobinReply=key}
+ else if(key!=='next')return;
+ if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}
+ AudioDeck.stopVoice();delete m.refugeLine;
+ if(room==='tobin'&&!p.tobinGift){settleTobinAccount();log('Greyhaven · Tobin had kept my pay from our first engine rebuild. Received 25,000 credits.')}
+ if(room==='lantern')log('Lantern Anchor · Bell’s daughter counted us in. Bell gave us two ways out of the field.');
+ progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
+}
+
+function buildLanternApproach(){
+ const s=p.mission.outlaw,port=laneRoutePort('Mactan Base');
+ for(const [role,name,model] of [['cutter0','Mair Bell',25],['kade','Nami Kade',6],['cutter1','Lantern Two',24],['cutter2','Lantern Three',24]]){
+  if(s?.lost.includes(role))continue;
+  const pose=s?.ships[role]||{},slot=role==='kade'?1:role==='cutter2'?2:role==='cutter1'?3:0;
+  add('traffic',name,pose.pos||forwardPoint(90+slot*50,42*slot,30),{...pose,mission:true,lanternGuide:role,guideSlot:slot,model,scale:3,r:8,
+   faction:role==='kade'?'Liberty Security Force':'Lane Hackers',routeDestination:port.id});
+ }
+}
+function guideToLantern(e,dt){
+ const port=laneRoutePort('Mactan Base');
+ if(e.docked||!port)return;
+ if(updateNpcPort(e,dt))return;
+ if(dist(e.pos,port.pos)<port.r+160){startNpcPortVisit(e,port);return}
+ steerPatrol(e,V.add(port.pos,[e.guideSlot*12,30,0]),dist(e.pos,flight.pos)>520?150:370,dt);
+}
+
+
+function settleTobinAccount(){
+ p.credits+=25000;p.tobinGift=true;p.rank=Math.max(8,p.rank||1);
+ for(const faction of ['Bounty Hunters Guild','Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Mollys','Gaians','Outcasts'])p.rep[faction]=-90;
+ for(const faction of ['Liberty Rogues','Bretonia Police','Bretonia Armed Forces'])p.rep[faction]=0;
+ p.rep['Lane Hackers']=30;
+ log('Warrant circulated · Concord patrols and the Warrant Guild are hostile. Lantern Anchor offers shelter.');
+}
+function waitingForQuill(){return p.slot==='classic'&&p.chapter===4&&p.tobinGift&&pilotRank()<9}
+function contactFromWayfarer(){
+ if(p.slot!=='classic'||p.chapter!==4||!p.tobinGift||radio?.time>0)return;
+ let key;
+ if(!p.kadeCheckedIn){key='call';p.kadeCheckedIn=true}
+ else if(!p.quillDispatch&&!p.mission&&!waitingForQuill()){key='invitation';p.quillDispatch=true;log('Private dispatch · Kade has a lead from Quill’s district.')}
+ if(key){const [speaker,line]=wayfarerTalk[key];say(line,speaker,1);save()}
+}
+
+function recoverBeckfordLog(e){
+ if(p.beckfordLedger){notify('Station log already recovered');return}
+ p.beckfordLedger=true;e.salvaged=true;p.discovered[e.entry]=true;tractorEffect(e);sound('tractor');flight.auto=null;
+ log('Beckford station log · forty names on the first page, then Van Esch’s signature for eleven years.');
+ notify('Recovered Van Esch’s station log',4500);save();
+}

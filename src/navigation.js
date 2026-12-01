@@ -16,7 +16,7 @@ function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;con
  if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:22));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
@@ -27,7 +27,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const pose=t.age<t.align?playerLanePose(t.entry,t.age):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/t.align,0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(ashbyCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
  for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
  const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
@@ -97,7 +97,12 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);flight.sequence=null;
- if(s.kind==='dock'){const cover=transitionCover(1);s.done();requestAnimationFrame(()=>requestAnimationFrame(()=>{cover.style.transition='opacity .65s ease';cover.style.opacity='0'}))}
+ if(s.kind==='dock'){
+  const cover=transitionCover(1);s.done();
+  // Commit the covered frame before fading the berth in. A pending animation-frame
+  // callback can stall in a background tab or run after the pilot launches again.
+  void cover.offsetWidth;cover.style.transition='opacity .65s ease';cover.style.opacity='0';
+ }
  else {transitionCover(0);s.done()}
 }
 function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
@@ -137,7 +142,7 @@ const wreckRegistry={
  'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
 };
 function spawnWrecks(){const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');p.discovered=p.discovered||{};for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
-function searchWreck(e){rememberLocation(e);if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+function searchWreck(e){rememberLocation(e);if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){tractorEffect(e);addEquipment(gun,e.amount||1);notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
 

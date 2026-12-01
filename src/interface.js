@@ -29,11 +29,13 @@ function stationTabs(){return '<div class="tabs">'+[['concourse','Concourse'],['
 function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fire=false;flight.auto=null;let body='';
  if(p.recruitment){recruitmentPage(tab==='concourse'?p.recruitment.room:tab);return}
  if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
+ if(outlawRoom()&&(tab==='refuge'||tab==='outfit'&&outlawRoom()==='tobin')){showOutlawRoom();return}
  if(atBeckford()){showBeckford();return}
  if(tab==='departure'&&atDeparturePad()){showDeparturePad();return}
  if(tab==='warning'&&atWillardMeeting()){openWarningRoom();return}
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
  if(tab==='concourse'){const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);body='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(sys().description)+'</p></div><div class="dockgrid"><div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+button('Repair & resupply','service','smallBtn')+'</div><div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(p.mission?currentDef().title:p.slot==='free'?'Local contracts':allStory()[p.chapter]?.title||'Independent contracts')+'</h2><p>'+esc(p.mission?'Read your current assignment.':'Review story briefings and local contracts.')+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>'}
+ if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods');if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=barBody();
@@ -71,6 +73,7 @@ function dispatchBody(){if(p.mission){let d=currentDef();return '<article class=
  if(story?.steps[0]?.briefing==='willard'&&awaitingKade())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is away on assignment</h2><p>Fly contracts, trade or recover salvage while she follows Ashby’s lead. Your next dispatch opens at pilot rank 5.</p><p>'+esc(progressionSummary())+' · '+num(Math.max(0,rankThresholds[4]-pilotWorth()))+' cr in net worth to the next dispatch</p></article>';
  if(story?.steps[0]?.briefing==='departure')main=departureDispatch();
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
+ if(waitingForQuill())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is looking for Quill</h2><p>Trade, take a contract or sell salvage while Kade follows the scientist’s lead. Her next dispatch opens at pilot rank 9.</p><p>'+esc(progressionSummary())+'</p></article>';
  return main+'<div class="section row"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div><div class="cards">'+jobs().map((j,i)=>'<article class="card"><span class="eyebrow">'+j.kind+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p><b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</article>').join('')+'</div>'
 }
 function shipCost(i){return Math.max(0,U.ships[i].price-Math.floor(ship().price*.62))}
@@ -99,6 +102,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
  if(a==='freightdesk'){passageDeskAction(k);return}
  if(a==='captain'){captainAction(k);return}
+ if(a==='refuge'){outlawRoomAction(k);return}
  if(a==='beckford'){beckfordAction(k);return}
  if(a==='departure'){departureAction(k);return}
  if(a==='warning'){warningAction(k);return}
@@ -115,7 +119,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
  if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
  if(a==='respawn'){respawn();return}if(a==='refreshjobs'){boardSeed++;stationPage('dispatch');return}if(a==='job'){startMission('job',0,jobs()[+k]);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
- if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d)return;if(a==='charterstory'&&!d.steps[0]?.briefing){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
+ if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill())return;if(a==='charterstory'&&!d.steps[0]?.briefing){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
  if(a==='transfer'){if(p.mission?.source!=='story'||p.mission.ashbyRevision||p.mission.willardRevision||p.mission.departureRevision)return;const dest=p.mission.system;arrive(dest);return}
 
 

@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 36968853,
+  "record": {
+    "key": "Writ Seven\nNami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "line": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "speaker": "Writ Seven",
+    "text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Writ Seven",
+      "slot": 3665396915,
+      "direction": "A mature man with a clear midrange, patient Australian English, slightly cold and businesslike. Natural conversational pacing."
+    },
+    "audition_seed": 36968853
+  }
+}

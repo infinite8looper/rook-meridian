@@ -106,12 +106,17 @@ for(const campaign of ['classic','register'])test(campaign+' campaign completes 
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===2)p.rank=5;
  if(p.slot==='classic'&&chapter===3)p.rank=7;
+ if(p.slot==='classic'&&chapter===4)p.rank=9;
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(atBeckford()){
+  if(mode==='station'){if(outlawRoom()){
+   const before=p.mission.step;showOutlawRoom();
+   for(let i=0;i<16&&outlawRoom();i++)outlawRoomAction(outlawRoom()==='tobin'&&p.mission.refugeLine===3?'tell':'next');
+   if(!p.mission||p.mission.step!==before)completedSteps++;continue;
+  }if(atBeckford()){
    showBeckford();const before=p.mission.step;
    for(let i=0;i<beckfordLines().length&&atBeckford();i++)beckfordAction('next');
    if(p.mission.step!==before)completedSteps++;continue;
@@ -206,6 +211,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.wayfarer){
+   for(let i=0;i<250&&step()===stage;i++){
+    const s=outlawState();updateRadio(1);
+    if(s.leg==='hunters'&&!s.engaged)flight.pos=outlawFix();
+    if(s.engaged&&s.cue>=3)for(const e of outlawGroup().filter(q=>q.outlawFoe))hurt(e,1e5);
+    updateOutlaw(1);
+    if(s.open){const gate=outlawObjective();flight.pos=V.add(gate.pos,[0,40,0]);interact(gate);while(transit)updateTransit(.2)}
+   }
+  }
   else if(stage.escapeFlight){
    for(let i=0;i<300&&step()===stage;i++){
     updateRadio(1);updateEscapeFlight(1);const phase=escapeState().phase;
@@ -1510,4 +1524,38 @@ test('old Chapter Four saves keep their patrol kills or their existing escape pr
   assert.equal(run('p.mission.step'),stage+1);assert.equal(run('p.havenStone.evidence'),'stone');
   if(stage===0)assert.ok(run("escapeState().phase==='siege'&&!escapeShip('interceptor0')&&!escapeShip('interceptor1')&&escapeShip('interceptor2')"));
  }
+});
+
+test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;
+ p.mission={index:3,source:'story',step:3,n:0,system:'New York',departureRevision:2};spawnLocal();enterFlight();
+ const blocked=holdOutlawRoute(surveyGate('Magellan'));const patrol=outlawShip('patrol1');hurt(patrol,10000);
+ const hull=outlawShip('kade');hull.health=347;snapshotOutlaws();spawnLocal(true);
+ const intact=outlawShip('kade').health===347&&!outlawShip('patrol1');outlawState().cue=8;outlawState().age=105;radio=null;updateOutlaw(.1);
+ updateLocalWorld(.5);const core=world.find(e=>e.kind==='wreck'&&e.collectorFragment);
+ flight.pos=core.pos.slice();focusId=core.id;collect(true);const beams=beamShots.length;collect(true);
+ const once=beamShots.length===beams&&beams>0;save();spawnLocal(true);const parts=world.filter(e=>e.collectorFragment);
+ outlawState().open=true;outlawState().cue=12;
+ const gate=surveyGate('Magellan'),wrong=world.find(e=>e.kind==='gate'&&e.destination==='California');
+ p.tobinReply='tell';`);
+ assert.ok(run("intact&&blocked&&p.beckfordDestroyed&&once&&p.beckfordLedger&&!world.some(e=>e.beckford)&&parts.length===4&&parts.find(e=>e.kind==='wreck').salvaged"));
+ assert.ok(run("outlawCrossing(gate)&&holdOutlawRoute(wrong)&&roomDialogue('tobin').includes('ledger')"));
+});
+
+test('Lantern shelter, a single mentor payment, changed standings and rank-nine dispatch survive the equipment handoff',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.system='Leeds';p.port='Leeds';mountViewer=()=>{};
+ p.mission={source:'story',index:3,step:7,n:0,system:'Leeds',departureRevision:2};spawnLocal();stationPage('outfit');
+ const before=p.credits,boat=p.ship;
+ for(let i=0;i<4;i++)outlawRoomAction('next');
+ const held=p.mission.refugeLine===3;outlawRoomAction('quiet');save();
+ const saved=JSON.stringify(p);readStore=()=>JSON.parse(saved);startPilot('classic');stationPage('outfit');
+ const remembered=p.mission.refugeLine===4&&p.tobinReply==='quiet';
+ while(outlawRoom())outlawRoomAction('next');outlawRoomAction('next');const title=dispatchBody();
+ const completed=p.chapter===4&&!p.mission&&p.port==='Leeds'&&p.ship===boat&&p.credits===before+25000;
+ const blocked=startMission('story',4)===false&&!p.mission&&title.includes('pilot rank 9');
+ radio=null;contactFromWayfarer();const callback=radio.line===wayfarerTalk.call[1]&&p.kadeCheckedIn;
+ p.rank=9;radio=null;contactFromWayfarer();`);
+ assert.ok(run('held&&remembered&&completed&&blocked&&callback&&p.quillDispatch'));
+ assert.equal(run("factionStanding('Lane Hackers')"),30);
+ assert.equal(run("factionStanding('Liberty Navy')"),-90);
 });

@@ -153,7 +153,7 @@ function escapeLoss(e,credit){
 }
 function releaseEscapeGroup(keep){
  for(const e of escapeShips())if(!keep.includes(e.escapeRole)){
-  e.mission=false;delete e.escapeRole;e.reliefWatch=95;e.vel=[0,0,0];
+  e.mission=false;e.formerEscapeRole=e.escapeRole;delete e.escapeRole;e.reliefWatch=95;e.vel=[0,0,0];
  }
 }
 function holdBeckfordBerth(port){

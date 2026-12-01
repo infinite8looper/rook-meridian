@@ -5,7 +5,7 @@ function portCorridorBusy(port,ship=null){
  return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(['approach','launch'].includes(other.npcPort.phase)||ship&&['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ship.npcPort.ticket));
 }
 function startNpcPortVisit(e,port){
- if(e.patrol||e.mission||!['station','planet'].includes(port.kind))return false;
+ if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  e.npcPort={ticket:++portQueueTicket,port:port.id,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';

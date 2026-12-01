@@ -103,8 +103,8 @@
         say("Strider", "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.", "ship"),
         say("Kade", "A Rheinland warship opens fire in Liberty. Before my engines cool, the report on my desk says it never happened.", "station")
       ]),
-    mission(4, "Out of Liberty", "New York", "Manhattan · Beckford · Badlands",
-      "Another Freeport survivor finds Rook on Manhattan. Seconds later an artifact changes hands, a man lies dead, and both Rook and Kade are wanted.", 8200,
+    mission(4, "Out of Liberty", "New York", "Hearth · Beckford · Wayfarer · Greyhaven",
+      "Another Freeport survivor finds Rook on Manhattan. Seconds later an artifact changes hands, a man lies dead, and both Rook and Kade are wanted.", 0,
       [
         say("Freeport survivor", "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.", "station"),
         say("Kade", "Rook, the officer who just shot him had my own security clearance. Get moving.", "ship"),
@@ -114,13 +114,12 @@
         action("dock", "Meet Kade beside your ship on the Hearth landing apron.", "Kade — Rook, I’m back on Hearth. I have a casualty report I want you to read with your own eyes. I’ll wait by your ship.", {system:"New York",targetName:"Manhattan",briefing:"departure"}),
         action("escapeCordon", "Escape the Hearth cordon and take the old lane to the badlands.", "Kade — Take the Juniper lane with me. When the watch finds those two men on the apron they’ll close the whole ring.", {escapeFlight:true}),
         action("dock", "Dock at Beckford and speak to Doctor Van Esch.", "Kade — Beckford runs on a weak locator. It ought to be buried in the noise here.", {targetName:"Beckford Research Station",labMeeting:true}),
-        action("escort", "Cover Kade's retreat to the Badlands gate.", "Van Esch — Look for Rowan Quill in Cambridge. My station guns will cover your departure.", {targetName:"Kade's fighter"})
-      ],
-      [
-        say("Kade", "Beckford just went off the scope. Van Esch stayed aboard.", "battle"),
-        say("Elias Rook", "The old gate's taken us into Magellan. I know a man on Leeds. He taught me to fly.", "gate"),
-        say("Tobin", "Young Elias. Last time you came home I had to tow the instructor's ship back myself.", "planet")
-      ]),
+        action("outlaw", "Cover Kade at Beckford and escape through Van Esch’s survey gate.", "", {wayfarer:"siege"}),
+        action("outlaw", "Make for Slate Anchor with Kade and repel the warrant wing.", "", {system:"Magellan",wayfarer:"hunters"}),
+        action("dock", "Follow Bell home and meet her at the repair press.", "", {system:"Magellan",targetName:"Mactan Base",refugeRoom:"lantern"}),
+        action("outlaw", "Defend Lantern Anchor, then take the Greyhaven jump hole.", "", {system:"Magellan",wayfarer:"raid"}),
+        action("dock", "Land on Greyhaven and visit Tobin’s equipment shop.", "", {system:"Leeds",targetName:"Leeds",refugeRoom:"tobin"})
+      ], []),
     mission(5, "The Sprague Excavation", "Omega-3", "Planet Sprague · Baxter Research Station",
       "Quill's Cambridge lab is in ruins. A lead from his colleague's pilot takes Kade and Rook to an excavation on Sprague.", 9400,
       [

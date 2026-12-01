@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 346888551,
+  "record": {
+    "key": "Mair Bell\nWrit Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "line": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "speaker": "Mair Bell",
+    "text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    },
+    "audition_seed": 346888551
+  }
+}

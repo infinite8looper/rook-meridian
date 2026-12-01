@@ -163,6 +163,8 @@ function ashbyLogEntry(){
 }
 
 function concordGateRestriction(e){
+  if(p?.slot==='classic'&&e?.kind==='gate'&&p.chapter<4&&!p.beckfordReferral&&
+    (p.system==='New York'&&e.destination==='Magellan'||p.system==='Magellan'&&e.destination==='New York'))return 'Survey gate offline · Beckford authorization required';
   if(!p||p.slot!=='classic'||e?.kind!=='gate'||sys().house!=='Liberty'||systemByName(e.destination)?.house!=='Liberty')return '';
   if(p.concordClearance||p.chapter>=2||p.visited.includes(e.destination)||e.destination===homeSys)return '';
   if(p.ashbyClearance&&e.destination==='Colorado')return '';
