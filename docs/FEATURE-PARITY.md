@@ -225,4 +225,8 @@ The mounted variant of each gun omits its dealer-display mounting shoe. A separa
 
 Player mounts now track in hull-relative yaw/pitch using time-based damping. Forward mounts stay inside their existing 60-degree cone; dorsal/ventral turrets retain their existing hemisphere limits. Rear-heading wrap takes the short turn, and pitch bases remain well-defined near vertical aim. Projectiles and beams use the current rendered barrel axis rather than instantly pointing at the desired target while the mesh catches up. Tracking state advances with flight simulation and pauses with menus.
 
-Recoil adds overlapping pulses instead of resetting a barrel to rest on each shot. This preserves barrel position at a repeat shot and settles after firing stops; the same recoil helper is used for NPC weapons. NPC aim tracking still uses last-fired direction, and per-hull joint limits and original tracking-speed tuning remain unfinished.
+Recoil adds overlapping pulses instead of resetting a barrel to rest on each shot. This preserves barrel position at a repeat shot and settles after firing stops; the same recoil helper is used for NPC weapons. NPC tracking now advances between volleys as described below; per-hull joint limits and original tracking-speed tuning remain unfinished.
+
+## Continuous NPC weapon tracking
+
+NPC combat and retreat updates now steer each mount between volleys. Idle mounts damp back toward the hull's forward direction. Rendering, recoil and firing share `npcMountPose`, so a shot begins at the visible muzzle along its current tracked direction. Forward mounts retain the NPC 36-degree cone, and dorsal/ventral turrets reject targets below their mounting hemisphere. These generic limits are not hull-specific obstruction geometry. Structures/capitals retain their prior simplified weapon handling.

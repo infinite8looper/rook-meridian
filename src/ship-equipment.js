@@ -23,14 +23,14 @@ function mountRecoil(owner,key){
 }
 function localWeaponAxis(worldAxis,basis){return basis.map(v=>V.dot(worldAxis,v))}
 function worldWeaponAxis(local,basis){return V.unit(V.add(V.mul(basis[0],local[0]),V.add(V.mul(basis[1],local[1]),V.mul(basis[2],local[2]))))}
-function constrainedMountAxis(axis,turret,slot){
- if(!turret){if(axis[2]>=.5)return axis;const lateral=Math.hypot(axis[0],axis[1]);return lateral>1e-8?[axis[0]/lateral*Math.sqrt(.75),axis[1]/lateral*Math.sqrt(.75),.5]:[0,0,1];}
+function constrainedMountAxis(axis,turret,slot,forwardCos=.5){
+ if(!turret){if(axis[2]>=forwardCos)return axis;const lateral=Math.hypot(axis[0],axis[1]);return lateral>1e-8?[axis[0]/lateral*Math.sqrt(1-forwardCos*forwardCos),axis[1]/lateral*Math.sqrt(1-forwardCos*forwardCos),forwardCos]:[0,0,1];}
  const y=slot%2?Math.min(.06,axis[1]):Math.max(-.06,axis[1]),xz=Math.hypot(axis[0],axis[2]);if(Math.abs(y-axis[1])<1e-10)return axis;return xz>1e-8?[axis[0]/xz*Math.sqrt(1-y*y),y,axis[2]/xz*Math.sqrt(1-y*y)]:[0,y,Math.sqrt(1-y*y)];
 }
-function dampMountAim(state,desired,dt,turret,slot){
- const axis=constrainedMountAxis(desired,turret,slot),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),blend=1-Math.exp(-14*Math.max(0,dt));
+function dampMountAim(state,desired,dt,turret,slot,forwardCos=.5){
+ const axis=constrainedMountAxis(desired,turret,slot,forwardCos),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),blend=1-Math.exp(-14*Math.max(0,dt));
  const nextYaw=state.yaw+normAngle(yaw-state.yaw)*blend,nextPitch=state.pitch+(pitch-state.pitch)*blend;
- const limited=constrainedMountAxis([Math.sin(nextYaw)*Math.cos(nextPitch),Math.sin(nextPitch),Math.cos(nextYaw)*Math.cos(nextPitch)],turret,slot);
+ const limited=constrainedMountAxis([Math.sin(nextYaw)*Math.cos(nextPitch),Math.sin(nextPitch),Math.cos(nextYaw)*Math.cos(nextPitch)],turret,slot,forwardCos);
  return {yaw:Math.atan2(limited[0],limited[2]),pitch:Math.asin(clamp(limited[1],-1,1)),axis:limited};
 }
 function updatePlayerEquipment(dt){
@@ -57,7 +57,7 @@ function npcMountAnchor(e,mount,mounts){return mountToWorld(shipMountLocal(e.mod
 function renderNpcEquipment(e){
  if(dist(renderer.cam.eye,e.pos)>650||e.structure||e.capital)return;
  const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
- for(const mount of mounts){const spec=U.guns[mount.index],anchor=npcMountAnchor(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100),axis=age<2.5&&e.mountAxes?.[mount.key]||basis[2],recoil=mountRecoil(e,mount.key),center=V.sub(anchor,V.mul(axis,recoil));
- renderArticulatedWeapon(mount.index,anchor,axis,center,basis,mount.turret&&mount.slot%2===1);if(age>=0&&age<.09)renderer.glow(V.add(anchor,V.mul(axis,.72)),spec.color,1.4*(1-age/.09));
+ for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,basis,mount.turret&&mount.slot%2===1);if(age>=0&&age<.09)renderer.glow(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
 }

@@ -643,3 +643,11 @@ test('projectiles leave the visible moving barrel rather than snapping to the de
 test('rapid-fire recoil pulses preserve barrel position at the next shot and settle after firing',()=>{
  const run=game();run(`markMountFired(flight,'0');simTime+=.125;let before=mountRecoil(flight,'0');markMountFired(flight,'0');let after=mountRecoil(flight,'0');simTime+=.02;let combined=mountRecoil(flight,'0');simTime+=.3`);assert.equal(run('before'),run('after'));assert.ok(run('combined')>run('before'));assert.equal(run(`mountRecoil(flight,'0')`),0);
 });
+
+test('NPC turret tracking advances between volleys and its muzzle matches emitted fire',()=>{
+ const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=7;e.yaw=0;e.pitch=0;e.roll=0;let mounts=npcWeaponMounts(e),turret=mounts.find(m=>m.turret);updateNpcEquipment(e,[0,0,-1],.01);let initial=npcMountPose(e,turret,mounts);updateNpcEquipment(e,[0,0,-1],.2);let later=npcMountPose(e,turret,mounts);fireNpcGuns(e,[0,0,-1],null,true);let shot=bolts.find(b=>b.mount===turret.key),beam=beamShots.find(b=>b.mount===turret.key)`);
+ assert.ok(run('V.dot(initial.axis,[0,0,-1])')<run('V.dot(later.axis,[0,0,-1])'));assert.ok(run('dist(shot?shot.pos:beam.from,later.muzzle)')<1e-10);assert.ok(run('shot?dist(V.unit(shot.vel),later.axis):dist(V.unit(V.sub(beam.to,beam.from)),later.axis)')<1e-8);
+});
+test('idle NPC mounts return smoothly to rest and rotate with a banking hull',()=>{
+ const run=game();run(`let e=makeEnemy([0,0,100]);e.model=7;e.yaw=0;e.pitch=0;e.roll=0;updateNpcEquipment(e,[1,0,0],.3);let mounts=npcWeaponMounts(e),m=mounts[0],before=e.mountAim[m.key].yaw;updateNpcEquipment(e,null,.01);let after=e.mountAim[m.key].yaw;e.roll=.8;let pose=npcMountPose(e,m,mounts),local=localWeaponAxis(pose.axis,V.basis(e.yaw,e.pitch,e.roll))`);assert.ok(run('after')>0&&run('after')<run('before'));assert.ok(run('dist(local,e.mountAim[m.key].axis)')<1e-10);
+});

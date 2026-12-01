@@ -188,3 +188,7 @@ Weapons now draw separate fixed bases, yaw yokes and aiming/recoiling barrels. T
 252 tests pass, including 30/60/144 Hz convergence, shortest rear-heading turns, forward/turret limits, projectile-to-barrel alignment, and continuous overlapping recoil. The existing aft-turret test now allows its mount to turn before asserting aft fire; it still verifies that forward guns cannot fire through the hull. Static build passes.
 
 A live Chrome loop with a fixed aim point produced successive mount-yaw samples of approximately 0.388, 0.445, 0.474 and 0.482 radians, converging without a reversal. Timer scheduling is not a frame-rate measurement; this confirms runtime state progression rather than perceived smoothness on all hardware.
+
+## Continuous NPC mount tracking
+
+254 tests pass, including between-volley tracking, barrel/projectile origin and direction agreement, idle return and banking-hull attachment. The build passes. A controlled Chrome render fixture advanced a rear-targeted turret in four 50 ms simulation steps; yaw progressed through 1.582, 2.367, 2.757 and 2.951 radians toward pi. Rendering each step produced no browser exception. This demonstrates pose progression rather than original-game tracking-speed fidelity.
