@@ -80,3 +80,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Separate player kill/reputation rewards from NPC and environmental damage.
 - [ ] Visually play-test mixed-faction encounters, friendly fire and HUD colors.
 - [ ] Add coordinated reinforcements, wing tactics and full faction combat rules.
+
+## Warrant mission pass
+
+- [x] Add assassination targets distinct from their escorts.
+- [x] Add prisoner escape pods, tractor recovery, reserved cargo and return delivery.
+- [x] Persist target outcomes and remaining escape/life-support time.
+- [x] Fail warrants on expiry, search-area departure and player incapacitation.
+- [x] Show countdowns and secured prisoner cargo.
+- [ ] Visually verify warrant encounters, tractor recovery and delivery.
+- [ ] Add contraband destruction and multi-system procedural chains.

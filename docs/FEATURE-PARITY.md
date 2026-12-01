@@ -11,7 +11,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 | Economy | Regional quotes, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery | Rank/reputation-gated stock and missions; broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
 | Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display, neutral ceasefire, friendly support fire and hostile patrol response | Coordinated faction combat and reinforcements, paid information, full original faction relationship matrix |
-| Missions | Eight procedural contract types, escort/race/scan/salvage/dock/kill stages | Assassination, prisoner capture, contraband destruction, multi-system procedural chains, stronger failure/checkpoint rules |
+| Missions | Ten procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers | Contraband destruction, multi-system procedural chains, broader failure/checkpoint rules |
 | Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue | Full playthrough validation; authored staging, pacing and branching consequences; richer character animation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
@@ -48,3 +48,7 @@ Relationship coefficients are original provisional tuning derived from the exist
 ## NPC allegiance pass
 
 Ambient ships with standing at or below -40 attack; neutral ships patrol peacefully; friendly ships at +40 or above engage nearby player hostiles unless those targets are their allies. Player attacks trigger individual retaliation, while scripted mission enemies retain authored hostility. Missile fallback, hostile cycling, mines, radar and target indicators use the same hostility predicate. NPC/environmental kills no longer grant player credits, kills or reputation changes. Full-speed combat and visual feedback remain unverified while the browser host is unavailable.
+
+## Warrant contracts
+
+Assassination marks one leader among escorts; only the leader satisfies the objective. Prisoner recovery destroys the marked ship, spawns an escape pod, requires one free cargo unit and tractor recovery, then reserves that unit until delivery. Both pay only after return. Escape and life-support clocks survive save/reload and scene rebuilding. Expiry, leaving the live search system, or player incapacitation fail the warrant with a reputation penalty. These 150/75-second timers are provisional original tuning, not verified original mission timings. Combat staging and the HUD countdown still require visual play-testing.
