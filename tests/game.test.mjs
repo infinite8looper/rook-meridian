@@ -1175,7 +1175,8 @@ test('both Hearth recruitment conversations survive reload and lead to a docked 
 test('the patrol diverts together, keeps Linden with Cinder, and waits for the survivor’s recorder',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
- const stages=allStory()[0].steps;
+ const clearAmbientRaiders=()=>{world=world.filter(e=>e.mission||!isHostile(e))};
+ clearAmbientRaiders();const stages=allStory()[0].steps;
  p.mission={source:'story',index:0,step:stages.findIndex(x=>x.kind==='sweep'),n:0,system:p.system,foundryRevision:3};
  buildStage(false);let ward=obj(),start=ward.pos.slice();flight.pos=V.add(start,[0,1300,0]);updatePatrol(step(),50);
  let waited=!p.mission.patrol.met;flight.pos=start.slice();updatePatrol(step(),.1);
@@ -1188,7 +1189,7 @@ test('the patrol diverts together, keeps Linden with Cinder, and waits for the s
  flight.pos=V.add(craft.pos,[0,30,-100]);
  for(let i=0;i<250;i++)updateLocalWorld(.1);
  let savedHull=craft.health,tender=patrolActor('tender'),positions=[tender.pos.slice(),guard.pos.slice(),ward.pos.slice()];
- savePatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ savePatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);clearAmbientRaiders();
  `);
  assert.ok(run('waited&&waitedForReport&&dist(positions[2],start)>700'));
  assert.ok(run("step().kind==='relief'&&patrolActor('cinder').health===savedHull&&savedHull>0&&savedHull<=148&&!patrolActor('lindenTwo')"));
