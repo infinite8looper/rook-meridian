@@ -104,3 +104,5 @@ Mines now arm after launch and can harm any nearby ship, including yours. Seeker
 In **Navigation → Local system**, choose **Set waypoint**, then click an empty location. Markers use your current flight altitude and persist in your pilot save, with up to eight per system. Select a marker to **Go To**, **Plot best path** through useful trade lanes, or **Remove waypoint**. Removing the active destination cancels its course. Markers remain visible beyond sensor range; active courses themselves are session-only. **Your ship** centers the local chart on your current location, including deep-space exploration beyond the populated area. Flight no longer forces a return at 16 km. Best paths show numbered purple guides on the map; the flight HUD points to the next lane entry, exit, or destination and shows its distance.
 
 ![Player waypoint and plotted course](docs/screenshots/waypoint.png)
+
+**Salvage controls:** B tractors nearby loot; Shift+B or **Tractor target** in the target panel recovers only the selected cargo or wreck. Selected recovery never switches to another canister or engages autopilot when out of range.

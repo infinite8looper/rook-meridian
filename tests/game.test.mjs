@@ -466,3 +466,17 @@ test('locking a contact from a menu changes focus without canceling the route',(
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);let savedAuto=flight.auto,savedCourse=flight.localCourse;AudioDeck.unlock=()=>{};openPage('contacts');doAction('lock:'+c.id)`);
  assert.equal(run('mode'),'flight');assert.equal(run('focusId'),run('c.id'));assert.equal(run('flight.auto'),run('savedAuto'));assert.equal(run('flight.localCourse===savedCourse'),true);
 });
+
+
+test('selected tractor collects only the chosen canister with one visible tether',()=>{
+ const run=game();run(`world=[];let first=add('salvage','Water',forwardPoint(40),{good:'Water',r:3}),chosen=add('salvage','Food',forwardPoint(60),{good:'Food Rations',r:3});focusId=chosen.id;keyFlight('KeyB',{shiftKey:true})`);
+ assert.equal(run('chosen.dead'),true);assert.equal(run('!!first.dead'),false);assert.equal(run('p.cargo["Food Rations"]'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);
+ run(`keyFlight('KeyB',{shiftKey:false})`);assert.equal(run('first.dead'),true);assert.equal(run('p.cargo.Water'),1);
+});
+test('selected tractor refuses distant or incompatible targets without changing navigation',()=>{
+ const run=game();run(`let originalAuto=world.find(e=>e.kind==='station');maneuver('goto',originalAuto);let cargo=add('salvage','Distant cargo',forwardPoint(900),{good:'Water',r:3});focusId=cargo.id;collect(true)`);
+ assert.equal(run('flight.auto'),run('originalAuto.id'));assert.equal(run('!!cargo.dead'),false);assert.equal(run('beamShots.length'),0);run('focusId=originalAuto.id;collect(true)');assert.equal(run('mode'),'flight');
+});
+test('selected tractor preserves excess cargo and rejects collection during transit',()=>{
+ const run=game();run(`p.cargo.Water=holdSize()-1;let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',amount:4,r:3});focusId=cargo.id;collect(true)`);assert.equal(run('cargo.amount'),3);assert.equal(run('beamShots.length'),1);run(`transitStart(world.find(e=>e.kind==='lane'));p.cargo={};collect(true);collect()`);assert.equal(run('cargo.amount'),3);assert.equal(run('beamShots.length'),1);
+});

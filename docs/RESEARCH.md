@@ -64,3 +64,7 @@ The [original pilot manual, combat section](https://download.wcnews.com/files/ma
 ## Waypoint navigation follow-up
 
 The pilot manual, printed pages 16–17, describes selectable purple waypoint diamonds, Go To, and best paths through multiple trade lanes. The current player-marker and best-path controls implement those core interactions; numbered path guides are now drawn on the map and the next step on the flight HUD; exact original behavior still needs review. An implementation audit found a conflicting 16 km forced-return boundary that canceled travel to valid player markers. That artificial boundary is now removed, with a ship-centering control for the local map. This is a consistency fix, not evidence of matching the original system scale or outer limits.
+
+## Selected tractor command
+
+The original [Windows readme hotkeys](https://oldgamesdownload.com/manual/freelancer-windows-readme-english/) distinguish Shift+B (Tractor Target) from B (Tractor All Loot), also listed in the pilot manual's command chart. Both commands are now available alongside a target-panel button. Selected recovery retains existing capacity limits and visible tethers; out-of-range selection reports the range problem without redirecting flight.

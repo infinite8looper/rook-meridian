@@ -66,12 +66,12 @@ try{
   beamShots=[];const camera=chaseCam(.016),gl=renderer.gl;
   const before=new Uint8Array(space.width*space.height*4),after=new Uint8Array(before.length);
   renderWorld(camera);if(gl)gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,before);else before.set(renderer.ctx.getImageData(0,0,space.width,space.height).data);
-  const cargo=add('salvage','Smoke cargo',forwardPoint(90,40,0),{r:3,scale:2,good:'Scrap Metal'});collect();
+  const cargo=add('salvage','Smoke cargo',forwardPoint(90,40,0),{r:3,scale:2,good:'Scrap Metal'}),spare=add('salvage','Unselected cargo',forwardPoint(70,-30,0),{r:3,scale:2,good:'Water'});focusId=cargo.id;updateHUD();document.querySelector('[data-action="tractortarget"]').click();
   simTime+=.35;renderWorld(camera);if(gl)gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,after);else after.set(renderer.ctx.getImageData(0,0,space.width,space.height).data);
   let changed=0;for(let i=0;i<before.length;i+=4)if(Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2])>20)changed++;
-  const result={recovered:cargo.dead,cargo:p.cargo['Scrap Metal'],beams:beamShots.length,changed};beamShots=[];return result;
+  const result={recovered:cargo.dead,sparePreserved:!spare.dead,cargo:p.cargo['Scrap Metal'],beams:beamShots.length,changed};beamShots=[];return result;
  })()`);
- assert.equal(tractor.recovered,true);assert.equal(tractor.cargo,1);assert.ok(tractor.beams>0);assert.ok(tractor.changed>100,'Tractor effect did not change visible canvas pixels');
+ assert.equal(tractor.recovered,true);assert.equal(tractor.sparePreserved,true);assert.equal(tractor.cargo,1);assert.ok(tractor.beams>0);assert.ok(tractor.changed>100,'Tractor effect did not change visible canvas pixels');
  await evaluate(`let smokePort=world.find(e=>e.kind==='station');flight.pos=V.add(smokePort.pos,[0,0,-fieldRange(smokePort)+1]);maneuver('dock',smokePort)`);
  assert.equal(await evaluate('mode'),'approach');
  for(let i=0;i<90;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}

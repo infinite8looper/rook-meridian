@@ -104,3 +104,7 @@ After:
 ## Resume from navigation and pause menus
 
 Returning from a menu previously cleared the autopilot target while retaining the displayed local course. Resume now preserves the active maneuver, course, transit and camera, while clearing held inputs. Target selection from Contacts also leaves the active maneuver intact. Explicit new flight entry clears stale course metadata. Tests cover map return followed by arrival, nested pause/map while in formation, and pause during lane travel. Both browser renderer checks plot a course, click map Back, and verify that target/course/camera survive.
+
+## Selected tractor recovery
+
+The tractor browser fixture now clicks the actual **Tractor target** button with two nearby canisters. It checks that only the selected one is recovered and that the tether changes visible canvas pixels. Both WebGL and Canvas run this check. Simulation tests cover Shift+B versus B, range refusal without autopilot changes, partial recovery and transit rejection.
