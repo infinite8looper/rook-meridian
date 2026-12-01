@@ -138,6 +138,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }else if(stage.kind==='rescue'){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
+  }else if(stage.kind==='hunt'){
+   flight.pos=trackerFix();for(let i=0;i<160&&p.mission.hunt.phase==='signal';i++)updateHunt(.1);
+   let tagged=huntShip('freight0');for(let i=0;i<500&&p.mission.hunt.phase==='trail';i++){moveHuntTraffic(tagged,.1);flight.pos=tagged.pos.slice();updateHunt(.1)}
+   for(const e of world.filter(q=>q.huntRole?.startsWith('guard')))hurt(e,1e5);
+   for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
+   const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
   else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<230&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();if(stage.bondedManifest)scanShip(objective);else interact(objective)}
@@ -1012,7 +1018,7 @@ test('Concord customs accepts job permits, earlier crossings and the regional co
 });
 
 test('older Ashby saves retain the scan, fight, pod or delivery they had reached',()=>{
- for(const [old,kind] of ['scan','kill','salvage','dock'].entries()){
+ for(const [old,kind] of ['scan','hunt','salvage','dock'].entries()){
   const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='Colorado';
    p.mission={source:'story',index:1,system:'Colorado',step:${old},n:0};const stored=JSON.stringify(p);
    readStore=()=>JSON.parse(stored);startPilot('classic')`);
@@ -1026,4 +1032,39 @@ test('a stopped formation pilot keeps heading at the slot and turns within the s
  const companion=add('traffic','Companion',[-65,0,-74.9]);followWingSlot(companion,1/30);const stable=Math.abs(companion.yaw)<.0001;
  companion.pos=[-65,0,300];followWingSlot(companion,1/30);`);
  assert.ok(run("stable&&Math.abs(companion.yaw)<=2.4/30+.000001&&companion.pos.every(Number.isFinite)"));
+});
+
+test('the Silverton tag leads to a physical transfer, surviving pickets retain damage, and Ashby ejects where hit',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='hunt'),n:0,system:p.system,ashbyRevision:1};
+ spawnLocal();enterFlight();const fieldCount=world.filter(e=>e.name.startsWith('Silverton outcrop')).length;
+ flight.pos=trackerFix();for(let i=0;i<160&&p.mission.hunt.phase==='signal';i++)updateHunt(.1);
+ let tagged=huntShip('freight0');for(let i=0;i<120;i++)moveHuntTraffic(tagged,.1);
+ let lastFix=tagged.pos.slice();snapshotHunt();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ tagged=huntShip('freight0');let restored=dist(tagged.pos,lastFix)<.0001;
+ flight.pos=trackerFix();for(let i=0;i<400;i++){moveHuntTraffic(tagged,.1);updateHunt(.1)}
+ let waited=p.mission.hunt.phase==='trail'&&dist(tagged.pos,huntShip('freight1').pos)<70;
+ flight.pos=tagged.pos.slice();updateHunt(.1);
+ let guard=huntShip('guard0');guard.shield=0;hurt(guard,27,27,'laser',false);let remaining=guard.health;
+ hurt(huntShip('guard1'),1e5,1e5,'laser',false);snapshotHunt();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ let counts=huntShip('guard0').health===remaining&&!huntShip('guard1');
+ hurt(huntShip('guard2'),1e5,1e5,'laser',false);for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
+ let ashby=huntShip('ashby');flyAshby(ashby,1);disruptNpcCruise(ashby);flyAshby(ashby,.1);let caught=p.mission.hunt.phase==='duel';
+ const position=ashby.pos.slice();hurt(ashby,1e5,1e5,'laser',false);`);
+ assert.ok(run("fieldCount>=35&&restored&&waited&&counts&&caught&&step().livePod&&obj().rescuePod&&dist(position,obj().pos)<.00001"));
+ run("p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run('dist(position,obj().pos)<.00001&&obj().rescuePod'));
+});
+
+test('losing the tagged ship retries the search and a missed pursuit can be reacquired from the last fix',()=>{
+ const run=game();run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;const index=ClassicStory[1].steps.findIndex(s=>s.kind==='hunt');
+ p.mission={source:'story',index:1,step:index,n:0,system:p.system,ashbyRevision:1};spawnLocal();enterFlight();flight.pos=trackerFix();updateHunt(16);
+ const funds=p.credits;hurt(huntShip('freight0'),1e5);let reset=p.mission.hunt.phase==='signal'&&obj().huntFix&&p.credits===funds;
+ p.mission.hunt.phase='chase';p.mission.hunt.chaseTime=15;p.mission.hunt.leg=3;p.mission.hunt.launch=huntDrop();buildStage(false);
+ let ashby=huntShip('ashby');ashby.pos=huntCourse()[3].slice();flight.pos=V.add(ashby.pos,[12000,0,0]);
+ for(let i=0;i<170&&p.mission.hunt.phase==='chase';i++)flyAshby(ashby,.1);
+ let lost=p.mission.hunt.phase==='reacquire'&&dist(ashby.pos,huntDrop())<1&&flight.auto===null;
+ flight.pos=ashby.pos.slice();updateHunt(.1);`);
+ assert.ok(run("reset&&lost&&p.mission.hunt.phase==='chase'&&obj().huntRole==='ashby'"));
 });

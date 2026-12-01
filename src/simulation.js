@@ -19,7 +19,7 @@ function updateRadio(dt){if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25
 function say(line,speaker='Flight control'){if(!line)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}radio={speaker,line,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
 function newPilot(slot){return {slot,ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.cockpit?'cockpit':'chase',direction:V.basis(),cam:null}}
-function save(){if(!p||mode==='dead')return;saveFoundryFlight();savePatrol();saveAshbyWing();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
+function save(){if(!p||mode==='dead')return;saveFoundryFlight();savePatrol();saveAshbyWing();snapshotHunt();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
 function add(kind,name,pos,extra={}){let o=Object.assign({id:++entityId,kind,name,pos,vel:[0,0,0],yaw:0,pitch:0,roll:0,scale:1,r:5},extra);world.push(o);return o}
 function systemPath(a,b){if(a===b)return [a];let prev=new Map([[a,null]]),queue=[a];for(let i=0;i<queue.length;i++){let cur=queue[i];for(let n of systemByName(cur)?.links||[]){if(prev.has(n)||!systemByName(n))continue;prev.set(n,cur);if(n===b){let path=[b];while(prev.get(path[0])!==null)path.unshift(prev.get(path[0]));return path}queue.push(n)}}return []}
@@ -50,7 +50,7 @@ function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];even
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=18}
- setupAuthoredLanes();restoreWaypoints();regionalTraffic();spawnWrecks();spawnArtifacts();setupEnvironment();restoreIsarWreck();
+ populateSilvertonField();setupAuthoredLanes();restoreWaypoints();regionalTraffic();spawnWrecks();spawnArtifacts();setupEnvironment();restoreIsarWreck();
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0}
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch);buildStage(false);if(!p.mission)focusId=routeTarget()?.id||world[0].id;
 }
@@ -65,6 +65,7 @@ function makeEnemy(pos,mission=false,i=0,spec=null){let lev=(p.mission?.source==
 function routeTarget(){let path=chartedPath(p.system,routeEnd);return path.length>1?world.filter(e=>e.destination===path[1]).sort((a,b)=>(a.kind==='gate'?0:1)-(b.kind==='gate'?0:1)).find(e=>e.kind==='gate'||locationKnown(e)):null}
 function buildStage(announce=true){
  const continuingConvoy=step()?.convoy;
+ if(step()?.kind==='hunt')snapshotHunt();
  if(step()?.patrol&&p.mission.patrol?.checkpointStep===p.mission.step)savePatrol();
  world=world.filter(e=>!e.mission||(e.caseWing&&!e.dead&&p.mission?.ashbyRevision&&!step()?.briefing)||(e.patrolRole&&step()?.patrol&&p.mission.system===p.system&&!e.dead)||(continuingConvoy&&e.freightSlot!==undefined&&!e.dead));objectiveId=null;stageTime=0;ringTime=0;let m=p.mission,d=currentDef(),st=step();if(!m||!d||!st){if(routeEnd){const g=routeTarget();if(g)focusId=g.id}return}
  m.system=st.system||d.system||m.system;
@@ -75,6 +76,7 @@ function buildStage(announce=true){
  if(convoy&&st.kind!=='kill')e=convoy;
  if(st.patrol)e=buildPatrol(st)||e;
  if(m.ashbyRevision&&!st.briefing)buildAshbyWing();
+ if(st.kind==='hunt')e=buildHunt();
  if(st.kind==='crossing'){
   e=world.find(q=>q.kind==='gate'&&q.destination===st.destination);
  }
@@ -96,7 +98,7 @@ function buildStage(announce=true){
   const lane=world.find(q=>q.kind==='lane');
   e=add('traffic',st.targetName,V.add(lane.pos,[130,32,-90]),{mission:true,caseManifest:true,vesselClass:'Bonded freight',model:32,scale:4,r:12,health:150,maxHealth:150,cargo:{'Optronics':8}});
  }else if(st.kind==='scan'){e=add('beacon',st.targetName||'Signal beacon',forwardPoint(410,10,6),{r:12,scale:5,mission:true})}
- if(st.kind==='salvage'){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true});if(!e)e=pod}}
+ if(st.kind==='salvage'){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});if(!e)e=pod}}
  if(st.kind==='escort'&&!convoy){const savedEscort=escortState();e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
  if(st.kind==='race'){const total=st.count||6;let j=m.n;let base=V.basis(flight.yaw,flight.pitch);for(let i=j;i<total;i++){let k=i-j+1;let way=forwardPoint(225*k,Math.sin(k*1.1)*Math.min(85,k*28),Math.sin(k*.9)*32);let ring=add('ring',(st.targetName||'Race gate')+' '+(i+1)+' / '+total,way,{r:45,scale:18,mission:true,seq:i,yaw:flight.yaw});if(!e)e=ring}ringTime=Math.max(24,(total-j)*8.5);if(e&&p.slot==='classic'&&m.index===5){const rival=add('racer','Dexter Hovis',forwardPoint(16,-23,6),{model:2,scale:2.4,r:7,mission:true,seq:j,yaw:flight.yaw});rival.finish=total}}
  if(st.kind==='dock'){e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
@@ -152,7 +154,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
   log('Convoy payment · '+num(st.installment)+' cr');
  }
  delete m.rescueContacts;delete m.rescueHull;delete m.rescueEngaged;delete m.rescueDistance;
- m.step++;m.n=0;delete m.remaining;if(m.step<d.steps.length){flight.auto=null;buildStage(!m.landingBrief&&!st.briefing);save();return}
+ m.step++;m.n=0;delete m.remaining;if(m.step<d.steps.length){flight.auto=null;buildStage(!m.landingBrief&&!st.briefing&&st.kind!=='hunt');save();return}
  const wasStory=m.source==='story',balance=d.reward-(m.advancePaid||0)-(m.balancePaid||0);
  const ashbyEnd=st.ashbyHandoff&&Object.hasOwn(ashbyHandoff,p.ashbyQuestion)?[ashbyHandoff[p.ashbyQuestion]]:[];
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
@@ -233,7 +235,7 @@ function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hul
  if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;let e=add('mine','Proximity mine',forwardPoint(-18),{owner:'player',vel:V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45)),scale:1.8,r:4,life:hardwareSpec('mine').lifetime,mineSpec:{...hardwareSpec('mine')},armedAt:simTime+(hardwareSpec('mine').arming||1.2)});sound('mine');notify('Mine deployed')}save()}
 function takeHit(n,kind){if(mode!=='flight'||warp)return;if(isarBroadcast())leaveIsarBroadcast();flight.lastHit=simTime;const was=p.shield,gain=prefs.difficulty==='Cadet'?.45:prefs.difficulty==='Ace'?1.35:.78;n*=gain;const shieldDamage=n*shieldFactor(hardwareSpec('shield').technology,kind);p.shield=Math.max(0,p.shield-shieldDamage);shieldCollapsed(was);p.hull=Math.max(0,p.hull-n*(shieldDamage>0?Math.max(0,1-was/shieldDamage):0));shake=Math.max(shake,.35);flash=Math.min(.4,flash+.12);sound(was>0?'shield':'hit');if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked)return;if(e.depot){effect3D('shield',e.pos,30);return}prepareNpc(e);if(playerCredit&&!isHostile(e)){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);let shield=e.shield||0;e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1);if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
- e.dead=true;if(playerCredit&&e.faction)changeReputation(e.faction,-2,'Ship destroyed');effect3D('detonation',e.pos,e.capital||e.structure?90:40);burst(e.pos,'#ff9a4c',32,65);sound('explosion');if(retryAshbyContact(e))return;dropShipEquipment(e);dropRepairSupplies(e);if(playerCredit){p.kills++;p.credits+=85+p.chapter*12;}dropNpcCargo(e);if(e.rescueAttacker&&p.mission?.rescueContacts)p.mission.rescueContacts[e.rescueSlot]={lost:true};if(e.patrolRole)patrolLoss(e);else if(e.pursuer!==undefined&&p.mission?.convoy){p.mission.convoy.down.push(e.pursuer);save()}else if(e.isarKey)recordIsarLoss(e);else if(e.searchWing&&p.mission?.assault){p.mission.assault.wingLost=true;save()}else if(Number.isInteger(e.depotSlot))recordDepotLoss(e);else if(contractTargetDestroyed(e)){}else if(e.mission&&(step()?.kind==='kill'||e.rescueAttacker&&step()?.kind==='rescue'))progressStage();else if(e.id===focusId){focusId=nearest(world.filter(v=>v.kind==='enemy'&&!v.dead))?.id||objectiveId} }
+ e.dead=true;if(playerCredit&&e.faction)changeReputation(e.faction,-2,'Ship destroyed');effect3D('detonation',e.pos,e.capital||e.structure?90:40);burst(e.pos,'#ff9a4c',32,65);sound('explosion');if(retryAshbyContact(e)||retryTaggedFreight(e))return;dropShipEquipment(e);dropRepairSupplies(e);if(playerCredit){p.kills++;p.credits+=85+p.chapter*12;}dropNpcCargo(e);if(e.rescueAttacker&&p.mission?.rescueContacts)p.mission.rescueContacts[e.rescueSlot]={lost:true};if(huntLoss(e))return;if(e.patrolRole)patrolLoss(e);else if(e.pursuer!==undefined&&p.mission?.convoy){p.mission.convoy.down.push(e.pursuer);save()}else if(e.isarKey)recordIsarLoss(e);else if(e.searchWing&&p.mission?.assault){p.mission.assault.wingLost=true;save()}else if(Number.isInteger(e.depotSlot))recordDepotLoss(e);else if(contractTargetDestroyed(e)){}else if(e.mission&&(step()?.kind==='kill'||e.rescueAttacker&&step()?.kind==='rescue'))progressStage();else if(e.id===focusId){focusId=nearest(world.filter(v=>v.kind==='enemy'&&!v.dead))?.id||objectiveId} }
 function segmentGap(a,b,point){const ab=V.sub(b,a),q=clamp(V.dot(V.sub(point,a),ab)/(V.dot(ab,ab)||1),0,1);return dist(V.add(a,V.mul(ab,q)),point)}
 function respawn(){if(['assassinate','capture'].includes(step()?.kind)||p.mission?.prisoner)failContract('Pilot incapacitated. Warrant cancelled.');p.hull=maxHull();p.shield=maxShield();p.shieldRecovery=0;p.credits=Math.max(0,p.credits-250);p.loc=null;p.port=null;spawnLocal();enterFlight();buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}
@@ -297,6 +299,7 @@ function updateLocalWorld(dt){
  }
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.patrolRole&&!e.dead);
  for(let e of [...world]){if(e.dead||mode!=='flight')continue;let delta=V.sub(f.pos,e.pos),range=V.len(delta);
+  if(e.huntRole&&moveHuntTraffic(e,dt))continue;
   if(e.caseManifest){e.vel=[0,0,0];continue}
   if(e.caseWing&&!npcOpponent(e)){
    if(updateNpcLane(e,dt))continue;
@@ -324,7 +327,7 @@ function updateLocalWorld(dt){
    const victim=e.rescueAttacker?rescueRaiderTarget(e,escort):freightTarget||(protecting&&escort)||supportTarget||
      (laneVictim&&!laneOffline(laneVictim)&&laneVictim)||(escort&&dist(escort.pos,e.pos)<range*.85&&escort);
    const dest=victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;
-   if(e.rescueAttacker)flyRescueRaider(e,dest,dt);
+   if(e.rescueAttacker||e.huntFoe)flyCombatPass(e,dest,dt,e.rescueSlot??e.passSlot);
    else if(!e.structure){let desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));let angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
    updateNpcEquipment(e,V.unit(vec),dt);
    if(V.len(vec)<680&&e.fire<=0){const weapon=U.guns[e.gunIndex||0];e.fire=(e.structure?2.1:1.45)+1.1/weapon.rate+Math.random()*1.2;let axis=V.unit(V.add(vec,[(Math.random()-.5)*range*.06,(Math.random()-.5)*range*.06,0]));const disrupt=!victim&&!e.structure&&!e.capital&&(f.cruise||f.charge>0)&&(e.disruptorStock??3)>0;let missile=disrupt||!e.structure&&victim?.kind!=='lane'&&Math.random()<.11;if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
@@ -342,6 +345,7 @@ function updateLocalWorld(dt){
   else if(e.kind==='decoy')updateCountermeasure(e,dt);
   if(!transit&&['rock','planet','station'].includes(e.kind)&&range<e.r+3){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
+ if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(step()?.kind==='crossing')updateAshbyGate(dt);
  if(step()?.patrol&&p.system===p.mission.system)updatePatrol(step(),dt);
  if(step()?.kind==='meet'&&p.system===p.mission.system)updateWardMeeting(dt);

@@ -56,8 +56,10 @@ try{
  await evaluate(`openPage('map');document.querySelector('[data-action^="waypointremove:"]').click()`);
  assert.equal(await evaluate(`world.filter(e=>e.kind==='waypoint').length`),0);
  assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
- await evaluate(`let smokeLane=world.find(e=>e.kind==='lane'),smokeTrader=world.find(e=>e.kind==='traffic'),smokeOrigin=flight.pos.slice();smokeTrader.pos=[900,600,900];smokeTrader.vel=[0,0,30];let smokeTraderBefore=smokeTrader.pos.slice();transitStart(smokeLane)`);
- await new Promise(r=>setTimeout(r,500));
+ await evaluate(`let smokeLane=world.find(e=>e.kind==='lane'),smokeOrigin=flight.pos.slice();
+   let smokeTrader=add('traffic','Outbound courier',[900,600,900],{model:1,r:7,scale:3,vel:[0,0,30],routeDestination:world[0].id});
+   let smokeTraderBefore=smokeTrader.pos.slice();transitStart(smokeLane);
+   for(let frame=0;frame<30;frame++)updateFlight(1/60)`);
  assert.ok(await evaluate('dist(smokeTraderBefore,smokeTrader.pos)>1'),'Uncoupled traffic froze during player transit');
  assert.equal(await evaluate('!!transit'),true);await evaluate('manualFlight();flight.pos=smokeOrigin;flight.vel=[0,0,0];flight.throttle=0');
  if(process.argv.includes('--benchmark')){

@@ -8,6 +8,8 @@ globalThis.DisplayNames=(()=>{
  const first=['Amber','Slate','Lantern','Brass','Juniper','Silver','Cedar','Cobalt','Ember','Ivory','Sable','Copper','Willow','Glass','Pale','Golden','Crimson','Quiet','Verdant','Indigo'];
  const last=['Reach','Harbor','Crossing','Landing','Spire','Rest','Anchor','Gate','Hollow','Beacon','Cairn','Watch','Basin','Quay','Loom','Crown','Shelter','Step','Hearth','Sound'];
  let n=0;for(const s of Universe.systems)for(const port of s.ports||[]){if(map[port.name])continue;map[port.name]=first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length]+(port.type==='planet'?'':/battleship/i.test(port.name)?' Command':/shipyard/i.test(port.name)?' Shipyard':' Station');n++}
+ map.Silverton='Brasswater';
+ map.Pueblo=map['Pueblo Station'].replace(/ Station$/,'');
  const pattern=new RegExp('\\b(?:'+Object.keys(map).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\b','g');
  const text=s=>Registry.text(String(s??'')).replace(pattern,key=>map[key]);
  function rewrite(root){if(root.nodeType===3){const value=text(root.nodeValue);if(value!==root.nodeValue)root.nodeValue=value;return}for(const child of root.childNodes||[])rewrite(child)}

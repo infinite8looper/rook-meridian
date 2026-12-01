@@ -242,5 +242,20 @@
     return m;
   }
   const cache={};
-  globalThis.Landmarks=Object.freeze({prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function rescuePod(){
+    const m=mesh(),white='#c4c4b8',orange='#dc592c';
+    tube(m,[0,0,-1.55],[0,0,-.95],.38,.72,dark,10);
+    tube(m,[0,0,-.95],[0,0,.7],.74,.68,white,10);
+    tube(m,[0,0,.7],[0,0,1.4],.67,.28,orange,10);
+    for(const z of [-.77,.54])tube(m,[0,0,z],[0,0,z+.12],.76,.76,orange,10);
+    box(m,[0,.65,-.04],[.62,.13,.77],charcoal);
+    box(m,[0,.73,-.04],[.47,.05,.59],'#294957',.19);
+    for(const side of [-1,1]){
+      tube(m,[side*.63,-.26,-1.24],[side*.63,-.26,.85],.13,.13,titanium,6);
+      box(m,[side*.73,0,-.38],[.07,.15,.29],ice,.7);
+    }
+    tube(m,[0,.43,-1.05],[0,1.05,-1.24],.045,.025,titanium,6);
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

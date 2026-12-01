@@ -205,7 +205,7 @@
     "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
     "seed": 2685308388,
     "speaker": "Ellis Ward",
-    "text": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
+    "text": "Verdant Reach tagged their ship. Ashby's running the Brasswater field in a Lurcher.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
@@ -3548,5 +3548,105 @@
     "text": "I\u2019ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty\u2019s already in your account.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "9d5cc805144a45c47985.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2640103429,
+    "speaker": "Ellis Ward",
+    "text": "The tag\u2019s answering from the Brasswater field. Short pulse, long pulse. Somebody\u2019s still got it bolted to a ship.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "699bfd10f73442bbc2f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1771830544,
+    "speaker": "Ellis Ward",
+    "text": "Two freighters alongside each other. Those fighters are covering a transfer. Leave the transports to the patrol and clear the fighter screen.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9ce4da00e31592e7750a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2632243712,
+    "speaker": "Ellis Ward",
+    "text": "That Lurcher just cleared the loading hatch. The pilot\u2019s Ashby. I\u2019ve tagged his hull.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "0550015715926bc05dbe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 89129303,
+    "speaker": "Ellis Ward",
+    "text": "My disruptor went under him. Take the inside of the turn, Rook. He\u2019s got a jump hole marked out there.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "640abba2fe254d1c7795.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1678424994,
+    "speaker": "Ellis Ward",
+    "text": "Good hit. His cruise drive dropped. Stay on him. We still need the pilot.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1f866e89e883df2337f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 528903817,
+    "speaker": "Nami Kade",
+    "text": "Wait for the patrol wing, Ellis. I gave a mother bad news this morning. I\u2019d rather not make another call.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0c38d72469f3e70a1d80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 205051684,
+    "speaker": "Slate Lead",
+    "text": "Two of us from the border watch. We have your transports, Ward. Which one of these people do you want alive?",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "5c580061aa83b6f36b81.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1549271137,
+    "speaker": "Soren Ashby",
+    "text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "e01154b956e0f7595d57.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3759232185,
+    "speaker": "Soren Ashby",
+    "text": "I used to tow ships out of this hole with my father. First thing you learn is never let anybody sit on your tail.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "d77960a9aeb6fa5bd89b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3615056041,
+    "speaker": "Soren Ashby",
+    "text": "I\u2019m in the pod. The beacon works. The pump doesn\u2019t. Get me out of here.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
   }
 }

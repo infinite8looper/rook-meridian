@@ -531,7 +531,7 @@
     "key": "Ward\nPueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
     "line": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
     "speaker": "Ward",
-    "text": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
+    "text": "Verdant Reach tagged their ship. Ashby's running the Brasswater field in a Lurcher.",
     "profile": {
       "names": [
         "Daniel",
@@ -542,7 +542,8 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
-    }
+    },
+    "scene": "brasswater"
   },
   {
     "key": "Ward\nHis ship's gone. We've got a live transmitter on the pod. Bring him aboard.",
@@ -5190,6 +5191,173 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThe tag’s answering from the Silverton field. Short pulse, long pulse. Somebody’s still got it bolted to a ship.",
+    "line": "The tag’s answering from the Silverton field. Short pulse, long pulse. Somebody’s still got it bolted to a ship.",
+    "speaker": "Ward",
+    "text": "The tag’s answering from the Brasswater field. Short pulse, long pulse. Somebody’s still got it bolted to a ship.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater"
+  },
+  {
+    "key": "Kade\nWait for the patrol wing, Ellis. I gave a mother bad news this morning. I’d rather not make another call.",
+    "line": "Wait for the patrol wing, Ellis. I gave a mother bad news this morning. I’d rather not make another call.",
+    "speaker": "Kade",
+    "text": "Wait for the patrol wing, Ellis. I gave a mother bad news this morning. I’d rather not make another call.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nTwo freighters alongside each other. Those fighters are covering a transfer. Leave the transports to the patrol and clear the fighter screen.",
+    "line": "Two freighters alongside each other. Those fighters are covering a transfer. Leave the transports to the patrol and clear the fighter screen.",
+    "speaker": "Ward",
+    "text": "Two freighters alongside each other. Those fighters are covering a transfer. Leave the transports to the patrol and clear the fighter screen.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Slate Lead\nTwo of us from the border watch. We have your transports, Ward. Which one of these people do you want alive?",
+    "line": "Two of us from the border watch. We have your transports, Ward. Which one of these people do you want alive?",
+    "speaker": "Slate Lead",
+    "text": "Two of us from the border watch. We have your transports, Ward. Which one of these people do you want alive?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Ward\nThat Lurcher just cleared the loading hatch. The pilot’s Ashby. I’ve tagged his hull.",
+    "line": "That Lurcher just cleared the loading hatch. The pilot’s Ashby. I’ve tagged his hull.",
+    "speaker": "Ward",
+    "text": "That Lurcher just cleared the loading hatch. The pilot’s Ashby. I’ve tagged his hull.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Soren Ashby\nCargo crew, cut the umbilical. Don’t wait for your pay. If I stop here neither of us gets home.",
+    "line": "Cargo crew, cut the umbilical. Don’t wait for your pay. If I stop here neither of us gets home.",
+    "speaker": "Soren Ashby",
+    "text": "Cargo crew, cut the umbilical. Don’t wait for your pay. If I stop here neither of us gets home.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Ward\nMy disruptor went under him. Take the inside of the turn, Rook. He’s got a jump hole marked out there.",
+    "line": "My disruptor went under him. Take the inside of the turn, Rook. He’s got a jump hole marked out there.",
+    "speaker": "Ward",
+    "text": "My disruptor went under him. Take the inside of the turn, Rook. He’s got a jump hole marked out there.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Soren Ashby\nI used to tow ships out of this hole with my father. First thing you learn is never let anybody sit on your tail.",
+    "line": "I used to tow ships out of this hole with my father. First thing you learn is never let anybody sit on your tail.",
+    "speaker": "Soren Ashby",
+    "text": "I used to tow ships out of this hole with my father. First thing you learn is never let anybody sit on your tail.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Ward\nGood hit. His cruise drive dropped. Stay on him. We still need the pilot.",
+    "line": "Good hit. His cruise drive dropped. Stay on him. We still need the pilot.",
+    "speaker": "Ward",
+    "text": "Good hit. His cruise drive dropped. Stay on him. We still need the pilot.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Soren Ashby\nI’m in the pod. The beacon works. The pump doesn’t. Get me out of here.",
+    "line": "I’m in the pod. The beacon works. The pump doesn’t. Get me out of here.",
+    "speaker": "Soren Ashby",
+    "text": "I’m in the pod. The beacon works. The pump doesn’t. Get me out of here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
     }
   },
   {

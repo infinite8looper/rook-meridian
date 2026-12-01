@@ -12,6 +12,8 @@ for(const st of ClassicStory[0].steps){add(st.distress);add(st.reinforcement)}
 const replies=vm.runInNewContext(fs.readFileSync('src/foundry-patrol.js','utf8')+
   "\nObject.values(wardReplies).flatMap(r=>[[r.speaker||'Ward',r.answer],['Ward',r.callback]])");
 for(const [speaker,line] of [...convoy,...replies,...patrol,...returning])add(line,speaker);
+const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+'\nObject.values(huntRadio)');
+for(const [speaker,line] of hunting)add(line,speaker);
 const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+
   "\n[...Object.values(ashbyRooms).flat(),...Object.values(ashbyGateRadio),...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),...Object.values(ashbyHandoff)]");
 for(const [speaker,line] of ashby)add(line,speaker);
@@ -22,5 +24,6 @@ for(const [speaker,line] of opening){
   add(line,speaker);
   lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';
 }
+for(const record of lines)if(/\b(Silverton|Pueblo)\b/.test(record.line))record.scene='brasswater';
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

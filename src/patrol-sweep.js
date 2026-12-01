@@ -318,10 +318,10 @@ function rescueRaiderTarget(e,escort){
 
 // Each pass carries the fighter clear of the ship it is attacking. The next
 // turn starts in open space instead of bunching every raider on the transport.
-function flyRescueRaider(e,destination,dt){
+function flyCombatPass(e,destination,dt,slot){
   const gap=dist(e.pos,destination);
   if(!e.pass&&gap<115){
-    const basis=V.basis(e.yaw,e.pitch),side=e.rescueSlot%2?1:-1;
+    const basis=V.basis(e.yaw,e.pitch),side=slot%2?1:-1;
     e.pass=V.add(e.pos,V.add(V.mul(basis[2],320),V.add(V.mul(basis[0],side*220),[0,side*80,0])));
   }
   if(e.pass&&dist(e.pos,e.pass)<55)e.pass=null;

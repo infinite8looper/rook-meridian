@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2871088973,
+  "record": {
+    "key": "Soren Ashby\nCargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
+    "line": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
+    "speaker": "Soren Ashby",
+    "text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    },
+    "audition_seed": 2871088973
+  }
+}
