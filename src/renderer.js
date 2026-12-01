@@ -33,10 +33,22 @@ class SpaceRenderer{
   this.planetGradients=!!(gl.getExtension('OES_standard_derivatives')&&gl.getExtension('EXT_shader_texture_lod'));
   const planetSampling=this.planetGradients?`vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=fract(dx.x+.5)-.5;dy.x=fract(dy.x+.5)-.5;return texture2DGradEXT(tex,uv,dx,dy).rgb;`:`return texture2D(tex,uv).rgb;`;
   const program=(vs,fs)=>{const shaders=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{let s=gl.createShader(t); gl.shaderSource(s,i?fs:vs);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s});let p=gl.createProgram();shaders.forEach(s=>gl.attachShader(p,s));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
+  // Use the regional sky's painted dust as the local cloud field. Both
+  // surfaces and empty space converge to the same color along a sightline.
+  const cloudLight=`
+  vec3 cloudLight(sampler2D atlas, vec3 dir, vec3 observer, vec3 tint){
+    vec3 q=normalize(dir+sin(observer*.00028)*.14);
+    vec2 uv=vec2(.5+atan(q.x,q.z)/6.283185,.5-asin(clamp(q.y,-1.,1.))/3.14159);
+    vec3 dust=texture2D(atlas,uv).rgb;
+    float light=dot(dust,vec3(.26,.54,.20));
+    return tint*(.28+1.85*light)+dust*vec3(.48,.44,.37);
+  }`;
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   void main(){vec3 w=pos+orient*(aP*scale);localN=aN;normal=normalize(orient*(aN/scale));col=aC;em=aE;loc=aP;fromEye=eye-w;gl_Position=project(w);}`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity;uniform vec3 fogColor;uniform mat3 orient;
+  uniform vec3 eye;
+  ${cloudLight}
   vec3 planetSample(vec2 uv){${planetSampling}}
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(vec3(-.52,.68,-.49));float nd=dot(nn,light);vec3 result;
@@ -60,12 +72,13 @@ class SpaceRenderer{
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
    }
-   result=mix(result,fogColor,1.-exp(-fogDensity*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
-  float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));sky=mix(sky,fogColor,1.-exp(-fogDensity*1200.));gl_FragColor=vec4(sky,1.);}`);
+  float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor),sky,exp(-fogDensity*1200.));gl_FragColor=vec4(sky,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
   this.rayBuf=gl.createBuffer();

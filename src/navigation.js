@@ -31,7 +31,9 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
 function portalVFX(w,h){const g=pen;g.save();
  for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
  const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
- g.save();g.translate(pp.x*w,pp.y*h);g.rotate(simTime*.13);
+ const transmission=Math.exp(-(renderer.fog?.density||0)*dist(e.pos,renderer.cam.eye)*.65);
+ if(transmission<.01)continue;
+ g.save();g.globalAlpha*=transmission;g.translate(pp.x*w,pp.y*h);g.rotate(simTime*.13);
  const glow=g.createRadialGradient(0,0,radius*.07,0,0,radius);glow.addColorStop(0,'rgba(4,2,14,.9)');glow.addColorStop(.28,'rgba(119,65,201,.6)');glow.addColorStop(.65,'rgba(97,77,183,.14)');glow.addColorStop(1,'rgba(97,77,183,0)');g.fillStyle=glow;g.fillRect(-radius,-radius,radius*2,radius*2);
  for(let arm=0;arm<4;arm++){g.beginPath();for(let j=0;j<70;j++){const t=j/69,a=t*5.2+arm*Math.PI/2,r=radius*(.12+.76*t),x=Math.cos(a)*r,y=Math.sin(a)*r*.72;if(j)g.lineTo(x,y);else g.moveTo(x,y)}g.strokeStyle='rgba(178,140,255,.45)';g.lineWidth=Math.max(1,radius*.018);g.stroke()}g.restore();
  }

@@ -35,7 +35,7 @@
           targetName:"Kestrel Four", enemyName:"Rogue pursuer", offset:[-850,640,-1950], model:5, scale:3, radius:7, health:90, speed:46,
           count:5, waveEnds:[5], distress:"Kestrel Four — I lost the others in the cloud. The canopy won’t seal. I can still send you our last fix."
         }),
-        action("kill", "Destroy the Rogue base's defense platform.", "Ward — Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.", {count:2,targetType:"platform",enemyName:"Rogue weapons platform",offset:[-1750,580,-2750]}),
+        action("assault", "Break the depot defenses and cover the torpedo wing.", "Kestrel Four — Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.", {offset:[-1750,580,-2750]}),
         action("dock", "Dock after the Pittsburgh operation.", "Kade — Ward says you kept your head. Pittsburgh control has your clearance.", {targetName:"Pittsburgh"})
       ],
       [

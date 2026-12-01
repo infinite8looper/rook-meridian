@@ -46,6 +46,33 @@
     const section=a=>[radial(a,R+r,y-r),radial(a,R+r,y+r),radial(a,R-r,y+r),radial(a,R-r,y-r)];
     for(let i=0;i<segments;i++){const A=section(start+(end-start)*i/segments),B=section(start+(end-start)*(i+1)/segments);join(m,A,B,col,e);}
   }
+  function freightDepot(){
+    const m=mesh();
+    // The ore hoppers hang beneath the loading gallery and pressure tanks.
+    box(m,[0,0,0],[3.6,.46,.96],steel);
+    for(let i=0;i<6;i++){
+      const x=(i-2.5)*.56;
+      box(m,[x,.27,0],[.48,.13,1.08],titanium);
+      box(m,[x,0,-.51],[.41,.23,.06],dark);
+      box(m,[x,.10,-.55],[.31,.028,.025],amber,.9);
+      tube(m,[x,-.20,0],[x,-.65,0],.30,.21,charcoal,8);
+      tube(m,[x,-.65,0],[x,-.83,0],.21,.09,steel,8);
+      tube(m,[x,-.26,.46],[x+.22,-.62,.36],.025,.025,titanium);
+    }
+    for(const z of [.32,-.32]){
+      tube(m,[-1.42,.57,z],[.68,.57,z],.22,.22,'#b16f48',14);
+      for(let i=0;i<5;i++){
+        const x=-1.31+i*.45;
+        tube(m,[x,.57,z],[x+.045,.57,z],.23,.23,dark,14);
+      }
+    }
+    box(m,[1.22,.65,.04],[.75,.73,.78],charcoal);
+    box(m,[1.18,1.06,.03],[1.02,.20,1.03],titanium);
+    box(m,[1.19,.98,-.39],[.67,.09,.03],ice,.8);
+    tube(m,[1.47,1.14,.2],[1.47,1.66,.2],.045,.016,steel);
+    box(m,[1.47,1.67,.2],[.06,.05,.06],amber,1);
+    return m;
+  }
   function platform(){
     const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
     // Fixed armored base and rotating weapon cradle; the turret points along +Z.
@@ -184,5 +211,5 @@
     return m;
   }
   const cache={};
-  globalThis.Landmarks=Object.freeze({platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

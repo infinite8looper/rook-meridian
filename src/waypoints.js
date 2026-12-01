@@ -10,7 +10,7 @@ function createWaypoint(position){
  const existing=Object.values(p.waypoints||{}).flat().filter(validWaypoint).map(w=>w.key),used=new Set(existing);let key=1;while(used.has(key))key++;const record={key,pos:position.slice()};
  if(!p.waypoints||typeof p.waypoints!=='object'||Array.isArray(p.waypoints))p.waypoints={};p.waypoints[p.system]=[...records,record];const entity=waypointEntity(record);save();return entity;
 }
-function removeWaypoint(id){const entity=getE(id);if(entity?.kind!=='waypoint')return false;
+function removeWaypoint(id){const entity=getE(id);if(entity?.kind!=='waypoint'||entity.mission)return false;
  if(flight.localCourse?.destination===id||flight.auto===id)manualFlight();
  if(!p.waypoints||typeof p.waypoints!=='object'||Array.isArray(p.waypoints))p.waypoints={};p.waypoints[p.system]=waypointRecords().filter(w=>w.key!==entity.waypointKey);world=world.filter(e=>e!==entity);
  if(focusId===id)focusId=null;if(chart.selected===id)chart.selected=null;if(p.launchTarget===entity.name)p.launchTarget=null;save();return true;

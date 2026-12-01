@@ -128,6 +128,7 @@ function releasePatrolShip(craft, stage) {
     craft.awaitingRepair = true;
     return;
   }
+  delete craft.bomber;
   craft.kind = 'traffic';
   craft.mission = false;
   craft.convoy = craft.rescue = false;

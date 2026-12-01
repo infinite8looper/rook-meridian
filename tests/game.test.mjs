@@ -107,7 +107,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
   const before=p.mission.step;
-  if(stage.kind==='rescue'){
+  if(stage.kind==='assault'){
+   const center=patrolAnchor(stage);flight.pos=world.find(e=>e.searchFix).pos.slice();updateLocalWorld(.1);
+   flight.pos=V.add(center,[0,300,-250]);
+   for(let i=0;i<2400&&step()?.kind==='assault';i++){
+    for(const e of world.filter(e=>Number.isInteger(e.depotSlot)&&!e.dead))hurt(e,10000);
+    updateLocalWorld(1/60);
+   }
+   if(step()?.kind==='assault')throw Error('Torpedo run stalled');
+  }else if(stage.kind==='rescue'){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
@@ -699,4 +707,48 @@ test('formation carries the Alder to the ambush with the same hull and identity'
  for(let i=0;i<7200&&step().kind==='escort';i++)updateFlight(1/60)`);
  assert.equal(run('step().kind'),'kill');assert.equal(run('world.includes(alder)'),true);
  assert.equal(run('alder.health'),105);assert.ok(run('dist(alder.pos,obj().pos)')<500);
+});
+
+test('Foundry requires both batteries, a surviving torpedo run, an impact and fighter clearance',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();const stage=allStory()[0].steps.findIndex(s=>s.kind==='assault');
+ p.mission={source:'story',index:0,step:stage,n:1,system:p.system,foundryRevision:1};buildStage(false);
+ const center=patrolAnchor(step());flight.pos=V.add(center,[0,280,-160]);updateLocalWorld(.01);
+ let depot=world.find(e=>e.depot);hurt(depot,1e6);
+ const remaining=world.filter(e=>e.depotSlot<2&&!e.dead).length;
+ hurt(obj(),1e6);updateLocalWorld(.01);
+ let lead=world.find(e=>e.bomber===0);damageEscort(lead,500);buildStage(false);
+ depot=world.find(e=>e.depot);
+ `);
+ assert.equal(run('remaining'),1);
+ assert.ok(run('!depot.dead&&world.filter(e=>e.bomber!==undefined&&!e.dead).length===1'));
+ run(`for(let i=0;i<4000&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.01);
+ let fish=bolts.find(b=>b.depotTorpedo);let range=dist(fish.pos,depot.pos);
+ for(let i=0;i<1000&&fish.age<fish.ttl;i++)updateProjectile(fish,.01);`);
+ assert.ok(run('range>100'));assert.ok(run('p.mission.assault.destroyed'));
+ run('buildStage(false);updateLocalWorld(.01)');
+ assert.equal(run('step().kind'),'assault');
+ assert.equal(run('world.some(e=>e.depot)'),false);
+ run('for(const e of world.filter(e=>Number.isInteger(e.depotSlot)))hurt(e,1e6);updateLocalWorld(.01)');
+ assert.equal(run('step().kind'),'dock');assert.equal(run('p.chapter'),0);
+});
+
+test('depot search remembers a lost scout and reaches the depot if both scouts are destroyed',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='assault'),system:p.system,n:0};
+ buildStage(false);let fix=obj();let center=patrolAnchor(step());flight.pos=fix.pos.slice();
+ updateDepotAssault(.1);let first=obj();hurt(first,10000);
+ let checkpoint=JSON.stringify(p);p=JSON.parse(checkpoint);spawnLocal(true);
+ const scouts=world.filter(e=>e.scout&&!e.dead);
+ hurt(scouts[0],10000);
+ let course=obj();flight.pos=center.slice();
+ for(let i=0;i<500&&p.mission.assault.approach==='trail';i++)updateDepotAssault(.01);
+ `);
+ assert.equal(run('scouts.length'),1);
+ assert.equal(run('course.searchFix'),true);
+ assert.equal(run('p.mission.assault.approach'),'base');
+ assert.equal(run('world.filter(e=>e.depotSlot>=2&&!e.dead).length'),0);
+ assert.equal(run('world.some(e=>e.searchWing&&!e.dead)'),true);
+ assert.equal(run('world.filter(e=>e.depotSlot<2&&!e.dead).length'),2);
 });
