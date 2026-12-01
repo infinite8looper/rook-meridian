@@ -36,7 +36,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 
-The flight-mode strip is shared by cockpit and chase views. Amber marks the active maneuver. Select a contact to enable the applicable modes, then click an icon or use its shortcut. Pressing the active **Go To**, **Dock** or **Formation** control again cancels that maneuver when cancellation is available. The amber brackets show the navigation target or formation slot. **Mouse flight** adds a steering line from the nose to the cursor.
+In chase view, amber marks the active maneuver on the flight-mode strip. In the cockpit, the same six commands operate labeled switches on the rail below the central instrument. A green lamp marks an engaged switch. Select a contact to enable the applicable modes, then click an icon or use its shortcut. Pressing the active **Go To**, **Dock** or **Formation** control again cancels that maneuver when cancellation is available. The amber brackets show the navigation target or formation slot. **Mouse flight** adds a steering line from the nose to the cursor.
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
@@ -71,7 +71,7 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Flight and sound previews
 
-The six-second flight capture follows the Waylark through the Frostline gate. Select a gate and use **Dock** (F3) to line up on the approach lights and cross into the next system. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
+The six-second flight capture follows the Waylark through the Frostline gate. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
 
 The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview includes engine acceleration, different weapons, three hull breakups, the afterburner and three crossings. Both previews use the browser mixer. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3) · [Instrument credits](assets/audio/CREDITS.md)
 
@@ -81,7 +81,13 @@ Captured in Chrome at 1440 × 900.
 
 ![Dock mode active as the Waylark approaches the rotating Frostline gate](docs/screenshots/frostline-gate.webp)
 
-![The same approach in the cockpit with the flight-mode strip and steering instruments](docs/screenshots/cockpit-approach.webp)
+![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](docs/screenshots/cockpit-approach.webp)
+
+Press **F5** to take the pilot’s seat. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.
+
+| Capstan salvage tug | Mainspring circuit racer | Lintel strike fighter |
+| --- | --- | --- |
+| ![Capstan with its green wheelhouse and hold display](docs/screenshots/cockpit-capstan.webp) | ![Mainspring with its swept canopy and circuit telemetry](docs/screenshots/cockpit-mainspring.webp) | ![Lintel with its armored canopy and fire-control display](docs/screenshots/cockpit-lintel.webp) |
 
 ![The natural Red Mesa jump hole seen from the chase camera](docs/screenshots/red-mesa-jump-hole.webp)
 
@@ -356,8 +362,6 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 ![Waystation Nine concourse](docs/screenshots/port.png)
 
 ![Visible fitted equipment in external view](docs/screenshots/external-equipment.png)
-
-![Cockpit with heading and attitude instruments](docs/screenshots/cockpit-instruments.png)
 
 ![Interactive ship dealer](docs/screenshots/dealer.png)
 

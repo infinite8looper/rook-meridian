@@ -173,6 +173,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='freightdesk'){passageDeskAction(k);return}
  if(a==='captain'){captainAction(k);return}
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
+ if(a==='deckpage'){deckPage(k);return}
  if(a==='archroute'){steerArchApproach();return}
  if(a==='kesselVisit'&&k==='next'){advanceKesselVisit();return}
  if(a==='evac'){evacuationAction(k);return}

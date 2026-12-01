@@ -6,7 +6,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 
 No mission, travel leg, encounter, interaction, character arc, progression gate or task may be compressed to satisfy parity. The original campaign and systems are the baseline; added ships, weapons, missions and discoveries expand that baseline. A shortened substitute, larger enemy count or passing objective-flow test does not establish equivalence. Missing or shortened content stays unfinished until an event-by-event reference comparison and a complete playable run verify it.
 
-Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. Chapter Thirteen’s sphere, city and epilogue still use abbreviated sequences. Earlier rebuilt chapters retain open timing and presentation checks. See [campaign rebuild](CAMPAIGN-REBUILD.md).
+Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. Chapter Thirteen now includes a flyable sphere assault, city coupling, pardons and reunion. All chapters retain open event, timing and presentation checks. See [campaign rebuild](CAMPAIGN-REBUILD.md).
 
 The presentation target is the welcome artwork's material, lighting and detail quality throughout live gameplay, with a coherent HUD/menu visual language. Current renderer and interface improvements are intermediate work, not proof of meeting that target.
 
@@ -22,7 +22,7 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | Missions | Twelve procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
 | Campaign | Two thirteen-chapter scripts. The reference-led rebuild reaches the surface assault, the city power crystals and core delivery, the pardons and the Hearth reunion. The pilot can resume free flight after the final conversation | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
-| Voices | 1,111 reference-based Qwen3 recordings across 48 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
+| Voices | 1,316 prerecorded lines across 48 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
 ## Current expansion
@@ -222,7 +222,7 @@ External player views now render the fitted gun/turret models and the selected m
 
 F5 cockpit view retains its canopy/interior and adds a heading tape, pitch ladder, speed and throttle indications. The external HUD retains target brackets, lead markers, reserves, radar and weapons, with a heading tape and external-view label. Rear view suppresses the cockpit instruments. Equipment is hidden with the player hull in cockpit view.
 
-Remaining work includes per-hull hardpoint review, smooth articulated turret bases/barrels, physical loading/ammo depletion animation, mounted thrusters/mines/countermeasure models, and distinct authored cockpit interiors by hull. Weapon bases, yaw yokes and pitch/recoil barrels are now separate meshes; tracking smoothness and mechanical joint limits remain unfinished. These are still requirements of the requested equipment/HUD presentation work.
+Remaining work includes per-hull hardpoint review, mounted thrusters/mines/countermeasure models, and continued visual review of the 59 hull-specific cockpit fits. Weapon bases, yaw yokes and pitch/recoil barrels are now separate meshes; tracking smoothness and mechanical joint limits remain unfinished. These are still requirements of the requested equipment/HUD presentation work.
 
 
 ## Weapon mount articulation
@@ -242,3 +242,10 @@ NPC combat and retreat updates now steer each mount between volleys. Idle mounts
 ## Visible missile ammunition
 
 External player racks now expose loaded ammunition as separate missile meshes. A shot cycles to the next rail and leaves that rail empty; if enough reserve remains to refill it, a replacement slides forward during the existing 1.4-second cooldown. Standard launchers use four rails and torpedoes one. The final shot leaves an empty rack. The projectile starts at the loaded round's position and retains its model. These are provisional mechanical layouts; original rack capacity and hull-specific launcher placement remain unaudited.
+
+
+## Pilot’s seat and transit
+
+The 59 ship definitions select a fitted instrument deck. Four canopy and panel designs support the different hulls. Seat position, finish, switch hardware, scope and the current hull diagram vary by model. The projected panel geometry keeps readouts and click targets on the same glass as the camera banks or resizes. Six marked switches follow the flight-control state. The throttle, drive and shield warning lamps respond to the simulation. Orders, contacts, weapon controls and radio captions are available in the dash. The chase view retains its HUD.
+
+Gate acquisition, crossing and release use the signed ring normal. The fog begins at the gate plane and stays behind the external ship. The Choir sphere uses a second architectural texture to retain district detail at the city approach. The active checkpoint and remaining work are in the [handoff](HANDOFF.md).

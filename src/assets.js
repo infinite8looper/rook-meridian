@@ -132,6 +132,7 @@ globalThis.SIRIUS_ART={
   "art/scene-vonclaussen.webp": "assets/art/scene-vonclaussen.webp",
   "art/scene-willard.webp": "assets/art/scene-willard.webp",
   "art/sky-bretonia.webp": "assets/art/sky-bretonia.webp",
+  "art/sphere-district.webp": "assets/art/sphere-district.webp",
   "art/sky-dyson.webp": "assets/art/sky-dyson.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",
   "art/hearth-private-number.webp": "assets/art/hearth-private-number.webp",

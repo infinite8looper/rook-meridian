@@ -2,11 +2,25 @@
 
 // Coordinates are measured on the four transparent flight deck plates. Instruments
 // and hardware use the same seat transform as their bezels, including when banking.
+// Clockwise pixel coordinates on the 700 × 394 reference artwork, starting
+// inside the upper-left glass edge. The switch rail is a separate metal surface.
 const flightDecks={
- courier:{screen:[.311,.692,.378,.246],lever:[.16,.813],lamps:[.757,.720],light:[.210,.083]},
- fighter:{screen:[.325,.669,.357,.249],lever:[.187,.767],lamps:[.738,.673],light:[.184,.031]},
- hauler:{screen:[.324,.681,.348,.234],lever:[.788,.78], lamps:[.239,.737],light:[.504,.059]},
- scout:{screen:[.319,.658,.368,.252],lever:[.208,.817],lamps:[.735,.686],light:[.510,.039]}
+ courier:{
+  center:[[238,270],[463,270],[466,353],[233,353]],
+  port:[[113,286],[208,278],[205,347],[101,352]],starboard:[[492,278],[585,285],[596,352],[495,347]],
+  rail:[[236,365],[463,365],[463,382],[235,382]],lever:[.082,.842],lamps:[[100,376],[121,375],[142,374]],light:[.211,.082]},
+ fighter:{
+  center:[[241,258],[459,258],[460,336],[241,336]],
+  port:[[122,270],[214,261],[214,321],[112,327]],starboard:[[486,261],[579,269],[589,326],[486,321]],
+  rail:[[242,349],[458,349],[457,366],[241,366]],lever:[.207,.902],lamps:[[209,347],[208,366],[487,347]],light:[.258,.035]},
+ hauler:{
+  center:[[237,269],[466,269],[466,342],[236,342]],
+  port:[[70,278],[184,270],[191,329],[65,334]],starboard:[[517,272],[630,279],[634,333],[508,329]],
+  rail:[[237,357],[461,357],[462,375],[236,375]],lever:[.844,.922],lamps:[[210,291],[210,306],[210,322]],light:[.501,.061]},
+ scout:{
+  center:[[237,255],[463,255],[463,342],[237,342]],
+  port:[[103,277],[211,267],[211,328],[98,335]],starboard:[[488,267],[595,275],[602,335],[487,328]],
+  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[529,363]],light:[.501,.039]}
 };
 const deckFittings=new WeakMap();
 function cockpitFit(hull){
@@ -15,13 +29,14 @@ function cockpitFit(hull){
  const freight=/freighter|tug|transport/i.test(hull.role);
  const civilian=hull.maker==='Civilian'||hull.registry==='Waylark Surveyor';
  const frame=freight?'hauler':survey?'scout':civilian?'courier':/light fighter/i.test(hull.role)&&hull.turn>=1.82?'scout':'fighter';
- const role=freight?'hold':survey?'survey':civilian?'drive':'arms';
+ const specialty={Mainspring:'race',Sounder:'survey',Capstan:'tow',Glasswing:'manifest',Bale:'water',Morrowglass:'gate'};
+ const role=specialty[hull.registry]||(freight?'hold':survey?'survey':civilian?'drive':'arms');
  const seed=seeded(hull.registry+' flight deck');
  // The yard's model determines the rake, eyebrow, seat offset and scope bezel.
  // Regional refits keep the common instrument interface but have their own tooling.
  const accent=hull.livery||({Liberty:'#8ac8dc',Bretonia:'#e1bd72',Kusari:'#d5a5ab',Rheinland:'#a9cd9c',Pirates:'#e6a27d',Corsairs:'#dbb588'}[hull.maker]||'#8ecbc2');
- const fit={frame,role,accent,rake:.05+seed()*.15,brow:.04+seed()*.12,
-  seat:(seed()-.5)*.039,zoom:1.015+seed()*.045,brace:Math.floor(seed()*4),
+ const fit={frame,role,accent,paint:seed()*.38+.15,
+  seat:(seed()-.5)*.039,zoom:1.015+seed()*.045,switchType:['bat','paddle','rocker'][Math.floor(seed()*3)],
   handed:seed()>.5,round:seed()>.5,path:'art/cockpit-'+frame+'.webp'};
  deckFittings.set(hull,fit);return fit;
 }
@@ -72,8 +87,8 @@ function deckText(g,text,x,y,size,color,align='left',width=200){
  g.font='600 '+size+'px ui-monospace, monospace';g.fillStyle=color;g.textAlign=align;g.fillText(text,x,y,width);
 }
 function cockpitConsole(g,hull,fit){
- const f=flight,frame=flightDecks[fit.frame],rect=frame.screen,ink='#dcf8ef',muted='#83a4a3';
- g.save();g.translate(rect[0],rect[1]);g.scale(rect[2]/360,rect[3]/120);
+ const f=flight,ink='#dcf8ef',muted='#83a4a3';
+ g.save();
  const bg=g.createLinearGradient(0,0,0,120);
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
@@ -86,10 +101,23 @@ function cockpitConsole(g,hull,fit){
  g.drawImage(hullPlot(hull),mx-30,28,60,60);
  deckText(g,'1 KM',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'%',mx,95,8,muted,'center');
  const left=106,width=148;
- deckText(g,fit.role==='hold'?'CARGO MANIFEST':fit.role==='survey'?'SURVEY RECEIVER':fit.role==='arms'?'FIRE CONTROL':'DRIVE CONTROL',left,36,10,fit.accent);
+ const legend={hold:'CARGO MANIFEST',survey:'SURVEY RECEIVER',arms:'FIRE CONTROL',drive:'DRIVE CONTROL',tow:'SALVAGE WINCH',race:'CIRCUIT TELEMETRY',manifest:'BONDED MANIFEST',water:'PUMP CONTROL',gate:'GATE INTERCEPT'};
+ deckText(g,legend[fit.role],left,36,10,fit.accent);
  let value,detail,fraction;
- if(fit.role==='hold'){
-  value=load()+' / '+holdSize();detail='HOLD OCCUPIED';fraction=load()/holdSize();
+ if(fit.role==='hold'||fit.role==='manifest'){
+  value=load()+' / '+holdSize();detail=fit.role==='manifest'?Object.values(p.cargo).filter(n=>n>0).length+' CARGO LINES':'HOLD OCCUPIED';fraction=load()/holdSize();
+ }else if(fit.role==='water'){
+  const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
+ }else if(fit.role==='tow'){
+  const beam=beamShots.find(s=>s.tractor&&simTime-s.born<s.life),e=target(),recoverable=e&&['salvage','wreck'].includes(e.kind);
+  value=beam?'HAULING':recoverable?displayDistance(dist(e.pos,f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
+ }else if(fit.role==='race'){
+  value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
+ }else if(fit.role==='gate'){
+  const gate=transit?.e||target();
+  const selected=gate?.kind==='gate',normal=selected&&V.basis(gate.yaw,gate.pitch,gate.roll)[2];
+  const error=selected?Math.acos(clamp(Math.abs(V.dot(normal,f.direction[2])),0,1)):Math.PI/2;
+  value=selected?(error*180/Math.PI).toFixed(1)+'°':'NO FIX';detail='BORE ALIGNMENT';fraction=1-error/(Math.PI/2);
  }else if(fit.role==='arms'){
   const mounts=weaponMounts();value=mounts.filter(m=>weaponEnabled(m.key)).length+' / '+mounts.length;
   detail='BANKS ARMED';fraction=f.energy/100;
@@ -106,17 +134,6 @@ function cockpitConsole(g,hull,fit){
 }
 function cockpitHardware(g,fit){
  const frame=flightDecks[fit.frame],f=flight;
- // Structural knee braces are fitted to the pilot's eye line, outside the gunsight.
- for(const side of [-1,1]){
-  g.save();g.translate(side<0?0:1,0);g.scale(side<0?1:-1,1);
-  const x=.22+fit.rake,y=.16+fit.brow;
-  g.beginPath();g.moveTo(.075,y+.048);g.lineTo(x,.052);g.lineTo(x-.013,.045);g.lineTo(.07,y+.018);g.closePath();
-  const metal=g.createLinearGradient(0,y,x,0);metal.addColorStop(0,'#29343a');metal.addColorStop(.43,'#11191f');metal.addColorStop(.8,'#495053');metal.addColorStop(1,'#161c20');g.fillStyle=metal;g.fill();
-  g.strokeStyle='#929195';g.lineWidth=.0013;g.beginPath();g.moveTo(.076,y+.021);g.lineTo(x-.012,.049);g.stroke();
-  if(fit.brace&1){g.strokeStyle=fit.accent;g.lineWidth=.0016;g.beginPath();g.moveTo(.112,y*.88);g.lineTo(.155,y*.76);g.stroke()}
-  if(fit.brace&2){g.strokeStyle='#22292b';g.lineWidth=.004;g.beginPath();g.moveTo(.073,y+.064);g.quadraticCurveTo(x*.72,y+.015,x+.018,.058);g.stroke()}
-  g.restore();
- }
  const [lx,ly]=frame.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
  const rail=g.createLinearGradient(-7,0,7,0);rail.addColorStop(0,'#737b7a');rail.addColorStop(.2,'#0b141a');rail.addColorStop(.7,'#0a0f12');rail.addColorStop(1,'#646a68');
@@ -124,21 +141,111 @@ function cockpitHardware(g,fit){
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
  const lights=[!!(f.auto||transit),f.boost||f.cruise||f.charge>0,f.energy<20||p.shield<.25*maxShield()];
- for(let i=0;i<lights.length;i++){
-  const x=frame.lamps[0]+i*.014,y=frame.lamps[1],color=['#7eeed0','#ffd080','#ff714c'][i];
-  g.fillStyle='#171e20';g.fillRect(x-.005,y-.0045,.011,.011);
-  if(lights[i]){g.fillStyle=color;g.fillRect(x-.0037,y-.003,.008,.008);g.globalAlpha=i===2?.45+.26*Math.cos(simTime*7):.47;g.drawImage(Art.glow(color),x-.014,y-.018,.028,.038);g.globalAlpha=1}
+ g.save();g.scale(1/700,1/394);g.lineWidth=.8;
+ for(const [i,[x,y]] of frame.lamps.entries()){
+  const color=['#8af6cf','#ffc67b','#ff7354'][i],lit=lights[i];
+  g.fillStyle='#1a201e';g.beginPath();g.ellipse(x,y,4.7,4.8,0,0,Math.PI*2);g.fill();
+  const lens=g.createRadialGradient(x-1,y-1,0,x,y,4.1);
+  lens.addColorStop(0,lit?'#e9f5db':'#525951');lens.addColorStop(.38,lit?color:'#39433b');lens.addColorStop(1,lit?'#5b5741':'#171e1c');
+  g.fillStyle=lens;g.beginPath();g.arc(x,y,3.9,0,Math.PI*2);g.fill();
+  if(lit){g.globalAlpha=i===2?.50+.24*Math.cos(simTime*7):.43;g.drawImage(Art.glow(color),x-10,y-10,20,20);g.globalAlpha=1}
+  g.strokeStyle='#ddd6bc';g.beginPath();
+  if(i===0){g.moveTo(x-10,y+2);g.lineTo(x-8,y-2);g.lineTo(x-6,y+2);g.lineTo(x-8,y+1);g.closePath()}
+  if(i===1){g.moveTo(x-11,y+2);g.lineTo(x-8,y-2);g.moveTo(x-8,y+2);g.lineTo(x-5,y-2)}
+  if(i===2){g.moveTo(x-10,y-2);g.lineTo(x-6,y-2);g.lineTo(x-6,y);g.lineTo(x-8,y+2);g.lineTo(x-10,y);g.closePath()}
+  g.stroke();
  }
+ g.restore();
  const flare=Math.max((jumpPresentation()?.opacity||0)*.24,clamp(1-(simTime-f.lastHit)*3,0,1)*.55);
  if(flare){g.globalAlpha=flare;for(const x of [frame.light[0],1-frame.light[0]])g.drawImage(Art.glow(p.shield>0?'#8ddcff':'#ff936b'),x-.11,frame.light[1]-.1,.22,.21);g.globalAlpha=1}
 }
+// Map a flat rectangular display onto its four measured corners. The perspective
+// divide gives text, graphics and browser hit-testing the same projective warp.
+function deckProjection(quad,width,height){
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=quad;
+ const ax=x1-x2,bx=x3-x2,ay=y1-y2,by=y3-y2;
+ const dx=x0-x1+x2-x3,dy=y0-y1+y2-y3,det=ax*by-bx*ay;
+ const u=(dx*by-bx*dy)/det,v=(ax*dy-dx*ay)/det;
+ return [(x1-x0+u*x1)/width,(y1-y0+u*y1)/width,0,u/width,
+  (x3-x0+v*x3)/height,(y3-y0+v*y3)/height,0,v/height,
+  0,0,1,0,x0,y0,0,1];
+}
+function deckCorners(fit){
+ const frame=flightDecks[fit.frame];
+ return Object.fromEntries(['center','port','starboard','rail'].map(key=>[key,frame[key].map(([x,y])=>[x/700,y/394])]));
+}
+function panelMarkup(side,tabs){
+ return '<section class="deck-terminal '+side+'"><div class="deck-glass"><nav aria-label="'+side+' instrument pages">'+tabs.map(([key,label],i)=>'<button type="button" data-action="deckpage:'+key+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join('')+'</nav><div class="deck-scroll"></div></div></section>';
+}
+function installDeck(){
+ const stage=document.createElement('div');stage.className='deck-stage';
+ stage.innerHTML=panelMarkup('port',[['ship','Ship'],['orders','Orders']])+panelMarkup('starboard',[['target','Target'],['weapons','Weapons']])+
+  '<section class="deck-center"><canvas width="720" height="240" aria-label="Flight instruments"></canvas><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
+ ui.appendChild(stage);
+ const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
+ const rail=stage.querySelector('.deck-keys');
+ const deck={stage,center,port,starboard,rail,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ if(mode==='flight'){
+  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail]]){
+   const node=ui.querySelector(selector);if(!node)continue;
+   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
+   (host.querySelector('.deck-scroll')||host).appendChild(node);
+  }
+  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
+ }else{
+  stage.classList.add('deck-transition');
+  port.querySelector('.deck-scroll').textContent=flight.sequence?.port.name||'';
+  starboard.querySelector('.deck-scroll').textContent=flight.sequence?.kind==='dock'?'Landing clearance granted':'Cleared for departure';
+ }
+ ui.deck=deck;return deck;
+}
+function leaveDeck(){
+ const deck=ui.deck;if(!deck)return;
+ if(deck.stage.isConnected){for(const [node,mark] of deck.moves)mark.replaceWith(node);deck.stage.remove()}
+ delete ui.deck;
+}
+function deckPage(key){
+ const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key))return;
+ const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
+ for(const button of deck[side].querySelectorAll('nav button'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
+ deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
+}
+function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
+ const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
+ if(deck.fit!==fit){
+  const corners=deckCorners(fit);
+  for(const [key,quad] of Object.entries(corners)){
+   const logical=key==='rail'?[430,41]:key==='center'?[480,200]:[224,145];
+   const points=quad.map(([x,y])=>[x*1000,y*600]);
+   deck[key].style.transform='matrix3d('+deckProjection(points,...logical).join(',')+')';
+  }
+  deck.fit=fit;deck.stage.dataset.frame=fit.frame;deck.stage.dataset.switch=fit.switchType;deck.stage.style.setProperty('--deck-ink',fit.accent);
+  deckPage(deck.pages.port);deckPage(deck.pages.starboard);
+ }
+ deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
+ const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
+ const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
+ const g=deck.canvas.getContext('2d');g.setTransform(2,0,0,2,0,0);cockpitConsole(g,ship(),fit);
+}
+// Cache one coated plate. The original alpha still cuts every window and the
+// soft-light paint preserves shadows, fasteners and wear in the yard's finish.
+let cachedCanopy=null;
+function coatedCanopy(im,fit){
+ if(cachedCanopy?.fit===fit&&cachedCanopy.image===im)return cachedCanopy.plate;
+ const plate=document.createElement('canvas');plate.width=im.width;plate.height=im.height;
+ const g=plate.getContext('2d');g.drawImage(im,0,0);
+ g.globalCompositeOperation='soft-light';g.globalAlpha=fit.paint;
+ g.fillStyle=fit.accent;g.fillRect(0,0,plate.width,plate.height);
+ g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);
+ cachedCanopy={fit,image:im,plate};return plate;
+}
 function paintPilot(w,h){
- const f=flight;if(f.view!=='cockpit'||keys.has('KeyV'))return;
+ const f=flight;if(f.view!=='cockpit'||keys.has('KeyV')){leaveDeck();return}
  const hull=ship(),fit=cockpitFit(hull),im=Art.image(fit.path);
- if(!im)return;
- const g=pen;g.save();g.translate(w/2,h/2);g.rotate(f.roll*.023);
- // Preserve aspect on phones by cropping the sides, keeping the physical console legible.
- const width=Math.max(w,h*1.22)*fit.zoom,height=h*fit.zoom;
- g.translate(-width*(.5+fit.seat),-height*.5);g.scale(width,height);
- g.drawImage(im,0,0,1,1);cockpitHardware(g,fit);cockpitConsole(g,hull,fit);g.restore();
+ if(!im){leaveDeck();return}
+ const g=pen,roll=f.roll*.023,width=w*fit.zoom,height=width/clamp(w/h,1.48,2.05);
+ const left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
+ g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit);g.restore();
+ drawDeckDisplays(fit,w,h,width,height,left,top,roll);
 }

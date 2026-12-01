@@ -22,3 +22,11 @@ The current work addresses forward motion through the Frostline gate, alignment 
 ## Resume
 
 Use the `expansion/beams-and-discoveries` branch. Check the working tree and remote refs first. Run `npm test` and `npm run build`, then serve the checkout with `npm run preview`. The site uses relative URLs. Compare browser behavior with graphics acceleration enabled and disabled. The preview and QA browser can be restarted after sleep. Preserve the two local voice audition WAVs and the unrelated README whitespace edit.
+
+## Instrument and sky follow-up
+
+The first resumable GitHub checkpoint for this work is `018eb24`. The subsequent fitted-deck change replaces the preliminary side panels with three recessed screens painted into each cockpit. Each screen uses measured four-corner perspective mapping for live content and pointer hits. The metal rail beneath the center screen carries the six movable maneuver switches, lit indicators and engraved symbols. F5 returns to the chase HUD. The main instrument uses the actual current hull mesh. Dedicated ships also read their relevant operational data, including race telemetry, towing or liquid cargo.
+
+The Choir city screenshot is a live flight capture from the sphere campaign, not a backdrop file. The renderer combines the panoramic structure with a smaller-scale district texture, including the view through the breached aperture. The live gate clip was checked by tracking 414 fog patches across consecutive frames. Of those, 411 moved outward and the median shift was seven pixels per frame at 1152 × 720.
+
+For browser regression checks, start a dedicated headless Chrome with a temporary profile and remote debugging on port 9226, then run `node scripts/browser-smoke.mjs` and `node scripts/browser-smoke.mjs --canvas` against the preview. `ROOK_CDP_URL` and `ROOK_PREVIEW_URL` can point to a different QA browser or to Pages. The checks cover the projected switch hit area, mode state, the weapon panel and returning to the chase HUD.

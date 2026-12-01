@@ -84,3 +84,52 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
 #ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
 @media(prefers-reduced-motion:reduce){.story-camera{transform:none;transition:none}}
+
+
+/* Each live screen is mapped into the glass cutout in the photographed panel. */
+.deck-stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;pointer-events:none;color:#c4d9d4}
+.deck-terminal,.deck-center,.deck-keys{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden}
+.deck-terminal{width:224px;height:145px;background:linear-gradient(133deg,#122326ed,#061115f5 65%);border-radius:3px}
+.deck-glass{height:100%;display:flex;flex-direction:column;pointer-events:auto;font:13px/1.25 var(--mono)}
+.deck-glass nav{display:flex;flex:none;border-bottom:1px solid #426066}
+.deck-glass nav button{flex:1;padding:3px 2px;color:#94ada9;font:600 11px var(--mono);text-transform:uppercase;background:transparent}
+.deck-glass nav button[aria-pressed=true]{color:var(--deck-ink);box-shadow:inset 0 -1px currentColor}
+.deck-scroll{flex:1;min-height:0;padding:4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#48666a #071315}
+#ui.flight .deck-terminal :is(.hudtop,.obj,.tele,.targetpanel,.gear),#ui.flight .deck-center .comms,#ui.flight .deck-keys .maneuvers{position:static;inset:auto;transform:none;margin:0;width:auto;max-width:none;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;max-height:none;text-align:left}
+#ui.flight .deck-terminal .hudtop{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-bottom:2px}
+.deck-stage .hudlocation .minilabel,.deck-stage .tele .shipname{display:none}
+#ui.flight .deck-stage .hudlocation b{font:600 14px var(--sans);margin:0}
+.deck-stage .hudtop .util{display:flex;gap:3px}
+#ui.flight .deck-stage .hudtop .iconbtn{font:10px var(--mono);padding:2px;min-width:0;min-height:17px;background:transparent;border:0;color:#a7c7c5}
+#ui.flight .deck-stage .meter{font:9px var(--mono);grid-template-columns:40px 1fr 31px;margin-top:3px;min-height:0}
+#ui.flight .deck-stage .speed{font-size:12px;margin-top:4px;padding-top:2px;line-height:1.1}
+.deck-stage :is(.targetpanel,.gear,.obj) :is(b,small){display:block;font-size:13px;line-height:1.22;margin:2px 0}
+.deck-stage .minilabel{font:600 10px var(--mono);color:var(--deck-ink)}
+.deck-no-target{color:#8aa7a8;font:13px var(--mono)}
+.deck-stage .starboard:has(.targetpanel:not(:empty)) .deck-no-target,.deck-stage [data-page=target] .gear,.deck-stage [data-page=weapons] :is(.targetpanel,.deck-no-target),.deck-stage [data-page=ship] .obj,.deck-stage [data-page=orders] .tele{display:none}
+.deck-center{width:480px;height:200px;border-radius:4px;background:#0a191b;pointer-events:auto}
+.deck-center canvas{display:block;width:100%;height:100%}
+.deck-center:has(.comms:not(.hidden)) canvas{visibility:hidden}
+.deck-radio{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;pointer-events:none}
+#ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
+.deck-center .comms .minilabel{display:block;font:600 12px var(--mono);margin-bottom:5px}
+.deck-notice:not(:empty){position:absolute;inset:auto 0 0;padding:3px 6px;font:600 12px var(--mono);background:#1b2c2d;color:#efce98}
+#game:has(.deck-stage) #toast{visibility:hidden}
+.deck-keys{width:430px;height:41px;pointer-events:auto}
+#ui.flight .deck-keys .maneuvers{display:flex;width:100%;height:100%;align-items:center;gap:0}
+#ui.flight .deck-keys .maneuvers button{position:relative;min-width:0;flex:1;height:100%;padding:0;margin:0;border:0;background:none;box-shadow:none;display:grid;grid-template-columns:23px 1fr;grid-template-rows:1fr 12px;align-items:center;justify-items:center;color:#d2cab6;column-gap:1px}
+#ui.flight .deck-keys .maneuvers button:disabled{opacity:1;color:#979482}
+#ui.flight .deck-keys .maneuvers button:hover:enabled{color:#fff2cd}
+#ui.flight .deck-keys .maneuvers button:focus-visible{outline:1px solid #ffdf92;outline-offset:-2px}
+#ui.flight .deck-keys .flight-glyph{grid-area:1 / 1;width:13px;height:13px;margin:0;align-self:end;filter:drop-shadow(0 1px 1px black)}
+#ui.flight .deck-keys .maneuvers span{grid-area:2 / 1 / 3 / 3;font:700 8px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px #161819}
+#ui.flight .deck-keys .maneuvers kbd{display:none}
+#ui.flight .deck-keys .maneuvers button:before{content:"";display:block;grid-area:1 / 2;width:9px;height:20px;position:relative;inset:auto;align-self:center;justify-self:start;margin:0 0 0 6px;border-radius:5px 5px 3px 3px;border:1px solid #343638;background:linear-gradient(90deg,#252b29,#706e62 18%,#c3c1b4 46%,#77796f 69%,#383c38 88%);box-shadow:0 3px 2px #000c,inset 0 -3px 2px #252621;transform-origin:50% 70%;transform:perspective(45px) rotateX(-44deg) translateY(3px);transition:transform .17s ease,box-shadow .17s}
+#ui.flight .deck-keys .maneuvers button[aria-pressed=true]:before{transform:perspective(45px) rotateX(28deg) translateY(-1px);box-shadow:0 5px 3px #000a,inset 0 2px 2px #d2d1bf}
+#ui.flight [data-switch=paddle] .deck-keys .maneuvers button:before{width:14px;border-radius:4px 4px 6px 6px}
+#ui.flight [data-switch=rocker] .deck-keys .maneuvers button:before{width:16px;border-radius:3px;background:linear-gradient(#7c7368,#484d4b 39%,#a39784 43%,#474b47 52%,#313631)}
+#ui.flight .deck-keys .maneuvers button:after{content:"";position:absolute;left:auto;right:10px;top:11px;width:5px;height:5px;border-radius:50%;background:#263329;box-shadow:inset 0 1px 2px #101311,0 0 0 1px #727568}
+#ui.flight .deck-keys .maneuvers button[aria-pressed=true]:after{background:#b9f7c0;box-shadow:0 0 5px #82e49e,0 0 0 1px #444c3f}
+.deck-transition nav,.deck-transition .deck-keys{display:none}
+.deck-transition .deck-scroll{display:grid;align-content:center;text-align:center}
+@media(prefers-reduced-motion:reduce){#ui.flight .deck-keys .maneuvers button:before{transition:none}}

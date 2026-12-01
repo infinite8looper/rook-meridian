@@ -22,6 +22,16 @@ try{
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
  await new Promise(r=>setTimeout(r,500));
+ const deckCheck=await evaluate(`(async()=>{
+  flight.view='cockpit';const img=Art.images.get(cockpitFit(ship()).path);await img.decode();overlayFlight();updateHUD();
+  const deck=ui.deck,button=deck.rail.querySelector('[data-mode="mouse"]'),box=button.getBoundingClientRect();
+  const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)?.closest('button')===button;
+  button.click();const active=flight.mouseFlight&&button.getAttribute('aria-pressed')==='true';button.click();
+  deck.starboard.querySelector('[data-action="deckpage:weapons"]').click();const equipment=getComputedStyle(deck.starboard.querySelector('.gear')).display!=='none';
+  flight.view='chase';overlayFlight();updateHUD();
+  return {hit,active,equipment,restored:!ui.deck&&ui.contains(button)&&!button.closest('.deck-stage')};
+ })()`);
+ assert.deepEqual(deckCheck,{hit:true,active:true,equipment:true,restored:true});
  const controls=await evaluate(`(()=>{
    const btn=id=>document.querySelector('[data-mode="'+id+'"]'),pressed=id=>btn(id).getAttribute('aria-pressed')==='true';
    focusId=world.find(e=>e.kind==='gate').id;updateHUD();

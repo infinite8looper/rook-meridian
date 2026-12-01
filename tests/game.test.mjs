@@ -2315,3 +2315,42 @@ test('maneuver controls follow the selected contact, coupling, cancellation and 
  run("p.cruiseDisabled=0;focusId=leader.id;pilotCommand('goto');leader.dead=true");
  assert.equal(run('currentManeuver()'),'manual');assert.equal(run("pilotControlState('wing',target(),'manual').available"),false);
 });
+
+test('oblique jumps from either face cross on the signed normal with matching chase and hull axes',()=>{
+ for(const side of [-1,1]){
+  const run=game();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=.93;gate.pitch=.34;gate.roll=-.47;
+  const b=V.basis(gate.yaw,gate.pitch,gate.roll),sign=${side};
+  flight.pos=mountToWorld([1.95,.64,sign*.35],gate.pos,b,gate.scale);
+  flight.vel=V.mul(b[2],-sign*145);flight.yaw=2.4;flight.roll=.47;
+  transitStart(gate);const path=transit,axis=V.mul(b[2],-sign);
+  let crossed=false,early=false,worst=0,skew=0;
+  for(let i=0;transit&&transit.age<path.align+path.duration-.02;i++){
+   updateTransit(.01);const rel=V.sub(flight.pos,gate.pos),z=V.dot(rel,axis);
+   if(z>=0){crossed=true;early||=transit.age<path.align;worst=Math.max(worst,V.len(V.sub(rel,V.mul(axis,z))));
+    skew=Math.max(skew,dist(axis,flight.direction[2]),dist(axis,chaseCam(.01).basis[2]),dist(axis,V.unit(flight.vel)))}
+  }`);
+  assert.equal(run('crossed&&!early'),true);assert.ok(run('worst')<1e-8);assert.ok(run('skew')<1e-10);
+ }
+});
+test('in-plane gate entry honors forward or reverse momentum and uses the nose at rest',()=>{
+ const run=game();run(`const gate=world.find(e=>e.kind==='gate');gate.yaw=1.12;gate.pitch=.26;const b=V.basis(gate.yaw,gate.pitch);
+ flight.pos=mountToWorld([1,0,0],gate.pos,b,gate.scale);flight.direction=b;`);
+ for(const speed of [-24,0,10]){
+  run(`transit=null;flight.vel=V.mul(b[2],${speed});transitStart(gate)`);
+  assert.ok(run('V.dot(b[2],transit.axis)')*(speed<0?-1:1)>1-1e-10);
+ }
+});
+test('every catalog hull has a stable cockpit fit and all projected display corners land on their bezels',()=>{
+ const run=game();run(`const fits=U.ships.map(cockpitFit);let error=0,depth=1;
+ for(const fit of fits)for(const quad of Object.values(deckCorners(fit))){
+  const w=480,h=222,m=deckProjection(quad,w,h),corners=[[0,0],[w,0],[w,h],[0,h]];
+  corners.forEach(([x,y],i)=>{
+   const z=m[3]*x+m[7]*y+1;depth=Math.min(depth,z);
+   error=Math.max(error,Math.hypot((m[0]*x+m[4]*y+m[12])/z-quad[i][0],(m[1]*x+m[5]*y+m[13])/z-quad[i][1]));
+  });
+ }`);
+ assert.equal(run('new Set(fits.map(f=>JSON.stringify(f))).size'),run('U.ships.length'));
+ assert.equal(run('fits.every((f,i)=>f===cockpitFit(U.ships[i]))'),true);
+ assert.equal(run('new Set(fits.map(f=>f.frame)).size'),4);
+ assert.ok(run('error')<1e-10);assert.ok(run('depth')>.4);
+});
