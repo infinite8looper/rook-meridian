@@ -46,7 +46,7 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Four beam-weapon families, visible tractor tethers, eight expedition trade goods, and 12 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
-- Cargo jettison/recovery, hostile docking restrictions, and reputation brokers.
+- Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Procedural engine, combat, and music audio; 254 prerecorded Qwen3 dialogue clips across 24 character/radio identities; optional device speech fallback for other lines.
 

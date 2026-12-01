@@ -189,3 +189,9 @@ Endpoints follow the current Rook Meridian port locations. Corridors avoid solid
 The local chart now offers **Plot best path** for visible stationary destinations. It uses the lane graph, follows useful online pairs, continues after each lane exit and finishes with a Go To approach outside the destination. It does not automatically dock or jump at the final stop. The chart draws every lane pair, marks offline lanes and highlights the selected course; the flight HUD shows its final destination. Clear course, Escape, a replacement maneuver or disruption during transit cancels the course. A lane disabled before coupling triggers replanning.
 
 Automated tests cover a two-pair journey to arrival, replanning, cancellation and replacement. Chrome checks exercise the actual plot/clear buttons. These local courses are session-only; persistence, explicit user waypoints, clearance-aware route costs and broader route-fidelity tuning remain open.
+
+## Contact scan reports
+
+Contacts now offers an in-range cargo/equipment scan and refresh button, complementing the O hotkey. The report records the actual NPC cargo, simulated weapon, hull identity/condition and shield strength/type. Unknown shield technology is identified as such; the report does not invent equipment the NPC simulation lacks. Reports are snapshots, so cargo turnover or combat damage at a distance does not silently update old intelligence. Dead, docked, out-of-range and player-transit scans cannot refresh them.
+
+The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) includes the cargo scanner in the target controls. This adds inspectable results to that interaction; multiple NPC weapon mounts, internal components, scanner upgrades and exact original report layout remain unfinished.

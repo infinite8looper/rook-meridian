@@ -579,3 +579,13 @@ test('jump tunnel stays opaque and phase-continuous through the system handoff',
 test('jump presentation clears on a fresh world and never covers trade lanes',()=>{
  const run=game();run(`jumpArrival={age:.2,phase:2,hole:false};spawnLocal();transitStart(world.find(e=>e.kind==='lane'))`);assert.equal(run('jumpPresentation()'),null);assert.equal(run('jumpArrival'),null);
 });
+
+test('scan reports retain actual cargo and equipment until refreshed in range',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.cargo={Water:7};e.gunIndex=3;scanShip(e);let weapon=e.scanReport.weapon;e.cargo.Water=2;e.gunIndex=4;e.shield=1;let oldText=scanReportBody(e)`);
+ assert.equal(run('e.scanReport.cargo.Water'),7);assert.equal(run('weapon'),run('U.guns[3].name'));assert.match(run('oldText'),/7 × Water/);assert.equal(run('e.scanReport.shield===1'),false);
+ run('scanShip(e)');assert.equal(run('e.scanReport.cargo.Water'),2);assert.equal(run('e.scanReport.weapon'),run('U.guns[4].name'));assert.equal(run('e.scanReport.shield'),1);
+});
+test('remote, docked and transit scans cannot reveal changed manifests',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.cargo={Water:7};scanShip(e);e.cargo.Water=20;e.pos=[0,0,2000]`);assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
+ run('e.pos=[0,0,100];e.docked=true');assert.equal(run('scanShip(e)'),false);run('e.docked=false;transit={lane:true}');assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
+});
