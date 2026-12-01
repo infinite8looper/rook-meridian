@@ -14,6 +14,21 @@ Then run:
 node scripts/browser-smoke.mjs
 ```
 
-`ROOK_CDP_URL` and `ROOK_PREVIEW_URL` override the localhost defaults. The script opens and closes its own tab, disables HTTP caching, checks parsed stylesheet rules and full-viewport dimensions, starts a free-flight fixture, checks WebGL, runs a timed docking approach and opens the ship dealer. It fails on uncaught JavaScript exceptions. The fixture can write a free-flight save in this disposable browser profile.
+`ROOK_CDP_URL` and `ROOK_PREVIEW_URL` override the localhost defaults. The script opens and closes its own tab, disables HTTP caching, checks parsed stylesheet rules and full-viewport dimensions, starts a free-flight fixture, checks WebGL and actual tractor recovery with a rendered-pixel difference assertion, runs a timed docking approach and opens the ship dealer. It fails on uncaught JavaScript exceptions. The fixture can write a free-flight save in this disposable browser profile.
 
 This caught a stylesheet overwritten with JavaScript that the Node simulation tests missed. The build now also rejects that specific class of corruption. Passing these checks does not establish audio quality, smooth animation, beam visibility or full gameplay parity; inspect those separately.
+
+## Beam and docking observations
+
+Chrome WebGL captures at 1440 × 900 now confirm:
+
+- Actual collection removes the loose canister, adds one Scrap Metal unit, and draws a turquoise tether with traveling particles.
+- Normal repeated Ionshear firing draws a cyan beam from the ship toward the aim point.
+- A controlled four-family fixture renders amber Sunline, cyan Ionshear, violet Lance and green Quarry beams with their respective widths. The spread in this comparison is a QA fixture, not the normal gun mount arrangement.
+- Docking samples at the start, midpoint and late approach retain the same ship and station meshes. The handoff cover spans the full viewport. This is not a full-speed animation assessment.
+
+![Actual tractor recovery](screenshots/tractor.png)
+
+![Four-family beam comparison fixture](screenshots/beam-families.png)
+
+Cockpit/turret views, near-camera beam clipping in live flight, Canvas fallback, launch motion and full-speed transition smoothness still need separate visual verification.

@@ -300,3 +300,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Refresh README screenshots from the current expansion branch.
 - [x] Add static stylesheet regression guards and a real-browser smoke script.
 - [ ] Inspect beam effects and docking/launch motion frame by frame; basic browser smoke does not establish animation quality.
+
+## WebGL effect verification
+
+- [x] Inspect actual tractor recovery and normal Ionshear weapon fire in Chrome.
+- [x] Capture a controlled comparison of all four beam families.
+- [x] Add actual cargo recovery and visible WebGL pixel-change assertions to browser smoke.
+- [x] Sample docking start/midpoint/late frames and verify full-viewport handoff cover.
+- [ ] Inspect full-speed docking/launch motion, cockpit/turret effects and Canvas fallback.
