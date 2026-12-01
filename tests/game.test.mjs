@@ -558,3 +558,15 @@ test('drive HUD exposes cruise countdown during autopilot and disruption time',(
 test('drive HUD distinguishes low thruster reserve from cruise and lane travel',()=>{
  const run=game();run('flight.thruster=8;flight.boost=true');assert.match(run('flightDriveStatus()'),/AFTERBURNER.*LOW THRUST/);run('flight.cruise=true');assert.equal(run('flightDriveStatus()'),'CRUISE');run(`transitStart(world.find(e=>e.kind==='lane'))`);assert.equal(run('flightDriveStatus()'),'TRADE LANE');
 });
+
+test('jump entry preserves incoming motion and joins the portal passage continuously',()=>{
+ for(const kind of ['gate','hole']){const run=game();run(`let portal=world.find(e=>e.kind==='gate');portal.kind='${kind}';flight.pos=V.add(portal.pos,[10,5,-90]);flight.vel=[12,-3,72];flight.yaw=.6;flight.pitch=.2;flight.roll=.3;let initial=flight.pos.slice();transitStart(portal);let path=transit;updateTransit(0)`);
+ assert.ok(run('dist(initial,flight.pos)')<1e-10);assert.ok(run('dist(flight.vel,[12,-3,72])')<1e-10);assert.equal(run('flight.yaw'),.6);
+ assert.ok(run('dist(playerLanePose(path.entry,path.align).pos,playerLanePose(path.passage,0).pos)')<1e-10);assert.ok(run('dist(playerLanePose(path.entry,path.align).vel,playerLanePose(path.passage,0).vel)')<1e-10);
+ run('updateTransit(path.align-1e-6);let before=flight.vel.slice();updateTransit(2e-6)');assert.ok(run('dist(before,flight.vel)')<.001);assert.equal(run(finite),true);
+ }
+});
+test('jump passage velocity matches rendered movement and destination release points outward',()=>{
+ const run=game();run(`let portal=world.find(e=>e.kind==='gate');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let path=transit;let error=Math.max(...[path.entry,path.passage].map(part=>{let age=part.duration*.4,e=1e-5;return dist(playerLanePose(part,age).vel,V.mul(V.sub(playerLanePose(part,age+e).pos,playerLanePose(part,age-e).pos),1/(2*e)))}));let destination=portal.destination;updateTransit(path.align+path.duration)`);
+ assert.ok(run('error')<1e-5);assert.equal(run('p.system'),run('destination'));assert.equal(run('transit'),null);assert.equal(run('flight.speed'),60);assert.ok(run('V.dot(flight.vel,flight.direction[2])')>59.9);assert.equal(run(finite),true);
+});

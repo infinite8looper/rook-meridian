@@ -136,3 +136,11 @@ The flight HUD now includes a purple thruster reserve bar and percentage. Cruise
 The browser checks hold the real afterburner input, observe reserve consumption, and compare the displayed percentage and accessible value against simulation state. Both WebGL and Canvas checks pass. Simulation tests cover autopilot charging, disruption countdown, low reserve and lane status. Desktop (1440 × 900) and compact (900 × 650) layouts were visually inspected; the compact countdown wraps without overlapping other controls. The screenshot uses controlled reserve/charge values to demonstrate both readouts, rather than an organically timed flight state.
 
 ![Thruster reserve and cruise countdown](screenshots/flight-reserves.png)
+
+## Jump entry motion
+
+Jump gates and holes now preserve incoming velocity when guidance takes control. The approach and portal passage use cubic curves with a shared 40 m/s tangent at their join; displayed speed and simulation velocity come from the curve derivative. Orientation blends from the captured entry attitude. Reciprocal-portal arrival releases the ship outward at 60 m/s. Completion compares elapsed time directly with the combined duration, avoiding a floating-point phase value just below one at the exact endpoint.
+
+Tests cover gate/hole entry position and velocity, orientation at time zero, continuity across the approach/passage join, analytic velocity versus sampled movement, exact-duration completion and forward destination release. The system scene still changes at jump completion: an authored hyperspace tunnel and arrival presentation remain unfinished.
+
+A timed WebGL browser run sampled the real game loop every 550 ms: approach/passage speeds progressed through approximately 50, 40, 56, 87, 100, 95 and 72 m/s, followed by the destination system at 60 m/s. Every sampled position and velocity was finite. This verifies runtime progression, not full-speed visual fidelity to the original game.

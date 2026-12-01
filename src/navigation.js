@@ -20,13 +20,14 @@ function transitStart(e){if(transit||warp)return;rememberLocation(e);if(laneOffl
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:22));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
+ if(!lane){transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;transit.entry={from,end:pre,startVelocity:flight.vel.slice(),finishVelocity:V.mul(d,40),axis:d,duration:transit.align};transit.passage={from:pre,end:V.add(e.pos,V.mul(d,195)),startVelocity:V.mul(d,40),finishVelocity:V.mul(d,60),axis:d,duration:transit.duration};}
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':Voices.line(sys(),'port','clearance',standing(localProfile.faction),Math.floor(simTime)),lane?'Lane control':hole?'Ship computer':e.name);
  sound('jump');notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
- if(t.age<t.align){const a=clamp(t.age/t.align,0,1),s=a*a*(3-2*a);f.pos=V.mix(t.from,t.pre,s);f.yaw+=normAngle(Math.atan2(d[0],d[2])-f.yaw)*Math.min(1,dt*5);f.pitch+=(Math.asin(clamp(d[1],-1,1))-f.pitch)*Math.min(1,dt*5);f.roll*=Math.exp(-dt*5);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.speed=40*(1-a);return true}
- const phase=clamp((t.age-t.align)/t.duration,0,1),end=V.add(t.e.pos,V.mul(d,195));f.pos=V.mix(t.pre,end,phase*phase*(3-2*phase));f.speed=dist(t.pre,end)*6*phase*(1-phase)/t.duration;f.boost=true;
- if(phase>=1){transit=null;f.boost=false;const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ const pose=t.age<t.align?playerLanePose(t.entry,t.age):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/t.align,0,1));
+ f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
  for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
  const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
@@ -175,7 +176,7 @@ function advanceLocalCourse(){
 
 // Cubic Hermite lane motion preserves velocity at coupling and normal-flight release.
 function playerLanePose(t,age){
- const q=clamp(age/t.duration,0,1),q2=q*q,q3=q2*q,finishVelocity=V.mul(t.axis,60),delta=V.sub(t.end,t.from);
+ const q=clamp(age/t.duration,0,1),q2=q*q,q3=q2*q,finishVelocity=t.finishVelocity||V.mul(t.axis,60),delta=V.sub(t.end,t.from);
  return {pos:V.add(V.mix(t.from,t.end,3*q2-2*q3),V.add(V.mul(t.startVelocity,t.duration*(q3-2*q2+q)),V.mul(finishVelocity,t.duration*(q3-q2)))),
  vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,3*q2-4*q+1),V.mul(finishVelocity,3*q2-2*q)))};
 }
