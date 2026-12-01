@@ -43,7 +43,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add hostile docking denial and paid reputation reconciliation.
 - [x] Fix hull damage leaking through exactly depleted shields.
 - [ ] Visually test hardware menus, cargo controls, seeker mines and faction services.
-- [ ] Add rank gates and reputation propagation (see parity audit).
+- [ ] Add rank and reputation gates (see parity audit).
 
 ## Environment and navigation pass
 
@@ -60,3 +60,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Preserve turret ownership when changing to a hull without compatible mounts.
 - [ ] Visually test turret fitting, camera movement, beam/projectile visibility and hull clearance.
 - [ ] Replace provisional hemisphere arcs with authored per-hull hardpoints and obstruction geometry.
+
+## Faction consequences pass
+
+- [x] Centralize one-hop faction empathy and bound standing values.
+- [x] Attribute cross-system contracts to their original employer.
+- [x] Apply abandonment penalties and clean up mission entities.
+- [x] Apply faction consequences to combat, customs and broker payments.
+- [x] Show known faction relationships in the pilot log.
+- [ ] Audit full original empathy coefficients and NPC alliance/hostility behavior.
+- [ ] Visually test expanded reputation log and broker flow.

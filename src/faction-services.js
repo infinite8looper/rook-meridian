@@ -1,6 +1,26 @@
 'use strict';
 function portOwner(port){const name=typeof port==='string'?port:port?.name;return sys().ports?.find(o=>o.name===name)?.owner||sys().house}
-function factionStanding(faction){return p.rep[faction]??p.rep[sys().house]??0}
+// Original tuning: direct, one-hop empathy. Never recursively amplify a change.
+const factionFamilies={
+ Liberty:['Liberty Security Force','Liberty Navy','Liberty Police, Inc.','Ageira Technologies'],
+ Bretonia:['Bretonia Police','Bretonia Armed Forces','Bretonia Mining and Manufacturing'],
+ Kusari:['Kusari Naval Forces','Kusari State Police','Kishiro Technologies','Samura Industries'],
+ Rheinland:['Rheinland Police','Rheinland Military','Daumann Heavy Construction']
+};
+function factionStanding(faction){if(Object.hasOwn(p.rep,faction))return p.rep[faction];const family=Object.keys(factionFamilies).find(k=>factionFamilies[k].includes(faction));return family?(p.rep[family]||0):0}
+function factionRelations(faction){const result={};for(const [house,members] of Object.entries(factionFamilies)){const group=[house,...members];if(group.includes(faction))for(const name of group)if(name!==faction)result[name]=.25}
+ for(const system of systems){const profile=Regions.profile(system);if(profile.faction===profile.rival)continue;if(profile.faction===faction)result[profile.rival]=-.25;if(profile.rival===faction)result[profile.faction]=-.25}
+ for(const group of [['Liberty Rogues','Outcasts','Lane Hackers'],['Red Hessians','Unioners','LWB']])if(group.includes(faction))for(const name of group)if(name!==faction)result[name]=.2;
+ delete result[faction];return result}
+function changeReputation(faction,amount,reason=''){if(!faction||!Number.isFinite(amount)||!amount)return;const deltas={[faction]:amount};for(const [name,weight] of Object.entries(factionRelations(faction)))deltas[name]=amount*weight;
+ // Snapshot inherited legacy values before materializing any changed standing.
+ const before=Object.fromEntries(Object.keys(deltas).map(name=>[name,factionStanding(name)]));for(const [name,delta] of Object.entries(deltas))p.rep[name]=Math.round(clamp(before[name]+delta,-100,100)*100)/100;
+ p.reputationEvents=p.reputationEvents||[];p.reputationEvents.unshift({faction,amount,reason});p.reputationEvents.length=Math.min(20,p.reputationEvents.length);
+}
+function recordAggression(e){if(e.aggressed)return;e.aggressed=true;changeReputation(e.faction||localProfile.faction,-8,'Unprovoked attack')}
+function abandonContract(){if(p.mission?.source!=='job')return false;changeReputation(p.mission.employer||p.mission.def?.employer||sys().house,-5,'Contract abandoned');p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;log('Contract abandoned');save();return true}
+function reputationBody(){const known=new Set(Object.keys(p.rep));for(const name of p.visited||[]) {const system=systemByName(name);if(system){const profile=Regions.profile(system);known.add(profile.faction);known.add(profile.rival)}}return [...known].sort().map(name=>{const value=factionStanding(name),links=Object.entries(factionRelations(name));return '<div class="equiprow"><div><b>'+esc(name)+'</b><div class="small">'+(value>0?'+':'')+value+' · '+(value<=-40?'Hostile':value>=40?'Friendly':'Neutral')+'</div><div class="small">Allies: '+esc(links.filter(([,v])=>v>0).map(([n])=>n).join(', ')||'None recorded')+'<br>Rivals: '+esc(links.filter(([,v])=>v<0).map(([n])=>n).join(', ')||'None recorded')+'</div></div></div>'}).join('')}
+
 function dockingAllowed(port){if(!port||!['planet','station'].includes(port.kind))return true;
  // Authored mission clearance must not trap a campaign at its required berth.
  if(p.mission?.source==='story'&&step()?.kind==='dock'&&port.id===objectiveId)return true;
@@ -8,5 +28,5 @@ function dockingAllowed(port){if(!port||!['planet','station'].includes(port.kind
 }
 function checkDocking(port){if(dockingAllowed(port))return true;flight.auto=null;flight.autoMode=null;say('Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.',port.name);notify('Hostile reputation · clearance denied');return false}
 function reconciliationCost(faction){return Math.round(1500+Math.max(0,-(p.rep[faction]||0))*45)}
-function reconcileFaction(faction){if(mode!=='station'||!Object.hasOwn(p.rep,faction)||p.rep[faction]>=0)return false;const cost=reconciliationCost(faction);if(p.credits<cost)return false;p.credits-=cost;p.rep[faction]=0;log('Broker settled standing · '+faction);save();return true}
-function brokerBody(){const entries=Object.entries(p.rep).filter(([,value])=>value<0);return '<div class="section"><h3>Reputation broker</h3><p>A neutral broker can settle outstanding faction disputes. Payment restores neutral standing, not friendship.</p>'+entries.map(([f,value])=>'<div class="equiprow"><div><b>'+esc(f)+'</b><div class="small">Standing '+Math.round(value)+' → 0</div></div>'+button(num(reconciliationCost(f))+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','',p.credits<reconciliationCost(f))+'</div>').join('')+(entries.length?'':'<p>No outstanding faction disputes.</p>')+'</div>'}
+function reconcileFaction(faction){if(mode!=='station'||!Object.hasOwn(p.rep,faction)||p.rep[faction]>=0)return false;const cost=reconciliationCost(faction);if(p.credits<cost)return false;p.credits-=cost;changeReputation(faction,-p.rep[faction],'Broker settlement');log('Broker settled standing · '+faction);save();return true}
+function brokerBody(){const entries=Object.entries(p.rep).filter(([,value])=>value<0);return '<div class="section"><h3>Reputation broker</h3><p>A neutral broker can settle outstanding faction disputes. Payment restores neutral standing. Allies and rivals also respond to the settlement.</p>'+entries.map(([f,value])=>'<div class="equiprow"><div><b>'+esc(f)+'</b><div class="small">Standing '+Math.round(value)+' → 0</div></div>'+button(num(reconciliationCost(f))+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','',p.credits<reconciliationCost(f))+'</div>').join('')+(entries.length?'':'<p>No outstanding faction disputes.</p>')+'</div>'}

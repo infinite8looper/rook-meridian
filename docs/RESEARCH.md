@@ -44,3 +44,7 @@ The shipped recordings currently use local macOS system voices as preview takes.
 ## Published prototype
 
 [GitHub Pages game](https://infinite8looper.github.io/rook-meridian/) is enabled with the Actions workflow. Run `46522234779` passed tests, built the static artifact, and deployed revision `2b13b89`. A fresh public-origin Chrome session loaded the home artwork and entered 3D free flight with HUD, meshes, planet textures, and caption rendering. Public saves are separate from localhost. This is a prototype deployment, not completion of the remaining campaign, controller, voice-quality, or full-speed animation checks.
+
+## Faction research and limits
+
+The [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) states that accepted missions carry reputation consequences if not completed. The [Freelancer reputation reference](https://freelancer.fandom.com/wiki/Reputation) describes changes from ship destruction, missions and bribes; the [factions reference](https://freelancer.fandom.com/wiki/Factions) describes ally/enemy empathy. These support implementing connected consequences, but do not establish the exact coefficients used here. Current weights are provisional original tuning, pending a complete matrix audit.

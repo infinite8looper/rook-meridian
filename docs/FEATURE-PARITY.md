@@ -10,7 +10,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 | Equipment | Gun/launcher inventory and classes, armor/shield/reactor/drive/hold upgrades, 30 shield generators with three technology interactions, four thrusters, three mine droppers, three decoy dispensers, nanobots and batteries | Equipment wear, original class/ship-category restrictions and hardware balance audit |
 | Economy | Regional quotes, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery | Rank/reputation-gated stock and missions; broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
-| Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, bar dialogue | Allied/enemy reputation propagation, paid information, full original faction relationship matrix |
+| Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display | Reputation-driven NPC alliances and hostility, paid information, full original faction relationship matrix |
 | Missions | Eight procedural contract types, escort/race/scan/salvage/dock/kill stages | Assassination, prisoner capture, contraband destruction, multi-system procedural chains, stronger failure/checkpoint rules |
 | Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue | Full playthrough validation; authored staging, pacing and branching consequences; richer character animation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
@@ -38,3 +38,9 @@ Fifteen systems now have authored hazard zones in Rook Meridian coordinates. Rad
 ## Turret pass
 
 Twelve append-only turret weapons cover laser, pulse and beam families in classes 1/3/6/9. Turret equipment uses each hull’s existing turret count, independent inventory mounts, cooldowns and shared energy. U enters rear-facing mouse-orbit aim while retaining keyboard helm controls. Forward guns have a 60-degree firing cone; turret slots alternate upper/lower hemisphere coverage. These are provisional arcs, not a reproduction of every original hull’s hardpoint geometry. Camera motion, hull clearance and dealership interaction still need browser play-testing.
+
+## Faction consequences pass
+
+Combat losses, unprovoked attacks, customs seizures, contract completion/abandonment and broker payments now use a shared reputation change path. Each event propagates once to recorded allies/rivals, with standings clamped to -100…100. House reputation from older saves falls back only for affiliated organizations, never unrelated factions. Generated contracts retain employer and target faction across travel. The pilot log exposes known factions and relationships.
+
+Relationship coefficients are original provisional tuning derived from the existing regional rival assignments and authored alliance groups; they do not yet reproduce the complete Freelancer empathy matrix. Ambient NPC behavior still needs alignment with changing standing.

@@ -83,3 +83,5 @@ Source files are separated by system in `src/`; image/font/audio assets are in `
 This is an actively developed prototype. Full campaign playthroughs, detailed gameplay-video comparison, full-speed animation comparison, and cross-browser/controller validation remain to be completed. The game is not an exact reproduction of Freelancer's physics or campaign pacing. See [research and verification notes](docs/RESEARCH.md).
 
 The source repository includes an MIT license. Embedded font notices are retained in `assets/FONT-LICENSES.txt`. Freelancer is the reference game, developed by Digital Anvil and published by Microsoft; Rook Meridian is an independent project.
+
+Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix and reputation-driven NPC behavior remain on the parity checklist.
