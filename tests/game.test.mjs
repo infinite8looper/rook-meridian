@@ -2526,6 +2526,17 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
 });
 
+test('contact warmup yields between meshes and abandons a previous flight',()=>{
+ const run=game();run(`const idle=[];globalThis.requestIdleCallback=fn=>idle.push(fn);
+  p.system='Honshu';spawnLocal();const stale=idle.shift();spawnLocal();
+  const ready={didTimeout:false,timeRemaining:()=>10},busy={didTimeout:false,timeRemaining:()=>0};
+  stale(ready);const afterStale=idle.length;
+  idle.shift()(busy);const before=meshContactTrees.has(Landmarks.yardHoist());
+  let turns=0;while(idle.length&&turns++<40)idle.shift()(ready);`);
+ assert.equal(run('afterStale'),1);assert.equal(run('before'),false);
+ assert.ok(run('turns>3&&turns<40&&idle.length===0&&meshContactTrees.has(Landmarks.yardHoist())&&meshContactTrees.has(shipMesh(ship().model))'));
+});
+
 test('the Waylark launcher catches a crane cable on a pass where its hull clears',()=>{
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
   const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis();

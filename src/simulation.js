@@ -75,6 +75,7 @@ function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];even
  placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();rescueSector();populateSilvertonField();setupPassage();setupAuthoredLanes();restoreWaypoints();regionalTraffic();spawnArtifacts();setupEnvironment();restoreIsarWreck();setupLairSector();evacuationSector();sphereSector();
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0}
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch);buildStage(false);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
+ warmFlightContacts(flight);
 }
 function currentDef(){if(!p?.mission)return null;return p.mission.source==='story'?allStory()[p.mission.index]:p.mission.def}
 function step(){

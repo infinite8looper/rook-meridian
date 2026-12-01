@@ -1,13 +1,26 @@
 'use strict';
 // Cache a median-split tree over each rendered mesh. Rays and distances are in mesh space.
 const meshContactTrees=new WeakMap();
-function partitionMeshFaces(faces){
+function partitionMeshFaces(faces,start=0,end=faces.length){
  const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
- for(const tri of faces)for(const pt of tri)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],pt[k]);hi[k]=Math.max(hi[k],pt[k])}
- if(faces.length<=14)return {lo,hi,faces};
- const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes));
- faces.sort((a,b)=>a[0][axis]+a[1][axis]+a[2][axis]-b[0][axis]-b[1][axis]-b[2][axis]);
- const mid=Math.floor(faces.length/2);return {lo,hi,children:[partitionMeshFaces(faces.slice(0,mid)),partitionMeshFaces(faces.slice(mid))]};
+ for(let i=start;i<end;i++){
+  const tri=faces[i];
+  for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],tri.lo[k]);hi[k]=Math.max(hi[k],tri.hi[k]);}
+ }
+ if(end-start<=14)return {lo,hi,faces:faces.slice(start,end)};
+ const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=(start+end)>>>1;
+ // Find the median in place. Each child needs its half of the faces, in any order.
+ let left=start,right=end-1;
+ while(left<right){
+  const ref=faces[(left+right)>>>1],pivot=ref.lo[axis]+ref.hi[axis];let i=left,j=right;
+  while(i<=j){
+   while(faces[i].lo[axis]+faces[i].hi[axis]<pivot)i++;
+   while(faces[j].lo[axis]+faces[j].hi[axis]>pivot)j--;
+   if(i<=j){const swap=faces[i];faces[i++]=faces[j];faces[j--]=swap;}
+  }
+  if(mid<=j)right=j;else if(mid>=i)left=i;else break;
+ }
+ return {lo,hi,children:[partitionMeshFaces(faces,start,mid),partitionMeshFaces(faces,mid,end)]};
 }
 function contactTree(mesh){
  let tree=meshContactTrees.get(mesh);
@@ -197,6 +210,32 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 
 function asteroidMesh(e){return Models.rock((e.model??0)+11,e.ice);}
 function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.yaw*.5);}
+// Prepare the current hull and yard hardware between frames while the pilot
+// is in the system. Collision still builds any missing tree on first use.
+function warmFlightContacts(craft){
+ const pilot=p;
+ const jobs=[()=>contactTree(shipMesh(ship().model)),()=>{
+  const builders=new Map(),collect={mesh(key,build){builders.set(key,build)}};
+  visitPlayerEquipment(craft,collect);
+  const yard=world.find(e=>e.yardGantry);
+  if(yard){
+   visitYardHardware(yard,collect,V.basis(yard.yaw,yard.pitch,yard.roll));
+   const frame=berthFrame(yard);builders.set(frame.key,frame.mesh);
+  }
+  for(const build of builders.values())jobs.push(()=>contactTree(build()));
+ }];
+ function schedule(){
+  if(typeof requestIdleCallback==='function')requestIdleCallback(next,{timeout:250});
+  else setTimeout(next,24);
+ }
+ function next(deadline){
+  if(flight!==craft||p!==pilot||!p)return;
+  if(!deadline||deadline.didTimeout||deadline.timeRemaining()>3)jobs.shift()();
+  if(jobs.length)schedule();
+ }
+ schedule();
+}
+
 // The renderer supplies the actual barrels, mounts, launcher and loaded rounds.
 // A physics step translates each fitted part with the pilot in its current pose.
 function fittedPilotSweep(from,to,craft=flight){
