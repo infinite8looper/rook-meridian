@@ -76,13 +76,8 @@ const wagerWindows={grid:'Starting grid',turn:'First gate',finish:'Finish line'}
 function showWagerWindows(view){
  const port=laneRoutePort('Battleship Wager');
  if(!port?.wagerShip||port.name!==p.port||!Object.hasOwn(wagerWindows,view))return;
- mode='station';page='station';lastPortTab='wagerWindow-'+view;
- setBackdrop('');overlay.style.display='none';
- ui.className='hearth-meeting';
- const switches=Object.entries(wagerWindows).map(([key,label])=>button(label,'dock:wagerWindow-'+key,key===view?'act primary':'act','',key===view)).join('');
- const back=wagerRoom()?button('Return to Hollis','dock:wager','act'):button('Landing deck','dock:concourse','act');
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>Observation deck</h1></div></header><nav class="wager-windows">'+switches+back+'</nav>';
- renderWagerWindow(0);ensurePadFocus();
+ showPortWindow('wagerWindow-',view,wagerWindows,'Battleship Wager · Greenwater','Observation deck',wagerRoom()?'Return to Hollis':'Landing deck',wagerRoom()?'wager':'concourse');
+ renderWagerWindow(0);
 }
 function renderWagerWindow(dt){
  const port=laneRoutePort('Battleship Wager'),view=lastPortTab.slice(12);
@@ -185,9 +180,8 @@ function restoreWagerMotion(){
  const motion=p.mission?.wagerRace?.motion;if(wagerIsRunning()&&motion){Object.assign(flight,motion,{vel:motion.vel.slice()});flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll)}
 }
 function wagerCrossing(from,to,gate){
- const a=V.dot(V.sub(from,gate.pos),gate.gateAxis),b=V.dot(V.sub(to,gate.pos),gate.gateAxis);
- if(a>=0||b<0||b<=a)return null;
- const fraction=-a/(b-a),at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch);
+ const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
+ const at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch);
  const x=V.dot(at,basis[0]),y=V.dot(at,basis[1]),edge=wagerAperture*(1.082*Math.cos(Math.PI/8)-.018);
  for(let i=0;i<8;i++){const angle=(i+.5)*Math.PI/4;if(x*Math.sin(angle)+y*Math.cos(angle)>edge)return null}
  return fraction;

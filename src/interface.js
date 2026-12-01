@@ -7,6 +7,13 @@ function frameStorySpeaker(art,speaker){
  const cast=art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
  const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',cast[speaker]?1.10:1.035);
 }
+function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab){
+ mode='station';page='station';lastPortTab=prefix+view;
+ setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
+ const switches=Object.entries(labels).map(([key,label])=>button(label,'dock:'+prefix+key,key===view?'act primary':'act','',key===view)).join('');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(place)+'</span><h1>'+esc(title)+'</h1></div></header><nav class="wager-windows">'+switches+button(returnLabel,'dock:'+returnTab,'act')+'</nav>';
+ ensurePadFocus();
+}
 function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
@@ -44,6 +51,7 @@ function optionsPage(){let item=(name,detail,controls)=>'<div class="equiprow"><
 function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','Pilot','Ace'],quality:[1,.8,.6]};if(k==='vol+'||k==='vol-')prefs.volume=clamp(Math.round((prefs.volume+(k==='vol+'?.1:-.1))*10)/10,0,1);else if(lists[k]){const v=lists[k];prefs[k]=v[(v.indexOf(prefs[k])+1)%v.length]}else prefs[k]=!prefs[k];cfg();optionsPage();setFocusAction('option:'+k)}
 function stationTabs(){return '<div class="tabs">'+[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']].map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('')+'</div>'}
 function stationPage(tab){mode='station';page='station';lastPortTab=tab;resetFlightPointer();flight.auto=null;let body='';
+ if(tab.startsWith('bellWindow-')&&p.port==='Bellwether Mine'){showBellWindow(tab.slice('bellWindow-'.length));return}
  if(tab.startsWith('wagerWindow-')&&p.port==='Battleship Wager'){showWagerWindows(tab.slice(12));return}
  if(p.recruitment){recruitmentPage(tab==='concourse'?p.recruitment.room:tab);return}
  if(tab==='kesselVisit'&&kesselVisit()){showKesselVisit();return}
@@ -77,6 +85,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;resetFli
  if(tab==='concourse'&&yardRoom()){const d=yardRooms[yardRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:yard','act primary')+'</article>'+body}
  if(tab==='concourse'&&krellRoom()){const d=krellRooms[krellRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krell','act primary')+'</article>'+body}
  if(tab==='concourse'&&bellRoom())body='<article class="leftcard section"><h2>'+(bellRoom()==='mine'?'Someone on the loading apron wants a word':'Tobin is waiting at the shop')+'</h2>'+button(bellRoom()==='mine'?'Meet the mine crew':'Go to the equipment shop','dock:bell','act primary')+'</article>'+body;
+ if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
  if(tab==='concourse'&&p.port==='Battleship Wager')body=button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
  if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}

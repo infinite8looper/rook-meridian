@@ -14,11 +14,18 @@ function clearPortRequest(){
  }
 }
 function updatePortDeparture(dt){
- const request=flight.portRequest;if(request?.kind!=='launch')return;
- const port=getE(request.port);if(!port||port.name!==p.port){clearPortRequest();return;}
+ const request=flight.portRequest?.kind==='launch'?flight.portRequest:null;
+ const mine=p.port==='Bellwether Mine'&&(bellLeg()==='convoy'||lastPortTab.startsWith('bellWindow-'));
+ if(!request&&!mine)return;
+ const port=request?getE(request.port):bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;
- for(const npc of world)if(!npc.dead&&npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
- if(!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
+ for(const npc of world){
+  if(npc.dead)continue;
+  if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
+  if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
+  else if(mine&&npc.kind==='traffic'&&!npc.mission&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+ }
+ if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
 }
 function setNpcBerthRoute(e,port,s){
  if(!hasFixedBerth(port))return true;
@@ -32,6 +39,7 @@ function startNpcPortVisit(e,port){
  return queueNpcBerth(e,port);
 }
 function queueNpcBerth(e,port,committed=false){
+ if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;

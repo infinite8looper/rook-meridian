@@ -63,6 +63,29 @@ function bellLines(room){
  return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
  ['hello','boast','shrug',...(p.mission.lostWatch?.includes(0)?['lostPike']:p.mission.lostWatch?.length===1?['lostWing']:[]),...(p.mission.lostWatch?.length>1?['losses']:[]),'anger','missing','silence','forgive','marks','ink','mine','knock','inquire','refuse','warn','leave','next'];
 }
+const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight berth'};
+function showBellWindow(view){
+ const port=bellPort();if(!port||p.port!==port.name||!Object.hasOwn(bellWindowViews,view))return;
+ showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse');
+ renderBellWindow();
+}
+function renderBellWindow(){
+ const port=bellPort(),view=lastPortTab.slice('bellWindow-'.length);
+ if(!port||!Object.hasOwn(bellWindowViews,view))return;
+ const rot=V.basis(port.yaw,port.pitch,port.roll);
+ const stationPoint=v=>mountToWorld(v,port.pos,rot,port.scale);
+ const eye=stationPoint(view==='hoist'?[.815,.455,1.19]:view==='berth'?[.48,.45,1.31]:[.555,.445,1.06]);
+ let subject=bellLamp;
+ if(view==='hoist'){
+  const hoist=bellHoistPose(port,rot,1);
+  subject=V.mix(hoist.skip,hoist.trolley,.33);
+ }
+ if(view==='berth'){
+  const q=bellLeg()==='convoy'&&bellShip('quill');
+  subject=q&&!q.docked?q.pos:stationPoint([0,-.01,1.43]);
+ }
+ renderWorld(lookAt(eye,subject,1.04,rot[1]),true);
+}
 function showBellRoom(){
  const room=bellRoom();if(!room)return;
  const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],[actor,line]=bellTalk[key];
@@ -72,6 +95,7 @@ function showBellRoom(){
  const act=(label,k,primary=false)=>button(label,'bell:'+k,primary?'act primary':'act');
  let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
  if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
+ if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
  ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function bellRoomAction(action){
@@ -84,14 +108,53 @@ function bellRoomAction(action){
  else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
  progressStage();if(room==='home'&&atKrellOffer())showKrellRoom();else stationPage('concourse');save();
 }
+function addBellMine(){
+ const axis=V.unit(V.sub(bellLamp,bellPosition));
+ return add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),health:1800,maxHealth:1800,shield:190});
+}
+function bellHoistPose(port,rot,side,time=worldClock){
+ const phase=time*.21+(side>0?.4:Math.PI),travel=.76+.89*Math.sin(phase);
+ const trolley=[side*1.655,.613,travel],skip=[trolley[0],.305-.105*Math.cos(2*phase),travel];
+ return {trolley:mountToWorld(trolley,port.pos,rot,port.scale),skip:mountToWorld(skip,port.pos,rot,port.scale)};
+}
+function visitBellHardware(port,r,rot,includeHoists=true){
+ r.mesh('bell-ore-shell',()=>Landmarks.researchLab(true),port.pos,port.scale,rot,3);
+ r.mesh('bell-ore-docks',Landmarks.bellOreWorks,port.pos,port.scale,rot);
+ if(!includeHoists)return;
+ for(const side of [-1,1]){
+  const pose=bellHoistPose(port,rot,side);
+  r.mesh('bell-trolley',Landmarks.bellTrolley,pose.trolley,port.scale,rot);
+  r.mesh('bell-ore-skip',Landmarks.bellOreSkip,pose.skip,port.scale,rot);
+ }
+}
+function bellHoistContact(port,from,to,dt,pilotBound){
+ const rot=V.basis(port.yaw,port.pitch,port.roll),travel=dist(from,to);
+ let first=null;
+ for(const side of [-1,1]){
+  const before=bellHoistPose(port,rot,side,worldClock-dt),now=bellHoistPose(port,rot,side);
+  for(const part of ['skip','trolley']){
+   const delta=V.sub(now[part],before[part]),start=V.add(from,delta);
+   if(dist(start,now[part])>pilotBound+.4*port.scale+travel+V.len(delta))continue;
+   // In the crane's end-of-tick frame the pilot starts ahead by the crane travel.
+   const relativeLength=dist(start,to);if(relativeLength<1e-7)continue;
+   const mesh=part==='skip'?Landmarks.bellOreSkip():Landmarks.bellTrolley();
+   const hit=fittedPilotSweep(start,to).mesh(mesh,now[part],rot,port.scale);
+   if(!hit)continue;
+   const fraction=hit.distance/relativeLength;
+   if(!first||fraction<first.fraction)first={hit,fraction,start,velocity:V.mul(delta,1/dt)};
+  }
+ }
+ return first;
+}
 function bellSector(){
  if(p.system==='Dublin'){
   const h=world.find(e=>e.kind==='hole'&&e.destination==='Leeds');if(h)h.pos=[26000,240,-43500];
   const port=laneRoutePort('Battleship Wager'),axis=V.unit(V.sub(bellTip,port.pos)),entrance=V.add(port.pos,V.mul(axis,500));
   for(let i=0;i<5;i++){
    const pos=V.mix(entrance,bellTip,i/4);
-   add('waypoint','Disused ore lane · ring '+(i+1),pos,{oreFrame:i,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),r:38,scale:26});
+   add('waypoint','Disused ore lane · ring '+(i+1),pos,{oreAid:true,oreFrame:i,gateAxis:axis,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),r:38,scale:26});
   }
+  add('waypoint','Bellwether channel light',bellLamp.slice(),{oreAid:true,channelLamp:true,scale:11,r:22});
   add('waypoint','Bellwether ore tip',bellTip.slice(),{oreTip:true,r:52});
   const rand=seeded('Bellwether spoil heaps'),bearing=lookAt(bellLamp,bellPosition).basis;
   for(let i=0;i<35;i++){
@@ -106,7 +169,7 @@ function bellSector(){
    add('rangeMine','Unclaimed mining charge',V.add(along,V.add(V.mul(axis[0],side*(180+47*(j%4))),V.mul(axis[1],(j%3-1)*67))),{r:9,scale:6,bellCharge:true,chargeId});
   }
   if(p.chapter===5&&p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3)
-   add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,health:1800,maxHealth:1800,shield:190});
+   addBellMine();
  }
 }
 function detonateBellCharge(e){
@@ -132,12 +195,36 @@ function bellLane(){const s=bellState();return s.leg==='station'?world.find(e=>e
 function bellActor(role,name,model,pos,hp,extra={}){
  const s=bellState();if(bellShip(role)||s.lost.includes(role))return;
  const saved=s.ships[role],e=add(extra.bellFoe?'enemy':'traffic',name,pos.slice(),{mission:true,bellRole:role,model,health:hp,maxHealth:hp,shield:extra.bellFoe?42:80,faction:extra.bellFoe?'Rheinland Military':'IMG',gunIndex:extra.bellFoe?5:4,r:8,scale:3,fire:1.3,...extra,...saved});
+ if(role==='quill'&&s.leg==='convoy'&&(saved?.dispatch||!saved&&p.port==='Bellwether Mine')){
+  const port=bellPort(),b=berthFrame(port),d=saved?.dispatch;
+  e.bellDeparture=true;e.docked=d?.phase!=='launch';delete e.dispatch;
+  e.npcPort={port:port.id,committed:true,ticket:++portQueueTicket,phase:'launchqueue',age:0,duration:0,axis:b.axis,berthRoute:{frame:b}};
+  if(d?.phase==='launch'){
+   Object.assign(e.npcPort,{phase:'launch',age:d.age,duration:d.duration,launchDelay:d.delay,velocity:[0,0,0],start:b.inside,end:b.exit,yaw:e.yaw,pitch:e.pitch,roll:e.roll});
+   port.shutterCycle={start:worldClock+d.start,from:d.from,until:worldClock+d.until};
+  }else{e.pos=b.inside.slice();e.vel=[0,0,0];}
+ }
  if(saved?.lane){const lane=escapeLane(saved.lane.route,saved.lane.leg);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.mate};delete e.lane}
+}
+function bellDispatchSave(e){
+ const d=e.npcPort;if(!e.bellDeparture||!d)return null;
+ if(d.phase!=='launch')return {phase:'launchqueue'};
+ const cycle=bellPort().shutterCycle;
+ return {phase:d.phase,age:d.age,duration:d.duration,delay:d.launchDelay,from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock};
+}
+function advanceBellDeparture(e,dt){
+ if(!e.bellDeparture||bellLeg()!=='convoy'||bellState().phase!=='start')return false;
+ if(e.npcPort)return updateNpcPort(e,dt);
+ const port=bellPort();if(!port)return false;
+ const frame=berthFrame(port),rally=mountToWorld([95,45,240],frame.exit,frame.basis,1);
+ const remaining=dist(e.pos,rally);
+ steerPatrol(e,rally,Math.min(60,remaining*1.4),dt);
+ return true;
 }
 function snapshotBell(){
  const s=p?.mission?.bellFlight;if(!s||s.leg!==bellLeg()||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
- for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pendingLane:e.pendingLane||null,
+ for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
  if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,route:e.laneRoute,leg:e.laneLeg}}else delete s.transit;
@@ -151,12 +238,22 @@ function resumeBellLane(){
  }
  const e=escapeLane(saved.route,saved.leg);if(e)transit={...saved.motion,e,gate:e.id};
 }
+function oreApproachPoint(frame){
+ const axis=frame.gateAxis,offset=V.sub(flight.pos,frame.pos),along=V.dot(offset,axis);
+ const lateral=V.sub(offset,V.mul(axis,along)),side=V.len(lateral);
+ if(along>0&&side<frame.scale*3){
+  const right=V.basis(frame.yaw,frame.pitch)[0];
+  return V.add(frame.pos,V.add(V.mul(right,(V.dot(lateral,right)<0?-1:1)*140),V.mul(axis,90)));
+ }
+ if(along>=0||along>-180&&side>frame.scale*1.5)return V.sub(frame.pos,V.mul(axis,240));
+ return V.add(frame.pos,V.mul(axis,140));
+}
 function bellObjective(){
  const s=bellState();
  if(s.leg==='station'){
   if(s.phase==='start')return bellLane();
-  if(s.phase==='lamp')return bellMark('Bellwether channel light',bellLamp);
-  return s.phase==='battle'?bellFoes()[0]||bellPort():bellMark('Bellwether pressure doors',V.add(bellPosition,[0,180,500]));
+  if(s.phase==='lamp')return world.find(e=>e.channelLamp);
+  return s.phase==='battle'?bellFoes()[0]||bellPort():bellMark('Bellwether pressure doors',navigationPoint(bellPort()));
  }
  if(s.leg==='inbound')return bellLane()||laneRoutePort('Leeds');
  if(s.phase==='start')return bellShip('quill');
@@ -166,19 +263,20 @@ function bellObjective(){
  return bellHole();
 }
 function selectBell(){const e=bellObjective();if(e)focusId=objectiveId=e.id}
-function bellRaiders(n,at,heavy=false){
+function bellRaiders(n,at,heavy=false,basis=V.basis()){
  const phase=bellState().phase,key=phase==='challenge'?'battle':phase;
- if(heavy)bellActor(key+'-gun','Directorate interdiction gunboat',35,V.add(at,[210,35,260]),520,{bellFoe:true,gunboat:true,capital:true,blockadeFoe:true,scale:13,r:30,gunIndex:reliefGunIndex()});
- for(let i=0;i<n;i++)bellActor(key+'-'+i,'Directorate interceptor '+(i+1),15,V.add(at,[(i%3-1)*150,i%2?70:-50,120+i*88]),112,{bellFoe:true,bellSlot:i});
+ if(heavy)bellActor(key+'-gun','Directorate interdiction gunboat',35,mountToWorld([210,35,260],at,basis,1),520,{bellFoe:true,gunboat:true,capital:true,blockadeFoe:true,scale:13,r:30,gunIndex:reliefGunIndex()});
+ for(let i=0;i<n;i++)bellActor(key+'-'+i,'Directorate interceptor '+(i+1),15,mountToWorld([(i%3-1)*150,i%2?70:-50,120+i*88],at,basis,1),112,{bellFoe:true,bellSlot:i});
 }
 function buildBell(){
  const s=bellState(),m=p.mission,base=s.leg==='inbound'?world.find(e=>e.kind==='hole'&&e.destination==='Dublin')?.pos||flight.pos:bellPosition;
  if(s.leg==='station'){
-  if(!bellPort())add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,health:1800,maxHealth:1800,shield:190});
+  if(!bellPort())addBellMine();
   bellPort().bellActive=true;
   if(s.phase==='battle'||s.phase==='challenge'){
    if(s.station)[bellPort().health,bellPort().shield]=s.station;
-   bellRaiders(5,V.add(bellPosition,[150,70,350]),true);
+   const frame=berthFrame(bellPort());
+   bellRaiders(5,mountToWorld([-150,70,370],frame.mouth,frame.basis,1),true,frame.basis);
    for(let i=0;i<3;i++)bellActor('mine'+i,'Pike’s mine watch '+(i+1),26,V.add(bellPosition,[i*110-100,45,-140]),250);
   }
  }else{
@@ -229,6 +327,7 @@ function bellOpponent(e){
  return null;
 }
 function moveBell(e,dt){
+ if(advanceBellDeparture(e,dt))return true;
  if(bellLeg()==='station'&&bellState().phase==='challenge')return true;
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
@@ -236,7 +335,15 @@ function moveBell(e,dt){
   if(l&&dist(e.pos,l.pos)>140){steerPatrol(e,l.pos,520,dt);return true}
   delete e.pendingLane;if(l&&startNpcLane(e,l))return true;
  }
- if(e.gunboat){const victim=bellOpponent(e);if(victim){if(dist(victim.pos,e.pos)>460)steerPatrol(e,victim.pos,48,dt);if(dist(victim.pos,e.pos)<1100)updateDefenseBattery(e,victim,dt)}return true}
+ if(e.gunboat){
+  const victim=bellOpponent(e);
+  if(victim){
+   const aim=victim.bellStation?{id:victim.id,pos:berthFrame(victim).mouth}:victim;
+   if(dist(aim.pos,e.pos)>460)steerPatrol(e,aim.pos,48,dt);
+   if(dist(aim.pos,e.pos)<1100)updateDefenseBattery(e,aim,dt);
+  }
+  return true;
+ }
  if(e.bellFoe||bellOpponent(e))return false;
  if(e.bellRole==='quill'){
   const s=bellState();
@@ -264,10 +371,22 @@ function bellLoss(e,credit){
  if(credit&&e.bellFoe&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
  if(focusId===e.id||objectiveId===e.id)selectBell();save();return true;
 }
-function updateBell(dt){
+function updateBell(dt,from){
  const s=bellState();s.time+=dt;speakBell();
  if(s.leg==='station'){
-  if(s.phase==='start'){bellCall('lane');if(s.time>10)bellCall('coat','invitation');const frame=bellLane();if(frame&&dist(flight.pos,frame.pos)<180)exitBellLane(frame)}
+  if(s.phase==='start'){
+   bellCall('lane');if(s.time>10)bellCall('coat','invitation');
+   const frame=bellLane();
+   const crossing=frame&&from?gateCrossingFraction(from,flight.pos,frame):null;
+   if(crossing!==null){
+    const radius=dist(V.mix(from,flight.pos,crossing),frame.pos);
+    if(radius<frame.scale*1.89){
+     const flyingCourse=flight.auto===frame.id;
+     exitBellLane(frame);
+     if(flyingCourse){flight.auto=bellObjective().id;flight.autoMode='goto';}
+    }else if(radius<320)notify('Missed ore ring '+(s.section+1)+' · circle back and cross through the opening.');
+   }
+  }
   if(s.phase==='lamp'&&dist(flight.pos,bellLamp)<420)setBellPhase('approach');
   if(s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){setBellPhase('challenge');bellCall('demand','refuseBoarding')}
   else if(s.phase==='challenge'&&s.time>=18){setBellPhase('battle');bellCall('openFire','mayday','help')}
@@ -275,7 +394,7 @@ function updateBell(dt){
  }else if(s.leg==='convoy'){
   const q=bellShip('quill');if(!q)return;
   if(s.phase==='start'){
-   bellCall('rendezvous');if(dist(flight.pos,q.pos)<350&&s.time>3){setBellPhase('run');bellCall('phase','oil')}
+   bellCall('rendezvous');if(!q.npcPort&&dist(flight.pos,q.pos)<350&&s.time>3){setBellPhase('run');bellCall('phase','oil')}
   }else if(s.phase==='run'&&dist(flight.pos,bellAmbush)<950&&dist(q.pos,bellAmbush)<1250){
    s.contact=q.pos.slice();setBellPhase('ambush');bellCall('siege','screen');
    effect3D('shield',q.pos,27);q.driveOut=true;

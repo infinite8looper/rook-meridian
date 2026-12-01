@@ -27,14 +27,19 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(hasFixedBerth(e))renderBerth(e,r,t);
+ if(e.channelLamp){
+  const lamp=V.add(e.pos,[0,.81*e.scale,0]),pulse=Math.max(0,Math.cos(t*3.4))**5;
+  if(range<13000){r.mesh('bell-channel-beacon',Landmarks.channelBeacon,e.pos,e.scale,rot);r.glow(lamp,'#8ee9ff',4+pulse*(6+Math.min(46,range*.005)));}
+  continue;
+ }
  if(e.oreFrame!==undefined){
-  if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,1.36,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
+  if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,2.4,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
   continue;
  }
  if(e.bellCharge){
   if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}continue;
  }
- if(e.bellStation){r.mesh('bell-ore-shell',()=>Landmarks.researchLab(true),e.pos,e.scale,rot,3);r.mesh('bell-ore-docks',Landmarks.bellOreWorks,e.pos,e.scale,rot);continue}
+ if(e.bellStation){visitBellHardware(e,r,rot);continue}
  if(e.wagerGate!==undefined){
   const active=wagerIsRunning()&&wagerState().passed===e.wagerGate;
   if(range<8500||active){

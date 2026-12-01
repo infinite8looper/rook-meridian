@@ -58,22 +58,27 @@ function drawCanvasField(r,f){
  ctx.restore();
 }
 
+function gateCrossingFraction(from,to,gate){
+ const a=V.dot(V.sub(from,gate.pos),gate.gateAxis),b=V.dot(V.sub(to,gate.pos),gate.gateAxis);
+ return a<0&&b>=0?-a/(b-a):null;
+}
 function gateRotorBasis(e,field){
  const angle=field.phase*.12+field.charge*field.charge*1.4;
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
+function navigationFrameMesh(e){return e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
  const lane=e.kind==='lane',bound=e.scale*(lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
  const basis=V.basis(e.yaw,e.pitch,e.roll);
- const frame=orientedMeshContact(lane?Models.tradeLane():Models.gate(),e.pos,basis,e.scale,from,axis,limit);
- if(lane)return frame;
+ const frame=orientedMeshContact(navigationFrameMesh(e),e.pos,basis,e.scale,from,axis,limit);
+ if(lane||e.oreAid)return frame;
  const rotor=gateRotorBasis(e,gateFieldState(e,worldClock));
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
 function transitPilotContact(e,sweep){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
- if(e.kind==='lane')return sweep.mesh(Models.tradeLane(),e.pos,basis,e.scale);
+ if(e.kind==='lane'||e.oreAid)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
  const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);
  const rotor=sweep.mesh(Models.gateRotor(),e.pos,gateRotorBasis(e,gateFieldState(e,worldClock)),e.scale);
  return rotor&&(!frame||rotor.distance<frame.distance)?rotor:frame;

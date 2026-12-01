@@ -215,7 +215,7 @@ function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1)
  }
  else {transitionCover(0);s.done()}
 }
-function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;updateRadio(dt);for(const e of world)if(!e.dead&&e.npcPort)updateNpcPort(e,dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;updateRadio(dt);for(const e of world)if(!e.dead){if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
@@ -300,7 +300,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
-  }else if(e.kind==='gate'||e.kind==='lane'){
+  }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }

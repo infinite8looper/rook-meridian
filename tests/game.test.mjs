@@ -252,6 +252,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.bellFlight){
    for(let i=0;i<100&&step()===stage;i++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
+    if(goal?.oreFrame!==undefined){flight.pos=V.add(goal.pos,V.mul(goal.gateAxis,10));updateBell(1,V.sub(goal.pos,V.mul(goal.gateAxis,10)));continue}
     if(goal?.kind==='lane'){exitBellLane(goal);continue}
     if(bellCrossing(goal)){flight.pos=V.add(goal.pos,[0,45,0]);interact(goal);while(transit)updateTransit(.2);continue}
     if(goal)flight.pos=V.add(goal.pos,[0,70,0]);
@@ -1912,7 +1913,9 @@ test('older wager pilots keep their gate count, defeated mine attackers and surv
 
 test('Bellwether station damage and cleared mining charges survive reload and a destroyed station restarts its defense',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});
- spawnLocal();enterFlight();setBellPhase('battle');hitBellStation(bellPort(),350,350,'explosive',false);
+ spawnLocal();enterFlight();setBellPhase('battle');
+ const hauler=world.find(e=>e.kind==='traffic'&&!e.mission);if(queueNpcBerth(hauler,bellPort()))throw Error('Civilian admitted during the defense');
+ hitBellStation(bellPort(),350,350,'explosive',false);
  const previous=bellPort().health,charge=world.find(e=>e.bellCharge);detonateBellCharge(charge);
  p=JSON.parse(JSON.stringify(p));spawnLocal(true);`);
  assert.ok(run('previous<1800&&previous>0&&bellPort().health===previous'));
@@ -1920,6 +1923,21 @@ test('Bellwether station damage and cleared mining charges survive reload and a 
  run("hurt(bellShip('battle-0'),1e5);const kills=p.kills;hitBellStation(bellPort(),1e5,1e5,'explosive',false)");
  assert.equal(run('bellFoes().length'),6);assert.equal(run('bellPort().health'),1800);
  run("hurt(bellShip('battle-0'),1e5)");assert.equal(run('p.kills'),run('kills'));
+});
+
+test('the Directorate battery traverses onto the closed freight lock and damages the defended station',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});
+  spawnLocal();enterFlight();setBellPhase('battle');const mine=bellPort(),frame=berthFrame(mine),gunboat=bellFoes().find(e=>e.gunboat);
+  world=[mine,gunboat];const initial=mine.shield+mine.health,apply=applyProjectileImpact;let shutterHits=0;
+  applyProjectileImpact=(bolt,hit)=>{
+   if(hit.entity===mine&&bolt.source===gunboat.id){
+    const off=V.sub(hit.point,frame.mouth),depth=V.dot(off,frame.axis);
+    if(depth<0&&depth>-8&&Math.abs(V.dot(off,frame.basis[0]))<30&&Math.abs(V.dot(off,frame.basis[1]))<12)shutterHits++;
+   }
+   apply(bolt,hit);
+  };
+  for(let i=0;i<720&&shutterHits<2;i++)updateFlight(1/60);`);
+ assert.ok(run("shutterHits>=2&&mine.shield+mine.health<initial&&shutterOpening(mine)===0"));
 });
 
 test('Quill needs the gunboat cleared and his transport at the hole, and lost pilots are remembered at home',()=>{
@@ -1953,9 +1971,73 @@ test('Wager shipyard hulls expose model hardpoints, local dealers and separate b
  assert.ok(run('dist(beams[1][1],beams[3][1])<1e-8&&rock.hp===50-saw.damage'));
 });
 
+test('ore rings reject reverse crossings and flybys, and their actual rims stop ships and shots',()=>{
+ const run=game();const result=run(`(()=>{
+  p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});
+  spawnLocal();enterFlight();const gate=bellLane(),b=V.basis(gate.yaw,gate.pitch),local=(x,z)=>mountToWorld([x,0,z],gate.pos,b,1);
+  world=[gate];flight.direction=b;const pass=(x,start,end)=>{flight.pos=local(x,end);updateBell(.1,local(x,start))};
+  pass(0,45,-45);pass(51,-45,45);pass(0,-95,-5);
+  const before=bellState().section,ray=x=>projectileImpact({who:'player'},local(x,-75),local(x,75));
+  const rim=ray(54),open=ray(0);const cast=x=>{const pos=local(x,75),f={...flight,pos,direction:b};return transitPilotContact(gate,fittedPilotSweep(local(x,-75),pos,f))};
+  const graze=cast(54),clear=cast(0);pass(0,-80,80);
+  return [before,bellState().section,rim?.entity===gate,!!graze,open,clear];
+ })()`);assert.deepEqual(Array.from(result),[0,1,true,true,null,null]);
+});
+
+test('Go To recovers the approach side and threads all five unpowered ore frames',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});
+  spawnLocal();enterFlight();const first=bellLane();flight.pos=V.add(first.pos,V.mul(first.gateAxis,400));
+  world=world.filter(e=>e.oreAid||e.bellStation||e.wagerShip);spawnClock=1e6;maneuver('goto',first);
+  for(let i=0;i<1800&&bellState().phase==='start';i++)updateFlight(1/30);`);
+ assert.ok(run("bellState().phase==='lamp'&&bellState().section===5&&getE(flight.auto)?.channelLamp&&flight.lastHit<0"));
+});
+
+test('the Bellwether weighhouse tracks a real ore skip with moving collision geometry',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:'Bellwether Mine',mission:{source:'story',index:5,step:4,n:0,wagerRevision:1,system:'Dublin',bellLine:4}});
+  spawnLocal();const mine=bellPort(),rot=V.basis(mine.yaw,mine.pitch,mine.roll);worldClock=0;stationPage('bellWindow-hoist');
+  const pose=bellHoistPose(mine,rot,1),goal=V.mix(pose.skip,pose.trolley,.33);
+  const matches=V.dot(renderer.cam.basis[2],V.unit(V.sub(goal,renderer.cam.eye)))>.99999;
+  const sample=mountToWorld([24,-6,0],pose.skip,rot,1),inward=V.mul(rot[0],-1);
+  const ray=()=>berthSurface(mine,sample,inward,30);const solid=ray();worldClock+=12;const away=ray();
+  stationPage('bell');`);
+ assert.ok(run("matches&&solid&&solid.distance<24&&!away&&p.mission.bellLine===4&&lastPortTab==='bell'"));
+});
+
+test('a travelling ore skip pushes a stationary fitted hull and clears a ship beneath it',()=>{
+ for(const height of [-.05,-.72]){
+  const run=game();const result=run(`(()=>{
+   p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',mission:{source:'story',index:5,step:4,n:0,wagerRevision:1,system:'Dublin'}});
+   spawnLocal();enterFlight();const mine=bellPort(),rot=V.basis(mine.yaw,mine.pitch,mine.roll);world=[mine];
+   const center=bellHoistPose(mine,rot,1,2.3).skip,start=mountToWorld([0,${height},0],center,rot,mine.scale);
+   flight.pos=start.slice();flight.vel=[0,0,0];flight.direction=rot;worldClock=0;
+   for(let i=0;i<180&&V.len(flight.vel)<.01;i++){worldClock+=1/60;sweepFlightSolids(flight.pos,flight.pos,1/60);}
+   return [dist(start,flight.pos),V.len(flight.vel)];
+  })()`);
+  if(height>-.1)assert.ok(result[0]>.05&&result[1]>1);else assert.deepEqual(Array.from(result),[0,0]);
+ }
+});
+
+test('Quill keeps his launch reservation, position and shutter travel across a docked save',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:'Bellwether Mine',quillAgreed:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:1,system:'Dublin'}});
+  mountViewer=()=>{};spawnLocal();mode='station';stationPage('bellWindow-berth');
+  let mine=bellPort(),q=bellShip('quill');const b=berthFrame(mine),start=q.pos.slice();
+  updatePortDeparture(.05);updatePortDeparture(shutterTravelTime*.45);
+  const opening=shutterOpening(mine),age=q.npcPort.age,position=q.pos.slice();
+  const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);save();startPilot('classic');
+  mine=bellPort();q=bellShip('quill');const restored=shutterOpening(mine);
+  if(dist(position,q.pos)>1e-7||Math.abs(age-q.npcPort.age)>1e-7)throw Error('Freight launch restarted');
+  launch();const waiting=!!flight.portRequest&&!flight.sequence;
+  for(let i=0;i<250&&mode==='station';i++)updatePortDeparture(.05);
+  if(!flight.sequence)throw Error('Pilot never received clearance');
+  for(let i=0;i<250&&mode==='approach';i++)approachFrame(.05);
+  q=bellShip('quill');`);
+ assert.ok(run("opening>.1&&opening<.9&&Math.abs(opening-restored)<1e-7&&dist(start,b.inside)<1e-7&&waiting"));
+ assert.ok(run("mode==='flight'&&bellLeg()==='convoy'&&q.health===950&&!q.npcPort&&dist(q.pos,flight.pos)>100&&world.filter(e=>e.bellRole==='quill').length===1"));
+});
+
 test('the Bellwether ore frames lead the pilot through open space before the Directorate demands Quill',()=>{
  const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,wagerRevision:1,step:3,n:0,system:'Dublin'}});spawnLocal();enterFlight();const s=bellState();
- const frames=world.filter(e=>e.oreFrame!==undefined);for(const f of frames){flight.pos=f.pos.slice();updateBell(.1)};`);
+ const frames=world.filter(e=>e.oreFrame!==undefined);for(const f of frames){flight.pos=V.add(f.pos,V.mul(f.gateAxis,50));updateBell(.1,V.sub(f.pos,V.mul(f.gateAxis,50)))};`);
  assert.equal(run("frames.length===5&&frames.every(e=>!e.mate&&e.kind==='waypoint')&&!transit"),true);
  assert.equal(run('s.phase'),'lamp');
  run("flight.pos=bellLamp.slice();updateBell(.1);flight.pos=V.add(bellPosition,[0,0,2500]);updateBell(1)");
@@ -2781,7 +2863,7 @@ test('a freighter starting between the cranes clears the gantry before its visit
 });
 
 test('campaign berths clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
- for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Battleship Wager',32,104,'wagerShip'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier'],['Yukawa Shipyard',45,277,'yardGantry']]){
+ for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Battleship Wager',32,104,'wagerShip'],['Bellwether Mine',90,98,'bellStation'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier'],['Yukawa Shipyard',45,277,'yardGantry']]){
   const model=['Battleship Platte','Battleship Wager'].includes(name)?36:37;
   const portData={scale,r,model,yaw:.62,pitch:.15,roll:-.28,carrier:flag==='wagerShip'||flag==='carrier',[flag]:true};
   const run=game();const result=run(`(()=>{

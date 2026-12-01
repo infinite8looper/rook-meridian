@@ -189,7 +189,7 @@ function buildStage(announce=true){
  if(st.bondedManifest){e=buildCustoms()}else if(st.kind==='scan'){e=add('beacon',st.targetName||'Signal beacon',forwardPoint(410,10,6),{r:12,scale:5,mission:true})}
  if(st.kind==='salvage'){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});if(!e)e=pod}}
  if(st.kind==='escort'&&!convoy&&!st.barrera){const savedEscort=escortState();e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
- if(st.bellFlight&&!p.port){world=world.filter(q=>!q.pastBell);e=buildBell()}
+ if(st.bellFlight&&(!p.port||st.bellFlight==='convoy'&&p.port==='Bellwether Mine')){world=world.filter(q=>!q.pastBell);e=buildBell()}
  if(st.kind==='wagerRace')e=buildWagerRace();
  if(st.kind==='race'&&m.source==='job'){e=buildCourierCourse(m,st)}
  else if(st.kind==='race'){const total=st.count||6;let j=m.n;let base=V.basis(flight.yaw,flight.pitch);for(let i=j;i<total;i++){let k=i-j+1;let way=forwardPoint(225*k,Math.sin(k*1.1)*Math.min(85,k*28),Math.sin(k*.9)*32);let ring=add('ring',(st.targetName||'Race gate')+' '+(i+1)+' / '+total,way,{r:45,scale:18,mission:true,seq:i,yaw:flight.yaw});if(!e)e=ring}ringTime=Math.max(24,(total-j)*8.5);}
@@ -620,7 +620,7 @@ function updateFlight(dt){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
-  if(port)stop=stationary?6:0;
+  if(port||auto.oreAid)stop=stationary?6:0;
   if(f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
@@ -639,7 +639,7 @@ function updateFlight(dt){
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
- const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
+ const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
@@ -745,7 +745,7 @@ function updateLocalWorld(dt,playerFrom){
  if(step()?.barrera&&p.mission.system===p.system)updatePassage(dt);
  if(['returnPatrol','cruiserRun'].includes(step()?.kind)&&p.mission.system===p.system)updateSunwardFlight(dt);
  if(step()?.stationDefense&&p.mission.system===p.system)updateDefense(dt);
- if(bellLeg()&&p.mission.system===p.system)updateBell(dt);else if(p.mission?.bellCalls)speakBell();
+ if(bellLeg()&&p.mission.system===p.system)updateBell(dt,playerFrom);else if(p.mission?.bellCalls)speakBell();
  if(wagerIsRunning())updateWagerRace(dt);
  if(expeditionLeg()&&p.system===p.mission.system)updateExpedition(dt);else if(p.mission?.quillRevision||p.mission?.krellRevision||p.mission?.yardRevision||p.mission?.archRevision||p.mission?.kesselRevision||p.mission?.rescueRevision||p.mission?.lairRevision||p.mission?.evacRevision)speakExpedition();
  if(outlawStage()&&p.mission.system===p.system)updateOutlaw(dt);

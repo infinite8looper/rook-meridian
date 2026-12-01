@@ -96,4 +96,12 @@ The Slate custody scene uses curved crew meshes, articulated shoulders, cloth li
 
 Go To now measures the target direction against the ship’s own right and up axes. From 85 degrees above or below level, a fix ten degrees across the pole stays directly ahead through the turn. Regression coverage also retains manual loops, inverted saves and yaw at the zenith.
 
-The Wager in Greenwater receives ships through starboard shutters beneath its observation gallery. The equipped Bale clearance sweep includes the bay, hull and upper gallery. The concourse and Hollis’s table both lead to three windows onto the loaded course. Returning to the table retains the current line. The screenshots in the README show an actual arrival and the finish-line window. Bellwether Mine still needs a fitted entrance, an approach clearance survey and a window view of its ore works.
+The Wager in Greenwater receives ships through starboard shutters beneath its observation gallery. The equipped Bale clearance sweep includes the bay, hull and upper gallery. The concourse and Hollis’s table both lead to three windows onto the loaded course. Returning to the table retains the current line. The screenshots in the README show an actual arrival and the finish-line window.
+
+## Bellwether Mine
+
+The five unpowered ore frames score forward plane crossings inside their apertures. Go To recovers the approach side of a missed frame and follows the remaining rings to the physical channel light. The frames, beacon and working ore skips have mesh contacts. A travelling skip can push a stationary ship. The gunboat aims at the mine’s freight lock and clearance stays closed through the challenge and battle.
+
+The weighhouse looks onto the ore hoist, the channel and the freight berth. Quill’s conversation resumes at the same line after a visit. Once he agrees, the Long Measure queues to launch from the pressure doors and waits clear of the pilot’s exit before the convoy rendezvous. A docked save keeps the transport’s position, hull, dispatch time and door travel. The README captures the Bale on final and Quill departing below the windows.
+
+The next campaign port in this pass is Wick. Audit the survey dock before and after the dig fracture, the positions of its moving fragments and the visible escape corridor. The broader story, equipment, room and collision audits remain open.

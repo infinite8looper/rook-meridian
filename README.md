@@ -249,9 +249,15 @@ Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 
 
 ![Rook approaching gate sixteen in the Greenwater copper tailings](docs/screenshots/wager-circuit.webp)
 
-Five unpowered ore-lane rings mark the way to the minefield. Fly through under your own power. At **Bellwether Mine**, a gunboat demands that Orla Pike surrender her passenger. Get it off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
+Five unpowered ore-lane rings mark the way to the minefield. Cross each opening toward the mine. You can fly the lane yourself or select its first ring and engage **Go To**. A flashing blue channel light marks the turn through the spoil heaps. At **Bellwether Mine**, a gunboat demands that Orla Pike surrender her passenger. Get it off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
 
 ![Quill challenging Rook to prove that Senet sent him](docs/screenshots/bellwether-interrogation.webp)
+
+From the loading apron, visit the weighhouse to watch the ore skips or look down on the freight berth. Once Quill agrees to leave, the *Long Measure* takes the first clearance. You can watch it clear the doors before launching to join it.
+
+| Landing at Bellwether | Quill leaving with his instruments |
+| --- | --- |
+| ![The Bale turning into Bellwether’s illuminated pressure lock](docs/screenshots/bellwether-pressure-lock.webp) | ![The Long Measure crossing the apron outside the weighhouse](docs/screenshots/bellwether-freight-launch.webp) |
 
 Escort Quill’s *Long Measure* and the mine watch through two separate interceptions. If a pilot dies, the survivors carry that news to Greyhaven. In Tobin’s shop, Senet finally gets to ask why Quill let her believe he was dead. Tobin has to decide whom he’ll let through his own front door.
 

@@ -293,24 +293,29 @@ function pilotModelRadius(){
  }
  return pilotModelRadii.get(mesh);
 }
-function sweepFlightSolids(from,to){
+function sweepFlightSolids(from,to,dt=0){
  const travel=dist(from,to),moving=travel>1e-6;
  const pilotBound=Math.max(16,pilotModelRadius()+4);
- let sweep=null,first=null;
+ let sweep=null,first=null,hoist=null;
  for(const e of world){
   if(e.dead)continue;
-  const port=hasFixedBerth(e),ring=e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
+  const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
   if(!port&&!ring&&!rock&&!slip)continue;
   const bound=port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
   if(moving)sweep??=fittedPilotSweep(from,to);
   let hit;
-  if(port)hit=berthPilotContact(e,from,to,travel,sweep);
+  if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
+  if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);
   else if(ring)hit=transitPilotContact(e,sweep);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
   else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);
   if(hit&&(!first||hit.distance<first.distance))first=hit;
  }
- if(first)resolveHullImpact(from,V.unit(V.sub(to,from)),first);
+ if(hoist&&(!first||hoist.fraction*travel<first.distance)){
+  flight.vel=V.sub(flight.vel,hoist.velocity);
+  resolveHullImpact(hoist.start,V.unit(V.sub(to,hoist.start)),hoist.hit);
+  flight.vel=V.add(flight.vel,hoist.velocity);
+ }else if(first)resolveHullImpact(from,V.unit(V.sub(to,from)),first);
 }
