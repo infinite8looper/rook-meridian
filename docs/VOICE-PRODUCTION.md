@@ -152,3 +152,9 @@ For a listening pass, compare Tobin’s two blockade replies, Quill asking Anja 
 ## Quiet Landing night shift
 
 The Glass Heron adds 73 recorded character lines across the station meetings, raid, convoy and return visits. Sumi Hara has her own synthetic reference. Listen to her account of Masu and Iri alongside the corresponding visit at the coat pegs. The ship computer also has a recording for the Night Watch Punch discovery. The active catalog now covers 946 lines across 43 identities. [Installed takes](voice-review.html)
+
+## The governor’s retreat
+
+Governor Takase and Aki Noda each have an original synthetic reference. The sortie and its station scenes have 80 prerecorded lines. Another eight lines cover the coat pegs after Onda’s death and the supper visit with Sumi. The active catalog contains 1,025 recordings across 45 identities. [Installed takes](voice-review.html)
+
+Listen to Onda’s private briefing in game, then compare the governor asking about Onda’s father with Sumi’s account for the night shift. The briefing’s ten clips played to completion in Chrome at their native speed. The remaining performances still need a listening review.

@@ -3,6 +3,15 @@ let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 function entityRayHit(from,axis,e,margin=0){
  if(e.kind==='lane')return laneRayHit(from,axis,e);
+ if(e.special==='arch')return archSurfaceHit(from,axis,e);
+ if(e.archCruiser){
+  const b=V.basis(e.yaw,e.pitch||0);let best=null;
+  for(const z of [-1.48,-.75,0,.75,1.44]){
+   const center=mountToWorld([0,.13,z],e.pos,b,e.scale),hit=raySphere(from,axis,center,e.scale*(Math.abs(z)>1?.42:.59)+margin);
+   if(hit!==null&&(best===null||hit<best))best=hit;
+  }
+  return best;
+ }
  if(!e.prisonTransport)return raySphere(from,axis,e.pos,e.r+margin);
  // Adjacent pressure decks form a long, narrow hull. Shots beside the
  // amidships section pass through clear space.

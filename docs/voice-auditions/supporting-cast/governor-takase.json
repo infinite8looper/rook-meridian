@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1012364842,
+  "record": {
+    "key": "Governor Takase\nLeave the prisoners with me. And close that door properly. There\u2019s a draft.",
+    "line": "Leave the prisoners with me. And close that door properly. There\u2019s a draft.",
+    "speaker": "Governor Takase",
+    "text": "Leave the prisoners with me. And close that door properly. There\u2019s a draft.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Governor Takase",
+      "slot": 3615487551,
+      "direction": "An older Japanese man with a smooth resonant speaking voice. Courteous, measured and quietly amused, with precise English diction. A slight breath before a personal question."
+    },
+    "audition_seed": 1012364842
+  }
+}

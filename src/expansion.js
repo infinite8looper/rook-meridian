@@ -115,3 +115,10 @@ const shorePunch={id:'quiet-landing-shore-punch',name:'Night Watch Punch',system
  lore:'Four worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day’s pay for clocking in late.'};
 Universe.artifacts.push(shorePunch);
 Universe.goods.push({name:shorePunch.name,base:shorePunch.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:shorePunch.lore});
+
+Universe.ships.push({...Universe.ships[12],name:'Lintel',registry:'Lintel',model:44,maker:'Silver Spire Works',role:'Heavy strike fighter',
+ yards:['Kyoto Base','Ryuku Base'],hull:425,shield:235,speed:98,turn:1.22,cargo:32,mounts:4,turrets:1,weaponClass:7,
+ repairCapacity:22,price:52800,livery:'#ac623e',expansion:true,
+ description:'Silver Spire pilots built their strike craft around two armored engine beds. The low center cockpit and split nose give the pilot a view between the forward rails on a steep launch approach.'});
+Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,damage:248,tracking:.21,ammoPrice:270,price:4320,
+ yards:['Kyoto Base','Ryuku Base'],expansion:true,description:'A Silver Spire strike torpedo for exposed power feeds and large, slow targets. Its heavy casing trades turning ability for a harder impact.'});

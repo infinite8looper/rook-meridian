@@ -11,6 +11,7 @@ const EnvironmentZones={
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
  'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850],['Wager tailings','dust',[23450,630,-12730],12200],['Bellwether spoil field','dust',[40600,-320,-25500],10800]],
  'New Tokyo':[['Winter Debris','minefield',[-2100,120,-1750],950]],
+ 'Tohoku':[['Silver Spire dust','haze',[-20900,620,-17900],15700],['Lower retreat cloud','haze',[11900,-300,10600],10300]],
  'Honshu':[['Night watch cloud','haze',[-21800,640,-13900],16100],['Westward veil','haze',[2100,670,30700],10700]],
  'Chugoku':[['Brass Spire rock field','haze',[-7400,730,17100],9700]],
  'Hokkaido':[['Pale Drift','nebula',[-1750,150,-1400],1250]],

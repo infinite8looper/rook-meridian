@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1808689655,
+  "record": {
+    "key": "Aki Noda\nI had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready.",
+    "line": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready.",
+    "speaker": "Aki Noda",
+    "text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    },
+    "audition_seed": 1808689655
+  }
+}

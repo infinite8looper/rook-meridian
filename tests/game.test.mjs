@@ -45,7 +45,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),56);assert.equal(run('U.guns.length'),209);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),57);assert.equal(run('U.guns.length'),209);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -110,12 +110,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===5)p.rank=11;
  if(p.slot==='classic'&&chapter===7)p.rank=14;
  if(p.slot==='classic'&&chapter===8)p.rank=16;
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base'}startMission('story',chapter)}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(yardRoom()&&p.mission?.index===7){
+  if(mode==='station'){if(archRoom()&&p.mission?.index===8){
+   const before=p.mission.step;showArchRoom();for(let i=0;i<35&&p.mission?.step===before;i++){const key=archLines(archRoom())[p.mission.archLine||0];archRoomAction(key==='choose'?'handle':'next')}
+   if(!p.mission||p.mission.step!==before)completedSteps++;continue;
+  }if(yardRoom()&&p.mission?.index===7){
    const before=p.mission.step;showYardRoom();
    for(let i=0;i<20&&p.mission?.step===before;i++){const key=yardLines(yardRoom())[p.mission.yardLine||0];yardRoomAction(key==='choiceEnd'?'lend':'next')}
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
@@ -258,6 +261,16 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.arch){
+   for(let i=0;i<300&&step()===stage;i++){
+    const s=expeditionState(),goal=archObjective();if(!goal)throw Error('Missing Arch objective '+s.phase);flight.pos=goal.pos.slice();
+    if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
+    if(goal===archBerth()){dockAt(goal);continue}
+    if(['patrol','siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
+    updateArchFlight(1);updateRadio(1);
+   }
+   if(step()===stage)throw Error('Arch stalled '+expeditionLeg()+'/'+expeditionState().phase);
+  }
   else if(stage.yard){
    for(let i=0;i<900&&step()===stage;i++){
     const s=expeditionState(),goal=yardObjective();if(!goal)throw Error('Missing yard objective '+s.leg+'/'+s.phase);
@@ -1868,7 +1881,7 @@ test('Onda requires independent earnings and a physical return to Brass Spire',(
  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:8,rank:15,heronSecured:true,system:'Honshu',port:'Yukawa Shipyard'});p.yardWorth=pilotWorth();spawnLocal();startMission('story',8)`);
  assert.equal(run('waitingForOnda()'),true);run("p.credits+=18000;startMission('story',8)");
  assert.equal(run('p.rank'),16);assert.equal(run('p.mission'),null);assert.equal(run('routeEnd'),'Chugoku');
- run("arrive('Chugoku');dockAt(yardPort());startMission('story',8)");
+ run("arrive('Chugoku');dockAt(yardPort());startMission('story',8);while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}");
  assert.equal(run('p.mission.index'),8);assert.equal(run('p.ondaCourse'),undefined);
 });
 test('shipyard retries retain rescued workers and lost wingmates and blend the release camera',()=>{
@@ -1880,4 +1893,66 @@ test('shipyard retries retain rescued workers and lost wingmates and blend the r
  run(`yardCheckpoint('release');const originCamera=chaseCam(0);let initialShot=heronCamera(originCamera);expeditionState().age=4;let fullShot=heronCamera(originCamera);renderer.cam=fullShot;leaveFlightBroadcast();`);
  assert.equal(run('dist(originCamera.eye,initialShot.eye)'),0);assert.ok(run('dist(fullShot.eye,originCamera.eye)')>50);
  assert.equal(run('heronCameraActive()'),false);assert.ok(run('!!flight.broadcastReturn'));
+});
+test('Arch surface sweeps hit the rock and leave the vertical service bore open',()=>{
+ const run=game();run("p.system='Tohoku';spawnLocal();const port=archPort(),bottom=V.add(port.pos,[0,-720,archBoreZ]),up=[0,1,0]");
+ assert.equal(run('entityRayHit(bottom,up,port)'),null);
+ assert.ok(Math.abs(run('entityRayHit(V.add(bottom,[100,0,0]),up,port)')-110)<.001);
+ assert.ok(Math.abs(run("entityRayHit(V.add(port.pos,[0,-390,archBoreZ]),[1,0,0],port)")-78)<.001);
+ run('flight.pos=V.add(port.pos,[74,-390,archBoreZ]);flight.vel=[22,0,0];collideArchRock(port)');
+ assert.ok(run('flight.pos[0]-port.pos[0]')<74);assert.ok(run('flight.vel[0]')<0);
+ run('flight.pos=V.add(port.pos,[0,-390,archBoreZ]);const before=flight.pos.slice();collideArchRock(port)');
+ assert.equal(run('dist(before,flight.pos)'),0);
+});
+test('gallery clearance requires the four individual feeds and retains damage, wing losses and credits across reload',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,system:'Tohoku',step:2,n:0,archRevision:1}});spawnLocal();enterFlight();archPhase('siege');
+ let west=expeditionShip('feed0'),east=expeditionShip('feed1');if(archActors('gunboat').length!==2||archActors('guard').length!==9||!expeditionShip('cruiser'))throw Error('Missing gallery defenses');hurt(west,9999);hurt(east,140);let health=east.health;hurt(expeditionShip('first1'),9999);
+ p.rep['Kusari Naval Forces']=-90;save();startPilot('classic');`);
+ assert.equal(run("expeditionShip('feed1').health"),run('health'));assert.equal(run("!!expeditionShip('feed0')"),false);
+ assert.equal(run('checkDocking(archPort())'),false);assert.equal(run("!!expeditionShip('first1')"),false);
+ run("hurt(expeditionShip('onda'),9999);let afterRetry=p.kills;for(const e of archActors('feed'))hurt(e,9999);updateArchFlight(.1)");
+ assert.equal(run('p.kills-afterRetry'),3);assert.equal(run('expeditionState().phase'),'berth');
+ assert.equal(run('p.mission.galleryOpen'),true);assert.equal(run('checkDocking(archPort())'),true);
+});
+test('former Arch contract saves retain patrol kills, generator kills and unlocked boarding',()=>{
+ for(const old of [0,1,2]){
+  const run=game(true);run(`let pilot=newPilot('classic');Object.assign(pilot,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,step:${old},n:2,system:'Tohoku'}});
+  let storage=JSON.stringify(pilot);localStorage.getItem=()=>storage;localStorage.setItem=(k,v)=>storage=v;startPilot('classic');save();startPilot('classic')`);
+  assert.equal(run('expeditionState().phase'),['patrol','siege','berth'][old]);
+  if(old===0)assert.equal(run("archActors('advance').length"),6);
+  else assert.equal(run("archActors('feed').length"),old===1?2:0);
+  assert.equal(run('p.mission.legacyReward'),15000);assert.equal(run('currentDef().reward'),0);
+ }
+});
+test('returning with the Folio preserves the conversation about the Isar and Sumi remembers Onda',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:8,heronSecured:true,ondaFell:true,archFolio:true,system:'Chugoku',port:null,
+ mission:{source:'story',index:8,system:'Chugoku',step:5,archRevision:1,n:0}});spawnLocal();enterFlight();archPhase('berth');p.mission.expeditionCalls=['isar','witness','back'];dockAt(yardPort());showArchRoom()`);
+ assert.equal(run('archRoom()'),'home');assert.match(run('ui.innerHTML'),/ordered the attack/);
+ run("archRoomAction('next')");assert.match(run('ui.innerHTML'),/those windows/);
+ assert.equal(run("yardVisitKeys().includes('afterPeg')"),true);
+});
+test('Silver Spire sells the relief wing hull and strike torpedo, with matching exterior hardpoints',()=>{
+ const run=game();run("p.system='Tohoku';p.port='Ryuku Base';spawnLocal();let hull=U.ships.find(s=>s.name==='Lintel'),launcher=U.secondaries.find(s=>s.name==='Keystone');");
+ assert.equal(run("dealerStock('ship').includes(U.ships.indexOf(hull))"),true);assert.equal(run("dealerStock('launcher').includes(U.secondaries.indexOf(launcher))"),true);
+ assert.equal(run('Models.ship(hull.model).hardpoints.length'),run('hull.mounts'));assert.equal(run('launcher.kind'),'torpedo');
+});
+test('a shaft course reload restores its current waypoint and preserves manual flight when disengaged',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,system:'Tohoku',step:2,archRevision:1,n:0}});
+ spawnLocal();enterFlight();archPhase('siege');steerArchApproach();flight.pos=archRouteFix(0).pos.slice();updateArchFlight(.1);save();startPilot('classic');`);
+ assert.equal(run('expeditionState().boreLeg'),1);assert.equal(run('getE(flight.auto)?.name'),'Service bore entrance');
+ run('manualFlight();save();startPilot("classic")');assert.equal(run('!!flight.auto'),false);
+});
+test('the night shift remembers which account Rook gave, including after an interrupted punch visit',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',heronSecured:true,yardBenchVisited:true,artifacts:{'quiet-landing-shore-punch':{}}});
+ stationPage('yardVisit');advanceYardVisit();p.ondaAccount='hearing';p.ondaFell=true;stationPage('yardVisit')`);
+ assert.equal(run('yardVisit()'),'punch');run('advanceYardVisit();advanceYardVisit()');assert.equal(run('yardVisit()'),'wake');
+ run("stationPage('yardVisit');advanceYardVisit()");assert.match(run('ui.innerHTML'),/photograph/);run('advanceYardVisit();advanceYardVisit();advanceYardVisit()');assert.equal(run('yardVisit()'),null);
+});
+test('the Keystone reaches a stationary target at the displayed lock range',()=>{
+ const run=game();run(`world=[];p.secondary=U.secondaries.findIndex(s=>s.name==='Keystone');p.missiles=2;flight.pos=[0,0,0];flight.yaw=flight.pitch=0;flight.direction=V.basis(0,0);
+ const targetShip=makeEnemy([0,0,launcherLockRange]);targetShip.shield=0;targetShip.health=targetShip.maxHealth=500;focusId=targetShip.id;
+ if(missileReadiness(targetShip)!=='MISSILE READY')throw Error('No lock');secondary();const torpedo=bolts.at(-1);for(let i=0;i<600&&torpedo.age<torpedo.ttl;i++)updateProjectile(torpedo,1/60);`);
+ assert.equal(run('p.missiles'),1);assert.equal(run('targetShip.health'),252);
 });

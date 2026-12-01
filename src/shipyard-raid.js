@@ -69,6 +69,14 @@ const yardTalk={
  peg:['Elias Rook','The one on the end, with the bent nail. Who put that one up?'],
  bent:['Sumi Hara','My daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.'],
  writing:['Elias Rook','Will you put his name back on it?'],
+ notice:['Sumi Hara','You’ve got flour on your sleeve. We baked after the roll. There was enough dough for one more loaf than anybody wanted to take home.'],
+ emptyBench:['Sumi Hara','I told them he held the door. There’s still an empty place by the radio for Aki. Her people wanted to wait another watch before they went home.'],
+ heldDoor:['Sumi Hara','I told them he held the door. His relief pilot stood up and said he always did that, even when he had both hands full. That got the first laugh.'],
+ askedWhy:['Sumi Hara','I told them he asked after his father. A woman near the back gave me an envelope. She worked at the hearings. There’s a photograph in it that his family’s never seen.'],
+ loaf:['Elias Rook','Do you want me to take the last loaf? I can put it in my galley.'],
+ share:['Sumi Hara','Half of it. Sit down for five minutes and help me eat the other half.'],
+ keptPeg:['Elias Rook','There’s something written on the back of the pass. That’s his bench number, isn’t it?'],
+ afterPeg:['Sumi Hara','Yes. He put it there so a new hand could find him on the floor. I think I’ll leave the number there. We can still show a new hand where to go.'],
  unsigned:['Sumi Hara','I left the pencil on the shelf. He can write it himself when he’s ready to come back to work.'],
  punchPhoto:['Elias Rook','I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.'],
  punchAnswer:['Sumi Hara','That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.'],
@@ -96,24 +104,27 @@ function yardRoom(){
 const yardVisitRoom={place:'Brass Spire Station',title:'The coat pegs',art:'brass-spire-hold'};
 function yardVisit(){
  if(!p.heronSecured||!atOndaMeeting())return null;
+ if(p.yardVisitType)return p.yardVisitType;
  if(!p.yardBenchVisited)return 'bench';
+ if(p.ondaAccount&&!p.ondaWakeVisited&&p.yardVisitLine==null)return 'wake';
  return p.artifacts?.['quiet-landing-shore-punch']&&!p.yardPunchSeen?'punch':null;
 }
 function yardVisitKeys(){
+ if(yardVisit()==='wake')return ['notice',p.ondaAccount==='hearing'?'askedWhy':p.reliefLeadLost?'emptyBench':'heldDoor','loaf','share'];
  if(yardVisit()==='punch')return ['punchPhoto','punchAnswer','punchCopy'];
  const saved=p.yardRescued||[],home=saved.length===2?'homeBoth':saved.includes('Masu')?'homeMasu':saved.includes('Iri')?'homeIri':'homeNeither';
- return ['bench',home,'peg','bent','writing','unsigned'];
+ return ['bench',home,'peg','bent',p.ondaFell?'keptPeg':'writing',p.ondaFell?'afterPeg':'unsigned'];
 }
 function showYardVisit(){
- if(!yardVisit())return;
+ const visit=yardVisit();if(!visit)return;p.yardVisitType=visit;
  const keys=yardVisitKeys(),i=p.yardVisitLine||0;
- showPortDialogue('yardVisit',yardVisitRoom,yardTalk[keys[i]],button(i===keys.length-1?'Return to the port':'Continue','yardVisit:next','act primary'));
+ showPortDialogue('yardVisit',p.ondaFell?{...yardVisitRoom,art:'arch-empty-chair'}:yardVisitRoom,yardTalk[keys[i]],button(i===keys.length-1?'Return to the port':'Continue','yardVisit:next','act primary'));
 }
 function advanceYardVisit(){
  const visit=yardVisit();if(!visit||lastPortTab!=='yardVisit'||mode!=='station')return;
  const i=p.yardVisitLine||0;
  if(i+1<yardVisitKeys().length){p.yardVisitLine=i+1;showYardVisit();return}
- p[visit==='bench'?'yardBenchVisited':'yardPunchSeen']=true;delete p.yardVisitLine;
+ p[({bench:'yardBenchVisited',wake:'ondaWakeVisited',punch:'yardPunchSeen'})[visit]]=true;delete p.yardVisitLine;delete p.yardVisitType;
  AudioDeck.stopVoice();stationPage('concourse');save();
 }
 function yardLines(room){

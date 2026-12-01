@@ -206,6 +206,58 @@
       tower(s*1.22,.80,.04,.54,1);
     }return m;
   }
+  function archFeedPlinth(){
+    const m=mesh();disc(m,-53,-49,14,15,steel);disc(m,-49,-38,13,8,charcoal);
+    disc(m,-38,-8,7,7,steel);disc(m,-8,-4,7,12,titanium);disc(m,-4,0,12,12,dark);
+    for(let i=0;i<4;i++){
+      const a=i*TAU/4+.36;tube(m,radial(a,12,-48),radial(a,7,-12),1.4,1.1,'#977854',6);
+    }m.p=m.p.map(v=>v/18);return m;
+  }
+  function archCoil(){
+    const m=mesh();disc(m,0,4,6,4.5,steel);disc(m,4,15,2.1,2.1,ice,10,.7);
+    for(let j=0;j<4;j++)ring(m,4.1,.65,5+j*2.7,12,titanium);
+    for(let i=0;i<3;i++){const a=TAU*i/3;tube(m,radial(a,5,3),radial(a,3.4,14),.65,.45,amber,7)}
+    return m;
+  }
+  function archFoundation(profile,bore){
+    const m=mesh(),seed=grow(4067),N=48,stone='#746e68',layers=[];
+    const point=(i,y,r)=>radial(i*TAU/N,r,y);
+    // Broken strata along the outer cliff. The machined bore stays circular through every layer.
+    for(let k=0;k<profile.length;k++){
+      const [y,r]=profile[k];
+      layers.push(Array.from({length:N},(_,i)=>archStonePoint(TAU*(i+.30*(k%2))/N,y,r)));
+    }
+    for(let i=0;i<N;i++){
+      const next=(i+1)%N;
+      for(let j=1;j<profile.length;j++){
+        const [bottom]=profile[j-1],[top]=profile[j],a=layers[j-1][i],b=layers[j-1][next],c=layers[j][next],d=layers[j][i];
+        const stoneFace=shade(stone,.85+.04*Math.sin(i*.82)+.13*seed()),mid=mean([a,b,c,d]);
+        mid[0]+=Math.cos(i*TAU/N)*8*seed();mid[2]+=Math.sin(i*TAU/N)*8*seed();
+        for(const [p,q] of [[a,b],[b,c],[c,d],[d,a]])tri(m,p,mid,q,stoneFace,0,[0,-380,0]);
+        quad(m,point(i,bottom,bore),point(next,bottom,bore),point(next,top,bore),point(i,top,bore),j%2?'#545355':'#5a5857',0,point(i,(bottom+top)/2,bore+10));
+      }
+      if(i%4===0){
+        tube(m,point(i,-575,bore-2),point(i,-174,bore-2),2.4,2.4,steel,7);
+        for(let j=0;j<4;j++)box(m,point(i,-530+j*108,bore-3),[4,2.7,4],ice,.88);
+      }
+    }
+    // Subdivide the plateau radially so a single wedge never paints an entire hillside.
+    for(const k of [0,profile.length-1]){
+      const y=profile[k][0],rows=[Array.from({length:N},(_,i)=>point(i,y,bore))];
+      for(let band=1;band<=4;band++)rows.push(Array.from({length:N},(_,i)=>{
+        const f=band/5,angle=(i+(band%2)*.46)*TAU/N;
+        const outer=archStonePoint(angle,y,profile[k][1]),inner=radial(angle,bore,y);
+        const p=add(scale(inner,1-f),scale(outer,f));p[1]+=(seed()-.5)*6;return p;
+      }));
+      rows.push(layers[k]);
+      for(let j=1;j<rows.length;j++)for(let i=0;i<N;i++){
+        const n=(i+1)%N,a=rows[j-1][i],b=rows[j-1][n],c=rows[j][n],d=rows[j][i],center=[0,-380,0];
+        tri(m,a,b,c,shade(stone,.92+seed()*.08),0,center);tri(m,a,c,d,shade(stone,.92+seed()*.08),0,center);
+      }
+    }
+    for(const y of [-595,-474,-366,-246,-161])ring(m,bore,2.5,y,N,steel);
+    m.p=m.p.map((value,i)=>(value-(i%3===1?archStoneMid:0))/archStoneScale);return m;
+  }
   function nomad(){
     const m=mesh(),enamel='#525472',purple='#7e75ab',vein='#a68cff',gem='#a089ed',light='#efe1ff';
     // A tall cut crystal with asymmetric facet coloring, suspended within hooked outer spires.
@@ -694,5 +746,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

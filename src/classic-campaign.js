@@ -172,23 +172,17 @@
         action("expedition","Accompany the transport to Brass Spire.","",{expedition:"yardHome",yard:true,system:"Chugoku"}),
         action("dock","Open the museum shipment with Kade at Brass Spire.","",{yardRoom:"hold",targetName:"Kyoto Base",system:"Chugoku"})
       ], []),
-    mission(9, "Takase's Arch", "Tohoku", "Ryuku Base · Takase's Arch",
-      "Onda's Blood Dragons plan to breach a fortified arch of stone and steel. The Meridian Folio is inside with Governor Takase.", 15000,
+    mission(9, "The Governor’s Arch", "Chugoku", "Brass Spire · Silver Spire · the governor’s retreat",
+      "Onda’s scouts have located the Meridian Folio. He wants a private word before he tells his pilots where they are going. Onda offers the Meridian Folio as payment.", 0, [],
       [
-        say("Onda", "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?", "station"),
-        say("Elias Rook", "I assumed opening the door was the easy part.", "ship"),
-        say("Onda", "It is.", "battle")
-      ],
-      [
-        action("kill", "Break the Arch's outer fighter screen.", "Onda — Ryuku's wing is in position. Take the scouts before they can box us in.", {count:3,enemyName:"Arch defender"}),
-        action("kill", "Destroy the four shield generators.", "Onda — The shield feeds are exposed around the entrance. Hit each one.", {count:4,targetType:"platform",enemyName:"Arch shield generator"}),
-        action("dock", "Board Takase's Arch.", "Hasumi — The barrier is down. I can reach the governor's chambers from the docking bay.", {targetName:"Takase's Arch"})
-      ],
-      [
-        say("Hasumi", "Onda gave you the Tome and stayed when Takase rose again. Remember him when you open it.", "battle"),
-        say("Elias Rook", "I saw what came out of that man. How many more are walking around wearing our faces?", "ship"),
-        say("Hasumi", "We call them Nomads. Someone in Rheinland knows how far they have reached.", "signal")
-      ]),
+        action("dock","Speak with Onda in private at Brass Spire.","",{briefing:"arch",archRoom:"map",system:"Chugoku",targetName:"Kyoto Base"}),
+        action("expedition","Take the passage to Silent Arch with Onda.","",{expedition:"archDeparture",arch:true,system:"Chugoku"}),
+        action("expedition","Join the Serpent flights and breach the governor’s retreat.","",{expedition:"archAttack",arch:true,system:"Tohoku"}),
+        action("dock","Enter the governor’s gallery.","",{archRoom:"chamber",system:"Tohoku",targetName:"Takase's Arch"}),
+        action("expedition","Escape with Hasumi and the Meridian Folio.","",{expedition:"archEscape",arch:true,system:"Tohoku"}),
+        action("expedition","Bring the Folio back to Brass Spire.","",{expedition:"archReturn",arch:true,system:"Chugoku"}),
+        action("dock","Meet Kade at Onda’s table.","",{archRoom:"home",system:"Chugoku",targetName:"Kyoto Base"})
+      ], []),
     mission(10, "The Shipyard at Frankfurt", "Frankfurt", "Holstein · Bruchsal · experimental shipyard",
       "Hasumi's contact, von Kessel, has evidence of a hidden shipyard. Get him out of Rheinland and bring the evidence to the Order.", 17000,
       [

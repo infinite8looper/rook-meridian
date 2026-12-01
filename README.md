@@ -42,18 +42,18 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 56 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 17 dedicated turrets, and 12 secondary launchers.
+- 57 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 17 dedicated turrets, and 13 secondary launchers.
 - Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 14 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 946 prerecorded Qwen3 dialogue clips across 43 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 1,025 prerecorded Qwen3 dialogue clips across 45 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 946 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 43 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 1,025 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 45 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -240,6 +240,26 @@ Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** 
 The **Glasswing** carries 148 units in eight sealed freight pods. Slate Landing, Quiet Landing and Brass Spire sell the hull. Quiet Landing and Brass Spire also carry its class 5 **Docklight** amber beam turret.
 
 ![Glasswing on the Quiet Landing ship dealer’s turntable](docs/screenshots/glasswing-dealer.webp)
+
+### The Governor’s Arch
+
+At rank 16, return to **Brass Spire**. Onda spreads a chart on the night shift’s supper table and asks Rook to fly with him before he answers one question about Kade. The conversation remembers who received the signed inspection slip. You can take time to refit before joining him outside.
+
+Aki Noda brings four strike fighters from **Silver Spire**. The flight has to clear the outer patrol before it can draw the governor’s escorts off the landing gallery. The Jade battleship and its two gunboats cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
+
+| The shielded gallery | Cockpit view inside the service bore |
+| --- | --- |
+| ![The Serpent flight’s view of the battleship and field feeds over the governor’s retreat](docs/screenshots/arch-field.webp) | ![Rook climbing past the inner rings of the excavated shaft toward the upper light](docs/screenshots/arch-service-bore.webp) |
+
+Board the gallery once the field falls. The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
+
+| The gallery’s pressure door | Back at Brass Spire |
+| --- | --- |
+| ![Rook carrying the Folio across the threshold](docs/screenshots/arch-pressure-door.webp) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](docs/screenshots/arch-empty-chair.webp) |
+
+Brass Spire and Silver Spire sell the **Lintel** heavy strike fighter and the class 6 **Keystone** torpedo. Aki’s flight uses the same split-nose, four-mount hull you can inspect and buy.
+
+![The Lintel strike fighter in the Silver Spire showroom](docs/screenshots/lintel-dealer.webp)
 
 ### Earlier gameplay captures
 
