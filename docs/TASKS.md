@@ -263,3 +263,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Match launch animation exit velocity to manual-flight speed; verify path derivative and monotonic motion.
 - [ ] Visually inspect launch handoff in cockpit and chase views.
+
+## Recorded voice playback
+
+- [x] Default to prerecorded audio; leave missing lines captioned without synthetic fallback.
+- [x] Provide an explicit device-voice fallback option and test actual recorded audio from Options.
+- [ ] Review Qwen cast auditions, generate consistent production takes and replace the macOS previews.

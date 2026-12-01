@@ -4,8 +4,8 @@ let systems=U.systems.slice(),imported=null,renderer=null,mode='home',page='',fr
 let flight,focusId=null,objectiveId=null,routeEnd=null,radio=null,cinema=null,sceneDone=null,sceneTimer=0,lastSources=[],mapChoice=null,navChoice=null,menuParent='home',lastPortTab='concourse',pauseFrom='flight',shake=0,flash=0,warp=null;
 const keys=new Set(),stick={x:0,y:0,strafe:0,lift:0,throttle:0,active:false,fire:false,boost:false},mouse={x:0,y:0,fire:false,inside:false,steer:false}, prefsKey='sirius.prefs.3',slotKey=s=>'sirius.pilot.3.'+s;
 function readStore(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
-const prefs=Object.assign({volume:.6,music:true,voice:true,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',cockpit:false},readStore(prefsKey,{}));
-function cfg(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{} AudioDeck.setVolume(prefs.volume);AudioDeck.setMusic(prefs.music);AudioDeck.setVoice(prefs.voice)}
+const prefs=Object.assign({volume:.6,music:true,voice:true,voiceFallback:false,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',cockpit:false},readStore(prefsKey,{}));
+function cfg(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{} AudioDeck.setVolume(prefs.volume);AudioDeck.setMusic(prefs.music);AudioDeck.setVoice(prefs.voice);AudioDeck.setVoiceFallback(prefs.voiceFallback)}
 function sound(name){AudioDeck.cue(name)}
 const num=n=>Math.round(n).toLocaleString('en-US'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hash(s){let n=2166136261;for(const c of String(s))n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}

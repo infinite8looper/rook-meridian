@@ -6,7 +6,7 @@
 node scripts/voice-catalog.cjs
 ```
 
-The runtime plays `VoiceBank.clips[speaker + '\n' + line]` first and falls back to browser speech if a take is absent or fails. Preserve the canonical key when replacing a take. Speech is enabled by default for new preferences; existing players can enable **Options → Voiced radio**. Captions stay available without speech support.
+The runtime plays `VoiceBank.clips[speaker + '\n' + line]` first. Playback is recorded-only by default: an absent or failed take leaves captions available without synthesized speech. Options → Device voice fallback enables browser speech explicitly. Preserve the canonical key when replacing a take. Speech is enabled by default for new preferences; existing players can enable **Options → Voiced radio**. Captions stay available without speech support.
 
 Create local preview recordings on macOS with the installed `say` voices and FFmpeg:
 
@@ -44,7 +44,7 @@ npm run build
 
 The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the existing 253 takes remain system-voice previews. Transport tests use mocked PCM and are not an inference-quality test.
 
-Browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
+When enabled, browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 
 Suggested direction: Rook is thoughtful and understated; Kade is clear and decisive; Ward is measured and reassuring; the ship computer is neutral and brisk. Review pronunciation, line endings, clipping, and caption timing. Skip/Next/pause must cancel the previous line without leaving music ducked.
 

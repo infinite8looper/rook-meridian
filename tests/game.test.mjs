@@ -14,7 +14,7 @@ function game(){
   vm.runInContext(code,context,{filename:path});
  }
  const run=code=>vm.runInContext(code,context);
- run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){}};
+ run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};save=()=>{};
  p=newPilot('free');spawnLocal();enterFlight();
  renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(){throw Error('World billboard used')},finish(){}};`);

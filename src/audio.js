@@ -5,7 +5,7 @@
   const hz = note => 440 * Math.pow(2, (note - 69) / 12);
   const cueTimes = Object.create(null);
   let ctx, mix, music, synth, effects, engine, engineTone, engineFilter, engineRush, noise, echoSend, engineOvertone;
-  let masterLevel = 0.68, musicOn = true, voiceOn = false, speechToken = 0, duck = false, unlocked = false;
+  let masterLevel = 0.68, musicOn = true, voiceOn = false, voiceFallback = false, speechToken = 0, duck = false, unlocked = false;
   let tickTime = 0, nextBeat = 0, count = 0, scoreHeat = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
   let voiceAudio=null,voiceBusy=false;
@@ -100,6 +100,7 @@
     updateVolumes();
   }
   function setVoice(on) { voiceOn=!!on; if(!voiceOn) stopVoice(); }
+  function setVoiceFallback(on) { const next=!!on;if(next!==voiceFallback)stopVoice();voiceFallback=next; }
   function speak(line,speaker='') {
     if(!voiceOn||!unlocked||!line)return;
     stopVoice();const token=speechToken;voiceBusy=true;
@@ -108,7 +109,7 @@
     let fellBack=false;
     const fallback=()=>{
       if(token!==speechToken||fellBack)return;fellBack=true;
-      if(!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
+      if(!voiceFallback||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
       try{const profile=VoiceBank.profile(speaker),u=new global.SpeechSynthesisUtterance(display(line));
         u.voice=VoiceBank.selectVoice(speaker,global.speechSynthesis.getVoices());
         u.lang=u.voice?.lang||'en-US';u.rate=profile.rate;u.pitch=profile.pitch;u.volume=masterLevel;
@@ -383,5 +384,5 @@
     if(document.hidden) {if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);stopVoice();}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,tick,setVolume,setMusic,setVoice,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={unlock,cue,tick,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,setTracks,setSystem,isSpeaking:()=>voiceBusy};
 })(globalThis);
