@@ -1,68 +1,133 @@
 {
   "f6cbfcc627191f0d169f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4140563654,
+    "speaker": "Elias Rook",
     "text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "a0951ad4eddb7240d1bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2694126292,
+    "speaker": "Nami Kade",
     "text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "bdde08171809ab44eb98.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3185444887,
+    "speaker": "Elias Rook",
     "text": "He owes me a fortune. At the moment I can't afford the trip to go collect it.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "5492c7391c781c359347.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1418905401,
+    "speaker": "Nami Kade",
     "text": "Then take the Waylark. Ellis Ward needs an extra gun on the Foundry run. Bring it back with the paint on.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "702a156ebeef6bd2373c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1881806190,
+    "speaker": "Ellis Ward",
     "text": "Foundry has its supplies. That ore convoy might actually ship on time.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "73d227dc1a80981e582f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1943152604,
+    "speaker": "Nami Kade",
     "text": "Meanwhile a Iron Directorate admiral died over Hearth. Everyone who saw the Isar burn will be giving statements for a week.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "a0c4ecebf25913fc72aa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2697260267,
+    "speaker": "Elias Rook",
     "text": "Put mine down as 'first day on the job.'",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "5c2674062c6160a97d60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1546023942,
+    "speaker": "Ellis Ward",
     "text": "Start with that signal ahead. Get close and scan it so I can put you in the convoy.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "1c5c0bb4f8854aedfca4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 475794356,
+    "speaker": "Ellis Ward",
     "text": "The diplomatic cruiser is hit! Break off and cover the survivors.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "32f81b64162c158e37d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 855120740,
+    "speaker": "Ellis Ward",
     "text": "There's our freighter. Match her pace and keep her in sight.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "33083c5a3753711f2f0a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 856177754,
+    "speaker": "Ellis Ward",
     "text": "Lane disruption. The Rogues like to catch a freighter while her drives are cold.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "9816ae1898436c76082c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2551623192,
+    "speaker": "Ellis Ward",
     "text": "Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "e4720c10be0e35edb368.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3832679440,
+    "speaker": "Nami Kade",
     "text": "Ward says you kept your head. Foundry control has your clearance.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "89c3e0a4de83ae133171.mp3": {
     "text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
@@ -70,59 +135,114 @@
     "rate": 180
   },
   "eb5bc8c7159de98a20ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3948660935,
+    "speaker": "Elias Rook",
     "text": "I found you. Although I liked you better when I thought you were going to pay me.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "3c9d3b97fd1a03e104b1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1016937367,
+    "speaker": "Nami Kade",
     "text": "A smuggler's trying to cross the Red Mesa border. Bring me Ashby and I'll see what I can find out about your friend.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "256d48daa9ce4b043e4e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 627919066,
+    "speaker": "Nami Kade",
     "text": "Ward brought him in with all his teeth. That's rarer than you'd think.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "5f1f5d02f1200e998ae6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1595890946,
+    "speaker": "Elias Rook",
     "text": "Did anybody get a name off his buyers?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "c739955a0b9e639260c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3342439770,
+    "speaker": "Nami Kade",
     "text": "I asked to sit in on the questioning. Somebody higher up had me taken off the list.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "3f1755c74ff48794fe27.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1058493895,
+    "speaker": "Ellis Ward",
     "text": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "a00e8de466a8bde14465.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2685308388,
+    "speaker": "Ellis Ward",
     "text": "Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "e1ee21bc73514cf2805d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3790479804,
+    "speaker": "Ellis Ward",
     "text": "His ship's gone. We've got a live transmitter on the pod. Bring him aboard.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "d9d319707fde6f30d833.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3654490480,
+    "speaker": "Nami Kade",
     "text": "Prisoner transfer is ready. I'll meet the transport myself.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9821f4c5d794f3395e0d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2552362181,
+    "speaker": "Elias Rook",
     "text": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2494dcfaf59ae92d54c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 613735674,
+    "speaker": "Nami Kade",
     "text": "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d80837793fef3687d2ce.mp3": {
     "text": "Sunward patrol to incoming convoy. I'll keep a channel open for you.",
@@ -135,19 +255,34 @@
     "rate": 180
   },
   "07d5dc655501781d6663.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 131456101,
+    "speaker": "Nami Kade",
     "text": "A Iron Directorate warship opens fire in Concord. Before my engines cool, the report on my desk says it never happened.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9832e08962b258e6b35d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2553471113,
+    "speaker": "Nami Kade",
     "text": "San Diego traffic has cleared the route. Stay near the lead transport.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "7c0ee89af558ee74e8b1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2081351834,
+    "speaker": "Nami Kade",
     "text": "Those returns weren't there a moment ago. Have a closer look.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c62e405b76a7ea03f4db.mp3": {
     "text": "Break up their formation. Willard's civilian decks are still occupied.",
@@ -155,9 +290,14 @@
     "rate": 180
   },
   "e79865c1c65515599e60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3885524417,
+    "speaker": "Nami Kade",
     "text": "Willard is still answering. Let's talk somewhere we can close the door.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "8b89cb121d5c5d742d41.mp3": {
     "text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
@@ -165,24 +305,44 @@
     "rate": 180
   },
   "2ce89e5e0aa67ba6d907.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 753442398,
+    "speaker": "Nami Kade",
     "text": "Rook, the officer who just shot him had my own security clearance. Get moving.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "1db93c55195301b87d86.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 498678869,
+    "speaker": "Ellis Ward",
     "text": "The Navy's broadcasting your pictures. Strider and I can buy you a few minutes in the Badlands.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "03d0c487fb71b91104e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 64013447,
+    "speaker": "Nami Kade",
     "text": "Beckford just went off the scope. Van Esch stayed aboard.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "0263aa6e5932fa1381d2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 40086126,
+    "speaker": "Elias Rook",
     "text": "The old gate's taken us into Wayfarer. I know a man on Greyhaven. He taught me to fly.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "556bcdee3ebc39d695b6.mp3": {
     "text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
@@ -190,14 +350,24 @@
     "rate": 180
   },
   "3bab4caf79d6a8d2c320.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1001082031,
+    "speaker": "Ellis Ward",
     "text": "That's our escort they've bracketed. Draw those ships away from her.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "5f71c8b483e9ab25b462.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1601292468,
+    "speaker": "Nami Kade",
     "text": "Beckford runs on a weak locator. It ought to be buried in the noise here.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c271b28ebbdd47d1e7ba.mp3": {
     "text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure.",
@@ -205,9 +375,14 @@
     "rate": 180
   },
   "32d70304eeedd344e67e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 852951812,
+    "speaker": "Nami Kade",
     "text": "Voss flew Dr. Senet out to Golden Anchor. If the gunfire keeps following us, we should get there before it does.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "44e8e12395cda07e9290.mp3": {
     "text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
@@ -215,9 +390,14 @@
     "rate": 180
   },
   "6312e19d8c41fd7fe4b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1662181789,
+    "speaker": "Elias Rook",
     "text": "So we've returned some lost property. Could you tell us why everyone's trying to kill the finder?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "f0c7daf4554c8cdd7785.mp3": {
     "text": "I photographed that stone before it was stolen. The markings have changed since I last saw it.",
@@ -225,14 +405,24 @@
     "rate": 180
   },
   "2f8e80116f2dc39d20f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 797868049,
+    "speaker": "Nami Kade",
     "text": "Then we'd better put the actual thing in front of Quill. There's a pilot in Greenwater who knows where he went.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "e16ebef9433868d45428.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3782131449,
+    "speaker": "Nami Kade",
     "text": "They're going after the excavation. Break up that first wing.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "4e08aa6823211009f8b6.mp3": {
     "text": "My notes are aboard. Give me room to turn. She was built for digging equipment.",
@@ -240,9 +430,14 @@
     "rate": 180
   },
   "680aa78033380be90a28.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1745528704,
+    "speaker": "Nami Kade",
     "text": "Baxter is coming apart. Two Iron Directorate deserters know a way into Greyhaven. Clear their exit.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "246f15016d7f643e4761.mp3": {
     "text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
@@ -250,9 +445,14 @@
     "rate": 180
   },
   "1c56c8133ad825900f7f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 475449363,
+    "speaker": "Elias Rook",
     "text": "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "6348657aa9ea3455bd51.mp3": {
     "text": "Now you're getting the hang of Greenwater.",
@@ -265,9 +465,14 @@
     "rate": 180
   },
   "7596318cd4d9d05398b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1972777356,
+    "speaker": "Elias Rook",
     "text": "Any chance the instructions tell us where to find the book?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "cde615535ff68ea17e87.mp3": {
     "text": "For that we need a man called Krell.",
@@ -280,9 +485,14 @@
     "rate": 180
   },
   "f9a1b5c9d0d18a5bb8d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4188124617,
+    "speaker": "Nami Kade",
     "text": "Hollis kept his word. That's Glorious up ahead, and she could use a little help.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ef88b9219b0783b8c5e0.mp3": {
     "text": "If Mara's alive, she can explain why I've had to change my name twice this month.",
@@ -295,9 +505,14 @@
     "rate": 180
   },
   "313be44561994edf2f43.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 826008645,
+    "speaker": "Nami Kade",
     "text": "Outcast space begins beyond the gas field. Quill, do you trust Krell?",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "de49e1a8940565bf2ed9.mp3": {
     "text": "With my life. Which, I appreciate, includes yours at the moment.",
@@ -310,9 +525,14 @@
     "rate": 180
   },
   "393a3e25484c0afb4b2f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 960118309,
+    "speaker": "Nami Kade",
     "text": "My father once took me through this system. Funny what comes back when you stop watching the guns.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "2b095348fc0012b86f4a.mp3": {
     "text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
@@ -320,9 +540,14 @@
     "rate": 180
   },
   "dab0545900428276d27f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3668989017,
+    "speaker": "Nami Kade",
     "text": "The transports can't shake them. Press in and draw their fire.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "aad54a88b8232ce7f9a2.mp3": {
     "text": "Keep your wing close to our guide. The safe route through the gas is narrow.",
@@ -340,9 +565,14 @@
     "rate": 180
   },
   "60693e307407ec157bdc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1617509936,
+    "speaker": "Nami Kade",
     "text": "Hasumi told me I'd find the Red Serpents useful. I didn't expect him to arrange the introduction in Shinagawa.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d6b5a2407e922c908f9d.mp3": {
     "text": "Respectable people seldom look for us in a respectable place.",
@@ -355,9 +585,14 @@
     "rate": 180
   },
   "4742b9783b0d0394ee67.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1195555192,
+    "speaker": "Elias Rook",
     "text": "So where does a man go when somebody's just stolen his getaway ship?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "3b0f6aec061aaed6fc26.mp3": {
     "text": "Home. My men have found him at the Arch.",
@@ -370,9 +605,14 @@
     "rate": 180
   },
   "0f61ccbe48092bd5c904.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 258067646,
+    "speaker": "Nami Kade",
     "text": "Incoming naval ships. Keep them off the Red Serpents.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "11f04f58d78a55da417d.mp3": {
     "text": "We've taken the bridge. Set course for the Kyoto passage.",
@@ -385,9 +625,14 @@
     "rate": 180
   },
   "fced17c1a6a8c6ddca0b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4243396545,
+    "speaker": "Elias Rook",
     "text": "I assumed opening the door was the easy part.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2b1a0d6f62a08427128e.mp3": {
     "text": "It is.",
@@ -400,9 +645,14 @@
     "rate": 180
   },
   "93ff5b88869e3776a9ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2482985864,
+    "speaker": "Elias Rook",
     "text": "I saw what came out of that man. How many more are walking around wearing our faces?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "893666c20e7917cde977.mp3": {
     "text": "We call them The Choir. Someone in Iron Directorate knows how far they have reached.",
@@ -435,9 +685,14 @@
     "rate": 180
   },
   "d44e6d293b9c9878835c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3561909545,
+    "speaker": "Elias Rook",
     "text": "I'm beginning to miss simple freight work.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "30afb633169889d52ff2.mp3": {
     "text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire.",
@@ -445,9 +700,14 @@
     "rate": 180
   },
   "0f1e0f1e157bae0d86ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 253628190,
+    "speaker": "Elias Rook",
     "text": "The first man Concord paid me to fight is the one offering me a bunk.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "e6d6d3658ef22126c367.mp3": {
     "text": "Use it while you can. We need to go back for your president.",
@@ -465,9 +725,14 @@
     "rate": 180
   },
   "c76a6371c31863433c6e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3345638257,
+    "speaker": "Nami Kade",
     "text": "They're sealing the way out. Give von Kessel enough room to turn.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "41918d036743cc610b78.mp3": {
     "text": "You're looking at empty space because our ship is cloaked. Hold your course.",
@@ -475,9 +740,14 @@
     "rate": 180
   },
   "4984ef1b096a594526d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1233448731,
+    "speaker": "Nami Kade",
     "text": "Lantern Reach Station gave shelter to every Concord officer who refused the new orders. Quite a place for a reunion, Captain.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "666dc55f3f7e582698c0.mp3": {
     "text": "They'd tear down their own flag to get at Ivers. Let's get her out before they do.",
@@ -485,14 +755,24 @@
     "rate": 180
   },
   "af6181a84dfbfc9f3d96.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2942402984,
+    "speaker": "Ellis Ward",
     "text": "I've got your wing again, Rook. Feels almost like a proper job.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "2c6113c84109ff062f20.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 744559560,
+    "speaker": "Nami Kade",
     "text": "The convoy is through. Strider didn't come back with it.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "0c8b82e8e85ed7fe6647.mp3": {
     "text": "He gave me his seat at the table. I intend to use it.",
@@ -505,9 +785,14 @@
     "rate": 180
   },
   "9066faf83256d65209ce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2422668024,
+    "speaker": "Nami Kade",
     "text": "That satellite can see the Night Ferry through her cloak. Knock it out.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "03232a20a20ac9aafd53.mp3": {
     "text": "Kade's breaking the gate lock. Put yourself between her and those guns.",
@@ -515,9 +800,14 @@
     "rate": 180
   },
   "667a25a6a6ec337208c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1719281062,
+    "speaker": "Nami Kade",
     "text": "Her cell is at Mitchell. I'll take the security team in.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "193fe5f0d32c80dd4554.mp3": {
     "text": "Keep going. My ship will clear the gate. See the president home.",
@@ -535,9 +825,14 @@
     "rate": 180
   },
   "32cf041cbb2b57c22a8f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 852427804,
+    "speaker": "Ellis Ward",
     "text": "Just once I'd like to steal something that fits in an envelope.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "f229093625bff165c697.mp3": {
     "text": "The map extends beyond Meridian. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
@@ -550,24 +845,44 @@
     "rate": 180
   },
   "a21fccea963499ff1cda.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2719993066,
+    "speaker": "Nami Kade",
     "text": "Take a look outside. They know it too.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "91804943fcfa024dd13d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2441103683,
+    "speaker": "Nami Kade",
     "text": "Three feeds on the rim. Take them down and the structure opens up.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "659513e408daabc28e17.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1704268772,
+    "speaker": "Ellis Ward",
     "text": "That's the cell. Pull it aboard and get clear of its radiation.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "ebbc42dc2b94ffb2ab2a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3954983644,
+    "speaker": "Nami Kade",
     "text": "Follow the marked escape corridor. The readings are falling by the second.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "dd14e38e9cbee0c170e2.mp3": {
     "text": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
@@ -585,19 +900,34 @@
     "rate": 180
   },
   "d4ee46c17ecc958fcbd7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3572385473,
+    "speaker": "Nami Kade",
     "text": "Whatever else you see in there, you'll see my ship on your wing.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "70a1f883ad89a39dc1df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1889663107,
+    "speaker": "Ellis Ward",
     "text": "Every contact just changed direction. They're being pulled through the gate.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "861ed6e40666b7c81044.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2250168036,
+    "speaker": "Nami Kade",
     "text": "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "fd365b588d12e48f0e16.mp3": {
     "text": "Concord awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
@@ -610,9 +940,14 @@
     "rate": 180
   },
   "dfb0a93e8eab9d70217e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3752896830,
+    "speaker": "Elias Rook",
     "text": "Hearth bar. Same view as the day I got here. This time I can afford the drink.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "5ed2ccf780ba679948d0.mp3": {
     "text": "Form up on the battleship. We need time to get the last transport off the ground.",
@@ -620,14 +955,24 @@
     "rate": 180
   },
   "7305dd1186efadfe6e93.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1929764113,
+    "speaker": "Ellis Ward",
     "text": "Transport away. The Night Ferry is holding her bay open on the far side.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "4e7339f855172af3dab0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1316174328,
+    "speaker": "Nami Kade",
     "text": "That surface fills the whole canopy. Work around the entrance. Four shield feeds.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "eab07a380ba29d61864c.mp3": {
     "text": "We have the fleet's attention. Open the city shield while they're looking our way.",
@@ -640,19 +985,34 @@
     "rate": 180
   },
   "5aa5ed4ba1df1d3f7824.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1520823627,
+    "speaker": "Nami Kade",
     "text": "I owe a tug captain in Hearth a drink. Dock Control says he died yesterday.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "abaf30a37c1871b2a0b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2880385187,
+    "speaker": "Elias Rook",
     "text": "You sound unconvinced.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "b8c233a509ae02789228.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3099734949,
+    "speaker": "Nami Kade",
     "text": "He called this morning to ask if he could bring his wife. Start with the approach beacon.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "445a9c9b6b3a30bb0dfc.mp3": {
     "text": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
@@ -660,9 +1020,14 @@
     "rate": 180
   },
   "327afe19ee0e42b5a9ae.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 846921241,
+    "speaker": "Nami Kade",
     "text": "I hear another engine behind yours.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "1ac84a37f45eaa48f212.mp3": {
     "text": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
@@ -670,14 +1035,24 @@
     "rate": 180
   },
   "1645097f1d62f03ea234.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 373623167,
+    "speaker": "Nami Kade",
     "text": "Straight ahead. Get close enough to read its clock.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "b7a2a1fe076c690f5017.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3080888830,
+    "speaker": "Nami Kade",
     "text": "Somebody else came for the recording. Watch your shields.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "95c1b4886b473eb1ea60.mp3": {
     "text": "Ah, there you are. First round's on whoever declared me dead.",
@@ -690,9 +1065,14 @@
     "rate": 180
   },
   "1663897d07ca8c25d148.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 375622013,
+    "speaker": "Elias Rook",
     "text": "What would a bad flame look like?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "f01e8759709b3371c744.mp3": {
     "text": "Ada will tell you. Loudly.",
@@ -710,9 +1090,14 @@
     "rate": 180
   },
   "748f9c892ee4bc304da8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1955568777,
+    "speaker": "Nami Kade",
     "text": "Can you tell me who signed?",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "e6271ad866c897642faf.mp3": {
     "text": "Give me the pieces of the claim buoy. I used to mend those things.",
@@ -755,9 +1140,14 @@
     "rate": 180
   },
   "aca56aa11b19f49570f7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2896521889,
+    "speaker": "Elias Rook",
     "text": "Date of sale?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "7a9b9f86d377841dc9cc.mp3": {
     "text": "Six hours before they left port.",
@@ -775,9 +1165,14 @@
     "rate": 180
   },
   "2cd5650df33309c472d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 752182541,
+    "speaker": "Nami Kade",
     "text": "Keep the seals intact. We'll open them in front of witnesses.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d9db5552c856ee645a4f.mp3": {
     "text": "If you're here about the convoy, you've been quoted the wrong price.",
@@ -785,9 +1180,14 @@
     "rate": 180
   },
   "38d96d060e673db7c51a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 953773318,
+    "speaker": "Nami Kade",
     "text": "I'm here for the passenger manifest, Ms Yarrow.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "80140794d593a4052076.mp3": {
     "text": "Then you have the wrong building. We only count things you can insure.",
@@ -810,9 +1210,14 @@
     "rate": 180
   },
   "1b93fc6347fad3af851c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 462683235,
+    "speaker": "Nami Kade",
     "text": "Listen on the outgoing side. That's where the winning bid goes.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "2b1bc012d48f434e0afc.mp3": {
     "text": "Those cutters have the same blank tails as the ones in Red Mesa.",
@@ -845,9 +1250,14 @@
     "rate": 180
   },
   "0e9449c077cdd5d30a94.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 244599232,
+    "speaker": "Nami Kade",
     "text": "Then the public register never held a single passenger name.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "99341f5f2d8c42853081.mp3": {
     "text": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Scholar\u2019s Reach.",
@@ -875,9 +1285,14 @@
     "rate": 180
   },
   "a9105999999537e78324.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2836421017,
+    "speaker": "Elias Rook",
     "text": "You can hear one ship in a whole gate?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2bcfc442eb9846ac6818.mp3": {
     "text": "No. But a loose plate on Vale's infirmary launch plays a perfectly awful B.",
@@ -920,9 +1335,14 @@
     "rate": 180
   },
   "5cb09e189fbf2e9b0b5b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1555078680,
+    "speaker": "Elias Rook",
     "text": "How did you get him to answer?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "3806ff6e84b5c120fcd4.mp3": {
     "text": "I rang twice, waited, then rang again. We grew up with one bedroom door.",
@@ -935,9 +1355,14 @@
     "rate": 180
   },
   "e60d09cb7e3d2bda1d0d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3859614155,
+    "speaker": "Nami Kade",
     "text": "What did the medical team find?",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "74f0734041113361fe6a.mp3": {
     "text": "They had the coordinates. Nobody ever ordered a medical team.",
@@ -945,9 +1370,14 @@
     "rate": 180
   },
   "87a3e45394e69bdc80e6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2275664979,
+    "speaker": "Nami Kade",
     "text": "Make a hole for the tender. Leave the cargo traffic room to turn.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "23f6b6920a3f866cc170.mp3": {
     "text": "Easy on the throttle. My brother gets seasick in his own ship.",
@@ -965,9 +1395,14 @@
     "rate": 180
   },
   "6faeffe8fb7962b06b37.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1873739752,
+    "speaker": "Elias Rook",
     "text": "Tell me something I'll recognize.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "0dcb7a66a719729c81fb.mp3": {
     "text": "She writes a seven with two crossbars. Her mother does it too.",
@@ -980,9 +1415,14 @@
     "rate": 180
   },
   "003d5c90df10c5c33180.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4021392,
+    "speaker": "Nami Kade",
     "text": "Nell wrote her own transfer order. The captains took everyone out before the cutters came.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9936d34a39079b41d879.mp3": {
     "text": "Of course she did. Always was the first sensible one in the family.",
@@ -1010,9 +1450,14 @@
     "rate": 180
   },
   "7df6c6a4dde3114d16cb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2113324708,
+    "speaker": "Nami Kade",
     "text": "Identical orders. Including the coffee ring on page four.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ebc14ad5347b3b8c7c3a.mp3": {
     "text": "Take that to a hearing. See how long a hearing takes.",
@@ -1025,14 +1470,24 @@
     "rate": 180
   },
   "18f315a6ab78691a0997.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 418583974,
+    "speaker": "Elias Rook",
     "text": "And if they come home?",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "88ff640ebddf324d47fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2298438670,
+    "speaker": "Nami Kade",
     "text": "Then twenty-eight claimants get to sit across a table from her.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ed19af553a81ad491b1d.mp3": {
     "text": "The courier can open the archive for exactly one bearer. Stay with it.",
@@ -1055,9 +1510,14 @@
     "rate": 180
   },
   "58eead050da4e50395cd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1492036869,
+    "speaker": "Nami Kade",
     "text": "I am the authorities, Ada.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "f536b11af2ee19cec5cc.mp3": {
     "text": "Good. Saves us sending it twice.",
@@ -1085,9 +1545,14 @@
     "rate": 180
   },
   "3da8e0b977e1081c9b83.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1034477753,
+    "speaker": "Nami Kade",
     "text": "Hold the frequency open. The data's going out on ordinary freight weather.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9d243cc1a452db165432.mp3": {
     "text": "Get that transmission copy into a station log where a clerk can sign for it.",
@@ -1135,9 +1600,14 @@
     "rate": 180
   },
   "716ab7efd9a7c21ae483.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1902819311,
+    "speaker": "Nami Kade",
     "text": "Tail's getting crowded. Give the tender room to leave.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "06af4a7ea1a0543716e7.mp3": {
     "text": "I can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.",
@@ -1145,9 +1615,14 @@
     "rate": 180
   },
   "9152d9b999021e61df71.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2438126009,
+    "speaker": "Elias Rook",
     "text": "That sounds like a lot of paperwork.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2e920b3ab5e9e8132173.mp3": {
     "text": "It is. My husband is on one of those ships. Ask him who lent me the money.",
@@ -1170,9 +1645,14 @@
     "rate": 180
   },
   "94342c168da2afd7a75e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2486447126,
+    "speaker": "Nami Kade",
     "text": "Frostline wants somebody to sign responsibility for their entry. That'll be me.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "6072665cb75d6628a40b.mp3": {
     "text": "Nell's little B is in there. Put the scanner on the beacon.",
@@ -1180,9 +1660,14 @@
     "rate": 180
   },
   "27d2a2a73ecd2a76d1c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 668115623,
+    "speaker": "Nami Kade",
     "text": "We've got slow haulers and children aboard. Take the blockade apart.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "4b47b7b46df3b3e15d1a.mp3": {
     "text": "First ship's underway. Stay on her wing. The rest will follow.",
@@ -1190,9 +1675,14 @@
     "rate": 180
   },
   "51e813b4f10a150dbb99.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1374163892,
+    "speaker": "Nami Kade",
     "text": "The harbor master asked if these are freight arrivals or passenger arrivals.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "194fdab8f5d0a673956c.mp3": {
     "text": "Tell him we'll unload the tea first. That'll give him time to think.",
@@ -1215,9 +1705,14 @@
     "rate": 180
   },
   "749bd80b620bf8815047.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1956370443,
+    "speaker": "Nami Kade",
     "text": "It's enough to get in the door.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "790c56febb319c728db8.mp3": {
     "text": "Rook. Hearth. Two drinks, whenever it's convenient.",
@@ -1225,9 +1720,14 @@
     "rate": 180
   },
   "7badeda59624c63ad278.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2074996133,
+    "speaker": "Nami Kade",
     "text": "The last cutters are breaking cover. You have a clear line.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c973833fbbccd4c12981.mp3": {
     "text": "Second Shift to all ships. Come across in your own time. We're all getting counted.",
@@ -1240,14 +1740,24 @@
     "rate": 180
   },
   "f21f9081441a2b701756.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4062154881,
+    "speaker": "Nami Kade",
     "text": "We're keeping both books. Bring yours inside.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "2baaafe99b9bb408d4f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 732606441,
+    "speaker": "Ship computer",
     "text": "Incoming missile. Deploy countermeasures.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
   },
   "a2512370e75e80d25809.mp3": {
     "text": "Lane coupling confirmed. Maintain formation.",
@@ -1260,8 +1770,23 @@
     "rate": 180
   },
   "71c50c8b83b13d55a1d2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1908739211,
+    "speaker": "Ship computer",
     "text": "Lane disengaged. Manual flight.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "524a0648d6af7b7087db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1380582984,
+    "speaker": "Ship computer",
+    "text": "Shield failure.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
   }
 }

@@ -11,7 +11,7 @@ The runtime plays `VoiceBank.clips[speaker + '\n' + line]` first. Playback is re
 Create local preview recordings on macOS with the installed `say` voices and FFmpeg:
 
 ```sh
-python3 scripts/record-voices.py --limit 253
+python3 scripts/record-voices.py --limit 254
 ```
 
 This preserves existing takes. Files are named by the first 20 hex characters of SHA-256 of their canonical key and encoded as MP3 at 96 kb/s. `src/voice-clips.js` is regenerated from available files.
@@ -23,7 +23,7 @@ Use the [official inference instructions](https://github.com/breezeblue-ai/breez
 Inspect the cast directions without installing a model:
 
 ```sh
-python3 scripts/record-breeze.py --dry-run --limit 253
+python3 scripts/record-breeze.py --dry-run --limit 254
 ```
 
 Once the official API is running, generate a small audition batch (FFmpeg must be installed on the recording machine):
@@ -32,7 +32,7 @@ Once the official API is running, generate a small audition batch (FFmpeg must b
 python3 scripts/record-breeze.py --server http://127.0.0.1:7860 --speaker 'Elias Rook' --limit 4
 ```
 
-The tool designs a reference voice for each canonical character, then clones that reference with its exact transcript for consistent subsequent lines. `voice-production/` contains reference WAVs, candidate WAV/MP3 files and `takes.json` with model, seed and direction provenance. The folder is ignored by Git. Re-running skips completed candidates with matching recipes. Review references before recording all 253 lines; to redesign a voice, change its direction in `src/voice-bank.js`, regenerate the catalog, and use a fresh output directory.
+The tool designs a reference voice for each canonical character, then clones that reference with its exact transcript for consistent subsequent lines. `voice-production/` contains reference WAVs, candidate WAV/MP3 files and `takes.json` with model, seed and direction provenance. The folder is ignored by Git. Re-running skips completed candidates with matching recipes. Review references before recording all 254 lines; to redesign a voice, change its direction in `src/voice-bank.js`, regenerate the catalog, and use a fresh output directory.
 
 Candidates are deliberately separate from shipped previews. After listening, copy only accepted MP3 files into `assets/voices/` and merge their entries from `takes.json` into `assets/voice-takes.json`. Rebuild the clip manifest without generating preview recordings:
 
@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the existing 253 takes remain system-voice previews. Transport tests use mocked PCM and are not an inference-quality test.
+The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the installed bank now contains 104 Qwen3 takes and 150 system-voice previews. Transport tests use mocked PCM and are not an inference-quality test.
 
 When enabled, browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 
@@ -62,7 +62,7 @@ The first run downloads the [MLX Qwen3-TTS VoiceDesign model](https://huggingfac
 
 Audition acting, pronunciation and pacing before selecting references for the full cast. VoiceDesign auditions alone do not guarantee identity consistency across hundreds of lines; production should reuse chosen reference recordings with a compatible Base voice-cloning model. The model and inference environment remain outside the GitHub Pages build. Only finished audio files belong in the deployed game.
 
-Four generated auditions and their preview counterparts are checked in under [voice-auditions/index.html](voice-auditions/index.html). Candidate durations are 4.8–6.96 seconds at 24 kHz; samples are finite and the WAV masters do not clip. These checks establish valid audio files, not good acting or correct pronunciation. The game still uses its existing previews pending audition review and consistent-reference production.
+Four generated auditions and their preview counterparts are checked in under [voice-auditions/index.html](voice-auditions/index.html). Candidate durations are 4.8–6.96 seconds at 24 kHz; samples are finite and the WAV masters do not clip. These checks establish valid audio files, not good acting or correct pronunciation. The initial audition samples remain available for comparison; the expansion branch now uses reference-based Qwen3 recordings for the four auditioned identities.
 
 ### Reference-based recording
 
@@ -76,3 +76,14 @@ HF_HOME=/tmp/rook-hf-cache /tmp/rook-voice-env/bin/python scripts/record-qwen.py
 Candidates stay in `voice-production/qwen-recordings/`, separate from the shipped game. The generated comparison page contains each line; `takes.json` records the Base model revision, seed, reference audio hash and transcript. Re-running resumes completed matching recipes. Use a separate `--output` folder for each character's review page. A character must have a matching audition MP3 and JSON in `--references` before recording starts; there is no silent substitution with another actor. After selecting a cast, larger `--limit` values record all matching catalog lines. Audio-quality review remains necessary before installing takes.
 
 The first successful reference-based batch is available at [Rook consistency audition](voice-auditions/rook-consistency/index.html): three complete lines (7.04, 4.0 and 2.8 seconds) generated from the same synthetic Rook reference. Base-model revision and reference hashes accompany the clips. WAV masters passed finite-sample and peak checks; listening review is still required. Short and canonical character names select identical dialogue sets.
+
+### Validating and installing takes
+
+```sh
+python3 scripts/install-voice-takes.py voice-production/cast-bank/elias-rook
+python3 scripts/install-voice-takes.py voice-production/cast-bank/elias-rook --install
+```
+
+The first command validates the whole batch and prints its plan without changing the game. Installation checks each hashed dialogue key, canonical speaker, current spoken text, engine metadata and playable duration before copying any files. It updates both take provenance and the clip manifest. The original recordings remain recoverable from Git; replacement audio is a reversible development change, not evidence of completed listening review. Run the game tests and static build after installation.
+
+The full four-character batch is installed on the expansion branch: 24 Rook, 61 Kade, 16 Ward and 3 ship-computer takes. [Review all installed takes](voice-review.html). Every imported file passed identity/text matching, playable-duration and basic pacing checks. Acting, pronunciation, consistency and in-game timing still require listening review; these recordings are provisional.

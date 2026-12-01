@@ -36,3 +36,22 @@ test('Qwen cast audition plan uses four distinct identities and complete dialogu
 test('reference recording plan binds dialogue to the matching audition and its audio hash',()=>{
  const result=spawnSync('python3',['scripts/record-qwen.py','--speaker','Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,3);assert.ok(rows.every(r=>r.speaker==='Elias Rook'&&r.text&&/^[a-f0-9]{64}$/.test(r.reference_sha256)));assert.equal(new Set(rows.map(r=>r.reference_sha256)).size,1);const full=spawnSync('python3',['scripts/record-qwen.py','--speaker','Elias Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.stdout,full.stdout);
 });
+
+test('candidate installer validates dialogue identity and rejects unsafe or stale batch entries before writing',()=>{
+ const result=spawnSync('python3',['-c',`
+import importlib.util,pathlib,json,tempfile,shutil
+spec=importlib.util.spec_from_file_location('installer','scripts/install-voice-takes.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+catalog=json.loads(pathlib.Path('assets/voice-catalog.json').read_text())
+source=pathlib.Path('docs/voice-auditions/rook-consistency');recipes=json.loads((source/'takes.json').read_text())
+with tempfile.TemporaryDirectory() as work:
+ out=pathlib.Path(work)
+ for p in source.glob('*.mp3'):shutil.copyfile(p,out/p.name)
+ (out/'takes.json').write_text(json.dumps(recipes));assert len(m.candidate_plan(out,catalog))==3
+ name=next(iter(recipes))
+ for changed in [{'../outside.mp3':recipes[name]},{name:{**recipes[name],'text':'Stale dialogue'}},{name:{**recipes[name],'speaker':'Wrong character'}}]:
+  (out/'takes.json').write_text(json.dumps(changed))
+  try:m.candidate_plan(out,catalog)
+  except ValueError:pass
+  else:raise AssertionError('Invalid candidate was accepted')
+`],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+});

@@ -269,3 +269,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Default to prerecorded audio; leave missing lines captioned without synthetic fallback.
 - [x] Provide an explicit device-voice fallback option and test actual recorded audio from Options.
 - [ ] Review Qwen cast auditions, generate consistent production takes and replace the macOS previews.
+
+## Qwen recorded cast
+
+- [x] Generate and install all 104 lines for Rook, Kade, Ward and the ship computer using reusable synthetic references.
+- [x] Validate speaker/text identity, playable durations and basic pacing before import.
+- [x] Add a listening page for installed recordings.
+- [ ] Listen to the installed cast in isolation and in game; correct acting/pronunciation issues.
+- [ ] Replace the remaining 150 system-voice previews.

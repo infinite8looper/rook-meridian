@@ -1,4 +1,4 @@
-/* Generated preview takes; replace with approved production recordings. */
+/* Recorded dialogue; provenance in assets/voice-takes.json. */
 Object.assign(VoiceBank.clips,{
   "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.": "assets/voices/f6cbfcc627191f0d169f.mp3",
   "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.": "assets/voices/a0951ad4eddb7240d1bf.mp3",
@@ -249,6 +249,7 @@ Object.assign(VoiceBank.clips,{
   "Vale\nSecond Shift to all ships. Come across in your own time. We're all getting counted.": "assets/voices/c973833fbbccd4c12981.mp3",
   "Ada\nThat's the new clock. Let's see if it'll keep an honest minute.": "assets/voices/56d229e63de0c7c82928.mp3",
   "Kade\nWe're keeping both books. Bring yours inside.": "assets/voices/f21f9081441a2b701756.mp3",
+  "Ship computer\nShield failure.": "assets/voices/524a0648d6af7b7087db.mp3",
   "Ship computer\nIncoming missile. Deploy countermeasures.": "assets/voices/2baaafe99b9bb408d4f1.mp3",
   "Lane control\nLane coupling confirmed. Maintain formation.": "assets/voices/a2512370e75e80d25809.mp3",
   "Lane control\nLane release confirmed. You have the controls.": "assets/voices/352b205d2ea1802836ae.mp3",
