@@ -252,3 +252,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Interpolate full orientation safely across opposite headings.
 - [x] Handle vertical/coincident look-at targets without degenerate axes.
 - [ ] Inspect banked, rear-facing and cockpit docking transitions in motion; browser host remains unavailable.
+
+## Beam visibility pass
+
+- [x] Clip camera-crossing beam segments instead of discarding the entire fallback beam.
+- [x] Verify clipping in both directions and fallback draw calls.
+- [ ] Visually inspect weapon/tractor beams in cockpit, chase and rear views in WebGL and Canvas fallback.

@@ -86,9 +86,12 @@ class SpaceRenderer{
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
  beam(from,to,color,width=.3){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width})}
- drawBeams(){const gl=this.gl;if(!this.rays?.length)return;
-  if(!gl){const c=this.ctx;for(const b of this.rays){const a=this.project(b.from),z=this.project(b.to);if(a.z<=.2||z.z<=.2)continue;c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
-  const data=[];for(const b of this.rays){const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
+ clipBeam(b){const near=.21,depth=q=>V.dot(V.sub(q,this.cam.eye),this.cam.basis[2]),a=depth(b.from),z=depth(b.to);if(a<near&&z<near)return null;
+  let from=b.from,to=b.to;if(a<near)from=V.mix(b.from,b.to,(near-a)/(z-a));else if(z<near)to=V.mix(b.from,b.to,(near-a)/(z-a));return {...b,from,to};
+ }
+ drawBeams(){const gl=this.gl;if(!this.rays?.length)return;const rays=this.rays.map(b=>this.clipBeam(b)).filter(Boolean);if(!rays.length)return;
+  if(!gl){const c=this.ctx;for(const b of rays){const a=this.project(b.from),z=this.project(b.to);c.save();c.globalCompositeOperation='screen';c.strokeStyle=b.color;c.shadowColor=b.color;c.shadowBlur=8;c.lineWidth=Math.max(2,b.width*5);c.beginPath();c.moveTo(a.x*this.canvas.width,a.y*this.canvas.height);c.lineTo(z.x*this.canvas.width,z.y*this.canvas.height);c.stroke();c.restore()}return}
+  const data=[];for(const b of rays){const axis=V.unit(V.sub(b.to,b.from)),view=V.unit(V.sub(this.cam.eye,V.mix(b.from,b.to,.5)));let side=V.cross(axis,view);if(V.len(side)<.001)side=this.cam.basis[0];side=V.unit(side);const ends=[b.from,b.to],colors=rgb(b.color),vertices=[];
    for(let i=0;i<2;i++){const width=Math.max(b.width,Math.max(.1,this.project(ends[i]).z)*this.lens[1]*2/this.canvas.height*2);for(const sign of [-1,1])vertices.push([...V.add(ends[i],V.mul(side,width*sign)),...colors,sign]);}
    for(const i of [0,1,2,2,1,3])data.push(...vertices[i]);
   }

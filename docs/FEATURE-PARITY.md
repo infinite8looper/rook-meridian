@@ -147,3 +147,7 @@ Loose commodity canisters now carry quantities. Tractor recovery fills available
 Docking camera rotation now uses shortest-path quaternion interpolation, preserving the incoming camera bank instead of immediately rebuilding an upright view. Opposite headings no longer pass through a zero-length facing vector. The look-at helper also handles vertical and coincident targets without a degenerate camera basis. Tests verify exact starting pose, finite orthonormal intermediate poses and vertical/coincident views.
 
 The dedicated Chrome preview host was retried and remains unavailable. These mathematical checks do not verify perceived animation quality; docking/launch, beam visibility and full-speed gameplay still need direct visual inspection before promotion.
+
+## Beam near-plane clipping
+
+The Canvas fallback previously discarded an entire weapon/tractor beam whenever either endpoint was behind the camera. Both renderer paths now clip the segment to the camera near plane without mutating the stored effect endpoints; fully hidden segments are skipped. This prevents the visible section disappearing when a tether crosses the camera. Tests exercise both segment directions and the actual fallback drawing method with a recording Canvas context. These are geometry/draw-call checks, not screenshots or proof of final beam visibility in WebGL; live inspection remains required.
