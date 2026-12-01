@@ -4,6 +4,8 @@ const lines=[];
 function add(line,speaker='Flight control'){if(!line)return;const split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}const key=VoiceBank.key(line,speaker);if(lines.some(x=>x.key===key))return;lines.push({key,line,speaker,text:DisplayNames.text(line),profile:VoiceBank.profile(speaker)});}
 for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(const f of [...(chapter.scenes||[]),...(chapter.outro||[])])add(f.line,f.speaker);for(const st of chapter.steps)if(st.radio||!st.wayfarer&&!st.refugeRoom&&!st.expedition&&!st.quillRoom&&!st.wagerRoom&&!st.bellRoom&&!st.krellRoom&&!st.archRoom&&!st.kesselRoom&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.yardRoom&&!st.bellFlight&&st.kind!=='wagerRace')add(st.radio||st.text);}
 for(const relic of Universe.artifacts)add(relic.lore,'Ship computer');
+add('You are clear to jump. Line up on the blue lights.','Lane control');
+add('Gravitational shear stable. Hold this heading.','Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
 const convoy=vm.runInNewContext(fs.readFileSync('src/foundry-convoy.js','utf8')+'\nObject.values(foundryDialogue)');
@@ -21,7 +23,7 @@ const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+
 for(const [speaker,line] of hunting)add(line,speaker);
 const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
-const sphere=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
+const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
 for(const [speaker,line] of sphere)add(line,speaker);
 const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.values(evacuationTalk)');
 for(const [speaker,line] of evacuation)add(line,speaker);

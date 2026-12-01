@@ -2,16 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
-function audio(){
- const noop=()=>{},spoken=[],recorded=[];
+function audio(sampled=false){
+ const noop=()=>{},spoken=[],recorded=[],notes=[],effects=[],drives=[];let clock;
  const param=()=>({value:0,setTargetAtTime:noop,setValueAtTime:noop,exponentialRampToValueAtTime:noop,linearRampToValueAtTime:noop});
  const node=()=>({gain:param(),frequency:param(),Q:param(),pan:param(),delayTime:param(),connect:noop,disconnect:noop,start:noop,stop:noop});
- class Context{sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
+ class Context{constructor(){clock=this}sampleRate=24000;currentTime=0;state='running';destination=node();createGain=node;createOscillator=node;createBiquadFilter=node;createStereoPanner=node;createDelay=node;createBufferSource=node;createDynamicsCompressor=()=>({...node(),threshold:param(),knee:param(),ratio:param(),attack:param(),release:param()});createBuffer=()=>({getChannelData:()=>new Float32Array(36000)});}
  class Audio{constructor(path){this.path=path;recorded.push(this)}play(){this.paused=false;this.plays=(this.plays||0)+1;this.onplaying?.();return Promise.resolve()}pause(){this.paused=true}}
  const speechSynthesis={speaking:false,pending:false,cancel:noop,getVoices:()=>[{name:'Daniel',lang:'en-GB'},{name:'Samantha',lang:'en-US'}],speak(u){spoken.push(u);u.onstart?.()}};
- const c=vm.createContext({console,Audio,AudioContext:Context,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
+ class Bank{
+  ready=Promise.resolve();instruments=new Map();load(){}
+  note(...args){notes.push(args);return true}
+  play(...args){effects.push(args);return true}
+  drive(...args){drives.push(args);return true}
+  flyby(){}
+ }
+ const c=vm.createContext({console,Audio,AudioContext:Context,...(sampled?{SampleAudio:Bank,fetch:noop}:{}),SpeechSynthesisUtterance:class{constructor(text){this.text=text}},speechSynthesis,document:{hidden:false,addEventListener(event,handler){this[event]=handler}},setTimeout:noop});
  for(const name of ['voice-bank','audio'])vm.runInContext(fs.readFileSync('src/'+name+'.js','utf8'),c);
- const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded};
+ const run=s=>vm.runInContext(s,c);run('AudioDeck.unlock();AudioDeck.setVoice(true)');return {run,spoken,recorded,notes,effects,drives,advance:t=>clock.currentTime=t};
 }
 test('characters select distinct stable voices and release speaking state',()=>{const {run,spoken}=audio();run('AudioDeck.setVoiceFallback(true);AudioDeck.speak("Launch ready.","Kade")');assert.equal(spoken[0].voice.name,'Samantha');assert.equal(run('AudioDeck.isSpeaking()'),true);spoken[0].onend();assert.equal(run('AudioDeck.isSpeaking()'),false);run('AudioDeck.speak("Hold formation.","Ward")');assert.equal(spoken[1].voice.name,'Daniel');});
 test('recordings take priority and cancel cleanly',()=>{const {run,spoken,recorded}=audio();run('VoiceBank.clips[VoiceBank.key("Clearance granted.","Ward")]="assets/voices/test.mp3";AudioDeck.speak("Clearance granted.","Ward")');assert.equal(recorded.length,1);assert.equal(spoken.length,0);run('AudioDeck.stopVoice()');assert.equal(recorded[0].paused,true);assert.equal(run('AudioDeck.isSpeaking()'),false);});
@@ -46,4 +53,33 @@ test('a rejected play request from before the tab switch cannot cancel the resum
  await new Promise(resolve=>setImmediate(resolve));
  assert.equal(spoken.length,0);assert.equal(recorded[0].paused,false);
  assert.equal(run('AudioDeck.isSpeaking()'),true);
+});
+
+test('room ensembles, combat entrance, and music mute follow the mixer clock',()=>{
+ const {run,notes,drives,advance}=audio(true);
+ run("AudioDeck.setMusic(true);AudioDeck.setSystem('New York','Liberty')");
+ const tick=(time,state)=>{advance(time);run('AudioDeck.tick(.05,'+JSON.stringify(state)+')')};
+ tick(1,{mode:'dock',port:'Manhattan',room:'bar'});
+ assert.ok(notes.some(([voice])=>voice==='pizz'));
+ assert.equal(drives.at(-1)[1],false);
+ notes.length=0;tick(2,{mode:'flight',combat:true});
+ const stingers=()=>notes.filter(([voice,,at,,length])=>voice==='horn'&&length===.72).length;
+ assert.equal(stingers(),1);
+ tick(3,{mode:'flight',combat:false});tick(4,{mode:'flight',combat:true});
+ assert.equal(stingers(),1);
+ tick(12,{mode:'flight'});tick(13,{mode:'flight',combat:true});
+ assert.equal(stingers(),2);
+ notes.length=0;run('AudioDeck.setMusic(false)');tick(14,{mode:'flight',speed:80,maxSpeed:100});
+ assert.equal(notes.length,0);assert.equal(drives.at(-1)[1],true);
+});
+test('launchers, hull sizes and transit types choose their own spatial recordings',()=>{
+ const {run,effects,advance}=audio(true);
+ let now=0;const cue=(name,detail)=>{advance(now++);run('AudioDeck.cue('+JSON.stringify(name)+',-.45,'+JSON.stringify(detail)+')');return effects.at(-1)};
+ assert.deepEqual([1,2,3,4].map(()=>cue('explosion',{size:100})[0]),['effects/capital-1','effects/capital-2','effects/capital-3','effects/capital-1']);
+ assert.equal(cue('explosion',{size:49})[0],'effects/freighter-1');
+ assert.equal(cue('explosion',{size:32})[0],'effects/fighter-1');
+ for(const transit of ['lane','gate','hole'])assert.equal(cue('jump',{transit})[0],'effects/'+transit);
+ for(const kind of ['missile','torpedo','disruptor'])assert.equal(cue('missile',{kind})[0],'effects/'+kind);
+ const near=cue('laser',{kind:'pulse'}),far=cue('laser',{kind:'pulse',external:true,distance:880});
+ assert.equal(far[0],'effects/pulse');assert.equal(far[6],-.45);assert.ok(far[4]<near[4]&&far[8]<near[8]);
 });

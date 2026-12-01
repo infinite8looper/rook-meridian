@@ -44,12 +44,44 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
  if(down(1)||down(9))back();else if(down(0))focusedClick();else if(down(12)||down(14)){moveMenu(-1);lastMove=t}else if(down(13)||down(15)){moveMenu(1);lastMove=t}else if((axis||buttons[12]||buttons[13])&&t-lastMove>.25){moveMenu(axis||(buttons[12]?-1:1));lastMove=t}}
  lastPad=buttons
 }
+function portMusicRoom(){
+ if(mode!=='station')return null;
+ const place=storyBackdrop||lastPortTab||'',location=place.toLowerCase();
+ if(/bar|booth|afterwatch|private-number|noodle|pub|lounge|supper|canteen/.test(location))return 'bar';
+ if(/market|trader/.test(location))return 'market';
+ if(/hang[ae]r|ships|outfit|shop|dealer|apron|handover|flight.deck/.test(location))return 'hangar';
+ if(/dispatch|news|office|brief/.test(location))return 'dispatch';
+ return storyBackdrop?'cinema':'concourse';
+}
+let nextFlybyCheck=0,passingShip=null;
+function nearbyEngine(){
+ if(mode!=='flight'){passingShip=null;nextFlybyCheck=0;return null}
+ if(simTime>=nextFlybyCheck||nextFlybyCheck>simTime+.25||passingShip?.dead){
+  nextFlybyCheck=simTime+.22;let closest=430;passingShip=null;
+  for(const e of world){
+   if(!['traffic','escort','enemy'].includes(e.kind)||e.dead||e.docked||e.structure||e.cloak>.92)continue;
+   const distance=dist(flight.pos,e.pos);if(distance<closest){closest=distance;passingShip=e}
+  }
+ }
+ if(!passingShip)return null;
+ const q=passingShip,delta=V.sub(q.pos,flight.pos),distance=V.len(delta),axis=V.mul(delta,1/Math.max(distance,1));
+ return {distance,pan:V.dot(axis,flight.direction[0]),receding:V.dot(V.sub(q.vel,flight.vel),axis),load:clamp(V.len(q.vel)/190,0,1),heavy:q.capital||q.scale>4.5};
+}
+function tickSoundtrack(dt){
+ const airborne=mode==='flight',room=portMusicRoom(),heading=airborne&&flightBroadcastName();
+ const engaged=airborne&&(simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
+    (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
+ AudioDeck.tick(dt,{mode:airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',
+  room,passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot:mode==='cine'?cinema?.frames[cinema.index]?.shot:null,port:p?.port,combat:engaged,flyby:mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),
+  speed:flight?.speed||0,maxSpeed:p?ship().speed:94,mass:p?clamp(((ship().cargo||20)-20)/160,0,1):0,
+  boost:airborne&&flight.boost,cruise:airborne&&flight.cruise,coast:airborne&&flight.engineKill,cinematic:!!heading});
+}
 function gameLoop(now){let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='flight'){
   let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){const broadcast=flightBroadcastName();renderWorld(flightCamera(dt),!!broadcast);if(broadcast)resizeOverlay();else overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
- }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){animatePort(dt);viewerFrame(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
- AudioDeck.tick(dt,{mode:mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':mode==='flight'?'flight':'menu',combat:mode==='flight'&&world.some(e=>e.kind==='enemy'&&dist(e.pos,flight.pos)<850),speed:flight?.speed||0,maxSpeed:p?ship().speed:94,threat:mode==='flight'&&localProfile?1-localProfile.security:0,boost:mode==='flight'&&flight.boost,cruise:mode==='flight'&&flight.cruise});
+ }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){animatePort(dt);viewerFrame(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
+ tickSoundtrack(dt);
  requestAnimationFrame(gameLoop)
 }
 try{renderer=new SpaceRenderer($('#space'));cfg();showHome();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

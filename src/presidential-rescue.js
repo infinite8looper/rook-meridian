@@ -359,7 +359,7 @@ function updateRescueFlight(dt){
      const e=expeditionShip(role);if(e){effect3D('detonation',e.pos,role==='strider'?190:145);burst(e.pos,'#ffc588',38,120);e.dead=true}
      if(!s.lost.includes(role))s.lost.push(role);delete s.ships[role];
     }
-    p.striderFell=true;sound('explosion');log('Frostline gate · Captain Strider stayed aboard the Greyfin.');save();
+    p.striderFell=true;soundAt('explosion',s.impact,{size:190});log('Frostline gate · Captain Strider stayed aboard the Greyfin.');save();
    }
    if(s.age>=16)rescuePhase('open','gap');
   }

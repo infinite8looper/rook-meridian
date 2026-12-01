@@ -52,10 +52,10 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
   }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
- case 'hole':break;
+ case 'hole':renderGateField(e,r,t);break;
  case 'gate':case 'ring':case 'lane':{
- r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);
- for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*1.36;const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
+ renderGateField(e,r,t);const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':if(e.fieldRock&&range>(fallback?2800:8500))break;r.mesh((e.ice?'ice':'r')+e.model,()=>Models.rock(e.model+11,e.ice),e.pos,e.scale,V.basis(e.yaw+t*e.spin,e.yaw*.5),3);break;
@@ -102,23 +102,33 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
    r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);
   }
  }
- drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
- for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel)r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
+ renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
+ for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
+  r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);
+  const burn=smoothStep(clamp((b.age-.055)/.12,0,1)),heavy=b.missileKind==='torpedo',ion=b.missileKind==='disruptor';
+  if(burn){const nozzle=V.sub(b.pos,V.mul(a,.62)),end=V.sub(nozzle,V.mul(a,burn*(heavy?13:ion?8:6)));
+   r.beam(nozzle,end,ion?'#75bcff':heavy?'#f09761':'#ffcb83',(heavy?.83:.43)*burn);r.glow(nozzle,ion?'#c4eeff':'#fff0bd',(heavy?5:3)*burn)}
+  continue;
+ }for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
  for(let q of debris)r.glow(q.pos,q.col,q.size*(1-q.age/q.ttl)*2.2);
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
- r.finish()
+ r.finish();r.jumpDrawn=r.drawJumpSpace?.(jumpPresentation())||false;
 }
 function chaseCam(dt){const f=flight,base=V.basis(f.yaw,f.pitch,0),rear=keys.has('KeyV'),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08)}if(f.view==='cockpit'&&!rear){return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),basis:V.basis(f.yaw,f.pitch,f.roll*.5),fov:1.08}}
  const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));if(!f.cam||dist(eye,f.cam)>105)f.cam=eye;else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
  f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov);if(shake>0)c.eye=V.add(c.eye,[Math.sin(simTime*80)*shake*.6,Math.cos(simTime*91)*shake*.6,0]);return c}
-function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;mouse.fire=false;setBackdrop('');showCine();const first=frames[cinema.index];AudioDeck.speak(first.line,first.speaker)}
-function advanceScene(skip=false){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}cinema.index++;cinema.age=0;showCine();if(p.mission?.transferDeck){saveCustodyDeck();save()}const f=cinema.frames[cinema.index];AudioDeck.speak(f.line,f.speaker)}
-function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.age,scene=ci.index*.7;const first=k=>world.find(e=>e.kind===k);
- const planet=first('planet'),hub=first('station'),gate=first('gate'),npc=first('traffic');let at,eye;
- if(shot==='planet'){at=V.add(planet.pos,[-160,110,0]);eye=V.add(planet.pos,[-1250+age*15,450, -1650]);return lookAt(eye,at,.90)}
- if(shot==='station'){at=hub.pos;eye=V.add(at,[130*Math.cos(age*.052+scene),45,145*Math.sin(age*.052+scene)+100]);return lookAt(eye,at,.97)}
+function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;mouse.fire=false;setBackdrop('');showCine();const first=frames[cinema.index];AudioDeck.speak(first.line,first.speaker)}
+function advanceScene(skip=false){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=0;
+ const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
+ showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}const f=cinema.frames[cinema.index];AudioDeck.speak(f.line,f.speaker)}
+function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k);
+ const planet=first('planet'),hub=first('station')||flight,gate=first('gate'),npc=first('traffic')||flight;let at,eye;
+ const move=1-Math.exp(-age*.075);
+ if(shot==='planet'&&!planet)return lookAt(V.add(flight.pos,[-19,7,-23]),flight.pos,.82);
+ if(shot==='planet'){const radius=planet.r;at=V.add(planet.pos,[-.24*radius,radius*.25,0]);eye=V.add(planet.pos,[radius*(-1.46+.20*move),radius*(.48+.09*move),-radius*1.69]);return lookAt(eye,at,.92-.09*move)}
+ if(shot==='station'){const rad=hub.r||55,angle=scene+.63*move;at=V.add(hub.pos,[rad*.09,rad*.11,0]);eye=V.add(hub.pos,[rad*2.8*Math.cos(angle),rad*(.8-.34*move),rad*2.8*Math.sin(angle)]);return lookAt(eye,at,.86-.06*move)}
  if(shot==='gate'){const q=gate||hub;at=q.pos;eye=V.add(at,[Math.sin(age*.04+scene)*110,29,-145]);return lookAt(eye,at,.95)}
- if(shot==='battle'){const e=first('enemy')||npc;at=e.pos;eye=V.add(at,[26+age*.8,9,-24+age*.3]);return lookAt(eye,at,.83)}
+ if(shot==='battle'){const e=first('enemy')||npc;const b=V.basis(e.yaw,e.pitch||0),size=Math.max(6,e.r||6);at=mountToWorld([.19,0,.42],e.pos,b,size);eye=mountToWorld([2.7-.4*move,.77+.34*move,-2.2],e.pos,b,size);return lookAt(eye,at,.81)}
  if(shot==='convoy'){at=npc.pos;eye=V.add(at,[21+age*.45,5+age*.2,18]);return lookAt(eye,at,.89)}
  if(shot==='signal'){const q=first('beacon')||first('lane')||hub;at=q.pos;eye=V.add(at,[q.scale*2.6+age*.7,q.scale*1.2,-q.scale*4.5]);return lookAt(eye,at,.86)}
  at=flight.pos;eye=V.add(at,[10*Math.cos(age*.07+scene),4.5,11*Math.sin(age*.07+scene)+7]);return lookAt(eye,at,.86)
@@ -127,6 +137,10 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';ensurePadFocus()}
+function cutPicture(){
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const canvas=$('#space');canvas.animate?.([{filter:'brightness(.83)'},{filter:'brightness(1)'}],{duration:340,easing:'ease-out'});
+}
 function resizeOverlay(){let d=Math.min(devicePixelRatio||1,1.5),w=overlay.clientWidth,h=overlay.clientHeight;if(overlay.width!==Math.round(w*d)||overlay.height!==Math.round(h*d)){overlay.width=Math.round(w*d);overlay.height=Math.round(h*d)}pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);return [w,h]}
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
 function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML='<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div><div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<div class="speed" id="speedline"></div></div><div class="maneuvers"><button data-action="hudgoto" title="F2 · Approach and hold">Go To</button><button data-action="huddock" title="F3 · Dock or transit">Dock</button><button data-action="hudwing" title="F4 · Join selected ship">Formation</button><button data-action="hudmanual" title="Cancel autopilot">Free flight</button></div><div class="targetpanel" id="sensortarget"></div><div class="gear"><span class="minilabel">Active armament</span><b>'+esc(gun().name)+'</b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD()}

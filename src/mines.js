@@ -1,6 +1,6 @@
 'use strict';
 function mineTargets(){return [{kind:'player',pos:flight.pos},...world.filter(e=>!e.dead&&!e.docked&&['enemy','traffic','escort'].includes(e.kind))]}
-function detonateMine(mine){if(mine.dead)return false;mine.dead=true;const spec=mine.mineSpec||Hardware.mine[0],targets=mineTargets().filter(e=>dist(e.pos,mine.pos)<spec.radius);burst(mine.pos,'#ffb15b',24,65);sound('explosion');
+function detonateMine(mine){if(mine.dead)return false;mine.dead=true;const spec=mine.mineSpec||Hardware.mine[0],targets=mineTargets().filter(e=>dist(e.pos,mine.pos)<spec.radius);burst(mine.pos,'#ffb15b',24,65);soundAt('explosion',mine.pos,{size:40});
  for(const target of targets){const damage=spec.damage*Math.max(.35,1-dist(target.pos,mine.pos)/spec.radius);if(target.kind==='player'){takeHit(damage,'explosive');continue}if(!world.includes(target))continue;
   if(target.kind==='escort')damageEscort(target,damage);
   else hurt(target,damage,damage,'explosive',mine.owner!=='npc');

@@ -13738,5 +13738,25 @@
     "text": "There you are. Elias, this is Petra Ilan. She\u2019s taking a civilian delegation to the border. Petra, the pilot I told you about.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e80e88421cf035893916.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3893266498,
+    "speaker": "Lane control",
+    "text": "You are clear to jump. Line up on the blue lights.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "80094d473b415db7db8d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2148093255,
+    "speaker": "Ship computer",
+    "text": "Gravitational shear stable. Hold this heading.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
   }
 }

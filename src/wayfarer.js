@@ -180,7 +180,7 @@ function updateOutlaw(dt){
  if(s.leg==='siege'){
   outlawCue([[0,'seize'],[9,'claim'],[19,'fire'],[27,'stay'],[55,'pickup'],[66,'refuse'],[77,'read'],[89,'final'],[103,'silent'],[115,'chase'],[128,'gate'],[140,'crossing']]);
   if(s.cue>=3&&!p.beckfordDestroyed){const lab=laneRoutePort('Beckford Research Station');lab.reachDamage=Math.min(.95,(s.age-18)/90);
-   if(s.cue>=9){p.beckfordDestroyed=true;p.beckfordWreckAge=0;lab.dead=true;effect3D('detonation',lab.pos,165);burst(lab.pos,'#ffb45e',55,90);sound('explosion');placeBeckfordWreck();log('Beckford went off the air. Van Esch stayed at the pressure door.');save()}
+   if(s.cue>=9){p.beckfordDestroyed=true;p.beckfordWreckAge=0;lab.dead=true;effect3D('detonation',lab.pos,165);burst(lab.pos,'#ffb45e',55,90);soundAt('explosion',lab.pos,{size:165});placeBeckfordWreck();log('Beckford went off the air. Van Esch stayed at the pressure door.');save()}
   }
   if(!s.pursuit&&s.cue>=10){s.pursuit=true;buildOutlawGroup()}
   if(s.cue>=11&&!s.open){s.open=true;selectOutlawObjective();save()}

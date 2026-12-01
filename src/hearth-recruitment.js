@@ -64,9 +64,8 @@ function recruitmentPage(tab){
     [speaker,line]=hearthCounterLines.offer;
     actions=button('Accept the convoy assignment','hearth:accept','act primary')+button('Come back later','dock:bar');
   }
-  setBackdrop(bar?'bar':'dock');
-  if(bar||invited)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 44%),url("'+
-    Art.url('art/hearth-'+(bar?'bar':'handover')+'.webp')+'")';
+  if(bar||invited){const art=bar?'hearth-bar':'hearth-handover';setStoryBackdrop(art);frameStorySpeaker(art,speaker)}
+  else setBackdrop('dock');
   ui.className='hearth-meeting';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':'Equipment bay')+'</h1></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+

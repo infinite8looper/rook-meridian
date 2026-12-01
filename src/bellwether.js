@@ -111,7 +111,7 @@ function bellSector(){
 }
 function detonateBellCharge(e){
  if(e.dead)return;e.dead=true;(p.clearedBellCharges??=[]).push(e.chargeId);
- effect3D('detonation',e.pos,40);burst(e.pos,'#ffad61',22,36);sound('explosion');
+ effect3D('detonation',e.pos,40);burst(e.pos,'#ffad61',22,36);soundAt('explosion',e.pos,{size:40});
  const range=dist(flight.pos,e.pos);if(range<115)takeHit(48*(1-range/115),'explosive');save();
 }
 function hitBellStation(e,damage,shield,kind,credit){

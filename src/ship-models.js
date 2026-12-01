@@ -457,6 +457,38 @@
     }
     return m;
   }
+  function tradeLane(){
+    const m=mesh();
+    for(const z of [-.58,.58]){
+      ring(m,1.59,.12,.115,48,'steel','z',[0,0,z]);
+      ring(m,1.46,.035,.036,48,'ice','z',[0,0,z],0,TAU,.57);
+    }
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12,point=(r,z,t=0)=>[Math.cos(a)*r-Math.sin(a)*t,Math.sin(a)*r+Math.cos(a)*t,z];
+      tube(m,point(1.43,-.61),point(1.43,.61),.115,.115,'gun',8);
+      tube(m,point(1.47,-.70),point(1.47,-.58),.075,.115,'ice',8,.45);
+      tube(m,point(1.47,.58),point(1.47,.70),.115,.075,'ice',8,.45);
+      tube(m,point(1.62,-.55,-.05),point(1.62,.55,.22),.047,.047,'edge',6);
+      if(i%3===0){
+        tube(m,point(1.7,-.50),point(2.02,0),.17,.13,'steel',8);
+        tube(m,point(2.02,0),point(1.7,.50),.13,.17,'steel',8);
+        tube(m,point(1.98,-.08),point(1.98,.08),.14,.14,'amber',8,.52);
+      }
+    }
+    return m;
+  }
+  function gateRotor(){
+    const m=mesh();
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12;
+      ring(m,1.89,.095,.12,8,'gun','z',[0,0,0],a+.05,a+.46);
+      ring(m,1.82,.026,.025,7,'ice','z',[0,0,.066],a+.07,a+.40,.62);
+      ring(m,1.82,.026,.025,7,'ice','z',[0,0,-.066],a+.07,a+.40,.62);
+      for(let j=0;j<3;j++){const rad=a+.11+j*.11;
+       tube(m,[1.81*Math.cos(rad),1.81*Math.sin(rad),-.073],[1.9*Math.cos(rad),1.9*Math.sin(rad),.073],.016,.023,'edge',5)}
+    }
+    return m;
+  }
   function station(variant=0) {
     const m=mesh(),kind=Math.abs(Math.floor(variant)||0)%3,base=['#bac2bf','#a6b0b5','#b0a48d'][kind],dark='#414c56',stripe=['#e3964b','#83b0c1','#bb7841'][kind];
     const shaft=(a,b,r0,r1,col,n=16)=>tube(m,[0,a,0],[0,b,0],r0,r1,col,n);
@@ -545,5 +577,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock,buoy:()=>cached('buoy',buoy)});
 })();

@@ -1,14 +1,14 @@
 'use strict';
 // Sweep each travel segment and resolve the nearest surface, independent of world insertion order.
 function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
- for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+ for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const hit=entityRayHit(from,axis,e,margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
  }
  if(b.who==='enemy'){const hit=raySphere(from,axis,flight.pos,6.5);if(hit!==null&&hit<=length&&hit<best)nearest={player:true,point:V.add(from,V.mul(axis,hit))}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind);return}const e=hit.entity,player=b.who==='player';
+function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind);return}const e=hit.entity,player=b.who==='player';
  if(e.depot){strikeDepot(e,b);return}
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}

@@ -104,7 +104,7 @@ function strikeDepot(depot, bolt) {
   depot.dead = true;
   burst(depot.pos,'#ffc276',75,90);
   effect3D('detonation',depot.pos,175);
-  sound('explosion');
+  soundAt('explosion',depot.pos,{size:175});
   say('The freight spine just folded. Check your scopes for fighters.','Ward');
   objectiveId=depotObjective()?.id;
   if(focusId===depot.id)focusId=objectiveId;

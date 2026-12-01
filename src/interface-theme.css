@@ -67,3 +67,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
 
 #archroute[hidden]{display:none}
+
+#backdrop{overflow:hidden}
+.story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
+#ui.hearth-meeting .hearth-dialogue{background:linear-gradient(110deg,rgba(7,16,23,.95),rgba(12,25,33,.81));box-shadow:0 12px 45px #050a1280}
+@media(prefers-reduced-motion:reduce){.story-camera{transform:none;transition:none}}

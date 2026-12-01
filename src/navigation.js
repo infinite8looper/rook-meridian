@@ -16,27 +16,20 @@ function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;con
  if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if((!radio||radio.time<=0)&&!AudioDeck.isSpeaking())say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
- const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:22));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+ const normal=V.basis(e.yaw,e.pitch,e.roll)[2],d=e.kind==='gate'?V.mul(normal,V.dot(approach,normal)<0?-1:1):approach;
+ const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:e.scale*1.9+25));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
- if(!lane){transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;transit.entry={from,end:pre,startVelocity:flight.vel.slice(),finishVelocity:V.mul(d,40),axis:d,duration:transit.align};transit.passage={from:pre,end:V.add(e.pos,V.mul(d,195)),startVelocity:V.mul(d,40),finishVelocity:V.mul(d,60),axis:d,duration:transit.duration};}
- say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':Voices.line(sys(),'port','clearance',standing(localProfile.faction),Math.floor(simTime)),lane?'Lane control':hole?'Ship computer':e.name);
- sound('jump');notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
+ if(!lane){Art.cache('art/transit-filaments.webp');if(!hole)transit.align=Math.max(1.42,dist(from,pre)/78);transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;transit.entry={from,end:pre,startVelocity:flight.vel.slice(),finishVelocity:V.mul(d,40),axis:d,duration:transit.align};transit.passage={from:pre,end:V.add(e.pos,V.mul(d,195)),startVelocity:V.mul(d,40),finishVelocity:V.mul(d,60),axis:d,duration:transit.duration};}
+ say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
+ sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const pose=t.age<t.align?playerLanePose(t.entry,t.age):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/t.align,0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=t.e.rescueMouth==='shortIn'?rescueMouth('shortOut'):t.e.rescueMouth==='shortOut'?rescueMouth('shortIn'):world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=t.e.rescueMouth==='shortIn'?rescueMouth('shortOut'):t.e.rescueMouth==='shortOut'?rescueMouth('shortIn'):world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const inward=V.unit(V.mul(reciprocal.pos,-1)),normal=V.basis(reciprocal.yaw,reciprocal.pitch,reciprocal.roll)[2];const direction=reciprocal.kind==='gate'?V.mul(normal,V.dot(inward,normal)<0?-1:1):inward;flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
- for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
- const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
- const transmission=Math.exp(-(renderer.fog?.density||0)*dist(e.pos,renderer.cam.eye)*.65);
- if(transmission<.01)continue;
- g.save();g.globalAlpha*=transmission;g.translate(pp.x*w,pp.y*h);g.rotate(simTime*.13);
- const glow=g.createRadialGradient(0,0,radius*.07,0,0,radius);glow.addColorStop(0,'rgba(4,2,14,.9)');glow.addColorStop(.28,'rgba(119,65,201,.6)');glow.addColorStop(.65,'rgba(97,77,183,.14)');glow.addColorStop(1,'rgba(97,77,183,0)');g.fillStyle=glow;g.fillRect(-radius,-radius,radius*2,radius*2);
- for(let arm=0;arm<4;arm++){g.beginPath();for(let j=0;j<70;j++){const t=j/69,a=t*5.2+arm*Math.PI/2,r=radius*(.12+.76*t),x=Math.cos(a)*r,y=Math.sin(a)*r*.72;if(j)g.lineTo(x,y);else g.moveTo(x,y)}g.strokeStyle='rgba(178,140,255,.45)';g.lineWidth=Math.max(1,radius*.018);g.stroke()}g.restore();
- }
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();drawJumpTunnel(w,h);
 }
@@ -163,7 +156,7 @@ function joinFormationLane(leader,entry){
  if(mode!=='flight'||transit||warp||!lane||lane.age>.6||laneOffline(entry)||isHostile(leader)||f.autoMode!=='formation'||f.auto!==leader.id||dist(f.pos,leader.pos)>150||dist(f.pos,entry.pos)>200)return false;
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
  transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
- f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;rememberLocation(entry);sound('jump');say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;
@@ -218,12 +211,37 @@ function jumpPresentation(){
  if(jumpArrival)return {opacity:1-smoothStep(clamp((jumpArrival.age-.15)/.85,0,1)),phase:jumpArrival.phase+jumpArrival.age,hole:jumpArrival.hole};
  return null;
 }
+// Project the same mist used by the WebGL tunnel onto a disc once for 2D browsers.
+let transitCloudDisc=null;
+function canvasTransitCloud(){
+ if(transitCloudDisc)return transitCloudDisc;
+ const material=Art.image('art/transit-filaments.webp');if(!material)return null;
+ const size=640,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+ const g=canvas.getContext('2d');g.drawImage(material,0,0,size,size);
+ const src=g.getImageData(0,0,size,size).data,dest=g.createImageData(size,size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=(x+.5-size/2)/(size/2),dy=(y+.5-size/2)/(size/2),r=Math.hypot(dx,dy);
+  const depth=1/(.10+r),u=depth*.57,v=.5+Math.atan2(dy,dx)/(2*Math.PI)+depth*.055;
+  const offset=4*(Math.floor((v-Math.floor(v))*size)*size+Math.floor((u%1)*size));
+  const i=(y*size+x)*4;for(let channel=0;channel<3;channel++)dest.data[i+channel]=src[offset+channel];
+  dest.data[i+3]=255;
+ }
+ g.putImageData(dest,0,0);transitCloudDisc=canvas;return canvas;
+}
 function drawJumpTunnel(w,h){
+ if(renderer.jumpDrawn)return;
  const state=jumpPresentation();if(!state||state.opacity<=0)return;
  const g=pen,cx=w*.5,cy=h*.47,radius=Math.hypot(w,h)*.65;
  g.save();g.globalAlpha=state.opacity;
  const glow=g.createRadialGradient(cx,cy,0,cx,cy,radius);
  glow.addColorStop(0,'#d2e7fa');glow.addColorStop(.09,state.hole?'#7865ae':'#507bb0');glow.addColorStop(.4,'#182440');glow.addColorStop(1,'#050a16');g.fillStyle=glow;g.fillRect(0,0,w,h);
+ const disc=canvasTransitCloud();if(disc){
+  g.save();g.translate(cx,cy);g.rotate(Math.sin(state.phase*.45)*.12);
+  const base=Math.hypot(w,h)*2.05,phase=state.phase*.47%1;
+  g.globalAlpha=state.opacity*.86;g.drawImage(disc,-base*(1+phase)/2,-base*(1+phase)/2,base*(1+phase),base*(1+phase));
+  const small=base*(.5+phase*.5);g.globalAlpha=state.opacity*smoothStep(phase)*.86;g.drawImage(disc,-small/2,-small/2,small,small);
+  g.restore();g.globalAlpha=state.opacity*.38;
+ }
  for(let i=0;i<32;i++){const q=(i/32+state.phase*.55)%1,r=12+radius*q*q;g.strokeStyle='rgba(145,190,255,'+(.025+.12*q)+')';g.lineWidth=1+q*3;g.beginPath();g.ellipse(cx,cy,r,r*.78,state.phase*.08,0,Math.PI*2);g.stroke();}
  for(let i=0;i<48;i++){const angle=i*2.39996+state.phase*.035,q=(i*.317+state.phase*.65)%1,r=radius*q*q;g.strokeStyle='rgba(188,215,255,'+q*.65+')';g.lineWidth=.5+q*2;g.beginPath();g.moveTo(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r*.78);g.lineTo(cx+Math.cos(angle)*(r+30*q),cy+Math.sin(angle)*(r+30*q)*.78);g.stroke();}
  g.restore();

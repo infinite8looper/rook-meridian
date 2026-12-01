@@ -64,7 +64,7 @@ function showEvacuationRoom(){
  const keys=evacuationLines(room),key=evacuationLine(room);
  if(room==='home'){
   const news=['bulletin','pardon'].includes(key),booth=['coat','recovery','terms','keep','later','replyKeep','replyLater'].includes(key);
-  const scene={...evacuationRooms.home,...(news?{title:'Two weeks later',place:'Meridian Wire · evening bulletin',art:'scene-manhattan'}:booth?{title:'The last booth',art:'hearth-last-booth'}:{})};
+  const scene={...evacuationRooms.home,...(news?{title:'Two weeks later',place:'Meridian Wire · evening bulletin',art:'scene-manhattan'}:booth?{title:'The last booth',art:['terms','keep','later'].includes(key)?'hearth-private-number':'hearth-last-booth'}:{})};
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Return to the concourse':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }

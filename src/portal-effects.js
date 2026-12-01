@@ -1,0 +1,80 @@
+'use strict';
+// Field geometry stays in the gate's coordinate frame as the pilot banks or flies past.
+function gateFieldState(e,t){
+ const engaged=transit?.e===e,charging=engaged?smoothStep(clamp(transit.age/Math.max(.45,transit.align),0,1)):0;
+ return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
+  kind:e.kind,phase:t+e.id*.731,charge:charging,offline:e.kind==='lane'&&laneOffline(e)};
+}
+function renderGateField(e,r,t){
+ if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
+ const field=gateFieldState(e,t);
+ if(field.offline)return;
+ if(e.kind==='hole')field.basis=lookAt(e.pos,r.cam.eye).basis;
+ r.field?.(field);
+ if(e.kind==='hole')return;
+ if(e.kind==='gate'){
+  r.mesh('gate-rotor',Models.gateRotor,e.pos,e.scale,gateRotorBasis(e,field));
+ }
+ if(e.kind==='lane'){
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,z=(field.phase*1.34%1-.5)*1.19;
+   const at=mountToWorld([1.40*Math.cos(a),1.40*Math.sin(a),z],e.pos,field.basis,e.scale);
+   r.glow(at,'#92eed8',e.scale*.10);
+  }
+  return;
+ }
+ const b=field.basis,col=e.kind==='lane'?'#76dbc9':'#7cbcf9',pulse=field.phase*(e.kind==='lane'?1.45:.65);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,flash=(.5+.5*Math.cos(pulse*2-a))**5;
+  const local=(z,angle,reach)=>[Math.cos(angle)*reach,Math.sin(angle)*reach,z];
+  for(const side of [-1,1]){
+   const extent=1.91-field.charge*.09;
+   const foot=mountToWorld(local(.22*side,a,extent),e.pos,b,e.scale),tip=mountToWorld(local(.32*side,a+.11,extent-.055),e.pos,b,e.scale);
+   r.beam(foot,tip,col,e.scale*(.009+.008*flash));r.glow(tip,col,e.scale*(.03+.12*flash));
+  }
+ }
+}
+function drawCanvasField(r,f){
+ const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height,center=r.project(f.pos);
+ if(center.z<.2)return;
+ const axis=k=>r.project(V.add(f.pos,V.mul(f.basis[k],f.radius)));
+ const x=axis(0),y=axis(1);if(x.z<.2||y.z<.2)return;
+ ctx.save();ctx.setTransform((x.x-center.x)*w,(x.y-center.y)*h,(y.x-center.x)*w,(y.y-center.y)*h,center.x*w,center.y*h);
+ if(f.kind==='hole'){
+  const shade=ctx.createRadialGradient(0,0,.05,0,0,.94);
+  shade.addColorStop(0,'rgba(4,2,13,.78)');shade.addColorStop(.6,'rgba(22,9,38,.45)');shade.addColorStop(1,'transparent');
+  ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);
+ }
+ ctx.globalCompositeOperation='screen';
+ const hue=f.kind==='hypergate'?155:f.kind==='hole'?263:f.kind==='lane'?173:209;
+ const grad=ctx.createRadialGradient(0,0,0,0,0,1);
+ for(const [at,alpha] of [[0,.07],[.35,.015],[.69,.1],[.87,.34],[1,0]])grad.addColorStop(at,'hsla('+hue+',76%,64%,'+alpha*(.65+f.charge*.7)+')');
+ ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);
+ for(let k=0;k<14;k++){const a=k*.449+f.phase*.17;
+  ctx.beginPath();for(let j=0;j<29;j++){const q=j/28,rad=.18+q*.76,angle=a+q*(f.kind==='hole'?3.8:.85)+.06*Math.sin(q*14+f.phase);
+   const px=rad*Math.cos(angle),py=rad*Math.sin(angle);if(j)ctx.lineTo(px,py);else ctx.moveTo(px,py)}
+  ctx.lineWidth=.004+.004*f.charge;ctx.strokeStyle='hsla('+hue+',80%,74%,'+(.18+.14*Math.cos(k+f.phase))+')';ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function gateRotorBasis(e,field){
+ const angle=field.phase*.12+field.charge*field.charge*1.4;
+ return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
+}
+function transitFrameContact(e,from,axis,limit=Infinity){
+ const lane=e.kind==='lane',bound=e.scale*(lane?2.22:2.7);
+ const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ const frame=orientedMeshContact(lane?Models.tradeLane():Models.gate(),e.pos,basis,e.scale,from,axis,limit);
+ if(lane)return frame;
+ const rotor=gateRotorBasis(e,gateFieldState(e,worldClock));
+ return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
+}
+function sweepTransitFrames(from,to){
+ const travel=dist(from,to);if(travel<.00001)return;
+ for(const e of world){
+  if(e.dead||(e.kind!=='gate'&&e.kind!=='lane')||dist(from,e.pos)>travel+e.scale*2.7+6)continue;
+  sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>transitFrameContact(e,pt,axis,limit));
+ }
+}

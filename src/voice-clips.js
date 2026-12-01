@@ -202,6 +202,8 @@ Object.assign(VoiceBank.clips,{
   "Ship computer\nFour worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day\u2019s pay for clocking in late.": "assets/voices/1a951b3144b14d8e1da5.mp3",
   "Ship computer\nAn insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.": "assets/voices/f4bc96e3681a677b3ffa.mp3",
   "Ship computer\nA courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.": "assets/voices/6467f91aec5d1f005f5d.mp3",
+  "Lane control\nYou are clear to jump. Line up on the blue lights.": "assets/voices/e80e88421cf035893916.mp3",
+  "Ship computer\nGravitational shear stable. Hold this heading.": "assets/voices/80094d473b415db7db8d.mp3",
   "Ship computer\nShield failure.": "assets/voices/524a0648d6af7b7087db.mp3",
   "Ship computer\nIncoming missile. Deploy countermeasures.": "assets/voices/2baaafe99b9bb408d4f1.mp3",
   "Lane control\nLane coupling confirmed. Maintain formation.": "assets/voices/a2512370e75e80d25809.mp3",

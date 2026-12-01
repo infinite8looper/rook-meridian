@@ -2272,3 +2272,26 @@ test('the private offer resumes at the selected reply and the reunion pays once 
   assert.equal(run('p.orderContact'),choice==='keep');
  }
 });
+
+test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
+ for(const side of [-1,1]){
+  const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');
+  const b=V.basis(gate.yaw,gate.pitch,gate.roll);
+  flight.pos=mountToWorld([1.3,.7,${side}*3.4],gate.pos,b,gate.scale);transitStart(gate);
+  const duration=transit.duration;updateTransit(transit.align);`);
+  assert.ok(run('dist(flight.pos,transit.pre)<1e-7&&V.dot(flight.direction[2],transit.axis)>.9999'));
+  assert.ok(run('Math.abs(V.dot(V.sub(flight.pos,gate.pos),b[0]))<1e-7'));
+  assert.ok(run('gateFieldState(gate,worldClock).charge>.999'));
+  run('updateTransit(duration*.77)');assert.ok(run('jumpPresentation().opacity>.99'));
+  run('updateTransit(duration*.23+.001)');assert.equal(run('p.system'),'California');
+  assert.equal(run('jumpPresentation().phase'),run('duration'));
+  run('updateFlight(.5)');assert.ok(run('jumpPresentation().opacity>0&&jumpPresentation().opacity<1'));
+ }
+});
+test('gate metal stops a swept hull and projectiles while its energized opening remains flyable',()=>{
+ const run=game();run(`world=[];const gate=add('gate','Bench gate',[0,0,100],{scale:25,yaw:0,r:55});
+ const sweep=x=>{flight.pos=[x,0,145];flight.direction=V.basis();flight.vel=[0,0,150];sweepTransitFrames([x,0,50],flight.pos);return flight.pos[2]};`);
+ assert.equal(run('sweep(0)'),145);assert.ok(run('sweep(52)<100'));
+ assert.equal(run("projectileImpact({who:'player'},[0,0,0],[0,0,180])"),null);
+ assert.equal(run("projectileImpact({who:'player'},[52,0,0],[52,0,180]).entity===gate"),true);
+});

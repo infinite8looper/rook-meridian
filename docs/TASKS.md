@@ -24,6 +24,14 @@
 - [ ] Render outdoor views and views through port windows from the location’s actual setting. Camera direction, nearby traffic, weather or sky, and relevant events outside must agree with the flight scene across docking and relaunch.
 - [ ] Refresh the README with browser captures of the revised flight, cockpit, docking approaches, menus and location-specific exterior views.
 
+## Transit, cinematic presentation and sound
+
+- [x] Distinguish system gates, twin-ring trade lanes, natural holes and the city hypergate. Drive field animation from the actual transit or mission phase.
+- [x] Align system-gate entry and exit with the physical frame, preserve tunnel phase across the system change, and sweep weapons and player hull probes against lane and gate metal.
+- [x] Give each system a local motif with arrangements for travel, combat, port rooms and cinematics. Use recorded instruments and percussion, hull-class breakups, layered engine loops, separate launchers and spatial flybys.
+- [x] Keep camera movement continuous across dialogue in the same shot, show Orrel’s number when he offers it, and give the city coupling a skippable exterior camera.
+- [ ] Compare route and scene timing at native speed across systems and hulls. Review the dialogue balance and low-frequency mix on headphones and speakers.
+
 ## Prototype cleanup checklist
 
 - [x] Preserve and push the untouched original (`9296e75` on `main`).

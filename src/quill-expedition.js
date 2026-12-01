@@ -586,7 +586,7 @@ function updateExpedition(dt){
  }else if(s.leg==='ice'){
   if(s.phase==='start'){
    if(s.age>=2&&!p.digRingLost){
-    const collar=world.find(e=>e.digQuarter===0);if(collar){effect3D('detonation',collar.center,75);burst(collar.center,'#ffb076',30,50);sound('explosion')}
+    const collar=world.find(e=>e.digQuarter===0);if(collar){effect3D('detonation',collar.center,75);burst(collar.center,'#ffb076',30,50);soundAt('explosion',collar.center,{size:75})}
     p.digRingLost=true;p.digFractureAge=0;queueExpedition('ringLost','pressure','cloud');save();
    }
    if(dist(flight.pos,icePocket)<800&&dist(expeditionShip('senet').pos,icePocket)<1200){queueExpedition('listen');expeditionPhase('listen')}
@@ -597,7 +597,7 @@ function updateExpedition(dt){
  }else if(s.leg==='breakout'){
   if(!p.wickDestroyed){
    const port=laneRoutePort('Wick Sound Survey Station');if(port)port.dead=true;
-   p.wickDestroyed=true;p.wickFractureAge=0;effect3D('detonation',wickPosition,155);burst(wickPosition,'#ff965e',50,90);sound('explosion');addWickGallery();queueExpedition('brawl');save();
+   p.wickDestroyed=true;p.wickFractureAge=0;effect3D('detonation',wickPosition,155);burst(wickPosition,'#ff965e',50,90);soundAt('explosion',wickPosition,{size:155});addWickGallery();queueExpedition('brawl');save();
   }
   if(s.phase!=='hole'&&!expeditionHostiles().length){queueExpedition('back');expeditionPhase('hole')}
  }else if(s.leg==='defectors'){

@@ -1,0 +1,140 @@
+"""Rebuild Rook Meridian's stereo drive loops and cockpit effects. Requires numpy, scipy and FFmpeg."""
+from pathlib import Path
+import subprocess
+import numpy as np
+from scipy import signal
+
+ROOT = Path(__file__).resolve().parents[1] / "assets" / "audio"
+RATE = 44100
+rng = np.random.default_rng(41802)
+
+
+def times(seconds):
+    return np.arange(round(seconds * RATE)) / RATE
+
+
+def noise(t, low, high):
+    sos = signal.butter(2, [low, high], btype='bandpass', fs=RATE, output='sos')
+    x = signal.sosfilt(sos, rng.normal(size=len(t)))
+    return x / max(.001, np.std(x))
+
+
+def sweep(t, start, end, seconds):
+    freq = end + (start - end) * np.exp(-t / seconds)
+    return np.sin(np.cumsum(freq) * (2 * np.pi / RATE))
+
+
+def add(dst, at, x, amp=1):
+    start = round(at * RATE)
+    n = min(len(dst) - start, len(x))
+    if n > 0:
+        dst[start:start+n] += amp * x[:n]
+
+
+def field(name, speed=1):
+    raw = subprocess.check_output(['ffmpeg', '-loglevel', 'error', '-i', str(ROOT / (name+'.mp3')),
+                                   '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'])
+    x = np.frombuffer(raw, dtype='<f4')
+    return np.interp(np.arange(0, len(x)-1, speed), np.arange(len(x)), x)
+
+
+metal, crush, fracture, links = [field(n) for n in ['rack', 'tear', 'glass', 'chain']]
+
+
+def record(name, x, loop=False):
+    if x.ndim == 1:
+        # Short, irregular hull reflections. The direct transient stays in the center.
+        ch = []
+        for delays in [[.013,.049,.113],[.021,.071,.146]]:
+            y=x.copy()
+            for d,amp in zip(delays,[.19,.12,.06]):
+                add(y,d,x,amp)
+            ch.append(y)
+        x=np.stack(ch,axis=1)
+    if loop:
+        n=RATE//2
+        alpha=np.linspace(0,1,n)[:,None]
+        x=np.concatenate([x[n:-n],x[-n:]*(1-alpha)+x[:n]*alpha])
+    else:
+        n=min(len(x)//8,RATE//7)
+        x[:64]*=np.linspace(0,1,64)[:,None]
+        x[-n:]*=np.linspace(1,0,n)[:,None]
+    x=x/np.max(abs(x))*.86
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar',str(RATE),'-ac','2','-i','-',
+                    '-c:a','libmp3lame','-q:a','4',str(ROOT/'effects'/(name+'.mp3'))],
+                   input=x.astype('<f4').tobytes(),check=True)
+
+
+def detonation(size, take):
+    length=[1.25,2.45,4.75][size]
+    t=times(length); impulse=sweep(t,150-size*22,49-size*8,.038+size*.05)
+    x=(impulse*.9+noise(t,38,390)*.72)*np.exp(-t/(.17+.1*size))
+    x+=noise(t,650,7600)*np.exp(-t/.028)*.68
+    for _ in range(4+size*4):
+        at=rng.uniform(.015,length*.66)
+        tail=times(rng.uniform(.19,.46+size*.18))
+        fill=noise(tail,50,540)*.68+sweep(tail,rng.uniform(65,135),27,.05)*.58
+        add(x,at,fill*np.exp(-tail/(.07+.065*size)),rng.uniform(.2,.62))
+    for i in range(2+size):
+        part=[metal,fracture,crush][(take+i)%3]
+        add(x,rng.uniform(.015,length*.5),part[::1 if i%2 else 2],rng.uniform(.16,.42))
+    x+=noise(t,27,135)*np.exp(-t/(.32+.45*size))*.75
+    return np.tanh(x*1.15)
+
+
+def launcher(kind):
+    heavy=kind=='torpedo';ion=kind=='disruptor'
+    t=times(1.8 if heavy else 1.12)
+    x=np.zeros(len(t));add(x,0,metal, .55 if heavy else .36);add(x,.034,links[:RATE//4],.18)
+    ignite=.19 if heavy else .09
+    body=times(t[-1]-ignite);env=(1-np.exp(-body/.023))*np.exp(-body/(.48 if heavy else .25))
+    roar=(noise(body,54 if heavy else 110,1200)*.6+noise(body,900,4500)*.23+sweep(body,240,62,.18)*.36)*env
+    if ion:roar+=sweep(body,1570,320,.24)*env*.28
+    add(x,ignite,roar);return x
+
+
+def discharge(kind):
+    hi,lo,dur={'laser':(1880,215,.22),'pulse':(710,82,.29),'plasma':(360,45,.52),'beam':(1110,410,.48),'particle':(2410,330,.31)}[kind]
+    t=times(dur+.23);env=(1-np.exp(-t/.0025))*np.exp(-t/(dur*.30))
+    phase=np.cumsum(lo+(hi-lo)*np.exp(-t/(dur*.22)))*2*np.pi/RATE
+    plasma=kind=='plasma';grain=noise(t,600 if plasma else 2100,8200)
+    x=(np.sin(phase+.55*np.sin(phase*1.506))*.52+sweep(t,180,55,.07)*.48+grain*.20)*env
+    add(x,.009,metal[:RATE//8],.14)
+    if kind=='pulse':add(x,.09,x.copy(),.52)
+    return x
+
+
+def crossing(kind):
+    seconds={'lane':1.25,'gate':2.55,'hole':3.5}[kind];t=times(seconds)
+    at=seconds*.49;pre=np.minimum(1,t/at)**2*np.exp(-np.maximum(0,t-at)/.036)
+    freq=38+np.minimum(1,t/at)**2*(420 if kind=='lane' else 740)
+    x=(np.sin(2*np.pi*np.cumsum(freq)/RATE+np.sin(t*154)*.45)*.35+noise(t,160,3900)*.4)*pre
+    tail=times(seconds-at-.045)
+    wash=noise(tail,42,650)*.65+sweep(tail,165,33,.18)*.54+noise(tail,1500,6500)*np.exp(-tail/.14)*.34
+    if kind=='hole':wash+=sweep(tail,950,150,.52)*.24*np.cos(tail*14)
+    add(x,at+.045,wash*np.exp(-tail/(seconds*.17)))
+    return x
+
+
+def engine(layer):
+    t=times(7.5);base={'idle':42,'thrust':76,'boost':99,'cruise':67}[layer]
+    phase=2*np.pi*np.cumsum(base*(1+.009*np.sin(t*1.4)+.005*np.sin(t*4.8)))/RATE
+    rumble=np.sin(phase+np.sin(phase*.503)*.42)*.48+np.sin(phase*2.003)*.18
+    low={'idle':32,'thrust':64,'boost':92,'cruise':105}[layer]
+    high={'idle':380,'thrust':1400,'boost':3400,'cruise':2100}[layer]
+    shared=noise(t,low,high);channels=[]
+    for side in [-1,1]:
+        turbulence=(.45*shared+.33*noise(t,low,high))*(.77+.15*np.sin(t*2.03+side*.6)+.08*np.sin(phase*.11))
+        turbine=np.sin(phase*(3.99 if layer=='idle' else 6.02)+side*.48+.63*np.sin(t*5.3))* (.06 if layer=='idle' else .14)
+        channels.append(np.tanh(rumble+turbulence+turbine))
+    return np.stack(channels,axis=1)
+
+
+if __name__=='__main__':
+    (ROOT/'effects').mkdir(exist_ok=True)
+    for size,label in enumerate(['fighter','freighter','capital']):
+        for take in range(3):record(label+'-'+str(take+1),detonation(size,take))
+    for kind in ['missile','torpedo','disruptor']:record(kind,launcher(kind))
+    for kind in ['laser','pulse','plasma','beam','particle']:record(kind,discharge(kind))
+    for kind in ['gate','lane','hole']:record(kind,crossing(kind))
+    for layer in ['idle','thrust','boost','cruise']:record(layer,engine(layer),loop=True)

@@ -17,4 +17,13 @@ for(const [,file] of fs.readFileSync('src/styles.css','utf8').matchAll(/url\(([^
 }
 vm.runInContext(fs.readFileSync('src/voice-bank.js','utf8'),context);vm.runInContext(fs.readFileSync('src/voice-clips.js','utf8'),context);
 for(const file of Object.values(context.VoiceBank.clips))assert.ok(fs.statSync(file).size>1000,'Empty voice clip '+file);
-console.log('JavaScript syntax, entry point, fonts, '+Object.keys(context.SIRIUS_ART).length+' assets and '+Object.keys(context.VoiceBank.clips).length+' voice clips verified.');
+const instruments=JSON.parse(fs.readFileSync('assets/audio/instruments.json','utf8'));
+assert.equal(new Set(instruments.map(row=>row.file)).size,instruments.length,'Duplicate instrument recording');
+for(const {file,note,source} of instruments){
+ assert.ok(source.endsWith('.wav')&&Number.isInteger(note),'Invalid instrument metadata for '+file);
+ assert.ok(fs.statSync('assets/audio/'+file+'.mp3').size>1000,'Missing recording '+file);
+}
+const effects=['idle','thrust','boost','cruise','missile','torpedo','disruptor','laser','pulse','beam','plasma','particle','gate','lane','hole'];
+for(const hull of ['fighter','freighter','capital'])for(let take=1;take<=3;take++)effects.push(hull+'-'+take);
+for(const file of effects)assert.ok(fs.statSync('assets/audio/effects/'+file+'.mp3').size>1000,'Missing effect '+file);
+console.log('JavaScript syntax, entry point, fonts, '+Object.keys(context.SIRIUS_ART).length+' assets and '+Object.keys(context.VoiceBank.clips).length+' voice clips, '+instruments.length+' instrument and foley recordings and '+effects.length+' effects verified.');

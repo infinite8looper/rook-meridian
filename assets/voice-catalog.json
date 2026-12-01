@@ -3535,6 +3535,40 @@
     }
   },
   {
+    "key": "Lane control\nYou are clear to jump. Line up on the blue lights.",
+    "line": "You are clear to jump. Line up on the blue lights.",
+    "speaker": "Lane control",
+    "text": "You are clear to jump. Line up on the blue lights.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Ship computer\nGravitational shear stable. Hold this heading.",
+    "line": "Gravitational shear stable. Hold this heading.",
+    "speaker": "Ship computer",
+    "text": "Gravitational shear stable. Hold this heading.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
     "key": "Ship computer\nShield failure.",
     "line": "Shield failure.",
     "speaker": "Ship computer",

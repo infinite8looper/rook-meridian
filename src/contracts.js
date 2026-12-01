@@ -21,4 +21,4 @@ function updateContract(dt){const m=p.mission;if(m?.source!=='job'||!['assassina
  if(!Number.isFinite(m.remaining))return;m.remaining=Math.max(0,m.remaining-dt);if(m.remaining<=0)failContract(m.targetDown?'Prisoner life support expired.':'The wanted pilot escaped the search area.');
 }
 
-function damageContraband(e,damage){if(!e?.contraband||e.dead||step()?.kind!=='contraband'||p.mission?.system!==p.system)return;e.health-=damage;if(e.health>0)return;e.dead=true;burst(e.pos,'#ffb56c',18,40);sound('explosion');progressStage()}
+function damageContraband(e,damage){if(!e?.contraband||e.dead||step()?.kind!=='contraband'||p.mission?.system!==p.system)return;e.health-=damage;if(e.health>0)return;e.dead=true;burst(e.pos,'#ffb56c',18,40);soundAt('explosion',e.pos,{size:36});progressStage()}

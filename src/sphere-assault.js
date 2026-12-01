@@ -160,7 +160,7 @@ function updateSphereFlight(dt){
  else if(s.phase==='cross'&&!s.aligned&&dist(flight.pos,[0,0,-690])<250){s.aligned=true;world=world.filter(e=>!e.expeditionMark);flight.auto=null;selectExpedition();save()}
  else if(s.phase==='commit'&&dist(flight.pos,sphereLock)<145){
   p.folioMounted=false;p.cellCustody='Hypergate';flight.auto=null;flight.throttle=0;flight.vel=[0,0,0];flight.cruise=false;flight.charge=0;
-  effect3D('jump',sphereLock,140);evacPhase('stream','light','network','fold');
+  s.manualCamera=false;sound('hypergate');effect3D('jump',sphereLock,140);evacPhase('stream','light','network','fold');
  }else if(s.phase==='stream'&&s.age>24){
   for(const e of expeditionHostiles().filter(e=>!e.structure)){effect3D('jump',e.pos,35);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole]}
   evacPhase('watch','still','watch','where','home');
@@ -197,9 +197,19 @@ function drawSpherePart(e,r,t){
  if(part==='sphereCrystal'||part==='sphereGenerator')r.glow(mountToWorld([0,part==='sphereCrystal'?30:62,0],e.pos,b,1),'#a6e4e5',12+3*Math.sin(e.id+t*2));
  if(part==='sphereCity'&&expeditionLeg()==='sphereCity'){
   const s=expeditionState();if(['commit','stream','watch'].includes(s.phase)){
-   const stream=s.phase==='stream',ramp=stream?Math.min(1,s.age/5):0;
-   r.glow(sphereLock,'#fff2c6',32+ramp*108);r.beam(sphereLock,V.add(sphereLock,[0,180+ramp*6400,0]),'#9cf4ee',3+ramp*26);
-   if(stream)r.beam(flight.pos,sphereLock,'#f4ead7',3+ramp*7);
+   const stream=s.phase==='stream',ramp=stream?smoothStep(clamp(s.age/5,0,1))*smoothStep(clamp((24-s.age)/4,0,1)):0;
+   r.glow(sphereLock,'#fff2c6',32+ramp*104);r.beam(sphereLock,V.add(sphereLock,[0,180+ramp*4200,0]),'#a4e4da',2+ramp*16);
+   if(stream){
+    r.beam(flight.pos,sphereLock,'#efe5cf',2+ramp*5);
+    r.field?.({pos:sphereLock,basis:lookAt(sphereLock,r.cam.eye).basis,radius:30+215*ramp,phase:t*.74,kind:'hypergate',charge:ramp});
+    for(let arc=0;arc<3;arc++){
+     const point=k=>{
+      const q=k/18,angle=t*.39+arc*Math.PI*2/3+q*3.9,radius=ramp*(250*(1-q)**2+9);
+      return V.add(sphereLock,[Math.cos(angle)*radius,9+q*q*ramp*960,Math.sin(angle)*radius]);
+     };
+     for(let k=0;k<18;k++)r.beam(point(k),point(k+1),arc===1?'#e5d7b4':'#a9e4dd',.9+2.8*ramp);
+    }
+   }
   }
  }
 }
@@ -224,4 +234,16 @@ function sphereApproach(auto,from){
   if(separation>345&&from[2]>sphereCityOrigin[2]-6500)return [auto.pos[0],sphereCityOrigin[1]+1250,auto.pos[2]];
  }
  return null;
+}
+
+function sphereCameraActive(){
+ if(!step()?.sphere||p.system!==p.mission.system)return false;
+ const s=expeditionState();return s.phase==='stream'&&!s.manualCamera&&s.age<24;
+}
+function sphereCouplingCamera(chase){
+ const age=expeditionState().age,angle=.68+age*.024;
+ const eye=V.add(sphereLock,[Math.sin(angle)*720,260+5*age,-Math.cos(angle)*720]);
+ const focus=V.mix(sphereLock,flight.pos,.22);focus[1]+=75;
+ const mix=smoothStep(clamp(age/3,0,1))*smoothStep(clamp((24-age)/2.5,0,1));
+ return blendCamera(chase,lookAt(eye,focus,.97),mix);
 }

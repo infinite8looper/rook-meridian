@@ -183,7 +183,7 @@ function updateIsarIncident(dt){
     if(state.time<isarImpact)return;
     if(!state.manual)flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
     p.isarLost=true;p.isarWreckAge=0;restoreIsarWreck();
-    effect3D('detonation',center,120);burst(center,'#ffa45b',64,75);sound('explosion');
+    effect3D('detonation',center,120);burst(center,'#ffa45b',64,75);soundAt('explosion',center,{size:120});
     world=world.filter(e=>e.kind!=='isarContact');
     state.phase='combat';state.time=0;buildIsarCombatShips(state);
     focusId=objectiveId=world.find(e=>e.isarFoe).id;

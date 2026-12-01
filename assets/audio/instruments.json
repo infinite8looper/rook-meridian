@@ -1,0 +1,260 @@
+[
+ {
+  "voice": "cello",
+  "file": "cello-c1",
+  "note": 36,
+  "source": "Strings/Cello Section/susvib/susvib_C1_v1_1.wav"
+ },
+ {
+  "voice": "cello",
+  "file": "cello-a2",
+  "note": 57,
+  "source": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav"
+ },
+ {
+  "voice": "cello",
+  "file": "cello-c3",
+  "note": 60,
+  "source": "Strings/Cello Section/susvib/susvib_C3_v1_1.wav"
+ },
+ {
+  "voice": "viola",
+  "file": "viola-d2",
+  "note": 50,
+  "source": "Strings/Viola Section/susvib/ViolaEns_susvib_D2_v2_1.wav"
+ },
+ {
+  "voice": "viola",
+  "file": "viola-a3",
+  "note": 69,
+  "source": "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav"
+ },
+ {
+  "voice": "viola",
+  "file": "viola-e4",
+  "note": 76,
+  "source": "Strings/Viola Section/susvib/ViolaEns_susvib_E4_v2_1.wav"
+ },
+ {
+  "voice": "spiccato",
+  "file": "spiccato-e1",
+  "note": 40,
+  "source": "Strings/Cello Section/spic/spic_E1_v2_RR1.wav"
+ },
+ {
+  "voice": "spiccato",
+  "file": "spiccato-c3",
+  "note": 60,
+  "source": "Strings/Cello Section/spic/spic_C3_v2_RR1.wav"
+ },
+ {
+  "voice": "spiccato",
+  "file": "spiccato-g3",
+  "note": 67,
+  "source": "Strings/Cello Section/spic/spic_G3_v2_RR1.wav"
+ },
+ {
+  "voice": "pizz",
+  "file": "pizz-c1",
+  "note": 36,
+  "source": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav"
+ },
+ {
+  "voice": "pizz",
+  "file": "pizz-a1",
+  "note": 45,
+  "source": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav"
+ },
+ {
+  "voice": "pizz",
+  "file": "pizz-b2",
+  "note": 59,
+  "source": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_B2_v1_rr1.wav"
+ },
+ {
+  "voice": "horn",
+  "file": "horn-g1",
+  "note": 43,
+  "source": "Brass/F Horn/sus/MOHorn_sus_G1_v2_1.wav"
+ },
+ {
+  "voice": "horn",
+  "file": "horn-f2",
+  "note": 53,
+  "source": "Brass/F Horn/sus/MOHorn_sus_F2_v2_1.wav"
+ },
+ {
+  "voice": "horn",
+  "file": "horn-c3",
+  "note": 60,
+  "source": "Brass/F Horn/sus/MOHorn_sus_C3_v2_1.wav"
+ },
+ {
+  "voice": "clarinet",
+  "file": "clarinet-f2",
+  "note": 53,
+  "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v2_rr1_sum.wav"
+ },
+ {
+  "voice": "clarinet",
+  "file": "clarinet-d3",
+  "note": 62,
+  "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav"
+ },
+ {
+  "voice": "clarinet",
+  "file": "clarinet-d4",
+  "note": 74,
+  "source": "Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v2_rr1_sum.wav"
+ },
+ {
+  "voice": "flute",
+  "file": "flute-c3",
+  "note": 60,
+  "source": "Woodwinds/Flute/susvib/LDFlute_susvib_C3_v1_1.wav"
+ },
+ {
+  "voice": "flute",
+  "file": "flute-a3",
+  "note": 69,
+  "source": "Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav"
+ },
+ {
+  "voice": "flute",
+  "file": "flute-e4",
+  "note": 76,
+  "source": "Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav"
+ },
+ {
+  "voice": "harp",
+  "file": "harp-a2",
+  "note": 45,
+  "source": "Strings/Harp/KSHarp_A2_mf.wav"
+ },
+ {
+  "voice": "harp",
+  "file": "harp-d4",
+  "note": 62,
+  "source": "Strings/Harp/KSHarp_D4_mf.wav"
+ },
+ {
+  "voice": "harp",
+  "file": "harp-c5",
+  "note": 72,
+  "source": "Strings/Harp/KSHarp_C5_mf.wav"
+ },
+ {
+  "voice": "upright",
+  "file": "upright-c2",
+  "note": 36,
+  "source": "Keys/Upright Nr1/UR1_C2_mf_RR1.wav"
+ },
+ {
+  "voice": "upright",
+  "file": "upright-g3",
+  "note": 55,
+  "source": "Keys/Upright Nr1/UR1_G3_mf_RR1.wav"
+ },
+ {
+  "voice": "upright",
+  "file": "upright-c4",
+  "note": 60,
+  "source": "Keys/Upright Nr1/UR1_C4_mf_RR1.wav"
+ },
+ {
+  "voice": "upright",
+  "file": "upright-g4",
+  "note": 67,
+  "source": "Keys/Upright Nr1/UR1_G4_mf_RR1.wav"
+ },
+ {
+  "voice": "marimba",
+  "file": "marimba-g2",
+  "note": 55,
+  "source": "Percussion/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav"
+ },
+ {
+  "voice": "marimba",
+  "file": "marimba-c4",
+  "note": 72,
+  "source": "Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav"
+ },
+ {
+  "voice": "marimba",
+  "file": "marimba-g4",
+  "note": 79,
+  "source": "Percussion/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav"
+ },
+ {
+  "voice": "glock",
+  "file": "glock-g4",
+  "note": 79,
+  "source": "Percussion/Glock/glock_medium_G4.wav"
+ },
+ {
+  "voice": "glock",
+  "file": "glock-c5",
+  "note": 84,
+  "source": "Percussion/Glock/glock_medium_C5.wav"
+ },
+ {
+  "voice": "drum",
+  "file": "drum",
+  "note": 60,
+  "source": "Percussion/BDrumNewhit_v5_rr1_Sum.wav"
+ },
+ {
+  "voice": "frame",
+  "file": "frame",
+  "note": 60,
+  "source": "Percussion/Conga-HitN_v2_rr1_Sum.wav"
+ },
+ {
+  "voice": "snare",
+  "file": "snare",
+  "note": 60,
+  "source": "VSCO 1 Percussion/drums/snare/drum2/snare2_mf_1.wav"
+ },
+ {
+  "voice": "brush",
+  "file": "brush",
+  "note": 60,
+  "source": "VSCO 1 Percussion/varWood/Camo's Shaker/shake1.wav"
+ },
+ {
+  "voice": "cymbal",
+  "file": "cymbal",
+  "note": 60,
+  "source": "VSCO 1 Percussion/varMetal/Cymbals/susp/susp_hit_softmall_f.wav"
+ },
+ {
+  "voice": "anvil",
+  "file": "anvil",
+  "note": 60,
+  "source": "Percussion/Anvil_Hit1_v2_Sum.wav"
+ },
+ {
+  "voice": "rack",
+  "file": "rack",
+  "note": 60,
+  "source": "Miscellania Raw/Misc 1/metal_hit2.wav"
+ },
+ {
+  "voice": "tear",
+  "file": "tear",
+  "note": 60,
+  "source": "Miscellania Raw/Misc 1/brick_scrape.wav"
+ },
+ {
+  "voice": "glass",
+  "file": "glass",
+  "note": 60,
+  "source": "Miscellania Raw/Misc 1/glass_break3.wav"
+ },
+ {
+  "voice": "chain",
+  "file": "chain",
+  "note": 60,
+  "source": "Miscellania Raw/Misc 1/chain_grind.wav"
+ }
+]

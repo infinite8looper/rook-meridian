@@ -49,11 +49,13 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 1,314 prerecorded Qwen3 dialogue clips across 50 character/radio identities; optional device speech fallback for other lines.
+- System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
+- Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
+- 1,316 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 1,314 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 50 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 1,316 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 50 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -65,11 +67,23 @@ The original-inspired campaign now runs through the sphere assault, the city hyp
 
 See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
+## Flight and sound previews
+
+The six-second flight capture follows the Waylark through the Frostline gate. Select a gate and use **Dock** (F3) to line up on the approach lights and cross into the next system. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
+
+The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview includes engine acceleration, different weapons, three hull breakups, the afterburner and three crossings. Both previews use the browser mixer. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3) · [Instrument credits](assets/audio/CREDITS.md)
+
 ## Screenshots
 
-Captured from the expansion branch in Chrome at 1440 × 900 after restoring the stylesheet.
+Captured in Chrome at 1440 × 900.
 
-The latest HUD and dealer styling share graphite panels, cyan instruments and amber selections:
+![Waylark approaching the rotating Frostline gate above the planet](docs/screenshots/frostline-gate.webp)
+
+![The natural Red Mesa jump hole seen from the chase camera](docs/screenshots/red-mesa-jump-hole.webp)
+
+![Alpha flight observing the hypergate opening above the city](docs/screenshots/city-hypergate.webp)
+
+![Orrel sliding his private number across the table at the Hearth arrivals bar](docs/screenshots/orrel-number.webp)
 
 ![Updated flight HUD](docs/screenshots/hud-theme.png)
 

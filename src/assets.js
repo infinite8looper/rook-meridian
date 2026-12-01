@@ -130,6 +130,8 @@ globalThis.SIRIUS_ART={
   "art/sky-bretonia.webp": "assets/art/sky-bretonia.webp",
   "art/sky-dyson.webp": "assets/art/sky-dyson.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",
+  "art/hearth-private-number.webp": "assets/art/hearth-private-number.webp",
+  "art/transit-filaments.webp": "assets/art/transit-filaments.webp",
   "art/material-dyson.webp": "assets/art/material-dyson.webp",
   "art/hearth-afterwatch.webp": "assets/art/hearth-afterwatch.webp",
   "art/hearth-last-booth.webp": "assets/art/hearth-last-booth.webp",
