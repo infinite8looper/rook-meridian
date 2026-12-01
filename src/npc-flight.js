@@ -24,10 +24,13 @@ function updateNpcRoute(e,dt){
  const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
  if(ports.length<2)return false;
  let destination=getE(e.routeDestination);
- if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;}
+ if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
  if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
- const delta=V.sub(destination.pos,e.pos),distance=V.len(delta),clearance=distance-destination.r-90;
- if(clearance<20){e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ let entry=getE(e.routeLane);
+ if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
+ if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
+ const waypoint=entry||destination,delta=V.sub(waypoint.pos,e.pos),distance=V.len(delta),clearance=distance-(entry?0:destination.r+90);
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta),obstacle=null,nearest=Infinity;
  for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];direction=V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
@@ -39,4 +42,30 @@ function updateNpcRoute(e,dt){
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  for(const body of world){if(body.dead||!['station','planet','rock'].includes(body.kind))continue;const offset=V.sub(e.pos,body.pos),radius=body.r+(e.r||6)+5,d=V.len(offset);if(d<radius){e.pos=V.add(body.pos,V.mul(d?V.mul(offset,1/d):[0,1,0],radius));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;}}
  return true;
+}
+
+
+function npcRouteLane(e,destination){
+ const direct=dist(e.pos,destination.pos);let best=null,cost=direct-300;
+ for(const entry of world){const exit=getE(entry.mate);if(entry.kind!=='lane'||entry.dead||!exit||laneOffline(entry)||(e.routeLaneUsed||[]).includes(entry.id))continue;
+  const estimate=dist(e.pos,entry.pos)+dist(entry.pos,exit.pos)*.12+dist(exit.pos,destination.pos);
+  if(estimate<cost){cost=estimate;best=entry;}
+ }
+ return best;
+}
+function startNpcLane(e,entry){
+ const exit=getE(entry.mate);if(!exit||laneOffline(entry))return false;
+ const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
+ e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
+ e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;return true;
+}
+function updateNpcLane(e,dt){
+ const lane=e.npcLane;if(!lane)return false;
+ const entry=getE(lane.entry),exit=getE(lane.exit);
+ if(!entry||!exit||laneOffline(entry)){e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(lane.axis,90);return true;}
+ lane.age=Math.min(lane.duration,lane.age+dt);const q=lane.age/lane.duration,q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start);
+ e.pos=V.add(V.mix(lane.start,lane.end,3*q2-2*q3),V.mul(lane.axis,lane.duration*(lane.startSpeed*(q3-2*q2+q)+90*(q3-q2))));
+ e.vel=V.add(V.mul(delta,6*q*(1-q)/lane.duration),V.mul(lane.axis,lane.startSpeed*(3*q2-4*q+1)+90*(3*q2-2*q)));
+ const alignment=smoothStep(Math.min(1,lane.age/.6));e.yaw=lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*alignment;e.pitch=lane.startPitch+(Math.atan2(lane.axis[1],Math.hypot(lane.axis[0],lane.axis[2]))-lane.startPitch)*alignment;e.roll=(e.roll||0)*Math.exp(-dt*3);
+ if(q>=1)e.npcLane=null;return true;
 }

@@ -335,3 +335,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Respect disruptor lockouts, avoid solid obstacles and preserve scripted traffic behavior.
 - [x] Report actual destination/previous stop through peaceful traffic hails.
 - [ ] Implement NPC docking/jump/trade-lane transitions, coordinated convoys, cargo turnover and faction-specific patrol routes.
+
+## Ambient trade-lane travel
+
+- [x] Route ambient ships through beneficial online lane pairs.
+- [x] Preserve continuous movement through coupling, transit and exit.
+- [x] Eject NPC travelers in place when either lane endpoint is disabled.
+- [x] Keep NPC lane travel advancing while the player is in transit.
+- [ ] Add player formation coupling, coordinated convoy slots, multi-pair lane routes and complete NPC docking/jump transitions.

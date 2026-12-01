@@ -264,3 +264,22 @@ test('scripted traffic is not reassigned to ambient destination routes',()=>{
 test('hailing peaceful routed traffic reports its actual destination',()=>{
  const run=game();run(`world=[];let port=add('station','Destination port',[0,0,1000],{r:50}),trader=add('traffic','Merchant',[0,0,20],{faction:'Zoners',r:6});trader.routeDestination=port.id;focusId=trader.id;hail()`);assert.equal(run('radio.line'),'En route to Destination port.');run('trader.routeWait=3;hail()');assert.equal(run('radio.line'),'Holding near Destination port.');
 });
+
+
+test('traffic chooses useful online lanes and excludes broken or already used pairs',()=>{
+ const run=game();run(`world=[];let port=add('station','Destination',[0,0,5000],{r:50}),other=add('station','Origin',[0,0,-500],{r:50}),entry=add('lane','Entry',[0,0,100],{r:42}),exit=add('lane','Exit',[0,0,4500],{r:42});entry.mate=exit.id;exit.mate=entry.id;let trader=add('traffic','Trader',[0,0,0],{r:6,model:0,yaw:0,pitch:0,vel:[0,0,0]});trader.routeDestination=port.id;`);
+ assert.equal(run('npcRouteLane(trader,port).id'),run('entry.id'));run('damageLane(entry,999)');assert.equal(run('npcRouteLane(trader,port)'),null);
+ run('entry.disabledUntil=0;trader.routeLaneUsed=[entry.id,exit.id]');assert.equal(run('npcRouteLane(trader,port)'),null);
+});
+test('NPC lane transit starts in place, ends continuously and retains destination/cargo',()=>{
+ const run=game();run(`world=[];let entry=add('lane','Entry',[0,0,0],{r:42}),exit=add('lane','Exit',[0,0,1200],{r:42});entry.mate=exit.id;exit.mate=entry.id;let trader=add('traffic','Trader',[10,0,-10],{r:6,model:0,yaw:.4,pitch:0,vel:[0,0,60],cargo:{'Food':3}});trader.routeDestination=123;let initial=trader.pos.slice();startNpcLane(trader,entry);updateNpcLane(trader,0);`);
+ assert.ok(run('dist(initial,trader.pos)')<1e-9);assert.equal(run('trader.yaw'),.4);
+ run('let travel=trader.npcLane;updateNpcLane(trader,travel.duration-.0001);let before=trader.pos.slice();updateNpcLane(trader,.0001)');assert.equal(run('trader.npcLane'),null);assert.ok(run('dist(before,trader.pos)')<.02);assert.equal(run('V.len(trader.vel)'),90);assert.equal(run('trader.routeDestination'),123);assert.equal(run('trader.cargo.Food'),3);
+});
+test('disrupting either lane end releases traveling NPCs at their current position',()=>{
+ const run=game();run(`world=[];let entry=add('lane','Entry',[0,0,0],{r:42}),exit=add('lane','Exit',[0,0,2000],{r:42});entry.mate=exit.id;exit.mate=entry.id;let trader=add('traffic','Trader',[0,0,0],{r:6,model:0,yaw:0,vel:[0,0,30]});startNpcLane(trader,entry);updateNpcLane(trader,.8);let before=trader.pos.slice();damageLane(exit,999);updateNpcLane(trader,.1);`);
+ assert.equal(run('trader.npcLane'),null);assert.ok(run('dist(before,trader.pos)')<1e-9);assert.equal(run('V.len(trader.vel)'),90);assert.equal(run('trader.dead'),undefined);
+});
+test('NPC lane movement continues while the player is in transit',()=>{
+ const run=game();run(`let entry=world.find(e=>e.kind==='lane'),trader=world.find(e=>e.kind==='traffic');startNpcLane(trader,entry);transitStart(entry);let before=trader.pos.slice();updateFlight(.1)`);assert.ok(run('dist(before,trader.pos)')>0);
+});
