@@ -128,6 +128,38 @@ try{
    })()`);
    assert.equal(cold.drawn,true,'Waiting for tunnel material changed renderers');assert.equal(cold.error,0);
  }
+ const surfaceCheck=await evaluate(`(async()=>{
+  const materials=Object.entries(orbitalMaterials),paths=new Set(materials.flatMap(([map,[detail]])=>[map,detail,map.replace('planet-','disc-')]));
+  for(const path of paths)Art.cache(path);
+  await Promise.all([...paths].map(path=>Art.images.get(path).decode()));
+  const original=Art.opacity,scale=1150,center=[0,0,0],eye=V.mul(V.unit([-.53,.41,-.74]),scale+75);
+  const camera=lookAt(eye,center),results=[];
+  function gradient(){
+   const w=256,h=144,x=(space.width-w)>>1,y=(space.height-h)>>1,gl=renderer.gl;
+   const data=new Uint8Array(w*h*4);
+   if(gl)gl.readPixels(x,y,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);
+   else data.set(renderer.ctx.getImageData(x,y,w,h).data);
+   let difference=0;
+   for(let row=0;row<h;row++)for(let col=1;col<w;col++){const i=4*(row*w+col);for(let c=0;c<3;c++)difference+=Math.abs(data[i+c]-data[i+c-4]);}
+   return difference/(h*(w-1)*3);
+  }
+  try{
+   for(const [map] of materials){
+    const energies=[];
+    for(const enabled of [false,true]){
+     Art.opacity=path=>path.startsWith('art/orbital-')?Number(enabled):1;
+     renderer.begin(camera,'art/sky-liberty.webp','#343e51',1);
+     renderer.mesh('sphere',renderer.sphere,center,scale,V.basis(),1,'#728e9c',map);
+     renderer.finish();energies.push(gradient());
+    }
+    results.push(energies);
+   }
+   if(renderer.gl?.getError())throw Error('Low-orbit material GL error');
+   return results;
+  }finally{Art.opacity=original;}
+ })()`);
+ assert.equal(surfaceCheck.length,5);assert.ok(surfaceCheck.every(([base,detail])=>Number.isFinite(base)&&detail>.1));
+ assert.ok(surfaceCheck.filter(([base,detail])=>detail>base*1.25).length>=3,'Low orbit lost relief: '+JSON.stringify(surfaceCheck));
  const handover=await evaluate(`(async()=>{
    const read=readStore,write=save;
    try{
@@ -148,5 +180,5 @@ try{
  assert.ok(handover.docked&&handover.width>1200&&handover.duration>1);
  assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
  assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, ship dealer, voiced recruitment and first launch, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

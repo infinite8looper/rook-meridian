@@ -556,7 +556,7 @@ function updateFlight(dt){
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
- const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepTransitFrames(oldPosition,f.pos);sweepBerths(oldPosition);sweepLairHull(oldPosition,f.pos);if(step()?.evac)sweepEvacuationHulls(oldPosition);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
+ const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepTransitFrames(oldPosition,f.pos);sweepBerths(oldPosition);sweepAsteroids(oldPosition);sweepLairHull(oldPosition,f.pos);if(step()?.evac)sweepEvacuationHulls(oldPosition);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  updateLocalWorld(dt);if(mode!=='flight')return;
@@ -649,7 +649,7 @@ function updateLocalWorld(dt){
   else if(e.kind==='decoy')updateCountermeasure(e,dt);
   if(!transit&&e.kind==='kesselFrame'&&range<e.r+8)collideKesselFrame(e);
   if(!transit&&e.special==='arch'&&range<900)collideArchRock(e);
-  if(!transit&&['rock','planet','station'].includes(e.kind)&&(e.kind!=='station'||!hasFixedBerth(e))&&range<e.r+3){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
+  if(!transit&&((e.kind==='station'&&!hasFixedBerth(e)&&range<e.r+3)||(e.kind==='planet'&&range<e.r))){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
  if(step()?.kind==='hunt'&&p.system===p.mission.system)updateHunt(dt);
  if(step()?.bondedManifest&&p.system===p.mission.system)updateCustoms(dt);

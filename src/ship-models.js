@@ -542,14 +542,35 @@
         row.push([Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz]);
       }rings.push(row);
     }
-    const base=ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random()), shade=()=>tint(base,.72+random()*.36);
+    const base=ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random());
+    const midpoint=(a,b)=>{
+      const v=mul(add(a,b),.5),n=unit(v);
+      const fracture=Math.sin(n[0]*17+n[2]*8+phase)*Math.sin(n[1]*11-n[0]*6);
+      return add(v,mul(n,.014+fracture*(ice?.036:.060)));
+    };
+    function facet(a,b,c){
+      const ab=midpoint(a,b),bc=midpoint(b,c),ca=midpoint(c,a);
+      for(const points of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])tri(m,...points,base,0,middle);
+    }
     for(let i=0;i<n;i++){
-      const k=(i+1)%n;tri(m,top,rings[0][i],rings[0][k],shade(),0,middle);
+      const k=(i+1)%n;facet(top,rings[0][i],rings[0][k]);
       for(let j=0;j<rings.length-1;j++){
-        tri(m,rings[j][i],rings[j+1][i],rings[j+1][k],shade(),0,middle);
-        tri(m,rings[j][i],rings[j][k],rings[j+1][k],shade(),0,middle);
+        facet(rings[j][i],rings[j+1][i],rings[j+1][k]);
+        facet(rings[j][i],rings[j][k],rings[j+1][k]);
       }
-      tri(m,bottom,rings.at(-1)[i],rings.at(-1)[k],shade(),0,middle);
+      facet(bottom,rings.at(-1)[i],rings.at(-1)[k]);
+    }
+    // Veins and soft normals continue across shared edges. A small fraction
+    // of each face normal retains the highlight on a fracture lip.
+    const sums=new Map(),vertices=[];
+    for(let i=0;i<m.p.length;i+=3){
+      const v=m.p.slice(i,i+3),key=v.join(','),normal=sums.get(key)||[0,0,0];
+      sums.set(key,add(normal,m.n.slice(i,i+3)));vertices.push(key);
+    }
+    for(let i=0;i<vertices.length;i++){
+      const j=i*3,[x,y,z]=m.p.slice(j,j+3),normal=unit(add(unit(sums.get(vertices[i])),mul(m.n.slice(j,j+3),.16)));
+      const layer=Math.sin(y*9+z*3+Math.sin(x*6+phase)*1.4),tone=.85+.105*layer+.055*Math.sin(z*18+y*9+phase);
+      for(let k=0;k<3;k++){m.n[j+k]=normal[k];m.c[j+k]=base[k]*tone;}
     }
     return m;
   }
@@ -577,5 +598,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock,buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false)=>cached('r'+seed+(ice?'i':''),()=>rock(seed,ice)),buoy:()=>cached('buoy',buoy)});
 })();

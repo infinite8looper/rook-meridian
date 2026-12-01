@@ -182,11 +182,42 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
-function autopilotObstacle(auto,f){let delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta),best=null,bestAlong=Infinity;
- if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach}
+function autopilotObstacle(auto,f){
+ const delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta);
+ if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
- for(const e of world){if(e===auto||e.dead||!['rock','planet','station'].includes(e.kind))continue;let rel=V.sub(e.pos,f.pos),along=V.dot(rel,forward),margin=e.r+Math.min(60,16+f.speed*.13);if(along<0||along>Math.min(780,d)||along>bestAlong)continue;let offset=V.sub(rel,V.mul(forward,along)),l=V.len(offset);if(l>=margin)continue;let side=l>2?V.mul(offset,-1/l):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));best=V.add(e.pos,V.mul(side,margin+26));bestAlong=along}
- return best
+ const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
+ let first=Infinity,waypoint=null;
+ function skirt(center,radius,contact){
+  const fromCenter=V.sub(f.pos,center),distance=V.len(fromCenter),along=-V.dot(fromCenter,forward);
+  if(along<=0||distance<.001)return;
+  const safe=radius+padding,entry=raySphere(f.pos,forward,center,safe);
+  if(entry===null||entry>horizon||entry>=first)return;
+  if(contact){
+   const [right,up]=lookAt([0,0,0],forward).basis;
+   const clearance=Math.min(9,padding*.45);
+   const origins=[f.pos,...[right,up].flatMap(v=>[-1,1].map(sign=>V.add(f.pos,V.mul(v,sign*clearance))))];
+   if(!origins.some(origin=>contact(origin,forward,horizon)))return;
+  }
+  // Fly to the tangent on the near side. A waypoint abeam of a large
+  // planet can be on its far side from the pilot's point of view.
+  const radial=V.mul(fromCenter,1/distance);
+  const tangent=V.sub(forward,V.mul(radial,V.dot(forward,radial)));
+  const side=V.len(tangent)>.002?V.unit(tangent):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));
+  const turn=Math.max(.28,Math.acos(clamp(safe/distance,0,1)));
+  const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
+  waypoint=V.add(center,V.mul(normal,safe+Math.min(55,12+radius*.12)));first=entry;
+ }
+ for(const e of world){
+  if(e===auto||e.dead)continue;
+  if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)&&e.kind==='station'?e.scale*2.22:e.r);
+  if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+(e.kind==='planet'?e.r:e.scale*2.22)+140){
+   const b=berthFrame(e);skirt(b.mouth,b.planet?46:66,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
+  }else if(e.kind==='gate'||e.kind==='lane'){
+   skirt(e.pos,e.scale*(e.kind==='lane'?1.7:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit));
+  }
+ }
+ return waypoint;
 }
 const wreckRegistry={
  'New York':[['Flintlock','Cardamine',8],['Stern Reckoning','Scrap Metal',5]],

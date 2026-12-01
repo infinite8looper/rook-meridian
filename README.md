@@ -87,6 +87,10 @@ Select a station or planet and press **F3**. Wait for port control if another sh
 | --- | --- | --- |
 | ![The Waylark aligned with the illuminated ribs inside the Waystation Nine berth](docs/screenshots/waystation-berth.webp) | ![Hearth’s orbital ring through the Waylark windshield](docs/screenshots/hearth-landing-ring.webp) | ![Terraced terrain, waterways and broken cloud seen through the cockpit after clearing the ring](docs/screenshots/hearth-low-orbit.webp) |
 
+Go To steers around intervening planets, asteroids and port hardware. The ship’s hull geometry determines whether its wingtip clears a ring or clips an outcrop. Rocky and icy fragments have individual shapes and surface relief.
+
+![The Waylark flying beside a fractured ice outcrop in the Wayfarer system](docs/screenshots/wayfarer-ice.webp)
+
 ![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](docs/screenshots/cockpit-approach.webp)
 
 Press **F5** to take the pilot’s seat. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.

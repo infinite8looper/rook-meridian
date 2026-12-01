@@ -451,7 +451,7 @@ test('missiles launch along the hull immediately when ready, using the selected 
 test('missile angular tracking is consistent across update rates and distinguishes seeker classes',()=>{for(const hz of [30,60,144]){const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]);let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:.28};for(let i=0;i<${hz};i++)guideMissile(b,1/${hz});`);assert.ok(Math.abs(run('Math.acos(V.dot(V.unit(b.vel),[0,0,1]))')-.28)<1e-8);}const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]),shots=U.secondaries.filter(s=>['missile','homing','torpedo'].includes(s.kind)).map(s=>{let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:s.tracking};guideMissile(b,.2);return {kind:s.kind,angle:Math.acos(V.dot(V.unit(b.vel),[0,0,1]))}})`);assert.ok(run(`shots.find(s=>s.kind==='homing').angle>shots.find(s=>s.kind==='missile').angle&&shots.find(s=>s.kind==='missile').angle>shots.find(s=>s.kind==='torpedo').angle`));});
 test('guidance stops after target loss or seeker escape and never switches to the player',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]),b={who:'enemy',victim:e.id,pos:[0,0,0],vel:[0,0,100],speed:100,track:1};e.dead=true;guideMissile(b,.1)`);assert.equal(run('b.track'),0);run(`e.dead=false;e.pos=[0,0,-100];b.track=1;guideMissile(b,.1)`);assert.equal(run('b.track'),0);assert.equal(run('b.vel.join()'),'0,0,100');});
 test('projectiles hit the nearest surface regardless of entity insertion order',()=>{for(const reverse of [false,true]){const run=game();run(`world=[];let far=makeEnemy([0,0,160]),near=makeEnemy([0,0,80]);far.r=near.r=8;far.shield=near.shield=0;far.health=near.health=100;if(${reverse})world.reverse();let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('near.health'),90);assert.equal(run('far.health'),100);assert.ok(run('shot.pos[2]')<80);}});
-test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20,scale:8.5});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.ok(Math.abs(run('shot.pos[2]')-(kind==='station'?70-2.22*8.5-3.1:50))<1e-6);}});
+test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20,scale:8.5});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.ok(Math.abs(run('shot.pos[2]')-(kind==='station'?70-2.22*8.5-3.1:kind==='rock'?run('orientedMeshContact(asteroidMesh(wall),wall.pos,asteroidBasis(wall),wall.scale,[0,0,0],[0,0,1]).distance'):50))<1e-6);}});
 test('projectile sweeps skip the firing ship but strike intervening traffic',()=>{const run=game();run(`world=[];flight.pos=[0,0,300];let source=makeEnemy([0,0,0]),other=makeEnemy([0,0,80]),victim=makeEnemy([0,0,180]);source.r=other.r=victim.r=8;source.shield=other.shield=victim.shield=0;source.health=other.health=victim.health=100;let shot={who:'enemy',source:source.id,victim:victim.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('source.health'),100);assert.equal(run('other.health'),90);assert.equal(run('victim.health'),100);});
 test('projectiles do not travel beyond their remaining lifetime',()=>{const run=game();run(`world=[];let distant=makeEnemy([0,0,150]);distant.r=5;distant.shield=0;distant.health=100;let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:.95,ttl:1,damage:50};updateProjectile(shot,.2)`);assert.equal(run('distant.health'),100);assert.ok(Math.abs(run('shot.pos[2]')-50)<1e-9);assert.equal(run('shot.age'),1);});
 test('player projectile cover ordering agrees with beam cover ordering',()=>{const run=game();run(`world=[];let foe=makeEnemy([0,0,160]);foe.r=8;foe.shield=0;foe.health=100;add('station','Cover',[0,0,70],{r:20,scale:8.5});let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.2);fireBeam([0,0,0],[0,0,1],{range:200,damage:50,beamLife:.2,beamWidth:.2,color:'#fff'},0)`);assert.equal(run('foe.health'),100);assert.equal(run('shot.pos[2]'),run('beamShots[0].to[2]'));});
@@ -2390,4 +2390,46 @@ test('the planetary ring catches swept wings but the center remains clear and op
   const cast=x=>berthSurface(port,mountToWorld([x,0,24],b.mouth,b.basis,1),ray,45);
   const from=mountToWorld([31,0,24],b.mouth,b.basis,1);flight.pos=V.add(from,V.mul(ray,48));flight.vel=V.mul(ray,160);flight.direction=lookAt(from,flight.pos).basis;sweepBerths(from);`);
  assert.equal(run('cast(0)'),null);assert.ok(run('cast(32).distance')<31);assert.ok(run('dist(from,flight.pos)')<24);
+});
+
+test('full hull sweep catches a thin strut between probes and permits flight past its edge',()=>{
+ const run=game();run(`const face=(a,b,c)=>({p:[...a,...b,...c]});
+ const wing=face([-6,-2,0],[6,-2,0],[0,3,0]),strut=face([0,-.25,0],[.15,.2,0],[-.12,.22,0]);
+ const b=V.basis(.43,-.27,.19),from=[230,16,-81],to=mountToWorld([0,0,25],from,b,1);
+ const sweep=x=>sweepHullMesh(wing,from,to,b,1,strut,mountToWorld([x,.65,10],from,b,1),b,1);
+ const contact=sweep(2.2),outside=sweep(8);
+ const flatA=[[0,0,0],[1,0,0],[0,1,0]],flatB=[[2,0,0],[3,0,0],[2,1,0]];
+ const plane=sweptTriangleContact(flatA,flatB,[2,0,0]),miss=sweptTriangleContact(flatA,flatB,[0,2,0]);
+ const globe=(x,y)=>sweepHullSphere(wing,from,to,b,1,mountToWorld([x,y,15],from,b,1),3);`);
+ assert.ok(Math.abs(run('contact.distance')-10)<1e-7);assert.ok(run('V.dot(contact.normal,b[2])')<-.99);assert.equal(run('outside'),null);
+ assert.ok(Math.abs(run('plane.time')-.5)<1e-8);assert.equal(run('miss'),null);
+ assert.ok(Math.abs(run('globe(2,.55).distance')-12)<1e-7);
+ assert.ok(Math.abs(run('globe(0,4).distance')-(15-Math.sqrt(8)))<1e-7);
+ assert.ok(Math.abs(run('globe(0,-3).distance')-(15-Math.sqrt(8)))<1e-7);
+ assert.equal(run('globe(12,0)'),null);
+});
+
+test('Go To plans a tangent before a large planet enters the old center range and avoids transit hardware',()=>{
+ const run=game();run(`world=[];const navFix=add('beacon','Far fix',[0,0,5000],{r:1}),planet=add('planet','Large world',[0,0,1750],{r:1120,scale:1120});
+ flight.pos=[0,0,0];flight.speed=500;const turn=autopilotObstacle(navFix,flight);
+ const tangent=V.unit(V.sub(turn,flight.pos)),closest=V.len(V.sub(planet.pos,V.mul(tangent,V.dot(planet.pos,tangent))));
+ planet.dead=true;const gate=add('gate','Crossing',[0,0,300],{r:80,scale:30,yaw:0,pitch:0,roll:0});
+ flight.speed=90;const aperture=autopilotObstacle(navFix,flight);
+ const blocked=Array.from({length:31},(_,i)=>i+42).find(x=>{flight.pos=[x,0,0];navFix.pos=[x,0,700];return transitFrameContact(gate,flight.pos,[0,0,1],700)});
+ flight.pos=[blocked,0,0];navFix.pos=[blocked,0,700];const avoid=autopilotObstacle(navFix,flight);`);
+ assert.ok(run('turn!==null&&closest>=planet.r'));assert.equal(run('aperture'),null);assert.ok(run('Number.isFinite(blocked)&&!!avoid'));
+ run(`gate.dead=true;planet.dead=false;navFix.pos=[0,0,5000];flight.pos=[0,0,0];flight.vel=[0,0,500];flight.speed=500;flight.yaw=0;flight.pitch=0;flight.throttle=1;
+  maneuver('goto',navFix);let clearance=Infinity;
+  for(let i=0;i<1800&&flight.auto;i++){updateFlight(1/30);clearance=Math.min(clearance,dist(flight.pos,planet.pos)-planet.r);}`);
+ assert.equal(run('flight.auto'),null);assert.ok(run('clearance')>10);assert.ok(run('dist(flight.pos,navFix.pos)')<80);
+});
+
+test('asteroid shots and moving hulls follow the same rotating rock surface as the renderer',()=>{
+ const run=game();run(`world=[];const rock=add('rock','Ice outcrop',[0,0,50],{model:4,ice:true,scale:20,r:30,yaw:.6,spin:.12});
+ const ray=[0,0,1],from=[0,0,0],depth=()=>entityRayHit(from,ray,rock);
+ const initialDepth=depth(),outerGap=entityRayHit([29,0,0],ray,rock);
+ worldClock+=5;const later=depth(),reference=orientedMeshContact(Models.rock(15,true),rock.pos,asteroidBasis(rock),20,from,ray).distance;
+ flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepAsteroids(from);`);
+ assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
+ assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
 });

@@ -75,6 +75,13 @@ function sweepTransitFrames(from,to){
  const travel=dist(from,to);if(travel<.00001)return;
  for(const e of world){
   if(e.dead||(e.kind!=='gate'&&e.kind!=='lane')||dist(from,e.pos)>travel+e.scale*2.7+6)continue;
-  sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>transitFrameContact(e,pt,axis,limit));
+  const hull=shipMesh(ship().model),lane=e.kind==='lane',basis=V.basis(e.yaw,e.pitch,e.roll);
+  const sweep=(mesh,axes)=>sweepHullMesh(hull,from,flight.pos,flight.direction,pilotHullScale,mesh,e.pos,axes,e.scale);
+  let hit=sweep(lane?Models.tradeLane():Models.gate(),basis);
+  if(!lane){
+   const rotor=sweep(Models.gateRotor(),gateRotorBasis(e,gateFieldState(e,worldClock)));
+   if(rotor&&(!hit||rotor.distance<hit.distance))hit=rotor;
+  }
+  if(hit)resolveHullImpact(from,V.unit(V.sub(flight.pos,from)),hit);
  }
 }

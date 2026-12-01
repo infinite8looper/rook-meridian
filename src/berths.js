@@ -48,10 +48,19 @@ function berthSurface(port,from,axis,limit=Infinity){
  return berthHardwareContact(port,b,from,axis,solid?.distance??limit)||solid;
 }
 function sweepBerths(from){
- const travel=dist(from,flight.pos);
  for(const port of world){
-  if(port.dead||!hasFixedBerth(port)||dist(from,port.pos)>travel+(port.kind==='planet'?port.r:port.scale*2.22)+140)continue;
-  sweepShipAgainst(from,flight.pos,(origin,axis,limit)=>berthSurface(port,origin,axis,limit));
+  if(port.dead||!hasFixedBerth(port))continue;
+  const travel=dist(from,flight.pos),planet=port.kind==='planet',radius=planet?port.r:port.scale*2.22;
+  if(travel<1e-6||dist(from,port.pos)>travel+radius+140)continue;
+  const b=berthFrame(port),hull=shipMesh(ship().model),axis=V.unit(V.sub(flight.pos,from));
+  const against=(mesh,pos,basis,scale)=>sweepHullMesh(hull,from,flight.pos,flight.direction,pilotHullScale,mesh,pos,basis,scale);
+  let solid=null;
+  if(planet)solid=sweepHullSphere(hull,from,flight.pos,flight.direction,pilotHullScale,port.pos,radius);
+  else solid=against(Models.station(port.model),port.pos,V.basis(port.yaw,port.pitch,port.roll),port.scale);
+  const hardware=against(planet?Landmarks.landingRing():Landmarks.berthGallery(),b.mouth,b.basis,1);
+  const first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
+  if(first)resolveHullImpact(from,axis,first);
+
  }
 }
 function dockingRoute(port,craft){
