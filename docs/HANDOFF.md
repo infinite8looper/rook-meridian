@@ -16,6 +16,14 @@ Patrol hulls and gun banks now use the local market and system security. Generic
 
 In Chrome on Pilot difficulty, the Waylark beat a solo opening-system raider with its Writ Mk I. In the Bellwether pressure-lock defense, the Banneret with a Dublin gun bank finished with 197/197 hull after spending one battery. The Waylark finished with 56/100 hull and used all five batteries. Both ships used their starting missile stock. The opening Isar defense was also flown with the starter ship on Cadet, Pilot and Ace. A pilot who intercepted all hostile radar contacts cleared it on all three. The Ace run used all five batteries and three nanobots. These are single runs. Continue the campaign playthrough with one saved pilot to check larger groups, escape attempts and escort survival at each rank and difficulty.
 
+## Turret hardpoints
+
+All 32 turret-equipped ship configurations now mount their 90 turrets on their rendered deck or keel. Mesh checks across 29,018 sampled bearings inside the mechanical arcs found 2,196 that were masked by the ship. Every mount had an open firing sector. On the Broadback, turret one is masked straight ahead and can fire astern. The weapon list shows the limit for the current aim. Numpad or backquote plus a number fires the selected hardpoint independently of the bank.
+
+On this build, replaying Bellwether with the same pilot inputs cleared the fight with both ships. The Waylark spent all five batteries and the Banneret kept all five.
+
+The next combat gaps are destructible fitted equipment, per-weapon NPC cooldowns and more authored faction tactics. Continue checking firing sectors against the original hulls and flying campaign fights with one progressing save.
+
 ## Work queue
 
 1. Verify each ship’s cockpit fit, legibility, animated controls, radio and instrument pages during flight, combat, docking and launch. Verify the perspective fit on both renderers and across window sizes. Continue matching the quality of the opening art in exterior models, materials, moving equipment, animations, HUD and menus.

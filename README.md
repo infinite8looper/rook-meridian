@@ -35,12 +35,17 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Cockpit ↔ chase / rear view | F5 / hold V |
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
+| Fire one hardpoint | Hold Numpad 1–9 or 0. On a laptop, hold the backquote key and the matching number. |
 
 In chase view, amber marks the active maneuver on the flight-mode strip. In the cockpit, the same six commands operate labeled switches on the rail below the central instrument. A green lamp marks an engaged switch. Select a contact to enable the applicable modes, then click an icon or use its shortcut. Pressing the active **Go To**, **Dock** or **Formation** control again cancels that maneuver when cancellation is available. The amber brackets show the navigation target or formation slot. **Mouse flight** adds a steering line from the nose to the cursor.
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
 ## Surviving a firefight
+
+Open **Weapons** to see which turrets can bear on the reticle. **HULL MASK** means part of your ship blocks the shot. **OUT OF ARC** means the mount cannot turn that far. Roll the ship or change your aim to clear the barrel. Each row lists the numpad key for firing that weapon on its own, including a gun you’ve put on standby. Zero fires hardpoint ten.
+
+![The Broadback’s turret view with its stern turret masked by cargo on a forward bearing](docs/screenshots/broadback-turret-bank.webp)
 
 Patrols and contract opponents are equipped for the surrounding system. The local shipyards, gun dealers and security level determine which hulls and weapons you are likely to face. A fighter bought in Dublin keeps its advantage when you take it back to the starting system.
 

@@ -120,7 +120,8 @@ function cockpitConsole(g,hull,fit){
   value=selected?(error*180/Math.PI).toFixed(1)+'°':'NO FIX';detail='BORE ALIGNMENT';fraction=1-error/(Math.PI/2);
  }else if(fit.role==='arms'){
   const mounts=weaponMounts();value=mounts.filter(m=>weaponEnabled(m.key)).length+' / '+mounts.length;
-  detail='BANKS ARMED';fraction=f.energy/100;
+  const limited=mounts.find(m=>weaponEnabled(m.key)&&f.mountAim?.[m.key]?.limit);
+  detail=limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:'BANKS ARMED';fraction=f.energy/100;
  }else if(fit.role==='survey'){
   const contact=target();value=contact?displayDistance(dist(contact.pos,f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{

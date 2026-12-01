@@ -11,6 +11,7 @@ Applied principles:
 - Cruise disables weapon fire; afterburner consumes a regenerating reserve.
 - Trade lanes connect local destinations; gates and holes change systems.
 - Manual lane exit, inertial engine kill, lead aiming, and salvage collection.
+- The keyboard diagram lists separate selection and firing controls for hardpoints 1–10. The Weapons Control section describes clicking an entry to include it in the active bank. Rook keeps its gun and turret toggle keys and offers independent hardpoint firing on the numpad or with the backquote modifier.
 
 The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
 

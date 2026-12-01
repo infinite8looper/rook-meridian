@@ -14,7 +14,7 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | --- | --- | --- |
 | Flight | Fixed station bays and planetary rings with shared player/civilian approach, berth and launch cycles, plus cargo refresh, free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
 | Navigation | Go To, Dock, Formation, destructible lane brackets, 30-second lane repair and emergency release, continuous traffic/combat simulation during transit, jump gates/holes, discovery-based sector chart, purchased surveys, known-route plotting and persistent player map waypoints | Full lane networks and coordinated pirate interdiction; original discovery ranges and atlas placement |
-| Combat | Regional patrol and contract strength, aimed NPC bursts, moving-pilot shield and hull hits, lead indicator, forward gun banks, separate turret banks and U turret view, projectile guns, missiles, homing missiles, torpedoes, disruptors, mines, physical missile lures and finite NPC countermeasure stocks | Hull-specific turret placements and obstruction geometry (current arcs use upper/lower hemispheres), destructible hardpoints, faction-specific tactics and encounter-by-encounter calibration across difficulty settings, original missile tuning and seeker rules |
+| Combat | Regional patrol and contract strength, aimed NPC bursts, moving-pilot shield and hull hits, lead indicator, forward gun banks, individual hardpoint triggers, deck-mounted turrets with rendered hull obstruction and U turret view, projectile guns, missiles, homing missiles, torpedoes, disruptors, mines, physical missile lures and finite NPC countermeasure stocks | Destructible hardpoints, faction-specific tactics and encounter-by-encounter calibration across difficulty settings, original missile tuning and seeker rules |
 | Equipment | Gun/launcher inventory and classes, recoverable combat weapon drops, spare-weapon jettison/recovery, armor/shield/reactor/drive/hold upgrades, 30 shield generators with three technology interactions, four thrusters, three mine droppers, three decoy dispensers, nanobots and batteries | Equipment wear, original class/ship-category restrictions and hardware balance audit |
 | Economy | Regional quotes, perishable cargo and loose-canister spoilage, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery, retained net-worth rank, purchase/mission rank and faction clearance | Original rank thresholds, campaign progression gates, market-specific restrictions and broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
@@ -46,7 +46,7 @@ Fifteen systems now have authored hazard zones in Rook Meridian coordinates. Rad
 
 ## Turret pass
 
-Twelve append-only turret weapons cover laser, pulse and beam families in classes 1/3/6/9. Turret equipment uses each hull’s existing turret count, independent inventory mounts, cooldowns and shared energy. U enters rear-facing mouse-orbit aim while retaining keyboard helm controls. Forward guns have a 60-degree firing cone; turret slots alternate upper/lower hemisphere coverage. These are provisional arcs, not a reproduction of every original hull’s hardpoint geometry. Camera motion, hull clearance and dealership interaction still need browser play-testing.
+Twelve append-only turret weapons cover laser, pulse and beam families in classes 1/3/6/9. Turret equipment uses each hull’s existing turret count, independent inventory mounts, cooldowns and shared energy. U enters rear-facing mouse-orbit aim while retaining keyboard helm controls. Forward guns have a 60-degree firing cone. Deck and keel turrets traverse relative to the local plating. The hull mesh limits their elevation near cargo and masks fire at obstructed bearings. Original per-ship placements and firing arcs still need comparison.
 
 ## Faction consequences pass
 
@@ -208,13 +208,13 @@ The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%2
 
 NPC fighters and traders now have a forward-gun bank matching their hull's mount count. The primary weapon retains its existing identity; additional guns are selected deterministically from the region's class-compatible forward weapons. Structures/capitals retain one simulated mount pending authored batteries. Each gun fires from a separate approximate muzzle position. Beam specifications now produce actual visible NPC beams using the same nearest-surface collision rules as projectiles, excluding their source. Scans list the same bank, and equipment salvage selects a weapon from it.
 
-The existing per-volley hull-damage budget is distributed by weapon damage weight, with weapon-specific shield ratios. This deliberately preserves provisional encounter damage rather than claiming stock weapon-rate/damage parity. Hull-specific hardpoint geometry, independent gun cooldowns, turret arcs/AI and original loadouts remain open.
+NPC gun yield follows the fitted weapon and the ship’s regional power budget. Forward banks and turrets share burst recovery. Independent NPC weapon cooldowns and original loadout comparisons remain open.
 
 ## NPC defensive turrets and forward arcs
 
 NPC loadouts now include their hull's turret count, selected from class-compatible turret equipment. Forward guns require a target within a provisional 36-degree half-angle cone; rotating turrets can track behind the ship. Turret and gun muzzles use separately centered approximate positions, and scan reports identify each mount. Turrets can defend a hostile, cruise-disrupted retreat, with a 2.5-second defensive volley cooldown. Charging/cruising disables gun and turret fire. The volley damage budget still covers the entire installed bank; disabling forward fire does not redistribute its damage into turrets.
 
-Turrets currently have unrestricted tracking rather than hull-specific obstruction/elevation limits. Independently animated turret barrels, original hardpoint placement, separate mount cooldowns and original equipment/damage tuning remain unfinished.
+Hull masking applies to the requested bearing and the moving barrel. The mount elevates over nearby obstructions during traverse. The player’s weapon bank displays firing limits for each turret. Remaining combat work includes original loadout comparisons, destructible equipment and independent NPC mount timing.
 
 ## Visible mounted equipment and flight instruments
 

@@ -57,29 +57,36 @@ function npcWeaponMounts(e){
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital)return;
- const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),desired=axis?localWeaponAxis(axis,basis):[0,0,1],states=e.mountAim||(e.mountAim={});
+ const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
-  let track=desired;
+  const socket=npcSocket(e,mount,basis);
+  let track=axis?localWeaponAxis(axis,socket.basis):[0,0,1];
   if(targetShip){
-   const spec=U.guns[mount.index],anchor=npcMountAnchor(e,mount,mounts);
+   const spec=U.guns[mount.index],anchor=socket.anchor;
    const point=spec.beam?targetShip.pos:intercept(targetShip,spec.projectileSpeed,anchor)||targetShip.pos;
-   track=localWeaponAxis(V.unit(V.sub(point,anchor)),basis);
+   track=localWeaponAxis(V.unit(V.sub(point,anchor)),socket.basis);
    const phase=simTime*2.1+e.id+mount.slot*.37;
    track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
-  states[mount.key]=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5));
+  const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5));
+  states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale):state;
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
- const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),state=e.mountAim?.[mount.key],axis=state?worldWeaponAxis(state.axis,basis):fallback||e.mountAxes?.[mount.key]||basis[2],anchor=npcMountAnchor(e,mount,mounts),center=V.sub(anchor,V.mul(axis,mountRecoil(e,mount.key)));
- return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72))};
+ const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),socket=npcSocket(e,mount,basis),state=e.mountAim?.[mount.key];
+ const axis=state?worldWeaponAxis(state.axis,socket.basis):fallback||e.mountAxes?.[mount.key]||socket.basis[2];
+ const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
+ return {anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
 function fireNpcGuns(e,axis,victim,turretsOnly=false){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
  let fired=0,firstWeapon;
  const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
- for(const mount of mounts){if(mount.turret&&V.dot(basis[1],axis)*(mount.slot%2?-1:1)<-.06)continue;if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle,damage=npcSalvoDamage(e,spec,mounts.length);
+ for(const mount of mounts){if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle,damage=npcSalvoDamage(e,spec,mounts.length);
+  if(mount.turret&&!e.capital){
+   if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis))||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis)))continue;
+  }
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
   if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}

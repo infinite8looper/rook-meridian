@@ -69,7 +69,7 @@ test('lane weapons hit ring brackets while shots through the center remain clear
 test('hazard zones have valid systems and leave initial launch position safe',()=>{const run=game();assert.equal(run(`Object.keys(EnvironmentZones).every(name=>{p.system=name;spawnLocal();return systemByName(name)&&!environmentAt([0,0,0]).labels.length&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,[0,0,0])>e.trigger)})`),true);});
 test('turret fitting respects hardpoints, class and physical inventory',()=>{const run=game();run(`let ti=U.guns.findIndex(g=>g.turret),high=U.guns.findIndex(g=>g.turret&&g.tier===9);p.gunStock={[ti]:1,[high]:1,0:1};p.gunOwned=[0,ti,high]`);assert.equal(run('refitTurret(ti)'),false);run('p.ship=7');assert.equal(run('refitBank(ti,1)'),false);assert.equal(run('refitTurret(high)'),false);assert.equal(run('refitTurret(ti)'),true);assert.equal(run('refitTurret(ti)'),false);assert.equal(run('mountedGuns().filter(i=>i===ti).length'),1);});
 test('turret mode fires aft without permitting forward guns to shoot through the hull',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret&&!g.beam);p.turretMounts=[ti];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);mouse.inside=false;world=[];updatePlayerEquipment(.5);firePrimary();`);assert.equal(run('bolts.length'),1);assert.ok(run('V.dot(V.unit(bolts[0].vel),flight.direction[2])')<-.9);run(`bolts=[];flight.view='chase';p.turretMounts=[];flight.gunTimers=[];firePrimary()`);assert.equal(run('bolts.length'),0);assert.equal(run('weaponArcAllows([0,-1,0],true,0)'),false);assert.equal(run('weaponArcAllows([0,-1,0],true,1)'),true);});
-test('turrets obey cooldown, energy and cruise and keep mouse orbit separate from steering',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);world=[];mouse.inside=false;firePrimary();let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length'),1);assert.equal(run('flight.energy===energy'),true);run('flight.gunTimers=[];flight.energy=0;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.energy=100;flight.cruise=true;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.cruise=false;flight.mouseFlight=true;mouse.inside=true;mouse.x=.5;mouse.y=0;let oldYaw=flight.yaw;updateFlight(.1)');assert.equal(run('flight.yaw===oldYaw'),true);assert.ok(run('flight.turretYaw')>Math.PI);});
+test('turrets obey cooldown, energy and cruise and keep mouse orbit separate from steering',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);world=[];mouse.inside=false;updatePlayerEquipment(.5);firePrimary();let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length'),1);assert.equal(run('flight.energy===energy'),true);run('flight.gunTimers=[];flight.energy=0;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.energy=100;flight.cruise=true;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.cruise=false;flight.mouseFlight=true;mouse.inside=true;mouse.x=.5;mouse.y=0;let oldYaw=flight.yaw;updateFlight(.1)');assert.equal(run('flight.yaw===oldYaw'),true);assert.ok(run('flight.turretYaw')>Math.PI);});
 test('changing to a turretless hull returns mounted turrets to the locker',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret);p.turretMounts=[ti];p.gunOwned.push(ti);p.gunStock={0:1,[ti]:1};p.credits=1000000;selectedShip=0;stationPage=()=>{};purchaseShip()`);assert.equal(run('p.turretMounts.length'),0);assert.equal(run('p.gunStock[ti]'),1);});
 test('dealer exposes turret fitting and never sells a mounted turret',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret);p.turretMounts=[ti];p.gunOwned.push(ti);p.gunStock={0:1,[ti]:1};counter.stock='hold';counter.selected.gun=ti;let body=counterBody('gun');refreshCounter=()=>{};let credits=p.credits;checkout('sellware')`);assert.equal(run('p.gunStock[ti]'),1);assert.equal(run('p.credits===credits'),true);assert.equal(run(`body.includes('fit:turret')&&!body.includes('fit:primary')`),true);run(`checkout('unfit');checkout('sellware')`);assert.equal(run('p.turretMounts.length'),0);assert.equal(run('p.gunStock[ti]'),0);assert.ok(run('p.credits>credits'));});
 test('faction empathy propagates once with bounded independent standings',()=>{const run=game();run(`p.rep={};changeReputation('Liberty Rogues',-8,'Attack')`);assert.equal(run(`p.rep['Liberty Rogues']`),-53);assert.equal(run(`p.rep.Outcasts`),-46.6);assert.ok(run(`p.rep['Liberty Security Force']>0||p.rep['Liberty Police, Inc.']>0`));assert.equal(run(`factionStanding('Zoners')`),0);run(`changeReputation('Liberty Rogues',-1000)`);assert.equal(run(`p.rep['Liberty Rogues']`),-100);assert.equal(run('Object.values(p.rep).every(v=>v>=-100&&v<=100)'),true);});
@@ -3040,4 +3040,47 @@ test('pressure-lock impacts damage Bellwether while its surrounding rock absorbs
   mine.shield=0;applyProjectileImpact(shot,{entity:mine,point:mine.pos});const rock=mine.health;
   applyProjectileImpact(shot,{entity:mine,point:b.inside});`);
  assert.equal(run('rock===initial&&mine.health===initial-55'),true);
+});
+
+test('every purchasable turret seats on its rendered hull and has a clear outward bearing',()=>{
+ const run=game();
+ assert.ok(run(`U.ships.every(hull=>Array.from({length:hull.turrets},(_,slot)=>{
+  const mesh=shipMesh(hull.model),seat=turretSocket(hull.model,slot);
+  const start=V.add(seat.surface,V.mul(seat.normal,.01));
+  const contact=meshContact(mesh,start,V.mul(seat.normal,-1),.025);
+  return contact&&Math.abs(contact.distance-.01)<.002&&!turretHullMask(hull.model,slot,pilotHullScale,seat.normal);
+ }).every(Boolean))`));
+});
+
+test('cargo blocks individual turrets on the Broadback and the guns clear when the ship turns',()=>{
+ const run=game();run(`p.ship=7;world=[];bolts=[];p.mounts=[];const ti=U.guns.findIndex(g=>g.turret&&!g.beam);
+ p.turretMounts=Array(5).fill(ti);flight.view='turret';flight.direction=V.basis(.5,.3,.4);
+ let axis=flight.direction[2];aimAt=(frame,spec,anchor)=>({hit:V.add(anchor,V.mul(axis,700))});
+ updatePlayerEquipment(1);const panel=weaponMountStatus('t0'),energy=flight.energy;
+ firePrimary('t0');const masked=bolts.length===0&&flight.energy===energy&&!flight.mountFired?.t0;
+ firePrimary('t1');const first=bolts.length;axis=V.mul(flight.direction[2],-1);
+ updatePlayerEquipment(1);firePrimary('t0');`);
+ assert.equal(run("panel==='HULL MASK'&&masked&&first===1&&bolts.length===2&&weaponMountStatus('t0')==='ARMED'"),true);
+ run(`const npc=makeEnemy([40,50,10]);Object.assign(npc,{model:7,yaw:.5,pitch:.3,roll:.4,scale:pilotHullScale,turretIndex:ti});bolts=[];beamShots=[];
+ axis=flight.direction[2];updateNpcEquipment(npc,axis,1);fireNpcGuns(npc,axis,null,true);`);
+ assert.equal(run("bolts.some(b=>b.mount==='t1')&&!bolts.some(b=>b.mount==='t0')"),true);
+});
+
+test('individual hardpoint triggers fire a standby gun without changing its bank and respect cooldown and transit',()=>{
+ const run=game();run(`p.ship=7;p.mounts=[0,0];p.turretMounts=[];world=[];bolts=[];
+ setWeaponBank(false);aimAt=(frame,spec,anchor)=>({hit:V.add(anchor,V.mul(flight.direction[2],500))});
+ const energy=flight.energy;keyFlight('Numpad2',{});keyFlight('Numpad2',{});firePrimary();
+ const shot=bolts.length===1&&flight.mountFired['1']===simTime&&!('0' in flight.mountFired)&&flight.energy===energy-U.guns[0].energy;
+ simTime+=2;keys.add('Backquote');keyFlight('Digit1',{});const second=bolts.length===2;
+ keys.clear();transit={};simTime+=2;keyFlight('Numpad1',{});transit=null;
+ keyFlight('Digit1',{});`);
+ assert.equal(run("shot&&second&&bolts.length===2&&weaponEnabled('0')&&!weaponEnabled('1')"),true);
+});
+
+test('a keel turret lowers its barrel past nearby cargo while traversing across it',()=>{
+ const run=game();run(`const yaw=-5*Math.PI/6,slot=3,model=7,socket=turretSocket(model,slot);
+ const initial={yaw,pitch:0,axis:[Math.sin(yaw),0,Math.cos(yaw)]};
+ const clips=state=>turretHullMask(model,slot,pilotHullScale,worldWeaponAxis(state.axis,socket.basis),.76);
+ const raised=clearTurretBarrel(initial,model,slot,pilotHullScale);`);
+ assert.ok(run('clips(initial)&&!clips(raised)&&raised.pitch<0&&raised.yaw===yaw'));
 });
