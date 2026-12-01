@@ -157,14 +157,15 @@ function updateFlight(dt){
  if(auto){let avoid=autopilotObstacle(auto,f),stationary=f.autoMode==='goto',dock=f.autoMode==='dock';let intended=auto.pos;
  if(f.autoMode==='formation'){const wing=V.basis(auto.yaw||0,auto.pitch||0);intended=V.add(auto.pos,V.add(V.mul(wing[0],-36),V.mul(wing[2],-54)))}
  let to=V.sub(avoid||intended,f.pos),d=dist(auto.pos,f.pos),aimD=V.len(to),yd=normAngle(Math.atan2(to[0],to[2])-f.yaw),pd=Math.asin(clamp(to[1]/Math.max(1,aimD),-1,1))-f.pitch;
-  yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);f.cruise=false;f.charge=0;let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
+  yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.r+56;
   if(f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
-  if(f.autoMode==='formation'){desiredSpeed=Math.min(290,V.len(auto.vel)+aimD*.7);if(aimD<15){f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));yawInput=clamp(normAngle(auto.yaw-f.yaw)*2,-1,1);pitchInput=clamp((auto.pitch-f.pitch)*2,-1,1);desiredSpeed=V.len(auto.vel)}}
+  if(f.autoMode==='formation'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));yawInput=clamp(normAngle(auto.yaw-f.yaw)*2,-1,1);pitchInput=clamp((auto.pitch-f.pitch)*2,-1,1);desiredSpeed=V.len(auto.vel)}}
   if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;notify('Go To complete · '+auto.name)}
   if(avoid)desiredSpeed=Math.min(desiredSpeed,170);
+  desiredSpeed=autopilotDriveSpeed(desiredSpeed,!avoid&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
   if(!stationary&&f.autoMode!=='formation'&&!avoid&&d<fieldRange(auto)&&['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind)){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const boosting=(keys.has('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost)&&f.thruster>1&&!auto&&!f.cruise;

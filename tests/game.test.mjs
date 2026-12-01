@@ -209,3 +209,24 @@ test('routine traffic chatter waits for active recorded speech even after a capt
  const run=game();run(`world=world.filter(e=>e.kind==='traffic');world[0].pos=flight.pos.slice();p.mission=null;radio=null;radioTimer=-1;customsTimer=100;let speaking=true;AudioDeck.isSpeaking=()=>speaking;ambient(.1)`);
  assert.equal(run('radio'),null);run('speaking=false;radioTimer=-1;ambient(.1)');assert.ok(run('radio.line.length')>0);
 });
+
+
+test('autopilot charges cruise and respects disruption and obstacle cancellation',()=>{
+ const run=game();run(`world=[];let destination=add('beacon','Far waypoint',[0,0,10000],{r:5});flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=0;maneuver('goto',destination);updateFlight(1/120)`);
+ assert.ok(run('flight.charge')>0);assert.equal(run('flight.cruise'),false);
+ run('for(let i=0;i<240;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
+ run('disruptPlayerCruise();for(let i=0;i<480;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.ok(run('flight.speed')<run('ship().speed*1.55+1'));
+ run('for(let i=0;i<300;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),false);assert.ok(run('flight.charge')>0);
+ run('for(let i=0;i<120;i++)updateFlight(1/120)');assert.equal(run('flight.cruise'),true);
+ run('autopilotDriveSpeed(170,false)');assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);
+});
+test('formation cruise can match a fast leader and does not bypass disrupted engines',()=>{
+ const run=game();run(`flight.autoMode='formation';flight.cruise=true;flight.charge=0`);
+ assert.equal(run('autopilotDriveSpeed(565,true)'),565);assert.ok(run('autopilotDriveSpeed(900,true)')<=678);
+ run('disruptPlayerCruise()');assert.equal(run('autopilotDriveSpeed(565,true)'),run('ship().speed*1.55'));assert.equal(run('flight.charge'),0);
+});
+
+test('close formation does not copy cruise velocity while the player drive is disrupted',()=>{
+ const run=game();run(`world=[];let leader=add('traffic','Fast wing',[36,0,54],{r:5,pace:565,yaw:0,pitch:0,vel:[0,0,565]});flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=0;flight.auto=leader.id;flight.autoMode='formation';disruptPlayerCruise();for(let i=0;i<240;i++){leader.pos=V.add(flight.pos,[36,0,54]);leader.vel=[0,0,565];leader.yaw=leader.pitch=0;updateFlight(1/120)}`);
+ assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.ok(run('flight.speed')<run('ship().speed*1.55+1'));
+});

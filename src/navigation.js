@@ -125,3 +125,12 @@ function spawnWrecks(){const entries=wreckRegistry[p.system]||[],rand=seeded(p.s
 function searchWreck(e){rememberLocation(e);if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){tractorEffect(e);addEquipment(gun,e.amount||1);notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
+
+// Maneuvers use the same cruise state as manual flight: charging suppresses
+// weapons and a disruptor prevents the autopilot from immediately accelerating.
+function autopilotDriveSpeed(requested,allowCruise){
+ const normal=ship().speed*1.55,cruise=565*(1+p.up.drive*.06);
+ if(!allowCruise||p.cruiseDisabled>0){flight.cruise=false;flight.charge=0;return Math.min(requested,normal)}
+ if(!flight.cruise&&flight.charge<=0)flight.charge=1.75;
+ return Math.min(requested,flight.cruise?cruise*(flight.autoMode==='formation'?1.2:1):normal);
+}

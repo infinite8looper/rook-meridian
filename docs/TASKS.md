@@ -286,3 +286,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Keep flight captions visible through active recorded speech and allow longer reading time for long silent lines.
 - [x] Prevent routine traffic and clean customs chatter from interrupting an active recording.
 - [ ] Verify caption timing with actual audio playback during flight and cinematics.
+
+## Autopilot cruise integration
+
+- [x] Make automatic high-speed travel charge the cruise engine and respect disruptor lockouts.
+- [x] Allow formation to match cruise speed without bypassing disrupted engines through direct velocity copying.
+- [ ] Compare automatic cruise, formation catch-up and arrival braking against full-speed gameplay footage.
