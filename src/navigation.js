@@ -63,13 +63,16 @@ const smoothStep=t=>t*t*(3-2*t);
 function approachPose(s,q){
  const f=flight,e=s.port,t=smoothStep(q),dock=s.kind==='dock';
  // Preserve the real approach position; never teleport to an arbitrary animation start.
- f.pos=V.mix(s.start,s.end,t);
+ if(dock)f.pos=V.mix(s.start,s.end,t);
+ else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,s.duration*h))}
  f.yaw=s.yaw+normAngle(s.endYaw-s.yaw)*smoothStep(Math.min(1,q*2));
  f.pitch=s.pitch+(s.endPitch-s.pitch)*smoothStep(Math.min(1,q*2));
  f.roll=s.roll*(1-smoothStep(Math.min(1,q*2)));
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
- f.speed=V.len(V.sub(s.end,s.start))*6*q*(1-q)/s.duration;
- f.vel=V.mul(V.unit(V.sub(s.end,s.start)),f.speed);
+ const delta=V.sub(s.end,s.start);
+ f.vel=V.mul(delta,6*q*(1-q)/s.duration);
+ if(!dock)f.vel=V.add(f.vel,V.mul(V.unit(delta),(s.exitSpeed??35)*(3*q*q-2*q)));
+ f.speed=V.len(f.vel);
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
 function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&!checkDocking(port))return;
@@ -79,7 +82,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
  if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
- f.sequence={kind,port,done,t:0,duration:3.8,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
+ f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
  mode='approach';page='';setBackdrop('');ui.className='';
  ui.innerHTML='<div class="cineinfo approach-info"><span class="eyebrow">'+esc(dock?'Arrival clearance':'Departure clearance')+'</span><h1>'+esc(port.name)+'</h1></div><div class="cineactions">'+button('Skip approach','skipapproach','smallBtn')+'</div>';
