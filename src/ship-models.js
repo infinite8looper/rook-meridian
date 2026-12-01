@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -125,7 +125,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -228,6 +228,25 @@
       gun(m,side*.76,.11,-.13);
     }
     for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
+    return m;
+  }
+  function capstan(stripe='#d89648') {
+    const m=mesh(),hull='#ada996';
+    // The tow forks carry load straight back to the engine beds. The elevated wheelhouse can see over the tow.
+    body(m,0,[[-1.65,.54,.40,0],[-1.28,.66,.49,0],[.32,.61,.44,.02],[.77,.42,.27,0]],hull,'steel','gun');
+    box(m,[0,.52,-.24],[.78,.36,.82],hull);cockpit(m,0,.64,-.06,.68);
+    for(const side of [-1,1]){
+      const x=side*.95;
+      box(m,[side*.65,-.09,-.74],[.72,.29,.55],'steel');
+      body(m,x,[[-1.91,.29,.32,-.08],[-1.38,.40,.35,-.06],[-.16,.30,.26,-.07],[.38,.20,.21,-.06]],stripe,'steel');
+      engine(m,x,-.08,-1.94,.29,hull,'amber');
+      box(m,[x,-.11,1.03],[.24,.31,1.83],hull);box(m,[x,-.10,1.97],[.41,.51,.28],'dark');
+      for(let j=0;j<4;j++)box(m,[x,.054,.63+j*.29],[.25,.022,.105],stripe);
+      tube(m,[side*.32,.35,.24],[x,.04,1.58],.065,.056,'gun',8);
+      gun(m,x,.25,-.13);
+    }
+    tube(m,[-.48,.13,.51],[.48,.13,.51],.18,.18,'dark',12);
+    for(let i=0;i<8;i++)ring(m,.20,.022,.035,14,'steel','x',[-.36+i*.1,.13,.51]);
     return m;
   }
   function sounder(stripe='#be8050') {
@@ -336,7 +355,7 @@
   }
   // A true open annulus: inner surfaces, side walls, and end faces are individually oriented.
   function ring(m,R,thick,depth,segments,col,axis='z',center=[0,0,0],start=0,end=TAU,em=0) {
-    const pt=(a,r,d) => add(center,axis==='z'?[Math.cos(a)*r,Math.sin(a)*r,d]:[Math.cos(a)*r,d,Math.sin(a)*r]);
+    const pt=(a,r,d) => add(center,axis==='z'?[Math.cos(a)*r,Math.sin(a)*r,d]:axis==='x'?[d,Math.cos(a)*r,Math.sin(a)*r]:[Math.cos(a)*r,d,Math.sin(a)*r]);
     for(let i=0;i<segments;i++) {
       const a=start+(end-start)*i/segments,b=start+(end-start)*(i+1)/segments,Ri=R-thick,h=depth/2;
       const p=[pt(a,R,-h),pt(b,R,-h),pt(b,R,h),pt(a,R,h),pt(a,Ri,-h),pt(b,Ri,-h),pt(b,Ri,h),pt(a,Ri,h)];
@@ -453,7 +472,7 @@
   function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
-    return cached('s'+i+'_'+(factionColor||''),()=>family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+    return cached('s'+i+'_'+(factionColor||''),()=>family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
   globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
 })();

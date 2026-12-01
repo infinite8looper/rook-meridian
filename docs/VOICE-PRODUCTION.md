@@ -142,3 +142,9 @@ This chapter has 89 prerecorded Qwen3 dialogue and radio lines. The bartender an
 The installed catalog contains 778 lines across 42 identities at this revision. The browser fetches the finished MP3 for the selected line. The dialogue review page groups the original text, spoken display names and audio by speaker. A successful decode checks file integrity. Performance, timing against the action and pronunciation still require listening.
 
 The Greenwater equipment release adds 13 prerecorded ship-computer recovery reports, one for each catalogued artifact. Four additional takes cover the boarding demand, Orla Pike’s refusal, the order to fire and Quill’s report when multiple escorts are lost. The active bank contains 795 lines across 42 identities. Recover the Transit Plate near the Bellwether ore tip to hear the report about the pilot’s corrections on the brass dial.
+
+## Greyhaven departure and homecomings
+
+Krell’s Refuge has 95 prerecorded exchanges, including alternate answers and optional return visits. The reference voices cover Rook, Kade, Tobin, Quill, Senet, Anja (the relay operator, recorded as Bartender), Krell, Hasumi, Shear One and the Directorate examiner. The installed catalog contains 881 recordings across 42 identities. Rook and Kade use the conversational references from the Greyhaven reunion. The browser plays the delivered MP3s.
+
+For a listening pass, compare Tobin’s two blockade replies, Quill asking Anja about the message to his father, and Quill’s account after the spool reaches Verdant Gate. Search their lines on the [installed voice review page](voice-review.html).

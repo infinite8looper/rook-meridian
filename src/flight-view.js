@@ -45,8 +45,12 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':if(e.fieldRock&&range>(fallback?2800:8500))break;r.mesh((e.ice?'ice':'r')+e.model,()=>Models.rock(e.model+11,e.ice),e.pos,e.scale,V.basis(e.yaw+t*e.spin,e.yaw*.5),3);break;
  case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
- case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.expeditionRole==='flag'){
-   r.mesh('ids-margravine',Landmarks.margravine,e.pos,e.scale,rot);
+ case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.expeditionRole==='flag'||e.krellFlag){
+   r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
+   if(e.krellFlag&&e.health<e.maxHealth*.8){
+    const breach=mountToWorld([-.99,.44,.72],e.pos,rot,e.scale);
+    r.glow(breach,'#f47c3d',e.scale*(.19+.035*Math.sin(t*6)));
+   }
    for(const x of [-.69,.69])r.glow(mountToWorld([x,-.13,-3.57],e.pos,rot,e.scale),'#efac65',e.scale*.45);
    if(range<2300)drawDefenseBattery(e,r,t);break;
  }if(e.gunboat){

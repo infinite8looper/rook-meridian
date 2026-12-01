@@ -4,7 +4,9 @@
 const authoredLaneRoutes={
  'Cambridge':[['Cambridge','Battleship Broadland'],['Battleship Broadland','gate:Omega-3']],
  'Omega-3':[['gate:Cambridge','Freeport 1']],
- 'Leeds':[['Glasgow Outpost','Leeds'],['Leeds','gate:New London']],
+ 'Leeds':[['Glasgow Outpost','Leeds'],['Leeds','gate:New London'],['Leeds','Stokes Mining Station'],['Stokes Mining Station','gate:Tau-31']],
+ 'Tau-31':[['gate:Leeds','Holman Outpost'],['Holman Outpost','gate:Tau-29'],['Holman Outpost','gate:Tau-23']],
+ 'Kyushu':[['hole:Tau-23','Kyushu']],
  'New London':[['gate:Leeds','Waterloo Station'],['Waterloo Station','gate:Dublin']],
  'Dublin':[['gate:New London','Battleship Blackwater']],
  'California':[['California Minor','San Diego Border Station']],
@@ -16,7 +18,7 @@ const authoredLaneRoutes={
   ['gate:Colorado','Fort Bush'],['Fort Bush','Battleship Platte']
  ]
 };
-function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
+function laneRoutePort(name){return name.startsWith('hole:')?world.find(e=>e.kind==='hole'&&e.destination===name.slice(5)):name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
 function laneCorridor(from,to){
  const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:140))),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
@@ -42,6 +44,7 @@ function setupAuthoredLanes(){
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
   if(source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));
+  if(source==='Holman Outpost'&&target==='gate:Tau-23')path[0]=V.mix(path[0],path[1],.34);
   if(source==='Fort Bush'&&target==='Pittsburgh')path.splice(1,0,V.mix(path[0],path[1],.58));
   for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];

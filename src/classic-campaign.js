@@ -146,23 +146,22 @@
         action("bellSortie","Bring the survey transport through the approach lane to Greyhaven.","",{system:"Leeds",bellFlight:"inbound"}),
         action("dock","Take Quill to Tobin’s shop on Greyhaven.","",{system:"Leeds",targetName:"Leeds",bellRoom:"home"})
       ], []),
-    mission(7, "The Road to Cali", "Tau-23", "Border Worlds · Cali Base",
-      "Rheinland forces drive the scientists out of Leeds. Their best hope is Colonel Krell, a guest of the Outcasts across the Tau frontier.", 12000,
+    mission(7, "Krell’s Refuge", "Leeds", "Greyhaven · Drift frontier · Azure Coast",
+      "The officials outside Tobin’s shop have called in a patrol. Quill knows someone who can shelter the scientists beyond the Crown border.", 4000, [],
       [
-        say("Tobin", "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.", "convoy"),
-        say("Kade", "Outcast space begins beyond the gas field. Quill, do you trust Krell?", "planet"),
-        say("Rowan Quill", "With my life. Which, I appreciate, includes yours at the moment.", "ship")
-      ],
-      [
-        action("kill", "Break the attacking Rheinland wing.", "Kade — The transports can't shake them. Press in and draw their fire.", {count:3,enemyName:"Rheinland pursuer"}),
-        action("escort", "Escort the scientists toward Cali Base.", "Shear One — Keep your wing close to our guide. The safe route through the gas is narrow.", {targetName:"Science transport"}),
-        action("dock", "Dock and meet Krell at Cali Base.", "Krell — You have my clearance. We'll keep the scientists and their work safe here.", {targetName:"Cali Base"})
-      ],
-      [
-        say("Krell", "The Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.", "station"),
-        say("Kade", "My father once took me through this system. Funny what comes back when you stop watching the guns.", "planet"),
-        say("Hasumi", "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.", "signal")
-      ]),
+        action("dock","Return to Tobin’s shop and decide whether to go with Kade.","",{briefing:"krell",krellRoom:"farewell",targetName:"Leeds"}),
+        action("expedition","Get Quill and Senet off Greyhaven and through the Drift-31 gate.","",{expedition:"greyRun",krell:true}),
+        action("expedition","Escape the blockade through the construction lane and the Drift-29 hole.","",{system:"Tau-31",expedition:"iceRun",krell:true}),
+        action("expedition","Escort the transports to Juniper Hollow Station.","",{system:"Tau-29",expedition:"relayRun",krell:true}),
+        action("dock","Land on Juniper Hollow and find Krell’s radio contact.","",{system:"Tau-29",targetName:"Shinkaku Station",krellRoom:"relay"}),
+        action("expedition","Protect the scientists from the fleet and reach the Drift-23 hole.","",{system:"Tau-29",expedition:"fleetRun",krell:true}),
+        action("expedition","Accompany Shear flight to Verdant Gate Station.","",{system:"Tau-23",expedition:"refugeRun",krell:true}),
+        action("dock","Land and meet Colonel Krell in person.","",{system:"Tau-23",targetName:"Cali Base",krellRoom:"refuge"}),
+        action("dock","Speak with Krell and the scientists about the missing manuscript.","",{system:"Tau-23",targetName:"Cali Base",krellRoom:"archive"}),
+        action("expedition","Follow the guide to the Azure Coast jump hole.","",{system:"Tau-23",expedition:"coastRun",krell:true}),
+        action("expedition","Fly with Kade down the Azure Coast approach lane.","",{system:"Kyushu",expedition:"coastLane",krell:true}),
+        action("dock","Meet Lord Hasumi at the ferry bar.","",{system:"Kyushu",targetName:"Kyushu",krellRoom:"ferry"})
+      ], []),
     mission(8, "Takase's Transport", "Honshu", "Yukawa Shipyard",
       "A Blood Dragon named Onda has traced Governor Takase's transport to the Yukawa yards. His boarding party needs a clear shot.", 13200,
       [
@@ -181,7 +180,7 @@
         say("Onda", "Home. My men have found him at the Arch.", "planet")
       ]),
     mission(9, "Takase's Arch", "Tohoku", "Ryuku Base · Takase's Arch",
-      "Onda's Blood Dragons plan to breach a fortified arch of stone and steel. The Proteus Tome is inside with Governor Takase.", 15000,
+      "Onda's Blood Dragons plan to breach a fortified arch of stone and steel. The Meridian Folio is inside with Governor Takase.", 15000,
       [
         say("Onda", "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?", "station"),
         say("Elias Rook", "I assumed opening the door was the easy part.", "ship"),

@@ -42,18 +42,18 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 54 ship configurations (including regional refits using existing hull geometry), 190 forward weapons, 16 dedicated turrets, and 12 secondary launchers.
-- Five forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 13 unique recoverable artifacts with a persistent discovery archive.
+- 55 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 16 dedicated turrets, and 12 secondary launchers.
+- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 13 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 795 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 881 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 795 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 881 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -202,6 +202,26 @@ The Wager’s ship dealer sells the **Mainspring** that Hollis flies, a two-engi
 | Mainspring at the Wager | Sounder on Greyhaven |
 | --- | --- |
 | ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](docs/screenshots/mainspring-dealer.webp) | ![The Sounder’s ring receiver on its port-side instrument boom](docs/screenshots/sounder-dealer.webp) |
+
+### Krell’s Refuge
+
+Kade asks Rook to take the other wing as Quill and Senet leave Greyhaven in separate ships. You can finish business at the port before accepting. Tobin stays behind. Choose what to ask him to do with the shop key, and listen for his answer when the Sunday tug crews arrive at the blockaded gate.
+
+The escape crosses five systems. Take the construction lane through the Cedar ice shelf, hold the gunboats with Tobin while the transports get clear, then follow Quill to **Juniper Hollow**. The relay operator remembers the last message he sent his father. Choose whose evidence she should put on the wire to reach Krell.
+
+![Quill asking the operator at Juniper Hollow to send a private message](docs/screenshots/juniper-relay.webp)
+
+Fly the transports through the methane field. Shear wing makes a torpedo pass on the *Sundial* while the scientists head for cover. You can leave the flight camera with **Return to flight**. At Verdant Gate, a photograph gets Quill past the colonel’s guard. In the chart room, you can ask Krell what happened to the missing surveyors or what he owes the pilots who helped you.
+
+| Shear flight attacking the *Sundial* | Rook questioning Krell |
+| --- | --- |
+| ![Shear flight’s camera during the attack on the Directorate battleship](docs/screenshots/shear-broadside.webp) | ![Krell showing his records to the scientists and pilots](docs/screenshots/krell-chart-room.webp) |
+
+Take Kade home to Azure Coast and meet Lord Hasumi at the ferry bar. Independent work resumes while he traces the museum case. There are people worth going back for, too. Visit the bar or concourse at **Greyhaven**, **Juniper Hollow**, and **Verdant Gate**. Tobin remembers what you told him. Anja kept a recording for Quill. Senet has one more letter to write. You can visit them while carrying a contract, and the game remembers where you left each conversation.
+
+Tobin flies a **Capstan** tug. Greyhaven and the frontier yards sell the same hull. Its twin tow forks, raised wheelhouse and winch are visible in the dealer and in flight. The short-range **Towline Arc** sheds shields quickly. The **Shear Repeater** fires fast particle rounds across a capital ship’s flank.
+
+![A Capstan tug on the Greyhaven dealer’s turntable](docs/screenshots/capstan-dealer.webp)
 
 ### Earlier gameplay captures
 

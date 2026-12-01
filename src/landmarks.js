@@ -441,6 +441,38 @@
     tube(m,[0,1.17,-1.53],[0,1.61,-1.63],.045,.025,brass,6);
     return m;
   }
+  function sundial(){
+    const m=mesh(),plate='#878e83',belly='#444e54',trim='#a87955',light='#aee5de';
+    // Paired armored bows leave an open launch channel ahead of the bridge.
+    for(const side of [-1,1]){
+      const decks=[[-3.28,.60,.29],[-2.49,.72,.62],[-1.49,.75,.66],[.84,.67,.48],[2.85,.39,.32],[3.72,.17,.14]];
+      const frames=decks.map(([z,w,h])=>{const x=side*(.69+Math.max(0,z)*.08);return [[x-w,0,z],[x-w*.62,h,z],[x+w*.62,h,z],[x+w,0,z],[x+w*.67,-h,z],[x-w*.67,-h,z]]});
+      for(let i=1;i<frames.length;i++)join(m,frames[i-1],frames[i],i%2?plate:belly);
+      cap(m,frames[0],dark,0,[side*.69,0,0]);cap(m,frames.at(-1),trim,0,[side*.8,0,0]);
+      tube(m,[side*.69,-.13,-2.79],[side*.69,-.13,-3.55],.41,.34,belly,12);
+      tube(m,[side*.69,-.13,-3.56],[side*.69,-.13,-3.60],.27,.25,amber,12,.88);
+      for(let bay=0;bay<6;bay++){
+        const z=-1.86+bay*.69,w=1.35-Math.max(0,z)*.07;
+        box(m,[side*w,.04,z],[.15,.31,.53],belly);
+        box(m,[side*(w+.08),.075,z],[.022,.042,.39],light,.7);
+        box(m,[side*.77,.56-Math.max(0,z)*.09,z],[.47,.087,.43],bay%3?plate:trim);
+      }
+      for(const z of [-2.2,-1.75,-1.30])tube(m,[0,.62,z],[side*.96,.27,z+.35],.12,.08,titanium,7);
+    }
+    box(m,[0,.23,-.95],[1.76,.37,2.65],belly);
+    box(m,[0,.62,-1.40],[1.37,.36,1.17],plate);
+    box(m,[0,.95,-1.54],[1.04,.34,.87],belly);
+    box(m,[0,1.14,-1.49],[1.27,.17,.89],plate);
+    box(m,[0,1.13,-1.035],[.98,.068,.027],light,.85);
+    // The open ranging hoop is visible above the stepped conning tower.
+    tube(m,[0,1.22,-1.77],[0,1.57,-1.77],.08,.05,trim,8);
+    for(let i=0;i<24;i++){
+      const point=j=>[Math.cos(TAU*j/24)*.39,1.90+Math.sin(TAU*j/24)*.39,-1.77];
+      tube(m,point(i),point(i+1),.035,.035,trim,5);
+      if(i%6===0)tube(m,[0,1.9,-1.77],point(i),.027,.016,titanium,5);
+    }
+    return m;
+  }
   function directorateGunboat(){
     const m=mesh(),armor='#697462',oxide='#604539',band='#c4af7d';
     const sections=[[-1.85,.24,.23],[-1.52,.56,.38],[-.62,.74,.39],[.67,.56,.28],[1.65,.37,.19],[2.18,.16,.12]];
@@ -604,5 +636,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,margravine,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

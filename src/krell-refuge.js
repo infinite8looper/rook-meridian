@@ -1,0 +1,425 @@
+'use strict';
+
+const krellTalk={
+ decide:['Kade','The man outside has stopped looking at the door. He’s talking into his cuff. Rowan, is that offer of a bed still good?'],
+ address:['Rowan Quill','I hope so. Krell wrote the address on the back of a photograph of his daughters. I thought it an odd thing to give away.'],
+ offer:['Kade','I need someone I trust on the other wing. We take both ships and the notebooks. Are you coming, Elias?'],
+ oldMan:['Elias Rook','What about you, Tobin? Your name is six feet high above the door. They’ll be back.'],
+ key:['Tobin','When your mother brought you here you tried every key on my hook. There was only one that fitted the till. Which one are you leaving me this time?'],
+ lock:['Elias Rook','Close the shop. Take the back stairs, and come back when the rain has washed the chalk off the pavement.'],
+ call:['Elias Rook','Call that tug crew who used to eat here on Sundays. Give them the till key. Let someone look after you for once.'],
+ lockReply:['Tobin','I’ll close up when I’ve finished the job on the bench. You never did learn to put a tool away dry.'],
+ callReply:['Tobin','Those lads haven’t paid for a Sunday dinner in eleven years. It’s about time somebody collected.'],
+ back:['Elias Rook','Keep my mug for me. Even the chip’s in the right place for my thumb.'],
+ launch:['Mara Senet','I can still see Tobin’s sign from up here. I don’t like leaving him in there by himself.'],
+ trace:['Kade','If he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.'],
+ stokes:['Rowan Quill','Cobalt Crossing. Then a second lane to the Drift gate. I’ll fly the Long Measure. Mara has her prints on the Dapple Mare.'],
+ agents:['Directorate examiner','Ships departing Greyhaven, you met my colleague on the apron. Hand over the stone. Our ships hold every exit.'],
+ refuse:['Elias Rook','You had your answer at the shop. Take your nose off that transport.'],
+ run:['Directorate examiner','I know your ship now, Mister Rook. My colleagues will see you at the gate.'],
+ stokesCall:['Kade','Four more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.'],
+ cloaked:['Mara Senet','I watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.'],
+ gate:['Kade','I saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.'],
+ cruiser:['Rowan Quill','There’s a cruiser moored across the throat. I can see the gun crews turning toward us.'],
+ help:['Tobin','You left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.'],
+ helpLock:['Elias Rook','I said close up. I might have known you’d bring the whole shop with you.'],
+ helpCall:['Elias Rook','You actually made the call. Put their dinners on my account, Tobin.'],
+ flank:['Kade','Tobin, come round with your tugs. Pair off and draw those fighters. Rook, I’ll take the cruiser with you.'],
+ clean:['Tobin','Gate control, lock our side after the two transports and my people are through. Someone can open it again with a warrant.'],
+ cold:['Tobin','There’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.'],
+ course:['Rowan Quill','Juniper Hollow is a relay station on the rim of a methane field. If you wanted to make a private call in the old survey service, that was the place.'],
+ quiet:['Tobin','Cedar Hollow, Sunday Best calling. Anyone on the pump watch? That set used to answer even when the watchman was asleep.'],
+ cover:['Kade','We’ll follow the edge of the gas. It should hide our engines until we have to cross the clearing.'],
+ pocket:['Shear One','The hole is on the far side of this methane field. Watch for sparks. A pocket that size can tear a shield down.'],
+ farewellCrew:['Tobin','You’re safe with Kade now. If there’s a war coming I’d sooner hear it from the people at home. Give me a wave as I turn off.'],
+ proud:['Tobin','You held your wing steady out there, Elias. First time I saw you do that, you were standing on a box to reach the controls.'],
+ ready:['Mara Senet','From Cedar Hollow it’s the Drift-29 gate, yes? There’s something wrong with the sky where that lane ought to be.'],
+ wall:['Kade','A battleship. Two gunboats beside her. All of them were sitting there dark. We can’t take the leading ships through that.'],
+ works:['Tobin','Forget that gate. Turn toward the unfinished lane. I know the fitter who wired it. The work lights still have power.'],
+ split:['Mara Senet','The rear ring just went dark. Rowan and I are still coupled on the far side!'],
+ guard:['Tobin','Keep going, both of you. Elias and I will give these gunboats something to do until your engines are up.'],
+ away:['Rowan Quill','Both transports clear. I’ve got a steady reading on a hole into Drift-29. Come on, Tobin. I owe you a hot meal.'],
+ bye:['Tobin','You’ll have to owe me, Doctor. My lads are still on the ice side. I brought them out here. I’ll bring them home.'],
+ station:['Rowan Quill','Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.'],
+ counter:['Bartender','Rowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?'],
+ wire:['Rowan Quill','I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.'],
+ word:['Bartender','Krell left a standing call for you. Say one thing his people will know came from you. No names over the wire.'],
+ brass:['Rowan Quill','Tell him the passenger brought the photograph back. Both corners have gone soft from riding in my coat.'],
+ brass2:['Bartender','Two soft corners. There. His people will meet your ships on the outer edge of the field.'],
+ ink:['Mara Senet','Tell him the second hand on the stone writes from right to left. He’ll know Rowan let me read it.'],
+ ink2:['Bartender','Right to left. Extraordinary what passes for a signature in your line of work. They’ll meet you outside the field.'],
+ stir:['Kade','I’ll top off our batteries while the transmitter cools. Let’s use the time she just bought us.'],
+ sail:['Bartender','Juniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.'],
+ fleet:['Directorate examiner','There you are. Forward batteries, hold the center. I want the survey ships able to dock when this is over.'],
+ shear:['Shear One','Quill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.'],
+ armor:['Kade','Shear’s first salvo opened the armor on that battleship. Watch the cruisers crossing beneath her.'],
+ meet:['Shear One','The last contact is down. Come to my survey fix. Your scientists are there and the hole is steady.'],
+ hail:['Shear One','Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.'],
+ mask:['Kade','Everyone on that landing crew is wearing a pressure hood, and this meter says the air is fine. Stay together until we know the custom.'],
+ halt:['Shear One','You wait at the yellow line. Nobody sees the colonel carrying a sidearm. I’ve known him thirty years. That includes me.'],
+ stand:['Elias Rook','Then let him come down to the line. Quill spent his fare getting here. He deserves to hear his own name from somebody.'],
+ arrive:['Krell','Rowan. You can give me that photograph now. Sergeant, the people with him eat at my table tonight.'],
+ thanks:['Rowan Quill','My thumb wore a hole through the smaller girl’s shoe. I’m afraid I kept taking it out to read the address.'],
+ child:['Krell','That girl fits pressure seals on our docking collars now. You can tell her what happened to her shoe yourself.'],
+ refuge:['Mara Senet','We need a room with a flat table and a door that locks from the inside. We’ve had rooms where they gave the key to anybody who asked.'],
+ room:['Krell','Take the old chart room. Keep both keys. Nobody will move your equipment without a signature from one of you.'],
+ ask:['Kade','Why did you know which two people needed that room before either of them asked you? Who are you working for?'],
+ vigil:['Krell','The Vigil. We’ve watched the disappearances since the first field rubbing. Some of the charges you’ve heard against us are even true. You can ask me which ones.'],
+ choice:['Elias Rook','Before we go any further, there’s something I want answered.'],
+ names:['Elias Rook','Do you still have that list of names? Mara ought to know who got out before she writes to their families.'],
+ list:['Krell','I have it. There are three names with no date against them. I’ll sit with her and go through it tonight.'],
+ debt:['Elias Rook','Who drew the short straw outside that ship when you hauled us through? We never even learned their names.'],
+ crew:['Krell','They volunteered. Sergeant Pell laid the first charge. The others are helping patch his ship. He’d appreciate someone remembering that part.'],
+ book:['Rowan Quill','The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.'],
+ agent:['Krell','Lord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.'],
+ go:['Elias Rook','I’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.'],
+ together:['Kade','Make that two seats on the ferry. I haven’t been down to that coast since my father was alive.'],
+ guide:['Shear One','My last job for the day. I’ll show you the tide hole to Azure Coast. Once you see the pilot light you can take it from there.'],
+ callBack:['Rowan Quill','Krell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.'],
+ coast:['Kade','When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.'],
+ ticket:['Hasumi','Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.'],
+ reply:['Kade','He could never sit still when something needed fixing. I’m glad somebody here remembers him.'],
+ case:['Hasumi','Someone with Governor Takase’s seal removed the museum case last week. They took the page of the register as well. We can find out where it went, but we will need another pair of eyes.'],
+ memory:['Elias Rook','At least this time the museum has somebody willing to admit there was a case. That’s a start.'],
+ tillLocked:['Tobin','I did lock the shop, by the way. There was a customer waiting in the rain when I got back. Eleven years he’s been eating my dinners, and that day he wanted a receipt.'],
+ tillCalled:['Tobin','First Sunday I was home, all three tug crews turned up with money for their dinners. You’ve ruined a perfectly good arrangement, Elias.'],
+ mug:['Elias Rook','I brought a cup all the way from the coast. Put it in the cupboard for whoever sits down next to me.'],
+ saucer:['Tobin','You can put it away yourself. Second shelf. I haven’t moved the old one.'],
+ juliet:['Bartender','Rowan never did ask for the answer to his last message. Man gets scared of the sound of his own father’s voice. I kept the spool dry all these years.'],
+ signedPhoto:['Elias Rook','He trusted you with a photograph that went halfway round the frontier. I think he’d trust you to put his name on that parcel.'],
+ signedInk:['Elias Rook','Ask Mara to sign for it. You have her handwriting on the transmission card. Right to left, remember?'],
+ parcel:['Bartender','There’s a packet going to Verdant Gate tonight. I’ll send it in the mailbag. He can decide for himself when he wants to hear it.'],
+ message:['Rowan Quill','Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.'],
+ latch:['Mara Senet','Took him three evenings to play it. This morning he borrowed my screwdriver. I’ve never seen him get through a job so fast.'],
+ familyList:['Mara Senet','Krell gave me the names you asked him for. I’ve written three letters. Would you sit with me while I sign the last one?'],
+ familyCrew:['Mara Senet','I found the woman who kept the tug pilots fed while they hid here. She had the last address I needed. I’ve written the letters. I still have one to sign.'],
+ waitHere:['Elias Rook','Take your time. I’ll be here when you’ve finished.'],
+ scratch:['Mara Senet','There. That’s my name on it. Rowan, would you take it downstairs before I think of something else to put in?'],
+ later:['Hasumi','Give me time to reach my contact. Take work if you need it. When I have a name and a berth, Kade will know where to find you.']
+};
+
+const krellRooms={
+ farewell:{place:'Greyhaven',title:'The key to the shop',art:'tobin-workshop',button:'Speak to Tobin'},
+ relay:{place:'Juniper Hollow',title:'The ship-to-shore counter',art:'juniper-radio',button:'Ask the operator for Krell'},
+ refuge:{place:'Verdant Gate',title:'The landing line',art:'krell-hangar',button:'Approach the colonel’s guard'},
+ archive:{place:'Verdant Gate',title:'Krell’s chart room',art:'krell-chart-room',button:'Join the scientists and Krell'},
+ workshopVisit:{place:'Greyhaven',title:'The second shelf',art:'tobin-workshop',button:'Take a cup back to Tobin'},
+ relayVisit:{place:'Juniper Hollow',title:'The unsent spool',art:'juniper-radio',button:'Ask Anja about Quill’s father'},
+ spoolVisit:{place:'Verdant Gate',title:'A voice on the spool',art:'krell-chart-room',button:'Ask Rowan about the parcel'},
+ archiveVisit:{place:'Verdant Gate',title:'The last letter',art:'krell-chart-room',button:'Visit Senet and Quill'},
+ ferry:{place:'Azure Coast',title:'The ferry bar',art:'hasumi-ferry',button:'Meet Lord Hasumi'}
+};
+function waitingForHasumi(){return p.slot==='classic'&&p.chapter===7&&p.metHasumi&&pilotRank()<14}
+function atKrellOffer(){return p.slot==='classic'&&p.chapter===6&&!p.mission&&p.system==='Leeds'&&p.port==='Leeds'}
+function krellRoom(){const st=step();return st?.krellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.krellRoom:atKrellOffer()?'farewell':null}
+function krellVisit(){
+ if(!p.metHasumi)return null;
+ const room=p.system==='Leeds'&&p.port==='Leeds'?'workshopVisit':p.system==='Tau-29'&&p.port==='Shinkaku Station'?'relayVisit':p.system==='Tau-23'&&p.port==='Cali Base'?'archiveVisit':null;
+ if(room==='archiveVisit'&&p.krellVisits?.archiveVisit&&p.krellVisits?.relayVisit&&!p.krellVisits?.spoolVisit)return 'spoolVisit';
+ return room&&!p.krellVisits?.[room]?room:null;
+}
+function krellLines(room){
+ if(room==='workshopVisit')return [p.tobinPromise==='call'?'tillCalled':'tillLocked','mug','saucer'];
+ if(room==='relayVisit')return ['juliet',p.krellWire==='ink'?'signedInk':'signedPhoto','parcel'];
+ if(room==='spoolVisit')return ['message','latch'];
+ if(room==='archiveVisit')return [...(p.krellVisits?.relayVisit?['message','latch']:[]),p.krellQuestion==='debt'?'familyCrew':'familyList','waitHere','scratch'];
+ if(room==='farewell')return ['decide','address','offer','oldMan','key',p.tobinPromise==='call'?'call':'lock',p.tobinPromise==='call'?'callReply':'lockReply','back'];
+ if(room==='relay')return ['counter','wire','word',p.krellWire==='ink'?'ink':'brass',p.krellWire==='ink'?'ink2':'brass2','stir'];
+ if(room==='refuge')return ['mask','halt','stand','arrive','thanks','child'];
+ if(room==='archive')return ['refuge','room','ask','vigil','choice',p.krellQuestion==='debt'?'debt':'names',p.krellQuestion==='debt'?'crew':'list','book','agent','go','together'];
+ return ['ticket','reply','case','memory','later'];
+}
+function showKrellRoom(visit=false){
+ const room=visit?krellVisit():krellRoom();if(!room)return;
+ const d=krellRooms[room],keys=krellLines(room),i=visit?p.krellVisitLines?.[room]||0:p.mission?.krellLine??p.krellBookmark??0,key=keys[i],[actor,line]=krellTalk[key];
+ $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=visit?'krellVisit':'krell';setStoryBackdrop(d.art);
+ const act=(label,id,primary=false)=>button(label,'krell:'+id,primary?'act primary':'act');
+ let buttons=act(i+1===keys.length?'Return to the port':'Continue','next',true);
+ if(key==='offer')buttons=act('Fly with Kade','sign',true)+act('Finish business here','later');
+ if(key==='key')buttons=act('Ask him to close the shop','lock',true)+act('Ask him to call the tug crews','call');
+ if(key==='word')buttons=act('Use Quill’s photograph','brass',true)+act('Use Senet’s field reading','ink');
+ if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ ensurePadFocus();AudioDeck.speak(line,actor);save();
+}
+function krellRoomAction(action){
+ const visit=lastPortTab==='krellVisit',room=visit?krellVisit():krellRoom();if(!room||mode!=='station'||!visit&&lastPortTab!=='krell')return;
+ const keys=krellLines(room),m=p.mission,i=visit?p.krellVisitLines?.[room]||0:m?.krellLine??p.krellBookmark??0,key=keys[i];
+ if(key==='offer'){
+  if(action==='later'){p.krellBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save();return}
+  if(action==='sign'&&!m)startMission('story',6,{signed:true});return;
+ }
+ const options={key:['tobinPromise','lock','call'],word:['krellWire','brass','ink'],choice:['krellQuestion','names','debt']};
+ if(options[key]){const [field,a,b]=options[key];if(action!==a&&action!==b)return;p[field]=action}
+ else if(action!=='next')return;
+ if(visit){
+  if(i+1<keys.length){(p.krellVisitLines??={})[room]=i+1;showKrellRoom(true);return}
+  if(p.krellVisitLines)delete p.krellVisitLines[room];(p.krellVisits??={})[room]=true;
+  if(room==='archiveVisit'&&p.krellVisits.relayVisit)p.krellVisits.spoolVisit=true;
+  log(({spoolVisit:'Verdant Gate · Rowan played his father’s last message.',workshopVisit:'Greyhaven · Rook and Tobin put the new cup on the second shelf.',relayVisit:'Juniper Hollow · Anja sent Quill his father’s recording.',archiveVisit:'Verdant Gate · Senet signed the last letter to the missing surveyors’ families.'})[room]);
+  AudioDeck.stopVoice();stationPage('concourse');save();return;
+ }
+ if(i+1<keys.length){if(m)m.krellLine=i+1;else p.krellBookmark=i+1;showKrellRoom();return}
+ delete m.krellLine;AudioDeck.stopVoice();
+ if(room==='archive'){p.krellShelter=true;log('Verdant Gate · Krell gave the scientists both keys to the chart room.')}
+ if(room==='ferry'){p.metHasumi=true;p.hasumiWorth=pilotWorth()+(m.legacyReward??currentDef().reward);p.rank=Math.max(13,p.rank);log('Azure Coast · Hasumi knows who ordered the museum case removed.')}
+ progressStage();stationPage('concourse');save();
+}
+function routeToKrellOffer(){
+ p.krellCourse=true;const path=systemPath(p.system,'Leeds');learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Leeds'?null:'Leeds';
+ const e=routeTarget()||laneRoutePort('Leeds');if(e)focusId=objectiveId=e.id;notify('Meet Kade in Tobin’s shop on Greyhaven.');save();
+}
+
+const krellPortals={greyRun:['gate','Tau-31'],iceRun:['hole','Tau-29'],fleetRun:['hole','Tau-23'],coastRun:['hole','Kyushu']};
+const krellLanes={greyRun:['Leeds → Stokes Mining Station','Stokes Mining Station → gate:Tau-31'],iceRun:['gate:Leeds → Holman Outpost','Holman Outpost → gate:Tau-23'],coastLane:['hole:Tau-23 → Kyushu']};
+const krellFleetFix=[19500,580,22100],krellRally=[26200,260,18500],krellIceRally=[-26000,540,29200];
+function krellSector(){
+ const layouts={
+ Leeds:{'Stokes Mining Station':[20600,460,-17200],'gate:Tau-31':[48400,760,-42000]},
+ 'Tau-31':{'gate:Leeds':[-38800,340,-17900],'Holman Outpost':[-3500,500,-3400],'gate:Tau-29':[37400,420,12000],'gate:Tau-23':[-28700,420,23000],'hole:Tau-29':[-27300,300,33000]},
+ 'Tau-29':{'hole:Tau-31':[-28500,300,-21500],'Shinkaku Station':[-8400,180,-11600],'hole:Tau-23':[36700,910,31600]},
+ 'Tau-23':{'hole:Tau-29':[24200,440,-19700],'Cali Base':[5800,120,-11900],'hole:Kyushu':[-28500,670,15000]},
+ Kyushu:{'hole:Tau-23':[-36100,520,25100]}
+ };
+ for(const [name,pos] of Object.entries(layouts[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
+}
+function krellPortal(){const dest=krellPortals[expeditionLeg()];return dest&&expeditionPortal(...dest)}
+function krellPort(){const name=({relayRun:'Shinkaku Station',refugeRun:'Cali Base',coastLane:'Kyushu'})[expeditionLeg()];return name&&laneRoutePort(name)}
+function krellLane(){
+ const s=expeditionState(),index=({firstLane:0,secondLane:1,start:0,divert:1})[s.phase];
+ if(s.leg==='greyRun'&&!['firstLane','secondLane'].includes(s.phase))return null;
+ return index===undefined?null:escapeLane(krellLanes[s.leg]?.[index],s.section);
+}
+function krellEntry(){
+ const s=expeditionState();if(s.origin)return s.origin;
+ const origin=({greyRun:laneRoutePort('Leeds'),iceRun:expeditionPortal('gate','Leeds'),relayRun:expeditionPortal('hole','Tau-31'),fleetRun:laneRoutePort('Shinkaku Station'),refugeRun:expeditionPortal('hole','Tau-29'),coastRun:laneRoutePort('Cali Base'),coastLane:expeditionPortal('hole','Tau-23')})[s.leg];
+ const point=origin?.pos||flight.pos;
+ return s.origin=dist(flight.pos,point)<2400?flight.pos.slice():V.add(point,[150,110,225]);
+}
+function krellActor(role,name,model,center,offset,hull,enemy=false,detail={}){
+ if(!enemy&&p.mission.krellLost?.includes(role))return;
+ return expeditionActor(role,name,model,V.add(center,offset),hull,enemy,{...detail,health:(enemy?null:p.mission.expeditionHull?.[role])??detail.health??hull});
+}
+function krellWing(prefix,n,center,cloak=0){
+ for(let i=0;i<n;i++)krellActor(prefix+i,'Directorate '+(prefix==='agent'?'examiner ':'interceptor ')+(i+1),15,center,[(i%3-1)*165,50+60*(i%2),140+(i%5)*83],138,true,{cloak,passSlot:i});
+}
+function krellHeavy(role,name,position,kind){
+ const gunboat=kind==='gunboat',flag=kind==='flag';
+ return krellActor(role,name,flag?36:35,position,[0,0,0],flag?1600:gunboat?410:820,true,{gunboat,escapeBattery:!gunboat,blockadeFoe:true,krellFlag:flag,capital:true,scale:flag?30:gunboat?12:20,r:flag?74:gunboat?26:47,gunIndex:reliefGunIndex(true),cloak:expeditionLeg()==='greyRun'?0:1});
+}
+function krellTobin(center){
+ return krellActor('tobin','Tobin · Sunday Best',42,center,[160,60,-190],660,false,{hullIndex:U.ships.findIndex(h=>h.model===42),gunIndex:U.guns.findIndex(g=>g.name==='Towline Arc')});
+}
+function krellTugs(center){
+ krellTobin(center);
+ for(let i=0;i<3;i++)krellActor('tug'+i,'Greyhaven tug watch '+(i+1),8,center,[210-i*160,90,-240-i*36],280);
+}
+function krellShear(center){
+ for(let i=0;i<5;i++)krellActor('shear'+i,i?'Shear '+(i+1):'Shear One',22,center,[i*115-230,85,-110-80*(i%2)],450,false,{passSlot:i,gunIndex:U.guns.findIndex(g=>g.name==='Shear Repeater')});
+}
+function buildKrellFlight(){
+ const s=expeditionState(),leg=s.leg,phase=s.phase,start=krellEntry(),at=s.contact||start;
+ krellActor('kade','Nami Kade',6,start,[74,40,92],700);
+ if(!['coastRun','coastLane'].includes(leg)){
+  krellActor('quill','Quill · Long Measure',41,start,[-110,35,-155],950,false,{r:17,scale:4.4,hullIndex:U.ships.findIndex(h=>h.model===41)});
+  krellActor('senet','Senet · Dapple Mare',10,start,[118,18,-105],850,false,{r:15,scale:4.5});
+ }
+ if(leg==='greyRun'){
+  if(['agents','challenge'].includes(phase))krellWing('agent',2,at);
+  if(phase==='pit')krellWing('exchange',4,at);
+  if(['blockade','open'].includes(phase)){
+   krellHeavy('cruiser','IDS Registry',V.add(at,[50,65,170]),'cruiser');krellWing('gateWing',6,at);
+   if(s.relief)krellTugs(V.add(at,[25,80,-280]));
+  }
+ }else if(leg==='iceRun'){
+  krellTugs(start);
+  if(['divert','rearguard'].includes(phase)&&s.wall){
+   krellHeavy('wall','IDS Fallow',s.wall,'flag');
+   for(let i=0;i<2;i++)krellHeavy('wallGun'+i,'Fallow picket '+(i+1),V.add(s.wall,[i?270:-270,50,130]),'gunboat');
+   krellWing('wallWing',5,s.wall,1);
+  }
+  if(phase==='rearguard')for(let i=0;i<2;i++)krellHeavy('rearGun'+i,'Construction lane gunboat '+(i+1),V.add(at,[i?260:-180,60,260]),'gunboat');
+ }else if(leg==='relayRun'||leg==='fleetRun'&&phase==='start'){krellTobin(start)}
+ else if(leg==='fleetRun'&&['fleet','rally','open'].includes(phase)){
+  if(phase==='fleet'){
+   krellHeavy('sundial','IDS Sundial',V.add(at,[0,100,450]),'flag');
+   krellHeavy('cruiser','Sundial escort cruiser',V.add(at,[420,40,320]),'cruiser');
+   for(let i=0;i<2;i++)krellHeavy('patrolGun'+i,'Survey interdiction boat '+(i+1),V.add(at,[i?350:-330,-40,90]),'gunboat');
+   krellWing('outerWing',6,at,1);
+  }
+  krellShear(V.add(at,[100,-80,-350]));
+ }else if(leg==='refugeRun'||leg==='coastRun')krellActor('shear0','Shear One',22,start,[80,50,140],450);
+ return krellObjective();
+}
+function krellObjective(){
+ const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(phase==='open')return krellPortal();
+ if(leg==='greyRun'){
+  if(phase==='start')return expeditionMark('Greyhaven departure beacon',V.add(laneRoutePort('Leeds').pos,[1700,240,-1650]));
+  if(phase==='firstLane'||phase==='secondLane')return krellLane();
+  return expeditionShip('cruiser')||expeditionHostiles().find(e=>!e.krellLeaving)||expeditionShip('kade');
+ }
+ if(leg==='iceRun'){
+  if(phase==='start'||phase==='divert')return krellLane();
+  if(phase==='approach')return expeditionMark('Drift-29 gate approach',V.mix(laneRoutePort('Holman Outpost').pos,expeditionPortal('gate','Tau-29').pos,.23));
+  if(phase==='rearguard')return expeditionShip('rearGun0')||expeditionShip('rearGun1')||expeditionShip('tobin');
+  return expeditionMark('Ice field rendezvous',krellIceRally);
+ }
+ if(leg==='fleetRun'){
+  if(phase==='start')return expeditionMark('Juniper methane field',V.mix(laneRoutePort('Shinkaku Station').pos,krellFleetFix,.52));
+  if(phase==='clearing')return expeditionMark('Shear flight contact',krellFleetFix);
+  if(phase==='fleet')return expeditionShip('sundial')||expeditionHostiles()[0]||expeditionShip('shear0');
+  return expeditionMark('Shear survey fix',krellRally);
+ }
+ if(leg==='coastRun')return krellPortal();
+ if(leg==='coastLane')return krellLane()||krellPort();
+ return krellPort();
+}
+function krellDepartShip(e){
+ const s=expeditionState();if(!s.lost.includes(e.expeditionRole))s.lost.push(e.expeditionRole);
+ delete s.ships[e.expeditionRole];e.dead=true;
+}
+function krellPhase(name,point){
+ const s=expeditionState();if(point)s.contact=point.slice();s.section=0;expeditionPhase(name);
+}
+function krellArrived(point,range){
+ return dist(flight.pos,point)<range&&['quill','senet'].every(role=>{const ship=expeditionShip(role);return ship&&dist(ship.pos,point)<range+780});
+}
+function exitKrellLane(e){
+ const s=expeditionState();if(e!==krellLane())return false;
+ if(s.leg==='iceRun'&&s.phase==='divert'){interruptKrellLane(e);return true}
+ s.section++;if(krellLane()){selectExpedition();save();return true}
+ if(s.leg==='greyRun'){
+  if(s.phase==='firstLane'){queueExpedition('stokesCall');krellPhase('pit',getE(e.mate).pos)}
+  else{queueExpedition('cruiser');krellPhase('blockade',V.add(krellPortal().pos,[80,180,-380]))}
+ }else if(s.leg==='iceRun'){queueExpedition('ready','quiet');krellPhase('approach')}
+ else if(s.leg==='coastLane'){finishExpeditionLeg()}
+ return true;
+}
+function interruptKrellLane(e){
+ const s=expeditionState(),far=getE(e.mate);
+ s.breakPoint=flight.pos.slice();
+ for(const a of expeditionShips().filter(e=>!e.expeditionFoe&&e.expeditionRole!=='quill'&&e.expeditionRole!=='senet')){
+  // Each escort coasts out at its own position on the disrupted lane.
+  if(a.npcLane){const pose=npcLanePose(a.npcLane,a.npcLane.age);a.pos=pose.pos;a.vel=pose.vel;delete a.npcLane}
+  delete a.pendingLane;
+ }
+ s.exitFix=far.pos.slice();e.disabledUntil=simTime+35;far.disabledUntil=e.disabledUntil;
+ // The civilian pilots are past the break and can coast out of the field.
+ for(const a of [expeditionShip('quill'),expeditionShip('senet')])if(a){delete a.pendingLane;delete a.npcLane}
+ releaseDisruptedLane();queueExpedition('split','guard');krellPhase('rearguard',s.breakPoint);
+}
+function krellCloakExit(prefix){
+ const s=expeditionState(),group=expeditionHostiles().filter(e=>e.expeditionRole.startsWith(prefix));
+ if(!s.withdraw){s.withdraw=true;s.withdrawAt=s.age;save()}
+ for(const e of group)e.krellLeaving=true;
+ return !group.length;
+}
+function updateKrellFlight(dt){
+ const s=expeditionState();s.age+=dt;speakExpedition();
+ const phase=s.phase,leg=s.leg;
+ if(leg==='greyRun'){
+  if(phase==='start'){
+   queueExpedition('launch','trace','stokes');const beacon=krellObjective();if(krellArrived(beacon.pos,480)){queueExpedition('agents','refuse');krellPhase('challenge',V.add(beacon.pos,[0,100,-360]))}
+  }else if(phase==='challenge'&&s.age>12)krellPhase('agents');
+  else if(phase==='agents'&&expeditionHostiles().length<=1&&krellCloakExit('agent')){delete s.withdraw;queueExpedition('run');krellPhase('firstLane')}
+  else if(phase==='pit'&&expeditionHostiles().length<=2&&krellCloakExit('exchange')){delete s.withdraw;queueExpedition('cloaked','gate');krellPhase('secondLane')}
+  else if(phase==='blockade'){
+   if(!s.relief&&s.age>8){s.relief=true;buildExpedition();queueExpedition('help',p.tobinPromise==='call'?'helpCall':'helpLock','flank');save()}
+   if(s.relief&&!expeditionHostiles().length){queueExpedition('clean');krellPhase('open')}
+  }
+ }else if(leg==='iceRun'){
+  if(phase==='start')queueExpedition('cold','course');
+  if(phase==='approach'&&dist(flight.pos,krellObjective().pos)<760){
+   s.wall=V.add(krellObjective().pos,[0,160,250]);queueExpedition('wall','works');krellPhase('divert');
+  }else if(phase==='rearguard'){
+   const civilians=[expeditionShip('quill'),expeditionShip('senet')];
+   if(s.lost.some(r=>r.startsWith('rearGun'))&&civilians.every(a=>a&&dist(a.pos,s.breakPoint)>2300)){
+    for(const e of expeditionHostiles())krellDepartShip(e);
+    queueExpedition('away');krellPhase('rally');
+   }
+  }else if(phase==='rally'&&krellArrived(krellIceRally,520)){queueExpedition('proud');krellPhase('open')}
+ }else if(leg==='fleetRun'){
+  if(phase==='start'){
+   queueExpedition('sail','bye','farewellCrew','cover');if(krellArrived(krellObjective().pos,900))krellPhase('clearing');
+  }else if(phase==='clearing'){if(krellArrived(krellFleetFix,1200)){queueExpedition('fleet','shear');krellPhase('fleet',krellFleetFix)}
+  }else if(phase==='fleet'){
+   shearBroadside(s,dt);
+   if(!expeditionHostiles().length){queueExpedition('meet','pocket');krellPhase('rally')}
+  }
+  else if(phase==='rally'&&krellArrived(krellRally,540))krellPhase('open');
+ }else if(leg==='coastRun'){
+  queueExpedition('guide');if(s.age>8&&phase==='start'){queueExpedition('callBack');krellPhase('open')}
+ }else if(leg==='coastLane')queueExpedition('coast');
+ else{
+  queueExpedition(leg==='relayRun'?'station':'hail');const port=krellPort();
+  if(krellArrived(port.pos,port.r+850))finishExpeditionLeg();
+ }
+}
+function shearCameraActive(){
+ const s=p?.mission?.expeditionState;
+ return !!(s?.leg==='fleetRun'&&s.phase==='fleet'&&s.age<9&&!s.manualCamera&&p.mission.system===p.system&&expeditionShip('sundial'));
+}
+function shearCamera(chase){
+ const s=expeditionState(),flag=expeditionShip('sundial'),t=clamp(s.age/9,0,1);
+ const eye=V.add(flag.pos,[-236+22*t,89+18*t,-92+34*t]),aim=V.add(flag.pos,[35,-6,-38]);
+ return blendCamera(chase,lookAt(eye,aim,.93),smoothStep(clamp(s.age/1.8,0,1))*smoothStep(clamp((9-s.age)/1.8,0,1)));
+}
+function shearBroadside(s,dt){
+ const flag=expeditionShip('sundial');s.salvo??={};
+ if(flag)for(let i=0;i<5;i++){
+  const key='shear'+i,ship=expeditionShip(key);
+  if(!ship||s.salvo[key]||s.age<2+i*.6)continue;
+  const from=ship.pos.slice(),to=V.add(flag.pos,[(i-2)*11,5,-12]);
+  s.salvo[key]={from,to,t:0,duration:Math.max(1.5,dist(from,to)/190)};
+ }
+ advanceExpeditionSalvo(s,dt,'sundial',145);
+ if(Object.values(s.salvo).some(shot=>shot.hit))queueExpedition('armor');
+}
+function moveKrellShip(e,dt){
+ const s=expeditionState(),role=e.expeditionRole;
+ if(s.withdraw&&(role.startsWith('agent')||role.startsWith('exchange'))){
+  e.krellLeaving=true;e.cloak=Math.min(1,e.cloak+dt*.32);
+  const away=V.unit(V.sub(e.pos,flight.pos));e.pos=V.add(e.pos,V.mul(away,dt*215));
+  if(e.cloak>=1){krellDepartShip(e);selectExpedition();save()}return true;
+ }
+ if(role.startsWith('agent')&&s.phase==='challenge'){e.vel=[0,0,0];return true}
+ if(e.expeditionFoe)return false;
+ if(role==='quill'||role==='senet'){
+  const offset=role==='quill'?[-120,45,-160]:[120,35,-115];
+  const fix=s.leg==='iceRun'&&['rearguard','rally'].includes(s.phase)?krellIceRally:s.leg==='fleetRun'&&['fleet','rally'].includes(s.phase)?krellRally:null;
+  if(fix){const berth=V.add(fix,offset);if(dist(e.pos,berth)>85)steerPatrol(e,berth,390,dt);else e.vel=[0,0,0];return true}
+  followWingSlot(e,dt,offset);return true;
+ }
+ if(role==='tobin'&&s.leg==='fleetRun'){
+  const hole=expeditionPortal('hole','Tau-31');steerPatrol(e,hole.pos,370,dt);if(dist(e.pos,hole.pos)<220)krellDepartShip(e);return true;
+ }
+ if(role==='tobin'||role.startsWith('tug')||role.startsWith('shear')){
+  if(expeditionVictim(e))return false;
+  const n=Number(role.slice(-1))||0;followWingSlot(e,dt,role==='tobin'?[-80,30,75]:[(n%2?1:-1)*(95+n*22),45+n*12,110-n*45]);return true;
+ }
+ return false;
+}
+function krellCasualty(e){
+ const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(role.startsWith('tug')||role.startsWith('shear')&&role!=='shear0'){
+  (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
+ }
+ const near=s.phase==='rally'?(s.leg==='iceRun'?krellIceRally:krellRally):s.contact||krellEntry();
+ for(const ally of expeditionShips().filter(a=>a.expeditionFoe))if(s.phase==='open')krellDepartShip(ally);
+ world=world.filter(a=>!a.expeditionRole);bolts=[];transit=null;delete s.transit;s.ships={};
+ // Reinstate only the current encounter, keeping earlier cleared and escaped waves retired.
+ const prefixes=({agents:['agent'],pit:['exchange'],blockade:['gateWing','cruiser'],rearguard:['rearGun'],fleet:['outerWing','patrolGun','sundial','cruiser']})[s.phase]||[];
+ s.lost=s.lost.filter(k=>!prefixes.some(pre=>k.startsWith(pre)));delete s.withdraw;delete s.salvo;s.age=0;
+ if(m.expeditionHull)delete m.expeditionHull[role];flight.pos=V.add(near,[0,220,-480]);flight.vel=[0,0,0];flight.auto=null;flight.charge=0;flight.cruise=false;
+ buildExpedition();for(const [i,ship] of expeditionShips().filter(a=>!a.expeditionFoe).entries())ship.pos=V.add(flight.pos,[(i%2?1:-1)*(50+30*i),50,120]);
+ selectExpedition();save();notify(e.name+' lost · convoy regrouped at the last fix');return true;
+}
+function krellOrders(){
+ const s=expeditionState(),leg=s.leg,e=krellObjective();
+ const orders={greyRun:{start:'Lead the scientists to the departure beacon.',challenge:'Listen to the examiners.',agents:'Engage the two examiners.',firstLane:'Take the lane to Cobalt Crossing.',pit:'Protect the transports at the ore exchange.',secondLane:'Take the Drift-31 gate lane.',blockade:'Break the cruiser blockade with Tobin.',open:'Take the Drift-31 gate.'},
+ iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
+ fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
+ relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
+}

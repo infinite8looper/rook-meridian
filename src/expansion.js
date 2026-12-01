@@ -88,3 +88,18 @@ const transitPlate={id:'greenwater-transit-plate',name:'Transit Plate',system:'D
  lore:'An ore pilot scribed two arcs into this brass plate. The first gives a true bearing. The second corrects for an ore load hanging off the port rail. A surveyor later pencilled in the drift of the jump hole.'};
 Universe.artifacts.push(transitPlate);
 Universe.goods.push({name:transitPlate.name,base:transitPlate.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:transitPlate.lore});
+
+
+// Built around the twin tow forks used by Tobin and the Greyhaven tug watch.
+Universe.ships.push({...Universe.ships[10],name:'Capstan',registry:'Capstan',model:42,maker:'Greyhaven Towage',role:'Armored salvage tug',
+ yards:['Leeds','Holman Outpost','Shinkaku Station'],hull:485,shield:188,speed:83,turn:1.21,cargo:85,mounts:2,turrets:2,weaponClass:5,
+ repairCapacity:24,price:31800,livery:'#d89648',expansion:true,
+ description:'The forward forks lock against a disabled ship while the winch takes up slack. A raised wheelhouse gives the pilot a clear view over a tow. Tobin bought the Sunday Best from his old yard when it closed.'});
+Universe.guns.push(
+ {name:'Towline Arc',registry:'Towline Arc',yards:['Leeds','Holman Outpost','Shinkaku Station'],kind:'pulse',tier:3,price:4100,damage:9,shieldDamage:34,
+  energy:6.5,rate:4,range:480,projectileSpeed:100000,color:'#8af1cd',beam:true,beamWidth:.19,beamLife:.18,expansion:true,
+  description:'A salvage arc for bleeding charge off a drifting hull before the forks touch. In a scrap the short green pulse can open a shield for the stern gunner.'},
+ {name:'Shear Repeater',registry:'Shear Repeater',yards:['Cali Base','Shinkaku Station'],kind:'particle',tier:5,price:9200,damage:31,shieldDamage:21,
+  energy:8,rate:4.3,range:1160,projectileSpeed:970,color:'#ffb473',expansion:true,
+  description:'Shear pilots wanted a gun that could reach across a capital ship’s broadside without forcing them to fly straight. The hot orange rounds carry well across the methane field.'}
+);

@@ -203,7 +203,7 @@ function expeditionState(){
 function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
 function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
-function expeditionEntrance(){const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
+function expeditionEntrance(){if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
@@ -242,6 +242,7 @@ function expeditionOrigin(){
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
 function buildExpedition(){
+ if(step()?.krell)return buildKrellFlight();
  const s=expeditionState(),leg=s.leg,at=expeditionAnchor(),start=expeditionOrigin(),people=p.mission.expeditionHull||{};
  if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickPosition.slice(),{wick:true,r:74,scale:29,model:2});
  expeditionActor('kade','Nami Kade',6,V.add(start,[70,85,130]),640,false,{health:people.kade??640});
@@ -267,6 +268,7 @@ function buildExpedition(){
 }
 
 function expeditionObjective(){
+ if(step()?.krell)return krellObjective();
  const s=expeditionState(),leg=s.leg;
  if(leg==='yards')return expeditionEntrance()||expeditionPortal('gate','Omega-3');
  if(leg==='homeward')return expeditionEntrance()||laneRoutePort('Leeds');
@@ -295,11 +297,11 @@ function queueExpedition(...keys){
 }
 function speakExpedition(){
  const q=p.mission?.expeditionCalls;if(!q?.length||radio?.priority>=1&&radio.time>0)return;
- const [actor,line]=quillTalk[q.shift()];say(line,actor,1);
+ const [actor,line]=(p.mission.krellRevision?krellTalk:quillTalk)[q.shift()];say(line,actor,1);
 }
 function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
- for(const role of ['senet','kade']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
+ for(const role of ['senet','kade','quill','tobin','shear0']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
  protectExpeditionHull();
@@ -314,13 +316,21 @@ function finishExpeditionLeg(){
 function expeditionCrossing(e){
  const leg=expeditionLeg();if(!leg||!e||p.mission.system!==p.system)return false;
  const s=expeditionState();
+ if(step()?.krell)return s.phase==='open'&&e===krellPortal();
  return leg==='yards'&&s.route===2&&e===expeditionPortal('gate','Omega-3')||
   leg==='breakout'&&s.phase==='hole'&&e===expeditionPortal('hole','Cambridge')||
   leg==='defectors'&&s.phase==='hole'&&e===expeditionPortal('hole','Leeds');
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
- if(['gate','hole'].includes(e.kind)&&!expeditionCrossing(e)||['station','planet'].includes(e.kind)){
+ if(step()?.krell){
+  const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
+  if((berth||expeditionCrossing(e))&&dist(flight.pos,e.pos)<fieldRange(e)&&!['coastRun','coastLane'].includes(expeditionLeg())&&!krellArrived(e.pos,e.r+850)){
+   flight.auto=null;flight.throttle=0;notify('Waiting for the two science transports');return true;
+  }
+  if(berth)return false;
+ }
+ if(step()?.krell&&e.kind==='lane'&&e!==krellLane()||['gate','hole'].includes(e.kind)&&!expeditionCrossing(e)||['station','planet'].includes(e.kind)){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
  }
  return false;
@@ -331,6 +341,7 @@ function boardExpeditionLane(e){
 }
 function exitExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return false;
+ if(step()?.krell)return exitKrellLane(e);
  const s=expeditionState();s.section++;
  if(!expeditionEntrance()){
   s.route++;s.section=0;
@@ -343,7 +354,8 @@ function exitExpeditionLane(e){
  selectExpedition();save();return true;
 }
 function expeditionVictim(e){
- if(!e.expeditionFoe)return expeditionHostiles().filter(q=>q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ if(step()?.krell&&expeditionState().phase==='challenge')return null;
+ if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
  return null;
 }
@@ -355,6 +367,7 @@ function moveExpedition(e,dt){
   if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
   delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
  }
+ if(step()?.krell&&moveKrellShip(e,dt))return true;
  if(e.cloak>0&&!(role.startsWith('defector')&&s.phase==='attack'))e.cloak=Math.max(0,e.cloak-dt*.42);
  if(role.startsWith('defector')&&s.phase==='attack'){
   const flag=expeditionShip('flag');
@@ -396,6 +409,7 @@ function expeditionLoss(e,credit){
  const role=e.expeditionRole;if(!role)return false;
  const s=expeditionState();
  if(!e.expeditionFoe){
+  if(step()?.krell)return krellCasualty(e);
   // Restore the encounter, including its vulnerable freighter, at the last navigation fix.
   const point=s.phase==='fight'?s.contact:s.leg==='defectors'&&['attack','battle'].includes(s.phase)?V.add(expeditionAnchor(),[0,250,1100]):s.leg==='ice'&&s.phase==='listen'?icePocket:expeditionOrigin();
   const savedPhase=s.phase;world=world.filter(q=>!q.expeditionRole);bolts=[];flight.auto=null;flight.pos=V.add(point,[0,280,330]);flight.vel=[0,0,0];
@@ -426,11 +440,11 @@ function expeditionSalvo(s){
   launches[key]={from:origin,to:impact,t:0,duration:Math.max(2,dist(origin,impact)/135)};
  }
 }
-function advanceExpeditionSalvo(s,dt){
- const flag=expeditionShip('flag');
+function advanceExpeditionSalvo(s,dt,role='flag',damage=205){
+ const flag=expeditionShip(role);
  for(const shot of Object.values(s.salvo||{})){
   if(shot.hit)continue;shot.t+=dt;
-  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',shot.to,35);hurt(flag,205,255,'explosive',false)}}
+  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',shot.to,35);hurt(flag,damage,255,'explosive',false)}}
  }
 }
 function drawExpeditionSalvo(r){
@@ -456,9 +470,9 @@ function vollCamera(chase){
 }
 function drawPhasingShip(e,r,b){
  const visible=Math.max(0,Math.min(12,Math.ceil((1-e.cloak)*12)));
- if(visible){const key='phasing-'+e.model+'-'+visible;
+ if(visible){const flag=e.krellFlag||e.expeditionRole==='flag',key='phasing-'+(e.krellFlag?'sundial':flag?'flag':e.gunboat?'gunboat':e.model)+'-'+visible;
   r.mesh(key,()=>{
-   const src=shipMesh(e.model),out={p:[],n:[],c:[],e:[]};
+   const src=e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat():shipMesh(e.model),out={p:[],n:[],c:[],e:[]};
    for(let i=0;i<src.e.length;i+=3){
     if((i/3*17+Math.floor(i/39))%12>=visible)continue;
     for(const k of ['p','n','c'])for(let j=i*3;j<i*3+9;j++)out[k].push(src[k][j]);
@@ -469,6 +483,7 @@ function drawPhasingShip(e,r,b){
  if(e.cloak<.99)r.glow(e.pos,'#a5dafa',5*Math.sin(Math.PI*e.cloak));
 }
 function updateExpedition(dt){
+ if(step()?.krell)return updateKrellFlight(dt);
  const s=expeditionState();s.age+=dt;speakExpedition();
  if(s.leg==='yards'){
   queueExpedition('launch');if(s.age>12)queueExpedition(p.vossQuestion==='paper'?'radioPaper':'radioPilot');if(s.age>27)queueExpedition('border');
@@ -512,6 +527,7 @@ function updateExpedition(dt){
  }
 }
 function expeditionOrders(){
+ if(step()?.krell)return krellOrders();
  const s=expeditionState(),e=expeditionObjective();
  if(s.leg==='yards')return [s.route<2?'Fly the Scholar’s Reach trade lanes.':'Take the Rift-3 jump gate.',e?.name||'Keep Kade in sight.'];
  if(s.leg==='field')return [({start:'Take the lane to Glass Anchor.',approach:'Fly to the excavation’s landing shelf.',fight:'Destroy the four Directorate fighters.'})[s.phase],s.phase==='fight'?expeditionHostiles().length+' hostile contacts':'Escort Kade to Golden Anchor.'];

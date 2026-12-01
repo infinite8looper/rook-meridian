@@ -5,6 +5,8 @@ const EnvironmentZones={
  'Omega-3':[['Wick Sound ice cloud','ice',[26200,-620,-26900],14300]],
  'Magellan':[['Lantern ice field','ice',[-15000,20,-16700],22100]],
  'California':[['Cinder Veil','gas',[-2250,0,-1650],900],['Sable Passage','nebula',[1400,680,14500],7200]],
+ 'Tau-31':[['Cedar ice shelf','ice',[-17000,440,14800],19400]],
+ 'Tau-29':[['Juniper methane field','gas',[5500,360,5300],7000],['Outer methane field','gas',[30900,585,25050],7500]],
  'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
  'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850],['Wager tailings','dust',[23450,630,-12730],12200],['Bellwether spoil field','dust',[40600,-320,-25500],10800]],
@@ -21,7 +23,7 @@ const EnvironmentZones={
 };
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
- for(const z of hazardZones){if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
+ for(const z of hazardZones){if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
  }
 }
@@ -36,12 +38,20 @@ function populateWickIce(zone){
 function populateLanternIce(){
  const rand=seeded('Lantern ice field'),inbound=world.find(e=>e.destination==='New York'&&e.kind==='gate').pos,anchor=laneRoutePort('Mactan Base').pos;
  const target=laneRoutePort('Freeport 4').pos,fix=V.mix(inbound,target,.48);
- for(const [from,to,amount,spread] of [[inbound,fix,45,1800],[fix,anchor,55,1700],[anchor,anchor,28,1200]]){
+ scatterIce(rand,[[inbound,fix,45,1800],[fix,anchor,55,1700],[anchor,anchor,28,1200]]);
+}
+function populateCedarIce(){
+ const port=laneRoutePort('Holman Outpost').pos,end=expeditionPortal('hole','Tau-29').pos;
+ const entry=escapeLane('Holman Outpost → gate:Tau-23');
+ scatterIce(seeded('Cedar ice shelf'),[[port,entry.pos,32,2000],[entry.pos,getE(entry.mate).pos,75,1600],[getE(entry.mate).pos,end,48,2200]]);
+}
+function scatterIce(rand,stretches){
+ for(const [from,to,amount,spread] of stretches){
   for(let i=0;i<amount;i++){
    const center=V.mix(from,to,rand()),angle=rand()*Math.PI*2,rad=190+rand()*spread;
    const pos=V.add(center,[Math.cos(angle)*rad,(rand()-.5)*650,Math.sin(angle)*rad]),r=12+rand()**2*70;
    if(world.some(e=>['station','planet','gate','hole','rock'].includes(e.kind)&&dist(pos,e.pos)<r+e.r+85))continue;
-   add('rock','Ice fragment '+(i+1),pos,{ice:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:1,good:'Water'});
+   add('rock','Ice fragment '+(i+1),pos,{ice:true,fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:1,good:'Water'});
   }
  }
 }

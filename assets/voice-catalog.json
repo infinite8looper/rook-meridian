@@ -1107,153 +1107,6 @@
     }
   },
   {
-    "key": "Tobin\nI still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
-    "line": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
-    "speaker": "Tobin",
-    "text": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
-    "profile": {
-      "names": [
-        "Samantha"
-      ],
-      "rate": 1.045,
-      "pitch": 1.08,
-      "id": "Tobin",
-      "slot": 80980108,
-      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
-    }
-  },
-  {
-    "key": "Kade\nOutcast space begins beyond the gas field. Quill, do you trust Krell?",
-    "line": "Outcast space begins beyond the gas field. Quill, do you trust Krell?",
-    "speaker": "Kade",
-    "text": "Outcast space begins beyond the gas field. Quill, do you trust Krell?",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Rowan Quill\nWith my life. Which, I appreciate, includes yours at the moment.",
-    "line": "With my life. Which, I appreciate, includes yours at the moment.",
-    "speaker": "Rowan Quill",
-    "text": "With my life. Which, I appreciate, includes yours at the moment.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.06,
-      "pitch": 1.04,
-      "id": "Rowan Quill",
-      "slot": 7,
-      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
-    }
-  },
-  {
-    "key": "Krell\nThe Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
-    "line": "The Tome belongs to Kusari. I've asked Lord Hasumi to meet you on Kyushu.",
-    "speaker": "Krell",
-    "text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Krell",
-      "slot": 72760766,
-      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
-    }
-  },
-  {
-    "key": "Kade\nMy father once took me through this system. Funny what comes back when you stop watching the guns.",
-    "line": "My father once took me through this system. Funny what comes back when you stop watching the guns.",
-    "speaker": "Kade",
-    "text": "My father once took me through this system. Funny what comes back when you stop watching the guns.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Hasumi\nThe museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
-    "line": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
-    "speaker": "Hasumi",
-    "text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
-    "profile": {
-      "names": [
-        "Rishi"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "Hasumi",
-      "slot": 2154422295,
-      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
-    }
-  },
-  {
-    "key": "Kade\nThe transports can't shake them. Press in and draw their fire.",
-    "line": "The transports can't shake them. Press in and draw their fire.",
-    "speaker": "Kade",
-    "text": "The transports can't shake them. Press in and draw their fire.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Shear One\nKeep your wing close to our guide. The safe route through the gas is narrow.",
-    "line": "Keep your wing close to our guide. The safe route through the gas is narrow.",
-    "speaker": "Shear One",
-    "text": "Keep your wing close to our guide. The safe route through the gas is narrow.",
-    "profile": {
-      "names": [
-        "Tessa"
-      ],
-      "rate": 1.03,
-      "pitch": 1.04,
-      "id": "Shear One",
-      "slot": 3495683687,
-      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
-    }
-  },
-  {
-    "key": "Krell\nYou have my clearance. We'll keep the scientists and their work safe here.",
-    "line": "You have my clearance. We'll keep the scientists and their work safe here.",
-    "speaker": "Krell",
-    "text": "You have my clearance. We'll keep the scientists and their work safe here.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Krell",
-      "slot": 72760766,
-      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
-    }
-  },
-  {
     "key": "Onda\nA museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
     "line": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
     "speaker": "Onda",
@@ -10641,6 +10494,1595 @@
       "id": "Rowan Quill",
       "slot": 7,
       "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nThe man outside has stopped looking at the door. He’s talking into his cuff. Rowan, is that offer of a bed still good?",
+    "line": "The man outside has stopped looking at the door. He’s talking into his cuff. Rowan, is that offer of a bed still good?",
+    "speaker": "Kade",
+    "text": "The man outside has stopped looking at the door. He’s talking into his cuff. Rowan, is that offer of a bed still good?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI hope so. Krell wrote the address on the back of a photograph of his daughters. I thought it an odd thing to give away.",
+    "line": "I hope so. Krell wrote the address on the back of a photograph of his daughters. I thought it an odd thing to give away.",
+    "speaker": "Rowan Quill",
+    "text": "I hope so. Krell wrote the address on the back of a photograph of his daughters. I thought it an odd thing to give away.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nI need someone I trust on the other wing. We take both ships and the notebooks. Are you coming, Elias?",
+    "line": "I need someone I trust on the other wing. We take both ships and the notebooks. Are you coming, Elias?",
+    "speaker": "Kade",
+    "text": "I need someone I trust on the other wing. We take both ships and the notebooks. Are you coming, Elias?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhat about you, Tobin? Your name is six feet high above the door. They’ll be back.",
+    "line": "What about you, Tobin? Your name is six feet high above the door. They’ll be back.",
+    "speaker": "Elias Rook",
+    "text": "What about you, Tobin? Your name is six feet high above the door. They’ll be back.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nWhen your mother brought you here you tried every key on my hook. There was only one that fitted the till. Which one are you leaving me this time?",
+    "line": "When your mother brought you here you tried every key on my hook. There was only one that fitted the till. Which one are you leaving me this time?",
+    "speaker": "Tobin",
+    "text": "When your mother brought you here you tried every key on my hook. There was only one that fitted the till. Which one are you leaving me this time?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nClose the shop. Take the back stairs, and come back when the rain has washed the chalk off the pavement.",
+    "line": "Close the shop. Take the back stairs, and come back when the rain has washed the chalk off the pavement.",
+    "speaker": "Elias Rook",
+    "text": "Close the shop. Take the back stairs, and come back when the rain has washed the chalk off the pavement.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nCall that tug crew who used to eat here on Sundays. Give them the till key. Let someone look after you for once.",
+    "line": "Call that tug crew who used to eat here on Sundays. Give them the till key. Let someone look after you for once.",
+    "speaker": "Elias Rook",
+    "text": "Call that tug crew who used to eat here on Sundays. Give them the till key. Let someone look after you for once.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nI’ll close up when I’ve finished the job on the bench. You never did learn to put a tool away dry.",
+    "line": "I’ll close up when I’ve finished the job on the bench. You never did learn to put a tool away dry.",
+    "speaker": "Tobin",
+    "text": "I’ll close up when I’ve finished the job on the bench. You never did learn to put a tool away dry.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThose lads haven’t paid for a Sunday dinner in eleven years. It’s about time somebody collected.",
+    "line": "Those lads haven’t paid for a Sunday dinner in eleven years. It’s about time somebody collected.",
+    "speaker": "Tobin",
+    "text": "Those lads haven’t paid for a Sunday dinner in eleven years. It’s about time somebody collected.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nKeep my mug for me. Even the chip’s in the right place for my thumb.",
+    "line": "Keep my mug for me. Even the chip’s in the right place for my thumb.",
+    "speaker": "Elias Rook",
+    "text": "Keep my mug for me. Even the chip’s in the right place for my thumb.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nI can still see Tobin’s sign from up here. I don’t like leaving him in there by himself.",
+    "line": "I can still see Tobin’s sign from up here. I don’t like leaving him in there by himself.",
+    "speaker": "Mara Senet",
+    "text": "I can still see Tobin’s sign from up here. I don’t like leaving him in there by himself.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nIf he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.",
+    "line": "If he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.",
+    "speaker": "Kade",
+    "text": "If he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nCobalt Crossing. Then a second lane to the Drift gate. I’ll fly the Long Measure. Mara has her prints on the Dapple Mare.",
+    "line": "Cobalt Crossing. Then a second lane to the Drift gate. I’ll fly the Long Measure. Mara has her prints on the Dapple Mare.",
+    "speaker": "Rowan Quill",
+    "text": "Cobalt Crossing. Then a second lane to the Drift gate. I’ll fly the Long Measure. Mara has her prints on the Dapple Mare.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Directorate examiner\nShips departing Greyhaven, you met my colleague on the apron. Hand over the stone. Our ships hold every exit.",
+    "line": "Ships departing Greyhaven, you met my colleague on the apron. Hand over the stone. Our ships hold every exit.",
+    "speaker": "Directorate examiner",
+    "text": "Ships departing Greyhaven, you met my colleague on the apron. Hand over the stone. Our ships hold every exit.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou had your answer at the shop. Take your nose off that transport.",
+    "line": "You had your answer at the shop. Take your nose off that transport.",
+    "speaker": "Elias Rook",
+    "text": "You had your answer at the shop. Take your nose off that transport.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Directorate examiner\nI know your ship now, Mister Rook. My colleagues will see you at the gate.",
+    "line": "I know your ship now, Mister Rook. My colleagues will see you at the gate.",
+    "speaker": "Directorate examiner",
+    "text": "I know your ship now, Mister Rook. My colleagues will see you at the gate.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Kade\nFour more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.",
+    "line": "Four more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.",
+    "speaker": "Kade",
+    "text": "Four more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nI watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.",
+    "line": "I watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.",
+    "speaker": "Mara Senet",
+    "text": "I watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nI saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.",
+    "line": "I saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.",
+    "speaker": "Kade",
+    "text": "I saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThere’s a cruiser moored across the throat. I can see the gun crews turning toward us.",
+    "line": "There’s a cruiser moored across the throat. I can see the gun crews turning toward us.",
+    "speaker": "Rowan Quill",
+    "text": "There’s a cruiser moored across the throat. I can see the gun crews turning toward us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nYou left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.",
+    "line": "You left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.",
+    "speaker": "Tobin",
+    "text": "You left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nI said close up. I might have known you’d bring the whole shop with you.",
+    "line": "I said close up. I might have known you’d bring the whole shop with you.",
+    "speaker": "Elias Rook",
+    "text": "I said close up. I might have known you’d bring the whole shop with you.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou actually made the call. Put their dinners on my account, Tobin.",
+    "line": "You actually made the call. Put their dinners on my account, Tobin.",
+    "speaker": "Elias Rook",
+    "text": "You actually made the call. Put their dinners on my account, Tobin.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nTobin, come round with your tugs. Pair off and draw those fighters. Rook, I’ll take the cruiser with you.",
+    "line": "Tobin, come round with your tugs. Pair off and draw those fighters. Rook, I’ll take the cruiser with you.",
+    "speaker": "Kade",
+    "text": "Tobin, come round with your tugs. Pair off and draw those fighters. Rook, I’ll take the cruiser with you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nGate control, lock our side after the two transports and my people are through. Someone can open it again with a warrant.",
+    "line": "Gate control, lock our side after the two transports and my people are through. Someone can open it again with a warrant.",
+    "speaker": "Tobin",
+    "text": "Gate control, lock our side after the two transports and my people are through. Someone can open it again with a warrant.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThere’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.",
+    "line": "There’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.",
+    "speaker": "Tobin",
+    "text": "There’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nJuniper Hollow is a relay station on the rim of a methane field. If you wanted to make a private call in the old survey service, that was the place.",
+    "line": "Juniper Hollow is a relay station on the rim of a methane field. If you wanted to make a private call in the old survey service, that was the place.",
+    "speaker": "Rowan Quill",
+    "text": "Juniper Hollow is a relay station on the rim of a methane field. If you wanted to make a private call in the old survey service, that was the place.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nCedar Hollow, Sunday Best calling. Anyone on the pump watch? That set used to answer even when the watchman was asleep.",
+    "line": "Cedar Hollow, Sunday Best calling. Anyone on the pump watch? That set used to answer even when the watchman was asleep.",
+    "speaker": "Tobin",
+    "text": "Cedar Hollow, Sunday Best calling. Anyone on the pump watch? That set used to answer even when the watchman was asleep.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nWe’ll follow the edge of the gas. It should hide our engines until we have to cross the clearing.",
+    "line": "We’ll follow the edge of the gas. It should hide our engines until we have to cross the clearing.",
+    "speaker": "Kade",
+    "text": "We’ll follow the edge of the gas. It should hide our engines until we have to cross the clearing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThe hole is on the far side of this methane field. Watch for sparks. A pocket that size can tear a shield down.",
+    "line": "The hole is on the far side of this methane field. Watch for sparks. A pocket that size can tear a shield down.",
+    "speaker": "Shear One",
+    "text": "The hole is on the far side of this methane field. Watch for sparks. A pocket that size can tear a shield down.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nYou’re safe with Kade now. If there’s a war coming I’d sooner hear it from the people at home. Give me a wave as I turn off.",
+    "line": "You’re safe with Kade now. If there’s a war coming I’d sooner hear it from the people at home. Give me a wave as I turn off.",
+    "speaker": "Tobin",
+    "text": "You’re safe with Kade now. If there’s a war coming I’d sooner hear it from the people at home. Give me a wave as I turn off.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nYou held your wing steady out there, Elias. First time I saw you do that, you were standing on a box to reach the controls.",
+    "line": "You held your wing steady out there, Elias. First time I saw you do that, you were standing on a box to reach the controls.",
+    "speaker": "Tobin",
+    "text": "You held your wing steady out there, Elias. First time I saw you do that, you were standing on a box to reach the controls.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Mara Senet\nFrom Cedar Hollow it’s the Drift-29 gate, yes? There’s something wrong with the sky where that lane ought to be.",
+    "line": "From Cedar Hollow it’s the Drift-29 gate, yes? There’s something wrong with the sky where that lane ought to be.",
+    "speaker": "Mara Senet",
+    "text": "From Cedar Hollow it’s the Drift-29 gate, yes? There’s something wrong with the sky where that lane ought to be.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nA battleship. Two gunboats beside her. All of them were sitting there dark. We can’t take the leading ships through that.",
+    "line": "A battleship. Two gunboats beside her. All of them were sitting there dark. We can’t take the leading ships through that.",
+    "speaker": "Kade",
+    "text": "A battleship. Two gunboats beside her. All of them were sitting there dark. We can’t take the leading ships through that.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nForget that gate. Turn toward the unfinished lane. I know the fitter who wired it. The work lights still have power.",
+    "line": "Forget that gate. Turn toward the unfinished lane. I know the fitter who wired it. The work lights still have power.",
+    "speaker": "Tobin",
+    "text": "Forget that gate. Turn toward the unfinished lane. I know the fitter who wired it. The work lights still have power.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Mara Senet\nThe rear ring just went dark. Rowan and I are still coupled on the far side!",
+    "line": "The rear ring just went dark. Rowan and I are still coupled on the far side!",
+    "speaker": "Mara Senet",
+    "text": "The rear ring just went dark. Rowan and I are still coupled on the far side!",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Tobin\nKeep going, both of you. Elias and I will give these gunboats something to do until your engines are up.",
+    "line": "Keep going, both of you. Elias and I will give these gunboats something to do until your engines are up.",
+    "speaker": "Tobin",
+    "text": "Keep going, both of you. Elias and I will give these gunboats something to do until your engines are up.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nBoth transports clear. I’ve got a steady reading on a hole into Drift-29. Come on, Tobin. I owe you a hot meal.",
+    "line": "Both transports clear. I’ve got a steady reading on a hole into Drift-29. Come on, Tobin. I owe you a hot meal.",
+    "speaker": "Rowan Quill",
+    "text": "Both transports clear. I’ve got a steady reading on a hole into Drift-29. Come on, Tobin. I owe you a hot meal.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nYou’ll have to owe me, Doctor. My lads are still on the ice side. I brought them out here. I’ll bring them home.",
+    "line": "You’ll have to owe me, Doctor. My lads are still on the ice side. I brought them out here. I’ll bring them home.",
+    "speaker": "Tobin",
+    "text": "You’ll have to owe me, Doctor. My lads are still on the ice side. I brought them out here. I’ll bring them home.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nJuniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.",
+    "line": "Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.",
+    "speaker": "Rowan Quill",
+    "text": "Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Bartender\nRowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?",
+    "line": "Rowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?",
+    "speaker": "Bartender",
+    "text": "Rowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "line": "I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "speaker": "Rowan Quill",
+    "text": "I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Bartender\nKrell left a standing call for you. Say one thing his people will know came from you. No names over the wire.",
+    "line": "Krell left a standing call for you. Say one thing his people will know came from you. No names over the wire.",
+    "speaker": "Bartender",
+    "text": "Krell left a standing call for you. Say one thing his people will know came from you. No names over the wire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nTell him the passenger brought the photograph back. Both corners have gone soft from riding in my coat.",
+    "line": "Tell him the passenger brought the photograph back. Both corners have gone soft from riding in my coat.",
+    "speaker": "Rowan Quill",
+    "text": "Tell him the passenger brought the photograph back. Both corners have gone soft from riding in my coat.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Bartender\nTwo soft corners. There. His people will meet your ships on the outer edge of the field.",
+    "line": "Two soft corners. There. His people will meet your ships on the outer edge of the field.",
+    "speaker": "Bartender",
+    "text": "Two soft corners. There. His people will meet your ships on the outer edge of the field.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nTell him the second hand on the stone writes from right to left. He’ll know Rowan let me read it.",
+    "line": "Tell him the second hand on the stone writes from right to left. He’ll know Rowan let me read it.",
+    "speaker": "Mara Senet",
+    "text": "Tell him the second hand on the stone writes from right to left. He’ll know Rowan let me read it.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Bartender\nRight to left. Extraordinary what passes for a signature in your line of work. They’ll meet you outside the field.",
+    "line": "Right to left. Extraordinary what passes for a signature in your line of work. They’ll meet you outside the field.",
+    "speaker": "Bartender",
+    "text": "Right to left. Extraordinary what passes for a signature in your line of work. They’ll meet you outside the field.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nI’ll top off our batteries while the transmitter cools. Let’s use the time she just bought us.",
+    "line": "I’ll top off our batteries while the transmitter cools. Let’s use the time she just bought us.",
+    "speaker": "Kade",
+    "text": "I’ll top off our batteries while the transmitter cools. Let’s use the time she just bought us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Bartender\nJuniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.",
+    "line": "Juniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.",
+    "speaker": "Bartender",
+    "text": "Juniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Directorate examiner\nThere you are. Forward batteries, hold the center. I want the survey ships able to dock when this is over.",
+    "line": "There you are. Forward batteries, hold the center. I want the survey ships able to dock when this is over.",
+    "speaker": "Directorate examiner",
+    "text": "There you are. Forward batteries, hold the center. I want the survey ships able to dock when this is over.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Shear One\nQuill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.",
+    "line": "Quill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.",
+    "speaker": "Shear One",
+    "text": "Quill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nShear’s first salvo opened the armor on that battleship. Watch the cruisers crossing beneath her.",
+    "line": "Shear’s first salvo opened the armor on that battleship. Watch the cruisers crossing beneath her.",
+    "speaker": "Kade",
+    "text": "Shear’s first salvo opened the armor on that battleship. Watch the cruisers crossing beneath her.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThe last contact is down. Come to my survey fix. Your scientists are there and the hole is steady.",
+    "line": "The last contact is down. Come to my survey fix. Your scientists are there and the hole is steady.",
+    "speaker": "Shear One",
+    "text": "The last contact is down. Come to my survey fix. Your scientists are there and the hole is steady.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nVerdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
+    "line": "Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
+    "speaker": "Shear One",
+    "text": "Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nEveryone on that landing crew is wearing a pressure hood, and this meter says the air is fine. Stay together until we know the custom.",
+    "line": "Everyone on that landing crew is wearing a pressure hood, and this meter says the air is fine. Stay together until we know the custom.",
+    "speaker": "Kade",
+    "text": "Everyone on that landing crew is wearing a pressure hood, and this meter says the air is fine. Stay together until we know the custom.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nYou wait at the yellow line. Nobody sees the colonel carrying a sidearm. I’ve known him thirty years. That includes me.",
+    "line": "You wait at the yellow line. Nobody sees the colonel carrying a sidearm. I’ve known him thirty years. That includes me.",
+    "speaker": "Shear One",
+    "text": "You wait at the yellow line. Nobody sees the colonel carrying a sidearm. I’ve known him thirty years. That includes me.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nThen let him come down to the line. Quill spent his fare getting here. He deserves to hear his own name from somebody.",
+    "line": "Then let him come down to the line. Quill spent his fare getting here. He deserves to hear his own name from somebody.",
+    "speaker": "Elias Rook",
+    "text": "Then let him come down to the line. Quill spent his fare getting here. He deserves to hear his own name from somebody.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Krell\nRowan. You can give me that photograph now. Sergeant, the people with him eat at my table tonight.",
+    "line": "Rowan. You can give me that photograph now. Sergeant, the people with him eat at my table tonight.",
+    "speaker": "Krell",
+    "text": "Rowan. You can give me that photograph now. Sergeant, the people with him eat at my table tonight.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMy thumb wore a hole through the smaller girl’s shoe. I’m afraid I kept taking it out to read the address.",
+    "line": "My thumb wore a hole through the smaller girl’s shoe. I’m afraid I kept taking it out to read the address.",
+    "speaker": "Rowan Quill",
+    "text": "My thumb wore a hole through the smaller girl’s shoe. I’m afraid I kept taking it out to read the address.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Krell\nThat girl fits pressure seals on our docking collars now. You can tell her what happened to her shoe yourself.",
+    "line": "That girl fits pressure seals on our docking collars now. You can tell her what happened to her shoe yourself.",
+    "speaker": "Krell",
+    "text": "That girl fits pressure seals on our docking collars now. You can tell her what happened to her shoe yourself.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Mara Senet\nWe need a room with a flat table and a door that locks from the inside. We’ve had rooms where they gave the key to anybody who asked.",
+    "line": "We need a room with a flat table and a door that locks from the inside. We’ve had rooms where they gave the key to anybody who asked.",
+    "speaker": "Mara Senet",
+    "text": "We need a room with a flat table and a door that locks from the inside. We’ve had rooms where they gave the key to anybody who asked.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Krell\nTake the old chart room. Keep both keys. Nobody will move your equipment without a signature from one of you.",
+    "line": "Take the old chart room. Keep both keys. Nobody will move your equipment without a signature from one of you.",
+    "speaker": "Krell",
+    "text": "Take the old chart room. Keep both keys. Nobody will move your equipment without a signature from one of you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Kade\nWhy did you know which two people needed that room before either of them asked you? Who are you working for?",
+    "line": "Why did you know which two people needed that room before either of them asked you? Who are you working for?",
+    "speaker": "Kade",
+    "text": "Why did you know which two people needed that room before either of them asked you? Who are you working for?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Krell\nThe Vigil. We’ve watched the disappearances since the first field rubbing. Some of the charges you’ve heard against us are even true. You can ask me which ones.",
+    "line": "The Vigil. We’ve watched the disappearances since the first field rubbing. Some of the charges you’ve heard against us are even true. You can ask me which ones.",
+    "speaker": "Krell",
+    "text": "The Vigil. We’ve watched the disappearances since the first field rubbing. Some of the charges you’ve heard against us are even true. You can ask me which ones.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Elias Rook\nBefore we go any further, there’s something I want answered.",
+    "line": "Before we go any further, there’s something I want answered.",
+    "speaker": "Elias Rook",
+    "text": "Before we go any further, there’s something I want answered.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nDo you still have that list of names? Mara ought to know who got out before she writes to their families.",
+    "line": "Do you still have that list of names? Mara ought to know who got out before she writes to their families.",
+    "speaker": "Elias Rook",
+    "text": "Do you still have that list of names? Mara ought to know who got out before she writes to their families.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Krell\nI have it. There are three names with no date against them. I’ll sit with her and go through it tonight.",
+    "line": "I have it. There are three names with no date against them. I’ll sit with her and go through it tonight.",
+    "speaker": "Krell",
+    "text": "I have it. There are three names with no date against them. I’ll sit with her and go through it tonight.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Elias Rook\nWho drew the short straw outside that ship when you hauled us through? We never even learned their names.",
+    "line": "Who drew the short straw outside that ship when you hauled us through? We never even learned their names.",
+    "speaker": "Elias Rook",
+    "text": "Who drew the short straw outside that ship when you hauled us through? We never even learned their names.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Krell\nThey volunteered. Sergeant Pell laid the first charge. The others are helping patch his ship. He’d appreciate someone remembering that part.",
+    "line": "They volunteered. Sergeant Pell laid the first charge. The others are helping patch his ship. He’d appreciate someone remembering that part.",
+    "speaker": "Krell",
+    "text": "They volunteered. Sergeant Pell laid the first charge. The others are helping patch his ship. He’d appreciate someone remembering that part.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
+    "line": "The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
+    "speaker": "Rowan Quill",
+    "text": "The instruction we’re missing is on vellum. The Meridian Folio. I saw the titanium case once in the coast museum. I never saw them open it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Krell\nLord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.",
+    "line": "Lord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.",
+    "speaker": "Krell",
+    "text": "Lord Hasumi has a seat on the museum board. He can get you closer to that case than anyone in this room.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "An adult male voice with a rough low register, terse English, sharp consonants and restrained hostility."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.",
+    "line": "I’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.",
+    "speaker": "Elias Rook",
+    "text": "I’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nMake that two seats on the ferry. I haven’t been down to that coast since my father was alive.",
+    "line": "Make that two seats on the ferry. I haven’t been down to that coast since my father was alive.",
+    "speaker": "Kade",
+    "text": "Make that two seats on the ferry. I haven’t been down to that coast since my father was alive.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nMy last job for the day. I’ll show you the tide hole to Azure Coast. Once you see the pilot light you can take it from there.",
+    "line": "My last job for the day. I’ll show you the tide hole to Azure Coast. Once you see the pilot light you can take it from there.",
+    "speaker": "Shear One",
+    "text": "My last job for the day. I’ll show you the tide hole to Azure Coast. Once you see the pilot light you can take it from there.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nKrell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.",
+    "line": "Krell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.",
+    "speaker": "Rowan Quill",
+    "text": "Krell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nWhen I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.",
+    "line": "When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.",
+    "speaker": "Kade",
+    "text": "When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nYour father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "line": "Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "speaker": "Hasumi",
+    "text": "Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nHe could never sit still when something needed fixing. I’m glad somebody here remembers him.",
+    "line": "He could never sit still when something needed fixing. I’m glad somebody here remembers him.",
+    "speaker": "Kade",
+    "text": "He could never sit still when something needed fixing. I’m glad somebody here remembers him.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nSomeone with Governor Takase’s seal removed the museum case last week. They took the page of the register as well. We can find out where it went, but we will need another pair of eyes.",
+    "line": "Someone with Governor Takase’s seal removed the museum case last week. They took the page of the register as well. We can find out where it went, but we will need another pair of eyes.",
+    "speaker": "Hasumi",
+    "text": "Someone with Governor Takase’s seal removed the museum case last week. They took the page of the register as well. We can find out where it went, but we will need another pair of eyes.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nAt least this time the museum has somebody willing to admit there was a case. That’s a start.",
+    "line": "At least this time the museum has somebody willing to admit there was a case. That’s a start.",
+    "speaker": "Elias Rook",
+    "text": "At least this time the museum has somebody willing to admit there was a case. That’s a start.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nI did lock the shop, by the way. There was a customer waiting in the rain when I got back. Eleven years he’s been eating my dinners, and that day he wanted a receipt.",
+    "line": "I did lock the shop, by the way. There was a customer waiting in the rain when I got back. Eleven years he’s been eating my dinners, and that day he wanted a receipt.",
+    "speaker": "Tobin",
+    "text": "I did lock the shop, by the way. There was a customer waiting in the rain when I got back. Eleven years he’s been eating my dinners, and that day he wanted a receipt.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nFirst Sunday I was home, all three tug crews turned up with money for their dinners. You’ve ruined a perfectly good arrangement, Elias.",
+    "line": "First Sunday I was home, all three tug crews turned up with money for their dinners. You’ve ruined a perfectly good arrangement, Elias.",
+    "speaker": "Tobin",
+    "text": "First Sunday I was home, all three tug crews turned up with money for their dinners. You’ve ruined a perfectly good arrangement, Elias.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nI brought a cup all the way from the coast. Put it in the cupboard for whoever sits down next to me.",
+    "line": "I brought a cup all the way from the coast. Put it in the cupboard for whoever sits down next to me.",
+    "speaker": "Elias Rook",
+    "text": "I brought a cup all the way from the coast. Put it in the cupboard for whoever sits down next to me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Tobin\nYou can put it away yourself. Second shelf. I haven’t moved the old one.",
+    "line": "You can put it away yourself. Second shelf. I haven’t moved the old one.",
+    "speaker": "Tobin",
+    "text": "You can put it away yourself. Second shelf. I haven’t moved the old one.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Bartender\nRowan never did ask for the answer to his last message. Man gets scared of the sound of his own father’s voice. I kept the spool dry all these years.",
+    "line": "Rowan never did ask for the answer to his last message. Man gets scared of the sound of his own father’s voice. I kept the spool dry all these years.",
+    "speaker": "Bartender",
+    "text": "Rowan never did ask for the answer to his last message. Man gets scared of the sound of his own father’s voice. I kept the spool dry all these years.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nHe trusted you with a photograph that went halfway round the frontier. I think he’d trust you to put his name on that parcel.",
+    "line": "He trusted you with a photograph that went halfway round the frontier. I think he’d trust you to put his name on that parcel.",
+    "speaker": "Elias Rook",
+    "text": "He trusted you with a photograph that went halfway round the frontier. I think he’d trust you to put his name on that parcel.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nAsk Mara to sign for it. You have her handwriting on the transmission card. Right to left, remember?",
+    "line": "Ask Mara to sign for it. You have her handwriting on the transmission card. Right to left, remember?",
+    "speaker": "Elias Rook",
+    "text": "Ask Mara to sign for it. You have her handwriting on the transmission card. Right to left, remember?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nThere’s a packet going to Verdant Gate tonight. I’ll send it in the mailbag. He can decide for himself when he wants to hear it.",
+    "line": "There’s a packet going to Verdant Gate tonight. I’ll send it in the mailbag. He can decide for himself when he wants to hear it.",
+    "speaker": "Bartender",
+    "text": "There’s a packet going to Verdant Gate tonight. I’ll send it in the mailbag. He can decide for himself when he wants to hear it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nAnja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "line": "Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "speaker": "Rowan Quill",
+    "text": "Anja sent me the spool. I kept thinking Dad would have something dreadful to say. He wanted to know if I’d ever fixed the latch on my kitchen window.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nTook him three evenings to play it. This morning he borrowed my screwdriver. I’ve never seen him get through a job so fast.",
+    "line": "Took him three evenings to play it. This morning he borrowed my screwdriver. I’ve never seen him get through a job so fast.",
+    "speaker": "Mara Senet",
+    "text": "Took him three evenings to play it. This morning he borrowed my screwdriver. I’ve never seen him get through a job so fast.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nKrell gave me the names you asked him for. I’ve written three letters. Would you sit with me while I sign the last one?",
+    "line": "Krell gave me the names you asked him for. I’ve written three letters. Would you sit with me while I sign the last one?",
+    "speaker": "Mara Senet",
+    "text": "Krell gave me the names you asked him for. I’ve written three letters. Would you sit with me while I sign the last one?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nI found the woman who kept the tug pilots fed while they hid here. She had the last address I needed. I’ve written the letters. I still have one to sign.",
+    "line": "I found the woman who kept the tug pilots fed while they hid here. She had the last address I needed. I’ve written the letters. I still have one to sign.",
+    "speaker": "Mara Senet",
+    "text": "I found the woman who kept the tug pilots fed while they hid here. She had the last address I needed. I’ve written the letters. I still have one to sign.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nTake your time. I’ll be here when you’ve finished.",
+    "line": "Take your time. I’ll be here when you’ve finished.",
+    "speaker": "Elias Rook",
+    "text": "Take your time. I’ll be here when you’ve finished.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nThere. That’s my name on it. Rowan, would you take it downstairs before I think of something else to put in?",
+    "line": "There. That’s my name on it. Rowan, would you take it downstairs before I think of something else to put in?",
+    "speaker": "Mara Senet",
+    "text": "There. That’s my name on it. Rowan, would you take it downstairs before I think of something else to put in?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nGive me time to reach my contact. Take work if you need it. When I have a name and a berth, Kade will know where to find you.",
+    "line": "Give me time to reach my contact. Take work if you need it. When I have a name and a berth, Kade will know where to find you.",
+    "speaker": "Hasumi",
+    "text": "Give me time to reach my contact. Take work if you need it. When I have a name and a berth, Kade will know where to find you.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
     }
   },
   {
