@@ -28,7 +28,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
 
  drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e))}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
- case 'salvage':case 'mine':case 'beacon':r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
+ case 'salvage':case 'mine':case 'beacon':if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
  if(flight.view!=='cockpit'||cinematic||keys.has('KeyV'))drawShip(ship().model,flight.pos,2.25,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:1+.35*flight.throttle);
  renderBeams(r);

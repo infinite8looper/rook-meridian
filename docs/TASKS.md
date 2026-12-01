@@ -119,3 +119,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Play both campaigns visually at full speed; assess balance, staging and pacing.
 - [ ] Replace remaining condensed travel and generic custody encounters with authored sequences.
 - [ ] Visually verify carrier scale, docking approach and interior transitions.
+
+## Equipment salvage pass
+
+- [x] Verify every authored wreck reward resolves to a real item.
+- [x] Honor multi-copy weapon wreck rewards without duplicate recovery.
+- [x] Add combat weapon drops using the defeated ship’s actual gun.
+- [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
+- [x] Protect mounted copies and preserve recovered inventory across save/reload.
+- [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
+- [ ] Audit original drop tables, rank-dependent drops and equipment cargo volume.
