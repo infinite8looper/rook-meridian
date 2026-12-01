@@ -237,3 +237,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Re-engage engines on throttle/strafe input; retain drift with reverse/afterburner.
 - [x] Suppress exhaust for zero-plume/unpowered states.
 - [ ] Compare drift, reverse and afterburner transitions against full-speed original footage.
+
+## NPC cargo pass
+
+- [x] Use one manifest for cargo scans and destruction salvage.
+- [x] Generate capacity-limited regional cargo without unique artifacts.
+- [x] Support partial recovery from multi-unit loose canisters.
+- [ ] Add fuller equipment scan presentation and cargo surrender interactions.
+- [ ] Validate economy/drop tuning and cargo readout layout in browser play.
