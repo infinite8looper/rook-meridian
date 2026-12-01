@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3861920180,
+  "record": {
+    "key": "Orla Pike\nStranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "line": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "speaker": "Orla Pike",
+    "text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "audition_seed": 3861920180
+  }
+}

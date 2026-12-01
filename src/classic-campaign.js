@@ -134,23 +134,18 @@
         action("expedition", "Escort the freighter through the Greyhaven trade lane.", "", {system:"Leeds",expedition:"homeward"}),
         action("dock", "Land on Greyhaven and introduce Kade and Senet to Tobin.", "", {system:"Leeds",targetName:"Leeds",quillRoom:"shop"})
       ], []),
-    mission(6, "Hollis's Wager", "Dublin", "Battleship Wager · Glorious Station",
-      "Denny Hollis knows where Professor Quill is hiding. The price of that information is a lap of the Dublin racecourse.", 11000,
+    mission(6, "Hollis's Wager", "Dublin", "Battleship Wager · Bellwether Mine",
+      "Kade’s inquiry leads to a former passenger pilot aboard a retired battleship in Greenwater.", 0, [],
       [
-        say("Denny Hollis", "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.", "station"),
-        say("Elias Rook", "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?", "ship"),
-        say("Denny Hollis", "Now you're getting the hang of Dublin.", "gate")
-      ],
-      [
-        action("race", "Beat Hollis's time through the race rings.", "Hollis — Fly clean through each marker. Miss a ring and the clock keeps running.", {count:5,targetName:"Wager race ring"}),
-        action("kill", "Defend Glorious Station's approach.", "Kade — Hollis kept his word. That's Glorious up ahead, and she could use a little help.", {count:3,enemyName:"Rheinland attacker"}),
-        action("escort", "Escort Quill's ship clear of Dublin.", "Quill — If Mara's alive, she can explain why I've had to change my name twice this month.", {targetName:"Quill's transport"})
-      ],
-      [
-        say("Rowan Quill", "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.", "signal"),
-        say("Elias Rook", "Any chance the instructions tell us where to find the book?", "ship"),
-        say("Rowan Quill", "For that we need a man called Krell.", "station")
-      ]),
+        action("dock","Ask the bartender aboard the Wager about Denny Hollis.","",{targetName:"Battleship Wager",briefing:"wager",wagerRoom:"offer"}),
+        action("wagerRace","Meet Hollis on the starting grid and beat him in one lap.",""),
+        action("dock","Land on the Wager and collect Hollis’s information in person.","",{targetName:"Battleship Wager",wagerRoom:"winner"}),
+        action("bellSortie","Fly the ore lane, cross the minefield and defend Bellwether.","",{bellFlight:"station"}),
+        action("dock","Land at Bellwether Mine and find Rowan Quill.","",{targetName:"Bellwether Mine",bellRoom:"mine"}),
+        action("bellSortie","Protect Quill’s armored transport through the Greyhaven hole.","",{bellFlight:"convoy"}),
+        action("bellSortie","Bring the survey transport through the approach lane to Greyhaven.","",{system:"Leeds",bellFlight:"inbound"}),
+        action("dock","Take Quill to Tobin’s shop on Greyhaven.","",{system:"Leeds",targetName:"Leeds",bellRoom:"home"})
+      ], []),
     mission(7, "The Road to Cali", "Tau-23", "Border Worlds · Cali Base",
       "Rheinland forces drive the scientists out of Leeds. Their best hope is Colonel Krell, a guest of the Outcasts across the Tau frontier.", 12000,
       [

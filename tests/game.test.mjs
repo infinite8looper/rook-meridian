@@ -108,12 +108,20 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===3)p.rank=7;
  if(p.slot==='classic'&&chapter===4)p.rank=9;
  if(p.slot==='classic'&&chapter===5)p.rank=11;
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(expeditionRoom()){
+  if(mode==='station'){if(bellRoom()){
+   const before=p.mission.step;showBellRoom();
+   while(bellRoom()){const key=bellLines(bellRoom())[p.mission.bellLine||0];bellRoomAction(key==='stop'?'print':'next')}
+   if(!p.mission||p.mission.step!==before)completedSteps++;continue;
+  }if(wagerRoom()){
+   const before=p.mission.step;showWagerRoom();
+   while(wagerRoom()){const key=wagerLines(wagerRoom())[p.mission.wagerLine||0];wagerRoomAction(key==='door'?'watch':key==='offer'?'sign':'next')}
+   if(!p.mission||p.mission.step!==before)completedSteps++;continue;
+  }if(expeditionRoom()){
    const before=p.mission.step;showExpeditionRoom();
    for(let i=0;i<60&&expeditionRoom();i++){
     const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];expeditionRoomAction(key==='offer'?'join':key==='empty'?'paper':key==='beacon'?'shelf':'next');
@@ -213,6 +221,26 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
+  else if(stage.bellFlight){
+   for(let i=0;i<100&&step()===stage;i++){
+    const s=bellState(),goal=bellObjective();updateRadio(1);
+    if(goal?.kind==='lane'){exitBellLane(goal);continue}
+    if(bellCrossing(goal)){flight.pos=V.add(goal.pos,[0,45,0]);interact(goal);while(transit)updateTransit(.2);continue}
+    if(goal)flight.pos=V.add(goal.pos,[0,70,0]);
+    const transport=bellShip('quill');if(transport)transport.pos=V.add(flight.pos,[65,0,0]);
+    if(['ambush','screen','battle'].includes(s.phase))for(const foe of bellFoes())hurt(foe,1e5);
+    updateBell(1);
+   }
+   if(step()===stage)throw Error('Mine stalled '+stage.bellFlight+' / '+bellState().phase);
+  }
+  else if(stage.kind==='wagerRace'){
+   flight.pos=wagerGrid();updateWagerRace(2);updateWagerRace(34);
+   for(let i=0;i<wagerGateCount;i++){
+    const gate=wagerGate(i);wagerState().previous=V.sub(gate.pos,V.mul(gate.gateAxis,3));
+    flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,3));updateWagerRace(.04);
+   }
+   updateWagerRace(14);
+  }
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
@@ -1629,4 +1657,68 @@ test('Voll’s two wing ships fire three spaced pairs and a saved volley continu
  run("leaveFlightBroadcast();for(let i=0;i<100;i++){s.age+=.1;expeditionSalvo(s);advanceExpeditionSalvo(s,.1)}");
  assert.equal(run("vollCameraActive()"),false);assert.equal(run("Object.keys(s.salvo).length"),6);
  assert.equal(run("Object.values(s.salvo).every(q=>q.hit)&&!expeditionShip('flag')"),true);
+});
+
+test('Wager scoring requires a forward crossing inside the octagonal frame in gate order',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,wagerRevision:1,step:1,n:0,system:'Dublin'}});spawnLocal();enterFlight();
+ const s=wagerState(),gate=wagerGate(0),b=V.basis(gate.yaw,gate.pitch),line=(n,side)=>V.add(gate.pos,V.add(V.mul(gate.gateAxis,n),V.mul(b[0],side)));
+ s.phase='lap';s.previous=line(10,0);flight.pos=line(-10,0);updateWagerRace(.1);`);
+ assert.equal(run('s.passed'),0);
+ run('s.previous=line(-250,120);flight.pos=line(250,120);updateWagerRace(.1)');assert.equal(run('s.passed'),0);
+ run('s.previous=line(-250,0);flight.pos=line(250,0);updateWagerRace(.1)');assert.equal(run('s.passed'),1);
+ run('s.previous=line(-250,0);updateWagerRace(.1)');assert.equal(run('s.passed'),1);
+ assert.equal(run('world.filter(e=>e.wagerGate!==undefined).length'),22);
+});
+
+test('Wager race awards the rival a real finish, offers a rematch and preserves destroyed range platforms',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:1,n:0,wagerRevision:1,system:'Dublin'}});spawnLocal();enterFlight();
+ const turret=world.find(e=>e.wagerPlatform!==undefined);hurt(turret,5000);let s=wagerState();s.phase='lap';s.rivalPassed=21;wagerRival().pos=V.add(wagerGate(21).pos,V.mul(V.basis(wagerGate(21).yaw,wagerGate(21).pitch)[0],31));updateWagerRace(.2);`);
+ assert.equal(run("s.phase==='retry'&&s.attempt===2&&!p.hollisTime"),true);
+ run("flight.pos=wagerGrid();updateWagerRace(2);updateWagerRace(11);wagerWeaponDischarge()");
+ assert.equal(run("s.phase==='retry'&&s.attempt===3"),true);
+ run("mountViewer=()=>{};dockAt(laneRoutePort('Battleship Wager'));spawnLocal();");
+ assert.equal(run("wagerState().attempt"),1);assert.equal(run("world.some(e=>e.wagerPlatform===turret.wagerPlatform)"),false);
+});
+
+test('older wager pilots keep their gate count, defeated mine attackers and survey hull when loading',()=>{
+ for(const old of [0,1,2]){
+  const run=game(true);run(`const old=newPilot('classic');Object.assign(old,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:${old},n:2,system:'Dublin',escortState:{health:60}}});
+   localStorage.getItem=k=>k===slotKey('classic')?JSON.stringify(old):null;startPilot('classic');`);
+  assert.equal(run('p.mission.step'),[1,3,5][old]);
+  if(old===0){assert.equal(run('wagerState().passed'),8);assert.ok(run('dist(flight.pos,wagerGate(8).pos)')<500)}
+  if(old===1){assert.equal(run('bellFoes().length'),4);assert.equal(run('bellState().phase'),'battle')}
+  if(old===2){assert.equal(run("bellShip('quill').health"),380);assert.equal(run('p.quillAgreed'),true)}
+ }
+});
+
+test('Bellwether station damage and cleared mining charges survive reload and a destroyed station restarts its defense',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});
+ spawnLocal();enterFlight();setBellPhase('battle');hitBellStation(bellPort(),350,350,'explosive',false);
+ const previous=bellPort().health,charge=world.find(e=>e.bellCharge);detonateBellCharge(charge);
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);`);
+ assert.ok(run('previous<1800&&previous>0&&bellPort().health===previous'));
+ assert.equal(run('world.some(e=>e.bellCharge&&e.chargeId===charge.chargeId)'),false);
+ run("hurt(bellShip('battle-0'),1e5);const kills=p.kills;hitBellStation(bellPort(),1e5,1e5,'explosive',false)");
+ assert.equal(run('bellFoes().length'),6);assert.equal(run('bellPort().health'),1800);
+ run("hurt(bellShip('battle-0'),1e5)");assert.equal(run('p.kills'),run('kills'));
+});
+
+test('Quill needs the gunboat cleared and his transport at the hole, and lost pilots are remembered at home',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:5,n:0,wagerRevision:1,system:'Dublin'}});
+ spawnLocal();enterFlight();const s=bellState();s.contact=bellAmbush.slice();setBellPhase('ambush');
+ hurt(bellShip('pike0'),1e5,1e5,'explosive',false);p=JSON.parse(JSON.stringify(p));spawnLocal(true);`);
+ assert.equal(run("bellShip('pike0')"),undefined);assert.ok(run("bellShip('quill').driveOut"));
+ run("hurt(bellShip('ambush-gun'),1e5);updateBell(.1)");assert.equal(run("bellShip('quill').driveOut"),false);
+ assert.equal(run("holdBell(bellHole())"),true);
+ run(`for(const foe of bellFoes())hurt(foe,1e5);updateBell(.1);setBellPhase('hole');flight.pos=V.add(bellHole().pos,[0,0,50]);`);
+ assert.ok(run('holdBell(bellHole())'));
+ run("bellShip('quill').pos=V.add(bellHole().pos,[250,70,60]);");
+ assert.equal(run('holdBell(bellHole())'),false);assert.ok(run("bellLines('home').includes('lostPike')"));
+});
+
+test('Greyhaven convoy recovery uses the active lane and restores the surviving escort',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',port:null,mission:{source:'story',index:5,step:6,n:0,wagerRevision:1,system:'Leeds',lostWatch:[1]}});
+ spawnLocal();enterFlight();const entrance=bellLane().pos;hurt(bellShip('quill'),1e5,1e5,'explosive',false);`);
+ assert.ok(run("dist(bellShip('quill').pos,entrance)<500&&dist(flight.pos,entrance)<600"));
+ assert.ok(run("bellShip('pike0')&&!bellShip('pike1')"));
 });

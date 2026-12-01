@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 698 prerecorded Qwen3 dialogue clips across 40 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 778 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 698 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 40 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 778 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -177,7 +177,27 @@ On the way home, Voll’s two ships slip past the battleship’s screen. The ext
 
 ![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](docs/screenshots/voll-torpedo-run.webp)
 
-Earlier gameplay captures:
+### Hollis’s Wager
+
+At rank 11, Kade traces an old passenger to **Greenwater**. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
+
+![Hollis waiting for Rook’s question on the Wager observation deck](docs/screenshots/hollis-wager.webp)
+
+Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 gates in order. The starting ship can win in cruise. Keep an eye on the disused firing range on the back turn. The bartender calls the race from the windows, but Hollis wants the winner back on the landing deck for a private conversation.
+
+![Rook approaching gate sixteen in the Greenwater copper tailings](docs/screenshots/wager-circuit.webp)
+
+At **Bellwether Mine**, get the gunboat off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
+
+![Quill challenging Rook to prove that Senet sent him](docs/screenshots/bellwether-interrogation.webp)
+
+Escort Quill’s *Long Measure* and the mine watch through two separate interceptions. If a pilot dies, the survivors carry that news to Greyhaven. In Tobin’s shop, Senet finally gets to ask why Quill let her believe he was dead. Tobin has to decide whom he’ll let through his own front door.
+
+![Senet confronting Quill about his disappearance](docs/screenshots/quill-reunion.webp)
+
+![Tobin keeping two Directorate officials outside the workshop](docs/screenshots/tobin-inquiry.webp)
+
+### Earlier gameplay captures
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)
 

@@ -63,3 +63,5 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .port-news aside b{color:#9fd6d6}
 .port-news aside p{margin-top:5px}
 @media(max-width:690px){.port-news{grid-template-columns:1fr}.port-news nav{display:flex;max-width:100%;overflow-x:auto}.port-news nav button{min-width:min(68vw,245px);flex:0 0 64%;border-right:1px solid var(--edge)}}
+
+#backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}

@@ -1107,155 +1107,6 @@
     }
   },
   {
-    "key": "Denny Hollis\nEveryone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
-    "line": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
-    "speaker": "Denny Hollis",
-    "text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
-    "profile": {
-      "names": [
-        "Karen"
-      ],
-      "rate": 1,
-      "pitch": 1.08,
-      "id": "Denny Hollis",
-      "slot": 8,
-      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
-    }
-  },
-  {
-    "key": "Elias Rook\nOne lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
-    "line": "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
-    "speaker": "Elias Rook",
-    "text": "One lap for the whereabouts of one professor. Will you put that on the board where they can all see it?",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Denny Hollis\nNow you're getting the hang of Dublin.",
-    "line": "Now you're getting the hang of Dublin.",
-    "speaker": "Denny Hollis",
-    "text": "Now you're getting the hang of Greenwater.",
-    "profile": {
-      "names": [
-        "Karen"
-      ],
-      "rate": 1,
-      "pitch": 1.08,
-      "id": "Denny Hollis",
-      "slot": 8,
-      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
-    }
-  },
-  {
-    "key": "Rowan Quill\nMara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
-    "line": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
-    "speaker": "Rowan Quill",
-    "text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.06,
-      "pitch": 1.04,
-      "id": "Rowan Quill",
-      "slot": 7,
-      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
-    }
-  },
-  {
-    "key": "Elias Rook\nAny chance the instructions tell us where to find the book?",
-    "line": "Any chance the instructions tell us where to find the book?",
-    "speaker": "Elias Rook",
-    "text": "Any chance the instructions tell us where to find the book?",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Rowan Quill\nFor that we need a man called Krell.",
-    "line": "For that we need a man called Krell.",
-    "speaker": "Rowan Quill",
-    "text": "For that we need a man called Krell.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.06,
-      "pitch": 1.04,
-      "id": "Rowan Quill",
-      "slot": 7,
-      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
-    }
-  },
-  {
-    "key": "Hollis\nFly clean through each marker. Miss a ring and the clock keeps running.",
-    "line": "Fly clean through each marker. Miss a ring and the clock keeps running.",
-    "speaker": "Hollis",
-    "text": "Fly clean through each marker. Miss a ring and the clock keeps running.",
-    "profile": {
-      "names": [
-        "Karen"
-      ],
-      "rate": 1,
-      "pitch": 1.08,
-      "id": "Denny Hollis",
-      "slot": 8,
-      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
-    }
-  },
-  {
-    "key": "Kade\nHollis kept his word. That's Glorious up ahead, and she could use a little help.",
-    "line": "Hollis kept his word. That's Glorious up ahead, and she could use a little help.",
-    "speaker": "Kade",
-    "text": "Hollis kept his word. That's Glorious up ahead, and she could use a little help.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Quill\nIf Mara's alive, she can explain why I've had to change my name twice this month.",
-    "line": "If Mara's alive, she can explain why I've had to change my name twice this month.",
-    "speaker": "Quill",
-    "text": "If Mara's alive, she can explain why I've had to change my name twice this month.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.06,
-      "pitch": 1.04,
-      "id": "Rowan Quill",
-      "slot": 7,
-      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
-    }
-  },
-  {
     "key": "Tobin\nI still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
     "line": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
     "speaker": "Tobin",
@@ -9023,6 +8874,1475 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nElias, Mara found a name in the old flight books. Denny Hollis used to fly Quill into the mines. He lives on the Wager in Greenwater. Take your own ship. I owe Mara a hand with the prints.",
+    "line": "Elias, Mara found a name in the old flight books. Denny Hollis used to fly Quill into the mines. He lives on the Wager in Greenwater. Take your own ship. I owe Mara a hand with the prints.",
+    "speaker": "Kade",
+    "text": "Elias, Mara found a name in the old flight books. Denny Hollis used to fly Quill into the mines. He lives on the Wager in Greenwater. Take your own ship. I owe Mara a hand with the prints.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nEvening. Which of these gentlemen is Denny Hollis? I was told he flew Professor Quill out to the mines.",
+    "line": "Evening. Which of these gentlemen is Denny Hollis? I was told he flew Professor Quill out to the mines.",
+    "speaker": "Elias Rook",
+    "text": "Evening. Which of these gentlemen is Denny Hollis? I was told he flew Professor Quill out to the mines.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nNobody out here uses a passenger’s name that loud. See the man with the broken watch? Take your drink up to the glass. He likes to see who’s listening.",
+    "line": "Nobody out here uses a passenger’s name that loud. See the man with the broken watch? Take your drink up to the glass. He likes to see who’s listening.",
+    "speaker": "Bartender",
+    "text": "Nobody out here uses a passenger’s name that loud. See the man with the broken watch? Take your drink up to the glass. He likes to see who’s listening.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nThat look usually means somebody wants the time. The hands stopped on the back turn fourteen years ago. Still the best lap I ever flew.",
+    "line": "That look usually means somebody wants the time. The hands stopped on the back turn fourteen years ago. Still the best lap I ever flew.",
+    "speaker": "Denny Hollis",
+    "text": "That look usually means somebody wants the time. The hands stopped on the back turn fourteen years ago. Still the best lap I ever flew.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’m looking for one of your old passengers. Rowan Quill. Doctor Senet is waiting for him on Greyhaven.",
+    "line": "I’m looking for one of your old passengers. Rowan Quill. Doctor Senet is waiting for him on Greyhaven.",
+    "speaker": "Elias Rook",
+    "text": "I’m looking for one of your old passengers. Rowan Quill. Doctor Senet is waiting for him on Greyhaven.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nHad a pair through that door yesterday who wanted Rowan too. Very civil. Even bought a round. Their ship outside had six gun ports. What did you bring me?",
+    "line": "Had a pair through that door yesterday who wanted Rowan too. Very civil. Even bought a round. Their ship outside had six gun ports. What did you bring me?",
+    "speaker": "Denny Hollis",
+    "text": "Had a pair through that door yesterday who wanted Rowan too. Very civil. Even bought a round. Their ship outside had six gun ports. What did you bring me?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nI can pay for an introduction. What did he pay you for the run?",
+    "line": "I can pay for an introduction. What did he pay you for the run?",
+    "speaker": "Elias Rook",
+    "text": "I can pay for an introduction. What did he pay you for the run?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nFour boxes of pears. Couldn’t get anything green out here that year. Bought one of my mechanics another week with his teeth. Put your money away.",
+    "line": "Four boxes of pears. Couldn’t get anything green out here that year. Bought one of my mechanics another week with his teeth. Put your money away.",
+    "speaker": "Denny Hollis",
+    "text": "Four boxes of pears. Couldn’t get anything green out here that year. Bought one of my mechanics another week with his teeth. Put your money away.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nThat watch has a second hand painted on the glass. Who were you racing the day it broke?",
+    "line": "That watch has a second hand painted on the glass. Who were you racing the day it broke?",
+    "speaker": "Elias Rook",
+    "text": "That watch has a second hand painted on the glass. Who were you racing the day it broke?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nMy sister Mae. She came through the last gate upside down and took the flag off my nose. When we lost her I had that hand painted where she crossed.",
+    "line": "My sister Mae. She came through the last gate upside down and took the flag off my nose. When we lost her I had that hand painted where she crossed.",
+    "speaker": "Denny Hollis",
+    "text": "My sister Mae. She came through the last gate upside down and took the flag off my nose. When we lost her I had that hand painted where she crossed.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nOne circuit. Beat me past the last lamp and I’ll tell you where he is. Say it here, in front of these people. I won’t be giving his berth out on an open channel.",
+    "line": "One circuit. Beat me past the last lamp and I’ll tell you where he is. Say it here, in front of these people. I won’t be giving his berth out on an open channel.",
+    "speaker": "Denny Hollis",
+    "text": "One circuit. Beat me past the last lamp and I’ll tell you where he is. Say it here, in front of these people. I won’t be giving his berth out on an open channel.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou have a race. When I bring the ship back, you meet me on the landing deck and tell me where to go.",
+    "line": "You have a race. When I bring the ship back, you meet me on the landing deck and tell me where to go.",
+    "speaker": "Elias Rook",
+    "text": "You have a race. When I bring the ship back, you meet me on the landing deck and tell me where to go.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nAnother glass on the board for Elias Rook. He’s flying against Hollis. Anyone at the forward windows, leave room for the mechanics.",
+    "line": "Another glass on the board for Elias Rook. He’s flying against Hollis. Anyone at the forward windows, leave room for the mechanics.",
+    "speaker": "Bartender",
+    "text": "Another glass on the board for Elias Rook. He’s flying against Hollis. Anyone at the forward windows, leave room for the mechanics.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nAll right. I keep the watch here until you want to take the start.",
+    "line": "All right. I keep the watch here until you want to take the start.",
+    "speaker": "Denny Hollis",
+    "text": "All right. I keep the watch here until you want to take the start.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nI’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
+    "line": "I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
+    "speaker": "Denny Hollis",
+    "text": "I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nI can see the first three gates. That fourth one looks like it’s down in the slag. You built this out of a freight line?",
+    "line": "I can see the first three gates. That fourth one looks like it’s down in the slag. You built this out of a freight line?",
+    "speaker": "Elias Rook",
+    "text": "I can see the first three gates. That fourth one looks like it’s down in the slag. You built this out of a freight line?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nBoth transponders received. One lap. Pass each gate in order. No weapons, no contact. We score the nose of the ship at the final gate.",
+    "line": "Both transponders received. One lap. Pass each gate in order. No weapons, no contact. We score the nose of the ship at the final gate.",
+    "speaker": "Lane control",
+    "text": "Both transponders received. One lap. Pass each gate in order. No weapons, no contact. We score the nose of the ship at the final gate.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Denny Hollis\nIt was the only freight line in Greenwater with a bend worth flying. Mind the ridge on the way back. The lamps there look closer than they are.",
+    "line": "It was the only freight line in Greenwater with a bend worth flying. Mind the ridge on the way back. The lamps there look closer than they are.",
+    "speaker": "Denny Hollis",
+    "text": "It was the only freight line in Greenwater with a bend worth flying. Mind the ridge on the way back. The lamps there look closer than they are.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Lane control\nThree.",
+    "line": "Three.",
+    "speaker": "Lane control",
+    "text": "Three.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nTwo.",
+    "line": "Two.",
+    "speaker": "Lane control",
+    "text": "Two.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nOne.",
+    "line": "One.",
+    "speaker": "Lane control",
+    "text": "One.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nStart! The course is yours.",
+    "line": "Start! The course is yours.",
+    "speaker": "Lane control",
+    "text": "Start! The course is yours.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Bartender\nFirst quarter, Rook is in front. You lot at the back can see it on the repeater.",
+    "line": "First quarter, Rook is in front. You lot at the back can see it on the repeater.",
+    "speaker": "Bartender",
+    "text": "First quarter, Rook is in front. You lot at the back can see it on the repeater.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nFirst quarter to Hollis. Rook is still on the course.",
+    "line": "First quarter to Hollis. Rook is still on the course.",
+    "speaker": "Bartender",
+    "text": "First quarter to Hollis. Rook is still on the course.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nHalf distance. Rook leads the Wager.",
+    "line": "Half distance. Rook leads the Wager.",
+    "speaker": "Lane control",
+    "text": "Half distance. Rook leads the Wager.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nHalf distance. Hollis has the lead.",
+    "line": "Half distance. Hollis has the lead.",
+    "speaker": "Lane control",
+    "text": "Half distance. Hollis has the lead.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Denny Hollis\nWake up the old range lights, lads. Let’s give those people at the windows a finish.",
+    "line": "Wake up the old range lights, lads. Let’s give those people at the windows a finish.",
+    "speaker": "Denny Hollis",
+    "text": "Wake up the old range lights, lads. Let’s give those people at the windows a finish.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nThose are firing platforms, Hollis. Is that how you got that time on your watch?",
+    "line": "Those are firing platforms, Hollis. Is that how you got that time on your watch?",
+    "speaker": "Elias Rook",
+    "text": "Those are firing platforms, Hollis. Is that how you got that time on your watch?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nElias Rook takes the flag. The Wager has a new name on the board.",
+    "line": "Elias Rook takes the flag. The Wager has a new name on the board.",
+    "speaker": "Lane control",
+    "text": "Elias Rook takes the flag. The Wager has a new name on the board.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Denny Hollis\nYou flew it clean. Landing control has your number. I’ll meet you down on the landing deck. Leave the radio off.",
+    "line": "You flew it clean. Landing control has your number. I’ll meet you down on the landing deck. Leave the radio off.",
+    "speaker": "Denny Hollis",
+    "text": "You flew it clean. Landing control has your number. I’ll meet you down on the landing deck. Leave the radio off.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nMy nose over the line first. The old watch stays on the wall. If you want the other berth on the grid again, it’s yours.",
+    "line": "My nose over the line first. The old watch stays on the wall. If you want the other berth on the grid again, it’s yours.",
+    "speaker": "Denny Hollis",
+    "text": "My nose over the line first. The old watch stays on the wall. If you want the other berth on the grid again, it’s yours.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Lane control\nRed flag. Weapons fire or ship contact invalidates the lap. Return to the starting grid.",
+    "line": "Red flag. Weapons fire or ship contact invalidates the lap. Return to the starting grid.",
+    "speaker": "Lane control",
+    "text": "Red flag. Weapons fire or ship contact invalidates the lap. Return to the starting grid.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Denny Hollis\nTake the grid when you’re ready, Rook. All the lamps are back on.",
+    "line": "Take the grid when you’re ready, Rook. All the lamps are back on.",
+    "speaker": "Denny Hollis",
+    "text": "Take the grid when you’re ready, Rook. All the lamps are back on.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nNow look at them. Five minutes ago every face was pressed against the glass. Give them a time to argue about and they’ll leave us alone.",
+    "line": "Now look at them. Five minutes ago every face was pressed against the glass. Give them a time to argue about and they’ll leave us alone.",
+    "speaker": "Denny Hollis",
+    "text": "Now look at them. Five minutes ago every face was pressed against the glass. Give them a time to argue about and they’ll leave us alone.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nMae would have taken us both on that last turn. Where did you take Rowan?",
+    "line": "Mae would have taken us both on that last turn. Where did you take Rowan?",
+    "speaker": "Elias Rook",
+    "text": "Mae would have taken us both on that last turn. Where did you take Rowan?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nIf the professor’s brought another crate of pears, I’ll see that it gets back to your mechanics. Where do I find him?",
+    "line": "If the professor’s brought another crate of pears, I’ll see that it gets back to your mechanics. Where do I find him?",
+    "speaker": "Elias Rook",
+    "text": "If the professor’s brought another crate of pears, I’ll see that it gets back to your mechanics. Where do I find him?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nBellwether, an old mine taken over by pirates. A tug took his cases across from here. The second fix is in the shadow of an ore stack. Go to the first one before you turn.",
+    "line": "Bellwether, an old mine taken over by pirates. A tug took his cases across from here. The second fix is in the shadow of an ore stack. Go to the first one before you turn.",
+    "speaker": "Denny Hollis",
+    "text": "Bellwether, an old mine taken over by pirates. A tug took his cases across from here. The second fix is in the shadow of an ore stack. Go to the first one before you turn.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhy make me do all that before you’d help him? You knew who’d been looking.",
+    "line": "Why make me do all that before you’d help him? You knew who’d been looking.",
+    "speaker": "Elias Rook",
+    "text": "Why make me do all that before you’d help him? You knew who’d been looking.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nYou came back through my door alone. The other two were too fond of having each other at their backs. I’m trusting you now. Tell Rowan he still has my good coat.",
+    "line": "You came back through my door alone. The other two were too fond of having each other at their backs. I’m trusting you now. Tell Rowan he still has my good coat.",
+    "speaker": "Denny Hollis",
+    "text": "You came back through my door alone. The other two were too fond of having each other at their backs. I’m trusting you now. Tell Rowan he still has my good coat.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nFollow the old ore lane past the racecourse. We never could keep all the rock clear of the coils. If you see daylight through the next ring, stay on that line.",
+    "line": "Follow the old ore lane past the racecourse. We never could keep all the rock clear of the coils. If you see daylight through the next ring, stay on that line.",
+    "speaker": "Denny Hollis",
+    "text": "Follow the old ore lane past the racecourse. We never could keep all the rock clear of the coils. If you see daylight through the next ring, stay on that line.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Elias Rook\nIf I get him home, Denny, will you let anybody else win a race this year?",
+    "line": "If I get him home, Denny, will you let anybody else win a race this year?",
+    "speaker": "Elias Rook",
+    "text": "If I get him home, Denny, will you let anybody else win a race this year?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nCome back and find out, Elias. Your glass is still on the board.",
+    "line": "Come back and find out, Elias. Your glass is still on the board.",
+    "speaker": "Denny Hollis",
+    "text": "Come back and find out, Elias. Your glass is still on the board.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Orla Pike\nStranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "line": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "speaker": "Orla Pike",
+    "text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nBellwether to all ships. There’s a gunboat coming across our pressure doors. If anyone on that lane has a gun, I’ll buy you a berth for the night.",
+    "line": "Bellwether to all ships. There’s a gunboat coming across our pressure doors. If anyone on that lane has a gun, I’ll buy you a berth for the night.",
+    "speaker": "Orla Pike",
+    "text": "Bellwether to all ships. There’s a gunboat coming across our pressure doors. If anyone on that lane has a gun, I’ll buy you a berth for the night.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Elias Rook\nRook to Bellwether. I’ve got the gunboat and the fighters on my scope. Coming across to help.",
+    "line": "Rook to Bellwether. I’ve got the gunboat and the fighters on my scope. Coming across to help.",
+    "speaker": "Elias Rook",
+    "text": "Rook to Bellwether. I’ve got the gunboat and the fighters on my scope. Coming across to help.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orla Pike\nThat’s the last of them. The doors still seal. You can bring your ship inside, stranger. Someone down here wants a look at you.",
+    "line": "That’s the last of them. The doors still seal. You can bring your ship inside, stranger. Someone down here wants a look at you.",
+    "speaker": "Orla Pike",
+    "text": "That’s the last of them. The doors still seal. You can bring your ship inside, stranger. Someone down here wants a look at you.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nKeep both hands out where the shift can see them. We watched what you did for us up there. That’s why you’re standing on this side of the pressure door.",
+    "line": "Keep both hands out where the shift can see them. We watched what you did for us up there. That’s why you’re standing on this side of the pressure door.",
+    "speaker": "Orla Pike",
+    "text": "Keep both hands out where the shift can see them. We watched what you did for us up there. That’s why you’re standing on this side of the pressure door.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI watched you cross the mine field. Before we go any further, who told you to look for me here?",
+    "line": "I watched you cross the mine field. Before we go any further, who told you to look for me here?",
+    "speaker": "Rowan Quill",
+    "text": "I watched you cross the mine field. Before we go any further, who told you to look for me here?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Elias Rook\nMara Senet. She’s on Greyhaven. She asked me to bring you back.",
+    "line": "Mara Senet. She’s on Greyhaven. She asked me to bring you back.",
+    "speaker": "Elias Rook",
+    "text": "Mara Senet. She’s on Greyhaven. She asked me to bring you back.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara has no idea where I am. Yesterday a very polite pair came by with an introduction. This morning we had a gunboat. Orla, show him the outer lock.",
+    "line": "Mara has no idea where I am. Yesterday a very polite pair came by with an introduction. This morning we had a gunboat. Orla, show him the outer lock.",
+    "speaker": "Rowan Quill",
+    "text": "Mara has no idea where I am. Yesterday a very polite pair came by with an introduction. This morning we had a gunboat. Orla, show him the outer lock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nWe’ve opened that door for people who didn’t have a boarding pass before. I’d be a good deal happier if you had something better than a name.",
+    "line": "We’ve opened that door for people who didn’t have a boarding pass before. I’d be a good deal happier if you had something better than a name.",
+    "speaker": "Orla Pike",
+    "text": "We’ve opened that door for people who didn’t have a boarding pass before. I’d be a good deal happier if you had something better than a name.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Elias Rook\nWait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
+    "line": "Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
+    "speaker": "Elias Rook",
+    "text": "Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nHaven’s lift receipt ties the package to the apron. Mara can give you the handwriting on the waybill, right down to the bad date.",
+    "line": "Haven’s lift receipt ties the package to the apron. Mara can give you the handwriting on the waybill, right down to the bad date.",
+    "speaker": "Elias Rook",
+    "text": "Haven’s lift receipt ties the package to the apron. Mara can give you the handwriting on the waybill, right down to the bad date.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nMara pressed a print against it under a lamp. There’s a correction on the third line that wasn’t cut by the same hand.",
+    "line": "Mara pressed a print against it under a lamp. There’s a correction on the third line that wasn’t cut by the same hand.",
+    "speaker": "Elias Rook",
+    "text": "Mara pressed a print against it under a lamp. There’s a correction on the third line that wasn’t cut by the same hand.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nWhere is it? You didn’t come through our mine field with that thing loose in your coat, did you?",
+    "line": "Where is it? You didn’t come through our mine field with that thing loose in your coat, did you?",
+    "speaker": "Rowan Quill",
+    "text": "Where is it? You didn’t come through our mine field with that thing loose in your coat, did you?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Elias Rook\nIt’s with Mara. What she can read gives bearings. What she can’t is the reason I’m standing here.",
+    "line": "It’s with Mara. What she can read gives bearings. What she can’t is the reason I’m standing here.",
+    "speaker": "Elias Rook",
+    "text": "It’s with Mara. What she can read gives bearings. What she can’t is the reason I’m standing here.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThen I’d better come. On one condition. I take my transport and the people who kept me alive here. There’s an instrument aboard I spent half my twenties building. It can’t be replaced.",
+    "line": "Then I’d better come. On one condition. I take my transport and the people who kept me alive here. There’s an instrument aboard I spent half my twenties building. It can’t be replaced.",
+    "speaker": "Rowan Quill",
+    "text": "Then I’d better come. On one condition. I take my transport and the people who kept me alive here. There’s an instrument aboard I spent half my twenties building. It can’t be replaced.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nYour berth at Greyhaven had better have a wide door. That old tub’ll have to breathe in. I’ll put a fighter on either wing.",
+    "line": "Your berth at Greyhaven had better have a wide door. That old tub’ll have to breathe in. I’ll put a fighter on either wing.",
+    "speaker": "Orla Pike",
+    "text": "Your berth at Greyhaven had better have a wide door. That old tub’ll have to breathe in. I’ll put a fighter on either wing.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nRook, I’m in the armored survey transport. You’ll see us on the far side of the ore loader. Come alongside before we start.",
+    "line": "Rook, I’m in the armored survey transport. You’ll see us on the far side of the ore loader. Come alongside before we start.",
+    "speaker": "Rowan Quill",
+    "text": "Rook, I’m in the armored survey transport. You’ll see us on the far side of the ore loader. Come alongside before we start.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe Greyhaven hole comes into alignment every few hours. It’s steady just now. I’ve sent the fix. You lead, and we’ll bring the instruments behind you.",
+    "line": "The Greyhaven hole comes into alignment every few hours. It’s steady just now. I’ve sent the fix. You lead, and we’ll bring the instruments behind you.",
+    "speaker": "Rowan Quill",
+    "text": "The Greyhaven hole comes into alignment every few hours. It’s steady just now. I’ve sent the fix. You lead, and we’ll bring the instruments behind you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nThat right-hand gauge jumps when the heater cuts in, Doctor. Give it a tap. I meant to show you before we left.",
+    "line": "That right-hand gauge jumps when the heater cuts in, Doctor. Give it a tap. I meant to show you before we left.",
+    "speaker": "Orla Pike",
+    "text": "That right-hand gauge jumps when the heater cuts in, Doctor. Give it a tap. I meant to show you before we left.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI’ve lost cruise drive. They’ve got a gunboat across our course. The pumps are turning but we’re not going anywhere.",
+    "line": "I’ve lost cruise drive. They’ve got a gunboat across our course. The pumps are turning but we’re not going anywhere.",
+    "speaker": "Rowan Quill",
+    "text": "I’ve lost cruise drive. They’ve got a gunboat across our course. The pumps are turning but we’re not going anywhere.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nThere’s your disruptor ship, Rook. I’ll take the fighters off the transport. Give that gunboat something else to think about.",
+    "line": "There’s your disruptor ship, Rook. I’ll take the fighters off the transport. Give that gunboat something else to think about.",
+    "speaker": "Orla Pike",
+    "text": "There’s your disruptor ship, Rook. I’ll take the fighters off the transport. Give that gunboat something else to think about.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.",
+    "line": "The cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.",
+    "speaker": "Rowan Quill",
+    "text": "The cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nLast contact away. Take the lead again, Rook. That window won’t stay open all afternoon.",
+    "line": "Last contact away. Take the lead again, Rook. That window won’t stay open all afternoon.",
+    "speaker": "Orla Pike",
+    "text": "Last contact away. Take the lead again, Rook. That window won’t stay open all afternoon.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThree new contacts at the hole. They’re coming through from the other side. We’ll never turn the transport fast enough to follow them.",
+    "line": "Three new contacts at the hole. They’re coming through from the other side. We’ll never turn the transport fast enough to follow them.",
+    "speaker": "Rowan Quill",
+    "text": "Three new contacts at the hole. They’re coming through from the other side. We’ll never turn the transport fast enough to follow them.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Orla Pike\nThe hole is yours. Bring the professor through. I’d like to get my own ship clear before they try it again.",
+    "line": "The hole is yours. Bring the professor through. I’d like to get my own ship clear before they try it again.",
+    "speaker": "Orla Pike",
+    "text": "The hole is yours. Bring the professor through. I’d like to get my own ship clear before they try it again.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.",
+    "line": "The fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.",
+    "speaker": "Rowan Quill",
+    "text": "The fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThose three signatures have gone cold. The hole is steady. I can follow you from here.",
+    "line": "Those three signatures have gone cold. The hole is steady. I can follow you from here.",
+    "speaker": "Rowan Quill",
+    "text": "Those three signatures have gone cold. The hole is steady. I can follow you from here.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nOne berth short on that landing card, Mister Tobin. Someone from Bellwether ought to tell the family before the port posts the list.",
+    "line": "One berth short on that landing card, Mister Tobin. Someone from Bellwether ought to tell the family before the port posts the list.",
+    "speaker": "Rowan Quill",
+    "text": "One berth short on that landing card, Mister Tobin. Someone from Bellwether ought to tell the family before the port posts the list.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Elias Rook\nOrla Pike didn’t make it. Before we get into all that, Doc, give me a name at the mine. I’m not letting anyone there find out from the traffic board.",
+    "line": "Orla Pike didn’t make it. Before we get into all that, Doc, give me a name at the mine. I’m not letting anyone there find out from the traffic board.",
+    "speaker": "Elias Rook",
+    "text": "Orla Pike didn’t make it. Before we get into all that, Doc, give me a name at the mine. I’m not letting anyone there find out from the traffic board.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nGreyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
+    "line": "Greyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
+    "speaker": "Rowan Quill",
+    "text": "Greyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nYou go down first. It’s been a long time since I asked permission to land on a planet under my own name. I want to hear them say it.",
+    "line": "You go down first. It’s been a long time since I asked permission to land on a planet under my own name. I want to hear them say it.",
+    "speaker": "Rowan Quill",
+    "text": "You go down first. It’s been a long time since I asked permission to land on a planet under my own name. I want to hear them say it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nA professor? That’s a first for this shop. What do you teach when there isn’t a squadron after you?",
+    "line": "A professor? That’s a first for this shop. What do you teach when there isn’t a squadron after you?",
+    "speaker": "Tobin",
+    "text": "A professor? That’s a first for this shop. What do you teach when there isn’t a squadron after you?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI spent twenty-three years establishing a chronology of the first settlements. I believe that makes me reasonably qualified to look at a rock.",
+    "line": "I spent twenty-three years establishing a chronology of the first settlements. I believe that makes me reasonably qualified to look at a rock.",
+    "speaker": "Rowan Quill",
+    "text": "I spent twenty-three years establishing a chronology of the first settlements. I believe that makes me reasonably qualified to look at a rock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nI should hope so. Mind the trolley. There’s someone here who’s had a speech ready for you since Tuesday.",
+    "line": "I should hope so. Mind the trolley. There’s someone here who’s had a speech ready for you since Tuesday.",
+    "speaker": "Tobin",
+    "text": "I should hope so. Mind the trolley. There’s someone here who’s had a speech ready for you since Tuesday.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Mara Senet\nI buried a borrowed coat because your rooms were ash and nobody would give me a name. You could have found a way to tell me, Rowan. Where were you?",
+    "line": "I buried a borrowed coat because your rooms were ash and nobody would give me a name. You could have found a way to tell me, Rowan. Where were you?",
+    "speaker": "Mara Senet",
+    "text": "I buried a borrowed coat because your rooms were ash and nobody would give me a name. You could have found a way to tell me, Rowan. Where were you?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nTwo of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
+    "line": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
+    "speaker": "Rowan Quill",
+    "text": "Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nSo you vanished and left me to work out what I’d done to you. Come here. At least let me see your face.",
+    "line": "So you vanished and left me to work out what I’d done to you. Come here. At least let me see your face.",
+    "speaker": "Mara Senet",
+    "text": "So you vanished and left me to work out what I’d done to you. Come here. At least let me see your face.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI thought they’d follow a letter straight to your door. I kept writing things in the margins for you when I knew perfectly well I wasn’t going to send them.",
+    "line": "I thought they’d follow a letter straight to your door. I kept writing things in the margins for you when I knew perfectly well I wasn’t going to send them.",
+    "speaker": "Rowan Quill",
+    "text": "I thought they’d follow a letter straight to your door. I kept writing things in the margins for you when I knew perfectly well I wasn’t going to send them.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nYou can ask him about those margins later. First, show him what got Kez killed and what Van Esch bought us time to save.",
+    "line": "You can ask him about those margins later. First, show him what got Kez killed and what Van Esch bought us time to save.",
+    "speaker": "Kade",
+    "text": "You can ask him about those margins later. First, show him what got Kez killed and what Van Esch bought us time to save.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThere it is. May I hold it? I’ve spent years looking at this through tracing paper.",
+    "line": "There it is. May I hold it? I’ve spent years looking at this through tracing paper.",
+    "speaker": "Rowan Quill",
+    "text": "There it is. May I hold it? I’ve spent years looking at this through tracing paper.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nIn a moment. I’ve only just got you both back. Put your notebook next to mine so we can see exactly where the marks change.",
+    "line": "In a moment. I’ve only just got you both back. Put your notebook next to mine so we can see exactly where the marks change.",
+    "speaker": "Mara Senet",
+    "text": "In a moment. I’ve only just got you both back. Put your notebook next to mine so we can see exactly where the marks change.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Tobin\nPut the lamp out. Two men on the apron. Rook, take them behind the counter. I know what a customer looks like in this rain.",
+    "line": "Put the lamp out. Two men on the apron. Rook, take them behind the counter. I know what a customer looks like in this rain.",
+    "speaker": "Tobin",
+    "text": "Put the lamp out. Two men on the apron. Rook, take them behind the counter. I know what a customer looks like in this rain.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Directorate examiner\nWe understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "line": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "speaker": "Directorate examiner",
+    "text": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Tobin\nThis is Greyhaven. You can order an engine part, or you can go and find a Crown magistrate. Nobody goes through that door on your say-so.",
+    "line": "This is Greyhaven. You can order an engine part, or you can go and find a Crown magistrate. Nobody goes through that door on your say-so.",
+    "speaker": "Tobin",
+    "text": "This is Greyhaven. You can order an engine part, or you can go and find a Crown magistrate. Nobody goes through that door on your say-so.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Directorate examiner\nYou have a fine business here, Mister Tobin. We can wait outside.",
+    "line": "You have a fine business here, Mister Tobin. We can wait outside.",
+    "speaker": "Directorate examiner",
+    "text": "You have a fine business here, Mister Tobin. We can wait outside.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Kade\nWe’ve got the time it takes them to walk round to the back entrance. Doctor, can this Krell of yours keep four people alive for a night?",
+    "line": "We’ve got the time it takes them to walk round to the back entrance. Doctor, can this Krell of yours keep four people alive for a night?",
+    "speaker": "Kade",
+    "text": "We’ve got the time it takes them to walk round to the back entrance. Doctor, can this Krell of yours keep four people alive for a night?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nHe offered me shelter beyond the Crown border. I kept the coordinates. Mara, bring both notebooks. This time we go together.",
+    "line": "He offered me shelter beyond the Crown border. I kept the coordinates. Mara, bring both notebooks. This time we go together.",
+    "speaker": "Rowan Quill",
+    "text": "He offered me shelter beyond the Crown border. I kept the coordinates. Mara, bring both notebooks. This time we go together.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
     }
   },
   {

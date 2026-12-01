@@ -1,7 +1,7 @@
 'use strict';
 // Sweep each travel segment and resolve the nearest surface, independent of world insertion order.
 function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
- for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lane','hazard','mine','torpedo'].includes(e.kind)))continue;
+ for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const hit=entityRayHit(from,axis,e,margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
  }
@@ -12,6 +12,8 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(hit
  if(e.depot){strikeDepot(e,b);return}
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}
+ if(e.bellCharge){detonateBellCharge(e);return}
+ if(hitBellStation(e,b.damage,b.shieldDamage,b.weaponKind,player))return;
  if(e.kind==='mine'){detonateMine(e);return}
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}

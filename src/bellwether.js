@@ -1,0 +1,277 @@
+'use strict';
+
+const bellTalk={
+ lane:['Denny Hollis','Follow the old ore lane past the racecourse. We never could keep all the rock clear of the coils. If you see daylight through the next ring, stay on that line.'],
+ coat:['Elias Rook','If I get him home, Denny, will you let anybody else win a race this year?'],
+ invitation:['Denny Hollis','Come back and find out, Elias. Your glass is still on the board.'],
+ lead:['Orla Pike','Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip.'],
+ mayday:['Orla Pike','Bellwether to all ships. There’s a gunboat coming across our pressure doors. If anyone on that lane has a gun, I’ll buy you a berth for the night.'],
+ help:['Elias Rook','Rook to Bellwether. I’ve got the gunboat and the fighters on my scope. Coming across to help.'],
+ dock:['Orla Pike','That’s the last of them. The doors still seal. You can bring your ship inside, stranger. Someone down here wants a look at you.'],
+ greet:['Orla Pike','Keep both hands out where the shift can see them. We watched what you did for us up there. That’s why you’re standing on this side of the pressure door.'],
+ question:['Rowan Quill','I watched you cross the mine field. Before we go any further, who told you to look for me here?'],
+ answer:['Elias Rook','Mara Senet. She’s on Greyhaven. She asked me to bring you back.'],
+ challenge:['Rowan Quill','Mara has no idea where I am. Yesterday a very polite pair came by with an introduction. This morning we had a gunboat. Orla, show him the outer lock.'],
+ stayed:['Orla Pike','We’ve opened that door for people who didn’t have a boarding pass before. I’d be a good deal happier if you had something better than a name.'],
+ stop:['Elias Rook','Wait. The stone you shipped to the university. The one somebody switched for river gravel. Mara has it back.'],
+ receipt:['Elias Rook','Haven’s lift receipt ties the package to the apron. Mara can give you the handwriting on the waybill, right down to the bad date.'],
+ print:['Elias Rook','Mara pressed a print against it under a lamp. There’s a correction on the third line that wasn’t cut by the same hand.'],
+ ask:['Rowan Quill','Where is it? You didn’t come through our mine field with that thing loose in your coat, did you?'],
+ safe:['Elias Rook','It’s with Mara. What she can read gives bearings. What she can’t is the reason I’m standing here.'],
+ agree:['Rowan Quill','Then I’d better come. On one condition. I take my transport and the people who kept me alive here. There’s an instrument aboard I spent half my twenties building. It can’t be replaced.'],
+ sure:['Orla Pike','Your berth at Greyhaven had better have a wide door. That old tub’ll have to breathe in. I’ll put a fighter on either wing.'],
+ rendezvous:['Rowan Quill','Rook, I’m in the armored survey transport. You’ll see us on the far side of the ore loader. Come alongside before we start.'],
+ phase:['Rowan Quill','The Greyhaven hole comes into alignment every few hours. It’s steady just now. I’ve sent the fix. You lead, and we’ll bring the instruments behind you.'],
+ oil:['Orla Pike','That right-hand gauge jumps when the heater cuts in, Doctor. Give it a tap. I meant to show you before we left.'],
+ siege:['Rowan Quill','I’ve lost cruise drive. They’ve got a gunboat across our course. The pumps are turning but we’re not going anywhere.'],
+ screen:['Orla Pike','There’s your disruptor ship, Rook. I’ll take the fighters off the transport. Give that gunboat something else to think about.'],
+ restart:['Rowan Quill','The cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.'],
+ leadAgain:['Orla Pike','Last contact away. Take the lead again, Rook. That window won’t stay open all afternoon.'],
+ block:['Rowan Quill','Three new contacts at the hole. They’re coming through from the other side. We’ll never turn the transport fast enough to follow them.'],
+ clear:['Orla Pike','The hole is yours. Bring the professor through. I’d like to get my own ship clear before they try it again.'],
+ aloneLead:['Rowan Quill','The fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.'],
+ aloneClear:['Rowan Quill','Those three signatures have gone cold. The hole is steady. I can follow you from here.'],
+ lostWing:['Rowan Quill','One berth short on that landing card, Mister Tobin. Someone from Bellwether ought to tell the family before the port posts the list.'],
+ lostPike:['Elias Rook','Orla Pike didn’t make it. Before we get into all that, Doc, give me a name at the mine. I’m not letting anyone there find out from the traffic board.'],
+ home:['Rowan Quill','Greyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.'],
+ pad:['Rowan Quill','You go down first. It’s been a long time since I asked permission to land on a planet under my own name. I want to hear them say it.'],
+ hello:['Tobin','A professor? That’s a first for this shop. What do you teach when there isn’t a squadron after you?'],
+ boast:['Rowan Quill','I spent twenty-three years establishing a chronology of the first settlements. I believe that makes me reasonably qualified to look at a rock.'],
+ shrug:['Tobin','I should hope so. Mind the trolley. There’s someone here who’s had a speech ready for you since Tuesday.'],
+ anger:['Mara Senet','I buried a borrowed coat because your rooms were ash and nobody would give me a name. You could have found a way to tell me, Rowan. Where were you?'],
+ missing:['Rowan Quill','Two of the people who handled your first field print disappeared. I came home and somebody had pulled the lining out of my desk. A man named Krell was waiting by the stairs. He read my name from a list. Yours was on the next page.'],
+ silence:['Mara Senet','So you vanished and left me to work out what I’d done to you. Come here. At least let me see your face.'],
+ forgive:['Rowan Quill','I thought they’d follow a letter straight to your door. I kept writing things in the margins for you when I knew perfectly well I wasn’t going to send them.'],
+ marks:['Kade','You can ask him about those margins later. First, show him what got Kez killed and what Van Esch bought us time to save.'],
+ ink:['Rowan Quill','There it is. May I hold it? I’ve spent years looking at this through tracing paper.'],
+ mine:['Mara Senet','In a moment. I’ve only just got you both back. Put your notebook next to mine so we can see exactly where the marks change.'],
+ knock:['Tobin','Put the lamp out. Two men on the apron. Rook, take them behind the counter. I know what a customer looks like in this rain.'],
+ inquire:['Directorate examiner','We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.'],
+ refuse:['Tobin','This is Greyhaven. You can order an engine part, or you can go and find a Crown magistrate. Nobody goes through that door on your say-so.'],
+ warn:['Directorate examiner','You have a fine business here, Mister Tobin. We can wait outside.'],
+ leave:['Kade','We’ve got the time it takes them to walk round to the back entrance. Doctor, can this Krell of yours keep four people alive for a night?'],
+ next:['Rowan Quill','He offered me shelter beyond the Crown border. I kept the coordinates. Mara, bring both notebooks. This time we go together.']
+};
+const bellTip=[28000,220,-18800],bellPosition=[45600,-480,-27400],bellLamp=[37200,-310,-23900],bellAmbush=[35800,-120,-35600];
+function bellSay(key){const [speaker,line]=bellTalk[key];say(line,speaker,1)}
+function bellRoom(){const st=step();return st?.bellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.bellRoom:null}
+function bellLines(room){
+ return room==='mine'?['greet','question','answer','challenge','stayed','stop',p.quillProof==='receipt'?'receipt':'print','ask','safe','agree','sure']:
+ ['hello','boast','shrug',...(p.mission.lostWatch?.includes(0)?['lostPike']:p.mission.lostWatch?.length?['lostWing']:[]),'anger','missing','silence','forgive','marks','ink','mine','knock','inquire','refuse','warn','leave','next'];
+}
+function showBellRoom(){
+ const room=bellRoom();if(!room)return;
+ const m=p.mission,i=m.bellLine||0,keys=bellLines(room),key=keys[i],[actor,line]=bellTalk[key];
+ mode='station';page='station';lastPortTab='bell';
+ const atDoor=['knock','inquire','refuse','warn'].includes(key),art=room==='mine'?'bellwether-mine':atDoor?'tobin-inquiry':'quill-reunion';
+ setStoryBackdrop(art);
+ const act=(label,k,primary=false)=>button(label,'bell:'+k,primary?'act primary':'act');
+ let buttons=act(i===keys.length-1?'Return to the landing deck':'Continue','next',true);
+ if(key==='stop')buttons=act('Describe the field print','print',true)+(p.havenStone?.evidence==='ticket'?act('Show the lift receipt','receipt'):'');
+ ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';ensurePadFocus();AudioDeck.speak(line,actor);save();
+}
+function bellRoomAction(action){
+ const room=bellRoom();if(!room||lastPortTab!=='bell')return;
+ const m=p.mission,i=m.bellLine||0,lines=bellLines(room);
+ if(lines[i]==='stop'){if(action!=='print'&&!(action==='receipt'&&p.havenStone?.evidence==='ticket'))return;p.quillProof=action}else if(action!=='next')return;
+ if(i<lines.length-1){m.bellLine=i+1;showBellRoom();return}
+ delete m.bellLine;AudioDeck.stopVoice();
+ if(room==='mine'){p.quillAgreed=true;log('Bellwether · Quill is bringing his instruments and the mine crew’s escort to Greyhaven.')}
+ else{p.quillReturned=true;p.mineWatchLost=(m.lostWatch||[]).slice();p.rank=Math.max(12,p.rank||1);log('Greyhaven · Krell warned Quill. The Directorate found Tobin’s shop. We have Krell’s coordinates.')}
+ progressStage();stationPage('concourse');save();
+}
+function bellSector(){
+ if(p.system==='Dublin'){
+  const h=world.find(e=>e.kind==='hole'&&e.destination==='Leeds');if(h)h.pos=[26000,240,-43500];
+  add('waypoint','Bellwether ore tip',bellTip.slice(),{oreTip:true,r:52});
+  const rand=seeded('Bellwether spoil heaps'),bearing=lookAt(bellLamp,bellPosition).basis;
+  for(let i=0;i<35;i++){
+   const along=V.mix(bellTip,bellPosition,rand()),r=18+rand()**2*90;
+   const pos=V.add(along,V.add(V.mul(bearing[0],(i%2?1:-1)*(380+rand()*1080)),V.mul(bearing[1],(rand()-.5)*880)));
+   add('rock','Bellwether copper spoil',pos,{fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:2,good:'Copper'});
+  }
+  // The ore lane and its minefield remain after the miners move the station.
+  for(let j=0;j<10;j++)for(const side of [-1,1]){
+   const chargeId=j*2+(side>0?1:0);if(p.clearedBellCharges?.includes(chargeId))continue;
+   const along=V.mix(bellLamp,bellPosition,j/10),axis=V.basis(Math.atan2(bellPosition[0]-bellLamp[0],bellPosition[2]-bellLamp[2]));
+   add('rangeMine','Unclaimed mining charge',V.add(along,V.add(V.mul(axis[0],side*(180+47*(j%4))),V.mul(axis[1],(j%3-1)*67))),{r:9,scale:6,bellCharge:true,chargeId});
+  }
+  if(p.chapter===5&&p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===5&&p.mission.step>=3)
+   add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,health:1800,maxHealth:1800,shield:190});
+ }
+}
+function detonateBellCharge(e){
+ if(e.dead)return;e.dead=true;(p.clearedBellCharges??=[]).push(e.chargeId);
+ effect3D('detonation',e.pos,40);burst(e.pos,'#ffad61',22,36);sound('explosion');
+ const range=dist(flight.pos,e.pos);if(range<115)takeHit(48*(1-range/115),'explosive');save();
+}
+function hitBellStation(e,damage,shield,kind,credit){
+ if(!e.bellStation||bellLeg()!=='station'||bellState().phase!=='battle')return false;
+ hurt(e,damage,shield,kind,credit);return true;
+}
+function bellLeg(){return step()?.bellFlight}
+function bellState(){
+ const m=p.mission,leg=bellLeg();if(m.bellFlight?.leg!==leg)m.bellFlight={leg,phase:'start',time:0,ships:{},lost:[],heard:[],section:0};
+ return m.bellFlight;
+}
+function bellShip(role){return world.find(e=>!e.dead&&e.bellRole===role)}
+function bellFoes(){return world.filter(e=>!e.dead&&e.bellFoe)}
+function bellPort(){return world.find(e=>e.bellStation&&!e.dead)}
+function bellHole(){return world.find(e=>e.kind==='hole'&&e.destination==='Leeds')}
+function bellMark(label,pos){return world.find(e=>e.bellMark===label)||add('waypoint',label,pos.slice(),{mission:true,bellMark:label,r:30})}
+function bellLane(){const s=bellState();return escapeLane(s.leg==='station'?'Battleship Wager → Bellwether ore tip':'Glasgow Outpost → Leeds',s.section)}
+function bellActor(role,name,model,pos,hp,extra={}){
+ const s=bellState();if(bellShip(role)||s.lost.includes(role))return;
+ const saved=s.ships[role],e=add(extra.bellFoe?'enemy':'traffic',name,pos.slice(),{mission:true,bellRole:role,model,health:hp,maxHealth:hp,shield:extra.bellFoe?42:80,faction:extra.bellFoe?'Rheinland Military':'IMG',gunIndex:extra.bellFoe?5:4,r:8,scale:3,fire:1.3,...extra,...saved});
+ if(saved?.lane){const lane=escapeLane(saved.lane.route,saved.lane.leg);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.mate};delete e.lane}
+}
+function snapshotBell(){
+ const s=p?.mission?.bellFlight;if(!s||s.leg!==bellLeg()||p.system!==p.mission.system)return;
+ const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
+ for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pendingLane:e.pendingLane||null,
+  lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
+ if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
+ if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,route:e.laneRoute,leg:e.laneLeg}}else delete s.transit;
+}
+function resumeBellLane(){
+ const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
+ const e=escapeLane(saved.route,saved.leg);if(e)transit={...saved.motion,e,gate:e.id};
+}
+function bellObjective(){
+ const s=bellState();
+ if(s.leg==='station'){
+  if(s.phase==='start')return bellLane();
+  if(s.phase==='lamp')return bellMark('Bellwether channel light',bellLamp);
+  return s.phase==='battle'?bellFoes()[0]||bellPort():bellMark('Bellwether pressure doors',V.add(bellPosition,[0,180,500]));
+ }
+ if(s.leg==='inbound')return bellLane()||laneRoutePort('Leeds');
+ if(s.phase==='start')return bellShip('quill');
+ if(s.phase==='run')return bellMark('Survey transport rendezvous',bellAmbush);
+ if(s.phase==='ambush'||s.phase==='screen')return bellFoes().find(e=>e.gunboat)||bellFoes()[0]||bellShip('quill');
+ if(s.phase==='approach')return bellMark('Greyhaven hole approach',V.add(bellHole().pos,V.mul(V.unit(V.sub(bellAmbush,bellHole().pos)),540)));
+ return bellHole();
+}
+function selectBell(){const e=bellObjective();if(e)focusId=objectiveId=e.id}
+function bellRaiders(n,at,heavy=false){
+ const key=bellState().phase;
+ if(heavy)bellActor(key+'-gun','Directorate interdiction gunboat',35,V.add(at,[210,35,260]),520,{bellFoe:true,gunboat:true,capital:true,blockadeFoe:true,scale:13,r:30,gunIndex:reliefGunIndex()});
+ for(let i=0;i<n;i++)bellActor(key+'-'+i,'Directorate interceptor '+(i+1),15,V.add(at,[(i%3-1)*150,i%2?70:-50,120+i*88]),112,{bellFoe:true,bellSlot:i});
+}
+function buildBell(){
+ const s=bellState(),m=p.mission,base=s.leg==='inbound'?world.find(e=>e.kind==='hole'&&e.destination==='Dublin')?.pos||flight.pos:bellPosition;
+ if(s.leg==='station'){
+  if(!bellPort())add('station','Bellwether Mine',bellPosition.slice(),{bellStation:true,scale:90,r:98,health:1800,maxHealth:1800,shield:190});
+  bellPort().bellActive=true;
+  if(s.phase==='battle'){
+   if(s.station)[bellPort().health,bellPort().shield]=s.station;
+   bellRaiders(5,V.add(bellPosition,[150,70,350]),true);
+   for(let i=0;i<3;i++)bellActor('mine'+i,'Pike’s mine watch '+(i+1),26,V.add(bellPosition,[i*110-100,45,-140]),250);
+  }
+ }else{
+  bellActor('quill','Quill · Long Measure',12,V.add(base,[180,60,-200]),950,{health:m.quillHull??950,r:16,scale:4.5});
+  for(let i=0;i<2;i++)if(!m.lostWatch?.includes(i))bellActor('pike'+i,i?'Pike’s second escort':'Orla Pike',26,V.add(base,[i?120:-130,80,-60]),320);
+  if(s.phase==='ambush'){bellShip('quill').driveOut=!s.pump;bellRaiders(5,s.contact,true)}
+  if(s.phase==='screen')bellRaiders(3,V.add(bellHole().pos,[0,50,170]));
+ }
+ return bellObjective();
+}
+function bellCall(...keys){const s=bellState(),q=p.mission.bellCalls??=[];for(const key of keys)if(!s.heard.includes(key)){s.heard.push(key);q.push(key)}}
+function speakBell(){
+ const m=p?.mission,q=m?.bellCalls;if(!q?.length||radio?.priority>=1&&radio.time>0)return;
+ while(q.length){const key=q.shift();if(bellTalk[key][0]==='Orla Pike'&&m.lostWatch?.includes(0))continue;bellSay(key);break}
+}
+function setBellPhase(phase){snapshotBell();const s=bellState();s.phase=phase;s.time=0;buildBell();selectBell();save()}
+function exitBellLane(e){
+ if(!bellLeg()||!['station','inbound'].includes(bellLeg())||e!==bellLane())return false;
+ const s=bellState();s.section++;
+ if(!bellLane()){
+  if(s.leg==='inbound'){bellCall('pad');finishBellLeg();return true}
+  bellCall('lead');setBellPhase('lamp');return true;
+ }
+ selectBell();save();return true;
+}
+function boardBellLane(e){if(bellLeg()==='inbound'&&e===bellLane())for(const q of world.filter(a=>a.bellRole&&!a.bellFoe&&!a.dead))q.pendingLane={route:e.laneRoute,leg:e.laneLeg}}
+function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&e===bellHole()}
+function holdBell(e){
+ if(!bellLeg()||p.system!==p.mission.system)return false;
+ if(bellCrossing(e)&&dist(flight.pos,e.pos)<300&&dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000){
+  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;notify('Hold at the hole until the Long Measure joins you.');return true;
+ }
+ if((['gate','hole'].includes(e.kind)&&!bellCrossing(e))||e.kind==='station'||e.kind==='planet'){flight.auto=null;flight.cruise=false;flight.throttle=0;notify(bellOrders()[0]);return true}return false;
+}
+function finishBellLeg(){
+ const m=p.mission,q=bellShip('quill');if(q)m.quillHull=Math.max(1,q.health);
+ for(const e of world.filter(e=>e.bellRole&&!e.bellFoe&&!e.dead)){
+  e.mission=false;e.pastBell=true;delete e.bellRole;const port=bellLeg()==='station'?bellPort():bellLeg()==='inbound'?laneRoutePort('Leeds'):null;
+  if(port){e.routeDestination=port.id;e.routeWait=0}
+ }
+ progressStage();save();
+}
+function bellOpponent(e){
+ const nearestAt=(a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos);
+ if(!e.bellFoe)return e.bellRole==='quill'?null:bellFoes().filter(q=>dist(q.pos,e.pos)<800).sort(nearestAt)[0];
+ if(e.gunboat||e.bellSlot%3===2)return bellShip('quill')||bellPort();
+ return null;
+}
+function moveBell(e,dt){
+ if(e.npcLane&&updateNpcLane(e,dt))return true;
+ if(e.pendingLane){
+  const l=escapeLane(e.pendingLane.route,e.pendingLane.leg);
+  if(l&&dist(e.pos,l.pos)>140){steerPatrol(e,l.pos,520,dt);return true}
+  delete e.pendingLane;if(l&&startNpcLane(e,l))return true;
+ }
+ if(e.gunboat){const victim=bellOpponent(e);if(victim){if(dist(victim.pos,e.pos)>460)steerPatrol(e,victim.pos,48,dt);if(dist(victim.pos,e.pos)<1100)updateDefenseBattery(e,victim,dt)}return true}
+ if(e.bellFoe||bellOpponent(e))return false;
+ if(e.bellRole==='quill'){
+  const s=bellState();
+  if(s.phase==='start'&&s.leg==='convoy'||s.phase==='ambush'&&!s.pump){e.vel=V.mul(e.vel,Math.exp(-dt*2));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true}
+  followWingSlot(e,dt,[-100,35,-150]);return true;
+ }
+ if(e.bellRole.startsWith('mine')){steerPatrol(e,V.add(bellPosition,[50,150,85]),50,dt);return true}
+ followWingSlot(e,dt,[e.bellRole==='pike0'?90:-150,45,-30]);return true;
+}
+function bellLoss(e,credit){
+ if(!e.bellRole&&!e.bellStation||!bellLeg())return false;
+ const s=bellState();
+ if(e.bellRole==='quill'||e.bellStation){
+  const checkpoint=s.leg==='inbound'?(bellLane()?.pos||flight.pos):s.phase==='ambush'?s.contact:['screen','hole'].includes(s.phase)?bellHole().pos:bellPosition;
+  world=world.filter(q=>!q.bellRole&&!q.bellStation);s.ships={};s.lost=[];s.station=null;s.pump=false;s.time=0;
+  delete s.transit;transit=null;delete p.mission.quillHull;flight.pos=V.add(checkpoint,[0,260,-500]);flight.vel=[0,0,0];flight.speed=0;flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];
+  buildBell();for(const ally of world.filter(q=>q.bellRole&&!q.bellFoe&&s.leg!=='station')){
+   const side=ally.bellRole==='quill'?0:ally.bellRole==='pike0'?-110:110;ally.pos=V.add(checkpoint,[side,120,-280]);ally.vel=[0,0,0];
+  }
+  selectBell();save();notify('Convoy checkpoint restored · '+e.name+' was lost');return true;
+ }
+ const role=e.bellRole;s.lost.push(role);delete s.ships[role];
+ if(role.startsWith('pike'))(p.mission.lostWatch??=[]).push(Number(role.slice(-1)));
+ const key=s.leg+'/'+role,paid=p.mission.paidBell??=[];
+ if(credit&&e.bellFoe&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(focusId===e.id||objectiveId===e.id)selectBell();save();return true;
+}
+function updateBell(dt){
+ const s=bellState();s.time+=dt;speakBell();
+ if(s.leg==='station'){
+  if(s.phase==='start'){bellCall('lane');if(s.time>10)bellCall('coat','invitation')}
+  if(s.phase==='lamp'&&dist(flight.pos,bellLamp)<420)setBellPhase('approach');
+  if(s.phase==='approach'&&dist(flight.pos,bellPosition)<2850){setBellPhase('battle');bellCall('mayday','help')}
+  else if(s.phase==='battle'&&!bellFoes().length){bellCall('dock');finishBellLeg()}
+ }else if(s.leg==='convoy'){
+  const q=bellShip('quill');if(!q)return;
+  if(s.phase==='start'){
+   bellCall('rendezvous');if(dist(flight.pos,q.pos)<350&&s.time>3){setBellPhase('run');bellCall('phase','oil')}
+  }else if(s.phase==='run'&&dist(flight.pos,bellAmbush)<950&&dist(q.pos,bellAmbush)<1250){
+   s.contact=q.pos.slice();setBellPhase('ambush');bellCall('siege','screen');
+   effect3D('shield',q.pos,27);q.driveOut=true;
+  }else if(s.phase==='ambush'){
+   if(!s.pump&&!bellShip('ambush-gun')){s.pump=true;q.driveOut=false;bellCall('restart');save()}
+   if(!bellFoes().length){setBellPhase('approach');bellCall(bellShip('pike0')?'leadAgain':'aloneLead')}
+  }else if(s.phase==='approach'&&dist(flight.pos,bellHole().pos)<1600&&dist(q.pos,bellHole().pos)<1850){setBellPhase('screen');bellCall('block')}
+  else if(s.phase==='screen'&&!bellFoes().length){setBellPhase('hole');bellCall(bellShip('pike0')?'clear':'aloneClear')}
+ }else if(s.leg==='inbound')bellCall('home');
+}
+function bellOrders(){
+ const s=bellState(),q=bellShip('quill');
+ if(s.leg==='station')return [({start:'Take the old ore lane.',lamp:'Find the light in the minefield.',approach:'Fly to Bellwether Mine.',battle:'Defend the mine’s pressure doors.'})[s.phase],s.phase==='battle'?bellFoes().length+' hostile contacts · station hull '+Math.ceil((bellPort()?.health||0)/18)+'%':'Keep the channel lights in sight.'];
+ if(s.leg==='inbound')return ['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
+ return [({start:'Meet Quill at the ore loader.',run:'Lead Quill to the survey fix.',ambush:s.pump?'Clear the remaining interceptors.':'Destroy the gunboat disabling Quill’s drive.',approach:'Escort Quill to the Greyhaven hole.',screen:'Drive off the three incoming fighters.',hole:'Take the Greyhaven jump hole.'})[s.phase],'Long Measure hull '+Math.ceil(100*(q?.health||0)/950)+'%'];
+}

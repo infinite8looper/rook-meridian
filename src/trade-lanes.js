@@ -4,7 +4,9 @@
 const authoredLaneRoutes={
  'Cambridge':[['Cambridge','Battleship Broadland'],['Battleship Broadland','gate:Omega-3']],
  'Omega-3':[['gate:Cambridge','Freeport 1']],
- 'Leeds':[['Glasgow Outpost','Leeds']],
+ 'Leeds':[['Glasgow Outpost','Leeds'],['Leeds','gate:New London']],
+ 'New London':[['gate:Leeds','Waterloo Station'],['Waterloo Station','gate:Dublin']],
+ 'Dublin':[['gate:New London','Battleship Blackwater'],['Battleship Wager','Bellwether ore tip']],
  'California':[['California Minor','San Diego Border Station']],
  'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[
@@ -14,7 +16,7 @@ const authoredLaneRoutes={
   ['gate:Colorado','Fort Bush'],['Fort Bush','Battleship Platte']
  ]
 };
-function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||['station','planet'].includes(e.kind)))}
+function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
 function laneCorridor(from,to){
  const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:140))),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));

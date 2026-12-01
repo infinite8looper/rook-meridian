@@ -8,6 +8,7 @@ globalThis.DisplayNames=(()=>{
  const first=['Amber','Slate','Lantern','Brass','Juniper','Silver','Cedar','Cobalt','Ember','Ivory','Sable','Copper','Willow','Glass','Pale','Golden','Crimson','Quiet','Verdant','Indigo'];
  const last=['Reach','Harbor','Crossing','Landing','Spire','Rest','Anchor','Gate','Hollow','Beacon','Cairn','Watch','Basin','Quay','Loom','Crown','Shelter','Step','Hearth','Sound'];
  let n=0;for(const s of Universe.systems)for(const port of s.ports||[]){if(map[port.name])continue;map[port.name]=first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length]+(port.type==='planet'?'':/battleship/i.test(port.name)?' Command':/shipyard/i.test(port.name)?' Shipyard':' Station');n++}
+ map['Battleship Wager']='Battleship Wager';
  map['Barrera Passage']='Sable Passage';
  map.Willard=map['Willard Research Station'].replace(/ Station$/,'');
  map.Silverton='Brasswater';

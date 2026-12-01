@@ -19,6 +19,7 @@ function custodyCameraActive(){
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
 function flightBroadcastName(){
+ if(wagerGridCameraActive())return 'Wager race control · starting grid';
  if(vollCameraActive())return 'Greyhaven approach · Voll’s torpedo run';
  if(returnCameraActive())return 'Copper Reach · naval identification';
  if(witnessCameraActive())return 'Sunward gate · civilian channel';
@@ -27,7 +28,8 @@ function flightBroadcastName(){
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
+ if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
+ else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive())p.mission.witness.manualCamera=true;
  else if(custodyCameraActive())p.mission.customs.manualCamera=true;
@@ -36,6 +38,7 @@ function leaveFlightBroadcast(){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt);
+ if(wagerGridCameraActive())return wagerGridCamera(chase);
  if(vollCameraActive())return vollCamera(chase);
  if(isarBroadcast())return isarExteriorCamera(chase);
  if(returnCameraActive())return returnCamera(chase);

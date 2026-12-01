@@ -16,10 +16,12 @@ function entityRayHit(from,axis,e,margin=0){
  return closest;
 }
 function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
+ for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
+ if(hit?.bellCharge)detonateBellCharge(hit);
+ if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true))return;
  if(hit?.kind==='mine')detonateMine(hit);
  if(hit?.contraband)damageContraband(hit,spec.damage);
  if(hit?.kind==='lane')damageLane(hit,spec.damage);

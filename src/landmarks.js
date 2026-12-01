@@ -513,6 +513,59 @@
     }
     return m;
   }
+  function wagerGallery(){
+    const m=mesh(),brass='#ba9667';
+    box(m,[0,1.08,.20],[1.48,.30,2.46],steel);
+    box(m,[0,1.31,.20],[1.34,.23,2.22],brass);
+    for(const side of [-1,1]){
+      for(let k=0;k<8;k++)box(m,[side*.68,1.31,-.72+k*.26],[.025,.14,.20],ice,.67);
+      for(const z of [-.72,.18,1.08])tube(m,[side*.58,.18,z],[side*.69,1.04,z],.09,.05,charcoal,6);
+    }
+    box(m,[0,1.45,.20],[1.47,.07,2.40],dark);
+    tube(m,[0,1.46,-.6],[0,2.17,-.6],.036,.017,brass,6);
+    return m;
+  }
+  function bellOreWorks(){
+    const m=mesh(),oxide='#996c4b',yellow='#e0aa50';
+    box(m,[0,-.20,1.42],[1.12,.09,.85],steel);
+    box(m,[0,.01,1.10],[.73,.39,.03],dark);
+    for(const side of [-1,1]){
+      box(m,[side*.41,.02,1.13],[.09,.49,.14],oxide);
+      for(let k=0;k<4;k++)box(m,[side*.41,-.15+k*.11,1.21],[.062,.035,.018],yellow,.6);
+      tube(m,[side*.65,.47,-.48],[side*1.52,.63,.63],.075,.075,oxide,6);
+      tube(m,[side*.75,.08,-.47],[side*1.52,.63,.63],.055,.045,titanium,6);
+      tube(m,[side*1.52,.63,.63],[side*1.52,.16,.63],.019,.019,dark,5);
+      box(m,[side*1.52,.08,.63],[.23,.14,.22],yellow);
+      for(let i=0;i<3;i++)box(m,[side*.88,.33,-.62+i*.3],[.28,.25,.24],i%2?oxide:charcoal);
+    }
+    tube(m,[0,.69,-.5],[0,1.32,-.5],.15,.12,oxide,10);
+    tube(m,[0,1.29,-.5],[0,1.37,-.5],.15,.15,yellow,10);
+    return m;
+  }
+  function miningCharge(){
+    const m=mesh();
+    tube(m,[0,-.6,0],[0,.45,0],.64,.64,charcoal,8);
+    tube(m,[0,.45,0],[0,.68,0],.64,.35,steel,8);
+    for(let i=0;i<8;i++){const angle=TAU*i/8;
+      tube(m,radial(angle,.48,.12),radial(angle,1.15,i%2?-.23:.28),.12,.055,titanium,6);
+    }
+    box(m,[0,.73,0],[.23,.11,.23],amber,.9);return m;
+  }
+  function wagerFrame(){
+    const m=mesh(),corner=(i,r,z)=>[Math.sin(i*TAU/8)*r,Math.cos(i*TAU/8)*r,z];
+    for(let i=0;i<8;i++){
+      const a=i,b=i+1;
+      tube(m,corner(a,1.082,-.025),corner(b,1.082,-.025),.018,.018,'#756144',6);
+      tube(m,corner(a,1.082,.025),corner(b,1.082,.025),.013,.013,'#98937e',6);
+      for(let j=0;j<5;j++){
+        const ends=[corner(a,1.082,j%2?.025:-.025),corner(b,1.082,j%2?.025:-.025)];
+        const start=add(ends[0],scale(sub(ends[1],ends[0]),j/5)),next=add(start,scale(sub(ends[1],ends[0]),.2));
+        next[2]=-start[2];tube(m,start,next,.007,.007,'#bba880',4);
+      }
+      box(m,corner(a,1.082,0),[.08,.08,.08],charcoal);
+    }
+    return m;
+  }
   function surveyCollar(quarter){
     const m=mesh(),point=(angle,radius,z)=>[radius*Math.cos(angle),radius*Math.sin(angle),z];
     for(let i=quarter*4;i<(quarter+1)*4;i++){
@@ -551,5 +604,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({surveyCollar,wickSurvey,collectionStation,margravine,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,margravine,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

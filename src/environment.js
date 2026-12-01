@@ -7,7 +7,7 @@ const EnvironmentZones={
  'California':[['Cinder Veil','gas',[-2250,0,-1650],900],['Sable Passage','nebula',[1400,680,14500],7200]],
  'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
- 'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850]],
+ 'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850],['Wager tailings','dust',[23450,630,-12730],12200],['Bellwether spoil field','dust',[40600,-320,-25500],10800]],
  'New Tokyo':[['Winter Debris','minefield',[-2100,120,-1750],950]],
  'Hokkaido':[['Pale Drift','nebula',[-1750,150,-1400],1250]],
  'New Berlin':[['Forge Exhaust','gas',[-2150,0,-1650],1000]],
@@ -45,7 +45,7 @@ function populateLanternIce(){
   }
  }
 }
-function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
+function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
 function sensorVisible(e){if(!e||e.dead||e.docked||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);sound('explosion');const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}

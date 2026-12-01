@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3766320630,
+  "record": {
+    "key": "Directorate examiner\nWe understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "line": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "speaker": "Directorate examiner",
+    "text": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    },
+    "audition_seed": 3766320630
+  }
+}
