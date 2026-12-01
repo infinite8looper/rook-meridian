@@ -76,3 +76,7 @@ The misleading acquisition timer was removed. HUD readiness and launch checks no
 ## Projectile collision audit
 
 Player and NPC projectiles now sweep their travel segment and resolve the nearest surface. NPC shots are blocked by stations, planets, rocks and wrecks, and cannot pass through an intervening ship to hit a selected target. The firing ship is excluded from its own shots. Projectile travel is clamped to remaining lifetime; collision results no longer depend on world entity insertion order. Tests compare beam/projectile station-cover behavior. Hull collision shapes remain spheres, and turret/ship component geometry still needs a separate fidelity pass.
+
+## Weapon-bank controls
+
+The flight HUD includes an expandable list of mounted guns and turrets with armed/standby buttons, arm-all and standby-all controls. Number keys 1–9 toggle guns; Shift+1–9 toggles turrets. Standby slots persist in pilot saves across jumps, and refitting clears old slot selections. The panel does not rebuild its markup on every HUD tick when state is unchanged. Pointer and wheel handling excludes the panel from steering/throttle input. Browser layout, scrolling and controller focus remain unverified while preview access is unavailable.

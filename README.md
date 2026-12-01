@@ -34,6 +34,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Map / contacts / pause | M / L / F1 |
 | Cockpit / rear view | F5 / hold V |
 | Turret view (equipped hulls) | U; mouse rotates aim |
+| Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings.
 

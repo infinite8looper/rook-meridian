@@ -116,7 +116,7 @@ function burst(pos,color,n=16,force=53){for(let i=0;i<n;i++){let v=V.unit([Math.
 function weaponArcAllows(axis,turret,slot){return turret?V.dot(axis,flight.direction[1])*(slot%2?-1:1)>=-.06:V.dot(axis,flight.direction[2])>=.5}
 function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame();let fired=false,warm=false;
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
- for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>ship().weaponClass||i>=(turret?ship().turrets:ship().mounts)||flight.muted?.[key]||(timers[key]||0)>simTime||flight.energy<g.energy)continue;
+ for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>ship().weaponClass||i>=(turret?ship().turrets:ship().mounts)||!weaponEnabled(key)||(timers[key]||0)>simTime||flight.energy<g.energy)continue;
  const origin=turret?V.add(flight.pos,V.add(V.mul(flight.direction[1],i%2?-3:3),V.mul(flight.direction[0],(Math.floor(i/2)%2?1:-1)*2))):muzzleWorld(frame,(i-(items.length-1)/2)*1.45);
  const solution=aimAt(frame,g,origin),axis=V.unit(V.sub(solution.hit,origin));if(!weaponArcAllows(axis,turret,i))continue;
  flight.energy-=g.energy;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600,distance=Math.min(g.range,dist(solution.hit,origin)),endpoint=V.add(origin,V.mul(axis,distance));

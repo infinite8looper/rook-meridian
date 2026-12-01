@@ -149,3 +149,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Test hit ordering independently of world entity insertion order.
 - [ ] Visually play-test firing around station/asteroid cover and formations.
 - [ ] Replace spherical ship collision approximations with authored component geometry.
+
+## Weapon-bank controls
+
+- [x] Show mounted gun/turret armed states in an expandable flight HUD list.
+- [x] Add click toggles, arm-all/standby-all and separate turret keyboard shortcuts.
+- [x] Persist standby state across jumps and save/reload; clear stale choices after refitting.
+- [x] Exclude weapon-panel pointer/wheel input from steering and throttle.
+- [ ] Visually test panel size, scrolling, focus and controller access at multiple resolutions.
