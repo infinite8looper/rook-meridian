@@ -570,3 +570,12 @@ test('jump passage velocity matches rendered movement and destination release po
  const run=game();run(`let portal=world.find(e=>e.kind==='gate');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let path=transit;let error=Math.max(...[path.entry,path.passage].map(part=>{let age=part.duration*.4,e=1e-5;return dist(playerLanePose(part,age).vel,V.mul(V.sub(playerLanePose(part,age+e).pos,playerLanePose(part,age-e).pos),1/(2*e)))}));let destination=portal.destination;updateTransit(path.align+path.duration)`);
  assert.ok(run('error')<1e-5);assert.equal(run('p.system'),run('destination'));assert.equal(run('transit'),null);assert.equal(run('flight.speed'),60);assert.ok(run('V.dot(flight.vel,flight.direction[2])')>59.9);assert.equal(run(finite),true);
 });
+
+test('jump tunnel stays opaque and phase-continuous through the system handoff',()=>{
+ const run=game();run(`let portal=world.find(e=>e.kind==='gate');flight.pos=V.add(portal.pos,[0,0,-90]);transitStart(portal);let duration=transit.align+transit.duration;let entryOpacity=jumpPresentation().opacity;updateTransit(duration-1e-6);let before=jumpPresentation();updateTransit(1e-6);let after=jumpPresentation()`);
+ assert.equal(run('entryOpacity'),0);assert.equal(run('before.opacity'),1);assert.equal(run('after.opacity'),1);assert.ok(run('Math.abs(before.phase-after.phase)')<.00001);
+ run('updateFlight(.15)');assert.equal(run('jumpPresentation().opacity'),1);run('updateFlight(.425)');assert.ok(Math.abs(run('jumpPresentation().opacity')-.5)<1e-8);run('updateFlight(.425)');assert.equal(run('jumpPresentation()'),null);
+});
+test('jump presentation clears on a fresh world and never covers trade lanes',()=>{
+ const run=game();run(`jumpArrival={age:.2,phase:2,hole:false};spawnLocal();transitStart(world.find(e=>e.kind==='lane'))`);assert.equal(run('jumpPresentation()'),null);assert.equal(run('jumpArrival'),null);
+});

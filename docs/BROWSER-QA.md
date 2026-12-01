@@ -144,3 +144,11 @@ Jump gates and holes now preserve incoming velocity when guidance takes control.
 Tests cover gate/hole entry position and velocity, orientation at time zero, continuity across the approach/passage join, analytic velocity versus sampled movement, exact-duration completion and forward destination release. The system scene still changes at jump completion: an authored hyperspace tunnel and arrival presentation remain unfinished.
 
 A timed WebGL browser run sampled the real game loop every 550 ms: approach/passage speeds progressed through approximately 50, 40, 56, 87, 100, 95 and 72 m/s, followed by the destination system at 60 m/s. Every sampled position and velocity was finite. This verifies runtime progression, not full-speed visual fidelity to the original game.
+
+## Jump tunnel and arrival reveal
+
+A renderer-independent tunnel now fades over the portal passage, reaches full opacity before the system swap, holds for 150 ms after arrival, then reveals the destination over 850 ms. Ring/streak animation phase continues across the handoff. World target labels, lead markers and radar fade with the exterior; cockpit and DOM flight controls remain available. The visual state clears when a fresh world loads and does not apply to trade lanes.
+
+Tests verify opacity/phase continuity, timed reveal, reset behavior and lane exclusion. Browser smoke renders the exact frames before and after the handoff and checks that a corner pixel is fully opaque in each, alongside the destination and presentation state. A WebGL tunnel frame was visually inspected. This procedural presentation is an interim replacement for the exposed scene cut, not a claim of matching the original cinematic tunnel or authored arrival choreography.
+
+![Jump tunnel](screenshots/jump-tunnel.png)

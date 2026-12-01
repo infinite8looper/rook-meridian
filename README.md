@@ -70,6 +70,8 @@ Captured from the expansion branch in Chrome at 1440 × 900 after restoring the 
 
 ![Interactive ship dealer](docs/screenshots/dealer.png)
 
+![Jump tunnel covering the system transition](docs/screenshots/jump-tunnel.png)
+
 ## Development and GitHub Pages
 
 No package installation or runtime backend is required. Node.js 22+ is used for checks and packaging:

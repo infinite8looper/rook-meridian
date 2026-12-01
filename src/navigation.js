@@ -1,5 +1,5 @@
 'use strict';
-let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0;
+let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0,jumpArrival=null;
 function standing(faction){return factionStanding(faction)}
 function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
@@ -27,7 +27,7 @@ function transitStart(e){if(transit||warp)return;rememberLocation(e);if(laneOffl
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const pose=t.age<t.align?playerLanePose(t.entry,t.age):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/t.align,0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
  for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
  const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
@@ -36,7 +36,7 @@ function portalVFX(w,h){const g=pen;g.save();
  for(let arm=0;arm<4;arm++){g.beginPath();for(let j=0;j<70;j++){const t=j/69,a=t*5.2+arm*Math.PI/2,r=radius*(.12+.76*t),x=Math.cos(a)*r,y=Math.sin(a)*r*.72;if(j)g.lineTo(x,y);else g.moveTo(x,y)}g.strokeStyle='rgba(178,140,255,.45)';g.lineWidth=Math.max(1,radius*.018);g.stroke()}g.restore();
  }
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
- g.restore();
+ g.restore();drawJumpTunnel(w,h);
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
  return '<span class="minilabel">'+esc(hostile?'Combat tracking':localLabels(e.kind))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanned?'<small>CARGO · '+esc(npcCargoText(e))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>SHIELD '+s+' &nbsp; HULL '+h+'%</small>')+(['salvage','wreck'].includes(e.kind)?button('Tractor target','tractortarget','smallBtn','Shift+B · Recover only this target',d>fieldRange(e)||!!transit||!!warp||!!e.salvaged):'')}
@@ -196,4 +196,21 @@ function localCourseGuides(){
   guides.push({entity:exit,number:number+1,action:'Lane exit'});number+=2;
  }
  guides.push({entity:getE(course.destination),number,action:'Destination'});return guides;
+}
+
+
+function jumpPresentation(){
+ if(transit&&!transit.lane){const age=Math.max(0,transit.age-transit.align);return {opacity:smoothStep(clamp(age/(transit.duration*.72),0,1)),phase:age,hole:transit.hole};}
+ if(jumpArrival)return {opacity:1-smoothStep(clamp((jumpArrival.age-.15)/.85,0,1)),phase:jumpArrival.phase+jumpArrival.age,hole:jumpArrival.hole};
+ return null;
+}
+function drawJumpTunnel(w,h){
+ const state=jumpPresentation();if(!state||state.opacity<=0)return;
+ const g=pen,cx=w*.5,cy=h*.47,radius=Math.hypot(w,h)*.65;
+ g.save();g.globalAlpha=state.opacity;
+ const glow=g.createRadialGradient(cx,cy,0,cx,cy,radius);
+ glow.addColorStop(0,'#d2e7fa');glow.addColorStop(.09,state.hole?'#7865ae':'#507bb0');glow.addColorStop(.4,'#182440');glow.addColorStop(1,'#050a16');g.fillStyle=glow;g.fillRect(0,0,w,h);
+ for(let i=0;i<32;i++){const q=(i/32+state.phase*.55)%1,r=12+radius*q*q;g.strokeStyle='rgba(145,190,255,'+(.025+.12*q)+')';g.lineWidth=1+q*3;g.beginPath();g.ellipse(cx,cy,r,r*.78,state.phase*.08,0,Math.PI*2);g.stroke();}
+ for(let i=0;i<48;i++){const angle=i*2.39996+state.phase*.035,q=(i*.317+state.phase*.65)%1,r=radius*q*q;g.strokeStyle='rgba(188,215,255,'+q*.65+')';g.lineWidth=.5+q*2;g.beginPath();g.moveTo(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r*.78);g.lineTo(cx+Math.cos(angle)*(r+30*q),cy+Math.sin(angle)*(r+30*q)*.78);g.stroke();}
+ g.restore();
 }
