@@ -222,3 +222,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add damaged ambient NPC fleeing/charging/cruise and symmetric disruption.
 - [ ] Extend coordinated NPC pursuit, ordinary cruise travel and authored mission escape behavior.
 - [ ] Verify interception and countdown feedback in browser combat.
+
+## Escort reliability pass
+
+- [x] Unify projectile, beam, mine and environmental escort damage.
+- [x] Fail destroyed procedural escort jobs once; retain story checkpoint retries.
+- [x] Persist escort hull health and progress across objective reconstruction.
+- [x] Test serialization, stage changes and repeated hits on removed escorts.
+- [ ] Visually play through escort success, contract loss and story retry.

@@ -1,0 +1,11 @@
+'use strict';
+function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};const key=m.step+':'+m.n;if(m.escortState?.key!==key)m.escortState={key,health:150,progress:0};return m.escortState}
+function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
+function damageEscort(e,damage){if(!e||e.dead||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
+ e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);sound('explosion');
+ if(e.mission&&step()?.kind==='escort'){
+  if(p.mission.source==='job')failContract('The escorted ship was destroyed.');
+  else{delete p.mission.escortState;buildStage(true);notify('Convoy lost. Formation checkpoint restored.');save()}
+ }
+ return true;
+}
