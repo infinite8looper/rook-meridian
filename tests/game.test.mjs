@@ -497,3 +497,21 @@ test('perishables continue decaying in a trade lane and never become negative',(
 test('selling the last perishable resets freshness for a later purchase',()=>{
  const run=game();run(`p.port=sys().base;mode='station';p.cargo={'Luxury Food':2};p.cargoAge={'Luxury Food':75};counter.type='goods';counter.selected.goods=U.goods.findIndex(g=>g.name==='Luxury Food');counter.stock='hold';counter.qty=2;refreshCounter=()=>{};checkout('transact')`);assert.equal(run('p.cargo["Luxury Food"]'),0);assert.equal(run('p.cargoAge["Luxury Food"]'),undefined);
 });
+
+
+const namedSaveFixture=`let disk=new Map();localStorage.getItem=key=>disk.get(key)||null;localStorage.setItem=(key,value)=>disk.set(key,value);localStorage.removeItem=key=>disk.delete(key);save=()=>localStorage.setItem(slotKey(p.slot),JSON.stringify(p));p.port=sys().base;mode='station';mountViewer=()=>{};`;
+test('named saves are independent snapshots and loading retains the replaced pilot',()=>{
+ const run=game();run(namedSaveFixture+`p.credits=1234;p.cargo={Water:3};createNamedPilotSave('Before refit');let id=namedPilotSaves()[0].id;p.credits=5678;p.cargo.Water=8;loadNamedPilotSave(id)`);
+ assert.equal(run('p.credits'),1234);assert.equal(run('p.cargo.Water'),3);assert.equal(run('mode'),'station');assert.equal(run('recoveryPilotSave().pilot.credits'),5678);assert.equal(run('namedPilotSaves().length'),1);
+ run(`loadNamedPilotSave('recovery')`);assert.equal(run('p.credits'),5678);assert.equal(run('recoveryPilotSave().pilot.credits'),1234);
+});
+test('named saves require docking enforce capacity and preserve other records on deletion',()=>{
+ const run=game();run(namedSaveFixture+`p.port=null;mode='flight'`);assert.equal(run(`createNamedPilotSave('Unsafe')`),false);run(`p.port=sys().base;mode='station';for(let i=0;i<20;i++)createNamedPilotSave('Save '+i)`);assert.equal(run(`createNamedPilotSave('Overflow')`),false);assert.equal(run('new Set(namedPilotSaves().map(row=>row.id)).size'),20);run('deleteNamedPilotSave(namedPilotSaves()[0].id)');assert.equal(run('namedPilotSaves().length'),19);
+});
+test('invalid or unreadable named saves cannot replace an active pilot',()=>{
+ const run=game();run(namedSaveFixture+`localStorage.setItem(namedSavesKey,JSON.stringify([{id:'bad',name:'bad',pilot:{slot:'free'}}]));let current=p`);assert.equal(run('namedPilotSaves().length'),0);assert.equal(run(`loadNamedPilotSave('bad')`),false);assert.equal(run('p===current'),true);run(`localStorage.setItem=()=>{throw Error('quota')}`);assert.equal(run(`createNamedPilotSave('Quota')`),false);
+});
+test('failure to store a recovery checkpoint leaves the active slot untouched',()=>{
+ const run=game();run(namedSaveFixture+`p.credits=1234;createNamedPilotSave('Old');let id=namedPilotSaves()[0].id;p.credits=5678;save();const write=localStorage.setItem;localStorage.setItem=(key,value)=>{if(key===recoverySaveKey)throw Error('quota');write(key,value)}`);
+ assert.equal(run('loadNamedPilotSave(id)'),false);assert.equal(run('readStore(slotKey(p.slot),null).credits'),5678);assert.equal(run('p.credits'),5678);
+});

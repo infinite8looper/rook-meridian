@@ -114,3 +114,7 @@ The tractor browser fixture now clicks the actual **Tractor target** button with
 Tests cover independent flat-rate losses, pause/dock behavior, saved freshness, jettison/recovery, loose canister decay, lane travel and clearing the freshness clock after selling the last unit. The browser smoke check starts cargo just before spoilage, observes a loss through the real game loop, then verifies that opening the cargo manifest pauses its clock and displays freshness. The cargo manifest was visually inspected. Exact stock-game intervals remain unaudited.
 
 ![Cargo freshness](screenshots/cargo-freshness.png)
+
+## Named pilot checkpoints
+
+Tests verify snapshot independence, restore/recovery swapping, docking restrictions, the 20-record cap, unique IDs, deletion isolation, malformed records and storage failures before replacement. Browser smoke checks create a checkpoint through its input/button, change the active pilot, load the snapshot, verify recovery values, and delete the test checkpoint. Both renderer modes pass this flow. The save manager was visually inspected. Checkpoints rebuild the local world on load; they do not serialize every NPC or projectile.

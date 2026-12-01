@@ -36,3 +36,5 @@ a{color:#a5def0;text-decoration-thickness:1px;text-underline-offset:3px}a.smallB
 .weapon-mount{text-align:left;padding:7px 9px;font-size:12px;display:grid;gap:3px;width:100%}
 .weapon-mount small{font-size:10px}.weapon-mount.armed{border-color:#86e6ec70}.weapon-mount.standby{opacity:.6}
 .bank-actions{display:flex;gap:5px;margin-top:5px}
+
+#saveName{min-height:40px;width:min(360px,100%);padding:9px 12px;background:#091722;color:var(--text,#f3f3ef);border:1px solid #78909b75;border-radius:3px}#saveName::placeholder{color:#a8bdc9}

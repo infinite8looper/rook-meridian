@@ -81,6 +81,10 @@ try{
  assert.equal(await evaluate('mode'),'approach');
  for(let i=0;i<90;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
- assert.equal(await evaluate('lastPortTab'),'ships');assert.deepEqual(exceptions,[]);
+ assert.equal(await evaluate('lastPortTab'),'ships');
+ await evaluate(`openPage('saves');document.querySelector('#saveName').value='Browser smoke checkpoint';document.querySelector('[data-action="savepilot"]').click();let smokeSaveId=namedPilotSaves()[0].id,smokeSaveCredits=p.credits;p.credits+=777;document.querySelector('[data-action="loadpilot:'+smokeSaveId+'"]').click()`);
+ assert.equal(await evaluate('p.credits===smokeSaveCredits'),true);assert.equal(await evaluate('recoveryPilotSave().pilot.credits===smokeSaveCredits+777'),true);
+ await evaluate(`openPage('saves');document.querySelector('[data-action="deletepilot:'+smokeSaveId+'"]').click()`);assert.equal(await evaluate('namedPilotSaves().some(row=>row.id===smokeSaveId)'),false);
+ assert.deepEqual(exceptions,[]);
  console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

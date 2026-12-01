@@ -12,7 +12,7 @@ function keyFlight(code,e){
  default:if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
-document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input[type=search]')||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
  if(mode==='flight'){if(['Tab','Space','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1','F2','F3','F4','F5','F6'].includes(code))e.preventDefault();keys.add(code);if(!e.repeat){AudioDeck.unlock();keyFlight(code,e)}}
  else if(mode==='approach'){if(code==='Escape'||code==='Enter'){e.preventDefault();finishApproach()}}else if(mode==='cine'){if(code==='Enter'||code==='Space'||code==='Escape'){e.preventDefault();if(!e.repeat)advanceScene(code==='Escape')}}
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
