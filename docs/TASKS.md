@@ -351,3 +351,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Handle manual disengagement, lane disruption and leader loss.
 - [x] Verify a timed coupling-to-following sequence in Chrome.
 - [ ] Extend convoy coordination and formation continuity across multi-pair routes, docking and jumps.
+
+## Multi-pair route planner
+
+- [x] Compare complete lane itineraries with direct flight using positive route costs and coupling overhead.
+- [x] Exclude disabled/completed pairs and verify traversal of a two-pair itinerary to its destination.
+- [ ] Author richer system lane networks and compare their placement with the original atlas.

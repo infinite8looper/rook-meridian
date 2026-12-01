@@ -302,3 +302,22 @@ test('manual lane disengagement leaves the leader traveling and cannot recouple 
 test('loss of a lane formation leader releases control without nonfinite motion',()=>{
  const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);updateFlight(.1);leader.dead=true;updateFlight(.01)`);assert.equal(run('transit'),null);assert.equal(run('flight.auto'),null);assert.equal(run('flight.pos.every(Number.isFinite)&&flight.vel.every(Number.isFinite)'),true);
 });
+
+
+const multiLaneFixture=`world=[];let port=add('station','Destination',[0,0,10000],{r:50}),a=add('lane','A',[0,0,100],{r:42}),b=add('lane','B',[3000,0,0],{r:42}),c=add('lane','C',[3000,0,100],{r:42}),d=add('lane','D',[0,0,9900],{r:42});a.mate=b.id;b.mate=a.id;c.mate=d.id;d.mate=c.id;let trader=add('traffic','Trader',[0,0,0],{r:6,model:0,yaw:0,vel:[0,0,0]});`;
+test('NPC route planning finds a beneficial multi-pair path instead of a greedy direct entry',()=>{
+ const run=game();run(multiLaneFixture);assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[a.id,c.id].join()'));assert.equal(run('npcRouteLane(trader,port).id'),run('a.id'));
+ run('world.reverse()');assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[a.id,c.id].join()'));
+});
+test('multi-pair routes replan around disabled lanes and exclude completed pairs',()=>{
+ const run=game();run(multiLaneFixture+'damageLane(a,999)');assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[c.id].join()'));
+ run('a.disabledUntil=0;trader.pos=b.pos.slice();trader.routeLaneUsed=[a.id,b.id]');assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[c.id].join()'));
+ run('damageLane(c,999)');assert.equal(run('npcLanePlan(trader,port).entries.length'),0);
+});
+test('lane route planning rejects detours and unnecessary coupling overhead',()=>{
+ const run=game();run(multiLaneFixture+'port.pos=[0,0,200]');assert.equal(run('npcLanePlan(trader,port).entries.length'),0);assert.equal(run('npcLanePlan(trader,port).cost'),200);
+});
+test('ambient traffic traverses two selected lane pairs and reaches the final destination',()=>{
+ const run=game();run(multiLaneFixture+`port.pos=[0,0,11000];add('station','Origin',[-1000,0,-1000],{r:50});trader.routeDestination=port.id;let entries=[];for(let i=0;i<120*90&&!trader.routeWait;i++){const prior=trader.npcLane;if(!updateNpcLane(trader,1/120))updateNpcRoute(trader,1/120);if(!prior&&trader.npcLane)entries.push(trader.npcLane.entry)}`);
+ assert.equal(run('entries.join()'),run('[a.id,c.id].join()'));assert.ok(run('trader.routeWait')>0);assert.ok(run('dist(trader.pos,port.pos)')<200);
+});

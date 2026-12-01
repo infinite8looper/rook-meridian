@@ -45,14 +45,25 @@ function updateNpcRoute(e,dt){
 }
 
 
-function npcRouteLane(e,destination){
- const direct=dist(e.pos,destination.pos);let best=null,cost=direct-300;
- for(const entry of world){const exit=getE(entry.mate);if(entry.kind!=='lane'||entry.dead||!exit||laneOffline(entry)||(e.routeLaneUsed||[]).includes(entry.id))continue;
-  const estimate=dist(e.pos,entry.pos)+dist(entry.pos,exit.pos)*.12+dist(exit.pos,destination.pos);
-  if(estimate<cost){cost=estimate;best=entry;}
+function npcLanePlan(e,destination){
+ const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
+ const nodes=[{pos:e.pos},destination,...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
+ const index=new Map(lanes.map((o,i)=>[o.id,i+2]));
+ for(let step=0;step<nodes.length;step++){
+  let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||cost[i]<cost[current]))current=i;
+  if(current<0||!Number.isFinite(cost[current])||current===1)break;visited.add(current);
+  for(let next=1;next<nodes.length;next++){if(next===current||visited.has(next))continue;
+   const distance=dist(nodes[current].pos,nodes[next].pos),lane=current>=2&&index.get(nodes[current].mate)===next;
+   // Equivalent cruise-distance cost, including coupling overhead. All edges
+   // are positive, so a shortest route cannot loop back through a lane pair.
+   const estimate=cost[current]+(lane?distance*.12+150:distance);
+   if(estimate<cost[next]){cost[next]=estimate;previous[next]={from:current,lane};}
+  }
  }
- return best;
+ const entries=[];for(let at=1;previous[at];){const edge=previous[at];if(edge.lane)entries.unshift(nodes[edge.from].id);at=edge.from;}
+ return cost[1]<dist(e.pos,destination.pos)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(e.pos,destination.pos)};
 }
+function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
 function startNpcLane(e,entry){
  const exit=getE(entry.mate);if(!exit||laneOffline(entry))return false;
  const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
