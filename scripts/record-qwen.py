@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Record repeatable dialogue candidates using a previously auditioned synthetic voice."""
+import argparse
+import hashlib
+import html
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit'
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--speaker', default='Elias Rook')
+    parser.add_argument('--limit', type=int, default=3)
+    parser.add_argument('--references', type=Path, default=ROOT/'docs'/'voice-auditions')
+    parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-recordings')
+    parser.add_argument('--dry-run', action='store_true')
+    args = parser.parse_args()
+    records = json.loads((ROOT/'assets/voice-catalog.json').read_text())
+    identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
+    records = [r for r in records if r['profile']['id']==identity][:max(0,args.limit)]
+    if not records: raise SystemExit('No dialogue matched')
+    references = {}
+    for r in records:
+        identity = r['profile']['id'];slug = identity.lower().replace(' ','-')
+        meta = json.loads((args.references/(slug+'.json')).read_text())
+        audio = args.references/(slug+'.mp3')
+        if meta['record']['profile']['id']!=identity: raise ValueError('Reference identity mismatch')
+        references[identity] = (audio,meta['record']['text'],hashlib.sha256(audio.read_bytes()).hexdigest())
+    if args.dry_run:
+        print(json.dumps([{'key':r['key'],'speaker':r['profile']['id'],'text':r['text'],'reference_sha256':references[r['profile']['id']][2]} for r in records],indent=2));return
+    import mlx.core as mx
+    import numpy as np
+    import soundfile as sf
+    from huggingface_hub import snapshot_download
+    from mlx_audio.tts.utils import load_model
+    snapshot = snapshot_download(MODEL)
+    model = load_model(snapshot)
+    args.output.mkdir(parents=True,exist_ok=True)
+    metadata_path = args.output/'takes.json'
+    metadata = json.loads(metadata_path.read_text()) if metadata_path.exists() else {}
+    cards=[]
+    for r in records:
+        name=hashlib.sha256(r['key'].encode()).hexdigest()[:20]
+        seed=int(name[:8],16);identity=r['profile']['id'];reference,reftext,refhash=references[identity]
+        recipe={'engine':'qwen3-tts','model':MODEL,'revision':Path(snapshot).name,'seed':seed,'speaker':identity,'text':r['text'],'reference_sha256':refhash,'reference_text':reftext}
+        destination=args.output/(name+'.mp3')
+        if metadata.get(name+'.mp3')!=recipe or not destination.exists():
+            mx.random.seed(seed);print('Recording '+identity+' / '+name,flush=True)
+            results=list(model.generate(text=r['text'],ref_audio=str(reference),ref_text=reftext,lang_code='English',max_tokens=1800))
+            samples=np.concatenate([np.asarray(result.audio) for result in results])
+            if not np.isfinite(samples).all() or len(samples)<2400: raise ValueError('Invalid audio')
+            wav=args.output/(name+'.wav');sf.write(str(wav),samples,results[0].sample_rate)
+            partial=args.output/(name+'.partial.mp3')
+            subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(wav),'-af','loudnorm=I=-18:TP=-2:LRA=7','-b:a','128k',str(partial)],check=True)
+            partial.replace(destination);metadata[name+'.mp3']=recipe
+            metadata_path.write_text(json.dumps(metadata,indent=2)+'\n')
+        cards.append('<article><p>'+html.escape(r['text'])+'</p><audio controls src="'+name+'.mp3"></audio></article>')
+    (args.output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Voice consistency audition</title><style>body{max-width:800px;margin:40px auto;font:18px system-ui}article{margin:30px 0}audio{width:100%}</style><h1>'+html.escape(args.speaker)+' — reference voice test</h1>'+''.join(cards))
+    print('Candidates ready: '+str(args.output/'index.html'),flush=True)
+
+if __name__=='__main__':main()

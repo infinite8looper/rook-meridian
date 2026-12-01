@@ -63,3 +63,16 @@ The first run downloads the [MLX Qwen3-TTS VoiceDesign model](https://huggingfac
 Audition acting, pronunciation and pacing before selecting references for the full cast. VoiceDesign auditions alone do not guarantee identity consistency across hundreds of lines; production should reuse chosen reference recordings with a compatible Base voice-cloning model. The model and inference environment remain outside the GitHub Pages build. Only finished audio files belong in the deployed game.
 
 Four generated auditions and their preview counterparts are checked in under [voice-auditions/index.html](voice-auditions/index.html). Candidate durations are 4.8–6.96 seconds at 24 kHz; samples are finite and the WAV masters do not clip. These checks establish valid audio files, not good acting or correct pronunciation. The game still uses its existing previews pending audition review and consistent-reference production.
+
+### Reference-based recording
+
+`scripts/record-qwen.py` uses a matching character audition plus its exact transcript with Qwen3's Base model. Generate a small consistency test before recording a full character:
+
+```sh
+python3 scripts/record-qwen.py --speaker Rook --limit 3 --dry-run
+HF_HOME=/tmp/rook-hf-cache /tmp/rook-voice-env/bin/python scripts/record-qwen.py --speaker Rook --limit 3
+```
+
+Candidates stay in `voice-production/qwen-recordings/`, separate from the shipped game. The generated comparison page contains each line; `takes.json` records the Base model revision, seed, reference audio hash and transcript. Re-running resumes completed matching recipes. Use a separate `--output` folder for each character's review page. A character must have a matching audition MP3 and JSON in `--references` before recording starts; there is no silent substitution with another actor. After selecting a cast, larger `--limit` values record all matching catalog lines. Audio-quality review remains necessary before installing takes.
+
+The first successful reference-based batch is available at [Rook consistency audition](voice-auditions/rook-consistency/index.html): three complete lines (7.04, 4.0 and 2.8 seconds) generated from the same synthetic Rook reference. Base-model revision and reference hashes accompany the clips. WAV masters passed finite-sample and peak checks; listening review is still required. Short and canonical character names select identical dialogue sets.

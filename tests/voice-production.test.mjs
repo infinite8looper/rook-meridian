@@ -32,3 +32,7 @@ test('Breeze dry run produces a named cast plan without requiring an inference s
 test('Qwen cast audition plan uses four distinct identities and complete dialogue lines',()=>{
  const result=spawnSync('python3',['scripts/audition-voices.py','--dry-run'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,4);assert.equal(new Set(rows.map(r=>r.profile.id)).size,4);assert.ok(rows.every(r=>r.text.length>=40&&r.profile.direction&&r.key));
 });
+
+test('reference recording plan binds dialogue to the matching audition and its audio hash',()=>{
+ const result=spawnSync('python3',['scripts/record-qwen.py','--speaker','Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,3);assert.ok(rows.every(r=>r.speaker==='Elias Rook'&&r.text&&/^[a-f0-9]{64}$/.test(r.reference_sha256)));assert.equal(new Set(rows.map(r=>r.reference_sha256)).size,1);const full=spawnSync('python3',['scripts/record-qwen.py','--speaker','Elias Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.stdout,full.stdout);
+});
