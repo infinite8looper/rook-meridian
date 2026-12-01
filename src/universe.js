@@ -41,6 +41,10 @@ globalThis.Universe = (() => {
   ].map(([name,maker,role,hull,shield,speed,turn,cargo,price,mounts,turrets,weaponClass],model) =>
     ({name:Registry.hulls[name],registry:name,maker,role,hull,shield,speed,turn,cargo,price,model,mounts,turrets,weaponClass}));
 
+  // Nanobot and shield-battery capacities follow the original hull table.
+  const repairStores=[10,15,26,43,63,12,14,12,15,20,15,23,26,23,33,38,33,15,26,49,15,33,63,23,20,55,71,14,26,15,29];
+  ships.forEach((s,i)=>s.repairCapacity=repairStores[i]);
+
   // The navigation computer labels newly charted orbital bodies with their system
   // and survey number. Original stations and settled planets keep their proper names.
   const systemRows = [

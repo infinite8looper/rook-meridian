@@ -195,3 +195,12 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Resolve missile impact against its lure and stop guidance on lure expiry.
 - [ ] Compare original seeker attraction, duration, stock and deployment behavior against footage/data.
 - [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.
+
+## Repair-store fidelity pass
+
+- [x] Add original base-hull nanobot/battery capacities and display them in ship comparisons.
+- [x] Cap purchases and tractor recovery; preserve partial canisters and old over-limit inventory.
+- [x] Support supply resale and reject hull trades with excess repair stores.
+- [x] Add combat repair-supply salvage and include its resale value in pilot net worth.
+- [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
+- [ ] Match original restoration amounts, use behavior, prices and drop distributions.

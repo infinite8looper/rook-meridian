@@ -6,6 +6,7 @@ function pilotWorth(){let value=p.credits+Math.floor(ship().price*.62);const sto
  for(const [type,ids] of Object.entries(p.hardwareOwned||{}))for(const id of new Set(ids))value+=Math.floor((Hardware[type]?.find(o=>o.id===id)?.price||0)*.6);
  for(const [name,count] of Object.entries(p.cargo))value+=(U.goods.find(g=>g.name===name)?.base||0)*.6*count;
  for(const [id,level] of Object.entries(p.up))value+=(upgrades[id]?.[2]||0)*level*(level+1)/2*.6;
+ for(const k of ['bots','bats'])value+=(p[k]||0)*repairSupplyPrice[k];
  return Math.floor(value)}
 function pilotRank(){const worth=pilotWorth();let rank=1;while(rank<rankThresholds.length&&worth>=rankThresholds[rank])rank++;p.rank=Math.max(p.rank||1,rank);return p.rank}
 function marketRequirements(type,item){const tier=item?.weaponClass||item?.tier||1;return {rank:Math.max(1,1+(tier-3)*2),standing:tier>=7?25:tier>=5?0:-30}}
