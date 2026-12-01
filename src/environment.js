@@ -11,6 +11,8 @@ const EnvironmentZones={
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
  'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850],['Wager tailings','dust',[23450,630,-12730],12200],['Bellwether spoil field','dust',[40600,-320,-25500],10800]],
  'New Tokyo':[['Winter Debris','minefield',[-2100,120,-1750],950]],
+ 'Honshu':[['Night watch cloud','haze',[-21800,640,-13900],16100],['Westward veil','haze',[2100,670,30700],10700]],
+ 'Chugoku':[['Brass Spire rock field','haze',[-7400,730,17100],9700]],
  'Hokkaido':[['Pale Drift','nebula',[-1750,150,-1400],1250]],
  'New Berlin':[['Forge Exhaust','gas',[-2150,0,-1650],1000]],
  'Omega-5':[['Silent Front','minefield',[-1800,0,-1600],1300]],
@@ -23,6 +25,7 @@ const EnvironmentZones={
 };
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='Chugoku'||p.system==='Honshu')populateYardRocks();
  for(const z of hazardZones){if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
  }
@@ -55,7 +58,7 @@ function scatterIce(rand,stretches){
   }
  }
 }
-function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
+function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='haze'){result.density=Math.max(result.density,depth*.00037);result.color='#47405f';result.sensorRange=Math.min(result.sensorRange,7600-depth*2600)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
 function sensorVisible(e){if(!e||e.dead||e.docked||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);sound('explosion');const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
@@ -74,3 +77,14 @@ function environmentHUD(){return environment.labels.length?'<small class="hazard
 function laneBrackets(e){const basis=V.basis(e.yaw||0,e.pitch||0,e.roll||0);return Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return V.add(e.pos,V.add(V.mul(basis[0],Math.sin(a)*e.scale*1.36),V.mul(basis[1],Math.cos(a)*e.scale*1.36)))})}
 function laneSegmentHit(from,to,e){return laneBrackets(e).some(p=>segmentGap(from,to,p)<e.scale*.23)}
 function laneRayHit(from,axis,e){const hits=laneBrackets(e).map(p=>raySphere(from,axis,p,e.scale*.23)).filter(t=>t!==null);return hits.length?Math.min(...hits):null}
+
+function populateYardRocks(){
+ const home=p.system==='Chugoku',center=home?yardPort().pos:yardScoutFix,rand=seeded(p.system+' old survey belt');
+ const axis=home?V.unit(V.sub(expeditionPortal('hole','Honshu').pos,center)):V.unit(V.sub(yardCloudLip,center));
+ for(let i=0;i<96;i++){
+  const angle=rand()*Math.PI*2,r=12+rand()**2*86,span=300+rand()*1600;
+  const pos=V.add(V.add(center,V.mul(axis,(rand()-.22)*14700)),[Math.cos(angle)*span,(rand()-.5)*1250,Math.sin(angle)*span]);
+  if(world.some(e=>['planet','station','hole','gate','rock'].includes(e.kind)&&dist(e.pos,pos)<r+e.r+110))continue;
+  add('rock','Basalt fragment '+(i+1),pos,{fieldRock:true,model:i%12,scale:r,r,yaw:rand()*6,spin:rand()*.013,ore:2});
+ }
+}

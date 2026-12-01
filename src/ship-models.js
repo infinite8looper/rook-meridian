@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -125,7 +125,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -228,6 +228,30 @@
       gun(m,side*.76,.11,-.13);
     }
     for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
+    return m;
+  }
+  function glasswing(stripe='#958373'){
+    const m=mesh(),hull='#d2cbb6';
+    body(m,0,[[-2.8,.42,.34,0],[-2.18,.59,.43,.01],[1.56,.42,.37,0],[2.47,.22,.24,.06]],hull,'steel','dark');
+    for(const side of [-1,1]){
+      for(let i=0;i<4;i++){
+        const z=-1.73+i*.84,x=side*.57;
+        body(m,x,[[z-.39,.23,.32,-.03],[z-.29,.35,.43,-.03],[z+.29,.35,.43,-.03],[z+.39,.23,.32,-.03]],i%2?hull:stripe,'steel');
+        box(m,[x,.42,z],[.32,.08,.51],'gun');box(m,[side*.90,-.07,z],[.039,.27,.43],stripe);
+        for(const end of [-.24,.24]){
+          box(m,[side*.91,.06,z+end],[.04,.24,.055],'edge');
+          box(m,[x,.427,z+end],[.48,.045,.047],'edge');
+        }
+        box(m,[side*.926,-.06,z],[.023,.091,.24],'dark');
+        box(m,[side*.94,-.048,z+.074],[.016,.031,.045],'amber');
+        for(let j=0;j<3;j++)box(m,[x,.469,z-.12+j*.10],[.24,.018,.033],'seam');
+      }
+      engine(m,side*.38,-.04,-2.76,.26,'steel','amber');
+      tube(m,[side*.43,.23,-1.81],[side*.50,.82,-2.17],.07,.06,'edge',7);
+      gun(m,side*.55,.32,1.57);
+    }
+    box(m,[0,.70,-2.01],[1.27,.31,.76],'steel');cockpit(m,0,.80,-1.87,.88);
+    box(m,[0,.91,-2.07],[1.36,.09,.69],hull);gun(m,0,.13,2.31);
     return m;
   }
   function capstan(stripe='#d89648') {
@@ -472,7 +496,7 @@
   function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
-    return cached('s'+i+'_'+(factionColor||''),()=>family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+    return cached('s'+i+'_'+(factionColor||''),()=>family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
   globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
 })();

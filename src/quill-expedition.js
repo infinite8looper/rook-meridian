@@ -203,7 +203,7 @@ function expeditionState(){
 function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
 function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
-function expeditionEntrance(){if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
+function expeditionEntrance(){if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
@@ -242,6 +242,7 @@ function expeditionOrigin(){
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
 function buildExpedition(){
+ if(step()?.yard)return buildYardFlight();
  if(step()?.krell)return buildKrellFlight();
  const s=expeditionState(),leg=s.leg,at=expeditionAnchor(),start=expeditionOrigin(),people=p.mission.expeditionHull||{};
  if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickPosition.slice(),{wick:true,r:74,scale:29,model:2});
@@ -268,6 +269,7 @@ function buildExpedition(){
 }
 
 function expeditionObjective(){
+ if(step()?.yard)return yardObjective();
  if(step()?.krell)return krellObjective();
  const s=expeditionState(),leg=s.leg;
  if(leg==='yards')return expeditionEntrance()||expeditionPortal('gate','Omega-3');
@@ -297,11 +299,11 @@ function queueExpedition(...keys){
 }
 function speakExpedition(){
  const q=p.mission?.expeditionCalls;if(!q?.length||radio?.priority>=1&&radio.time>0)return;
- const [actor,line]=(p.mission.krellRevision?krellTalk:quillTalk)[q.shift()];say(line,actor,1);
+ const [actor,line]=(p.mission.yardRevision?yardTalk:p.mission.krellRevision?krellTalk:quillTalk)[q.shift()];say(line,actor,1);
 }
 function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
- for(const role of ['senet','kade','quill','tobin','shear0']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
+ for(const role of ['senet','kade','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
  protectExpeditionHull();
@@ -316,6 +318,7 @@ function finishExpeditionLeg(){
 function expeditionCrossing(e){
  const leg=expeditionLeg();if(!leg||!e||p.mission.system!==p.system)return false;
  const s=expeditionState();
+ if(step()?.yard)return s.phase==='open'&&e===yardPortal();
  if(step()?.krell)return s.phase==='open'&&e===krellPortal();
  return leg==='yards'&&s.route===2&&e===expeditionPortal('gate','Omega-3')||
   leg==='breakout'&&s.phase==='hole'&&e===expeditionPortal('hole','Cambridge')||
@@ -323,6 +326,13 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
+ if(step()?.yard){
+  const leg=expeditionLeg(),phase=expeditionState().phase;
+  if(leg==='yardHome'&&phase==='berth'&&e===yardPort())return false;
+  if(e.kind==='lane'&&e!==yardLane()||leg==='yardConvoy'&&expeditionCrossing(e)&&dist(flight.pos,e.pos)<fieldRange(e)&&!yardNear(yardShip('heron'),850)){
+   flight.auto=null;flight.throttle=0;notify(yardOrders()[0]);return true;
+  }
+ }
  if(step()?.krell){
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
   if((berth||expeditionCrossing(e))&&dist(flight.pos,e.pos)<fieldRange(e)&&!['coastRun','coastLane'].includes(expeditionLeg())&&!krellArrived(e.pos,e.r+850)){
@@ -341,6 +351,9 @@ function boardExpeditionLane(e){
 }
 function exitExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return false;
+ if(step()?.yard){
+  const s=expeditionState();s.section++;if(yardLane()){selectExpedition();save()}else{queueExpedition('detour');yardCheckpoint('assembly')}return true;
+ }
  if(step()?.krell)return exitKrellLane(e);
  const s=expeditionState();s.section++;
  if(!expeditionEntrance()){
@@ -354,6 +367,10 @@ function exitExpeditionLane(e){
  selectExpedition();save();return true;
 }
 function expeditionVictim(e){
+ if(step()?.yard&&e.expeditionFoe&&!e.yardBattery){
+  const n=e.passSlot||0;if(expeditionLeg()==='yardConvoy'&&n%3!==0)return yardShip('heron');
+  return n%3===1?yardShip('onda'):n%3===2?yardShip('kade'):null;
+ }
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
@@ -367,6 +384,7 @@ function moveExpedition(e,dt){
   if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
   delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
  }
+ if(step()?.yard&&moveYardShip(e,dt))return true;
  if(step()?.krell&&moveKrellShip(e,dt))return true;
  if(e.cloak>0&&!(role.startsWith('defector')&&s.phase==='attack'))e.cloak=Math.max(0,e.cloak-dt*.42);
  if(role.startsWith('defector')&&s.phase==='attack'){
@@ -409,7 +427,8 @@ function expeditionLoss(e,credit){
  const role=e.expeditionRole;if(!role)return false;
  const s=expeditionState();
  if(!e.expeditionFoe){
-  if(step()?.krell)return krellCasualty(e);
+  if(step()?.yard)return yardCasualty(e);
+ if(step()?.krell)return krellCasualty(e);
   // Restore the encounter, including its vulnerable freighter, at the last navigation fix.
   const point=s.phase==='fight'?s.contact:s.leg==='defectors'&&['attack','battle'].includes(s.phase)?V.add(expeditionAnchor(),[0,250,1100]):s.leg==='ice'&&s.phase==='listen'?icePocket:expeditionOrigin();
   const savedPhase=s.phase;world=world.filter(q=>!q.expeditionRole);bolts=[];flight.auto=null;flight.pos=V.add(point,[0,280,330]);flight.vel=[0,0,0];
@@ -483,6 +502,7 @@ function drawPhasingShip(e,r,b){
  if(e.cloak<.99)r.glow(e.pos,'#a5dafa',5*Math.sin(Math.PI*e.cloak));
 }
 function updateExpedition(dt){
+ if(step()?.yard)return updateYardFlight(dt);
  if(step()?.krell)return updateKrellFlight(dt);
  const s=expeditionState();s.age+=dt;speakExpedition();
  if(s.leg==='yards'){
@@ -527,6 +547,7 @@ function updateExpedition(dt){
  }
 }
 function expeditionOrders(){
+ if(step()?.yard)return yardOrders();
  if(step()?.krell)return krellOrders();
  const s=expeditionState(),e=expeditionObjective();
  if(s.leg==='yards')return [s.route<2?'Fly the Scholar’s Reach trade lanes.':'Take the Rift-3 jump gate.',e?.name||'Keep Kade in sight.'];

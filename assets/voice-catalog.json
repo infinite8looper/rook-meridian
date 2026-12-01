@@ -1107,154 +1107,6 @@
     }
   },
   {
-    "key": "Onda\nA museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
-    "line": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
-    "speaker": "Onda",
-    "text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
-    "key": "Kade\nHasumi told me I'd find the Blood Dragons useful. I didn't expect him to arrange the introduction in Shinagawa.",
-    "line": "Hasumi told me I'd find the Blood Dragons useful. I didn't expect him to arrange the introduction in Shinagawa.",
-    "speaker": "Kade",
-    "text": "Hasumi told me I'd find the Red Serpents useful. I didn't expect him to arrange the introduction in Shinagawa.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Onda\nRespectable people seldom look for us in a respectable place.",
-    "line": "Respectable people seldom look for us in a respectable place.",
-    "speaker": "Onda",
-    "text": "Respectable people seldom look for us in a respectable place.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
-    "key": "Onda\nThe governor's cases were aboard. The governor and the Tome were not.",
-    "line": "The governor's cases were aboard. The governor and the Tome were not.",
-    "speaker": "Onda",
-    "text": "The governor's cases were aboard. The governor and the Tome were not.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
-    "key": "Elias Rook\nSo where does a man go when somebody's just stolen his getaway ship?",
-    "line": "So where does a man go when somebody's just stolen his getaway ship?",
-    "speaker": "Elias Rook",
-    "text": "So where does a man go when somebody's just stolen his getaway ship?",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Onda\nHome. My men have found him at the Arch.",
-    "line": "Home. My men have found him at the Arch.",
-    "speaker": "Onda",
-    "text": "Home. My men have found him at the Arch.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
-    "key": "Onda\nThe transport needs to leave in one piece. Give our boarding party a corridor.",
-    "line": "The transport needs to leave in one piece. Give our boarding party a corridor.",
-    "speaker": "Onda",
-    "text": "The transport needs to leave in one piece. Give our boarding party a corridor.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
-    "key": "Kade\nIncoming naval ships. Keep them off the Blood Dragons.",
-    "line": "Incoming naval ships. Keep them off the Blood Dragons.",
-    "speaker": "Kade",
-    "text": "Incoming naval ships. Keep them off the Red Serpents.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Onda\nWe've taken the bridge. Set course for the Kyoto passage.",
-    "line": "We've taken the bridge. Set course for the Kyoto passage.",
-    "speaker": "Onda",
-    "text": "We've taken the bridge. Set course for the Kyoto passage.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.015,
-      "pitch": 1.04,
-      "id": "Onda",
-      "slot": 2462396,
-      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
-    }
-  },
-  {
     "key": "Onda\nFour generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
     "line": "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
     "speaker": "Onda",
@@ -4481,6 +4333,24 @@
     "line": "An ore pilot scribed two arcs into this brass plate. The first gives a true bearing. The second corrects for an ore load hanging off the port rail. A surveyor later pencilled in the drift of the jump hole.",
     "speaker": "Ship computer",
     "text": "An ore pilot scribed two arcs into this brass plate. The first gives a true bearing. The second corrects for an ore load hanging off the port rail. A surveyor later pencilled in the drift of the jump hole.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nFour worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day’s pay for clocking in late.",
+    "line": "Four worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day’s pay for clocking in late.",
+    "speaker": "Ship computer",
+    "text": "Four worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day’s pay for clocking in late.",
     "profile": {
       "names": [
         "Karen",
@@ -12083,6 +11953,1217 @@
       "id": "Hasumi",
       "slot": 2154422295,
       "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nElias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.",
+    "line": "Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.",
+    "speaker": "Kade",
+    "text": "Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nCold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.",
+    "line": "Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.",
+    "speaker": "Elias Rook",
+    "text": "Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nI’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
+    "line": "I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
+    "speaker": "Kade",
+    "text": "I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nHe could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "line": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "speaker": "Kade",
+    "text": "He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nSumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.",
+    "line": "Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.",
+    "speaker": "Onda",
+    "text": "Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nIt says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.",
+    "line": "It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.",
+    "speaker": "Elias Rook",
+    "text": "It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nI loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.",
+    "line": "I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.",
+    "speaker": "Onda",
+    "text": "I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nTakase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "line": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "speaker": "Kade",
+    "text": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nTakase, if he’s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.",
+    "line": "Takase, if he’s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.",
+    "speaker": "Onda",
+    "text": "Takase, if he’s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nAnd the people still on shift when your fighters come in?",
+    "line": "And the people still on shift when your fighters come in?",
+    "speaker": "Elias Rook",
+    "text": "And the people still on shift when your fighters come in?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nGive the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.",
+    "line": "Give the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.",
+    "speaker": "Elias Rook",
+    "text": "Give the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nTwo long flashes on the yard lamps. My sister used that for a pressure test. Even the apprentices know which side of the doors to stand on.",
+    "line": "Two long flashes on the yard lamps. My sister used that for a pressure test. Even the apprentices know which side of the doors to stand on.",
+    "speaker": "Onda",
+    "text": "Two long flashes on the yard lamps. My sister used that for a pressure test. Even the apprentices know which side of the doors to stand on.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nHave Sumi take the watch roll. Count every name across before she takes the bridge.",
+    "line": "Have Sumi take the watch roll. Count every name across before she takes the bridge.",
+    "speaker": "Elias Rook",
+    "text": "Have Sumi take the watch roll. Count every name across before she takes the bridge.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nShe still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.",
+    "line": "She still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.",
+    "speaker": "Onda",
+    "text": "She still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nWe have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?",
+    "line": "We have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?",
+    "speaker": "Onda",
+    "text": "We have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nFinish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.",
+    "line": "Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.",
+    "speaker": "Kade",
+    "text": "Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nRook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.",
+    "line": "Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.",
+    "speaker": "Onda",
+    "text": "Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nThe manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.",
+    "line": "The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.",
+    "speaker": "Kade",
+    "text": "The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nLeave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
+    "line": "Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
+    "speaker": "Onda",
+    "text": "Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nQuiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they’re still on shift.",
+    "line": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they’re still on shift.",
+    "speaker": "Sumi Hara",
+    "text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they’re still on shift.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Elias Rook\nThree. I thought I was meeting a squadron.",
+    "line": "Three. I thought I was meeting a squadron.",
+    "speaker": "Elias Rook",
+    "text": "Three. I thought I was meeting a squadron.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nOne pilot for each coat. I keep their names off paperwork. They’ve had enough people promising to look after their names.",
+    "line": "One pilot for each coat. I keep their names off paperwork. They’ve had enough people promising to look after their names.",
+    "speaker": "Onda",
+    "text": "One pilot for each coat. I keep their names off paperwork. They’ve had enough people promising to look after their names.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThe Heron is still in her cradle. Both batteries have crews aboard. I count six fighters on escort. My people are in the pressure tunnel underneath her.",
+    "line": "The Heron is still in her cradle. Both batteries have crews aboard. I count six fighters on escort. My people are in the pressure tunnel underneath her.",
+    "speaker": "Sumi Hara",
+    "text": "The Heron is still in her cradle. Both batteries have crews aboard. I count six fighters on escort. My people are in the pressure tunnel underneath her.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Kade\nStay in the vapor until the gantry lights line up. Once we cross the lip they’ll see every hot engine.",
+    "line": "Stay in the vapor until the gantry lights line up. Once we cross the lip they’ll see every hot engine.",
+    "speaker": "Kade",
+    "text": "Stay in the vapor until the gantry lights line up. Once we cross the lip they’ll see every hot engine.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nThere she is. See the yellow access bridge under the forward hold? Keep your guns above it. Sumi’s crossing there.",
+    "line": "There she is. See the yellow access bridge under the forward hold? Keep your guns above it. Sumi’s crossing there.",
+    "speaker": "Onda",
+    "text": "There she is. See the yellow access bridge under the forward hold? Keep your guns above it. Sumi’s crossing there.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nTwo long flashes. I see the apprentices heading inside. Whoever remembered that signal, thank you.",
+    "line": "Two long flashes. I see the apprentices heading inside. Whoever remembered that signal, thank you.",
+    "speaker": "Sumi Hara",
+    "text": "Two long flashes. I see the apprentices heading inside. Whoever remembered that signal, thank you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nNight roll is complete. Even found the lad who sleeps behind the radiator. Everybody on my sheet is across.",
+    "line": "Night roll is complete. Even found the lad who sleeps behind the radiator. Everybody on my sheet is across.",
+    "speaker": "Sumi Hara",
+    "text": "Night roll is complete. Even found the lad who sleeps behind the radiator. Everybody on my sheet is across.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nThe yard guns first. Port battery covers the pressure bridge, starboard covers the stern. Then clear the escort off our people.",
+    "line": "The yard guns first. Port battery covers the pressure bridge, starboard covers the stern. Then clear the escort off our people.",
+    "speaker": "Onda",
+    "text": "The yard guns first. Port battery covers the pressure bridge, starboard covers the stern. Then clear the escort off our people.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nOne battery cold. The other one still has the whole centerline covered.",
+    "line": "One battery cold. The other one still has the whole centerline covered.",
+    "speaker": "Kade",
+    "text": "One battery cold. The other one still has the whole centerline covered.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThat’s both batteries. I’m on the bridge with a pilot, a fitter, and a man who brought his lunch. We’re working through the release circuit.",
+    "line": "That’s both batteries. I’m on the bridge with a pilot, a fitter, and a man who brought his lunch. We’re working through the release circuit.",
+    "speaker": "Sumi Hara",
+    "text": "That’s both batteries. I’m on the bridge with a pilot, a fitter, and a man who brought his lunch. We’re working through the release circuit.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nTake the remaining fighters. Hara gets the ship. Nobody fires into the docking cradle.",
+    "line": "Take the remaining fighters. Hara gets the ship. Nobody fires into the docking cradle.",
+    "speaker": "Onda",
+    "text": "Take the remaining fighters. Hara gets the ship. Nobody fires into the docking cradle.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nBridge secure. Throwing the last shore breaker. I’m moving her out on the yard thrusters. Keep my stern clear.",
+    "line": "Bridge secure. Throwing the last shore breaker. I’m moving her out on the yard thrusters. Keep my stern clear.",
+    "speaker": "Sumi Hara",
+    "text": "Bridge secure. Throwing the last shore breaker. I’m moving her out on the yard thrusters. Keep my stern clear.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Kade\nForm up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.",
+    "line": "Form up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.",
+    "speaker": "Kade",
+    "text": "Form up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nHave you found the governor? Or a small flat case, titanium, museum seal on the lid?",
+    "line": "Have you found the governor? Or a small flat case, titanium, museum seal on the lid?",
+    "speaker": "Elias Rook",
+    "text": "Have you found the governor? Or a small flat case, titanium, museum seal on the lid?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThree decks of sealed holds. I’d have to leave the bridge to open them. Can it wait until we have a floor under us?",
+    "line": "Three decks of sealed holds. I’d have to leave the bridge to open them. Can it wait until we have a floor under us?",
+    "speaker": "Sumi Hara",
+    "text": "Three decks of sealed holds. I’d have to leave the bridge to open them. Can it wait until we have a floor under us?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nContacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.",
+    "line": "Contacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.",
+    "speaker": "Onda",
+    "text": "Contacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nI can see the hole now. Come alongside, Rook. I’d rather take this thing across with a friendly ship in my window.",
+    "line": "I can see the hole now. Come alongside, Rook. I’d rather take this thing across with a friendly ship in my window.",
+    "speaker": "Sumi Hara",
+    "text": "I can see the hole now. Come alongside, Rook. I’d rather take this thing across with a friendly ship in my window.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nHome patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
+    "line": "Home patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
+    "speaker": "Sumi Hara",
+    "text": "Home patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nPicket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.",
+    "line": "Picket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.",
+    "speaker": "Onda",
+    "text": "Picket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.",
+    "line": "You knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.",
+    "speaker": "Elias Rook",
+    "text": "You knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nHe studied law on the night bus after his shift. We used to argue about who got to make the rules at a hearing. He thought everybody deserved a chair at the table. He still does.",
+    "line": "He studied law on the night bus after his shift. We used to argue about who got to make the rules at a hearing. He thought everybody deserved a chair at the table. He still does.",
+    "speaker": "Kade",
+    "text": "He studied law on the night bus after his shift. We used to argue about who got to make the rules at a hearing. He thought everybody deserved a chair at the table. He still does.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sumi Hara\nRook, the little white lights below the pressure bridge. Masu and Iri are in escape pods. Can you pull them in? My tractor is still on shore power.",
+    "line": "Rook, the little white lights below the pressure bridge. Masu and Iri are in escape pods. Can you pull them in? My tractor is still on shore power.",
+    "speaker": "Sumi Hara",
+    "text": "Rook, the little white lights below the pressure bridge. Masu and Iri are in escape pods. Can you pull them in? My tractor is still on shore power.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMasu and Iri answered roll call from your ship. I can hear Masu telling him how to set his seat back. Those two have shared a bench for eighteen years.",
+    "line": "Masu and Iri answered roll call from your ship. I can hear Masu telling him how to set his seat back. Those two have shared a bench for eighteen years.",
+    "speaker": "Sumi Hara",
+    "text": "Masu and Iri answered roll call from your ship. I can hear Masu telling him how to set his seat back. Those two have shared a bench for eighteen years.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMasu made it. She asked me to keep calling Iri. I stayed on his frequency until the yard went out of range.",
+    "line": "Masu made it. She asked me to keep calling Iri. I stayed on his frequency until the yard went out of range.",
+    "speaker": "Sumi Hara",
+    "text": "Masu made it. She asked me to keep calling Iri. I stayed on his frequency until the yard went out of range.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nIri is safe. Masu never answered my last call. Iri asked if he could come with me when I speak to her husband.",
+    "line": "Iri is safe. Masu never answered my last call. Iri asked if he could come with me when I speak to her husband.",
+    "speaker": "Sumi Hara",
+    "text": "Iri is safe. Masu never answered my last call. Iri asked if he could come with me when I speak to her husband.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nTwo of my bridge team didn’t come back. Masu and Iri. Write that in your report too, Lieutenant. I told their partners I would bring them news myself.",
+    "line": "Two of my bridge team didn’t come back. Masu and Iri. Write that in your report too, Lieutenant. I told their partners I would bring them news myself.",
+    "speaker": "Sumi Hara",
+    "text": "Two of my bridge team didn’t come back. Masu and Iri. Write that in your report too, Lieutenant. I told their partners I would bring them news myself.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nBrass Spire is inside the rock field. Sumi, blink your lights when you see the old receiving mast. They’ll know it’s us.",
+    "line": "Brass Spire is inside the rock field. Sumi, blink your lights when you see the old receiving mast. They’ll know it’s us.",
+    "speaker": "Onda",
+    "text": "Brass Spire is inside the rock field. Sumi, blink your lights when you see the old receiving mast. They’ll know it’s us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nOne light for a working drive, two for a wounded pilot. Three means put the kettle on. I’ve waited years to give them three.",
+    "line": "One light for a working drive, two for a wounded pilot. Three means put the kettle on. I’ve waited years to give them three.",
+    "speaker": "Sumi Hara",
+    "text": "One light for a working drive, two for a wounded pilot. Three means put the kettle on. I’ve waited years to give them three.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Kade\nThere’s the titanium case. Elias, hold the inspection light so I can see the seal.",
+    "line": "There’s the titanium case. Elias, hold the inspection light so I can see the seal.",
+    "speaker": "Kade",
+    "text": "There’s the titanium case. Elias, hold the inspection light so I can see the seal.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nBlue velvet. There’s a flat patch where the Folio lay. It even left a crease in the cloth.",
+    "line": "Blue velvet. There’s a flat patch where the Folio lay. It even left a crease in the cloth.",
+    "speaker": "Elias Rook",
+    "text": "Blue velvet. There’s a flat patch where the Folio lay. It even left a crease in the cloth.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nWe searched every compartment. Takase never came aboard. We brought his furniture home.",
+    "line": "We searched every compartment. Takase never came aboard. We brought his furniture home.",
+    "speaker": "Onda",
+    "text": "We searched every compartment. Takase never came aboard. We brought his furniture home.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nWait. See that little triangle? I used to put those under a lid if I opened it during loading. Read the back.",
+    "line": "Wait. See that little triangle? I used to put those under a lid if I opened it during loading. Read the back.",
+    "speaker": "Sumi Hara",
+    "text": "Wait. See that little triangle? I used to put those under a lid if I opened it during loading. Read the back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Kade\nA weight, an hour, and an outbound berth. Hasumi can read the private berth codes. Somebody left us a way to follow the book.",
+    "line": "A weight, an hour, and an outbound berth. Hasumi can read the private berth codes. Somebody left us a way to follow the book.",
+    "speaker": "Kade",
+    "text": "A weight, an hour, and an outbound berth. Hasumi can read the private berth codes. Somebody left us a way to follow the book.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sumi Hara\nOne of the people who saw your warning lamp slipped that tag under the lid. She remembered who gave her time to get inside.",
+    "line": "One of the people who saw your warning lamp slipped that tag under the lid. She remembered who gave her time to get inside.",
+    "speaker": "Sumi Hara",
+    "text": "One of the people who saw your warning lamp slipped that tag under the lid. She remembered who gave her time to get inside.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nLook at the initials. The apprentice from the night roll. He kept his copy of the weight and wrote it down when he could.",
+    "line": "Look at the initials. The apprentice from the night roll. He kept his copy of the weight and wrote it down when he could.",
+    "speaker": "Sumi Hara",
+    "text": "Look at the initials. The apprentice from the night roll. He kept his copy of the weight and wrote it down when he could.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nLet me have the night pass a little longer. I want to go downstairs and cross their names off my old list myself.",
+    "line": "Let me have the night pass a little longer. I want to go downstairs and cross their names off my old list myself.",
+    "speaker": "Onda",
+    "text": "Let me have the night pass a little longer. I want to go downstairs and cross their names off my old list myself.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhere do you want the inspection slip to go?",
+    "line": "Where do you want the inspection slip to go?",
+    "speaker": "Elias Rook",
+    "text": "Where do you want the inspection slip to go?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nTake it to Hasumi. He can use the original if anybody asks him to prove the signature.",
+    "line": "Take it to Hasumi. He can use the original if anybody asks him to prove the signature.",
+    "speaker": "Elias Rook",
+    "text": "Take it to Hasumi. He can use the original if anybody asks him to prove the signature.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nI’ll send him a rubbing of the berth code. There’s no reason to put a worker’s name in the governor’s filing cabinet.",
+    "line": "I’ll send him a rubbing of the berth code. There’s no reason to put a worker’s name in the governor’s filing cabinet.",
+    "speaker": "Kade",
+    "text": "I’ll send him a rubbing of the berth code. There’s no reason to put a worker’s name in the governor’s filing cabinet.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nMy people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "line": "My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "speaker": "Onda",
+    "text": "My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMind the wet paint. I’m putting the night shift back on this board. Everybody gets their own peg for a coat.",
+    "line": "Mind the wet paint. I’m putting the night shift back on this board. Everybody gets their own peg for a coat.",
+    "speaker": "Sumi Hara",
+    "text": "Mind the wet paint. I’m putting the night shift back on this board. Everybody gets their own peg for a coat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMasu’s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri’s. He moved it down again for her good arm.",
+    "line": "Masu’s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri’s. He moved it down again for her good arm.",
+    "speaker": "Sumi Hara",
+    "text": "Masu’s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri’s. He moved it down again for her good arm.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMasu left Iri’s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.",
+    "line": "Masu left Iri’s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.",
+    "speaker": "Sumi Hara",
+    "text": "Masu left Iri’s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nIri brought Masu’s coat to her husband. He’s coming for supper on Friday. He asked if the boy still takes two sugars in his tea.",
+    "line": "Iri brought Masu’s coat to her husband. He’s coming for supper on Friday. He asked if the boy still takes two sugars in his tea.",
+    "speaker": "Sumi Hara",
+    "text": "Iri brought Masu’s coat to her husband. He’s coming for supper on Friday. He asked if the boy still takes two sugars in his tea.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nI went to see both families. By the time I got to Iri’s, Masu’s husband was there already. He’d brought bread. I was glad of something to do with my hands.",
+    "line": "I went to see both families. By the time I got to Iri’s, Masu’s husband was there already. He’d brought bread. I was glad of something to do with my hands.",
+    "speaker": "Sumi Hara",
+    "text": "I went to see both families. By the time I got to Iri’s, Masu’s husband was there already. He’d brought bread. I was glad of something to do with my hands.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Elias Rook\nThe one on the end, with the bent nail. Who put that one up?",
+    "line": "The one on the end, with the bent nail. Who put that one up?",
+    "speaker": "Elias Rook",
+    "text": "The one on the end, with the bent nail. Who put that one up?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Sumi Hara\nMy daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.",
+    "line": "My daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.",
+    "speaker": "Sumi Hara",
+    "text": "My daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Elias Rook\nWill you put his name back on it?",
+    "line": "Will you put his name back on it?",
+    "speaker": "Elias Rook",
+    "text": "Will you put his name back on it?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Sumi Hara\nI left the pencil on the shelf. He can write it himself when he’s ready to come back to work.",
+    "line": "I left the pencil on the shelf. He can write it himself when he’s ready to come back to work.",
+    "speaker": "Sumi Hara",
+    "text": "I left the pencil on the shelf. He can write it himself when he’s ready to come back to work.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Elias Rook\nI pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.",
+    "line": "I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.",
+    "speaker": "Elias Rook",
+    "text": "I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThat was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.",
+    "line": "That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.",
+    "speaker": "Sumi Hara",
+    "text": "That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.",
+    "line": "I’ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.",
+    "speaker": "Elias Rook",
+    "text": "I’ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nRook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
+    "line": "Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
+    "speaker": "Onda",
+    "text": "Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
     }
   },
   {

@@ -132,13 +132,17 @@ function krellLines(room){
 function showKrellRoom(visit=false){
  const room=visit?krellVisit():krellRoom();if(!room)return;
  const d=krellRooms[room],keys=krellLines(room),i=visit?p.krellVisitLines?.[room]||0:p.mission?.krellLine??p.krellBookmark??0,key=keys[i],[actor,line]=krellTalk[key];
- $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=visit?'krellVisit':'krell';setStoryBackdrop(d.art);
+
  const act=(label,id,primary=false)=>button(label,'krell:'+id,primary?'act primary':'act');
  let buttons=act(i+1===keys.length?'Return to the port':'Continue','next',true);
  if(key==='offer')buttons=act('Fly with Kade','sign',true)+act('Finish business here','later');
  if(key==='key')buttons=act('Ask him to close the shop','lock',true)+act('Ask him to call the tug crews','call');
  if(key==='word')buttons=act('Use Quill’s photograph','brass',true)+act('Use Senet’s field reading','ink');
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
+ showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons);
+}
+function showPortDialogue(tab,d,[actor,line],buttons){
+ $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);
  ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }

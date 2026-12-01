@@ -148,3 +148,7 @@ The Greenwater equipment release adds 13 prerecorded ship-computer recovery repo
 Krell’s Refuge has 95 prerecorded exchanges, including alternate answers and optional return visits. The reference voices cover Rook, Kade, Tobin, Quill, Senet, Anja (the relay operator, recorded as Bartender), Krell, Hasumi, Shear One and the Directorate examiner. The installed catalog contains 881 recordings across 42 identities. Rook and Kade use the conversational references from the Greyhaven reunion. The browser plays the delivered MP3s.
 
 For a listening pass, compare Tobin’s two blockade replies, Quill asking Anja about the message to his father, and Quill’s account after the spool reaches Verdant Gate. Search their lines on the [installed voice review page](voice-review.html).
+
+## Quiet Landing night shift
+
+The Glass Heron adds 73 recorded character lines across the station meetings, raid, convoy and return visits. Sumi Hara has her own synthetic reference. Listen to her account of Masu and Iri alongside the corresponding visit at the coat pegs. The ship computer also has a recording for the Night Watch Punch discovery. The active catalog now covers 946 lines across 43 identities. [Installed takes](voice-review.html)

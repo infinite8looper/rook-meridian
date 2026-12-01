@@ -2,7 +2,7 @@ const fs=require('node:fs');
 for(const name of ['registry','universe','expansion','campaign','classic-campaign','display-names','voice-bank'])require('../src/'+name+'.js');
 const lines=[];
 function add(line,speaker='Flight control'){if(!line)return;const split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}const key=VoiceBank.key(line,speaker);if(lines.some(x=>x.key===key))return;lines.push({key,line,speaker,text:DisplayNames.text(line),profile:VoiceBank.profile(speaker)});}
-for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(const f of [...(chapter.scenes||[]),...(chapter.outro||[])])add(f.line,f.speaker);for(const st of chapter.steps)if(st.radio||!st.wayfarer&&!st.refugeRoom&&!st.expedition&&!st.quillRoom&&!st.wagerRoom&&!st.bellRoom&&!st.krellRoom&&!st.bellFlight&&st.kind!=='wagerRace')add(st.radio||st.text);}
+for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(const f of [...(chapter.scenes||[]),...(chapter.outro||[])])add(f.line,f.speaker);for(const st of chapter.steps)if(st.radio||!st.wayfarer&&!st.refugeRoom&&!st.expedition&&!st.quillRoom&&!st.wagerRoom&&!st.bellRoom&&!st.krellRoom&&!st.yardRoom&&!st.bellFlight&&st.kind!=='wagerRace')add(st.radio||st.text);}
 for(const relic of Universe.artifacts)add(relic.lore,'Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
@@ -21,12 +21,13 @@ const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+
 for(const [speaker,line] of hunting)add(line,speaker);
 const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
+const yard=vm.runInNewContext(fs.readFileSync('src/shipyard-raid.js','utf8')+'\nObject.values(yardTalk)');
 const krell=vm.runInNewContext(fs.readFileSync('src/krell-refuge.js','utf8')+'\nObject.values(krellTalk)');
 const bell=vm.runInNewContext(fs.readFileSync('src/bellwether.js','utf8')+'\nObject.values(bellTalk)');
 const wager=vm.runInNewContext(fs.readFileSync('src/wager-race.js','utf8')+'\nObject.values(wagerTalk)');
 const quill=vm.runInNewContext(fs.readFileSync('src/quill-expedition.js','utf8')+'\nObject.values(quillTalk)');
 const wayfarer=vm.runInNewContext(fs.readFileSync('src/wayfarer.js','utf8')+'\nObject.values(wayfarerTalk)');
-for(const [speaker,line] of [...escape,...beckford,...wayfarer,...quill,...wager,...bell,...krell])add(line,speaker);
+for(const [speaker,line] of [...escape,...beckford,...wayfarer,...quill,...wager,...bell,...krell,...yard])add(line,speaker);
 const departure=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8')+
   '\nObject.values(departureTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
 for(const [speaker,line] of departure)add(line,speaker);

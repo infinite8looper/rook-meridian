@@ -162,23 +162,16 @@
         action("expedition","Fly with Kade down the Azure Coast approach lane.","",{system:"Kyushu",expedition:"coastLane",krell:true}),
         action("dock","Meet Lord Hasumi at the ferry bar.","",{system:"Kyushu",targetName:"Kyushu",krellRoom:"ferry"})
       ], []),
-    mission(8, "Takase's Transport", "Honshu", "Yukawa Shipyard",
-      "A Blood Dragon named Onda has traced Governor Takase's transport to the Yukawa yards. His boarding party needs a clear shot.", 13200,
+    mission(8, "The Glass Heron", "New Tokyo", "Slate Landing · Quiet Landing Shipyard · Brass Spire",
+      "Kade has a lead on the Meridian Folio. A former yard worker can get her aboard the governor’s transport, if Rook will help bring his people home.", 13200, [],
       [
-        say("Onda", "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.", "station"),
-        say("Kade", "Hasumi told me I'd find the Blood Dragons useful. I didn't expect him to arrange the introduction in Shinagawa.", "convoy"),
-        say("Onda", "Respectable people seldom look for us in a respectable place.", "ship")
-      ],
-      [
-        action("kill", "Knock out the shipyard's two defense platforms.", "Onda — The transport needs to leave in one piece. Give our boarding party a corridor.", {count:2,targetType:"platform",enemyName:"Yukawa defense platform"}),
-        action("kill", "Clear the fighters around the transport.", "Kade — Incoming naval ships. Keep them off the Blood Dragons.", {count:3,enemyName:"Kusari naval fighter"}),
-        action("escort", "Escort the captured transport out of Honshu.", "Onda — We've taken the bridge. Set course for the Kyoto passage.", {targetName:"Takase's transport"})
-      ],
-      [
-        say("Onda", "The governor's cases were aboard. The governor and the Tome were not.", "station"),
-        say("Elias Rook", "So where does a man go when somebody's just stolen his getaway ship?", "ship"),
-        say("Onda", "Home. My men have found him at the Arch.", "planet")
-      ]),
+        action("dock","Meet Kade and Lieutenant Onda below the arrivals deck.","",{briefing:"yard",yardRoom:"offer",targetName:"Shinagawa Station"}),
+        action("expedition","Join Onda and his pilots on the route to Heartwater.","",{expedition:"yardOutbound",yard:true}),
+        action("expedition","Cover the boarding of Glass Heron at Quiet Landing Shipyard.","",{expedition:"yardRaid",yard:true,system:"Honshu"}),
+        action("expedition","Escort the captured transport through the nebula to the western jump hole.","",{expedition:"yardConvoy",yard:true,system:"Honshu"}),
+        action("expedition","Accompany the transport to Brass Spire.","",{expedition:"yardHome",yard:true,system:"Chugoku"}),
+        action("dock","Open the museum shipment with Kade at Brass Spire.","",{yardRoom:"hold",targetName:"Kyoto Base",system:"Chugoku"})
+      ], []),
     mission(9, "Takase's Arch", "Tohoku", "Ryuku Base · Takase's Arch",
       "Onda's Blood Dragons plan to breach a fortified arch of stone and steel. The Meridian Folio is inside with Governor Takase.", 15000,
       [

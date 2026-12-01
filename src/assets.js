@@ -1,4 +1,6 @@
 globalThis.SIRIUS_ART={
+  "art/slate-noodle-counter.webp": "assets/art/slate-noodle-counter.webp",
+  "art/brass-spire-hold.webp": "assets/art/brass-spire-hold.webp",
   "art/hasumi-ferry.webp": "assets/art/hasumi-ferry.webp",
   "art/krell-chart-room.webp": "assets/art/krell-chart-room.webp",
   "art/krell-hangar.webp": "assets/art/krell-hangar.webp",

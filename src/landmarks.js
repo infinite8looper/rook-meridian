@@ -104,7 +104,7 @@
     box(m,[1.47,1.67,.2],[.06,.05,.06],amber,1);
     return m;
   }
-  function platform(){
+  function platform(fixedGuns=true){
     const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
     // Fixed armored base and rotating weapon cradle; the turret points along +Z.
     disc(m,-.76,-.52,.28,.70,steel,8);disc(m,-.52,-.34,.70,1.03,dark,8);
@@ -123,7 +123,7 @@
       tube(m,tip,sole,.16,.22,plate,6);tube(m,sole,add(sole,[0,-.052,0]),.21,.19,dark,6);
       tube(m,add(sole,[0,-.06,0]),add(sole,[0,-.064,0]),.115,.115,ice,6,.89);
     }
-    for(const s of [-1,1]){
+    if(fixedGuns)for(const s of [-1,1]){
       box(m,[s*.32,.64,-.20],[.36,.25,.78],plate);box(m,[s*.32,.765,-.32],[.31,.055,.34],steel);
       for(let j=0;j<4;j++)box(m,[s*.32,.799,-.48+j*.083],[.23,.022,.035],dark);
       tube(m,[s*.58,.55,.10],[s*.63,.55,.10],.23,.20,charcoal,10);
@@ -409,6 +409,64 @@
     for(const x of [-.24,.24]){tube(m,[x,.19,.31],[x,.19,1.66],.15,.082,dark,8);tube(m,[x,.19,1.25],[x,.19,1.52],.135,.12,steel,8);}
     return m;
   }
+  function quietLandingYard(){
+    const m=mesh(),paint='#c9bda6',red='#8c4d3e',beam='#57626c',gold='#ffbb65';
+    // The main building runs down the port side. Three lattice cranes leave the berth open to space.
+    box(m,[0,.04,0],[1.18,.83,6.8],beam);
+    for(let deck=0;deck<6;deck++){
+      const z=-2.8+deck*1.12;
+      box(m,[-.03,.28,z],[1.39,.62,.98],deck%2?paint:'#958c7c');
+      box(m,[-.69,.39,z],[.035,.10,.74],ice,.72);
+      for(let j=0;j<3;j++)box(m,[.72,.34,z-.31+j*.29],[.025,.105,.17],gold,.78);
+      tube(m,[-.50,-.51,z-.46],[-.50,-.51,z+.46],.22,.22,steel,9);
+    }
+    // A continuous service balcony, condenser tanks and pipework give the long hall a human scale.
+    box(m,[.79,-.07,0],[.38,.065,6.72],charcoal);
+    for(const y of [.05,.16])tube(m,[.97,y,-3.32],[.97,y,3.32],.015,.015,titanium,5);
+    for(let i=0;i<24;i++){
+      const z=-3.27+i*.285;box(m,[.97,.055,z],[.021,.22,.021],steel);
+      if(i%2===0)box(m,[.97,-.07,z],[.033,.034,.075],amber,.8);
+    }
+    for(let i=0;i<6;i++){
+      const z=-2.8+i*1.12;
+      for(const x of [-.39,.27]){
+        tube(m,[x,.69,z-.33],[x,.69,z+.33],.115,.115,'#687c86',12);
+        for(const sign of [-1,1])tube(m,[x,.69,z+sign*.33],[x,.69,z+sign*.38],.115,.075,steel,12);
+      }
+      for(let j=0;j<4;j++)box(m,[.715,.095,z-.30+j*.18],[.038,.157,.034],charcoal);
+      tube(m,[.73,.24,z-.46],[.73,.24,z+.46],.026,.026,'#9b6950',7);
+      box(m,[.72,.26,z+.47],[.049,.54,.045],steel);
+    }
+    for(const z of [-2.6,0,2.6]){
+      for(const dz of [-.12,.12]){
+        const root=[.40,.45,z+dz],knee=[1.05,1.97,z+dz],end=[4.74,2.16,z+dz];
+        tube(m,root,knee,.097,.087,red,6);tube(m,knee,end,.075,.058,red,6);
+        tube(m,[.37,.55,z+dz],[.94,2.37,z+dz],.076,.066,paint,6);tube(m,[.94,2.37,z+dz],[4.74,2.40,z+dz],.075,.052,paint,6);
+        for(let j=0;j<7;j++){const x=1.08+j*.51;tube(m,[x,2.03+.023*j,z+dz],[x+.49,2.36,z+dz],.034,.034,beam,5)}
+      }
+      box(m,[4.66,2.22,z],[.45,.39,.45],steel);tube(m,[4.66,2.05,z],[4.66,1.15,z],.025,.025,titanium,5);
+      box(m,[4.66,1.1,z],[.28,.14,.38],gold);
+      for(const offset of [-.13,.13]){
+        tube(m,[4.61,1.04,z+offset],[4.61,.94,z+offset],.026,.043,charcoal,7);
+        box(m,[4.66,2.23,z+offset*1.8],[.24,.10,.035],dark);
+      }
+      box(m,[4.66,1.023,z],[.2,.023,.22],'#ffeac5',.96);
+      box(m,[2.15,-.48,z],[3.67,.13,.28],beam);box(m,[3.9,-.36,z],[.2,.35,.36],red);
+    }
+    box(m,[-.08,.86,-2.15],[1.5,.41,1.36],charcoal);box(m,[-.08,1.1,-2.15],[1.66,.12,1.42],paint);
+    box(m,[-.08,.9,-1.46],[1.34,.15,.034],'#86a9b2',.52);
+    for(let i=0;i<8;i++)box(m,[-.73+i*.185,.9,-1.432],[.026,.18,.027],charcoal);
+    for(const x of [-.62,.52]){
+      tube(m,[x,1.14,-2.53],[x,1.76,-2.53],.023,.009,steel,7);
+      box(m,[x,1.76,-2.53],[.035,.041,.035],'#ff7857',.9);
+    }
+    return m;
+  }
+  function yardGangway(){
+    const m=mesh();box(m,[0,0,0],[1,.22,.29],steel);
+    for(const z of [-.15,.15]){box(m,[0,.16,z],[1,.035,.035],amber);for(let i=-2;i<=2;i++)box(m,[i*.21,.09,z],[.026,.14,.026],titanium)}
+    return m;
+  }
   function margravine(){
     const m=mesh(),iron='#454b43',plate='#637064',trim='#93907a',brass='#a78958',green='#a5cba9';
     const frame=(z,w,h)=>[[-w,.03,z],[-w*.86,h*.57,z],[-w*.43,h,z],[w*.43,h,z],[w*.86,h*.57,z],[w,.03,z],[w*.84,-h*.72,z],[w*.41,-h,z],[-w*.41,-h,z],[-w*.84,-h*.72,z]];
@@ -636,5 +694,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

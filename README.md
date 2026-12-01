@@ -42,18 +42,18 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 55 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 16 dedicated turrets, and 12 secondary launchers.
-- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 13 unique recoverable artifacts with a persistent discovery archive.
+- 56 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 17 dedicated turrets, and 12 secondary launchers.
+- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 14 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 881 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 946 prerecorded Qwen3 dialogue clips across 43 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 881 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 946 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 43 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -222,6 +222,24 @@ Take Kade home to Azure Coast and meet Lord Hasumi at the ferry bar. Independent
 Tobin flies a **Capstan** tug. Greyhaven and the frontier yards sell the same hull. Its twin tow forks, raised wheelhouse and winch are visible in the dealer and in flight. The short-range **Towline Arc** sheds shields quickly. The **Shear Repeater** fires fast particle rounds across a capital ship’s flank.
 
 ![A Capstan tug on the Greyhaven dealer’s turntable](docs/screenshots/capstan-dealer.webp)
+
+### The Glass Heron
+
+At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Slate Landing**. Onda brings the time card from his last shift at Quiet Landing. His old colleagues can get Kade aboard the governor’s transport, but they need somebody outside watching the pressure bridge. You can finish your business at the station before you commit.
+
+![Rook asking Onda about the workers on the scaffolding](docs/screenshots/slate-night-shift.webp)
+
+Fly the lane with Onda, join three Serpent pilots, and take the unregistered hole to Heartwater. Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
+
+| The Heron clearing its cradle | Kade opening the museum case |
+| --- | --- |
+| ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
+
+Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** in Heartwater, bring her the scan. You can visit while carrying a contract. Onda sends for you when his scouts return and you reach rank 16.
+
+The **Glasswing** carries 148 units in eight sealed freight pods. Slate Landing, Quiet Landing and Brass Spire sell the hull. Quiet Landing and Brass Spire also carry its class 5 **Docklight** amber beam turret.
+
+![Glasswing on the Quiet Landing ship dealer’s turntable](docs/screenshots/glasswing-dealer.webp)
 
 ### Earlier gameplay captures
 

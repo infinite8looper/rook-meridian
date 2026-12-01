@@ -9228,5 +9228,745 @@
     "text": "You can put it away yourself. Second shelf. I haven\u2019t moved the old one.",
     "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
     "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "92bca03a78978295b2ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2461835322,
+    "speaker": "Sumi Hara",
+    "text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "909e58fa76239f7024fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2426296570,
+    "speaker": "Sumi Hara",
+    "text": "The Heron is still in her cradle. Both batteries have crews aboard. I count six fighters on escort. My people are in the pressure tunnel underneath her.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "445e015dbf417e83a337.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1147011421,
+    "speaker": "Sumi Hara",
+    "text": "Two long flashes. I see the apprentices heading inside. Whoever remembered that signal, thank you.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "eddf12bb6d99550e8492.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3990819515,
+    "speaker": "Sumi Hara",
+    "text": "Night roll is complete. Even found the lad who sleeps behind the radiator. Everybody on my sheet is across.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "c7fdcb8f1c9cd0fcf845.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3355298703,
+    "speaker": "Sumi Hara",
+    "text": "That\u2019s both batteries. I\u2019m on the bridge with a pilot, a fitter, and a man who brought his lunch. We\u2019re working through the release circuit.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "79a4ff745d99cdb7d25c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2040856436,
+    "speaker": "Sumi Hara",
+    "text": "Bridge secure. Throwing the last shore breaker. I\u2019m moving her out on the yard thrusters. Keep my stern clear.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "d4277e6cf17217e9e62a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3559358060,
+    "speaker": "Sumi Hara",
+    "text": "Three decks of sealed holds. I\u2019d have to leave the bridge to open them. Can it wait until we have a floor under us?",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "9ca21f392254e0b3125f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2627870521,
+    "speaker": "Sumi Hara",
+    "text": "I can see the hole now. Come alongside, Rook. I\u2019d rather take this thing across with a friendly ship in my window.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "1f152ece29d60217f6d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 521481934,
+    "speaker": "Sumi Hara",
+    "text": "One light for a working drive, two for a wounded pilot. Three means put the kettle on. I\u2019ve waited years to give them three.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "7979f6afa2e70cb5b70a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2038036143,
+    "speaker": "Sumi Hara",
+    "text": "Wait. See that little triangle? I used to put those under a lid if I opened it during loading. Read the back.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "32cbebff2115e547d7c3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 852225023,
+    "speaker": "Sumi Hara",
+    "text": "One of the people who saw your warning lamp slipped that tag under the lid. She remembered who gave her time to get inside.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "044e2859a375eec46228.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 72231001,
+    "speaker": "Sumi Hara",
+    "text": "Look at the initials. The apprentice from the night roll. He kept his copy of the weight and wrote it down when he could.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "8b62f3ad094345040523.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2338517933,
+    "speaker": "Onda",
+    "text": "Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "76fa861364a83ee73ef9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1996129811,
+    "speaker": "Onda",
+    "text": "I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "b7797d7ae80873a315ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3078192506,
+    "speaker": "Onda",
+    "text": "Takase, if he\u2019s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "3c449c06e5890f483bc4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1011129350,
+    "speaker": "Onda",
+    "text": "Two long flashes on the yard lamps. My sister used that for a pressure test. Even the apprentices know which side of the doors to stand on.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "c94ae4f0581dcaeafef0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3377128688,
+    "speaker": "Onda",
+    "text": "She still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "a4efe887749411361120.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2767186055,
+    "speaker": "Onda",
+    "text": "We have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "6aa9393a88643ce3fd96.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1789475130,
+    "speaker": "Onda",
+    "text": "Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor\u2019s ship for one more watch.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "9510beb170541da2a0d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2500902577,
+    "speaker": "Onda",
+    "text": "Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "5414bc164039a6291b71.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1410645014,
+    "speaker": "Onda",
+    "text": "One pilot for each coat. I keep their names off paperwork. They\u2019ve had enough people promising to look after their names.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "b3995e724870ccf63877.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3013172850,
+    "speaker": "Onda",
+    "text": "There she is. See the yellow access bridge under the forward hold? Keep your guns above it. Sumi\u2019s crossing there.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "e2cea5764dc7d319d3b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3805193590,
+    "speaker": "Onda",
+    "text": "The yard guns first. Port battery covers the pressure bridge, starboard covers the stern. Then clear the escort off our people.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "8be3676308e9621e51ae.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2346936163,
+    "speaker": "Onda",
+    "text": "Take the remaining fighters. Hara gets the ship. Nobody fires into the docking cradle.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "d4eb39310ab2688c960a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3572185393,
+    "speaker": "Onda",
+    "text": "Contacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "5d64ac71cdf4e2b7ed1c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1566878833,
+    "speaker": "Onda",
+    "text": "Brass Spire is inside the rock field. Sumi, blink your lights when you see the old receiving mast. They\u2019ll know it\u2019s us.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "d4563dc80c114cb7a25a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3562421704,
+    "speaker": "Onda",
+    "text": "We searched every compartment. Takase never came aboard. We brought his furniture home.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "3e60e08deefa9662c35b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1046536333,
+    "speaker": "Onda",
+    "text": "My people are on the way to the Arch. Take paying work while they look. When the scouts return, I\u2019ll meet you here.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "4fc2b163e3c392f71c7c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1338159459,
+    "speaker": "Onda",
+    "text": "Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you\u2019re ready.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "0c3c5cbbacbf8a0125ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 205282491,
+    "speaker": "Elias Rook",
+    "text": "Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e191836ee8e6f67b43c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3784409966,
+    "speaker": "Elias Rook",
+    "text": "It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "cd31a190e5a2887bbc13.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3442581904,
+    "speaker": "Elias Rook",
+    "text": "And the people still on shift when your fighters come in?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e839fa789d60ed9566ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3896113784,
+    "speaker": "Elias Rook",
+    "text": "Give the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "ac4ad67e7328efa68393.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2890585726,
+    "speaker": "Elias Rook",
+    "text": "Have Sumi take the watch roll. Count every name across before she takes the bridge.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "183e761e7fd6597a37b3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 406746654,
+    "speaker": "Elias Rook",
+    "text": "Three. I thought I was meeting a squadron.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9013ebbb421dc46f23b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2417224635,
+    "speaker": "Elias Rook",
+    "text": "Have you found the governor? Or a small flat case, titanium, museum seal on the lid?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f4d5a9fafb016f2cb251.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4107643386,
+    "speaker": "Elias Rook",
+    "text": "Blue velvet. There\u2019s a flat patch where the Folio lay. It even left a crease in the cloth.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c102e2e3c387bc91a993.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3238191843,
+    "speaker": "Elias Rook",
+    "text": "Where do you want the inspection slip to go?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "5eb3f7cdc55fa6571e3e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1588852685,
+    "speaker": "Elias Rook",
+    "text": "Take it to Hasumi. He can use the original if anybody asks him to prove the signature.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "425d7e9e2f9457f1a42b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1113423518,
+    "speaker": "Nami Kade",
+    "text": "Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I\u2019ll save you a seat.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "308bbd82430d48a397fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 814464386,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m sorry they\u2019re cold. Have some of mine. Hasumi tried to get us into the museum. The governor\u2019s office sent his request back with his own family seal stamped on it.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "286660956971b162e56d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 677798037,
+    "speaker": "Nami Kade",
+    "text": "He could demand a hearing. They\u2019d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "6dd33bd45f0d0a96b121.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1842559956,
+    "speaker": "Nami Kade",
+    "text": "Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "352423e8f4599854a6ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 891560936,
+    "speaker": "Nami Kade",
+    "text": "Finish the noodles. Once we launch, we\u2019re flying with the Red Serpents in Jade space. I\u2019d like a minute here before we do that.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "56f295ac209b90c87d60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1458738604,
+    "speaker": "Nami Kade",
+    "text": "The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That\u2019s a lot of people to ask to change sides in one night.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4f1cce939342376d8c83.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1327287955,
+    "speaker": "Nami Kade",
+    "text": "Stay in the vapor until the gantry lights line up. Once we cross the lip they\u2019ll see every hot engine.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "6f040d34122ee36c31e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1862536500,
+    "speaker": "Nami Kade",
+    "text": "One battery cold. The other one still has the whole centerline covered.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4d1f3836a072e7f151ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1293891638,
+    "speaker": "Nami Kade",
+    "text": "Form up on Glass Heron. Sumi has the ship and its cargo. The governor\u2019s escort will know which way we have to go.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a30ddebb7a9a60d97c12.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2735595195,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s the titanium case. Elias, hold the inspection light so I can see the seal.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "656c6d0db5a80ee9f062.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1701604621,
+    "speaker": "Nami Kade",
+    "text": "A weight, an hour, and an outbound berth. Hasumi can read the private berth codes. Somebody left us a way to follow the book.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5f9d5889f86c87fa30ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1604147337,
+    "speaker": "Sumi Hara",
+    "text": "Home patrol has us painted. They see the governor\u2019s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "799e1c6ba462e0eb3ddc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2040405099,
+    "speaker": "Sumi Hara",
+    "text": "Two of my bridge team didn\u2019t come back. Masu and Iri. Write that in your report too, Lieutenant. I told their partners I would bring them news myself.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "50c561bf44e9d2a300e9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1355112895,
+    "speaker": "Onda",
+    "text": "Picket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "7dfac0eef2d7214437ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2113585390,
+    "speaker": "Elias Rook",
+    "text": "You knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "111674f0d24680cc27c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 286684400,
+    "speaker": "Nami Kade",
+    "text": "He studied law on the night bus after his shift. We used to argue about who got to make the rules at a hearing. He thought everybody deserved a chair at the table. He still does.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1a951b3144b14d8e1da5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 445979441,
+    "speaker": "Ship computer",
+    "text": "Four worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day\u2019s pay for clocking in late.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "d026788fdbb3ab5721bc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3492182159,
+    "speaker": "Sumi Hara",
+    "text": "Rook, the little white lights below the pressure bridge. Masu and Iri are in escape pods. Can you pull them in? My tractor is still on shore power.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "0627524a716cd527aeca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 103240266,
+    "speaker": "Sumi Hara",
+    "text": "Masu and Iri answered roll call from your ship. I can hear Masu telling him how to set his seat back. Those two have shared a bench for eighteen years.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "a0744c7ef9b49b9694a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2691976318,
+    "speaker": "Sumi Hara",
+    "text": "Masu made it. She asked me to keep calling Iri. I stayed on his frequency until the yard went out of range.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "bff4f18af8ca37a4d133.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3220500874,
+    "speaker": "Sumi Hara",
+    "text": "Iri is safe. Masu never answered my last call. Iri asked if he could come with me when I speak to her husband.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "fc0c7585862b0898308c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4228674949,
+    "speaker": "Sumi Hara",
+    "text": "Mind the wet paint. I\u2019m putting the night shift back on this board. Everybody gets their own peg for a coat.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "cdecd82856c96ebc5960.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3454851112,
+    "speaker": "Sumi Hara",
+    "text": "Masu\u2019s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri\u2019s. He moved it down again for her good arm.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "9c66c6ca8cbf1d056dae.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2623981258,
+    "speaker": "Sumi Hara",
+    "text": "Masu left Iri\u2019s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "15ae113ec3bc891420f6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 363729214,
+    "speaker": "Sumi Hara",
+    "text": "Iri brought Masu\u2019s coat to her husband. He\u2019s coming for supper on Friday. He asked if the boy still takes two sugars in his tea.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "eb78cc4738026933473f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3950562375,
+    "speaker": "Sumi Hara",
+    "text": "I went to see both families. By the time I got to Iri\u2019s, Masu\u2019s husband was there already. He\u2019d brought bread. I was glad of something to do with my hands.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "fd42005dddb8271ac057.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4248961117,
+    "speaker": "Sumi Hara",
+    "text": "My daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "322b3822701d828c2ec3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 841693218,
+    "speaker": "Sumi Hara",
+    "text": "I left the pencil on the shelf. He can write it himself when he\u2019s ready to come back to work.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "188446fffe51e8413843.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 411322111,
+    "speaker": "Sumi Hara",
+    "text": "That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "1af45a81aaf561552c6f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 452221569,
+    "speaker": "Elias Rook",
+    "text": "The one on the end, with the bent nail. Who put that one up?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "fe2c04de472c064edba4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4264297694,
+    "speaker": "Elias Rook",
+    "text": "Will you put his name back on it?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "167d9f5c64a6df02fa3f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 377331548,
+    "speaker": "Elias Rook",
+    "text": "I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "635f248a8556958269fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1667179658,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "2be2e563ea08f9d8e9b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 736290147,
+    "speaker": "Onda",
+    "text": "Let me have the night pass a little longer. I want to go downstairs and cross their names off my old list myself.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "ed331235b8da93785043.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3979547189,
+    "speaker": "Nami Kade",
+    "text": "I\u2019ll send him a rubbing of the berth code. There\u2019s no reason to put a worker\u2019s name in the governor\u2019s filing cabinet.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

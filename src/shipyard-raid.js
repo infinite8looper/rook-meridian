@@ -1,0 +1,397 @@
+'use strict';
+
+const yardTalk={
+ invitation:['Kade','Elias, I found someone who knows where the museum cases went. Get to Slate Landing in Hoshin. Take the stairs below arrivals. I’ll save you a seat.'],
+ bowl:['Elias Rook','Cold noodles. Last time you ordered me dinner it was because you needed me to do something in a hurry.'],
+ brass:['Kade','I’m sorry they’re cold. Have some of mine. Hasumi tried to get us into the museum. The governor’s office sent his request back with his own family seal stamped on it.'],
+ law:['Kade','He could demand a hearing. They’d put his driver under oath first, then the woman who keeps his books. He asked me to find another door.'],
+ glove:['Onda','Sumi Hara keeps the night gate at Quiet Landing. She issued me this pass twenty years ago. I punched out one morning and never punched back in.'],
+ name:['Elias Rook','It says Lieutenant Onda on the flight roster. Nobody put a rank beside your name on that card.'],
+ fired:['Onda','I loaded coils for the old fleet. When the new governor made our pilots sign away their right to strike, I took six of them out through that gate. Sumi kept the next watch talking. She still works there.'],
+ ask:['Kade','Takase requisitioned the museum shipment. We need the Meridian Folio. What do the Serpents want from his ship?'],
+ answer:['Onda','Takase, if he’s aboard. If he signed the order that emptied my district, I want him to answer for it where our families can hear him.'],
+ choice:['Elias Rook','And the people still on shift when your fighters come in?'],
+ warn:['Elias Rook','Give the night watch a signal before we fire. Somebody on that scaffolding has a family waiting up too.'],
+ warnReply:['Onda','Two long flashes on the yard lamps. My sister used that for a pressure test. Even the apprentices know which side of the doors to stand on.'],
+ roll:['Elias Rook','Have Sumi take the watch roll. Count every name across before she takes the bridge.'],
+ rollReply:['Onda','She still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.'],
+ offer:['Onda','We have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?'],
+ toast:['Kade','Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.'],
+ launch:['Onda','Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.'],
+ route:['Kade','The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.'],
+ detour:['Onda','Leave the gate to the other traffic. If those clerks put our names in their books, the Heron will be empty before we get there. I have a hole for you.'],
+ wing:['Sumi Hara','Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they’re still on shift.'],
+ numbers:['Elias Rook','Three. I thought I was meeting a squadron.'],
+ reply:['Onda','One pilot for each coat. I keep their names off paperwork. They’ve had enough people promising to look after their names.'],
+ intel:['Sumi Hara','The Heron is still in her cradle. Both batteries have crews aboard. I count six fighters on escort. My people are in the pressure tunnel underneath her.'],
+ approach:['Kade','Stay in the vapor until the gantry lights line up. Once we cross the lip they’ll see every hot engine.'],
+ show:['Onda','There she is. See the yellow access bridge under the forward hold? Keep your guns above it. Sumi’s crossing there.'],
+ signal:['Sumi Hara','Two long flashes. I see the apprentices heading inside. Whoever remembered that signal, thank you.'],
+ count:['Sumi Hara','Night roll is complete. Even found the lad who sleeps behind the radiator. Everybody on my sheet is across.'],
+ guns:['Onda','The yard guns first. Port battery covers the pressure bridge, starboard covers the stern. Then clear the escort off our people.'],
+ one:['Kade','One battery cold. The other one still has the whole centerline covered.'],
+ bridge:['Sumi Hara','That’s both batteries. I’m on the bridge with a pilot, a fitter, and a man who brought his lunch. We’re working through the release circuit.'],
+ escorts:['Onda','Take the remaining fighters. Hara gets the ship. Nobody fires into the docking cradle.'],
+ free:['Sumi Hara','Bridge secure. Throwing the last shore breaker. I’m moving her out on the yard thrusters. Keep my stern clear.'],
+ join:['Kade','Form up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.'],
+ search:['Elias Rook','Have you found the governor? Or a small flat case, titanium, museum seal on the lid?'],
+ sealed:['Sumi Hara','Three decks of sealed holds. I’d have to leave the bridge to open them. Can it wait until we have a floor under us?'],
+ intercept:['Onda','Contacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.'],
+ clear:['Sumi Hara','I can see the hole now. Come alongside, Rook. I’d rather take this thing across with a friendly ship in my window.'],
+ identify:['Sumi Hara','Home patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.'],
+ standDown:['Onda','Picket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.'],
+ academy:['Elias Rook','You knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.'],
+ student:['Kade','He studied law on the night bus after his shift. We used to argue about who got to make the rules at a hearing. He thought everybody deserved a chair at the table. He still does.'],
+ breach:['Sumi Hara','Rook, the little white lights below the pressure bridge. Masu and Iri are in escape pods. Can you pull them in? My tractor is still on shore power.'],
+ bothSafe:['Sumi Hara','Masu and Iri answered roll call from your ship. I can hear Masu telling him how to set his seat back. Those two have shared a bench for eighteen years.'],
+ masuSafe:['Sumi Hara','Masu made it. She asked me to keep calling Iri. I stayed on his frequency until the yard went out of range.'],
+ iriSafe:['Sumi Hara','Iri is safe. Masu never answered my last call. Iri asked if he could come with me when I speak to her husband.'],
+ namesLost:['Sumi Hara','Two of my bridge team didn’t come back. Masu and Iri. Write that in your report too, Lieutenant. I told their partners I would bring them news myself.'],
+ home:['Onda','Brass Spire is inside the rock field. Sumi, blink your lights when you see the old receiving mast. They’ll know it’s us.'],
+ berths:['Sumi Hara','One light for a working drive, two for a wounded pilot. Three means put the kettle on. I’ve waited years to give them three.'],
+ open:['Kade','There’s the titanium case. Elias, hold the inspection light so I can see the seal.'],
+ empty:['Elias Rook','Blue velvet. There’s a flat patch where the Folio lay. It even left a crease in the cloth.'],
+ absent:['Onda','We searched every compartment. Takase never came aboard. We brought his furniture home.'],
+ slip:['Sumi Hara','Wait. See that little triangle? I used to put those under a lid if I opened it during loading. Read the back.'],
+ record:['Kade','A weight, an hour, and an outbound berth. Hasumi can read the private berth codes. Somebody left us a way to follow the book.'],
+ rememberWarn:['Sumi Hara','One of the people who saw your warning lamp slipped that tag under the lid. She remembered who gave her time to get inside.'],
+ rememberRoll:['Sumi Hara','Look at the initials. The apprentice from the night roll. He kept his copy of the weight and wrote it down when he could.'],
+ request:['Onda','Let me have the night pass a little longer. I want to go downstairs and cross their names off my old list myself.'],
+ choiceEnd:['Elias Rook','Where do you want the inspection slip to go?'],
+ lend:['Elias Rook','Take it to Hasumi. He can use the original if anybody asks him to prove the signature.'],
+ copy:['Kade','I’ll send him a rubbing of the berth code. There’s no reason to put a worker’s name in the governor’s filing cabinet.'],
+ rest:['Onda','My people are on the way to the Arch. Take paying work while they look. When the scouts return, I’ll meet you here.'],
+ bench:['Sumi Hara','Mind the wet paint. I’m putting the night shift back on this board. Everybody gets their own peg for a coat.'],
+ homeBoth:['Sumi Hara','Masu’s got her elbow in a sling. She came in this morning to make sure I hung her peg higher than Iri’s. He moved it down again for her good arm.'],
+ homeMasu:['Sumi Hara','Masu left Iri’s peg beside hers. She asked me not to give it to anybody this week. I can give her a week.'],
+ homeIri:['Sumi Hara','Iri brought Masu’s coat to her husband. He’s coming for supper on Friday. He asked if the boy still takes two sugars in his tea.'],
+ homeNeither:['Sumi Hara','I went to see both families. By the time I got to Iri’s, Masu’s husband was there already. He’d brought bread. I was glad of something to do with my hands.'],
+ peg:['Elias Rook','The one on the end, with the bent nail. Who put that one up?'],
+ bent:['Sumi Hara','My daughter. She was seven and insisted it was straight. Onda hung his coat there for years. Said if it held his coat, it was straight enough.'],
+ writing:['Elias Rook','Will you put his name back on it?'],
+ unsigned:['Sumi Hara','I left the pencil on the shelf. He can write it himself when he’s ready to come back to work.'],
+ punchPhoto:['Elias Rook','I pulled a time punch out of the wreck at Quiet Landing. Here, look at the fifth tooth in the scan. Somebody took a file to it.'],
+ punchAnswer:['Sumi Hara','That was mine. My little girl was always sick on payday. With that tooth off I could clock in late after the clinic and still get the whole shift. I used it for half the yard.'],
+ punchCopy:['Elias Rook','I’ll leave you the picture. If she ever asks where you went when the clinic doors closed, you can show her.'],
+ next:['Onda','Rook, the scouts have come back to Brass Spire. I know where Takase took the case. Come to the station when you’re ready.']
+};
+
+const yardRooms={
+ offer:{place:'Slate Landing Station',title:'The night shift',art:'slate-noodle-counter',button:'Join Kade at the noodle counter'},
+ hold:{place:'Brass Spire Station',title:'The museum shipment',art:'brass-spire-hold',button:'Go down to the cargo hold'}
+};
+function atYardOffer(){return p.slot==='classic'&&p.chapter===7&&!p.mission&&!waitingForHasumi()&&p.system==='New Tokyo'&&p.port==='Shinagawa Station'}
+function waitingForOnda(){return p.slot==='classic'&&p.chapter===8&&p.heronSecured&&pilotRank()<16}
+function returningToOnda(){return p.slot==='classic'&&p.chapter===8&&p.heronSecured&&!p.mission}
+function atOndaMeeting(){return p.system==='Chugoku'&&p.port==='Kyoto Base'}
+function plotOndaReturn(){
+ p.ondaCourse=true;const path=systemPath(p.system,'Chugoku');learnPassagePath(path);
+ p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Chugoku'?null:'Chugoku';
+ const dest=routeTarget()||yardPort();if(dest)focusId=objectiveId=dest.id;notify('Onda is waiting at Brass Spire.');save();
+}
+function yardRoom(){
+ if(atYardOffer())return 'offer';
+ const st=step();return st?.yardRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.yardRoom:null;
+}
+const yardVisitRoom={place:'Brass Spire Station',title:'The coat pegs',art:'brass-spire-hold'};
+function yardVisit(){
+ if(!p.heronSecured||!atOndaMeeting())return null;
+ if(!p.yardBenchVisited)return 'bench';
+ return p.artifacts?.['quiet-landing-shore-punch']&&!p.yardPunchSeen?'punch':null;
+}
+function yardVisitKeys(){
+ if(yardVisit()==='punch')return ['punchPhoto','punchAnswer','punchCopy'];
+ const saved=p.yardRescued||[],home=saved.length===2?'homeBoth':saved.includes('Masu')?'homeMasu':saved.includes('Iri')?'homeIri':'homeNeither';
+ return ['bench',home,'peg','bent','writing','unsigned'];
+}
+function showYardVisit(){
+ if(!yardVisit())return;
+ const keys=yardVisitKeys(),i=p.yardVisitLine||0;
+ showPortDialogue('yardVisit',yardVisitRoom,yardTalk[keys[i]],button(i===keys.length-1?'Return to the port':'Continue','yardVisit:next','act primary'));
+}
+function advanceYardVisit(){
+ const visit=yardVisit();if(!visit||lastPortTab!=='yardVisit'||mode!=='station')return;
+ const i=p.yardVisitLine||0;
+ if(i+1<yardVisitKeys().length){p.yardVisitLine=i+1;showYardVisit();return}
+ p[visit==='bench'?'yardBenchVisited':'yardPunchSeen']=true;delete p.yardVisitLine;
+ AudioDeck.stopVoice();stationPage('concourse');save();
+}
+function yardLines(room){
+ if(room==='offer')return ['bowl','brass','law','glove','name','fired','ask','answer','choice',p.yardPromise||'warn',p.yardPromise==='roll'?'rollReply':'warnReply','offer','toast'];
+ return ['academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
+}
+function showYardRoom(){
+ const room=yardRoom();if(!room)return;
+ const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i],d=yardRooms[room];
+ const act=(label,id,primary=false)=>button(label,'yard:'+id,primary?'act primary':'act');
+ let actions=act(i+1===keys.length?'Return to the port':'Continue','next',true);
+ if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
+ if(key==='offer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
+ if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
+ showPortDialogue('yard',d,yardTalk[key],actions);
+}
+function yardRoomAction(action){
+ const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;
+ const m=p.mission,keys=yardLines(room),i=m?.yardLine??p.yardBookmark??0,key=keys[i];
+ if(key==='offer'){
+  if(action==='later'){p.yardBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save();return}
+  if(action==='sign'&&!m)startMission('story',7,{signed:true});return;
+ }
+ if(key==='choice'){if(!['warn','roll'].includes(action))return;p.yardPromise=action}
+ else if(key==='choiceEnd'){if(!['lend','copy'].includes(action))return;p.yardSlip=action}
+ else if(action!=='next')return;
+ if(i+1<keys.length){if(m)m.yardLine=i+1;else p.yardBookmark=i+1;showYardRoom();return}
+ delete m.yardLine;AudioDeck.stopVoice();
+ if(room==='hold'){
+  p.yardRescued=(m.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
+  p.heronSecured=true;p.rank=Math.max(15,p.rank||1);p.yardWorth=pilotWorth()+currentDef().reward;
+  log('Brass Spire · Glass Heron arrived. '+(p.yardSlip==='lend'?'Hasumi has the signed inspection slip.':'The worker kept the signed slip. Hasumi has the berth code.'));
+  changeReputation('Blood Dragons',25,'Brought Glass Heron home');changeReputation('Kusari Naval Forces',-30,'Quiet Landing raid');
+ }
+ progressStage();stationPage('concourse');save();
+}
+function plotYardInvitation(){
+ p.yardCourse=true;const path=systemPath(p.system,'New Tokyo');learnPassagePath(path);p.yardRoute=path;p.yardLaneLegs={};
+ p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='New Tokyo'?null:'New Tokyo';
+ const dest=routeTarget()||laneRoutePort('Shinagawa Station');if(dest)focusId=objectiveId=dest.id;notify('Meet Kade at Slate Landing Station in Hoshin.');save();
+}
+function sendYardInvitation(){
+ if(p.slot!=='classic'||p.mission||radio?.time>0)return;
+ const key=p.chapter===7&&p.metHasumi&&!waitingForHasumi()&&!p.yardCalled?'invitation':p.chapter===8&&p.heronSecured&&!waitingForOnda()&&!p.ondaCalled?'next':null;
+ if(!key)return;p[key==='next'?'ondaCalled':'yardCalled']=true;const [who,line]=yardTalk[key];say(line,who,1);log(who+' · '+line);save();
+}
+
+function yardApproachLane(){
+ if(!p.yardCourse||p.mission||routeEnd&&routeEnd!=='New Tokyo')return null;
+ const route=p.system==='Kyushu'&&p.yardRoute?.includes('New Tokyo')?'Kyushu → gate:New Tokyo':p.system==='New Tokyo'&&p.yardRoute?.at(-2)==='Kyushu'?'gate:Kyushu → Shinagawa Station':null;
+ return route?escapeLane(route,p.yardLaneLegs?.[p.system]||0):null;
+}
+function exitYardApproach(e){
+ if(!e||e!==yardApproachLane())return false;
+ (p.yardLaneLegs??={})[p.system]=(p.yardLaneLegs[p.system]||0)+1;
+ const next=routeTarget()||invitedPort();if(next)focusId=objectiveId=next.id;save();return true;
+}
+const yardLayout={
+ Kyushu:{'gate:New Tokyo':[41200,620,-21700]},
+ 'New Tokyo':{'gate:Kyushu':[-36900,490,-28600],'Shinagawa Station':[-5400,370,6100],'gate:Honshu':[32100,430,27000],'hole:Honshu':[43900,800,8500]},
+ Honshu:{'hole:New Tokyo':[-34500,720,-20100],'Yukawa Shipyard':[20300,480,18400],'hole:Chugoku':[-7400,650,41200]},
+ Chugoku:{'hole:Honshu':[25400,390,-28600],'Kyoto Base':[-6700,780,17800]}
+};
+const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardAssembly=[36500,550,18500],yardRally=[-2600,490,34500];
+function yardSector(){
+ for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
+ const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.r=165;yard.scale=45}
+}
+function yardLane(){const s=expeditionState();return s.leg==='yardOutbound'&&s.phase==='start'?escapeLane('Shinagawa Station → gate:Honshu',s.section):null}
+function yardPortal(){const leg=expeditionLeg();return leg==='yardOutbound'?expeditionPortal('hole','Honshu'):leg==='yardConvoy'?expeditionPortal('hole','Chugoku'):null}
+function yardShip(role){return expeditionShip(role)}
+function yardPort(){return laneRoutePort('Kyoto Base')}
+function yardBerth(){return V.add(laneRoutePort('Yukawa Shipyard').pos,[196,8,8])}
+function yardOrigin(){
+ const s=expeditionState();if(s.origin)return s.origin;
+ const e=({yardOutbound:()=>laneRoutePort('Shinagawa Station'),yardRaid:()=>expeditionPortal('hole','New Tokyo'),yardConvoy:()=>laneRoutePort('Yukawa Shipyard'),yardHome:()=>expeditionPortal('hole','Honshu')})[s.leg]();
+ return s.origin=dist(flight.pos,e.pos)<2200?flight.pos.slice():V.add(e.pos,[0,100,230]);
+}
+function yardActor(role,name,model,pos,hull,opts={}){
+ const m=p.mission,enemy=!!opts.foe;if(m.yardLost?.includes(role))return;
+ const prior=m.yardDeparture?.[role];
+ if(role==='heron')opts={cargo:{Gold:22,Diamonds:9,'Consumer Goods':28},...opts};
+ return expeditionActor(role,name,model,prior?.pos||pos,hull,enemy,{faction:enemy?'Kusari Naval Forces':'Blood Dragons',health:m.expeditionHull?.[role]??hull,...prior,...opts});
+}
+function yardFighters(prefix,count,center){
+ for(let i=0;i<count;i++)yardActor(prefix+i,'Jade Fleet '+(prefix==='pursuit'?'pursuit ':'yard escort ')+(i+1),i%3===0?12:11,V.add(center,[(i%3-1)*225,70+(i%2)*95,-160-i*53]),prefix==='pursuit'?195:155,{foe:true,passSlot:i,gunIndex:7});
+}
+function yardCrew(center,withWing){
+ yardActor('onda','Lieutenant Onda',12,V.add(center,[90,42,110]),670);
+ yardActor('kade','Nami Kade',6,V.add(center,[-80,30,-65]),690);
+ const at=expeditionLeg()==='yardOutbound'?yardAssembly:center;
+ if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
+}
+function buildYardFlight(){
+ const s=expeditionState(),leg=s.leg,origin=yardOrigin();
+ yardCrew(origin,leg!=='yardOutbound'||['join','open'].includes(s.phase));
+ if(leg==='yardRaid'){
+  const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
+  if(['watch','assault','board','release'].includes(s.phase)){
+   for(let i=0;i<2;i++)yardActor('battery'+i,(i?'Starboard':'Port')+' yard battery',35,V.add(berth,[i?320:-310,95,i?125:-140]),685,
+    {foe:true,structure:true,capital:true,blockadeFoe:true,yardBattery:true,scale:12,r:24,gunIndex:reliefGunIndex(true)});
+   yardFighters('escort',6,V.add(berth,[0,115,-310]));
+  }
+ }else if(leg==='yardConvoy'||leg==='yardHome'){
+  yardActor('heron','Glass Heron',43,V.add(origin,[40,60,-210]),1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
+  if(leg==='yardConvoy'&&s.phase==='intercept')yardFighters('pursuit',6,V.add(s.contact,[130,65,300]));
+  if(leg==='yardHome'&&['start','clearance'].includes(s.phase))yardActor('patrol','Brass Spire picket',12,V.add(origin,[320,60,-440]),570);
+ }
+ spawnYardPods();return yardObjective();
+}
+function yardObjective(){
+ const s=expeditionState(),phase=s.phase;
+ if(phase==='open')return yardPortal();
+ switch(s.leg){
+ case 'yardOutbound':return phase==='start'?yardLane():phase==='assembly'?expeditionMark('Serpent assembly point',yardAssembly):yardShip('onda');
+ case 'yardRaid':
+  if(phase==='start')return expeditionMark('Night watch listening post',yardScoutFix);
+  if(phase==='cover')return expeditionMark('Edge of the shipyard cloud',yardCloudLip);
+  if(phase==='watch'){
+   const roll=p.yardPromise==='roll';
+   return world.find(e=>e.yardWatch&&!e.dead)||add('beacon',roll?'Night watch time clock':'Scaffold warning lamps',V.add(yardBerth(),roll?[-104,50,107]:[32,96,-91]),{mission:true,yardWatch:true,r:10,scale:3});
+  }
+  if(phase==='approach')return expeditionMark('Open gantry approach',V.add(yardBerth(),[-550,80,-480]));
+  return expeditionHostiles().find(e=>e.yardBattery)||expeditionHostiles()[0]||yardShip('heron');
+ case 'yardConvoy':return phase==='intercept'?expeditionHostiles()[0]||yardShip('heron'):yardShip('heron');
+ case 'yardHome':return phase==='clearance'?yardShip('patrol'):phase==='berth'?yardPort():yardShip('heron');
+ }
+}
+function yardOrders(){
+ const s=expeditionState(),orders={
+  yardOutbound:{start:'Take the gate lane with Onda.',assembly:'Leave the gate and rendezvous with the Serpent pilots.',join:'Wait for the wing to check in.',open:'Take the unregistered Heartwater jump hole.'},
+  yardRaid:{start:'Meet the yard scout at the listening post.',cover:'Cross the nebula to the gantry sightline.',approach:'Close on the yard through open space.',watch:p.yardPromise==='roll'?'Scan the night watch clock (O within 650 m).':'Signal the scaffold lamps (O within 650 m).',assault:'Destroy both yard batteries and cover the pressure tunnel.',board:'Protect the boarding team and clear the fighter escorts.',release:'Stand by as Glass Heron clears the cradle.'},
+  yardConvoy:{start:'Form up on Glass Heron and stay with her.',escort:'Escort the transport to the outer cloud.',intercept:'Drive off the pursuing Jade Fleet fighters.',rejoin:'Return to Glass Heron’s wing.',run:'Stay with Glass Heron to the jump hole.',open:'Take the western jump hole with the transport.'},
+  yardHome:{start:'Accompany Glass Heron to the home patrol.',clearance:'Wait for Onda to identify the transport.',inbound:'Escort Glass Heron through the rock field.',berth:'Approach Brass Spire with the transport.'}};
+ const patients=(p.mission.yardPatients||[]).filter(worker=>worker.state==='adrift');
+ const rescue=patients.length?' · Tractor (B) · '+patients.map(w=>w.name+' '+Math.ceil(w.oxygen)+'s').join(' / '):'';
+ const heron=yardShip('heron');return [orders[s.leg][s.phase],heron?'Glass Heron · hull '+Math.ceil(100*heron.health/heron.maxHealth)+'%'+rescue:yardObjective()?.name||'Stay with your wing'];
+}
+function yardNear(e,range){return e&&dist(flight.pos,e.pos)<range}
+function yardEscortFix(){
+ const s=expeditionState();
+ if(s.leg==='yardHome')return s.phase==='start'||s.phase==='clearance'?V.add(yardOrigin(),[-2300,45,2100]):V.add(yardPort().pos,[150,100,-230]);
+ if(s.phase==='escort'||s.phase==='intercept')return yardRally;
+ return V.add(yardPortal().pos,[120,55,-175]);
+}
+function yardCheckpoint(phase){
+ const s=expeditionState();s.checkpoint=flight.pos.slice();expeditionPhase(phase);
+}
+function signalYardWatch(e){
+ if(!e.yardWatch||expeditionLeg()!=='yardRaid'||expeditionState().phase!=='watch')return false;
+ if(!yardNear(e,650)){notify('Night watch receiver · close to 650 m');return false}
+ sound('scan');e.dead=true;p.mission.yardWatchConfirmed=true;queueExpedition(p.yardPromise==='roll'?'count':'signal','guns');yardCheckpoint('assault');return true;
+}
+function yardRollCall(){
+ const rescued=(p.mission?.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
+ return rescued.length===2?'bothSafe':rescued.includes('Masu')?'masuSafe':rescued.includes('Iri')?'iriSafe':'namesLost';
+}
+function openYardPods(){
+ if(p.mission.yardPatients)return;
+ p.mission.yardPatients=[
+  {name:'Masu',pos:V.add(yardBerth(),[85,65,-68]),vel:[1.6,.3,-.9],oxygen:135,state:'adrift'},
+  {name:'Iri',pos:V.add(yardBerth(),[165,25,140]),vel:[-.5,.4,1.8],oxygen:155,state:'adrift'}
+ ];
+ queueExpedition('breach');spawnYardPods();save();
+}
+function spawnYardPods(){
+ if(p.system!=='Honshu')return;
+ for(const w of p.mission?.yardPatients||[]){
+  if(w.state==='adrift'&&!world.some(e=>e.yardPatient===w.name&&!e.dead))
+   add('salvage',w.name+' · escape pod',w.pos.slice(),{yardPatient:w.name,rescuePod:true,mission:true,r:4,scale:2.6});
+ }
+}
+function updateYardPods(dt,departed){
+ for(const w of p.mission.yardPatients||[]){
+  if(w.state!=='adrift')continue;
+  w.oxygen-=dt;w.pos=V.add(w.pos,V.mul(w.vel,dt));
+  const pod=world.find(e=>!e.dead&&e.yardPatient===w.name);
+  if(pod)pod.pos=w.pos.slice();
+  if(departed||w.oxygen<=0){w.state='lost';if(pod)pod.dead=true;notify(w.name+' · transponder signal lost');save()}
+ }
+}
+function recoverYardPatient(e){
+ const w=p.mission?.yardPatients?.find(w=>w.name===e.yardPatient);
+ if(!w||w.state!=='adrift'||e.dead||!yardNear(e,fieldRange(e)))return false;
+ w.state='aboard';tractorEffect(e);sound('tractor');e.dead=true;flight.auto=null;
+ log('Quiet Landing · '+w.name+' recovered from the pressure bridge.');notify(w.name+' · safe aboard');save();return true;
+}
+function heronCameraActive(){
+ const s=p?.mission?.expeditionState;
+ return !!(s?.leg==='yardRaid'&&s.phase==='release'&&s.age<8&&!s.manualCamera&&p.system==='Honshu'&&yardShip('heron'));
+}
+function heronCamera(chase){
+ const s=expeditionState(),heron=yardShip('heron'),berth=yardBerth();
+ const eye=V.add(berth,[140,77,148+s.age*8]),aim=V.add(V.mix(berth,heron.pos,.56),[-35,4,0]);
+ return blendCamera(chase,lookAt(eye,aim,.97),smoothStep(clamp(s.age/1.5,0,1))*smoothStep(clamp((8-s.age)/1.5,0,1)));
+}
+function leaveYardCradle(){
+ const m=p.mission;m.yardDeparture={};
+ for(const e of expeditionShips().filter(q=>!q.expeditionFoe))m.yardDeparture[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+ finishExpeditionLeg();delete m.yardDeparture;save();
+}
+function updateYardFlight(dt){
+ const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
+ const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
+ if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
+ if(leg==='yardOutbound'){
+  if(phase==='start')queueExpedition('launch','route');
+  if(phase==='assembly'&&near(yardAssembly,800)){queueExpedition('wing','numbers','reply');yardCheckpoint('join')}
+  if(phase==='join'&&s.age>=10)expeditionPhase('open');
+ }else if(leg==='yardRaid'){
+  if(phase==='start'&&near(yardScoutFix,800)){queueExpedition('intel','approach');yardCheckpoint('cover')}
+  if(phase==='cover'&&near(yardCloudLip,850)){queueExpedition('show');yardCheckpoint('approach')}
+  if(phase==='approach'&&yardNear(yardObjective(),850)){yardCheckpoint('watch')}
+  if(phase==='assault'){
+   const survivors=expeditionHostiles().filter(e=>e.yardBattery);
+   if(survivors.length<2)openYardPods();
+   if(survivors.length===1)queueExpedition('one');
+   if(!survivors.length){queueExpedition('bridge','escorts');yardCheckpoint('board')}
+  }
+  if(phase==='board'&&s.age>=18&&!expeditionHostiles().length){queueExpedition('free');yardCheckpoint('release')}
+  if(phase==='release'&&s.age>=8&&heron&&dist(heron.pos,yardBerth())>365)leaveYardCradle();
+ }else if(leg==='yardConvoy'){
+  if(phase==='start'){queueExpedition('join');if(yardNear(heron,350))yardCheckpoint('escort')}
+  if(phase==='escort'){
+   queueExpedition('search','sealed');
+   if(dist(heron.pos,yardRally)<650){s.contact=heron.pos.slice();queueExpedition('intercept');yardCheckpoint('intercept')}
+  }
+  if(phase==='intercept'&&!expeditionHostiles().length){queueExpedition('clear');yardCheckpoint('rejoin')}
+  if(phase==='rejoin'&&yardNear(heron,360))yardCheckpoint('run');
+  if(phase==='run'&&dist(heron.pos,yardEscortFix())<190&&yardNear(heron,700))yardCheckpoint('open');
+ }else if(leg==='yardHome'){
+  if(phase==='start'&&dist(heron.pos,yardEscortFix())<230&&yardNear(heron,850)){queueExpedition('identify','standDown');yardCheckpoint('clearance')}
+  if(phase==='clearance'&&s.age>12){queueExpedition('home','berths');yardCheckpoint('inbound')}
+  if(phase==='inbound'&&dist(heron.pos,yardEscortFix())<350&&yardNear(heron,900))yardCheckpoint('berth');
+  if(phase==='berth'&&yardNear(yardPort(),yardPort().r+600))finishExpeditionLeg();
+ }
+}
+function moveYardShip(e,dt){
+ const s=expeditionState(),role=e.expeditionRole;
+ if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
+ if(role==='heron'){
+  if(s.leg==='yardRaid'){if(s.phase==='release')steerPatrol(e,V.add(yardBerth(),[0,50,520]),48,dt);else e.vel=[0,0,0];return true}
+  const sailing=['escort','run','inbound'].includes(s.phase)||s.leg==='yardHome'&&s.phase==='start';
+  if(sailing&&yardNear(e,1900))steerPatrol(e,yardEscortFix(),s.leg==='yardHome'?240:225,dt);else e.vel=[0,0,0];
+  return true;
+ }
+ if(role==='patrol'){if(s.phase==='clearance'){const h=yardShip('heron');steerPatrol(e,V.add(h.pos,[140,50,110]),280,dt)}else e.vel=[0,0,0];return true}
+ if(e.expeditionFoe||expeditionVictim(e))return false;
+ const slot=role==='onda'?[88,38,105]:role==='kade'?[-70,35,-65]:[(Number(role.slice(-1))-1)*125,75,-190];
+ followWingSlot(e,dt,slot);return true;
+}
+function yardCasualty(e){
+ const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(role.startsWith('serpent')||role==='patrol'){(m.yardLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true}
+ const anchor=s.checkpoint||yardOrigin();world=world.filter(q=>!q.expeditionRole);bolts=[];transit=null;delete s.transit;
+ s.ships={};s.age=0;const reset=s.phase==='intercept'?'pursuit':s.phase==='assault'?'battery':null;
+ if(reset)s.lost=s.lost.filter(r=>!r.startsWith(reset));
+ flight.pos=V.add(anchor,[40,95,-155]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;
+ if(m.expeditionHull)delete m.expeditionHull[role];
+ buildYardFlight();
+ for(const [i,ally] of expeditionShips().filter(q=>!q.expeditionFoe&&q.expeditionRole!=='heron'&&q.expeditionRole!=='patrol').entries())ally.pos=V.add(flight.pos,[70*i-100,60,95]);
+ const heron=yardShip('heron');if(heron&&s.leg!=='yardRaid')heron.pos=V.add(anchor,[-100,45,85]);
+ selectExpedition();save();notify(e.name+' lost · regrouped at the last convoy fix');return true;
+}
+
+function drawYardGantry(e,r,rot,t){
+ r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
+ const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
+ const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/4,0,1)):s?.leg==='yardConvoy'?1:0;
+ for(let i=0;i<4;i++){
+  const overlap=i*.94*(1-retracted);
+  r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);
+ }
+ if(active&&['watch','assault','board'].includes(s.phase)){
+  const q=s.phase==='board'?clamp(s.age/13,0,1):0;
+  const cart=mountToWorld([1.1+q*2.81,.29,.28],e.pos,rot,e.scale);
+  r.mesh('yard-boarding-car',Landmarks.custodyCart,cart,2.8,rot);r.glow(V.add(cart,[.6,1.2,0]),'#ffae54',1.3);
+  if(p.yardPromise==='warn'&&s.phase==='assault'&&s.age<12&&s.age%6<4)for(const z of [-2.6,0,2.6])r.glow(mountToWorld([4.66,1.12,z],e.pos,rot,e.scale),'#ffdc97',5.7);
+ }
+ for(let i=0;i<4;i++)r.glow(mountToWorld([-.4,.58,-2.7+i*1.8],e.pos,rot,e.scale),'#9ddcd4',1.6+.2*Math.sin(t+i));
+}

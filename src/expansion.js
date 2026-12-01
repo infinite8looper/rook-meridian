@@ -103,3 +103,15 @@ Universe.guns.push(
   energy:8,rate:4.3,range:1160,projectileSpeed:970,color:'#ffb473',expansion:true,
   description:'Shear pilots wanted a gun that could reach across a capital ship’s broadside without forcing them to fly straight. The hot orange rounds carry well across the methane field.'}
 );
+
+Universe.ships.push({...Universe.ships[10],name:'Glasswing',registry:'Glasswing',model:43,maker:'Quiet Landing Shipyard',role:'Bonded packet transport',
+ yards:['Yukawa Shipyard','Shinagawa Station','Kyoto Base'],hull:590,shield:226,speed:72,turn:.88,cargo:148,mounts:3,turrets:2,weaponClass:6,
+ repairCapacity:25,price:46500,livery:'#958373',expansion:true,
+ description:'Eight sealed cargo pods ride a narrow pressure spine. The raised aft bridge lets the master watch every seal from her seat. The governor chartered Glass Heron, the third hull from Quiet Landing.'});
+Universe.guns.push({name:'Docklight',registry:'Docklight',yards:['Yukawa Shipyard','Kyoto Base'],kind:'laser',tier:5,turret:true,price:7900,damage:23,shieldDamage:28,
+ energy:7,rate:3.8,range:970,projectileSpeed:100000,color:'#eeb37f',beam:true,beamWidth:.18,beamLife:.14,expansion:true,
+ description:'An amber tracking beam fitted above armored freight pods. A short pulse gives a crossing escort little time to turn away.'});
+const shorePunch={id:'quiet-landing-shore-punch',name:'Night Watch Punch',system:'Honshu',pos:[20640,515,19150],model:43,base:5700,
+ lore:'Four worn teeth make the old Quiet Landing night mark. The fifth tooth has been filed smooth. On the back, a fitter listed the names of workers who would have lost a day’s pay for clocking in late.'};
+Universe.artifacts.push(shorePunch);
+Universe.goods.push({name:shorePunch.name,base:shorePunch.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:shorePunch.lore});

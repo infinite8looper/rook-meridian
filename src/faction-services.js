@@ -23,8 +23,9 @@ function abandonContract(){if(p.mission?.source!=='job')return false;changeReput
 function reputationBody(){const known=new Set(Object.keys(p.rep));for(const name of p.visited||[]) {const system=systemByName(name);if(system){const profile=Regions.profile(system);known.add(profile.faction);known.add(profile.rival)}}return [...known].sort().map(name=>{const value=factionStanding(name),links=Object.entries(factionRelations(name));return '<div class="equiprow"><div><b>'+esc(name)+'</b><div class="small">'+(value>0?'+':'')+value+' · '+(value<=-40?'Hostile':value>=40?'Friendly':'Neutral')+'</div><div class="small">Allies: '+esc(links.filter(([,v])=>v>0).map(([n])=>n).join(', ')||'None recorded')+'<br>Rivals: '+esc(links.filter(([,v])=>v<0).map(([n])=>n).join(', ')||'None recorded')+'</div></div></div>'}).join('')}
 
 function dockingAllowed(port){if(!port||!['planet','station'].includes(port.kind))return true;
+ if(!p.mission&&((p.yardCourse&&p.chapter===7)||(p.ondaCourse&&returningToOnda()))&&port===invitedPort())return true;
  // Authored mission clearance must not trap a campaign at its required berth.
- if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.krell&&port===krellPort()))return true;
+ if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.krell&&port===krellPort()||step()?.yard&&expeditionState().phase==='berth'&&port===yardPort()))return true;
  return !wantedByConcord(portOwner(port))&&factionStanding(portOwner(port))>-40;
 }
 function checkDocking(port){if(holdBell(port)||holdExpedition(port)||holdOutlawRoute(port)||queuePassageBerth(port)||holdResearchBerth(port)||holdBeckfordBerth(port))return false;const restriction=concordGateRestriction(port);if(restriction){flight.auto=null;notify(restriction);return false}if(dockingAllowed(port))return true;flight.auto=null;flight.autoMode=null;say('Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.',port.name);notify('Hostile reputation · clearance denied');return false}
