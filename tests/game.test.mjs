@@ -589,3 +589,13 @@ test('remote, docked and transit scans cannot reveal changed manifests',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.cargo={Water:7};scanShip(e);e.cargo.Water=20;e.pos=[0,0,2000]`);assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
  run('e.pos=[0,0,100];e.docked=true');assert.equal(run('scanShip(e)'),false);run('e.docked=false;transit={lane:true}');assert.equal(run('scanShip(e)'),false);assert.equal(run('e.scanReport.cargo.Water'),7);
 });
+
+test('NPC gun banks match hull mount count and scanned weapons match emitted projectiles',()=>{
+ const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;e.gunIndex=0;localProfile.gunCatalog=[0,1];e.yaw=Math.PI;flight.pos=[0,0,0];scanShip(e);fireNpcGuns(e,[0,0,-1],null)`);
+ assert.equal(run('bolts.length'),run('U.ships[0].mounts'));assert.equal(run('JSON.stringify(bolts.map(b=>b.weaponIndex))'),run('JSON.stringify(e.scanReport.weapons.map(m=>m.index))'));assert.equal(run('new Set(bolts.map(b=>b.pos.join())).size'),run('bolts.length'));assert.ok(Math.abs(run('bolts.reduce((n,b)=>n+b.damage,0)')-run('5.5+Math.min(p.chapter,9)*.35'))<1e-9);
+});
+test('NPC beam mounts emit visible beams and respect nearest obstruction without hitting their source',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
+ assert.equal(run('beamShots.length'),1);assert.ok(run('beamShots[0].to[2]')>50);assert.equal(run('p.shield'),run('shield'));run('cover.dead=true;fireNpcGuns(e,[0,0,-1],null)');assert.ok(run('p.shield')<run('shield'));assert.equal(run('bolts.length'),0);
+});
+test('NPC equipment drops select an actual mounted weapon',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;localProfile.gunCatalog=[0,1];let mounts=npcWeaponMounts(e);let drops=[0,.08,.16,.249].map(roll=>dropShipEquipment(e,roll).equipmentIndex)`);assert.equal(run('drops.every(index=>mounts.some(m=>m.index===index))'),true);});
