@@ -2,6 +2,14 @@
 
 This is a working implementation audit, not a claim of complete Freelancer parity. Reference: [Digital Anvil / Microsoft pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf), especially flight/combat, equipment, base services, and multiplayer. Further full-speed footage comparison and a content-by-content audit remain necessary.
 
+## Acceptance requirement: complete original plus expansion
+
+No mission, travel leg, encounter, interaction, character arc, progression gate or task may be compressed to satisfy parity. The original campaign and systems are the baseline; added ships, weapons, missions and discoveries expand that baseline. A shortened substitute, larger enemy count or passing objective-flow test does not establish equivalence. Missing or shortened content stays unfinished until an event-by-event reference comparison and a complete playable run verify it.
+
+Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. The current `ClassicStory` explicitly abridges flight legs and story missions and therefore fails this acceptance requirement. See [campaign rebuild](CAMPAIGN-REBUILD.md).
+
+The presentation target is the welcome artwork's material, lighting and detail quality throughout live gameplay, with a coherent HUD/menu visual language. Current renderer and interface improvements are intermediate work, not proof of meeting that target.
+
 | Area | Current implementation | Remaining parity work |
 | --- | --- | --- |
 | Flight | Civilian port approach/berth/launch cycles and cargo refresh, free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
@@ -12,7 +20,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
 | Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display, neutral ceasefire, friendly support fire and hostile patrol response | Coordinated faction combat and reinforcements, full original faction relationship matrix |
 | Missions | Twelve procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
-| Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue, automated objective-flow coverage, persistent campaign carrier berth | Full visual playthrough validation; authored staging, pacing and branching consequences; richer character animation |
+| Campaign | Two thirteen-chapter scripts; the original-inspired campaign is explicitly abridged and not parity-complete. Objective-flow tests and voiced dialogue exist | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
 | Voices | 254 reference-based Qwen3 recordings across 24 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |

@@ -57,11 +57,21 @@ All 254 catalog lines now use prerecorded, reference-based Qwen3 takes on the ex
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
+The current campaigns remain abridged prototypes. The target is a complete, uncompressed baseline with expanded content and developed character interactions; see the [campaign rebuild requirements](docs/CAMPAIGN-REBUILD.md).
+
 See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
 ## Screenshots
 
 Captured from the expansion branch in Chrome at 1440 × 900 after restoring the stylesheet.
+
+The latest HUD and dealer styling share graphite panels, cyan instruments and amber selections:
+
+![Updated flight HUD](docs/screenshots/hud-theme.png)
+
+![Updated ship dealer](docs/screenshots/dealer-theme.png)
+
+Earlier gameplay captures:
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)
 

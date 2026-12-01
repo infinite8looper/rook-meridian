@@ -1,4 +1,16 @@
-# Cleanup checklist
+# Work tracker
+
+## Required end state — original baseline plus expansion
+
+- [ ] Restore every original mission, travel leg, encounter, interaction and task without compression; retain the original progression structure and pacing.
+- [ ] Audit every chapter against complete reference footage and an event ledger, then verify a complete playable run; existing abridged campaign tests do not satisfy this.
+- [ ] Restore character histories, motives, relationship development and consequential dialogue through scenes and mission interactions, not merely dossiers.
+- [ ] Expand ships, weapons, missions and discoveries in addition to the complete original baseline.
+- [ ] Bring live geometry, materials, lighting, environments and effects toward the welcome artwork's quality; verify in motion across normal gameplay.
+- [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
+- [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
+
+## Prototype cleanup checklist
 
 - [x] Preserve and push the untouched original (`9296e75` on `main`).
 - [x] Split the editable game into source, styles, and external assets; retain the original HTML.

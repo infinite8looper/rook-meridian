@@ -36,21 +36,29 @@ class SpaceRenderer{
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   void main(){vec3 w=pos+orient*(aP*scale);localN=aN;normal=normalize(orient*(aN/scale));col=aC;em=aE;loc=aP;fromEye=eye-w;gl_Position=project(w);}`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity;uniform vec3 fogColor;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity;uniform vec3 fogColor;uniform mat3 orient;
   vec3 planetSample(vec2 uv){${planetSampling}}
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(vec3(-.52,.68,-.49));float nd=dot(nn,light);vec3 result;
    if(mode==1){vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,planetSample(uv),hasTex);float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
      result=base*(.11+.99*max(0.,nd))+vec3(.25,.58,1.)*rim*(.25+.75*max(nd,0.));}
    else if(mode==2){result=tint;}
-   else {float rock=mode==3?1.:0.;float density=mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));float grain=dot(mat,vec3(.299,.587,.114));float micro=(grain-.48)*hasTex;vec3 n2=normalize(nn+vec3(micro*.17,micro*.09,-micro*.16));
-    vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);
-    vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;
-    vec3 surf=texture2D(relief,fract(tuv*density)).rgb;float rough=mix(.47,surf.g,hasRelief);float ao=mix(1.,surf.b,hasRelief);
-    vec3 env=texture2D(envTex,envUV).rgb;float fres=pow(1.-abs(dot(n2,view)),3.4);
-    float spec=pow(max(0.,dot(n2,normalize(light+view))),mix(98.,14.,rough));float key=max(0.,dot(n2,light));float bounce=max(0.,dot(n2,normalize(vec3(.7,-.1,.3))));
-    vec3 albedo=col*mix(vec3(1.),(.2+mat*1.55),hasTex);result=albedo*(vec3(.19,.22,.28)*ao+vec3(1.17,1.03,.84)*key+vec3(.17,.24,.32)*bounce)
-    +mix(.55,.07,rock)*spec*vec3(1.,.84,.68)+env*(.16+1.35*fres)*(1.18-.55*rough)*(1.-rock*.8)+col*(em*1.7)+vec3(.08,.13,.18)*fres;
+   else {float rock=mode==3?1.:0.;float density=mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+    vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;vec2 uv=fract(tuv*density);
+    vec3 surf=texture2D(relief,uv).rgb;float hx=texture2D(relief,fract(uv+vec2(.002,0.))).r-surf.r,hy=texture2D(relief,fract(uv+vec2(0.,.002))).r-surf.r;
+    vec3 slope=abs(localN.y)>.55?vec3(hx,0.,hy):abs(localN.x)>.55?vec3(0.,hy,hx):vec3(hx,hy,0.);
+    vec3 n2=normalize(nn-orient*slope*hasRelief*2.4);float rough=clamp(mix(.45,.23+surf.g*.59,hasRelief)+rock*.15,.18,.95),ao=mix(1.,.5+.5*surf.b,hasRelief);
+    vec3 albedo=pow(max(col*mix(vec3(1.),.52+mat*.90,hasTex),vec3(.001)),vec3(2.2));
+    vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
+    float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
+    float metal=.18*(1.-rock),a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
+    float G=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));vec3 f0=mix(vec3(.04),albedo,metal),F=f0+(1.-f0)*pow(1.-vh,5.);
+    vec3 spec=D*G*F/max(.004,4.*nl*nv),diffuse=(1.-F)*(1.-metal)*albedo/3.14159;
+    float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
+    vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
+    linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*em*3.;
+    vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
+
    }
    result=mix(result,fogColor,1.-exp(-fogDensity*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
