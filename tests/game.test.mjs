@@ -105,12 +105,24 @@ test('every refreshed board includes a rank-one assignment',()=>{const run=game(
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();run(`p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===2)p.rank=5;
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);
+ if(p.slot==='classic'&&chapter===3)p.rank=7;
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(atCaptainTable()){
+  if(mode==='station'){if(atBeckford()){
+   showBeckford();const before=p.mission.step;
+   for(let i=0;i<beckfordLines().length&&atBeckford();i++)beckfordAction('next');
+   if(p.mission.step!==before)completedSteps++;continue;
+  }if(atDeparturePad()){
+   departureAction('open');let s=p.mission.departure,before=p.mission.step;
+   for(let i=0;i<50&&atDeparturePad();i++){
+    const last=s.line===departureDialogue(s).length-1;
+    departureAction(!last?'next':s.room==='ledger'?'join':s.room==='officer'?'leave':s.question?'next':'buyer');
+   }
+   if(p.mission.step!==before)completedSteps++;continue;
+  }if(atCaptainTable()){
    captainAction('open');const before=p.mission.step;
    for(let i=0;i<12&&p.mission.step===before;i++)captainAction(p.mission.captainLine===5?'duty':'next');
    if(p.mission.step!==before)completedSteps++;continue;
@@ -194,6 +206,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.escapeFlight){
+   for(let i=0;i<300&&step()===stage;i++){
+    updateRadio(1);updateEscapeFlight(1);const phase=escapeState().phase;
+    if(phase==='rescue'&&escapeShip('flag'))hurt(escapeShip('flag'),1e6);
+    if(['academy','relay'].includes(phase))exitEscapeLane(escapeObjective());
+    if(phase==='dust')flight.pos=V.add(laneRoutePort('Beckford Research Station').pos,[0,300,0]);
+   }
+  }
   else if(stage.stationDefense){
    flight.pos=V.add(defenseStation().pos,[180,0,0]);
    for(let i=0;i<200&&step()===stage;i++){
@@ -434,8 +454,8 @@ test('ambient traffic traverses two selected lane pairs and reaches the final de
  assert.equal(run('entries.join()'),run('[a.id,c.id].join()'));assert.ok(run('trader.routeWait')>0);assert.ok(run('dist(trader.pos,port.pos)')<200);
 });
 
-test('starter system instantiates all seven authored lane connections with reciprocal mates',()=>{
- const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),7);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
+test('starter system instantiates all eight authored lane connections with reciprocal mates',()=>{
+ const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),8);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
 });
 test('authored lane corridors clear solid ports and the surrounding asteroid field',()=>{
  const run=game();assert.equal(run(`world.filter(e=>e.kind==='lane').every(entry=>{const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);return world.filter(e=>['station','planet','rock'].includes(e.kind)).every(body=>{const hit=raySphere(entry.pos,axis,body.pos,body.r+50);return hit===null||hit>=length})})`),true);
@@ -1416,4 +1436,78 @@ test('squadron transponders and cargo scans identify friendly cruisers and their
  const scanAt=e=>{flight.pos=V.add(e.pos,[0,62,0]);scanShip(e);return e.scanReport};
  const blue=scanAt(greyfin),red=scanAt(boat);focusId=greyfin.id;const hud=sensorReadout();
  `);assert.ok(run("isFriendly(greyfin)&&!isHostile(greyfin)&&hud.includes('Concord cruiser')&&blue.weapons.length===2&&blue.weapons.every(m=>m.name==='Stormguard Turret 6')&&red.weapons.length===2&&red.weapons.every(m=>m.name==='Kiln Turret 6')"));
+});
+
+test('Pale Reach grants rank six and the rank-seven invitation leaves independent jobs available',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.system='California';p.port='Willard Research Station';spawnLocal();
+ stationPage('dispatch');const locked=pilotRank()===6&&ui.innerHTML.includes('pilot rank 7');
+ startMission('story',3);const stayed=!p.mission&&!p.departureInvited;
+ p.credits=rankThresholds[6];radio=null;sendDepartureInvitation();sendDepartureInvitation();
+ startMission('story',3);const independent=!p.mission&&p.departureCourse&&routeEnd==='New York'&&p.port==='Willard Research Station';
+ const job=jobs()[0];p.rep[job.employer]=50;startMission('job',0,job);`);
+ assert.ok(run("locked&&stayed&&independent&&p.mission.source==='job'"));
+ assert.equal(run("p.log.filter(s=>s.includes('Private dispatch · Kade asked')).length"),1);
+});
+
+test('Kez’s evidence survives deferral, visiting the equipment counter, and reloading the apron',()=>{
+ for(const q of ['buyer','ledger']){
+  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.rank=7;p.system='New York';p.port='Manhattan';p.striderReply='duty';p.sunwardWitness='saved';spawnLocal();startMission('story',3);
+   const state=()=>p.mission.departure;while(state().line<departureDialogue(state()).length-1)departureAction('next');
+   const remembered=departureDialogue(state()).some(row=>row[1]===departureTalk.captainDuty[1]);
+   departureAction('later');stationPage('outfit');startMission('story',3);departureAction('join');
+   while(state().line<departureDialogue(state()).length-1)departureAction('next');departureAction('${q}');
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');departureAction('open');
+   const kept=state().question==='${q}'&&departureDialogue(state()).at(-1)[1]===departureTalk.milo[1];
+   while(state().room==='witness')departureAction('next');
+   while(state().line<departureDialogue(state()).length-1)departureAction('next');
+   departureAction('leave');departureAction('leave');cargoPage();`);
+  assert.ok(run("remembered&&kept&&p.mission.step===1&&ui.innerHTML.includes('Haven stone')"));
+  assert.equal(run('p.havenStone.evidence'),q==='buyer'?'ticket':'ladder');
+ }
+});
+
+function blockadePilot(run,phase){
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.rank=7;p.havenStone={witness:'Kez Marr',evidence:'ticket'};p.system='New York';p.port=null;
+ p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:1};spawnLocal();enterFlight();const s=escapeState();
+ s.relieved=${!['siege','launch'].includes(phase)};escapePhase('${phase}');`);
+}
+
+test('Resolute blocks coupling until the ship is destroyed and the same damaged fleet reloads',()=>{
+ const run=game(true);blockadePilot(run,'siege');run(`const ring=escapeGeometry().ring;flight.pos=ring.pos.slice();transitStart(ring);
+ const locked=!transit;hurt(escapeShip('interceptor0'),1e5);const flagship=escapeShip('flag');flagship.health=340;save();
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const restored=escapeShip('flag').health===340&&!escapeShip('interceptor0');escapeState().relieved=true;escapePhase('rescue');
+ for(let i=0;i<1000&&escapeShip('flag');i++) {
+  for(const e of escapeShips().filter(q=>q.escapeBattery))moveEscapeShip(e,.1);
+  for(const bolt of bolts)updateProjectile(bolt,.1);bolts=bolts.filter(b=>b.age<b.ttl);
+ }
+ const sunk=!escapeShip('flag');escapeState().age=45;escapeState().cue=2;updateEscapeFlight(.1);`);
+ assert.ok(run("locked&&restored&&sunk&&escapeState().phase==='academy'"));
+});
+
+test('reloading during the academy lane preserves player transit and the pursuing wing',()=>{
+ const run=game(true);blockadePilot(run,'academy');run(`const entry=escapeObjective();flight.pos=entry.pos.slice();transitStart(entry);
+ for(let i=0;i<90;i++)updateFlight(1/60);save();const age=transit.age,pos=flight.pos.slice(),json=JSON.stringify(p);
+ readStore=()=>JSON.parse(json);startPilot('classic');const resumes=transit&&transit.e.laneRoute===escapeRoutes[0]&&transit.age===age&&dist(pos,flight.pos)<.001;
+ for(let i=0;i<5000&&escapeState().phase==='academy';i++)updateFlight(1/60);
+ const newRing=escapeObjective();`);assert.ok(run("resumes&&escapeState().phase==='relay'&&newRing.laneRoute===escapeRoutes[1]"));
+});
+
+test('Cresset survivors and personal evidence reach Beckford without exposing a premature news warrant',()=>{
+ const run=game();blockadePilot(run,'relay');run(`const hidden=!availablePortReports().some(r=>r.id==='hearth-warrant');p.havenWarrant=true;
+ const port=laneRoutePort('Manhattan'),blocked=!dockingAllowed(port);const report=availablePortReports().find(r=>r.id==='hearth-warrant');
+ hurt(escapeShip('flank0'),10000);exitEscapeLane(escapeObjective());const lab=laneRoutePort('Beckford Research Station');
+ flight.pos=V.add(lab.pos,[0,4000,0]);maneuver('dock',lab);const approach=flight.auto===lab.id;flight.pos=V.add(lab.pos,[0,120,0]);const queued=holdBeckfordBerth(lab);escapeState().age=60;escapeState().cue=4;updateEscapeFlight(.1);
+ if(mode==='approach')finishApproach();else dockAt(lab);
+ const mentions=beckfordLines().some(row=>row[1]===beckfordTalk.ticket[1]);`);
+ assert.ok(run("hidden&&blocked&&reportNote(report).includes('Kez Marr')&&approach&&queued&&atBeckford()&&mentions"));
+});
+
+test('old Chapter Four saves keep their patrol kills or their existing escape progress',()=>{
+ for(const stage of [0,1,2]){
+  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.system='New York';p.mission={source:'story',index:3,step:${stage},n:${stage===0?2:0},system:p.system};
+   const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+  assert.equal(run('p.mission.step'),stage+1);assert.equal(run('p.havenStone.evidence'),'stone');
+  if(stage===0)assert.ok(run("escapeState().phase==='siege'&&!escapeShip('interceptor0')&&!escapeShip('interceptor1')&&escapeShip('interceptor2')"));
+ }
 });

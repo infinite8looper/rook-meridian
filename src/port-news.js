@@ -19,13 +19,17 @@ const portReports=[
       'Four ships intercepted the transport near Juniper Reach. Port control records two patrol sections leaving their pads during the engagement. The Navy referred questions about the prisoner’s next hearing to the office that ordered the transfer.']},
   {id:'lonner',chapter:3,desk:'Concord Public Service',place:'Hearth',title:'Authorities identify a Haven survivor as Orrel',
     body:['The Concord security service has named Silas Lonner, a survivor of the loss of Haven Seven, as the man who used the name Orrel. A spokesman says Lonner died during an attempt to take him into custody.',
-      'The announcement lists the charges against Orrel. It gives no time or place for the identification. A request for the surviving passengers to be interviewed together was referred to the officer who signed the announcement.']}
+      'The announcement lists the charges against Orrel. It gives no time or place for the identification. A request for the surviving passengers to be interviewed together was referred to the officer who signed the announcement.']},
+  {id:'hearth-warrant',chapter:4,desk:'Meridian Wire',place:'Hearth',title:'Two pilots named in Haven warrant',
+    body:['A flight officer and an independent pilot left the Hearth apron shortly before a patrol cordon closed the academy lane. The Navy named Nami Kade and Elias Rook in a warrant distributed to patrol and licensed recovery pilots.',
+      'The notice lists murder, artifact trafficking and the destruction of Haven Seven. It omits the name of the mechanic who died at the foot of the boarding ladder.']}
 ];
 let currentReport=null;
 function availablePortReports(){
-  return portReports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin)).slice().reverse();
+  return portReports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin||report.id==='hearth-warrant'&&p.havenWarrant)).slice().reverse();
 }
 function reportNote(report){
+  if(report.id==='hearth-warrant'&&p.havenStone)return 'His name was Kez Marr. You have the delivery he brought off the station.';
   if(report.id==='lonner'){
     const lead=ashbyQuestions[p.ashbyQuestion];
     if(lead)return 'On the Hearth service stairs, you asked Lonner, “'+lead.ask+'” His answer was “'+lead.reply+'”';

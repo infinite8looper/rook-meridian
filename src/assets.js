@@ -1,4 +1,8 @@
 globalThis.SIRIUS_ART={
+  "art/beckford-lab.webp": "assets/art/beckford-lab.webp",
+  "art/hearth-artifact.webp": "assets/art/hearth-artifact.webp",
+  "art/hearth-casualty-roll.webp": "assets/art/hearth-casualty-roll.webp",
+  "art/hearth-pad-standoff.webp": "assets/art/hearth-pad-standoff.webp",
   "art/hearth-apron-warning.webp": "assets/art/hearth-apron-warning.webp",
   "art/strider-canteen.webp": "assets/art/strider-canteen.webp",
   "art/sunward-briefing.webp": "assets/art/sunward-briefing.webp",

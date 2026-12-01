@@ -14,7 +14,7 @@ const defenseCalls={
  firstFire:['Kade','We got no identification. Rook fired before they answered the second hail. I want that on the record too.']
 };
 const defenseSlots={gunboats:3,fighters:6,bombers:4};
-function reliefBatteryShip(e){return !!(e?.gunboat||e?.returnCruiser||e?.defenseRole==='guard')}
+function reliefBatteryShip(e){return !!(e?.escapeBattery||e?.gunboat||e?.returnCruiser||e?.defenseRole==='guard')}
 function reliefGunIndex(hostile=false){return U.guns.findIndex(g=>g.turret&&g.tier===6&&g.kind===(hostile?'plasma':'pulse'))}
 function defenseState(){return p.mission.defense??={age:0,hull:900,phase:'inbound',heard:0,torpedoes:[],serial:0,lost:[],ships:{},paid:[]}}
 function defenseStation(){return laneRoutePort('Willard Research Station')}
@@ -130,13 +130,13 @@ function defenseMount(e,i){
 }
 function updateDefenseBattery(e,victim,dt){
  e.fire=(e.fire??1)-dt;e.batteries??=[];
- const weapon=U.guns[e.gunIndex],damage=e.gunboat?7:10;
+ const weapon=U.guns[e.gunIndex],damage=e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
  const ready=e.fire<=0&&dist(e.pos,victim.pos)<750;
  for(let i=0;i<2;i++){
   const {b,anchor}=defenseMount(e,i),desired=V.unit(V.sub(victim.pos,anchor));
   const axis=e.batteries[i]=V.unit(V.mix(e.batteries[i]||b[2],desired,1-Math.exp(-dt*2.7)));
   if(!ready||V.dot(desired,axis)<.96)continue;
-  const pos=V.add(anchor,V.mul(axis,e.scale*.45+2));launchBolt(pos,V.mul(axis,weapon.projectileSpeed*.42),{who:e.defenseFoe?'enemy':'ally',victim:victim.id,source:e.id,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:3,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
+  const pos=V.add(anchor,V.mul(axis,e.scale*.45+2));launchBolt(pos,V.mul(axis,weapon.projectileSpeed*.42),{who:e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:3,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
   e.batteryFlash=simTime;
  }
  if(ready)e.fire=e.gunboat?2.1:3.1;
@@ -173,6 +173,7 @@ function updateDefense(dt){
     if(e.capital){e.reliefWatch=180;e.vel=[0,0,0]}
     if(e===kade&&dist(e.pos,port.pos)<port.r+240)startNpcPortVisit(e,port);
    }
+   p.reliefSurvivors=['cruiser0','cruiser1','cruiser2'].filter(role=>!s.lost.includes(role));
    p.researchRescue=safe?'casualties':'all hulls';log('Pale Reach relief · '+(safe?'Rescue cutters are searching for the missing crews.':'The three cruisers and the Bellwether survived.'));
    const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
    if(queued)maneuver('dock',port);

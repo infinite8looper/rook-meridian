@@ -18,6 +18,12 @@ const customs=vm.runInNewContext(fs.readFileSync('src/ashby-customs.js','utf8')+
 for(const [speaker,line] of customs)add(line,speaker);
 const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+'\nObject.values(huntRadio)');
 for(const [speaker,line] of hunting)add(line,speaker);
+const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
+const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
+for(const [speaker,line] of [...escape,...beckford])add(line,speaker);
+const departure=vm.runInNewContext(fs.readFileSync('src/hearth-departure.js','utf8')+
+  '\nObject.values(departureTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
+for(const [speaker,line] of departure)add(line,speaker);
 const rescueFlight=vm.runInNewContext(fs.readFileSync('src/pale-reach-defense.js','utf8')+'\nObject.values(defenseCalls)');
 for(const [speaker,line] of rescueFlight)add(line,speaker);
 const returningFlight=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\n[...Object.values(returnCalls),...Object.values(captainLines)]');

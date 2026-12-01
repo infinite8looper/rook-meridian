@@ -157,6 +157,45 @@ The research station has an asteroid shell, a recessed dock and surface machiner
 
 The canteen illustration was generated from the existing Copper Reach briefing art. The reference fixed Rook and Kade’s appearance and the room. The new scene introduces an older cruiser captain offering a brass commissioning pin at dusk, with all three faces clear of the dialogue panel.
 
+### Out of Concord, from independent flight to Beckford
+
+| Original gameplay | Rook Meridian implementation |
+| --- | --- |
+| [1:53:45–1:57:25](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6825s). The pilot returns through a gate, a trade lane and the Manhattan docking ring. | Pale Reach grants at least rank 6. Rank 7 opens Kade’s private dispatch. Plotting a course leaves the contract slot available. The player has to land on Hearth to meet her. |
+| [1:57:25–2:01:15](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7045s). Juni discusses the erased prisoner arrest and a ship listed as lost for five years. She waits for the pilot’s answer. A second survivor produces the artifact. A patrolman shoots him, refuses to make an arrest and turns on the pilot. | Kade brings the casualty ledger. Strider’s commissioning offer changes what Rook says. Kez Marr, a mechanic who ran the Haven lifts, tells Rook what he carried. Rook can ask how Kez found his ship or who hired him. His answer determines the evidence Rook takes to the lab. |
+| [2:01:40–2:04:15](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7300s). The original escape route closes. A battleship holds the second ring, more fighters arrive, and King and Walker intervene. | The Juniper lane shuts down and the Resolute blocks the academy ring. Six interceptors arrive in two groups. Ward and the surviving Pale Reach cruisers enter the fight. Their deck batteries and the player’s weapons damage the same battleship. Its destruction opens the academy lane. |
+| [2:04:15–2:07:30](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7455s). Two escort fighters cover the change of lanes at West Point. King tells the pilot about the warrant, then leaves before the research station. | The academy and Cresset rings form two connected lanes. Larch Four and Five cover the second entry and can survive or die. The survivors’ report plays in the dust cloud, where Ward reads the warrant and leaves for the yards. Rook approaches Beckford with Kade and docks under his own clearance. |
+| [2:07:30–2:10:40](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7650s). A reclusive scientist recalls a failed fuel experiment. A bulletin interrupts, he examines the artifact and suggests a xenoarchaeologist. An approaching patrol prompts him to open an old survey route. | Van Esch has a shelf of forty cups and washes one each morning. His bench, collection booms and wanted-picture receiver appear in the laboratory. He examines the stone, discusses the evidence the player kept, and sends Rook to Rowan Quill. The following flight still uses the earlier escort implementation. |
+
+Two twenty-second-sample contact sheets cover the return, the apron and both lanes. A third covers the scientist and launch. I checked the apron, orbital radio and laboratory audio against the frame sequence. The Rook Meridian ship positions and dialogue are original. A Chrome pilot using the starting Waylark spent about 116 simulated seconds under the cordon, 23 seconds reaching and riding the academy lane and 33 seconds crossing to Cresset and riding the old lane. These are measurements from one flight.
+
+<details id="hearth-departure-art">
+<summary>Hearth and Beckford artwork prompts</summary>
+
+The built-in ImageGen tool produced [the casualty ledger](../assets/art/hearth-casualty-roll.webp), [the handoff](../assets/art/hearth-artifact.webp), [the standoff](../assets/art/hearth-pad-standoff.webp) and [the laboratory](../assets/art/beckford-lab.webp). The original reference for Rook and Kade was the Slate receiving deck. The handoff supplied the character reference for the other scenes.
+
+**Landing apron and the casualty ledger**
+
+Create a new widescreen narrative film still. The reference is the Hearth landing apron at dawn. Show the same blond civilian pilot and short dark-haired commander alone a few minutes earlier, viewed from a different angle across the parked ivory ship's ramp. The commander has a faded thermal print of a cruiser casualty ledger in one hand. She is searching Rook’s face for an answer. Rook is leaning forward to read, anxious. Hangar light through rain, industrial city behind, their faces and the folded paper in the upper two thirds. Very naturalistic, grounded, no bystanders, no purple stone, no legible text or interface.
+
+**Kez Marr’s handoff**
+
+Widescreen cinematic photorealistic video-game story still on the Hearth spaceport landing apron at dawn. Use the reference for the blond civilian pilot Elias Rook and dark-haired commander Nami Kade, matching their faces, worn flight clothing and materials. A third man, an exhausted thin dock mechanic in his forties with dark curly hair and a patched green work coat, furtively opens the lining of his coat to show Rook a palm-sized dark faceted stone with one violet seam. Kade looks past his shoulder toward an open service door where a lone uniformed figure is approaching. Medium close three-shot, stone and faces in the upper two thirds, wet apron and ship wheel low in the frame behind the future dialogue panel. Warm low sunlight cuts through cool hangar shadow. No words, lettering, interface or watermark.
+
+**The patrol officer**
+
+New photorealistic 16:9 scene directly following the reference image on the same wet Hearth apron at dawn. Preserve the identities and costumes of the dark-haired female commander, blond civilian pilot and curly-haired mechanic. Shoot from behind the crouching blond pilot as he kneels beside the stricken mechanic on the ground, closing a hand over the small violet-seamed faceted stone. Above them the commander in her blue flight suit is barring the way to a uniformed male patrol officer at the service door. The officer and commander face each other in a tense standoff. The softly visible bruised sky and the large ivory spacecraft landing gear frame the group. Visual narrative, natural postures, cinematic light, all salient action in the upper two thirds, leave lower fifth dark floor. No gore, insignia text, interface or writing.
+
+**Beckford laboratory**
+
+Widescreen cinematic realistic video-game still. Preserve the identities and flight clothing of the blond civilian and short dark-haired female commander from the reference. Move them indoors to a dim tiny laboratory inside an abandoned gas-collection station in a green-grey nebula. They are watching a silver-haired older South Asian scientist, Doctor Van Esch, examine a palm-sized dark angular stone with one violet seam under a brass optical loupe at a well-used workbench. Behind her through a round port are dead collection booms; an analog video receiver shows two blurred wanted portraits. Soft lilac instrument light, warm incandescent task light on hands and faces, lived-in tools and a single chipped coffee mug. Compose characters and crystal in top two thirds, leave lower fifth relatively quiet for captions. No written text or UI.
+
+**Doctor Van Esch**
+
+Edit only the scientist at right. Doctor Van Esch is a silver-haired South Asian man about sixty, with a short silver beard, a khaki field coat and a mechanical engineer's hands. Keep the scientist holding the same loupe and crystal. Keep the other two characters, workbench, monitor, spacecraft window, composition and warm lighting identical.
+
+</details>
+
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>
 

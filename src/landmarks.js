@@ -458,5 +458,25 @@
     tube(m,[.42,.60,-.65],[.42,1.04,-.65],.036,.014,titanium,7);
     return m;
   }
-  globalThis.Landmarks=Object.freeze({directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function collectionStation(){
+    const m=mesh();
+    tube(m,[0,-.48,0],[0,.42,0],.43,.38,steel,12);
+    box(m,[0,.29,0],[.78,.30,.74],titanium);
+    box(m,[0,-.36,.36],[.44,.23,.38],charcoal);
+    for(let i=-1;i<=1;i++)box(m,[i*.13,-.30,.56],[.034,.047,.027],amber,.9);
+    for(let k=0;k<3;k++){
+      const angle=k*TAU/3+.4,rad=[Math.cos(angle),0,Math.sin(angle)],side=[-rad[2],0,rad[0]];
+      const pt=(r,y,s=0)=>add(add(scale(rad,r),[0,y,0]),scale(side,s));
+      tube(m,pt(.34,.12),pt(1.16,.19),.055,.035,titanium,6);
+      tube(m,pt(.29,-.30),pt(1.04,.17),.035,.025,steel,6);
+      for(let i=0;i<12;i++){
+        const a=i*TAU/12,b=(i+1)*TAU/12;
+        const edge=t=>pt(1.20,.25+Math.cos(t)*.27,Math.sin(t)*.27);
+        tube(m,edge(a),edge(b),.024,.024,titanium,5);
+        if(i%2===0)tube(m,pt(1.04,.23),edge(a),.016,.012,steel,5);
+      }
+    }
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({collectionStation,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

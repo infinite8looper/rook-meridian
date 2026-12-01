@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 507 prerecorded Qwen3 dialogue clips across 36 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 575 prerecorded Qwen3 dialogue clips across 36 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 507 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 36 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 575 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 36 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -132,6 +132,18 @@ At the Copper Reach canteen, Strider remembers the Haven evacuation through a pa
 Meet **Greyfin**, **Downriver** and **Mercer** beyond the moon. When Pale Reach calls for help, select Greyfin and press **F4** to fly with the squadron. Gunboats and fighters are already engaging the station guard. Their twin Kiln plasma batteries turn and fire from the deck. Four fitting classes of the Kiln are available from equipment dealers. A second flight of four bombers approaches from roughly seven kilometres out. You can intercept the bombers or shoot down their torpedoes. Keeping the guard ship and all three cruisers afloat earns the full contract payment. The rescue crews give their report in space.
 
 ![Rook arriving at the cruiser assembly point beyond Copper Reach](docs/screenshots/strider-squadron.webp)
+
+**Out of Concord** begins with independent flight. At rank 7, Kade asks you to return to Hearth. Plotting the trip leaves you free to take a contract. You can finish business at the port before agreeing to go with her. A lift mechanic named Kez Marr finds you beside your ship. What you ask him determines what you can show Doctor Van Esch later.
+
+![Kez Marr showing Rook the stone he carried off Haven](docs/screenshots/kez-marr.webp)
+
+The **Resolute** holds the academy trade lane. You can engage its fighters or make a run at the battleship when Strider brings his cruisers in. Once the ring opens, fly through with Ward and Kade, then cross to the Cresset Relay lane under cover from Larch Four and Five. Their fate changes Ward’s report.
+
+![Rook approaching the battleship with Ward on the radio](docs/screenshots/hearth-blockade.webp)
+
+Beyond Cresset, follow Kade into the dust cloud and dock at **Beckford Research Station**. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room.
+
+![Van Esch examining Kez’s stone in the collection laboratory](docs/screenshots/beckford-examination.webp)
 
 Earlier gameplay captures:
 

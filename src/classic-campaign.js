@@ -111,8 +111,9 @@
         say("Ward", "The Navy's broadcasting your pictures. Strider and I can buy you a few minutes in the Badlands.", "battle")
       ],
       [
-        action("kill", "Break through the patrol pursuing Kade.", "Ward — That's our escort they've bracketed. Draw those ships away from her.", {count:3,enemyName:"Liberty pursuer"}),
-        action("scan", "Locate Van Esch's research station.", "Kade — Beckford runs on a weak locator. It ought to be buried in the noise here.", {targetName:"Beckford locator"}),
+        action("dock", "Meet Kade beside your ship on the Hearth landing apron.", "Kade — Rook, I’m back on Hearth. I have a casualty report I want you to read with your own eyes. I’ll wait by your ship.", {system:"New York",targetName:"Manhattan",briefing:"departure"}),
+        action("escapeCordon", "Escape the Hearth cordon and take the old lane to the badlands.", "Kade — Take the Juniper lane with me. When the watch finds those two men on the apron they’ll close the whole ring.", {escapeFlight:true}),
+        action("dock", "Dock at Beckford and speak to Doctor Van Esch.", "Kade — Beckford runs on a weak locator. It ought to be buried in the noise here.", {targetName:"Beckford Research Station",labMeeting:true}),
         action("escort", "Cover Kade's retreat to the Badlands gate.", "Van Esch — Look for Rowan Quill in Cambridge. My station guns will cover your departure.", {targetName:"Kade's fighter"})
       ],
       [

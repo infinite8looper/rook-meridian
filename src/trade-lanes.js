@@ -7,13 +7,13 @@ const authoredLaneRoutes={
  'New York':[
   ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
   ['Manhattan','Detroit Munitions'],['Manhattan','West Point Military Academy'],
-  ['West Point Military Academy','gate:California'],
+  ['West Point Military Academy','gate:California'],['West Point Military Academy','Cresset Relay'],
   ['gate:Colorado','Fort Bush'],['Fort Bush','Battleship Platte']
  ]
 };
-function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&['station','planet'].includes(e.kind))}
+function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||['station','planet'].includes(e.kind)))}
 function laneCorridor(from,to){
- const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+140)),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
+ const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:140))),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
  for(let iteration=0;iteration<12;iteration++){
   let changed=false;
