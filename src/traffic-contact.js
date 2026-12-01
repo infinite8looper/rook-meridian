@@ -1,0 +1,157 @@
+'use strict';
+function isFlightVessel(e){
+ return !e.dead&&!e.docked&&!e.structure&&!e.spherePart&&!e.lairCell&&!e.rescueDish&&
+  !e.depot&&!e.yardBattery&&e.archFeed===undefined&&e.wagerPlatform===undefined&&
+  (e.kind==='traffic'||e.kind==='enemy'||e.kind==='escort'||e.kind==='racer'||e.kind==='isarContact');
+}
+function vesselReach(e){return Math.max(e.r||0,(e.scale||1)*5)+3}
+function vesselHullMesh(e){
+ if(e.evacHeavy)return Landmarks.choirLaunchVessel();
+ if(e.prisonTransport)return Landmarks.prisonTransport();
+ if(e.krellFlag)return Landmarks.sundial();
+ if(e.expeditionRole==='flag')return Landmarks.margravine();
+ if(e.gunboat)return Landmarks.directorateGunboat();
+ return shipMesh(e.kesselHull||e.capital&&/nomad/i.test(e.name)?39:e.model);
+}
+function visitVesselSolids(e,part){
+ const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes)}};
+ part(vesselHullMesh(e),e.pos,e.scale,basis);
+ const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';
+ if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')drawDefenseBattery(e,r,worldClock);
+ if(!batteryHull&&!e.prisonTransport&&!e.kesselHull&&!e.capital&&(e.kind==='enemy'||e.kind==='traffic'))visitNpcEquipment(e,r);
+}
+function movingVesselHit(e,from,to,delta,own){
+ // Translate the sweep into the struck ship's final frame. This also handles
+ // a stationary pilot struck by a moving freighter.
+ const start=V.add(from,delta),travel=dist(start,to),bound=vesselReach(e)+(own?vesselReach(own):pilotModelRadius()+4);
+ if(travel<1e-7||dist(to,e.pos)>travel+bound||segmentGap(start,to,e.pos)>bound)return null;
+ // A pair spawned inside one another must be able to clear an existing
+ // overlap. Interior triangles would otherwise catch on every outward step.
+ const lastNormal=own?.trafficContact?.id===e.id?own.trafficContact.normal:
+  e.trafficContact?.id===(own?.id??'pilot')?V.mul(e.trafficContact.normal,-1):null;
+ if(lastNormal){
+  const relative=V.sub(to,start),offset=V.sub(start,e.pos);
+  const embedded=V.len(offset)<(trafficClearance(own||flight)+trafficClearance(e))*.5;
+  if(V.dot(relative,offset)>=0&&(embedded||V.dot(relative,lastNormal)>0))return null;
+ }
+ const sweep=own?fittedShipSweep(start,to,part=>visitVesselSolids(own,part)):fittedPilotSweep(start,to);
+ let hit=null;
+ visitVesselSolids(e,(mesh,pos,scale,basis)=>{
+  const part=sweep.mesh(mesh,pos,basis,scale);
+  if(part&&(!hit||part.distance<hit.distance))hit=part;
+ });
+ return hit?{e,start,delta,hit,time:hit.distance/travel}:null;
+}
+function inverseTrafficMass(e){
+ if(e===flight)return 1/ship().hull;
+ if(onTrafficTrack(e))return 0;
+ const rating=U.ships[e.hullIndex??e.model]?.hull||100;
+ return 1/(rating*(e.scale/pilotHullScale)**3);
+}
+function onTrafficTrack(e){return e.mission||e.npcPort||e.npcLane}
+function shareTrafficImpulse(own,e,positionChange,velocityChange,normal){
+ const ownWeight=inverseTrafficMass(own),otherWeight=inverseTrafficMass(e);
+ const share=otherWeight/(ownWeight+otherWeight);
+ const offset=V.mul(positionChange,share),impulse=V.mul(velocityChange,share);
+ e.pos=V.sub(e.pos,offset);e.vel=V.sub(e.vel,impulse);own.pos=V.sub(own.pos,offset);own.vel=V.sub(own.vel,impulse);
+ if(own!==flight&&!onTrafficTrack(own))own.trafficContact={id:e.id,normal};
+ if(!onTrafficTrack(e))e.trafficContact={id:own===flight?'pilot':own.id,normal:V.mul(normal,-1)};
+}
+function resolveMovingTraffic(records,playerFrom,dt){
+ const moving=[];
+ for(const [e,before] of records){
+  if(!isFlightVessel(e))continue;
+  const delta=V.sub(e.pos,before),length=V.len(delta);
+  // A scripted jump or respawn has no path through the intervening space.
+  if(length>40+dt*(100+V.len(e.vel))*1.6)continue;
+  const reach=vesselReach(e);
+  moving.push({e,before,delta,lo:Math.min(before[0],e.pos[0])-reach,hi:Math.max(before[0],e.pos[0])+reach});
+ }
+ let first=null;
+ if(playerFrom)for(const {e,delta} of moving){
+  const pick=movingVesselHit(e,playerFrom,flight.pos,delta);
+  if(pick&&(!first||pick.time<first.time))first=pick;
+ }
+ if(first){
+  const {e,start,delta,hit}=first,otherVelocity=V.mul(delta,1/dt),initial=flight.vel,end=flight.pos;
+  flight.vel=V.sub(initial,otherVelocity);resolveHullImpact(start,V.unit(V.sub(end,start)),hit);flight.vel=V.add(flight.vel,otherVelocity);
+  shareTrafficImpulse(flight,e,V.sub(flight.pos,end),V.sub(flight.vel,initial),hit.normal);
+  sweepFlightSolids(end,flight.pos);flight.speed=V.len(flight.vel);
+ }
+ // Retain authored rendezvous between two scripted ships. Civilian traffic
+ // still yields to them and to a ship that holds a port clearance.
+ moving.sort((a,b)=>a.lo-b.lo||a.e.id-b.e.id);
+ for(let i=0;i<moving.length;i++){
+  const a=moving[i],own=a.e;
+  for(let j=i+1;j<moving.length;j++){
+   const b=moving[j],e=b.e;
+   if(b.lo>a.hi)break;
+   if(onTrafficTrack(own)&&onTrafficTrack(e))continue;
+   const pick=movingVesselHit(e,a.before,own.pos,V.sub(e.pos,b.before),own);
+   if(!pick)continue;
+   const end=own.pos,initial=own.vel,axis=V.unit(V.sub(end,pick.start)),normal=pick.hit.normal;
+   own.pos=V.add(V.add(pick.start,V.mul(axis,Math.max(0,pick.hit.distance-.12))),V.mul(normal,.12));
+   const closing=V.dot(V.sub(V.sub(end,a.before),pick.delta),normal)/dt;
+   own.vel=V.sub(own.vel,V.mul(normal,Math.min(0,closing)*1.2));
+   shareTrafficImpulse(own,e,V.sub(own.pos,end),V.sub(own.vel,initial),normal);
+  }
+ }
+}
+
+// Predict when the two courses would occupy the same space. Transverse
+// traffic gets time to cross. A stopped or oncoming vessel must be skirted.
+function trafficConflict(e,pilot,course,speed,horizon,held=false){
+ const offset=V.sub(e.pos,pilot.pos),along=V.dot(offset,course);
+ if(along<=0||along>horizon+vesselReach(e))return null;
+ const velocity=e.vel||[0,0,0],closing=V.sub(V.mul(course,speed),velocity),rate=V.dot(closing,closing);
+ if(rate<1)return null;
+ const radius=trafficClearance(e)+trafficClearance(pilot)+8;
+ const transverse=V.sub(velocity,V.mul(course,V.dot(velocity,course))),across=V.len(transverse);
+ if(held&&across>15){
+  const lateral=V.sub(offset,V.mul(course,along)),crossTime=-V.dot(lateral,transverse)/(across*across);
+  if(crossTime>=-radius/across&&crossTime<=5&&V.len(V.add(lateral,V.mul(transverse,crossTime)))<radius)return {yield:true,time:crossTime};
+ }
+ const t=V.dot(offset,closing)/rate;
+ if(t<0||t>Math.min(5,horizon/speed))return null;
+ if(V.len(V.sub(offset,V.mul(closing,t)))>radius)return null;
+ return {yield:across>15&&along>radius+speed*.30,center:V.add(e.pos,V.mul(velocity,t)),radius,time:t};
+}
+function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||0,(e.scale||1)*2.4)}
+
+function clearTrafficContact(e,dt){
+ const contact=e.trafficContact;
+ if(!contact||onTrafficTrack(e))return false;
+ const other=contact.id==='pilot'?flight:getE(contact.id);
+ if(!other||other.dead||other.docked||dist(e.pos,other.pos)>trafficClearance(e)+trafficClearance(other)+14){
+  e.trafficContact=null;return false;
+ }
+ // Keep the drive from immediately accelerating into the vessel
+ // it just touched. Preserve tangential momentum while opening a safe gap.
+ const offset=V.sub(e.pos,other.pos),distance=V.len(offset);
+ const embedded=distance<(trafficClearance(e)+trafficClearance(other))*.5;
+ const away=distance>1e-6&&(embedded||V.dot(contact.normal,offset)<0)?V.mul(offset,1/distance):contact.normal;
+ const opening=V.dot(V.sub(e.vel,other.vel),away);
+ e.cruise=false;e.cruiseCharge=0;e.vel=V.add(e.vel,V.mul(away,Math.max(0,35-opening)));e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ return true;
+}
+
+function civilianTrafficCourse(ship,course,speed,distance){
+ const held=ship.trafficHold;ship.trafficHold=null;
+ let first=null,other=null;
+ function consider(e,key){
+  const conflict=trafficConflict(e,ship,course,speed,Math.min(distance,speed*5),held===key);
+  if(!conflict||first&&conflict.time>=first.time)return;
+  // A pilot already yielding has ceded this crossing. Two route pilots use
+  // the same tie-break so they cannot both wait for the other's clearance.
+  if(e.trafficHold===ship.id&&(e!==flight||e.auto))return;
+  if(conflict.yield&&e.kind==='traffic'&&e.routeDestination&&!onTrafficTrack(e)&&ship.id<e.id)return;
+  first=conflict;other=key;
+ }
+ if(!transit&&!flight.sequence)consider(flight,'pilot');
+ for(const e of world)if(e!==ship&&isFlightVessel(e))consider(e,e.id);
+ if(!first)return null;
+ if(first.yield){ship.trafficHold=other;return course;}
+ const right=V.unit(V.cross(Math.abs(course[1])>.95?[0,0,1]:[0,1,0],course));
+ const lateral=V.dot(V.sub(first.center,ship.pos),right);
+ return V.unit(V.add(course,V.mul(right,lateral>2?-1.6:1.6)));
+}

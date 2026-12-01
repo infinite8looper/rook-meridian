@@ -198,17 +198,19 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
- flight.auto=e.id;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
-function manualFlight(){clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function manualFlight(){flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f){
+ const held=f.trafficHold;f.trafficHold=null;
  const delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
- let first=Infinity,waypoint=null,nearSweep=null;
+ let first=Infinity,waypoint=null,nearSweep=null,crossing=null;
+ const plannedSpeed=Math.max(f.speed,Math.min(ship().speed,d));
  function fittedPath(){
   if(!nearSweep){
    const motion=V.mul(forward,Math.min(horizon,Math.max(140,f.speed*1.5)));
@@ -241,6 +243,11 @@ function autopilotObstacle(auto,f){
  }
  for(const e of world){
   if(e===auto||e.dead)continue;
+  if(isFlightVessel(e)&&plannedSpeed>1){
+   const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
+   if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
+   else if(conflict)skirt(conflict.center,conflict.radius);
+  }
   if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
@@ -253,6 +260,7 @@ function autopilotObstacle(auto,f){
    skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
+ if(crossing){f.trafficHold=crossing.id;return waypoint||auto.pos;}
  return waypoint;
 }
 const wreckRegistry={

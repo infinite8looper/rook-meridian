@@ -551,7 +551,7 @@ function updateFlight(dt){
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
   if(f.autoMode==='formation'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));yawInput=clamp(normAngle(auto.yaw-f.yaw)*2,-1,1);pitchInput=clamp((auto.pitch-f.pitch)*2,-1,1);desiredSpeed=V.len(auto.vel)}}
   if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
-  if(avoid)desiredSpeed=Math.min(desiredSpeed,170);
+  if(avoid)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,!avoid&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
   if(!stationary&&f.autoMode!=='formation'&&!avoid&&d<fieldRange(auto)&&['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind)){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
@@ -562,17 +562,17 @@ function updateFlight(dt){
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
- const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos);sweepLairHull(oldPosition,f.pos);if(step()?.evac)sweepEvacuationHulls(oldPosition);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
+ const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
- updateLocalWorld(dt);if(mode!=='flight')return;
+ updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;contactFromKade();sendDepartureInvitation();contactFromWayfarer();sendWagerInvitation();sendYardInvitation();save()}
 }
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
-function updateLocalWorld(dt){
- const f=flight;
+function updateLocalWorld(dt,playerFrom){
+ const f=flight,scene=world,traffic=[];
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
   for(const e of world)if(e.digQuarter!==undefined)positionDigCollar(e);
@@ -591,6 +591,10 @@ function updateLocalWorld(dt){
  }
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.patrolRole&&!e.dead);
  for(let e of [...world]){if(e.dead||mode!=='flight')continue;let delta=V.sub(f.pos,e.pos),range=V.len(delta);
+  if(isFlightVessel(e)){
+   traffic.push([e,e.pos.slice()]);
+   if(e.trafficContact&&clearTrafficContact(e,dt))continue;
+  }
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.bellRole&&moveBell(e,dt))continue;
   if(e.bellCharge){if(!transit&&dist(e.pos,f.pos)<42)detonateBellCharge(e);continue}
@@ -674,6 +678,10 @@ function updateLocalWorld(dt){
  if(step()?.kind==='incident'&&p.system===p.mission.system)updateIsarIncident(dt);
  if(step()?.kind==='assault'&&p.system===p.mission.system)updateDepotAssault(dt);
  if(step()?.kind==='race'&&p.system===p.mission.system){ringTime-=dt;if(ringTime<=0){p.mission.n=0;buildStage(false);notify('Time expired. Course reset.',2600)}}
+ if(mode==='flight'&&f===flight&&dt>0){
+  const live=scene===world?traffic:traffic.filter(([e])=>world.includes(e));
+  resolveMovingTraffic(live,playerFrom,dt);
+ }
  for(const b of bolts)updateProjectile(b,dt);
  bolts=bolts.filter(b=>b.age<b.ttl);for(let q of debris){q.age+=dt;q.pos=V.add(q.pos,V.mul(q.vel,dt));q.vel=V.mul(q.vel,Math.exp(-dt*1.6))}debris=debris.filter(q=>q.age<q.ttl);world=world.filter(e=>!e.dead);
 }

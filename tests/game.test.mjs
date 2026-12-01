@@ -2305,6 +2305,9 @@ test('the Choir launch ship uses its shell and mounted guns for physical contact
  const run=game();run(startEvacuationLeg(1)+`evacPhase('capital');const e=expeditionShip('flagship');e.yaw=.62;e.pitch=.2;e.roll=-.12;
  const basis=V.basis(e.yaw,e.pitch,e.roll),cast=(x,z)=>{const start=mountToWorld([x,4,z],e.pos,basis,e.scale);return entityRayHit(start,V.mul(basis[1],-1),e)};`);
  assert.ok(run('cast(0,0)>0'));assert.equal(run('cast(0,2.95)'),null);assert.ok(run('cast(1.45,1.18)>0'));
+ run(`const from=mountToWorld([0,3.2,0],e.pos,basis,e.scale);
+  flight.pos=e.pos.slice();flight.direction=basis;const moving=movingVesselHit(e,from,flight.pos,[0,0,0]);`);
+ assert.ok(run('moving?.time>0&&moving.time<1&&isFlightVessel(e)'));
  run(`const victim={pos:mountToWorld([2,2,3],e.pos,basis,e.scale),id:-18};e.fire=0;updateDefenseBattery(e,victim,1.2);const fired=evacBatteryPose(e,0);`);
  assert.ok(run('dist(fired.breech,fired.anchor)>1&&V.dot(fired.axis,V.unit(V.sub(victim.pos,fired.anchor)))>.98'));
  run('simTime+=.4');assert.ok(run('dist(evacBatteryPose(e,0).breech,fired.anchor)<.001'));
@@ -2524,6 +2527,72 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepFlightSolids(from,flight.pos);`);
  assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
+});
+
+test('a moving fitted freighter strikes an idle pilot and clears the same pilot overhead',()=>{
+ for(const height of [0,22]){
+  const run=game();run(`world=[];flight.engineKill=true;flight.throttle=0;flight.pos=[0,0,0];p.shield=maxShield();
+   const ferry=add('traffic','Ferry',[-35,${height},0],{model:7,scale:4.6,r:13,pace:95,yaw:Math.PI/2,vel:[95,0,0]});
+   for(let i=0;i<100;i++)updateFlight(1/120);`);
+  assert.equal(run('p.shield<maxShield()'),height===0);
+  assert.equal(run('flight.pos[0]>40&&flight.vel[0]>40'),height===0);
+ }
+});
+
+test('Go To yields to crossing traffic then reaches the selected waypoint',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,-190];flight.vel=[0,0,90];flight.speed=90;
+  const ferry=add('traffic','Slate ferry',[-85,0,0],{model:7,scale:4.6,r:13,pace:43,yaw:Math.PI/2,vel:[43,0,0]});
+  const fix=add('waypoint','Watch buoy',[0,0,420],{r:1});maneuver('goto',fix);
+  let held=0,gap=Infinity,named=false;for(let i=0;i<1800&&flight.auto;i++){
+   updateFlight(1/120);gap=Math.min(gap,dist(ferry.pos,flight.pos));
+   if(flight.trafficHold===ferry.id){held++;named ||= flightDriveStatus().includes(ferry.name);}
+  }`);
+ assert.ok(run('held>100&&named&&gap>40&&flight.lastHit<0'));
+ assert.ok(run('!flight.auto&&!flight.trafficHold&&dist(flight.pos,fix.pos)<85'));
+});
+
+test('Go To passes an oncoming routed freighter and returns to its original heading',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,-240];flight.vel=[0,0,85];flight.speed=85;
+  const south=add('station','South landing',[0,0,-1100],{r:40});add('station','Outward',[1300,0,900],{r:35});
+  const ferry=add('traffic','Southbound',[0,0,160],{model:7,r:13,scale:4.6,yaw:Math.PI,vel:[0,0,-80],routeDestination:south.id});
+  const fix=add('waypoint','North buoy',[0,0,520],{r:1});maneuver('goto',fix);
+  let gap=Infinity,detour=0;for(let i=0;i<2000&&flight.auto;i++){
+   updateFlight(1/120);gap=Math.min(gap,dist(ferry.pos,flight.pos));detour=Math.max(detour,Math.abs(flight.pos[0]));
+  }`);
+ assert.ok(run('flight.lastHit<0&&gap>30&&detour>20&&!flight.auto&&dist(fix.pos,flight.pos)<85'));
+});
+
+test('two mobile ships share a swept impact even when they cross in one step',()=>{
+ const run=game();run(`world=[];flight.pos=[1000,0,0];
+  const left=add('traffic','Eastbound',[18,0,0],{model:0,yaw:Math.PI/2,scale:2,vel:[90,0,0]});
+  const right=add('traffic','Westbound',[-18,0,0],{model:0,yaw:-Math.PI/2,scale:2,vel:[-90,0,0]});
+  resolveMovingTraffic([[right,[18,0,0]],[left,[-18,0,0]]],null,.4);`);
+ assert.ok(run('left.pos[0]<right.pos[0]&&left.vel[0]<90&&right.vel[0]>-90'));
+ assert.ok(run('V.len(V.add(left.vel,right.vel))<1e-7'));
+});
+
+test('pilots starting embedded can separate without being caught by interior faces',()=>{
+ const run=game();run(`world=[];flight.pos=[1000,0,0];
+  const a=add('traffic','Returning escort',[-.2,0,0],{model:5,scale:3,r:7});
+  const b=add('traffic','Wing pilot',[.2,0,0],{model:5,scale:3,r:7});
+  a.trafficContact={id:b.id,normal:[-1,0,0]};b.trafficContact={id:a.id,normal:[1,0,0]};
+  let previous=0,opening=true;for(let i=0;i<48;i++){
+   updateLocalWorld(1/60);const gap=dist(a.pos,b.pos);opening &&= gap>=previous-.0001;previous=gap;
+  }`);
+ assert.ok(run('opening&&previous>20'));
+});
+
+test('routed freighters resolve a crossing with one yielding and both continuing',()=>{
+ const run=game();run(`world=[];flight.pos=[0,1500,0];
+  const east=add('station','East pier',[900,0,0],{r:35}),north=add('station','North pier',[0,0,900],{r:35});
+  const a=add('traffic','Alder',[-150,0,0],{model:7,r:13,scale:4.6,yaw:Math.PI/2,vel:[75,0,0],routeDestination:east.id});
+  const b=add('traffic','Birch',[0,0,-150],{model:7,r:13,scale:4.6,yaw:0,vel:[0,0,75],routeDestination:north.id});
+  let gap=Infinity,holds=0,both=false;for(let i=0;i<540;i++){
+   updateLocalWorld(1/60);if(b.trafficHold===a.id)holds++;both ||= !!(a.trafficHold&&b.trafficHold);
+   gap=Math.min(gap,dist(a.pos,b.pos));
+  }`);
+ assert.ok(run('holds>10&&!both&&gap>30'));
+ assert.ok(run('a.pos[0]>100&&b.pos[2]>100'));
 });
 
 test('contact warmup yields between meshes and abandons a previous flight',()=>{

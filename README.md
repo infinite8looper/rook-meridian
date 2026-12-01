@@ -81,6 +81,10 @@ Captured in Chrome at 1440 × 900.
 
 ![Dock mode active as the Waylark approaches the rotating Frostline gate](docs/screenshots/frostline-gate.webp)
 
+On **Go To**, the drive display switches to **YIELD** when another ship is crossing ahead. Here the Slate ferry is passing from port to starboard. The Waylark brakes, then continues to the selected buoy once the ferry clears its course. An oncoming ship prompts a turn to pass.
+
+![Waylark cockpit showing YIELD as the Slate ferry crosses ahead of the selected Watch buoy](docs/screenshots/waylark-yield.webp)
+
 Select a station or planet and press **F3**. Wait for port control if another ship has the corridor. At an ordinary station the flight computer takes you around the hull, turns onto the marked centerline and flies into the bay. At a planet it lines up with the orbital landing ring. The flight computer retains your cockpit or chase view. On departure, you can see the same entrance from the opposite direction.
 
 | Waystation Nine final approach | Hearth landing ring | Hearth from low orbit |

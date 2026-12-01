@@ -93,7 +93,7 @@ function cockpitConsole(g,hull,fit){
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',210);
- let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto?'AUTO':'MANUAL';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,drive,352,14,10,fit.accent,'right');
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
  const sx=fit.handed?303:54,mx=fit.handed?52:305;

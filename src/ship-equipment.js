@@ -70,8 +70,11 @@ function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function npcMountAnchor(e,mount,mounts){return mountToWorld(shipMountLocal(e.model,mount.slot,mount.turret),e.pos,V.basis(e.yaw,e.pitch||0,e.roll||0),e.scale||2.25)}
 function renderNpcEquipment(e){
  if(dist(renderer.cam.eye,e.pos)>650||e.structure||e.capital)return;
+ visitNpcEquipment(e,renderer);
+}
+function visitNpcEquipment(e,r){
  const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,basis,mount.turret&&mount.slot%2===1);if(age>=0&&age<.09)renderer.glow(pose.muzzle,spec.color,1.4*(1-age/.09));
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,basis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
 }

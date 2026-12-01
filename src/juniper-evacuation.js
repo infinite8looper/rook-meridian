@@ -253,13 +253,6 @@ function evacHeavyContact(e,from,axis,limit=Infinity){
  }
  return best;
 }
-function sweepEvacuationHulls(from){
- const reach=dist(from,flight.pos)+8;
- for(const e of world)if(e.evacHeavy&&!e.dead&&dist(from,e.pos)<e.scale*4+reach){
-  sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>evacHeavyContact(e,pt,axis,limit));
- }
-}
-
 function landEvacuationFlight(){
  const m=p.mission;m.evacRecalled=(m.expeditionCalls||[]).slice();
  if(evacuationTalk[m.evacOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.evacRecalled.unshift(m.evacOnAir);

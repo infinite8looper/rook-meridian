@@ -125,17 +125,27 @@ function nearbyMeshFaces(tree,lo,hi,visit){
 function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
  const travel=dist(from,to);if(travel<1e-7)return null;
  const body=contactTree(hull),target=contactTree(fixed);
- const radius=body.radius*hullScale/scale;
  const fixedPoint=pt=>basis.map(v=>V.dot(V.sub(pt,pos),v)/scale);
- const start=fixedPoint(from),finish=fixedPoint(to);
- const path=V.sub(finish,start);
- const lo=start.map((v,i)=>Math.min(v,finish[i])-radius),hi=start.map((v,i)=>Math.max(v,finish[i])+radius);
+ const start=fixedPoint(from),finish=fixedPoint(to),path=V.sub(finish,start);
+ // Project the moving mesh's local bounding box onto the target axes. A
+ // freighter's thin belly and long nose have very different clearance.
+ const low=[],high=[];
+ for(let i=0;i<3;i++){
+  let lo=0,hi=0;
+  for(let j=0;j<3;j++){
+   const k=V.dot(basis[i],hullBasis[j])*hullScale/scale;
+   const a=k*body.lo[j],b=k*body.hi[j];lo+=Math.min(a,b);hi+=Math.max(a,b);
+  }
+  low[i]=lo;high[i]=hi;
+ }
+ const lo=start.map((v,i)=>Math.min(v,finish[i])+low[i]),hi=start.map((v,i)=>Math.max(v,finish[i])+high[i]);
+ if(lo.some((v,i)=>v>target.hi[i]||hi[i]<target.lo[i]))return null;
  const origin=hullBasis.map(v=>V.dot(V.sub(pos,from),v)/hullScale);
  const move=hullBasis.map(v=>V.dot(V.sub(to,from),v)/hullScale);
  const transform=hullBasis.map(v=>basis.map(b=>V.dot(b,v)*scale/hullScale));
  let time=1,normal=null,movingFace=null;
  nearbyMeshFaces(target,lo,hi,face=>{
-  if(time<=0||!segmentNearBounds(start,path,face,radius,time))return;
+  if(time<=0||!segmentNearBounds(start,path,face,0,time,low,high))return;
   const tri=face.map(p=>origin.map((s,i)=>s+V.dot(transform[i],p)));
   const min=origin.map((_,i)=>Math.min(tri[0][i],tri[1][i],tri[2][i])-Math.max(0,move[i]*time));
   const max=origin.map((_,i)=>Math.max(tri[0][i],tri[1][i],tri[2][i])-Math.min(0,move[i]*time));
@@ -150,10 +160,10 @@ function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
  return {distance:time*travel,normal:mountToWorld(normal,[0,0,0],hullBasis,1),point:mountToWorld(center,V.mix(from,to,time),hullBasis,hullScale)};
 }
 
-function segmentNearBounds(origin,delta,node,r,time){
+function segmentNearBounds(origin,delta,node,r,time,offsetLo,offsetHi){
   let near=0,far=time;
   for(let k=0;k<3;k++){
-   const low=node.lo[k]-r-origin[k],high=node.hi[k]+r-origin[k];
+   const low=node.lo[k]-(offsetHi?offsetHi[k]:r)-origin[k],high=node.hi[k]-(offsetLo?offsetLo[k]:-r)-origin[k];
    if(Math.abs(delta[k])<1e-12){if(low>0||high<0)return false;continue;}
    const a=low/delta[k],b=high/delta[k];near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
    if(near>far)return false;
@@ -239,14 +249,19 @@ function warmFlightContacts(craft){
 // The renderer supplies the actual barrels, mounts, launcher and loaded rounds.
 // A physics step translates each fitted part with the pilot in its current pose.
 function fittedPilotSweep(from,to,craft=flight){
+ return fittedShipSweep(from,to,(part,setFitting)=>{
+  part(shipMesh(ship().model),to,pilotHullScale,craft.direction);
+  visitPlayerEquipment(craft,{fitting:setFitting,mesh(key,build,pos,scale,basis){part(build(),pos,scale,basis)}});
+ });
+}
+function fittedShipSweep(from,to,collect){
  const delta=V.sub(to,from),parts=[];
  let radius=0,fitting=null;
  function part(mesh,end,scale,basis){
   parts.push({mesh,start:V.sub(end,delta),end,scale,basis,fitting});
   radius=Math.max(radius,dist(end,to)+contactTree(mesh).radius*scale);
  }
- part(shipMesh(ship().model),to,pilotHullScale,craft.direction);
- visitPlayerEquipment(craft,{fitting(name){fitting=name},mesh(key,build,pos,scale,basis){part(build(),pos,scale,basis)}});
+ collect(part,name=>{fitting=name});
  function earliest(test){
   let first=null;
   for(const p of parts){

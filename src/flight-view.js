@@ -221,7 +221,7 @@ function drawCourseGuide(w,h){
 }
 
 function flightDriveStatus(){
- const f=flight,nav=f.auto?(f.dockingWait?'AWAITING CLEARANCE':f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
+ const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?'AWAITING CLEARANCE':f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?'CRUISE':f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
  if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;
