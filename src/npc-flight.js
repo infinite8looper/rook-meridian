@@ -92,9 +92,18 @@ function npcLanePose(lane,age){
 function followWingSlot(ship,dt) {
   const slot=V.add(flight.pos,V.add(V.mul(flight.direction[0],-65),V.mul(flight.direction[2],-75)));
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
-  if(gap<1)return;
-  const axis=V.unit(delta);
-  ship.vel=V.mul(axis,Math.min(200,gap*1.2));
+  const correction=V.mul(delta,Math.min(1.3,180/Math.max(1,gap)));
+  const desired=V.add(flight.vel,correction);
+  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
-  ship.yaw=Math.atan2(axis[0],axis[2]);ship.pitch=Math.asin(clamp(axis[1],-1,1));
+  // At the formation slot, look along the leader's nose. Chasing the last
+  // few centimeters of error used to flip a stopped wingman through 180°.
+  const moving=V.len(ship.vel)>1?V.unit(ship.vel):flight.direction[2];
+  const heading=V.mix(flight.direction[2],moving,clamp((gap-12)/65,0,1));
+  if(V.len(heading)<.001)return;
+  const turn=normAngle(Math.atan2(heading[0],heading[2])-ship.yaw);
+  ship.yaw+=clamp(turn,-dt*2.4,dt*2.4);
+  const pitch=Math.atan2(heading[1],Math.hypot(heading[0],heading[2]));
+  ship.pitch+=clamp(pitch-ship.pitch,-dt*1.9,dt*1.9);
+  ship.roll+=(clamp(-turn*.55,-.55,.55)-ship.roll)*(1-Math.exp(-dt*3));
 }

@@ -12,6 +12,9 @@ for(const st of ClassicStory[0].steps){add(st.distress);add(st.reinforcement)}
 const replies=vm.runInNewContext(fs.readFileSync('src/foundry-patrol.js','utf8')+
   "\nObject.values(wardReplies).flatMap(r=>[[r.speaker||'Ward',r.answer],['Ward',r.callback]])");
 for(const [speaker,line] of [...convoy,...replies,...patrol,...returning])add(line,speaker);
+const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+
+  "\n[...Object.values(ashbyRooms).flat(),...Object.values(ashbyGateRadio),...Object.values(ashbyQuestions).flatMap(q=>[['Elias Rook',q.ask],['Silas Lonner',q.reply]]),...Object.values(ashbyHandoff)]");
+for(const [speaker,line] of ashby)add(line,speaker);
 const opening=vm.runInNewContext(fs.readFileSync('src/hearth-recruitment.js','utf8')+
   '\n[...hearthMeetings.bar,...hearthMeetings.outfit,...Object.values(hearthCounterLines),'+
   '...Object.values(hearthConcerns).flatMap(c=>[[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');

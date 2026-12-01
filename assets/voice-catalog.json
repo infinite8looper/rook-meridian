@@ -408,6 +408,23 @@
     }
   },
   {
+    "key": "Kade\nI’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.",
+    "line": "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.",
+    "speaker": "Kade",
+    "text": "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nWard brought him in with all his teeth. That's rarer than you'd think.",
     "line": "Ward brought him in with all his teeth. That's rarer than you'd think.",
     "speaker": "Kade",
@@ -457,6 +474,40 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nWard has the customs key. I’ll meet you downstairs at the Hearth bar.",
+    "line": "Ward has the customs key. I’ll meet you downstairs at the Hearth bar.",
+    "speaker": "Kade",
+    "text": "Ward has the customs key. I’ll meet you downstairs at the Hearth bar.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.",
+    "line": "I’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.",
+    "speaker": "Ward",
+    "text": "I’ll take your wing. Fly us out to the Red Mesa gate and I’ll call the controller when we get there.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -5129,6 +5180,448 @@
     "line": "Ward says you kept your head. Pittsburgh control has your clearance.",
     "speaker": "Kade",
     "text": "Ward says you kept your head. Foundry control has your clearance.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nSit where you can see the door. Ward will be a minute. I went to see Lena this morning. She’s teaching the night nurse to play cribbage.",
+    "line": "Sit where you can see the door. Ward will be a minute. I went to see Lena this morning. She’s teaching the night nurse to play cribbage.",
+    "speaker": "Kade",
+    "text": "Sit where you can see the door. Ward will be a minute. I went to see Lena this morning. She’s teaching the night nurse to play cribbage.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nHow much has the nurse lost?",
+    "line": "How much has the nurse lost?",
+    "speaker": "Elias Rook",
+    "text": "How much has the nurse lost?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nTwo breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "line": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "speaker": "Kade",
+    "text": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nSorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
+    "line": "Sorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
+    "speaker": "Ward",
+    "text": "Sorry I’m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThat key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.",
+    "line": "That key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.",
+    "speaker": "Kade",
+    "text": "That key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nIf I bring him in, can I get past the other Concord gates? There’s a lot of freight I can’t bid on from here.",
+    "line": "If I bring him in, can I get past the other Concord gates? There’s a lot of freight I can’t bid on from here.",
+    "speaker": "Elias Rook",
+    "text": "If I bring him in, can I get past the other Concord gates? There’s a lot of freight I can’t bid on from here.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nBring him to me alive and I’ll sign the rest. For now you get the Colorado crossing. And Rook, if he surrenders, take your finger off the trigger.",
+    "line": "Bring him to me alive and I’ll sign the rest. For now you get the Colorado crossing. And Rook, if he surrenders, take your finger off the trigger.",
+    "speaker": "Kade",
+    "text": "Bring him to me alive and I’ll sign the rest. For now you get the Red Mesa crossing. And Rook, if he surrenders, take your finger off the trigger.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Silas Lonner\nDon’t call my name. The ramp crew knows you. Just come down one more step.",
+    "line": "Don’t call my name. The ramp crew knows you. Just come down one more step.",
+    "speaker": "Silas Lonner",
+    "text": "Don’t call my name. The ramp crew knows you. Just come down one more step.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nSilas? I called the ward twice. They said you were sleeping. Where are your shoes?",
+    "line": "Silas? I called the ward twice. They said you were sleeping. Where are your shoes?",
+    "speaker": "Elias Rook",
+    "text": "Silas? I called the ward twice. They said you were sleeping. Where are your shoes?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nUnder the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
+    "line": "Under the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
+    "speaker": "Silas Lonner",
+    "text": "Under the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nYour wrist is bleeding. Give me the paper. I can hold that for you.",
+    "line": "Your wrist is bleeding. Give me the paper. I can hold that for you.",
+    "speaker": "Elias Rook",
+    "text": "Your wrist is bleeding. Give me the paper. I can hold that for you.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nIt’s the shuttle manifest. They came round with a copy. No flowers, no relatives. One of them read the names and the other looked at our faces.",
+    "line": "It’s the shuttle manifest. They came round with a copy. No flowers, no relatives. One of them read the names and the other looked at our faces.",
+    "speaker": "Silas Lonner",
+    "text": "It’s the shuttle manifest. They came round with a copy. No flowers, no relatives. One of them read the names and the other looked at our faces.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThe lift. That man was on my ward. Go back up the steps, Rook. Please.",
+    "line": "The lift. That man was on my ward. Go back up the steps, Rook. Please.",
+    "speaker": "Silas Lonner",
+    "text": "The lift. That man was on my ward. Go back up the steps, Rook. Please.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nSilas, wait. I can take you to somebody I know.",
+    "line": "Silas, wait. I can take you to somebody I know.",
+    "speaker": "Elias Rook",
+    "text": "Silas, wait. I can take you to somebody I know.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Equipment clerk\nEasy. Sit on the step a minute. I found you flat on your back. You’ve got a lump the size of a bearing.",
+    "line": "Easy. Sit on the step a minute. I found you flat on your back. You’ve got a lump the size of a bearing.",
+    "speaker": "Equipment clerk",
+    "text": "Easy. Sit on the step a minute. I found you flat on your back. You’ve got a lump the size of a bearing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere was a man here. A patient, in a gray coat. Did you see where he went?",
+    "line": "There was a man here. A patient, in a gray coat. Did you see where he went?",
+    "speaker": "Elias Rook",
+    "text": "There was a man here. A patient, in a gray coat. Did you see where he went?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Equipment clerk\nI saw a laundry cart go out and two men follow it. I didn’t see who got on. Here’s the paper you had in your hand.",
+    "line": "I saw a laundry cart go out and two men follow it. I didn’t see who got on. Here’s the paper you had in your hand.",
+    "speaker": "Equipment clerk",
+    "text": "I saw a laundry cart go out and two men follow it. I didn’t see who got on. Here’s the paper you had in your hand.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nIt’s the boarding list. There’s a mark by my name.",
+    "line": "It’s the boarding list. There’s a mark by my name.",
+    "speaker": "Elias Rook",
+    "text": "It’s the boarding list. There’s a mark by my name.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nGate control, Gamma Six and one independent ship on my wing. Run the customs key against both hulls.",
+    "line": "Gate control, Gamma Six and one independent ship on my wing. Run the customs key against both hulls.",
+    "speaker": "Ward",
+    "text": "Gate control, Gamma Six and one independent ship on my wing. Run the customs key against both hulls.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Lane control\nKey received. Two hulls on the docket. Follow the green lights through to Colorado.",
+    "line": "Key received. Two hulls on the docket. Follow the green lights through to Colorado.",
+    "speaker": "Lane control",
+    "text": "Key received. Two hulls on the docket. Follow the green lights through to Red Mesa.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhich names did they recognize?",
+    "line": "Which names did they recognize?",
+    "speaker": "Elias Rook",
+    "text": "Which names did they recognize?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThey stopped at the little girl who gave us her blanket. Her father took her to the washroom. I watched the men wait outside it.",
+    "line": "They stopped at the little girl who gave us her blanket. Her father took her to the washroom. I watched the men wait outside it.",
+    "speaker": "Silas Lonner",
+    "text": "They stopped at the little girl who gave us her blanket. Her father took her to the washroom. I watched the men wait outside it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhat did you see from the shuttle?",
+    "line": "What did you see from the shuttle?",
+    "speaker": "Elias Rook",
+    "text": "What did you see from the shuttle?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Silas Lonner\nThree ships. I could see the stars right through the one that turned. When I told the doctor, he asked how much morphine I’d had. I hadn’t had any.",
+    "line": "Three ships. I could see the stars right through the one that turned. When I told the doctor, he asked how much morphine I’d had. I hadn’t had any.",
+    "speaker": "Silas Lonner",
+    "text": "Three ships. I could see the stars right through the one that turned. When I told the doctor, he asked how much morphine I’d had. I hadn’t had any.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "An older adult male voice, frail grainy tenor, breathy pauses, natural American English, anxious but intelligible."
+    }
+  },
+  {
+    "key": "Kade\nThe father and the girl are off the passenger lists. I took their names out myself. Now I need to find out who printed the first copy.",
+    "line": "The father and the girl are off the passenger lists. I took their names out myself. Now I need to find out who printed the first copy.",
+    "speaker": "Kade",
+    "text": "The father and the girl are off the passenger lists. I took their names out myself. Now I need to find out who printed the first copy.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI pulled the shuttle camera from stores. Nine seconds are gone. I’d have written it off as a bad reel if you hadn’t told me what Lonner saw.",
+    "line": "I pulled the shuttle camera from stores. Nine seconds are gone. I’d have written it off as a bad reel if you hadn’t told me what Lonner saw.",
+    "speaker": "Kade",
+    "text": "I pulled the shuttle camera from stores. Nine seconds are gone. I’d have written it off as a bad reel if you hadn’t told me what Lonner saw.",
     "profile": {
       "names": [
         "Samantha",

@@ -57,12 +57,15 @@
         say("Kade", "A smuggler's trying to cross the Colorado border. Bring me Ashby and I'll see what I can find out about your friend.", "gate")
       ],
       [
-        action("scan", "Scan the suspect convoy's transponder.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport"}),
+        action("dock", "Meet Kade and Ward at the Hearth arrivals bar.", "Kade — Ward has the customs key. I’ll meet you downstairs at the Hearth bar.", {system:"New York",targetName:"Manhattan",briefing:"ashby"}),
+        action("crossing", "Take Ward through the Colorado jump gate.", "Ward — I’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.", {system:"New York",destination:"Colorado"}),
+        action("scan", "Scan the suspect convoy's transponder.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport",bondedManifest:true}),
         action("kill", "Defeat Ashby and his escort.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher.", {count:2,enemyName:"Ashby's wing"}),
-        action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod"}),
-        action("dock", "Deliver Ashby to Liberty custody.", "Kade — Prisoner transfer is ready. I'll meet the transport myself.")
+        action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod",livePod:true}),
+        action("dock", "Deliver Ashby to the battleship in New York.", "Kade — Prisoner transfer is ready. I'll meet the transport myself.", {system:"New York",targetName:"Battleship Platte",ashbyHandoff:true})
       ],
       [
+        say("Kade", "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.", "station"),
         say("Kade", "Ward brought him in with all his teeth. That's rarer than you'd think.", "station"),
         say("Elias Rook", "Did anybody get a name off his buyers?", "ship"),
         say("Kade", "I asked to sit in on the questioning. Somebody higher up had me taken off the list.", "signal")

@@ -102,7 +102,13 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
+  if(mode==='station'){if(ashbyAtHearth()){
+   ashbyAction('open');const a=p.mission.ashby,room=a.room,lines=ashbyDialogue(room);
+   while(a.line<lines.length-1)ashbyAction('next');
+   ashbyAction(({bar:'accept',pad:'faces',after:'follow',witness:'leave'})[room]);
+   if(!ashbyAtHearth())completedSteps++;
+   continue;
+  }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
@@ -133,7 +139,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
-  else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
+  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<230&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
+  else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();if(stage.bondedManifest)scanShip(objective);else interact(objective)}
   else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
@@ -709,7 +716,7 @@ test('the Foundry payment and conversation survive reload and change the next br
  run("hurt(obj(),9999)");assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),3);
  run("damageEscort(world.find(e=>e.rescue),9999)");assert.equal(run('p.mission.n'),0);
  assert.equal(run('obj().health'),180);assert.equal(run('p.credits>=before+1500'),true);
- run("startMission('story',1)");assert.ok(run("cinema.frames.some(f=>f.line===wardReplies.crew.callback)"));
+ run("startMission('story',1)");assert.ok(run("ashbyDialogue('bar').some(([speaker,line])=>speaker==='Ward'&&line===wardReplies.crew.callback)"));
 });
 
 test('a pilot saved on the old final landing keeps that destination and balance',()=>{
@@ -849,7 +856,7 @@ test('Iona answers Rook on the pad and Ward remembers her gift on the next assig
  p.mission={source:'story',index:0,landingBrief:'alder'};answerWard('iona');answerWard('crew');`);
  assert.ok(run("p.wardReply==='iona'&&wardLogEntry().includes('<b>Iona</b>')&&wardLogEntry().includes(wardReplies.iona.answer)"));
  run("startMission('story',1)");
- assert.ok(run("cinema.frames.some(f=>f.speaker==='Ward'&&f.line===wardReplies.iona.callback)"));
+ assert.ok(run("ashbyDialogue('bar').some(([speaker,line])=>speaker==='Ward'&&line===wardReplies.iona.callback)"));
 });
 
 test('both Hearth recruitment conversations survive reload and lead to a docked ship handover',()=>{
@@ -868,7 +875,7 @@ test('both Hearth recruitment conversations survive reload and lead to a docked 
   run("stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
   assert.ok(run("mode==='flight'&&p.port===null&&step().kind==='meet'&&obj().name.includes('Ward')&&radio.speaker==='Ward'"));
   run("startMission('story',1)");
-  assert.ok(run(`cinema.frames.some(f=>f.speaker==='Kade'&&f.line===hearthConcerns['${concern}'].callback)`));
+  assert.ok(run(`ashbyDialogue('bar').some(([speaker,line])=>speaker==='Kade'&&line===hearthConcerns['${concern}'].callback)`));
  }
 });
 
@@ -967,4 +974,56 @@ test('an early landing carries the unheard return calls into the debrief and set
  buildStage(false);let funds=p.credits;tickReturnFlight(8);dockAt(obj());`);
  assert.ok(run("p.chapter===1&&p.credits===funds+ClassicStory[0].reward&&cinema.frames[0].speaker==='Elias Rook'"));
  assert.ok(run("cinema.frames.length===homewardCalls.length-1+ClassicStory[0].outro.length&&p.homewardRecorded"));
+});
+
+test('both Lonner leads survive a saved conversation and change Kade’s prisoner handoff',()=>{
+ for(const question of ['faces','windows']){
+  const run=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.port='Manhattan';spawnLocal();stationPage('bar');
+   const invited=ui.innerHTML.includes('Meet Kade and Ward');startMission('story',1);ashbyAction('next');ashbyAction('later');
+   let independent=!p.mission&&p.ashbyBookmark===1;startMission('story',1);
+   const resumed=p.mission.ashby.line===1;
+   const finishRoom=()=>{const s=p.mission.ashby;while(s.line<ashbyDialogue(s.room).length-1)ashbyAction('next')};
+   finishRoom();ashbyAction('accept');launch();
+   finishRoom();ashbyAction('${question}');ashbyAction('next');
+   let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');ashbyAction('open');`);
+  assert.ok(run("invited&&resumed&&independent&&mode==='station'&&p.ashbyClearance"));
+  assert.ok(run(`p.mission.ashby.room==='after'&&ui.innerHTML.includes(ashbyQuestions['${question}'].reply)`));
+  run(`finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');
+   let atPad=p.port==='Manhattan'&&step().kind==='crossing';
+   const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
+   let pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);let refused=p.mission.step===st.findIndex(s=>s.livePod);
+   p.cargo.Water--;interact(pod);let carried=load()===holdSize()&&p.mission.prisoner;
+   arrive('New York');const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);`);
+  assert.ok(run(`atPad&&refused&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&cinema.frames.at(-1).line===ashbyHandoff['${question}'][1]`));
+ }
+});
+
+test('Concord customs accepts job permits, earlier crossings and the regional codes after handoff',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=1;spawnLocal();
+ const red=world.find(e=>e.kind==='gate'&&e.destination==='Colorado');
+ const other=world.find(e=>e.kind==='gate'&&e.destination==='California');
+ const denied=!!concordGateRestriction(red);transitStart(red);const stopped=!transit;
+ p.ashbyClearance=true;const one=!concordGateRestriction(red)&&!!concordGateRestriction(other);
+ p.mission={source:'job',index:0,step:0,system:'California',def:{steps:[{kind:'scan',system:'California'}]}};
+ const temporary=!concordGateRestriction(other);p.mission=null;p.visited.push('California');
+ const prior=!concordGateRestriction(other);p.visited=['New York'];p.concordClearance=true;`);
+ assert.ok(run('denied&&stopped&&one&&temporary&&prior&&!concordGateRestriction(other)'));
+});
+
+test('older Ashby saves retain the scan, fight, pod or delivery they had reached',()=>{
+ for(const [old,kind] of ['scan','kill','salvage','dock'].entries()){
+  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='Colorado';
+   p.mission={source:'story',index:1,system:'Colorado',step:${old},n:0};const stored=JSON.stringify(p);
+   readStore=()=>JSON.parse(stored);startPilot('classic')`);
+  assert.ok(run(`step().kind==='${kind}'&&p.ashbyClearance&&p.mission.ashbyRevision===1`));
+  if(kind==='dock')assert.ok(run("p.mission.prisoner&&p.mission.system==='New York'&&obj().kind==='gate'"));
+ }
+});
+
+test('a stopped formation pilot keeps heading at the slot and turns within the ship rate at low frame rates',()=>{
+ const run=game();run(`flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=0;flight.direction=V.basis();
+ const companion=add('traffic','Companion',[-65,0,-74.9]);followWingSlot(companion,1/30);const stable=Math.abs(companion.yaw)<.0001;
+ companion.pos=[-65,0,300];followWingSlot(companion,1/30);`);
+ assert.ok(run("stable&&Math.abs(companion.yaw)<=2.4/30+.000001&&companion.pos.every(Number.isFinite)"));
 });

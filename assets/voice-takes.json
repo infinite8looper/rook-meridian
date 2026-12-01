@@ -3258,5 +3258,295 @@
     "text": "Ward\u2019s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f296bdfaf17e082aae73.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4069965306,
+    "speaker": "Ellis Ward",
+    "text": "Sorry I\u2019m late. We had to get the customs key signed out in person. See this little nick in the case? Somebody tried to pry it open with a spoon.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "fcd9a4062c4bd4c94807.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4242121734,
+    "speaker": "Elias Rook",
+    "text": "How much has the nurse lost?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "84147ae030cf77282133.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2215934688,
+    "speaker": "Elias Rook",
+    "text": "If I bring him in, can I get past the other Concord gates? There\u2019s a lot of freight I can\u2019t bid on from here.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4924ef379f82cab349e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1227157303,
+    "speaker": "Elias Rook",
+    "text": "Silas? I called the ward twice. They said you were sleeping. Where are your shoes?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "33924a7557be4e167bec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 865225333,
+    "speaker": "Elias Rook",
+    "text": "Your wrist is bleeding. Give me the paper. I can hold that for you.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "19e8520519a27cb37ea9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 434655749,
+    "speaker": "Elias Rook",
+    "text": "Silas, wait. I can take you to somebody I know.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "320a757b58bb7a148a39.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 839546235,
+    "speaker": "Elias Rook",
+    "text": "There was a man here. A patient, in a gray coat. Did you see where he went?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "082b2fab6067f2de3305.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 137047979,
+    "speaker": "Elias Rook",
+    "text": "It\u2019s the boarding list. There\u2019s a mark by my name.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "6873aee6f9cba35a3eab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1752411878,
+    "speaker": "Elias Rook",
+    "text": "Which names did they recognize?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f6c146bf5941774f074e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4139861695,
+    "speaker": "Elias Rook",
+    "text": "What did you see from the shuttle?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "2db680c0e5be5f3e5890.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 766935232,
+    "speaker": "Nami Kade",
+    "text": "Ward has the customs key. I\u2019ll meet you downstairs at the Hearth bar.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e6e12233b1d42f072f6a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3873514035,
+    "speaker": "Nami Kade",
+    "text": "Sit where you can see the door. Ward will be a minute. I went to see Lena this morning. She\u2019s teaching the night nurse to play cribbage.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "34e040039ec92aeab88d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 887111683,
+    "speaker": "Nami Kade",
+    "text": "Two breakfasts. Rook, a man named Ashby is moving artifacts across the border. His buyers know which freighters to wave through. I need somebody outside the patrol.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0a52f6b93cd6af388a0f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 173209273,
+    "speaker": "Nami Kade",
+    "text": "That key lets your scanner read bonded manifests. The tractor gets a rescue channel for live pods. Both settings are yours for this job.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a69f841d87c56d4fa3f3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2795471901,
+    "speaker": "Nami Kade",
+    "text": "Bring him to me alive and I\u2019ll sign the rest. For now you get the Red Mesa crossing. And Rook, if he surrenders, take your finger off the trigger.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "57dfdd85bc7de59bd3f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1474289029,
+    "speaker": "Nami Kade",
+    "text": "The father and the girl are off the passenger lists. I took their names out myself. Now I need to find out who printed the first copy.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "daa2221ee99a620f78ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3668058654,
+    "speaker": "Nami Kade",
+    "text": "I pulled the shuttle camera from stores. Nine seconds are gone. I\u2019d have written it off as a bad reel if you hadn\u2019t told me what Lonner saw.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ef3a6f3a3c6256d7be92.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4013584186,
+    "speaker": "Silas Lonner",
+    "text": "Don\u2019t call my name. The ramp crew knows you. Just come down one more step.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "295da181114f47758575.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 694002049,
+    "speaker": "Silas Lonner",
+    "text": "Under the bed. People look at the shoes before they pull the curtain. It bought me enough time to get down the service stairs.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "d85a0acfd35381131202.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3629779663,
+    "speaker": "Silas Lonner",
+    "text": "It\u2019s the shuttle manifest. They came round with a copy. No flowers, no relatives. One of them read the names and the other looked at our faces.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "a820836afdae55ac55a0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2820703082,
+    "speaker": "Silas Lonner",
+    "text": "The lift. That man was on my ward. Go back up the steps, Rook. Please.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "3484323623fc1dda48fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 881078838,
+    "speaker": "Silas Lonner",
+    "text": "They stopped at the little girl who gave us her blanket. Her father took her to the washroom. I watched the men wait outside it.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "f074238c2da348886a7f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4034143116,
+    "speaker": "Silas Lonner",
+    "text": "Three ships. I could see the stars right through the one that turned. When I told the doctor, he asked how much morphine I\u2019d had. I hadn\u2019t had any.",
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
+  },
+  "347e73bce2077af3a029.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 880702396,
+    "speaker": "Equipment clerk",
+    "text": "Easy. Sit on the step a minute. I found you flat on your back. You\u2019ve got a lump the size of a bearing.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "c30b51b009a945b3ebb8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3272298928,
+    "speaker": "Equipment clerk",
+    "text": "I saw a laundry cart go out and two men follow it. I didn\u2019t see who got on. Here\u2019s the paper you had in your hand.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "f6665e21bb7e71c05a21.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4133903905,
+    "speaker": "Ellis Ward",
+    "text": "I\u2019ll take your wing. Fly us out to the Red Mesa gate and I\u2019ll call the controller when we get there.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "af31c83a03676b4325db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2939275322,
+    "speaker": "Ellis Ward",
+    "text": "Gate control, Gamma Six and one independent ship on my wing. Run the customs key against both hulls.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "fb36fc11accce3223015.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4214684689,
+    "speaker": "Lane control",
+    "text": "Key received. Two hulls on the docket. Follow the green lights through to Red Mesa.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "490f2a63606099ebda89.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1225730659,
+    "speaker": "Nami Kade",
+    "text": "I\u2019ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty\u2019s already in your account.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }
