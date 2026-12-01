@@ -340,20 +340,20 @@
     }
   },
   {
-    "key": "Kade\nWard says you kept your head. Pittsburgh control has your clearance.",
-    "line": "Ward says you kept your head. Pittsburgh control has your clearance.",
-    "speaker": "Kade",
-    "text": "Ward says you kept your head. Foundry control has your clearance.",
+    "key": "Ward\nThat’s the last fighter. Kiln, take the wreck watch. Rook, let’s get you home.",
+    "line": "That’s the last fighter. Kiln, take the wreck watch. Rook, let’s get you home.",
+    "speaker": "Ward",
+    "text": "That’s the last fighter. Kiln, take the wreck watch. Rook, let’s get you home.",
     "profile": {
       "names": [
-        "Samantha",
-        "Google US English"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -4984,6 +4984,161 @@
       "id": "Linden Lead",
       "slot": 1272129824,
       "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
+    }
+  },
+  {
+    "key": "Ward\nI owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
+    "line": "I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
+    "speaker": "Ward",
+    "text": "I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nMy first boat had a dead microphone. My sister worked the dock. Three taps on the switch and she’d open our berth.",
+    "line": "My first boat had a dead microphone. My sister worked the dock. Three taps on the switch and she’d open our berth.",
+    "speaker": "Elias Rook",
+    "text": "My first boat had a dead microphone. My sister worked the dock. Three taps on the switch and she’d open our berth.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nHang on. Somebody wants me on a private channel.",
+    "line": "Hang on. Somebody wants me on a private channel.",
+    "speaker": "Ward",
+    "text": "Hang on. Somebody wants me on a private channel.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nChange of plan. They want the recorder at Waystation Nine. I’m breaking right. You can make Foundry from here.",
+    "line": "Change of plan. They want the recorder at Waystation Nine. I’m breaking right. You can make Foundry from here.",
+    "speaker": "Ward",
+    "text": "Change of plan. They want the recorder at Waystation Nine. I’m breaking right. You can make Foundry from here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nLook at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.",
+    "line": "Look at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.",
+    "speaker": "Ward",
+    "text": "Look at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nRook? Kestrel’s in medical. She asked me to tell you her name. It’s Lena. The others had names too. She’ll give them to me when she’s ready.",
+    "line": "Rook? Kestrel’s in medical. She asked me to tell you her name. It’s Lena. The others had names too. She’ll give them to me when she’s ready.",
+    "speaker": "Kade",
+    "text": "Rook? Kestrel’s in medical. She asked me to tell you her name. It’s Lena. The others had names too. She’ll give them to me when she’s ready.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhat happens to the recorder?",
+    "line": "What happens to the recorder?",
+    "speaker": "Elias Rook",
+    "text": "What happens to the recorder?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nWard’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "line": "Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "speaker": "Kade",
+    "text": "Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nWard says you kept your head. Pittsburgh control has your clearance.",
+    "line": "Ward says you kept your head. Pittsburgh control has your clearance.",
+    "speaker": "Kade",
+    "text": "Ward says you kept your head. Foundry control has your clearance.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

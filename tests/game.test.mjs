@@ -941,3 +941,30 @@ test('Cinder has a narrow hittable stern, and hull repair needs the tender to re
  for(let i=0;i<380;i++)movePatrolActor(t,.05);`);
  assert.equal(run('side'),null);assert.ok(run('stern>0&&before===distant&&dist(seam,nose)<2.7&&c.health>150&&p.mission.patrol.serviced'));
 });
+
+test('Ward leads the return, diverts to his own berth and pays the remaining balance once across reloads',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.port=null;spawnLocal();enterFlight();
+ const stages=allStory()[0].steps;
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.homeward),system:p.system,n:0,advancePaid:1500,foundryRevision:3};
+ buildStage(false);let ward=patrolActor('ward'),port=obj(),funds=p.credits,initial=dist(ward.pos,port.pos);
+ movePatrolActor(ward,.5);maneuver('formation',ward);
+ for(let i=0;i<380;i++)tickReturnFlight(.1);`);
+ assert.ok(run("dist(ward.pos,port.pos)<initial&&p.mission.patrol.wardDiverted&&flight.auto===port.id&&p.credits===funds"));
+ run(`for(let i=0;i<100;i++)tickReturnFlight(.1);const privateChannel=p.mission.patrol.homeHeard;
+ for(let i=0;i<10000&&!p.mission.patrol.wardArrived;i++)movePatrolActor(ward,.1);
+ let reachedPort=ward.npcPort?.port===world.find(e=>e.name==='Newark Station').id;
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.ok(run("reachedPort&&!patrolActor('ward')&&p.mission.patrol.homeHeard===privateChannel&&p.credits===funds+3000"));
+ run(`for(let i=0;i<500;i++)tickReturnFlight(.1);dockAt(obj());`);
+ assert.ok(run("cinema.frames.length===ClassicStory[0].outro.length&&p.chapter===1&&p.credits===funds+3000&&homewardLogEntry().includes('sister')"));
+});
+
+test('an early landing carries the unheard return calls into the debrief and settles old patrol accounts',()=>{
+ const run=game();run(`p=newPilot('classic');spawnLocal();enterFlight();
+ const stages=allStory()[0].steps;
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.homeward),system:p.system,n:0};
+ buildStage(false);let funds=p.credits;tickReturnFlight(8);dockAt(obj());`);
+ assert.ok(run("p.chapter===1&&p.credits===funds+ClassicStory[0].reward&&cinema.frames[0].speaker==='Elias Rook'"));
+ assert.ok(run("cinema.frames.length===homewardCalls.length-1+ClassicStory[0].outro.length&&p.homewardRecorded"));
+});

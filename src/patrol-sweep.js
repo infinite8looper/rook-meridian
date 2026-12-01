@@ -21,6 +21,55 @@ const patrolFighters=[
   ['ward','Ellis Ward · Gamma Six',6],['linden','Linden Lead',5],['lindenTwo','Linden Two',5]
 ];
 
+// Offsets in seconds from clearance to return. A fast pilot can hear the
+// rest on the pad. The same cursor tracks both the radio and landed exchange.
+const homewardCalls=[
+  [8,'Ward','I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.'],
+  [19,'Elias Rook','My first boat had a dead microphone. My sister worked the dock. Three taps on the switch and she’d open our berth.'],
+  [29,'Ward','Hang on. Somebody wants me on a private channel.'],
+  [37,'Ward','Change of plan. They want the recorder at Waystation Nine. I’m breaking right. You can make Foundry from here.','divert'],
+  [47,'Ward','Look at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.','transfer'],
+  [57,'Kade','Rook? Kestrel’s in medical. She asked me to tell you her name. It’s Lena. The others had names too. She’ll give them to me when she’s ready.'],
+  [69,'Elias Rook','What happens to the recorder?'],
+  [75,'Kade','Ward’s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.'],
+  [85,'Kade','Ward says you kept your head. Pittsburgh control has your clearance.']
+];
+
+function payPatrolBalance(){
+  const m=p.mission;
+  if(m.balancePaid)return;
+  m.balancePaid=currentDef().reward-(m.advancePaid||0);
+  p.credits+=m.balancePaid;
+  log('Patrol balance received · '+num(m.balancePaid)+' cr');
+  sound('reward');notify('Patrol payment · '+num(m.balancePaid)+' credits',4500);
+}
+
+function tickReturnFlight(dt){
+  const s=p.mission.patrol;
+  s.homeTime=(s.homeTime||0)+dt;
+  const i=s.homeHeard||0,call=homewardCalls[i];
+  if(!call||s.homeTime<call[0])return;
+  s.homeHeard=i+1;
+  say(call[2],call[1]);
+  if(call[3]==='divert'){
+    s.wardDiverted=true;
+    const ward=patrolActor('ward'),port=obj();
+    if(ward&&port){
+      if(flight.auto===ward.id&&flight.autoMode==='formation')maneuver('goto',port);
+      if(focusId===ward.id)focusId=port.id;
+    }
+  }
+  if(call[3]==='transfer')payPatrolBalance();
+  save();
+}
+
+function homewardLogEntry(){
+  const heard=p.homewardRecorded?homewardCalls.length:p.mission?.patrol?.homeHeard;
+  if(!heard)return '';
+  return '<details class="section"><summary>Foundry · Return transmissions</summary>'+
+    homewardCalls.slice(0,heard).map(([,speaker,line])=>'<p><b>'+esc(speaker)+'</b> '+esc(line)+'</p>').join('')+'</details>';
+}
+
 function patrolCall(key){
   const [speaker,line]=patrolRadio[key];say(line,speaker);
 }
@@ -71,17 +120,18 @@ function buildPatrol(stage){
   if(stage.kind==='statement'&&state.survivor){
     const spec=allStory()[0].steps.find(s=>s.survivor);
     patrolShip('kestrel',spec.targetName,spec.model,state.survivor.pos.slice(),{
-      kind:'escort',health:state.survivor.health,maxHealth:spec.health,r:spec.radius,scale:spec.scale
+      kind:'escort',vesselClass:'Search patrol',health:state.survivor.health,maxHealth:spec.health,r:spec.radius,scale:spec.scale
     });
   }
   for(const [i,[role,name,model]] of patrolFighters.entries()){
+    if(role==='ward'&&state.wardArrived)continue;
     const pos=V.add(start,[i*52,12*i,-45*i]);
-    patrolShip(role,name,model,pos);
+    patrolShip(role,name,model,pos,{vesselClass:'Search patrol'});
   }
   if(state.transport){
     const spec=allStory()[0].steps.find(s=>s.prison);
     patrolShip('cinder',spec.targetName,spec.model,state.transport.pos.slice(),{
-      kind:'escort',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:spec.scale,maxHealth:spec.health,health:state.transport.health
+      kind:'escort',vesselClass:'Prison transport',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:spec.scale,maxHealth:spec.health,health:state.transport.health
     });
     if(state.repairCalled)sendPatrolTender();
   }
@@ -97,7 +147,7 @@ function buildPatrol(stage){
 }
 
 function sendPatrolTender(){
-  return patrolShip('tender','Foundry repair tender',32,patrolStart(),{r:10,scale:3.8,health:145,maxHealth:145});
+  return patrolShip('tender','Foundry repair tender',32,patrolStart(),{vesselClass:'Repair tender',r:10,scale:3.8,health:145,maxHealth:145});
 }
 
 function steerPatrol(e,point,speed,dt){
@@ -114,6 +164,16 @@ function steerPatrol(e,point,speed,dt){
 function movePatrolActor(e,dt){
   const state=p.mission.patrol,st=step(),ward=patrolActor('ward'),craft=patrolActor('cinder');
   if(e.patrolRole==='cinder'||e.patrolRole==='kestrel')return;
+  if(st.homeward&&e===ward){
+    const port=world.find(q=>q.name===(state.wardDiverted?'Newark Station':'Pittsburgh'));
+    const approach=V.add(port.pos,V.mul(V.unit(V.sub(e.pos,port.pos)),port.r+110));
+    if(steerPatrol(e,approach,state.wardDiverted?150:45,dt)&&state.wardDiverted){
+      delete e.patrolRole;e.mission=false;
+      startNpcPortVisit(e,port);
+      state.wardArrived=true;save();
+    }
+    return;
+  }
   if(e.patrolRole==='tender'){
     if(!craft)return;
     const seam=prisonBreachPoint(craft,V.basis(craft.yaw,craft.pitch));
@@ -150,7 +210,8 @@ function movePatrolActor(e,dt){
 
 function updatePatrol(stage,dt){
   const s=p.mission.patrol;
-  if(stage.kind==='sweep'){
+  if(stage.homeward)tickReturnFlight(dt);
+  else if(stage.kind==='sweep'){
     const ward=patrolActor('ward');if(!ward)return;
     const distance=dist(ward.pos,flight.pos);
     if(!s.met){if(distance>260)return;s.met=true;save()}

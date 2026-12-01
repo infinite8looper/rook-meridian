@@ -91,6 +91,7 @@ function buildStage(announce=true){
  if(st.kind==='race'){const total=st.count||6;let j=m.n;let base=V.basis(flight.yaw,flight.pitch);for(let i=j;i<total;i++){let k=i-j+1;let way=forwardPoint(225*k,Math.sin(k*1.1)*Math.min(85,k*28),Math.sin(k*.9)*32);let ring=add('ring',(st.targetName||'Race gate')+' '+(i+1)+' / '+total,way,{r:45,scale:18,mission:true,seq:i,yaw:flight.yaw});if(!e)e=ring}ringTime=Math.max(24,(total-j)*8.5);if(e&&p.slot==='classic'&&m.index===5){const rival=add('racer','Dexter Hovis',forwardPoint(16,-23,6),{model:2,scale:2.4,r:7,mission:true,seq:j,yaw:flight.yaw});rival.finish=total}}
  if(st.kind==='dock'){e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
+ if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
  if(announce){say(st.radio||st.text);notify(st.text,3500)}
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
@@ -140,9 +141,12 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  }
  delete m.rescueContacts;delete m.rescueHull;delete m.rescueEngaged;delete m.rescueDistance;
  m.step++;m.n=0;delete m.remaining;if(m.step<d.steps.length){flight.auto=null;buildStage(!m.landingBrief);save();return}
- const wasStory=m.source==='story';const balance=d.reward-(m.advancePaid||0);p.mission=null;p.credits+=balance;changeReputation(m.employer||d.employer||sys().house,7,'Contract completed');if(wasStory)p.chapter++;else p.contracts++;log('Completed · '+d.title+' · '+num(d.reward)+' cr');world=world.filter(e=>!e.mission);objectiveId=null;sound('reward');save();
- const end=()=>{notify('Mission complete · '+num(balance)+' credits',4500);if(p.port)stationPage('dispatch');else enterFlight()};
- if(wasStory&&d.outro?.length)playScene(d.outro,d,end);else end()
+ const wasStory=m.source==='story',balance=d.reward-(m.advancePaid||0)-(m.balancePaid||0);
+ const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
+ if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
+ p.mission=null;changeReputation(m.employer||d.employer||sys().house,7,'Contract completed');if(wasStory)p.chapter++;else p.contracts++;log('Completed · '+d.title+' · '+num(d.reward)+' cr');world=world.filter(e=>!e.mission);objectiveId=null;sound('reward');save();
+ const end=()=>{notify(balance?'Mission complete · '+num(balance)+' credits':'Mission complete · patrol account settled',4500);if(p.port)stationPage('dispatch');else enterFlight()};
+ if(wasStory&&d.outro?.length)playScene([...unheard,...d.outro],d,end);else end()
 }
 function enterFlight(keepCamera=false,preserveManeuver=false){mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
 function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pilot(stored?.slot===slot?stored:newPilot(slot));if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===0&&!p.mission.foundryRevision){

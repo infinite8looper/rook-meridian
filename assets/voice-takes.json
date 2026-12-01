@@ -3168,5 +3168,95 @@
     "text": "I\u2019ve still got the recorder. Take the fix straight off it. I don\u2019t trust myself to read those numbers twice.",
     "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
     "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
+  },
+  "0c597e4f13d9afd2b2b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 207191631,
+    "speaker": "Ellis Ward",
+    "text": "That\u2019s the last fighter. Kiln, take the wreck watch. Rook, let\u2019s get you home.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "00c93347ae9586cb1ea3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 13185863,
+    "speaker": "Ellis Ward",
+    "text": "I owe you a drink. When I told you to lead the sweep, you went quiet. Then you heard that girl tapping on her transmitter. I never heard a thing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "65b70e2f3bc3862feaa3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1706495535,
+    "speaker": "Ellis Ward",
+    "text": "Hang on. Somebody wants me on a private channel.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "aab77b39bae49c96579f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2864151353,
+    "speaker": "Ellis Ward",
+    "text": "Change of plan. They want the recorder at Waystation Nine. I\u2019m breaking right. You can make Foundry from here.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "620e68a5703ce1f834e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1645111461,
+    "speaker": "Ellis Ward",
+    "text": "Look at your account. The balance just cleared. Buy yourself a clean shirt before you take Kade for that drink.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3530ecd9d83fc3185407.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 892398809,
+    "speaker": "Elias Rook",
+    "text": "My first boat had a dead microphone. My sister worked the dock. Three taps on the switch and she\u2019d open our berth.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "de62c736b2508a27ed00.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3731015478,
+    "speaker": "Elias Rook",
+    "text": "What happens to the recorder?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "a6bc9388ad901cc45f69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2797376392,
+    "speaker": "Nami Kade",
+    "text": "Rook? Kestrel\u2019s in medical. She asked me to tell you her name. It\u2019s Lena. The others had names too. She\u2019ll give them to me when she\u2019s ready.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "22d6253451ee85336671.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 584459572,
+    "speaker": "Nami Kade",
+    "text": "Ward\u2019s bringing it to me. While I chase the paperwork, take a freight run. Keep the ship. I know where to find you.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

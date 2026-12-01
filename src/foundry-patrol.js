@@ -57,7 +57,7 @@ function buildRescue(stage) {
   const mission = p.mission;
   const craft = add('escort', stage.targetName, V.add(pos, [0,0,mission.rescueDistance || 0]), {
     model: stage.model, scale: stage.scale, r: stage.radius, mission: true,
-    rescue: true, prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
+    rescue: true, vesselClass:stage.prison?'Prison transport':'Search patrol', prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
     vel: [0, 0, 0], yaw: 0
   });
   if (mission.rescueEngaged) return spawnRescueWave(stage, craft);

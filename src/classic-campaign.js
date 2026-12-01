@@ -42,7 +42,7 @@
         }),
         action("statement", "Rendezvous with Kestrel Four for the last patrol fix.", "Ward — Four, the fighters are clear. Where are the other three ships from your patrol?", {patrol:true}),
         action("assault", "Break the depot defenses and cover the torpedo wing.", "Kestrel Four — Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.", {patrol:true,offset:[-1750,580,-2750]}),
-        action("dock", "Dock after the Pittsburgh operation.", "Kade — Ward says you kept your head. Pittsburgh control has your clearance.", {patrol:true,targetName:"Pittsburgh"})
+        action("dock", "Return to Pittsburgh with Ward.", "Ward — That’s the last fighter. Kiln, take the wreck watch. Rook, let’s get you home.", {patrol:true,homeward:true,targetName:"Pittsburgh"})
       ],
       [
         say("Ward", "Pittsburgh has its supplies. That ore convoy might actually ship on time.", "convoy"),
