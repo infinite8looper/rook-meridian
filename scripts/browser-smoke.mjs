@@ -23,6 +23,17 @@ try{
  await new Promise(r=>setTimeout(r,500));
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
  assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
+ if(process.argv.includes('--benchmark')){
+  const benchmark=await evaluate(`(()=>{
+   const originalWorld=world.slice(),results=[];
+   for(const scenario of ['starting scene','12 additional nearby ships']){
+    if(scenario!=='starting scene')for(let i=0;i<12;i++)makeEnemy(forwardPoint(150+Math.floor(i/4)*80,((i%4)-1.5)*65,20));
+    const times=[],camera=chaseCam(.016);for(let i=0;i<65;i++){const start=performance.now();renderWorld(camera);if(i>=5)times.push(performance.now()-start)}times.sort((a,b)=>a-b);
+    results.push({scenario,objects:world.length,medianMs:times[30],p95Ms:times[57]});
+   }
+   world=originalWorld;return {renderer:renderer.gl?'WebGL':'Canvas',width:space.width,height:space.height,results};
+  })()`);console.log('CPU render submission benchmark (not displayed frame rate): '+JSON.stringify(benchmark));
+ }
  const tractor=await evaluate(`(()=>{
   beamShots=[];const camera=chaseCam(.016),gl=renderer.gl;
   const before=new Uint8Array(space.width*space.height*4),after=new Uint8Array(before.length);

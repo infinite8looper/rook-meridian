@@ -102,20 +102,31 @@ class SpaceRenderer{
  }
  drawCanvasMesh(o){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21,triangles=[];
-  const transform=(v,normal=false)=>V.add(normal?[0,0,0]:pos,V.add(V.mul(basis[0],normal?v[0]/scale[0]:v[0]*scale[0]),V.add(V.mul(basis[1],normal?v[1]/scale[1]:v[1]*scale[1]),V.mul(basis[2],normal?v[2]/scale[2]:v[2]*scale[2]))));
-  for(let i=0;i<m.p.length;i+=9){
-   const points=[0,3,6].map(j=>transform(m.p.slice(i+j,i+j+3))),normal=V.unit(transform(m.n.slice(i,i+3),true));
-   if(V.dot(normal,V.sub(this.cam.eye,points[0]))<0)continue;
-   const polygon=points.map(p=>{const d=V.sub(p,this.cam.eye);return this.cam.basis.map(axis=>V.dot(d,axis))}),clipped=[];
-   for(let j=0;j<polygon.length;j++){const a=polygon[j],b=polygon[(j+1)%polygon.length],inside=a[2]>=near,next=b[2]>=near;if(inside)clipped.push(a);if(inside!==next)clipped.push(V.mix(a,b,(near-a[2])/(b[2]-a[2])))}
-   if(clipped.length<3)continue;
-   const xy=clipped.map(p=>[(.5+.5*p[0]/(this.lens[0]*p[2]))*w,(.5-.5*p[1]/(this.lens[1]*p[2]))*h]);
-   if(xy.every(p=>p[0]<0)||xy.every(p=>p[0]>w)||xy.every(p=>p[1]<0)||xy.every(p=>p[1]>h))continue;
-   const light=.38+.82*Math.max(0,V.dot(normal,[-.52,.69,-.49]))+(m.e[i/3]||0),color=o.mode===2?rgb(o.color):m.c.slice(i,i+3);
-   triangles.push({depth:clipped.reduce((sum,p)=>sum+p[2],0)/clipped.length,xy,color:'rgb('+color.map(c=>Math.round(clamp(c*light*255,0,255))).join(',')+')'});
+  // Transform directly from mesh space to camera space. Avoid constructing
+  // world-space arrays for every vertex and reject back faces before projection.
+  const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
+  const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
+  const light=basis.map((axis,i)=>V.dot(axis,[-.52,.69,-.49])/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
+  const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
+  for(let i=0;i<p.length;i+=9){
+   const nx=n[i],ny=n[i+1],nz=n[i+2];
+   if(nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
+   let polygon=[];
+   for(let j=i;j<i+9;j+=3){const x=p[j],y=p[j+1],z=p[j+2];polygon.push([offset[0]+matrix[0][0]*x+matrix[0][1]*y+matrix[0][2]*z,offset[1]+matrix[1][0]*x+matrix[1][1]*y+matrix[1][2]*z,offset[2]+matrix[2][0]*x+matrix[2][1]*y+matrix[2][2]*z])}
+   if(polygon[0][2]<near||polygon[1][2]<near||polygon[2][2]<near){const clipped=[];
+    for(let j=0;j<3;j++){const a=polygon[j],b=polygon[(j+1)%3],inside=a[2]>=near,next=b[2]>=near;if(inside)clipped.push(a);if(inside!==next)clipped.push(V.mix(a,b,(near-a[2])/(b[2]-a[2])))}
+    if(clipped.length<3)continue;polygon=clipped;
+   }
+   const xy=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0;
+   for(const v of polygon){const x=w*.5+v[0]*sx/v[2],y=h*.5-v[1]*sy/v[2];xy.push(x,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);depth+=v[2]}
+   if(maxX<0||minX>w||maxY<0||minY>h)continue;
+   const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
+   const brightness=.38+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+(m.e[i/3]||0);
+   const red=Math.round(clamp((tint?tint[0]:c[i])*brightness*255,0,255)),green=Math.round(clamp((tint?tint[1]:c[i+1])*brightness*255,0,255)),blue=Math.round(clamp((tint?tint[2]:c[i+2])*brightness*255,0,255));
+   triangles.push({depth:depth/polygon.length,xy,color:'rgb('+red+','+green+','+blue+')'});
   }
   triangles.sort((a,b)=>b.depth-a.depth);
-  for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(...t.xy[0]);for(const point of t.xy.slice(1))ctx.lineTo(...point);ctx.closePath();ctx.fill()}
+  for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)ctx.lineTo(t.xy[i],t.xy[i+1]);ctx.closePath();ctx.fill()}
  }
  finish(){const gl=this.gl;
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.proj.z<.2&&(o.card||o.mode===1))continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);

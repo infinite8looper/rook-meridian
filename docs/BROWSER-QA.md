@@ -44,3 +44,9 @@ Near-camera tractor fixtures were inspected in cockpit and rear-facing turret vi
 The software path previously enlarged 192-pixel cached ship images and rounded viewing angles to 1/16 radian. It now projects mesh triangles continuously, including bank and nonuniform scale, clips polygons at the near plane, and sorts faces for drawing. Tests cover small-angle motion, scale and near-plane clipping. It retains simpler lighting, planet discs and approximate painter ordering; heavy scenes and slower machines still need performance assessment.
 
 ![Canvas flight after removing quantized ship sprites](screenshots/canvas-flight.png)
+
+### Software projection cost
+
+Use `node scripts/browser-smoke.mjs --canvas --benchmark` for a repeatable local CPU render-submission measurement (5 warmups, 60 samples per scenario, 1440 × 900). It includes the normal starting scene and a fixture with twelve additional nearby ships. It does not measure presentation, full game-loop frame rate or slower devices.
+
+On this development machine, the initial triangle implementation measured 71.3 ms median / 73.6 ms p95 for the starting scene. Combining object/camera transforms, rejecting back faces before vertex work and reducing temporary arrays lowered the same measurement to 11.9 / 14.2 ms. A repeat with the checked-in benchmark measured 11.5 / 13.8 ms (72 objects), and 21.3 / 22.9 ms with twelve additional ships (84 objects). The geometry remains continuous; no angle quantization or sprite substitution was reintroduced. The busy-scene CPU cost still exceeds a 60 Hz frame budget before simulation/compositing costs.

@@ -321,3 +321,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Preserve bank, nonuniform scale and near-plane clipping in software rendering.
 - [x] Verify flight, tractor recovery, docking and dealer in both Chrome WebGL and forced Canvas modes.
 - [ ] Profile software rendering on slower machines and assess overlapping geometry/draw-order artifacts.
+
+## Software renderer performance
+
+- [x] Measure normal and crowded Canvas scenes in local Chrome.
+- [x] Reduce mesh projection allocations and reject back faces before vertex projection.
+- [x] Add an optional repeatable browser CPU benchmark.
+- [ ] Measure total displayed frame pacing and slower-device performance; crowded Canvas CPU rendering still exceeds 16.7 ms locally.
