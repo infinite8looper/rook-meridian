@@ -231,17 +231,10 @@
         action("expedition","Escort the scientists to Night Ferry.","",{system:"Omicron Minor",expedition:"juniperLift",evac:true}),
         action("dock","Report to the carrier’s flight deck.","",{system:"Omicron Minor",targetName:"Battleship Night Ferry",carrier:true,evacRoom:"briefing"}),
         action("expedition","Lead Alpha flight to the home gate.","",{system:"Omicron Minor",expedition:"choirIngress",evac:true}),
-        action("kill", "Break the sphere's four barrier generators.", "Kade — That surface fills the whole canopy. Work around the entrance. Four shield feeds.", {system:"Omicron Major",count:4,targetType:"platform",enemyName:"Sphere barrier generator"}),
-        action("kill", "Destroy the two city shield generators.", "Orrel — We have the fleet's attention. Open the city shield while they're looking our way.", {system:"Omicron Major",count:2,targetType:"platform",enemyName:"City shield generator"}),
-        action("scan", "Bring the artifact to the hypergate control point.", "Senet — The network is reading you. Take the ship close enough for the artifact to answer.", {system:"Omicron Major",targetName:"Hypergate control point"})
-      ],
-      [
-        say("Ward", "Every contact just changed direction. They're being pulled through the gate.", "gate"),
-        say("Kade", "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.", "ship"),
-        say("President Ivers", "Liberty awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.", "planet"),
-        say("Orrel", "I'll need someone in Liberty who can tell me what the official reports leave out. You know where to find me.", "station"),
-        say("Elias Rook", "Manhattan bar. Same view as the day I got here. This time I can afford the drink.", "planet")
-      ])
+        action("expedition","Open the sphere and take Alpha through its shielded entrance.","",{system:"Omicron Major",expedition:"sphereBarrier",sphere:true}),
+        action("expedition","Reach the Choir city and activate its hypergate.","",{system:"Omicron Major",expedition:"sphereCity",sphere:true}),
+        action("dock","Meet Kade and Ward at the Hearth arrivals bar.","",{system:"New York",targetName:"Manhattan",evacRoom:"home"})
+      ], [])
   ];
 
   globalThis.ClassicSources = [

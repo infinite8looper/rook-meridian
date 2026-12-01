@@ -1107,141 +1107,6 @@
     }
   },
   {
-    "key": "Ward\nEvery contact just changed direction. They're being pulled through the gate.",
-    "line": "Every contact just changed direction. They're being pulled through the gate.",
-    "speaker": "Ward",
-    "text": "Every contact just changed direction. They're being pulled through the gate.",
-    "profile": {
-      "names": [
-        "Daniel",
-        "Google UK English Male"
-      ],
-      "rate": 1.02,
-      "pitch": 0.93,
-      "id": "Ellis Ward",
-      "slot": 2,
-      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
-    }
-  },
-  {
-    "key": "Kade\nRook? Answer me. Or at least put a dent in my wing so I know you're still there.",
-    "line": "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.",
-    "speaker": "Kade",
-    "text": "Rook? Answer me. Or at least put a dent in my wing so I know you're still there.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "President Ivers\nLiberty awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
-    "line": "Liberty awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
-    "speaker": "President Ivers",
-    "text": "Concord awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
-    "profile": {
-      "names": [
-        "Karen"
-      ],
-      "rate": 1,
-      "pitch": 0.96,
-      "id": "President Ivers",
-      "slot": 188496505,
-      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
-    }
-  },
-  {
-    "key": "Orrel\nI'll need someone in Liberty who can tell me what the official reports leave out. You know where to find me.",
-    "line": "I'll need someone in Liberty who can tell me what the official reports leave out. You know where to find me.",
-    "speaker": "Orrel",
-    "text": "I'll need someone in Concord who can tell me what the official reports leave out. You know where to find me.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
-    "key": "Elias Rook\nManhattan bar. Same view as the day I got here. This time I can afford the drink.",
-    "line": "Manhattan bar. Same view as the day I got here. This time I can afford the drink.",
-    "speaker": "Elias Rook",
-    "text": "Hearth bar. Same view as the day I got here. This time I can afford the drink.",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Kade\nThat surface fills the whole canopy. Work around the entrance. Four shield feeds.",
-    "line": "That surface fills the whole canopy. Work around the entrance. Four shield feeds.",
-    "speaker": "Kade",
-    "text": "That surface fills the whole canopy. Work around the entrance. Four shield feeds.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Orrel\nWe have the fleet's attention. Open the city shield while they're looking our way.",
-    "line": "We have the fleet's attention. Open the city shield while they're looking our way.",
-    "speaker": "Orrel",
-    "text": "We have the fleet's attention. Open the city shield while they're looking our way.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
-    "key": "Senet\nThe network is reading you. Take the ship close enough for the artifact to answer.",
-    "line": "The network is reading you. Take the ship close enough for the artifact to answer.",
-    "speaker": "Senet",
-    "text": "The network is reading you. Take the ship close enough for the artifact to answer.",
-    "profile": {
-      "names": [
-        "Moira",
-        "Tessa",
-        "Google UK English Female"
-      ],
-      "rate": 1,
-      "pitch": 1.03,
-      "id": "Mara Senet",
-      "slot": 6,
-      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
-    }
-  },
-  {
     "key": "Kade\nI owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.",
     "line": "I owe a tug captain in Manhattan a drink. Dock Control says he died yesterday.",
     "speaker": "Kade",
@@ -5194,6 +5059,838 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Nami Kade\nAlpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.",
+    "line": "Alpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.",
+    "speaker": "Nami Kade",
+    "text": "Alpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThose marks on it are casting shadows. That is a surface, Elias. There must be a billion square miles of it.",
+    "line": "Those marks on it are casting shadows. That is a surface, Elias. There must be a billion square miles of it.",
+    "speaker": "Ellis Ward",
+    "text": "Those marks on it are casting shadows. That is a surface, Elias. There must be a billion square miles of it.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nWe can hear you through the gate. There are four strong signals near your bearing. Follow them down.",
+    "line": "We can hear you through the gate. There are four strong signals near your bearing. Follow them down.",
+    "speaker": "Mara Senet",
+    "text": "We can hear you through the gate. There are four strong signals near your bearing. Follow them down.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI can see a way in. Four towers around a well. Something in the middle is holding the starlight still.",
+    "line": "I can see a way in. Four towers around a well. Something in the middle is holding the starlight still.",
+    "speaker": "Elias Rook",
+    "text": "I can see a way in. Four towers around a well. Something in the middle is holding the starlight still.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nTake the four generators around that opening. Alpha has the surface. My flight will draw the fighters up. Bombers, keep your distance.",
+    "line": "Take the four generators around that opening. Alpha has the surface. My flight will draw the fighters up. Bombers, keep your distance.",
+    "speaker": "Orrel",
+    "text": "Take the four generators around that opening. Alpha has the surface. My flight will draw the fighters up. Bombers, keep your distance.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ellis Ward\nOne tower is dark. Its line across the surface just went out.",
+    "line": "One tower is dark. Its line across the surface just went out.",
+    "speaker": "Ellis Ward",
+    "text": "One tower is dark. Its line across the surface just went out.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nTwo feeds left. Come across the rim with me, Elias. There are fighters above your tail.",
+    "line": "Two feeds left. Come across the rim with me, Elias. There are fighters above your tail.",
+    "speaker": "Nami Kade",
+    "text": "Two feeds left. Come across the rim with me, Elias. There are fighters above your tail.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nThree confirmed. The last signal is still feeding the well.",
+    "line": "Three confirmed. The last signal is still feeding the well.",
+    "speaker": "Orrel",
+    "text": "Three confirmed. The last signal is still feeding the well.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThe well is clear all the way through. I can see lights on the other side.",
+    "line": "The well is clear all the way through. I can see lights on the other side.",
+    "speaker": "Ellis Ward",
+    "text": "The well is clear all the way through. I can see lights on the other side.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nBring Alpha through the opening. Second flight follows Alpha. Bombers stay on my channel.",
+    "line": "Bring Alpha through the opening. Second flight follows Alpha. Bombers stay on my channel.",
+    "speaker": "Orrel",
+    "text": "Bring Alpha through the opening. Second flight follows Alpha. Bombers stay on my channel.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nI can see land above us. And over my shoulder. Which way is down in a place like this?",
+    "line": "I can see land above us. And over my shoulder. Which way is down in a place like this?",
+    "speaker": "Nami Kade",
+    "text": "I can see land above us. And over my shoulder. Which way is down in a place like this?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThat light is a sun. The structure goes all the way round it. People used to draw things like this on paper to see if the rails would hold. Somebody built one.",
+    "line": "That light is a sun. The structure goes all the way round it. People used to draw things like this on paper to see if the rails would hold. Somebody built one.",
+    "speaker": "Rowan Quill",
+    "text": "That light is a sun. The structure goes all the way round it. People used to draw things like this on paper to see if the rails would hold. Somebody built one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Ellis Ward\nBig return on the inner face. There are lights coming on in it. Sending you my bearing.",
+    "line": "Big return on the inner face. There are lights coming on in it. Sending you my bearing.",
+    "speaker": "Ellis Ward",
+    "text": "Big return on the inner face. There are lights coming on in it. Sending you my bearing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nWard and Kade, take Alpha to that structure. The rest of us will keep their flight off you.",
+    "line": "Ward and Kade, take Alpha to that structure. The rest of us will keep their flight off you.",
+    "speaker": "Orrel",
+    "text": "Ward and Kade, take Alpha to that structure. The rest of us will keep their flight off you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere are streets between those spires. From up here they look like scratches. They go on for miles.",
+    "line": "There are streets between those spires. From up here they look like scratches. They go on for miles.",
+    "speaker": "Elias Rook",
+    "text": "There are streets between those spires. From up here they look like scratches. They go on for miles.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nThe city field closes over the lock. There are independent supplies along its perimeter. Interrupt two and the field can’t stay balanced.",
+    "line": "The city field closes over the lock. There are independent supplies along its perimeter. Interrupt two and the field can’t stay balanced.",
+    "speaker": "Mara Senet",
+    "text": "The city field closes over the lock. There are independent supplies along its perimeter. Interrupt two and the field can’t stay balanced.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nI see the supply crystals. The platforms around them are tracking us. Come in between the guns if you can.",
+    "line": "I see the supply crystals. The platforms around them are tracking us. Come in between the guns if you can.",
+    "speaker": "Nami Kade",
+    "text": "I see the supply crystals. The platforms around them are tracking us. Come in between the guns if you can.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nOne of the two is gone. The field is leaning your way, but I can still see it.",
+    "line": "One of the two is gone. The field is leaning your way, but I can still see it.",
+    "speaker": "Ellis Ward",
+    "text": "One of the two is gone. The field is leaning your way, but I can still see it.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nThere. The stars show through. The city is open.",
+    "line": "There. The stars show through. The city is open.",
+    "speaker": "Nami Kade",
+    "text": "There. The stars show through. The city is open.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nElias, your engine trace just climbed off the scale. The core is drawing power. Can you disconnect it?",
+    "line": "Elias, your engine trace just climbed off the scale. The core is drawing power. Can you disconnect it?",
+    "speaker": "Mara Senet",
+    "text": "Elias, your engine trace just climbed off the scale. The core is drawing power. Can you disconnect it?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nNo. The coupling is white all the way round. I can still fly. Tell me where the lock is.",
+    "line": "No. The coupling is white all the way round. I can still fly. Tell me where the lock is.",
+    "speaker": "Elias Rook",
+    "text": "No. The coupling is white all the way round. I can still fly. Tell me where the lock is.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nI can come alongside. Give me ten seconds and I’ll have a line on you.",
+    "line": "I can come alongside. Give me ten seconds and I’ll have a line on you.",
+    "speaker": "Nami Kade",
+    "text": "I can come alongside. Give me ten seconds and I’ll have a line on you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nBy the time you do, we’ll both be in it. I remember the two notes. Let me finish this.",
+    "line": "By the time you do, we’ll both be in it. I remember the two notes. Let me finish this.",
+    "speaker": "Elias Rook",
+    "text": "By the time you do, we’ll both be in it. I remember the two notes. Let me finish this.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ellis Ward\nI have you on my screen, Elias. I can see your ship inside the light.",
+    "line": "I have you on my screen, Elias. I can see your ship inside the light.",
+    "speaker": "Ellis Ward",
+    "text": "I have you on my screen, Elias. I can see your ship inside the light.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nLook at the other gates. They’re lighting up in order. The cell is spreading the load across the whole network.",
+    "line": "Look at the other gates. They’re lighting up in order. The cell is spreading the load across the whole network.",
+    "speaker": "Rowan Quill",
+    "text": "Look at the other gates. They’re lighting up in order. The cell is spreading the load across the whole network.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nEvery Choir trace is turning into the stream. They can’t hold position here any longer.",
+    "line": "Every Choir trace is turning into the stream. They can’t hold position here any longer.",
+    "speaker": "Mara Senet",
+    "text": "Every Choir trace is turning into the stream. They can’t hold position here any longer.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nElias, there you are. Don’t turn yet. Let me fly next to you a minute.",
+    "line": "Elias, there you are. Don’t turn yet. Let me fly next to you a minute.",
+    "speaker": "Nami Kade",
+    "text": "Elias, there you are. Don’t turn yet. Let me fly next to you a minute.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nThey’ve left us this side of the gate. Nobody knows what’s on the other side. We’ll keep a watch here.",
+    "line": "They’ve left us this side of the gate. Nobody knows what’s on the other side. We’ll keep a watch here.",
+    "speaker": "Orrel",
+    "text": "They’ve left us this side of the gate. Nobody knows what’s on the other side. We’ll keep a watch here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Elias Rook\nAnd me? If I write home tonight, where do I put the return address?",
+    "line": "And me? If I write home tonight, where do I put the return address?",
+    "speaker": "Elias Rook",
+    "text": "And me? If I write home tonight, where do I put the return address?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ellis Ward\nSame bar where you borrowed the fare. Only this time you can pay for all three of us.",
+    "line": "Same bar where you borrowed the fare. Only this time you can pay for all three of us.",
+    "speaker": "Ellis Ward",
+    "text": "Same bar where you borrowed the fare. Only this time you can pay for all three of us.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Meridian Wire\nTwo weeks after the ceasefire, the first merchant convoy has reached Hearth under civilian colors. Passenger service resumes this evening. Several border districts remain without regular traffic.",
+    "line": "Two weeks after the ceasefire, the first merchant convoy has reached Hearth under civilian colors. Passenger service resumes this evening. Several border districts remain without regular traffic.",
+    "speaker": "Meridian Wire",
+    "text": "Two weeks after the ceasefire, the first merchant convoy has reached Hearth under civilian colors. Passenger service resumes this evening. Several border districts remain without regular traffic.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Meridian Wire\nPresident Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "line": "President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "speaker": "Meridian Wire",
+    "text": "President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Bartender\nPilot. Same stool, same view. You still keeping that bit of change I gave you?",
+    "line": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?",
+    "speaker": "Bartender",
+    "text": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.",
+    "line": "I remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.",
+    "speaker": "Elias Rook",
+    "text": "I remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nI asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.",
+    "line": "I asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.",
+    "speaker": "Nami Kade",
+    "text": "I asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nWell, you hired me anyway.",
+    "line": "Well, you hired me anyway.",
+    "speaker": "Elias Rook",
+    "text": "Well, you hired me anyway.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThey kept me up there an hour after you left. The clerk had six empty lines on his list. I could give him four names. We left the other two open.",
+    "line": "They kept me up there an hour after you left. The clerk had six empty lines on his list. I could give him four names. We left the other two open.",
+    "speaker": "Ellis Ward",
+    "text": "They kept me up there an hour after you left. The clerk had six empty lines on his list. I could give him four names. We left the other two open.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nI thought I’d feel different wearing this. I’m glad you’re both here. That part does feel different.",
+    "line": "I thought I’d feel different wearing this. I’m glad you’re both here. That part does feel different.",
+    "speaker": "Nami Kade",
+    "text": "I thought I’d feel different wearing this. I’m glad you’re both here. That part does feel different.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nKeep my seat. Somebody in the last booth just asked the barman to turn the lamp down.",
+    "line": "Keep my seat. Somebody in the last booth just asked the barman to turn the lamp down.",
+    "speaker": "Elias Rook",
+    "text": "Keep my seat. Somebody in the last booth just asked the barman to turn the lamp down.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nSit a moment. I get a surprising amount done in a coat with nothing sewn on the shoulders.",
+    "line": "Sit a moment. I get a surprising amount done in a coat with nothing sewn on the shoulders.",
+    "speaker": "Orrel",
+    "text": "Sit a moment. I get a surprising amount done in a coat with nothing sewn on the shoulders.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nThe people they took are waking up in their own beds. Most won’t talk about it. Some of the ones who will could use a friend outside the service.",
+    "line": "The people they took are waking up in their own beds. Most won’t talk about it. Some of the ones who will could use a friend outside the service.",
+    "speaker": "Orrel",
+    "text": "The people they took are waking up in their own beds. Most won’t talk about it. Some of the ones who will could use a friend outside the service.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nI’d like a pair of eyes here on Hearth. Someone who hears about a missing ship before the story reaches my desk. Would you mind keeping this number?",
+    "line": "I’d like a pair of eyes here on Hearth. Someone who hears about a missing ship before the story reaches my desk. Would you mind keeping this number?",
+    "speaker": "Orrel",
+    "text": "I’d like a pair of eyes here on Hearth. Someone who hears about a missing ship before the story reaches my desk. Would you mind keeping this number?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Elias Rook\nIf somebody comes to me for help, they get to decide who hears their story. On those terms, I’ll take it.",
+    "line": "If somebody comes to me for help, they get to decide who hears their story. On those terms, I’ll take it.",
+    "speaker": "Elias Rook",
+    "text": "If somebody comes to me for help, they get to decide who hears their story. On those terms, I’ll take it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nLeave it here. I’d like to go back to that stool and spend one evening with no orders coming through. I’ll know where to look tomorrow.",
+    "line": "Leave it here. I’d like to go back to that stool and spend one evening with no orders coming through. I’ll know where to look tomorrow.",
+    "speaker": "Elias Rook",
+    "text": "Leave it here. I’d like to go back to that stool and spend one evening with no orders coming through. I’ll know where to look tomorrow.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nThose terms would have saved a few good lives. I can work with them. Enjoy the rest of your evening.",
+    "line": "Those terms would have saved a few good lives. I can work with them. Enjoy the rest of your evening.",
+    "speaker": "Orrel",
+    "text": "Those terms would have saved a few good lives. I can work with them. Enjoy the rest of your evening.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nFair enough. It’s a number, not a summons. Your time is your own.",
+    "line": "Fair enough. It’s a number, not a summons. Your time is your own.",
+    "speaker": "Orrel",
+    "text": "Fair enough. It’s a number, not a summons. Your time is your own.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nThere you are. Elias, this is Petra Ilan. She’s taking a civilian delegation to the border. Petra, the pilot I told you about.",
+    "line": "There you are. Elias, this is Petra Ilan. She’s taking a civilian delegation to the border. Petra, the pilot I told you about.",
+    "speaker": "Nami Kade",
+    "text": "There you are. Elias, this is Petra Ilan. She’s taking a civilian delegation to the border. Petra, the pilot I told you about.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Petra Ilan\nThe last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.",
+    "line": "The last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.",
+    "speaker": "Petra Ilan",
+    "text": "The last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Petra Ilan",
+      "slot": 502116898,
+      "direction": "A civilian diplomat in her forties, rich warm contralto, measured fluent English, gentle amused inflection and clear diction."
+    }
+  },
+  {
+    "key": "Elias Rook\nElias is fine. Ward, order another round. I’ll pick up the tab.",
+    "line": "Elias is fine. Ward, order another round. I’ll pick up the tab.",
+    "speaker": "Elias Rook",
+    "text": "Elias is fine. Ward, order another round. I’ll pick up the tab.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {

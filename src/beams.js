@@ -2,6 +2,7 @@
 let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 function entityRayHit(from,axis,e,margin=0){
+ if(e.spherePart)return sphereContact(e,from,axis)?.distance??null;
  if(e.evacHeavy)return evacHeavyContact(e,from,axis)?.distance??null;
  if(e.kind==='lairHull')return lairSurface(from,axis)?.distance??null;
  if(e.kind==='lane')return laneRayHit(from,axis,e);

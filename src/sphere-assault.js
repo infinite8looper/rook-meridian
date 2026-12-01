@@ -1,0 +1,227 @@
+'use strict';
+const sphereTalk={
+ emerge:['Nami Kade','Alpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.'],
+ plates:['Ellis Ward','Those marks on it are casting shadows. That is a surface, Elias. There must be a billion square miles of it.'],
+ faint:['Mara Senet','We can hear you through the gate. There are four strong signals near your bearing. Follow them down.'],
+ latch:['Elias Rook','I can see a way in. Four towers around a well. Something in the middle is holding the starlight still.'],
+ assign:['Orrel','Take the four generators around that opening. Alpha has the surface. My flight will draw the fighters up. Bombers, keep your distance.'],
+ run1:['Ellis Ward','One tower is dark. Its line across the surface just went out.'],
+ run2:['Nami Kade','Two feeds left. Come across the rim with me, Elias. There are fighters above your tail.'],
+ run3:['Orrel','Three confirmed. The last signal is still feeding the well.'],
+ fieldOff:['Ellis Ward','The well is clear all the way through. I can see lights on the other side.'],
+ leadIn:['Orrel','Bring Alpha through the opening. Second flight follows Alpha. Bombers stay on my channel.'],
+ inside:['Nami Kade','I can see land above us. And over my shoulder. Which way is down in a place like this?'],
+ sun:['Rowan Quill','That light is a sun. The structure goes all the way round it. People used to draw things like this on paper to see if the rails would hold. Somebody built one.'],
+ fix:['Ellis Ward','Big return on the inner face. There are lights coming on in it. Sending you my bearing.'],
+ splitCity:['Orrel','Ward and Kade, take Alpha to that structure. The rest of us will keep their flight off you.'],
+ avenue:['Elias Rook','There are streets between those spires. From up here they look like scratches. They go on for miles.'],
+ dome:['Mara Senet','The city field closes over the lock. There are independent supplies along its perimeter. Interrupt two and the field can’t stay balanced.'],
+ towers:['Nami Kade','I see the supply crystals. The platforms around them are tracking us. Come in between the guns if you can.'],
+ city1:['Ellis Ward','One of the two is gone. The field is leaning your way, but I can still see it.'],
+ city2:['Nami Kade','There. The stars show through. The city is open.'],
+ rise:['Mara Senet','Elias, your engine trace just climbed off the scale. The core is drawing power. Can you disconnect it?'],
+ hot:['Elias Rook','No. The coupling is white all the way round. I can still fly. Tell me where the lock is.'],
+ hold:['Nami Kade','I can come alongside. Give me ten seconds and I’ll have a line on you.'],
+ committed:['Elias Rook','By the time you do, we’ll both be in it. I remember the two notes. Let me finish this.'],
+ light:['Ellis Ward','I have you on my screen, Elias. I can see your ship inside the light.'],
+ network:['Rowan Quill','Look at the other gates. They’re lighting up in order. The cell is spreading the load across the whole network.'],
+ fold:['Mara Senet','Every Choir trace is turning into the stream. They can’t hold position here any longer.'],
+ still:['Nami Kade','Elias, there you are. Don’t turn yet. Let me fly next to you a minute.'],
+ watch:['Orrel','They’ve left us this side of the gate. Nobody knows what’s on the other side. We’ll keep a watch here.'],
+ where:['Elias Rook','And me? If I write home tonight, where do I put the return address?'],
+ home:['Ellis Ward','Same bar where you borrowed the fare. Only this time you can pay for all three of us.'],
+ bulletin:['Meridian Wire','Two weeks after the ceasefire, the first merchant convoy has reached Hearth under civilian colors. Passenger service resumes this evening. Several border districts remain without regular traffic.'],
+ pardon:['Meridian Wire','President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.'],
+ toast:['Bartender','Pilot. Same stool, same view. You still keeping that bit of change I gave you?'],
+ change:['Elias Rook','I remember somebody telling me never to leave money on this counter. It seemed as good a piece of advice as any I heard that morning.'],
+ window:['Nami Kade','I asked him about you after you went outside. He said you counted the coins twice and left the bigger one for a tip. I thought you must be either very rich or very new.'],
+ neither:['Elias Rook','Well, you hired me anyway.'],
+ wardBar:['Ellis Ward','They kept me up there an hour after you left. The clerk had six empty lines on his list. I could give him four names. We left the other two open.'],
+ medal:['Nami Kade','I thought I’d feel different wearing this. I’m glad you’re both here. That part does feel different.'],
+ glance:['Elias Rook','Keep my seat. Somebody in the last booth just asked the barman to turn the lamp down.'],
+ coat:['Orrel','Sit a moment. I get a surprising amount done in a coat with nothing sewn on the shoulders.'],
+ recovery:['Orrel','The people they took are waking up in their own beds. Most won’t talk about it. Some of the ones who will could use a friend outside the service.'],
+ terms:['Orrel','I’d like a pair of eyes here on Hearth. Someone who hears about a missing ship before the story reaches my desk. Would you mind keeping this number?'],
+ keep:['Elias Rook','If somebody comes to me for help, they get to decide who hears their story. On those terms, I’ll take it.'],
+ later:['Elias Rook','Leave it here. I’d like to go back to that stool and spend one evening with no orders coming through. I’ll know where to look tomorrow.'],
+ replyKeep:['Orrel','Those terms would have saved a few good lives. I can work with them. Enjoy the rest of your evening.'],
+ replyLater:['Orrel','Fair enough. It’s a number, not a summons. Your time is your own.'],
+ envoy:['Nami Kade','There you are. Elias, this is Petra Ilan. She’s taking a civilian delegation to the border. Petra, the pilot I told you about.'],
+ introduction:['Petra Ilan','The last time I came through this port, the departures board had one name on it. Tonight it’s full. It’s a pleasure to meet you, Mr. Rook.'],
+ free:['Elias Rook','Elias is fine. Ward, order another round. I’ll pick up the tab.']
+};
+
+const sphereExit=[-19900,7600,-21400],sphereCityOrigin=[8600,-3800,27800];
+const sphereLock=V.add(sphereCityOrigin,[0,190,0]),sphereThreshold=240;
+const sphereFeedSites=Array.from({length:4},(_,i)=>[Math.cos(i*Math.PI/2)*2460,Math.sin(i*Math.PI/2)*2460,-26]);
+const cityFeedSites=Array.from({length:4},(_,i)=>V.add(sphereCityOrigin,[Math.cos(i*Math.PI/2+.48)*2420,380+85*(i%2),Math.sin(i*Math.PI/2+.48)*2420]));
+function sphereSector(){
+ if(!step()?.sphere||p.system!=='Omicron Major')return;
+ world=world.filter(e=>e.destination==='Omicron Minor');hazardZones=[];
+ for(const e of world)e.pos=V.add(sphereExit,[0,0,-300]);
+ add('lairHull','Sphere entrance',[0,0,0],{spherePart:'sphereShell',pitch:Math.PI/2,r:96000});
+ add('lairHull','Choir city',sphereCityOrigin.slice(),{spherePart:'sphereCity',r:2850});
+ flight.pos=(expeditionLeg()==='sphereBarrier'?sphereExit:[0,0,400]).slice();
+ const heading=V.unit(V.sub([0,190,-3600],flight.pos));if(expeditionLeg()==='sphereBarrier'){flight.yaw=Math.atan2(heading[0],heading[2]);flight.pitch=Math.asin(heading[1])}
+}
+function sphereSeals(){
+ const barrier=expeditionLeg()==='sphereBarrier',s=expeditionState();
+ const outer=barrier&&s.phase!=='cross',city=barrier||!['commit','stream','watch'].includes(s.phase);
+ for(const [part,on,pos,r,pitch] of [['sphereSeal',outer,[0,0,120],275,Math.PI/2],['cityField',city,sphereCityOrigin,920,0]]){
+  const field=world.find(e=>e.spherePart===part);
+  if(on&&!field)add('lairHull',part==='sphereSeal'?'Entrance shield':'City field',pos.slice(),{spherePart:part,r,pitch});
+  if(!on&&field)world=world.filter(e=>e!==field);
+ }
+}
+function sphereContact(e,from,axis,limit=Infinity){
+ if(e.spherePart==='cityField'){
+  // The visible meridians mark the continuous hemispherical force field.
+  const q=V.sub(from,e.pos),b=V.dot(q,axis),disc=b*b-V.dot(q,q)+e.r*e.r;
+  if(disc<0)return null;
+  for(const t of [-b-Math.sqrt(disc),-b+Math.sqrt(disc)]){
+   const n=V.unit(V.add(q,V.mul(axis,t)));
+   if(t>=0&&t<=limit&&n[1]>=0)return {distance:t,normal:V.dot(n,axis)>0?V.mul(n,-1):n};
+  }
+  return null;
+ }
+ if(raySphere(from,axis,e.pos,e.r)===null)return null;
+ return orientedMeshContact(Landmarks[e.spherePart](),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+}
+function sweepSphereFlight(from){
+ const travel=dist(from,flight.pos);
+ for(const e of world)if(e.spherePart&&!e.dead&&dist(from,e.pos)<=e.r+travel+8)
+  sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>sphereContact(e,pt,axis,limit));
+ if(expeditionLeg()!=='sphereBarrier'||expeditionState().phase!=='cross')return;
+ const to=flight.pos;
+ if(from[2]<sphereThreshold&&to[2]>=sphereThreshold){
+  const point=V.mix(from,to,(sphereThreshold-from[2])/(to[2]-from[2]));
+  if(Math.hypot(point[0],point[1])<270){expeditionState().crossed=true;save()}
+ }
+}
+function buildSphereFlight(){
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier',origin=s.origin??=flight.pos.slice();
+ sphereSeals();
+ rescueActor('kade','Nami Kade',6,V.add(origin,[90,33,85]),990);
+ rescueActor('ward','Ellis Ward',5,V.add(origin,[-88,30,90]),1000);
+ if(barrier){
+  rescueActor('orrel','Orrel · Beta flight',16,V.add(origin,[-190,65,-140]),1000);
+  for(let i=0;i<3;i++)rescueActor('bomber'+i,'Reserve bomber '+(i+1),32,V.add(origin,[(i-1)*120,-65,-240]),1250);
+ }
+ const sites=barrier?sphereFeedSites:cityFeedSites;
+ for(let i=0;i<sites.length;i++){
+  const pt=sites[i];
+  rescueActor('feed'+i,(barrier?'Entrance generator ':'City power crystal ')+(i+1),39,pt.slice(),barrier?620:880,true,
+   {spherePart:barrier?'sphereGenerator':'sphereCrystal',r:barrier?125:145,scale:1,pitch:barrier?Math.PI/2:0,structure:true,faction:'Nomads'});
+  if(!barrier)rescueActor('battery'+i,'Choir gun platform '+(i+1),39,V.add(pt,[190,40,-165]),850,true,
+   {yardBattery:true,blockadeFoe:true,structure:true,scale:19,r:48,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+ }
+ if(!['start','watch'].includes(s.phase))evacWing('interceptor',barrier?6:8,barrier?[0,180,-1100]:V.add(sphereCityOrigin,[0,560,-1900]));
+ return sphereObjective();
+}
+function sphereObjective(){
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier';
+ if(s.phase==='start')return barrier?expeditionMark('Sphere approach',[0,190,-3600]):expeditionMark('City bearing',V.add(sphereCityOrigin,[0,490,-3800]));
+ if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.expeditionRole.startsWith('feed')))||expeditionShip('ward');
+ if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
+ return expeditionMark('Hypergate coupling',sphereLock);
+}
+function sphereOrders(){
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier',lost=s.lost.filter(k=>k.startsWith('feed')).length;
+ return [({start:barrier?'Follow the four signals down to the sphere.':'Fly with Alpha to the city on the inner surface.',
+  feeds:barrier?'Destroy the entrance generators.':'Break any two city power crystals.',
+  cross:'Fly through the open well.',commit:'Carry the Folio to the illuminated coupling.',stream:'Stay with the core while the network comes online.',watch:'Regroup with your flight.'})[s.phase],
+  s.phase==='feeds'?lost+' / '+(barrier?4:2)+' generators disabled':sphereObjective()?.name];
+}
+function moveSphereShip(e,dt){
+ if(e.spherePart)return true;
+ if(e.yardBattery){if(['stream','watch'].includes(expeditionState().phase))return true;const victim=rescueVictim(e)||flight;if(dist(e.pos,victim.pos)<1200)updateDefenseBattery(e,victim,dt);return true}
+ const s=expeditionState();
+ if(e.expeditionFoe){
+  if(s.phase==='stream'){steerPatrol(e,sphereLock,Math.min(1200,80+s.age*38),dt);if(dist(e.pos,sphereLock)<150){effect3D('jump',e.pos,34);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole]}return true}
+  return false;
+ }
+ if(e.expeditionRole.startsWith('bomber')&&s.leg==='sphereBarrier'){
+  steerPatrol(e,V.add([0,0,-4500],[(e.id%3-1)*145,-110,20]),305,dt);return true;
+ }
+ if(rescueVictim(e)&&s.phase!=='stream'&&s.phase!=='watch')return false;
+ followWingSlot(e,dt,e.expeditionRole==='kade'?[90,34,35]:e.expeditionRole==='ward'?[-94,32,55]:[-190,60,-140]);return true;
+}
+function updateSphereFlight(dt){
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;speakExpedition();
+ if(s.phase==='start'){
+  queueExpedition(...(barrier?['emerge','plates','faint']:['inside','sun','fix','splitCity']));
+  if(dist(flight.pos,sphereObjective().pos)<1250)evacPhase('feeds',...(barrier?['latch','assign']:['avenue','dome','towers']));
+ }else if(s.phase==='feeds'){
+  const n=s.lost.filter(k=>k.startsWith('feed')).length,remaining=barrier?4:2;
+  const calls=barrier?['run1','run2','run3']:['city1'];
+  queueExpedition(...calls.slice(0,n));
+  if(n>=remaining)evacPhase(barrier?'cross':'commit',...(barrier?['fieldOff','leadIn']:['city2','rise','hot','hold','committed']));
+ }else if(s.phase==='cross'&&s.crossed)finishExpeditionLeg();
+ else if(s.phase==='cross'&&!s.aligned&&dist(flight.pos,[0,0,-690])<250){s.aligned=true;world=world.filter(e=>!e.expeditionMark);flight.auto=null;selectExpedition();save()}
+ else if(s.phase==='commit'&&dist(flight.pos,sphereLock)<145){
+  p.folioMounted=false;p.cellCustody='Hypergate';flight.auto=null;flight.throttle=0;flight.vel=[0,0,0];flight.cruise=false;flight.charge=0;
+  effect3D('jump',sphereLock,140);evacPhase('stream','light','network','fold');
+ }else if(s.phase==='stream'&&s.age>24){
+  for(const e of expeditionHostiles().filter(e=>!e.structure)){effect3D('jump',e.pos,35);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole]}
+  evacPhase('watch','still','watch','where','home');
+ }else if(s.phase==='watch'&&s.age>=18&&!p.mission.expeditionCalls?.length&&!(radio?.priority>=1&&radio.time>0)&&!AudioDeck.isSpeaking()){
+  finishExpeditionLeg();
+ }
+}
+function drawSpherePart(e,r,t){
+ const part=e.spherePart,b=V.basis(e.yaw,e.pitch,e.roll),field=part==='cityField'||part==='sphereSeal';
+ r.mesh(part,Landmarks[part],e.pos,e.scale,b,field?0:8,'#ffffff',field?null:'art/material-dyson.webp');
+ if(part==='sphereShell'&&expeditionLeg()==='sphereBarrier'){
+  const s=expeditionState();
+  for(let i=0;i<sphereFeedSites.length;i++)if(!s.lost.includes('feed'+i)){
+   const delta=V.unit([sphereFeedSites[i][0],sphereFeedSites[i][1],0]);
+   const point=d=>V.add(V.mul(delta,d),[0,0,-22]);
+   r.beam(point(460),point(2390),'#a4cfb7',4);
+   r.glow(point(460+(t*180+i*330)%1930),'#d2f1d5',10);
+  }
+ }
+ if(part==='sphereSeal'){
+  const radial=70+(t*85)%191;
+  for(let i=0;i<36;i++){
+   const a=i*Math.PI/18,next=a+Math.PI/18;
+   r.beam([radial*Math.cos(a),radial*Math.sin(a),116],[radial*Math.cos(next),radial*Math.sin(next),116],'#a5d8e9',2);
+  }
+ }
+ if(part==='sphereShell'&&expeditionLeg()==='sphereBarrier'&&expeditionState().phase==='cross'&&expeditionState().age<2){
+  const q=expeditionState().age/2,radial=255+110*q;
+  for(let i=0;i<36;i++){
+   const a=i*Math.PI/18,next=a+Math.PI/18;
+   r.beam([radial*Math.cos(a),radial*Math.sin(a),-40],[radial*Math.cos(next),radial*Math.sin(next),-40],'#b0dddf',5*(1-q));
+  }
+ }
+ if(part==='sphereCrystal'||part==='sphereGenerator')r.glow(mountToWorld([0,part==='sphereCrystal'?30:62,0],e.pos,b,1),'#a6e4e5',12+3*Math.sin(e.id+t*2));
+ if(part==='sphereCity'&&expeditionLeg()==='sphereCity'){
+  const s=expeditionState();if(['commit','stream','watch'].includes(s.phase)){
+   const stream=s.phase==='stream',ramp=stream?Math.min(1,s.age/5):0;
+   r.glow(sphereLock,'#fff2c6',32+ramp*108);r.beam(sphereLock,V.add(sphereLock,[0,180+ramp*6400,0]),'#9cf4ee',3+ramp*26);
+   if(stream)r.beam(flight.pos,sphereLock,'#f4ead7',3+ramp*7);
+  }
+ }
+}
+function migrateSphere(){
+ const m=p.mission;m.sphereRevision=1;if(m.step<6)return;
+ const prev=m.step,count=m.n||0;if(prev===8)m.step=7;
+ m.system=step().system;const s=expeditionState();
+ if(prev===6&&count===0){if(p.system===m.system&&!p.port)p.loc={pos:sphereExit.slice(),yaw:0,pitch:0};return}
+ s.phase=prev===8?'commit':'feeds';
+ s.lost=Array.from({length:prev===8?2:Math.min(count,prev===6?4:2)},(_,i)=>'feed'+i);
+ if(p.system===m.system&&!p.port)p.loc={pos:prev===6?[0,180,-3100]:V.add(sphereCityOrigin,[0,650,-2450]),yaw:0,pitch:0};
+ m.n=0;
+}
+
+function sphereApproach(auto,from){
+ if(auto.spherePart==='sphereGenerator'){
+  const separation=Math.hypot(auto.pos[0]-from[0],auto.pos[1]-from[1]);
+  if(separation>290)return [auto.pos[0],auto.pos[1],-420];
+ }
+ if(auto.spherePart==='sphereCrystal'||auto.expeditionMark==='Hypergate coupling'){
+  const separation=Math.hypot(auto.pos[0]-from[0],auto.pos[2]-from[2]);
+  if(separation>345&&from[2]>sphereCityOrigin[2]-6500)return [auto.pos[0],sphereCityOrigin[1]+1250,auto.pos[2]];
+ }
+ return null;
+}

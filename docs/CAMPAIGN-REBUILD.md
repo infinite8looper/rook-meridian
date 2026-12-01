@@ -383,6 +383,18 @@ In local Chrome the Waylark completed the sortie, including the return ambush an
 
 The launch vessel has a curved, ribbed hull and two articulated emitters. The same meshes and mount orientations are used for rendering, weapons hits and swept player contact. The hull banks around an open gap between the forward blades. The runway illustration uses built-in ImageGen. Its brief was to depict the two scientists fitting the violet core beneath an open service hatch beside Rook, with the evacuation lighter behind them on the damaged mountain runway. [Runway art](../assets/art/juniper-evacuation.webp)
 
-The later footage establishes several outstanding requirements. After the [outer barrier](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=23950s), Alpha destroys four feeds, passes physically through the opening and sees the sphere enclosing the star. Ward locates a city inside. Its shield feeds and defensive platforms cover separate approaches. After the [city shield falls](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=24490s), the core surges, Rook commits to the control point, and the redistribution carries the Choir away. The [two-week news report and bar reunion](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=24581s) include the pardons, the crew’s private conversation and Orrel’s offer of future work. These scenes still require their playable rebuild.
-
 A Chrome run reached the far side of the home gate in 512 simulated flight seconds. The pilot flew the Waylark, broke off with the second capital ship alive, reloaded after fitting the core and reloaded again with the scientists in flight. During a separate native-speed run, all six runway lines on the ward-recording branch played with matching captions in 43 seconds.
+
+
+### Chapter Thirteen · inside the sphere
+
+| Sequence in the recording | Playable sequence |
+| --- | --- |
+| [Four outer feeds](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=23950s) | The entrance is visible from the gate. Four separate generators feed the well. Each destroyed generator extinguishes its conduit. The bombers hold off while the interceptors engage Alpha. |
+| [Crossing the skin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=24242s) | The player flies the ship through a shaft in the same flight scene. Shots and the pilot collide with the plating. The opposite sky is visible through the cleared shaft. Ward sends the city bearing. |
+| [City battle and core transfer](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=24320s) | Four defensive platforms cover separate crystals. Any two crystals disable the city field. The player carries the core into the lock and stays with the flight while the gate draws the surviving interceptors through. |
+| [Hearth two weeks later](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=24581s) | The evening bulletin announces the pardons. Ward and Kade join Rook at the arrivals bar. Rook can accept Orrel’s number or defer. Kade introduces the envoy, and Rook can launch from Hearth with his ship, inventory and final commission. |
+
+The [surface material](../assets/art/material-dyson.webp) was generated from a brief for an overhead scan of weathered metal districts and bronze utility lines. The reunion art used the existing crew and Hearth interiors as references. The first brief placed Rook, Kade and Ward at the arrivals-bar window with their medals. The second placed Rook opposite Orrel in an unmarked civilian coat at the last booth. [Crew reunion](../assets/art/hearth-afterwatch.webp) · [Orrel’s offer](../assets/art/hearth-last-booth.webp)
+
+A full-game, normal-speed comparison remains open for the campaign’s pacing, dialogue staging, scale and difficulty.

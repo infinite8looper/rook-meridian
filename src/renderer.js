@@ -71,13 +71,17 @@ class SpaceRenderer{
      result*=1.-min(.72,shade);
     }
    }
-   else {float rock=mode==3?1.:0.;float density=mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3?1.:0.;float density=mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+    if(mode==8){
+     vec3 district=detail(loc*.00018+vec3(.37,.42,.63),normalize(localN));
+     mat=mix(mat,district,.43)*(.94+.12*cos(loc.x*.00031+sin(loc.z*.0006)));
+    }
     vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;vec2 uv=fract(tuv*density);
     vec3 surf=texture2D(relief,uv).rgb;float hx=texture2D(relief,fract(uv+vec2(.002,0.))).r-surf.r,hy=texture2D(relief,fract(uv+vec2(0.,.002))).r-surf.r;
     vec3 slope=abs(localN.y)>.55?vec3(hx,0.,hy):abs(localN.x)>.55?vec3(0.,hy,hx):vec3(hx,hy,0.);
     vec3 n2=normalize(nn-orient*slope*hasRelief*2.4);float rough=clamp(mix(.45,.23+surf.g*.59,hasRelief)+rock*.15,.18,.95),ao=mix(1.,.5+.5*surf.b,hasRelief);
     vec3 albedo=pow(max(col*mix(vec3(1.),.52+mat*.90,hasTex),vec3(.001)),vec3(2.2));
-    if(mode==6||mode==7)albedo=pow(mix(col,col*(.16+1.9*mat),hasTex),vec3(2.2));
+    if(mode==6||mode==7||mode==8)albedo=pow(mix(col,col*(.16+1.9*mat),hasTex),vec3(2.2));
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
     float metal=.18*(1.-rock),a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
@@ -100,10 +104,14 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky;uniform float portalRadius,portalZ;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
+  if(portalRadius>0.&&abs(d.z)>.000001){
+   float depth=(portalZ-eye.z)/d.z;
+   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius)sky=texture2D(throughSky,uv).rgb;
+  }
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor),sky,exp(-fogDensity*1200.));gl_FragColor=vec4(sky,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
@@ -121,9 +129,27 @@ class SpaceRenderer{
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
- begin(camera,sky,tint,quality=1){this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
-  if(!gl){let c=this.ctx;c.fillStyle='#050b16';c.fillRect(0,0,this.canvas.width,this.canvas.height);if(tex){let w=this.canvas.width,h=this.canvas.height,heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5;const sw=tex.width*.36,sh=sw*h/w,cy=clamp(tex.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,tex.height-sh/2);for(let j=-1;j<2;j++)c.drawImage(tex,(j-heading)*tex.width*w/sw+w/2,(sh/2-cy)*h/sh,tex.width*w/sw,tex.height*h/sh)}this.faces=[];return}
-  gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
+ begin(camera,sky,tint,quality=1,portal=null){this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
+  const other=portal&&this.tex(portal.sky);
+  if(!gl){
+   const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
+   const paint=image=>{
+    const heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5,sw=image.width*.36,sh=sw*h/w,
+     cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
+    for(let j=-1;j<2;j++)c.drawImage(image,(j-heading)*image.width*w/sw+w/2,(sh/2-cy)*h/sh,image.width*w/sw,image.height*h/sh);
+   };
+   c.fillStyle='#050b16';c.fillRect(0,0,w,h);if(tex)paint(tex);
+   if(other){
+    const ring=Array.from({length:64},(_,i)=>[portal.radius*Math.cos(i*Math.PI/32),portal.radius*Math.sin(i*Math.PI/32),portal.z]);
+    const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
+    if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other);c.restore()}
+   }
+   this.faces=[];return;
+  }
+  gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
+  gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
  clipFace(vertices,depths,cut){

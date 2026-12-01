@@ -116,7 +116,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
   if(mode==='station'){if(evacuationRoom()&&p.mission?.index===12){
-   const before=p.mission.step;showEvacuationRoom();while(p.mission?.step===before)evacuationAction(evacuationLine(evacuationRoom())==='confirm'?'secure':'next');
+   const before=p.mission.step;showEvacuationRoom();while(p.mission?.step===before)evacuationAction(({terms:'keep',confirm:'secure'})[evacuationLine(evacuationRoom())]||'next');
    completedSteps++;continue;
   }if(lairRoom()&&p.mission?.index===11){
    const before=p.mission.step;showLairRoom();while(p.mission?.step===before)lairAction(({choose:'tape',sound:'sound'})[lairLine(lairRoom())]||'next');
@@ -273,6 +273,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.sphere){
+   for(let i=0;i<800&&step()===stage;i++){
+    const goal=sphereObjective(),from=flight.pos.slice();flight.pos=goal.spherePart==='sphereGenerator'?V.add(goal.pos,[0,0,-210]):goal.pos.slice();
+    if(expeditionState().phase==='cross')sweepSphereFlight(from);
+    if(goal.spherePart&&goal.expeditionFoe)hurt(goal,1e5);
+    updateSphereFlight(1);updateRadio(1);
+   }
+   if(step()===stage)throw Error('Sphere stalled '+expeditionLeg()+'/'+expeditionState().phase);
+  }
   else if(stage.evac){
    for(let i=0;i<700&&step()===stage;i++){
     const s=expeditionState(),goal=evacuationObjective();if(!goal)throw Error('Missing evacuation objective '+s.phase);
@@ -2224,10 +2233,42 @@ test('an evacuation retry restores the scientists and they must physically dock 
  assert.ok(run("evacBerth().name===ferryName&&!expeditionShip('lighter')"));
 });
 test('prototype finale saves preserve the escorted distance, hull damage and remaining shield generators',()=>{
- for(const [old,next] of [[0,1],[1,3],[2,6],[3,7],[4,8]]){
+ for(const [old,next] of [[0,1],[1,3],[2,6],[3,7],[4,7]]){
   const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,mission:{source:'story',index:12,step:${old},n:${old===2?2:0},system:'Omicron Major',escortState:{health:75,progress:8}}});const snap=JSON.stringify(p);localStorage.getItem=()=>snap;startPilot('classic');`);
   assert.equal(run('p.mission.step'),next);assert.equal(run('p.mission.legacyReward'),30000);
   if(old===1)assert.ok(run("expeditionShip('lighter').health===475&&dist(flight.pos,evacuationFerry)>24000&&dist(flight.pos,evacuationFerry)<36000"));
-  if(old===2)assert.equal(run("world.filter(e=>e.kind==='enemy'&&e.mission&&!e.dead).length"),2);
+  if(old===2)assert.equal(run("world.filter(e=>e.spherePart==='sphereGenerator'&&!e.dead).length"),2);
+  if(old===4)assert.equal(run("expeditionState().phase"),"commit");
+ }
+});
+
+const spherePilot=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1}});spawnLocal();enterFlight();`;
+test('the entrance shield blocks the pilot and shots until all four live generators go down',()=>{
+ const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);`+spherePilot(6)+`
+ const shot=(x,z)=>projectileImpact({who:'player'},[x,0,-700],[x,0,z])?.entity.spherePart;
+ flight.pos=[0,0,510];sweepSphereFlight([0,0,-650]);`);
+ assert.equal(run('shot(0,600)'),'sphereSeal');assert.equal(run('shot(700,600)'),'sphereShell');assert.ok(run('flight.pos[2]<120'));
+ run("flight.pos=sphereObjective().pos.slice();updateSphereFlight(.1);for(const i of [2,0,3])hurt(expeditionShip('feed'+i),1e5);updateSphereFlight(.1);save();startPilot('classic')");
+ assert.equal(run("!!expeditionShip('feed1')&&!expeditionShip('feed2')&&shot(0,600)==='sphereSeal'"),true);
+ run("hurt(expeditionShip('feed1'),1e5);updateSphereFlight(.1)");
+ assert.equal(run('shot(0,600)'),undefined);assert.equal(run('shot(700,600)'),'sphereShell');
+ run("flight.pos=[0,0,-500];sweepSphereFlight([0,0,510]);updateSphereFlight(.01)");assert.equal(run('p.mission.step'),6);
+ run("flight.pos=[0,0,510];sweepSphereFlight([0,0,-500]);updateSphereFlight(.01)");assert.equal(run('p.mission.step'),7);
+});
+test('any two city crystals disable the field and the installed core must reach the lock',()=>{
+ const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);`+spherePilot(7)+`flight.pos=sphereObjective().pos.slice();updateSphereFlight(.1);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);save();startPilot('classic');`);
+ assert.ok(run("!!world.find(e=>e.spherePart==='cityField')&&!expeditionShip('feed3')&&!!expeditionShip('feed0')"));
+ run("hurt(expeditionShip('feed1'),1e5);updateSphereFlight(.1)");assert.ok(run("expeditionState().phase==='commit'&&!world.some(e=>e.spherePart==='cityField')&&p.folioMounted"));
+ run("flight.pos=sphereLock.slice();updateSphereFlight(.1);save();startPilot('classic')");assert.ok(run("expeditionState().phase==='stream'&&!p.folioMounted&&p.cellCustody==='Hypergate'"));
+});
+test('the private offer resumes at the selected reply and the reunion pays once before free flight',()=>{
+ for(const choice of ['keep','later']){
+  const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);mountViewer=()=>{};`+spherePilot(7)+`p.system='New York';p.port='Manhattan';p.mission.step=8;spawnLocal();showEvacuationRoom();const before=p.credits;
+  while(evacuationLine('home')!=='terms')evacuationAction('next');evacuationAction('next');`);
+  assert.equal(run("evacuationLine('home')"),'terms');
+  run(`evacuationAction('${choice}');save();startPilot('classic');showEvacuationRoom();`);assert.equal(run("evacuationLine('home')"),choice);
+  run("for(let i=0;i<15&&p.mission;i++)evacuationAction('next');evacuationAction('next');save();startPilot('classic');");
+  assert.ok(run("p.pardonGranted&&p.solitaryStar&&p.chapter===13&&p.port==='Manhattan'&&!p.mission&&p.credits-before===30000"));
+  assert.equal(run('p.orderContact'),choice==='keep');
  }
 });

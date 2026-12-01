@@ -42,6 +42,7 @@ const evacuationTalk={
  lost:['Orrel','We lost a ship on the evacuation run. Fall back. We’ll pick it up from the last protected position.']
 };
 const evacuationRooms={
+ home:{title:'After the watch',place:'Hearth · arrivals bar',art:'hearth-afterwatch',button:'Meet Kade and Ward'},
  offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
  pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-evacuation',button:'Inspect the fitted core'},
  briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-letter',button:'Join the flight briefing'}
@@ -52,6 +53,7 @@ function evacuationRoom(){
  const st=step();return st?.evacRoom&&p.system===st.system&&p.port===st.targetName?st.evacRoom:null;
 }
 function evacuationLines(room){
+ if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
  if(room==='offer')return ['map','glass','hull','sign','alarm','leave','key','launch'];
  if(room==='pad')return [...(p.mission.evacRecalled||[]),'socket',p.lairReading==='tape'?'tape':'print','confirm','fasten','manifest','count'];
  return [...(p.mission.evacRecalled||[]),'board','alpha','ask','answer','ready'];
@@ -60,6 +62,12 @@ function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacua
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
  const keys=evacuationLines(room),key=evacuationLine(room);
+ if(room==='home'){
+  const news=['bulletin','pardon'].includes(key),booth=['coat','recovery','terms','keep','later','replyKeep','replyLater'].includes(key);
+  const scene={...evacuationRooms.home,...(news?{title:'Two weeks later',place:'Meridian Wire · evening bulletin',art:'scene-manhattan'}:booth?{title:'The last booth',art:'hearth-last-booth'}:{})};
+  const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Return to the concourse':'Continue','evac:next','act primary');
+  showPortDialogue('evac',scene,sphereTalk[key],choices);return;
+ }
  const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
  button(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue','evac:'+(key==='confirm'?'secure':'next'),'act primary');
  showPortDialogue('evac',evacuationRooms[room],evacuationTalk[key],actions);
@@ -72,7 +80,16 @@ function evacuationAction(action){
   if(action==='later'){p.evacBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
   return;
  }
+ if(room==='home'&&key==='terms'){
+  if(!['keep','later'].includes(action))return;
+  p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
+ }
  if(action!==(key==='confirm'?'secure':'next'))return;
+ if(room==='home'&&key==='pardon'){
+  p.pardonGranted=true;p.solitaryStar=true;delete p.havenWarrant;
+  log('Solitary Star awarded · presidential pardon issued on Hearth.');
+ }
+ if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
  if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
@@ -210,7 +227,7 @@ function evacuationCasualty(e){
  if(role.startsWith('amber')){s.lost.push(role);delete s.ships[role];save();return true}
  const c=s.protected;world=world.filter(q=>!q.expeditionRole&&!q.expeditionMark);bolts=[];flight.auto=null;flight.charge=0;flight.cruise=false;flight.vel=[0,0,0];flight.pos=(c?.point||s.origin).slice();
  delete s.finalApproach;s.ships=JSON.parse(JSON.stringify(c?.ships||{}));s.lost=(c?.lost||[]).slice();s.phase=c?.phase||'start';s.age=0;s.sortie=c?.sortie?.slice();s.lightDocked=s.phase==='berth'&&s.leg==='juniperLift';
- p.mission.expeditionCalls=[];buildEvacuationFlight();selectExpedition();say(evacuationTalk.lost[1],evacuationTalk.lost[0],2);notify(e.name+' lost · flight checkpoint restored');save();return true;
+ p.mission.expeditionCalls=[];buildExpedition();selectExpedition();say(evacuationTalk.lost[1],evacuationTalk.lost[0],2);notify(e.name+' lost · flight checkpoint restored');save();return true;
 }
 function holdEvacuation(e){
  if(!['gate','hole','station','planet','lane'].includes(e.kind)||e===evacBerth()||expeditionCrossing(e))return false;

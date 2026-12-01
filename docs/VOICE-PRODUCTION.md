@@ -174,3 +174,6 @@ In Chrome, the 16-line ward-tape branch of the laboratory scene played at native
 The Juniper Beacon evacuation adds 40 prerecorded cues for the offer, orbital engagement, recall, core fitting, convoy and carrier briefing. They replace five prototype cues and bring the installed catalog to 1,273 recordings. Rook’s line on the apron changes with the evidence he chose in the previous chapter.
 
 A real-time Chrome pass played each of the six runway recordings on the ward-recording branch at native speed and checked the displayed caption. The scene took 43 seconds and advanced to the lighter escort after the player secured the core.
+
+
+The sphere assault and Hearth reunion add 49 prerecorded lines and retire eight prototype cues. Petra Ilan introduces the civilian delegation in the closing scene. Both responses to Orrel’s offer have recorded replies. A Chrome playback check followed the deferred-offer branch through all 17 reunion lines at native speed in 146 seconds. The installed bank contains 1,314 lines across 50 identities. [Petra’s reference take](voice-auditions/supporting-cast/petra-ilan.mp3)

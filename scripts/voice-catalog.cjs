@@ -21,6 +21,8 @@ const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+
 for(const [speaker,line] of hunting)add(line,speaker);
 const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
+const sphere=vm.runInNewContext(fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
+for(const [speaker,line] of sphere)add(line,speaker);
 const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.values(evacuationTalk)');
 for(const [speaker,line] of evacuation)add(line,speaker);
 const lair=vm.runInNewContext(fs.readFileSync('src/choir-lair.js','utf8')+'\nObject.values(lairTalk)');

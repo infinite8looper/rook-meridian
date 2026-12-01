@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 547742928,
+  "record": {
+    "key": "Petra Ilan\nThe last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook.",
+    "line": "The last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook.",
+    "speaker": "Petra Ilan",
+    "text": "The last time I came through this port, the departures board had one name on it. Tonight it\u2019s full. It\u2019s a pleasure to meet you, Mr. Rook.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Petra Ilan",
+      "slot": 502116898,
+      "direction": "A civilian diplomat in her forties, rich warm contralto, measured fluent English, gentle amused inflection and clear diction."
+    },
+    "audition_seed": 547742928
+  }
+}
