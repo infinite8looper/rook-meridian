@@ -60,3 +60,10 @@ test('cast audition tool accepts supporting roles and rejects unknown names',()=
  const valid=spawnSync('python3',['scripts/audition-voices.py','--speaker','Kojo Vale','--speaker','Ada Linn','--dry-run'],{encoding:'utf8'});assert.equal(valid.status,0,valid.stderr);const rows=JSON.parse(valid.stdout);assert.deepEqual(rows.map(r=>r.profile.id),['Kojo Vale','Ada Linn']);assert.notEqual(rows[0].profile.direction,rows[1].profile.direction);
  const invalid=spawnSync('python3',['scripts/audition-voices.py','--speaker','No such character','--dry-run'],{encoding:'utf8'});assert.notEqual(invalid.status,0);assert.match(invalid.stderr,/Unknown character/);
 });
+
+test('alternate casting preserves canonical dialogue while recording direction and seed',()=>{
+ const args=['scripts/audition-voices.py','--speaker','Elias Rook','--direction','Natural conversational delivery.','--seed','112','--dry-run'];
+ const result=spawnSync('python3',args,{encoding:'utf8'});assert.equal(result.status,0,result.stderr);
+ const [row]=JSON.parse(result.stdout);assert.equal(row.audition_seed,112);assert.equal(row.profile.direction,'Natural conversational delivery.');assert.ok(row.key.startsWith('Elias Rook\n'));assert.ok(row.text.includes('Haven Seven'));
+ const invalid=spawnSync('python3',['scripts/audition-voices.py','--direction','Same voice for everyone','--dry-run'],{encoding:'utf8'});assert.notEqual(invalid.status,0);assert.match(invalid.stderr,/exactly one/);
+});

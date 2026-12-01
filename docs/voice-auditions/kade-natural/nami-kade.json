@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 113,
+  "record": {
+    "key": "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.",
+    "line": "I checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.",
+    "speaker": "Kade",
+    "text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult woman speaking natural American English in a clear middle register. She is talking directly to a fellow pilot, confident and practical, with relaxed connected phrases and restrained urgency. Normal conversational pace, dry studio recording."
+    },
+    "audition_seed": 113
+  }
+}

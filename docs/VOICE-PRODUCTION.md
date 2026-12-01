@@ -91,3 +91,18 @@ The full four-character batch is installed on the expansion branch: 24 Rook, 61 
 Supporting cast references are available in [supporting-cast/index.html](voice-auditions/supporting-cast/index.html). Twenty additional identities have distinct voice directions, seeds and reusable synthetic recordings. Use `--references docs/voice-auditions/supporting-cast` when recording those roles. Their 150 catalog lines are now generated and installed alongside the 104 principal-cast recordings, completing all 254 current catalog entries. All imported recordings passed speaker/text matching, playable-duration and basic pacing checks. Listening approval remains pending; full catalog coverage does not establish performance quality.
 
 `node scripts/voice-review.cjs` rebuilds the installed-bank listening page and reports reference-based, preview and missing clip counts directly from catalog/provenance files. The page supports character/dialogue search and pauses the previous clip when another starts.
+
+### Alternate conversational casting
+
+New same-line comparisons are available for [Rook](voice-auditions/rook-natural/index.html) and [Kade](voice-auditions/kade-natural/index.html). Each page pairs a newly directed candidate with the installed recording. These are auditions, not approved replacements. Compare natural phrasing, pronunciation, emotional credibility and distracting breaths before using either reference for a whole character.
+
+The audition tool accepts `--direction` with exactly one `--speaker`, plus `--seed` for reproducible alternate casting. Use a separate `--output` directory for each candidate to retain earlier comparisons. The JSON beside each clip records the actual direction, seed, text and model. For example:
+
+```sh
+HF_HOME=/tmp/rook-hf-cache /tmp/rook-voice-env/bin/python scripts/audition-voices.py \
+  --speaker 'Elias Rook' --seed 112 \
+  --direction 'Natural conversational American English, understated emotion, connected phrases.' \
+  --output voice-production/rook-alternate
+```
+
+VoiceDesign supports natural-language performance directions ([upstream implementation](https://github.com/QwenLM/Qwen3-TTS/blob/main/qwen_tts/inference/qwen3_tts_model.py)); a different instruction or seed is a casting experiment, not evidence that the result sounds better.

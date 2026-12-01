@@ -1,0 +1,23 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 112,
+  "record": {
+    "key": "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "line": "Last thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "speaker": "Elias Rook",
+    "text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "A natural adult male American speaking voice, medium register, relaxed direct conversation with a colleague. Underplayed emotion, connected phrases, normal conversational speed, dry studio sound."
+    },
+    "audition_seed": 112
+  }
+}
