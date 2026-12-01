@@ -617,7 +617,7 @@ test('external equipment rendering uses installed weapon identities and is absen
  const run=game();run(`let rendered=[];renderer.mesh=(key)=>rendered.push(key);p.mounts=[0,1];flight.view='chase';renderWorld(chaseCam(0));let external=rendered.slice();rendered=[];flight.view='cockpit';renderWorld(chaseCam(0))`);assert.equal(run(`external.includes('mounted-gun-0')&&external.includes('mounted-gun-1')&&external.includes('mounted-launcher-'+p.secondary)`),true);assert.equal(run(`rendered.includes('mounted-launcher-'+p.secondary)`),false);
 });
 test('player missiles launch from the external rack and retain their projectile model',()=>{
- const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;let start=V.add(missileRackPosition(),V.mul(flight.direction[2],.8));secondary()`);assert.ok(run('dist(bolts[0].pos,start)')<1e-10);assert.equal(run('bolts[0].missileModel'),true);assert.equal(run('bolts[0].missileKind'),run('U.secondaries[p.secondary].kind'));
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;let start=missileLaunchPosition();secondary()`);assert.ok(run('dist(bolts[0].pos,start)')<1e-10);assert.equal(run('bolts[0].missileModel'),true);assert.equal(run('bolts[0].missileKind'),run('U.secondaries[p.secondary].kind'));
 });
 
 test('weapon articulation keeps base fixed while yoke and recoiling barrel move independently',()=>{
@@ -650,4 +650,13 @@ test('NPC turret tracking advances between volleys and its muzzle matches emitte
 });
 test('idle NPC mounts return smoothly to rest and rotate with a banking hull',()=>{
  const run=game();run(`let e=makeEnemy([0,0,100]);e.model=7;e.yaw=0;e.pitch=0;e.roll=0;updateNpcEquipment(e,[1,0,0],.3);let mounts=npcWeaponMounts(e),m=mounts[0],before=e.mountAim[m.key].yaw;updateNpcEquipment(e,null,.01);let after=e.mountAim[m.key].yaw;e.roll=.8;let pose=npcMountPose(e,m,mounts),local=localWeaponAxis(pose.axis,V.basis(e.yaw,e.pitch,e.roll))`);assert.ok(run('after')>0&&run('after')<run('before'));assert.ok(run('dist(local,e.mountAim[m.key].axis)')<1e-10);
+});
+
+test('external missile rack empties its fired rail and feeds a replacement during cooldown',()=>{
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=8;let ready=missileRackRounds(),start=missileLaunchPosition();secondary();let immediate=missileRackRounds();simTime+=.85;let halfway=missileRackRounds().find(r=>r.slot===0);simTime+=.55;let loaded=missileRackRounds().find(r=>r.slot===0)`);
+ assert.equal(run('ready.length'),4);assert.equal(run('immediate.length'),3);assert.equal(run('immediate.some(r=>r.slot===0)'),false);assert.ok(Math.abs(run('halfway.feed')-.5)<1e-8);assert.equal(run('loaded.feed'),1);assert.ok(run('dist(start,bolts[0].pos)')<1e-10);assert.equal(run('p.missiles'),7);
+});
+test('missile racks respect remaining ammunition and single-rail torpedo launchers',()=>{
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=1;secondary()`);assert.equal(run('missileRackRounds().length'),0);
+ run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=1.4');assert.equal(run('missileRackRounds().length'),1);
 });

@@ -192,3 +192,9 @@ A live Chrome loop with a fixed aim point produced successive mount-yaw samples 
 ## Continuous NPC mount tracking
 
 254 tests pass, including between-volley tracking, barrel/projectile origin and direction agreement, idle return and banking-hull attachment. The build passes. A controlled Chrome render fixture advanced a rear-targeted turret in four 50 ms simulation steps; yaw progressed through 1.582, 2.367, 2.757 and 2.951 radians toward pi. Rendering each step produced no browser exception. This demonstrates pose progression rather than original-game tracking-speed fidelity.
+
+## Visible missile rack loading
+
+The player rack now uses separate rail and missile meshes. Tests cover four-rail cycling, the fired rail becoming empty, halfway/complete reload positions, remaining-ammunition limits, torpedo single-rail behavior and exact continuity between the loaded round and launch position. All 256 tests and the build passed; Canvas gameplay smoke passed. A controlled half-reload fixture was visually inspected, with the launched projectile removed from the frozen screenshot so its exhaust did not obscure the rack.
+
+![Missile rack reloading](screenshots/missile-rack-reload.png)

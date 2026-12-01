@@ -230,3 +230,7 @@ Recoil adds overlapping pulses instead of resetting a barrel to rest on each sho
 ## Continuous NPC weapon tracking
 
 NPC combat and retreat updates now steer each mount between volleys. Idle mounts damp back toward the hull's forward direction. Rendering, recoil and firing share `npcMountPose`, so a shot begins at the visible muzzle along its current tracked direction. Forward mounts retain the NPC 36-degree cone, and dorsal/ventral turrets reject targets below their mounting hemisphere. These generic limits are not hull-specific obstruction geometry. Structures/capitals retain their prior simplified weapon handling.
+
+## Visible missile ammunition
+
+External player racks now expose loaded ammunition as separate missile meshes. A shot cycles to the next rail and leaves that rail empty; if enough reserve remains to refill it, a replacement slides forward during the existing 1.4-second cooldown. Standard launchers use four rails and torpedoes one. The final shot leaves an empty rack. The projectile starts at the loaded round's position and retains its model. These are provisional mechanical layouts; original rack capacity and hull-specific launcher placement remain unaudited.
