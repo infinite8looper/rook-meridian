@@ -18,7 +18,7 @@ def valid(file):
 for i,r in enumerate(records):
  name=hashlib.sha256(r['key'].encode()).hexdigest()[:20]+'.mp3';dest=out/name
  recipe={"text":r["text"],"voice":r["profile"]["names"][0],"rate":180}
- if i<args.limit and (not valid(dest) or recipes.get(name)!=recipe):
+ if i<args.limit and recipes.get(name,{}).get('engine') in (None,'macos-say') and (not valid(dest) or recipes.get(name)!=recipe):
   with tempfile.TemporaryDirectory() as work:
    raw=pathlib.Path(work)/'take.aiff'
    subprocess.run(['say','-v',r['profile']['names'][0],'-r','180','-o',str(raw),r['text']],check=True)

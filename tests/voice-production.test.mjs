@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+test('Breeze recording transport preserves text and reference bytes and validates PCM',()=>{
+ const check=spawnSync('python3',['-c',`
+import importlib.util,pathlib,tempfile,wave
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location('breeze','scripts/record-breeze.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+with tempfile.TemporaryDirectory() as directory:
+ root=pathlib.Path(directory);ref=root/'ref.wav';ref.write_bytes(b'reference bytes')
+ data,kind=m.multipart({'text':'Docking — ready.','seed':42},ref)
+ assert 'Docking — ready.'.encode() in data and b'reference bytes' in data and b'name="ref_audio"' in data
+ assert kind.startswith('multipart/form-data; boundary=rook-')
+ class Response:
+  def __enter__(self):return self
+  def __exit__(self,*args):pass
+  def read(self):return bytes(24000)
+ with patch.object(m.urllib.request,'urlopen',return_value=Response()) as transport:
+  out=root/'take.wav';m.synthesize('http://localhost:7860',{'text':'Ready'},out,ref)
+  assert transport.call_args.args[0].full_url=='http://localhost:7860/v1/audio/speech'
+ with wave.open(str(out)) as result:
+  assert result.getframerate()==24000 and result.getnchannels()==1 and result.getnframes()==12000
+ for invalid in [b'',bytes(99),bytes(9601)]:
+  try:m.pcm_wave(invalid,root/'bad.wav');raise AssertionError('Invalid PCM accepted')
+  except ValueError:pass
+`],{encoding:'utf8'});assert.equal(check.status,0,check.stderr);
+});
+test('Breeze dry run produces a named cast plan without requiring an inference server',()=>{
+ const result=spawnSync('python3',['scripts/record-breeze.py','--dry-run','--speaker','Elias Rook','--limit','2'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,2);assert.ok(rows.every(r=>r.speaker==='Elias Rook'&&r.text&&r.direction&&r.key.includes('\n')));
+});

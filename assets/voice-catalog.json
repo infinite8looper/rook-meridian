@@ -11,7 +11,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -25,7 +28,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -40,7 +46,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -54,7 +63,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -68,7 +80,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -82,7 +97,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -97,7 +115,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -111,7 +132,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -125,7 +149,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -139,7 +166,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -153,7 +183,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -167,7 +200,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -181,7 +217,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -194,7 +233,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 0.98
+      "pitch": 0.98,
+      "id": "Silas Lonner",
+      "slot": 2621338184,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -209,7 +251,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -223,7 +268,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -237,7 +285,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -252,7 +303,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -266,7 +320,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -280,7 +337,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -294,7 +354,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -308,7 +371,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -322,7 +388,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -337,7 +406,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -351,7 +423,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -364,7 +439,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -377,7 +455,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -391,7 +472,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -405,7 +489,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -419,7 +506,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -432,7 +522,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -446,7 +539,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -459,7 +555,10 @@
         "Rishi"
       ],
       "rate": 1.06,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -473,7 +572,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -487,7 +589,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -501,7 +606,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -516,7 +624,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -529,7 +640,10 @@
         "Samantha"
       ],
       "rate": 1.045,
-      "pitch": 1.08
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -543,7 +657,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -557,7 +674,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -570,7 +690,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1.06
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -584,7 +707,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -599,7 +725,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -614,7 +743,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -629,7 +761,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -643,7 +778,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -657,7 +795,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -672,7 +813,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -686,7 +830,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -699,7 +846,10 @@
         "Karen"
       ],
       "rate": 1,
-      "pitch": 1.08
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -714,7 +864,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -727,7 +880,10 @@
         "Karen"
       ],
       "rate": 1,
-      "pitch": 1.08
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -740,7 +896,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -755,7 +914,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -768,7 +930,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -781,7 +946,10 @@
         "Karen"
       ],
       "rate": 1,
-      "pitch": 1.08
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -795,7 +963,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -808,7 +979,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -821,7 +995,10 @@
         "Samantha"
       ],
       "rate": 1.045,
-      "pitch": 1.08
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -835,7 +1012,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -848,7 +1028,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -861,7 +1044,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -875,7 +1061,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -888,7 +1077,10 @@
         "Rishi"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -902,7 +1094,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -915,7 +1110,10 @@
         "Tessa"
       ],
       "rate": 1.03,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -928,7 +1126,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Krell",
+      "slot": 72760766,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -941,7 +1142,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -955,7 +1159,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -968,7 +1175,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -981,7 +1191,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -996,7 +1209,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1009,7 +1225,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1022,7 +1241,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1036,7 +1258,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1049,7 +1274,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1062,7 +1290,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1077,7 +1308,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1090,7 +1324,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1103,7 +1340,10 @@
         "Rishi"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1118,7 +1358,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1131,7 +1374,10 @@
         "Rishi"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1144,7 +1390,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1157,7 +1406,10 @@
         "Moira"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1170,7 +1422,10 @@
         "Rishi"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1183,7 +1438,10 @@
         "Rishi"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1196,7 +1454,10 @@
         "Daniel"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1211,7 +1472,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1224,7 +1488,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1239,7 +1506,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1252,7 +1522,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1265,7 +1538,10 @@
         "Daniel"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1278,7 +1554,10 @@
         "Daniel"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1292,7 +1571,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1305,7 +1587,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1319,7 +1604,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1332,7 +1620,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1346,7 +1637,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -1360,7 +1654,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1373,7 +1670,10 @@
         "Karen"
       ],
       "rate": 1,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1386,7 +1686,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1400,7 +1703,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1413,7 +1719,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1427,7 +1736,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1440,7 +1752,10 @@
         "Tessa"
       ],
       "rate": 1.015,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1455,7 +1770,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -1468,7 +1786,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1482,7 +1803,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -1495,7 +1819,10 @@
         "Moira"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1510,7 +1837,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -1524,7 +1854,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1538,7 +1871,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1552,7 +1888,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -1566,7 +1905,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1579,7 +1921,10 @@
         "Daniel"
       ],
       "rate": 1,
-      "pitch": 0.94
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1592,7 +1937,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1607,7 +1955,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -1621,7 +1972,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1635,7 +1989,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -1649,7 +2006,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1662,7 +2022,10 @@
         "Karen"
       ],
       "rate": 1,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -1675,7 +2038,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1690,7 +2056,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1703,7 +2072,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1717,7 +2089,10 @@
         "Google UK English Male"
       ],
       "rate": 1.02,
-      "pitch": 0.93
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {
@@ -1731,7 +2106,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1744,7 +2122,10 @@
         "Daniel"
       ],
       "rate": 1.015,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "A distinctive adult English-speaking voice, lower middle register, clear articulation and brisk professional delivery."
     }
   },
   {
@@ -1759,7 +2140,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
     }
   },
   {
@@ -1773,7 +2157,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1788,7 +2175,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1802,7 +2192,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1817,7 +2210,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -1831,7 +2227,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1846,7 +2245,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -1860,7 +2262,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1874,7 +2279,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1889,7 +2297,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -1904,7 +2315,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -1919,7 +2333,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -1934,7 +2351,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -1949,7 +2369,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -1964,7 +2387,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -1978,7 +2404,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -1993,7 +2422,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2008,7 +2440,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2023,7 +2458,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2038,7 +2476,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2053,7 +2494,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2068,7 +2512,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2083,7 +2530,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2098,7 +2548,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2113,7 +2566,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -2128,7 +2584,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2143,7 +2602,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2158,7 +2620,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2172,7 +2637,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2185,7 +2653,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -2199,7 +2670,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2212,7 +2686,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -2227,7 +2704,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2240,7 +2720,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -2255,7 +2738,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2269,7 +2755,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2284,7 +2773,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2299,7 +2791,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2314,7 +2809,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2329,7 +2827,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2344,7 +2845,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2359,7 +2863,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2373,7 +2880,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2388,7 +2898,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2403,7 +2916,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2418,7 +2934,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2433,7 +2952,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2448,7 +2970,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2463,7 +2988,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -2478,7 +3006,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2493,7 +3024,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2508,7 +3042,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2523,7 +3060,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2538,7 +3078,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2553,7 +3096,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2568,7 +3114,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2583,7 +3132,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2598,7 +3150,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -2613,7 +3168,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2628,7 +3186,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2642,7 +3203,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2657,7 +3221,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2671,7 +3238,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2686,7 +3256,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2701,7 +3274,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2716,7 +3292,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2731,7 +3310,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -2746,7 +3328,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2761,7 +3346,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2775,7 +3363,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2790,7 +3381,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2805,7 +3399,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2820,7 +3417,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2835,7 +3435,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2848,7 +3451,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -2862,7 +3468,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2875,7 +3484,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -2890,7 +3502,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -2905,7 +3520,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -2919,7 +3537,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -2934,7 +3555,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2949,7 +3573,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -2964,7 +3591,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2979,7 +3609,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -2993,7 +3626,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3008,7 +3644,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3023,7 +3662,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3038,7 +3680,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3053,7 +3698,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3068,7 +3716,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3082,7 +3733,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3097,7 +3751,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3112,7 +3769,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3127,7 +3787,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3142,7 +3805,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3157,7 +3823,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3172,7 +3841,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3187,7 +3859,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3202,7 +3877,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3217,7 +3895,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3231,7 +3912,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3244,7 +3928,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -3259,7 +3946,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
     }
   },
   {
@@ -3272,7 +3962,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.0999999999999999
+      "pitch": 1.0999999999999999,
+      "id": "Marta Yarrow",
+      "slot": 1230131429,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -3287,7 +3980,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3302,7 +3998,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3317,7 +4016,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3331,7 +4033,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3346,7 +4051,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3360,7 +4068,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3375,7 +4086,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3389,7 +4103,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3404,7 +4121,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3419,7 +4139,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3434,7 +4157,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3449,7 +4175,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ena Senda",
+      "slot": 5,
+      "direction": "An adult female voice with a bright middle register, crisp English diction, quick phrasing and restrained energy."
     }
   },
   {
@@ -3463,7 +4192,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3478,7 +4210,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3492,7 +4227,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3507,7 +4245,10 @@
         "Google US English"
       ],
       "rate": 1.02,
-      "pitch": 0.96
+      "pitch": 0.96,
+      "id": "Kojo Vale",
+      "slot": 3,
+      "direction": "An adult male voice with a rounded baritone, lightly textured timbre, relaxed English and thoughtful pauses."
     }
   },
   {
@@ -3522,7 +4263,10 @@
         "Google UK English Female"
       ],
       "rate": 1,
-      "pitch": 1.03
+      "pitch": 1.03,
+      "id": "Ada Linn",
+      "slot": 4,
+      "direction": "An adult female voice with a low, slightly textured register, precise English diction and practical, matter-of-fact delivery."
     }
   },
   {
@@ -3536,7 +4280,10 @@
         "Google US English"
       ],
       "rate": 1.04,
-      "pitch": 1.05
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -3551,7 +4298,10 @@
         "Google UK English Female"
       ],
       "rate": 1.06,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
     }
   },
   {
@@ -3564,7 +4314,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -3577,7 +4330,10 @@
         "Tessa"
       ],
       "rate": 1.06,
-      "pitch": 1.04
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
     }
   },
   {
@@ -3592,7 +4348,10 @@
         "Google UK English Female"
       ],
       "rate": 1.06,
-      "pitch": 1
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
     }
   }
 ]

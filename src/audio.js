@@ -110,8 +110,7 @@
       if(token!==speechToken||fellBack)return;fellBack=true;
       if(!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
       try{const profile=VoiceBank.profile(speaker),u=new global.SpeechSynthesisUtterance(display(line));
-        const voices=global.speechSynthesis.getVoices().filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));
-        u.voice=profile.names.map(name=>voices.find(v=>v.name.includes(name))).find(Boolean)||voices[0]||null;
+        u.voice=VoiceBank.selectVoice(speaker,global.speechSynthesis.getVoices());
         u.lang=u.voice?.lang||'en-US';u.rate=profile.rate;u.pitch=profile.pitch;u.volume=masterLevel;
         u.onstart=()=>{if(token===speechToken){duck=true;updateVolumes()}};u.onend=u.onerror=done;global.speechSynthesis.speak(u);
       }catch{done()}

@@ -19,7 +19,8 @@
 - [x] Capture actual screenshots of flight, port, and ship dealer; add them to README.
 - [ ] Play-test combat, contract completion, trade, save/restore, and both campaign openings in browser.
 - [ ] Verify small-window layout and controller operation; sample a second browser.
-- [ ] Review voices by listening; replace preview takes with production voices if desired.
+- [x] Add an offline Breeze TTS 2 candidate recorder with reusable character references and take provenance.
+- [ ] Generate and audition production voices on a compatible inference host; replace preview takes and verify timing in game.
 - [x] Enable GitHub Pages, publish the tested prototype, and verify public home screen and 3D flight in Chrome.
 
 Browser note: native Chrome automation follows the active window. Keep the game window foregrounded during testing; do not inspect unrelated windows to find it.

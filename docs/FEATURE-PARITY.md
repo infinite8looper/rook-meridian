@@ -14,6 +14,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 | Missions | Twelve procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
 | Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue, automated objective-flow coverage, persistent campaign carrier berth | Full visual playthrough validation; authored staging, pacing and branching consequences; richer character animation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
+| Voices | 253 static preview takes, character-specific browser fallback, offline Breeze TTS 2 candidate recorder with reference reuse | Compatible inference host, production voice auditions, pronunciation and cinematic timing review |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
 ## Current expansion
