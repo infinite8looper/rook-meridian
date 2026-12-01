@@ -132,6 +132,7 @@ function ashbyCrossing(e){
 }
 
 function updateAshbyGate(dt){
+  if(step()?.custodyCrossing){updateCustodyCrossing(dt);return}
   const gate=obj(),m=p.mission;
   if(!ashbyCrossing(gate)||transit||dist(flight.pos,gate.pos)>1000)return;
   if(m.gateWait==null){m.gateWait=0;say(ashbyGateRadio.request[1],ashbyGateRadio.request[0]);save()}
@@ -146,10 +147,11 @@ function updateAshbyGate(dt){
 }
 
 function holdAtAshbyGate(e){
-  if(!ashbyCrossing(e)||p.mission.gateWait>=15)return false;
+  if(!ashbyCrossing(e))return false;
+  if(step().custodyCrossing?custodyState().gateTime>=28:p.mission.gateWait>=15)return false;
   flight.gateQueued=true;flight.auto=null;flight.cruise=false;flight.throttle=0;
   flight.charge=0;flight.engineKill=false;flight.boost=false;
-  notify('Hold for the customs key check');return true;
+  notify(step().custodyCrossing?'Hold for prisoner beacon clearance':'Hold for the customs key check');return true;
 }
 
 function ashbyLogEntry(){

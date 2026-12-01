@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-function game(){
+function game(withSaving=false){
  const nodes=new Map(),noop=()=>{},pen=new Proxy({},{get:()=>noop,set:()=>true});
  function node(){return {style:{setProperty:noop},classList:{add:noop,remove:noop,contains:()=>false},innerHTML:'',textContent:'',clientWidth:1280,clientHeight:800,width:1280,height:800,isConnected:true,addEventListener:noop,setAttribute:noop,appendChild:noop,querySelector:()=>node(),querySelectorAll:()=>[],getContext:()=>pen,remove:noop};}
  const document={baseURI:'http://localhost/',querySelector:s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},querySelectorAll:()=>[],getElementById:s=>document.querySelector('#'+s),documentElement:node(),body:node(),createElement:()=>node(),addEventListener:noop,hidden:false};
@@ -15,7 +15,7 @@ function game(){
  }
  const run=code=>vm.runInContext(code,context);
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
- showHUD=()=>{};updateHUD=()=>{};notify=()=>{};save=()=>{};
+ showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
  p=newPilot('free');spawnLocal();enterFlight();
  renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(){throw Error('World billboard used')},finish(){}};`);
  return run;
@@ -101,7 +101,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
-  if(mode==='cine'){advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
+  if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
   if(mode==='station'){if(ashbyAtHearth()){
    ashbyAction('open');const a=p.mission.ashby,room=a.room,lines=ashbyDialogue(room);
    while(a.line<lines.length-1)ashbyAction('next');
@@ -145,7 +145,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
-  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<230&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
+  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
+  else if(stage.kind==='custody'){
+   flight.pos=V.add(custodyFort().pos,[0,160,0]);
+   for(let i=0;i<20;i++)updateCustodyEscort(1);
+   for(const foe of world.filter(e=>e.custodyRole&&!e.custodyAlly))hurt(foe,1e5);
+   for(let i=0;i<32;i++)updateCustodyEscort(1);
+   flight.pos=V.add(receivingShip().pos,[0,240,0]);
+   for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
+  }
   else if(stage.bondedManifest){
    flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);
    for(const spec of watchTraffic){const contact=watchShip(spec.role);moveWatchCivilian(contact,20);flight.pos=contact.pos.slice();scanShip(contact)}
@@ -376,8 +384,8 @@ test('ambient traffic traverses two selected lane pairs and reaches the final de
  assert.equal(run('entries.join()'),run('[a.id,c.id].join()'));assert.ok(run('trader.routeWait')>0);assert.ok(run('dist(trader.pos,port.pos)')<200);
 });
 
-test('starter system instantiates all five authored lane connections with reciprocal mates',()=>{
- const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),5);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
+test('starter system instantiates all seven authored lane connections with reciprocal mates',()=>{
+ const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),7);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
 });
 test('authored lane corridors clear solid ports and the surrounding asteroid field',()=>{
  const run=game();assert.equal(run(`world.filter(e=>e.kind==='lane').every(entry=>{const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);return world.filter(e=>['station','planet','rock'].includes(e.kind)).every(body=>{const hit=raySphere(entry.pos,axis,body.pos,body.r+50);return hit===null||hit>=length})})`),true);
@@ -1012,8 +1020,15 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
    const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
    let pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);let refused=p.mission.step===st.findIndex(s=>s.livePod);
    p.cargo.Water--;interact(pod);let carried=load()===holdSize()&&p.mission.prisoner;
-   arrive('New York');const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);`);
-  assert.ok(run(`atPad&&refused&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&cinema.frames.at(-1).line===ashbyHandoff['${question}'][1]`));
+   flight.pos=obj().pos.slice();for(let i=0;i<140;i++)updateAshbyGate(1);
+   progressStage();arrive('New York');flight.pos=custodyFort().pos.slice();
+   for(let i=0;i<20;i++)updateCustodyEscort(1);
+   for(const e of world.filter(q=>q.custodyRole&&!q.custodyAlly))hurt(e,1e5);
+   for(let i=0;i<26;i++)updateCustodyEscort(1);
+   flight.pos=V.add(receivingShip().pos,[0,200,0]);
+   for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
+   const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);const finalLine=cinema.frames.at(-1).line;advanceScene(true);`);
+  assert.ok(run(`atPad&&refused&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
  }
 });
 
@@ -1034,7 +1049,7 @@ test('older Ashby saves retain the scan, fight, pod or delivery they had reached
   const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='Colorado';
    p.mission={source:'story',index:1,system:'Colorado',step:${old},n:0};const stored=JSON.stringify(p);
    readStore=()=>JSON.parse(stored);startPilot('classic')`);
-  assert.ok(run(`step().kind==='${kind}'&&p.ashbyClearance&&p.mission.ashbyRevision===1`));
+  assert.ok(run(`step().kind==='${kind}'&&p.ashbyClearance&&p.mission.ashbyRevision===2`));
   if(kind==='dock')assert.ok(run("p.mission.prisoner&&p.mission.system==='New York'&&obj().kind==='gate'"));
  }
 });
@@ -1164,4 +1179,33 @@ test('the custody camera joins both player views continuously and can be dismiss
    `);
   assert.ok(run("joined&&returned&&largest<3&&visible&&close&&continuous&&resumed&&!flightBroadcastName()&&p.mission.customs.phase==='statement'"));
  }
+});
+
+test('the receiving deck restores the cart and receipt and settles the prisoner bounty once',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='New York';p.ashbyQuestion='windows';
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,prisoner:true,ashbyRevision:2,wardRelieved:true};
+ spawnLocal();enterFlight();const funds=p.credits;const held=load();dockAt(receivingShip());
+ let stored;readStore=()=>JSON.parse(stored);
+ function reload(){save();stored=JSON.stringify(p);startPilot('classic')}
+ advanceScene();cinema.deckAge=8;reload();`);
+ assert.ok(run("mode==='cine'&&cinema.index===1&&cinema.deckAge===8&&load()===held&&p.credits===funds"));
+ run('advanceScene();reload()');
+ assert.ok(run("cinema.frames[cinema.index].shot==='receipt'&&load()===held-1&&p.credits===funds&&!p.concordClearance"));
+ run('advanceScene();reload()');
+ assert.ok(run("cinema.frames[cinema.index].signsCustody&&p.concordClearance&&p.credits===funds+6600"));
+ run('advanceScene(true);reload()');
+ assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
+});
+
+test('the Juniper rescue attempt remembers destroyed ships, damaged ships and the second patrol section',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=1;p.system='New York';
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(st=>st.kind==='custody'),system:p.system,n:0,prisoner:true,ashbyRevision:2};
+ spawnLocal();enterFlight();flight.pos=custodyFort().pos.slice();
+ for(let i=0;i<45;i++)updateCustodyEscort(1);
+ hurt(custodyShip('pursuer1'),1e5);const shipTwo=custodyShip('pursuer2');shipTwo.health=31;shipTwo.pos[1]+=52;
+ const at=shipTwo.pos.slice();save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.ok(run("p.mission.transport.phase==='ambush'&&!custodyShip('pursuer1')&&custodyShip('pursuer2').health===31&&dist(at,custodyShip('pursuer2').pos)===0"));
+ assert.ok(run("world.filter(e=>e.custodyAlly).length===4&&world.filter(e=>e.custodyRole&&!e.custodyAlly).length===3"));
 });

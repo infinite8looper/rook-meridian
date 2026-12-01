@@ -46,7 +46,7 @@ class SpaceRenderer{
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   void main(){vec3 w=pos+orient*(aP*scale);localN=aN;normal=normalize(orient*(aN/scale));col=aC;em=aE;loc=aP;fromEye=eye-w;gl_Position=project(w);}`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity;uniform vec3 fogColor;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity,deckCartZ;uniform vec3 fogColor;uniform mat3 orient;
   uniform vec3 eye;
   ${cloudLight}
   vec3 planetSample(vec2 uv){${planetSampling}}
@@ -55,6 +55,22 @@ class SpaceRenderer{
    if(mode==1){vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,planetSample(uv),hasTex);float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
      result=base*(.11+.99*max(0.,nd))+vec3(.25,.58,1.)*rim*(.25+.75*max(nd,0.));}
    else if(mode==2){result=tint;}
+   else if(mode==5){
+    vec3 grain=detail(loc*.13,normalize(localN));
+    float daylight=.56+.35*max(dot(nn,light),0.);
+    float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
+    result=col*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    if(loc.y<.07){
+     vec2 hull=(loc.xz-vec2(-6.6,-.1))/vec2(3.1,4.0),cart=(loc.xz-vec2(.0,deckCartZ))/vec2(.95,1.55);
+     float shade=.60*exp(-dot(hull,hull))+.54*exp(-dot(cart,cart));
+     for(int i=0;i<3;i++){
+      vec2 boots=i==0?vec2(0.,-1.88):i==1?vec2(-1.65,.68):vec2(1.65,.98);
+      vec2 contact=(loc.xz-boots-vec2(0.,deckCartZ))/vec2(.25,.39);
+      shade+=.48*exp(-dot(contact,contact));
+     }
+     result*=1.-min(.72,shade);
+    }
+   }
    else {float rock=mode==3?1.:0.;float density=mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
     vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;vec2 uv=fract(tuv*density);
     vec3 surf=texture2D(relief,uv).rgb;float hx=texture2D(relief,fract(uv+vec2(.002,0.))).r-surf.r,hy=texture2D(relief,fract(uv+vec2(0.,.002))).r-surf.r;
@@ -100,13 +116,13 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
- mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null){
+ mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0){
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos),rad=Math.max(...scale)*3;
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
   const gl=this.gl;let obj=this.cache.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;obj={m,count:m.p.length/3};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}this.cache.set(key,obj)}
   if(!gl){this.faces.push({obj,proj,pos,scale,basis,mode,color,texture});return}
-  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0?'art/material-hull.webp':mode===3?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);const rel=(mode===0||mode===3)?this.tex(mode===3?'art/material-rock-surface.webp':'art/material-hull-surface.webp'):null;gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);gl.uniform1f(this.loc(p,'hasRelief'),rel?1:0);gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
+  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5?'art/material-hull.webp':mode===3?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);const rel=(mode===0||mode===3)?this.tex(mode===3?'art/material-rock-surface.webp':'art/material-hull-surface.webp'):null;gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);gl.uniform1f(this.loc(p,'hasRelief'),rel?1:0);gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
  beam(from,to,color,width=.3){if(!this.rays)this.rays=[];this.rays.push({from,to,color,width})}

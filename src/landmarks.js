@@ -257,5 +257,119 @@
     tube(m,[0,.43,-1.05],[0,1.05,-1.24],.045,.025,titanium,6);
     return m;
   }
-  globalThis.Landmarks=Object.freeze({rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function custodyBay(){
+    const m=mesh(),deck='#39444c',rail='#83909a',paint='#b79c69';
+    for(let x=-4;x<=4;x++)for(let z=-3;z<=5;z++){
+      box(m,[x*4,-.13,z*4],[3.97,.24,3.97],(x+z)%3===0?'#43505a':deck);
+    }
+    for(const side of [-1,1]){
+      box(m,[side*2.1,.012,4],[.10,.018,24],paint);
+      for(let z=-7;z<=15;z+=2){
+        box(m,[side*2.42,.018,z],[.28,.02,.5],z%4?'#cbb17e':'#707f87');
+        box(m,[side*10.5,.09,z],[.19,.12,.75],ice,.7);
+      }
+      box(m,[side*16.6,4.8,5],[.55,9.6,35],dark);
+      for(let z=-9;z<=19;z+=7){
+        box(m,[side*16.17,3.4,z+2.9],[.35,6.5,5.6],'#505c63');
+        for(let y of [1.2,1.5,5.8])tube(m,[side*15.84,y,z],[side*15.84,y,z+7],.09,.09,y===1.5?paint:titanium,8);
+        box(m,[side*15.84,4.8,z+2.8],[.18,.19,2.85],amber,.85);
+        box(m,[side*16,4,z],[.66,8,.72],steel);
+        tube(m,[side*16,6,z],[side*12,9,z],.35,.25,rail,6);
+        box(m,[side*14,8.4,z],[3.7,.16,.35],ice,.75);
+      }
+    }
+    box(m,[0,9.5,5],[36,.45,33],dark);
+    for(let z=-9;z<21;z+=6){
+      box(m,[0,9.05,z],[34,.55,.45],steel);
+      for(let x=-12;x<=12;x+=6)box(m,[x,8.74,z],[2.4,.06,.27],ice,.88);
+    }
+    for(const side of [-1,1]){
+      box(m,[side*11,4,19],[16,8.4,.7],steel);
+      for(let x=0;x<4;x++){
+        box(m,[side*(5.4+x*3.2),4.6,18.57],[2.85,2.2,.2],charcoal);
+        box(m,[side*(5.4+x*3.2),5.0,18.43],[2.48,.98,.09],'#365769',.22);
+        box(m,[side*(5.4+x*3.2),2.5,18.50],[2.58,.12,.3],amber,.55);
+      }
+      box(m,[side*3.3,2.6,18.8],[.32,5.2,.6],rail);
+      box(m,[side*3.1,2.65,18.45],[.07,4.8,.12],ice,.7);
+    }
+    box(m,[0,6.6,19],[7.4,3.8,.72],dark);
+    box(m,[0,2.5,20],[6.3,5,.24],charcoal);
+    for(let z=4;z<=14;z+=2.9){
+      box(m,[11,1.1,z],[2.75,2.2,2.3],'#58656a');
+      for(let x of [-1.02,1.02])box(m,[11+x,1.13,z],[.14,2.31,2.38],titanium);
+      box(m,[11,1.5,z-1.18],[.79,.19,.09],amber,.22);
+    }
+    return m;
+  }
+  function landingGear(){
+    const m=mesh();
+    for(const [x,z] of [[0,2.35],[-1.7,-1.5],[1.7,-1.5]]){
+      const base=[x,.14,z],joint=[x*.83,.80,z-.25];
+      tube(m,base,joint,.087,.11,titanium);
+      tube(m,joint,[x*.72,1.7,z-.42],.15,.18,steel);
+      tube(m,[x,.25,z],[x*.68,1.53,z+.35],.045,.07,amber);
+      box(m,base,[.41,.16,.73],charcoal);
+    }
+    return m;
+  }
+  function custodyCart(){
+    const m=mesh();
+    box(m,[0,.41,0],[1.9,.25,3.1],steel);
+    for(const x of [-.89,.89]){
+      for(const z of [-1.08,1.08])tube(m,[x-.08,.22,z],[x+.08,.22,z],.23,.23,charcoal,10);
+      tube(m,[x,.51,-1.25],[x,.51,1.25],.08,.08,titanium);
+      tube(m,[x,.5,-1.36],[x,1.12,-1.36],.045,.045,titanium);
+    }
+    tube(m,[-.89,1.12,-1.36],[.89,1.12,-1.36],.05,.05,titanium);
+    return m;
+  }
+  function deckUniform(role){
+    const m=mesh(),medic=role==='medic',cloth=medic?'#c2c7bf':'#354657',armor=medic?'#d8d7c8':'#586772';
+    const ribs=[[.86,.145,.108],[.93,.164,.120],[1.12,.177,.127],[1.29,.215,.126],[1.35,.185,.108],[1.39,.083,.08]].map(([y,x,z])=>
+      Array.from({length:12},(_,i)=>[x*Math.cos(i*TAU/12),y,z*Math.sin(i*TAU/12)]));
+    for(let i=1;i<ribs.length;i++)join(m,ribs[i-1],ribs[i],cloth);
+    for(let side of [-1,1]){
+      box(m,[side*.13,1.11,-.104],[.08,.17,.048],medic?'#dadacc':'#47555e');
+      box(m,[side*.136,.96,-.115],[.11,.12,.067],charcoal);
+    }
+    tube(m,[0,1.335,0],[0,1.396,0],.11,.095,armor,10);
+    box(m,[0,1.24,.12],[.35,.26,.13],armor);
+    box(m,[0,.94,.01],[.36,.085,.29],charcoal);
+    box(m,[.04,.95,.16],[.094,.064,.038],titanium);
+    tube(m,[0,1.33,0],[0,1.44,0],.082,.072,'#9e8170',9);
+    tube(m,[0,1.40,0],[0,1.52,.012],.08,.125,'#c39b82',12);
+    tube(m,[0,1.52,.012],[0,1.63,0],.125,.11,'#bfa18c',12);
+    tube(m,[0,1.52,-.012],[0,1.64,-.012],.141,.125,armor,12);
+    tube(m,[0,1.64,-.012],[0,1.69,-.02],.125,.063,armor,12);
+    if(medic){
+      box(m,[0,1.17,-.128],[.115,.038,.018],'#a44a3a');
+      box(m,[0,1.17,-.129],[.04,.115,.018],'#a44a3a');
+      box(m,[.09,1.27,.194],[.11,.033,.012],'#b45747');
+      box(m,[.09,1.27,.195],[.035,.11,.012],'#b45747');
+    }else{
+      box(m,[0,1.555,.123],[.203,.055,.05],'#223c48',.13);
+      // Slung, muzzle-down deck security carbine.
+      tube(m,[-.20,.87,.19],[.10,1.27,.19],.045,.068,dark,6);
+      tube(m,[-.32,.71,.19],[-.20,.87,.19],.021,.029,steel,7);
+      box(m,[0,1.2,.17],[.06,.32,.045],charcoal,0,-.52);
+    }
+    return m;
+  }
+  function deckLimb(part,medic){
+    const m=mesh(),cloth=medic?'#a5afa9':'#374854';
+    if(part==='arm'){
+      tube(m,[0,0,0],[0,-.29,.005],.089,.068,cloth,9);
+      tube(m,[0,-.29,.005],[0,-.49,.12],.068,.047,cloth,9);
+      tube(m,[0,-.47,.10],[0,-.55,.15],.048,.044,'#4c4d4a',8);
+    }else if(part==='thigh'){
+      tube(m,[0,0,0],[0,-.39,.018],.11,.09,cloth,10);
+    }else{
+      tube(m,[0,0,0],[0,-.33,-.018],.09,.068,cloth,9);
+      box(m,[0,-.035,.064],[.105,.12,.042],charcoal);
+      box(m,[0,-.38,.047],[.15,.12,.25],charcoal);
+    }
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

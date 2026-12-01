@@ -6,7 +6,8 @@ const authoredLaneRoutes={
  'New York':[
   ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
   ['Manhattan','Detroit Munitions'],['Manhattan','West Point Military Academy'],
-  ['West Point Military Academy','gate:California']
+  ['West Point Military Academy','gate:California'],
+  ['gate:Colorado','Fort Bush'],['Fort Bush','Battleship Platte']
  ]
 };
 function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&['station','planet'].includes(e.kind))}

@@ -408,6 +408,59 @@
     }
   },
   {
+    "key": "Elias Rook\nThe pod’s holding pressure. Have your medic look at the return valve before anybody opens it.",
+    "line": "The pod’s holding pressure. Have your medic look at the return valve before anybody opens it.",
+    "speaker": "Elias Rook",
+    "text": "The pod’s holding pressure. Have your medic look at the return valve before anybody opens it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nBay three has its own air. Doctor, he goes with you. The watch can take his statement after you’ve seen him.",
+    "line": "Bay three has its own air. Doctor, he goes with you. The watch can take his statement after you’ve seen him.",
+    "speaker": "Kade",
+    "text": "Bay three has its own air. Doctor, he goes with you. The watch can take his statement after you’ve seen him.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nQuite a reception for a man who needed a blanket and a lift.",
+    "line": "Quite a reception for a man who needed a blanket and a lift.",
+    "speaker": "Elias Rook",
+    "text": "Quite a reception for a man who needed a blanket and a lift.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Kade\nI’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.",
     "line": "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.",
     "speaker": "Kade",
@@ -560,6 +613,40 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nHis beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.",
+    "line": "His beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.",
+    "speaker": "Ward",
+    "text": "His beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nChange of berth, Rook. The prisoner transport never showed at Hearth. My team is on the battleship at Slate Reach. Bring Ashby here.",
+    "line": "Change of berth, Rook. The prisoner transport never showed at Hearth. My team is on the battleship at Slate Reach. Bring Ashby here.",
+    "speaker": "Kade",
+    "text": "Change of berth, Rook. The prisoner transport never showed at Hearth. My team is on the battleship at Slate Reach. Bring Ashby here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -5191,6 +5278,376 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Soren Ashby\nRook? Don’t put my pod on the hot side of that bulkhead. I hauled rescue boats before I hauled rocks. I know what that knocking is.",
+    "line": "Rook? Don’t put my pod on the hot side of that bulkhead. I hauled rescue boats before I hauled rocks. I know what that knocking is.",
+    "speaker": "Soren Ashby",
+    "text": "Rook? Don’t put my pod on the hot side of that bulkhead. I hauled rescue boats before I hauled rocks. I know what that knocking is.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ve moved relics myself. They go in a crate, you put a blanket over them, and nobody brings a fighter escort.",
+    "line": "I’ve moved relics myself. They go in a crate, you put a blanket over them, and nobody brings a fighter escort.",
+    "speaker": "Elias Rook",
+    "text": "I’ve moved relics myself. They go in a crate, you put a blanket over them, and nobody brings a fighter escort.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nLast month an Iron Directorate survey crew opened a chamber beyond the settled rim. The pieces they brought out were warm. One started drawing current through its case.",
+    "line": "Last month an Iron Directorate survey crew opened a chamber beyond the settled rim. The pieces they brought out were warm. One started drawing current through its case.",
+    "speaker": "Ward",
+    "text": "Last month an Iron Directorate survey crew opened a chamber beyond the settled rim. The pieces they brought out were warm. One started drawing current through its case.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Soren Ashby\nMy father kept a dead one on the kitchen sill. Used it to prop the window open. These things came to the dock in cold boxes. Nobody would let us lift the lids.",
+    "line": "My father kept a dead one on the kitchen sill. Used it to prop the window open. These things came to the dock in cold boxes. Nobody would let us lift the lids.",
+    "speaker": "Soren Ashby",
+    "text": "My father kept a dead one on the kitchen sill. Used it to prop the window open. These things came to the dock in cold boxes. Nobody would let us lift the lids.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Kade\nGamma Six, I need to hear the custody beacon. Ellis, tell me he made it into the hold this time.",
+    "line": "Gamma Six, I need to hear the custody beacon. Ellis, tell me he made it into the hold this time.",
+    "speaker": "Kade",
+    "text": "Gamma Six, I need to hear the custody beacon. Ellis, tell me he made it into the hold this time.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nYou can hear him yourself. After Bell Crossing I promised the boy’s mother I’d wait for a surrender light. I still have her letter.",
+    "line": "You can hear him yourself. After Bell Crossing I promised the boy’s mother I’d wait for a surrender light. I still have her letter.",
+    "speaker": "Ward",
+    "text": "You can hear him yourself. After Vale Crossing I promised the boy’s mother I’d wait for a surrender light. I still have her letter.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nAshby’s breathing. I put the pod number in the same log as Fenn’s repair claim. You can have the whole page.",
+    "line": "Ashby’s breathing. I put the pod number in the same log as Fenn’s repair claim. You can have the whole page.",
+    "speaker": "Elias Rook",
+    "text": "Ashby’s breathing. I put the pod number in the same log as Fenn’s repair claim. You can have the whole page.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nKeep that page. A tug pilot heard someone buying your return vector. Bring him straight to me at Hearth. I’ll have a medic at the pad.",
+    "line": "Keep that page. A tug pilot heard someone buying your return vector. Bring him straight to me at Hearth. I’ll have a medic at the pad.",
+    "speaker": "Kade",
+    "text": "Keep that page. A tug pilot heard someone buying your return vector. Bring him straight to me at Hearth. I’ll have a medic at the pad.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nMeridian crossing watch to inbound flight. Two hulls and a third life sign. Identify the third pilot.",
+    "line": "Meridian crossing watch to inbound flight. Two hulls and a third life sign. Identify the third pilot.",
+    "speaker": "Lane control",
+    "text": "Meridian crossing watch to inbound flight. Two hulls and a third life sign. Identify the third pilot.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Ward\nGamma Six with an independent carrier. The third signal is Soren Ashby, alive in a sealed rescue pod. Read its beacon against our custody docket.",
+    "line": "Gamma Six with an independent carrier. The third signal is Soren Ashby, alive in a sealed rescue pod. Read its beacon against our custody docket.",
+    "speaker": "Ward",
+    "text": "Gamma Six with an independent carrier. The third signal is Soren Ashby, alive in a sealed rescue pod. Read its beacon against our custody docket.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Lane control\nSeal and beacon match. I’ve cleared both ships to cross. Keep the pod aboard.",
+    "line": "Seal and beacon match. I’ve cleared both ships to cross. Keep the pod aboard.",
+    "speaker": "Lane control",
+    "text": "Seal and beacon match. I’ve cleared both ships to cross. Keep the pod aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Ward\nShe got us onto a Navy deck. I spent three winters flying this lane and they never once let me past the wardroom door.",
+    "line": "She got us onto a Navy deck. I spent three winters flying this lane and they never once let me past the wardroom door.",
+    "speaker": "Ward",
+    "text": "She got us onto a Navy deck. I spent three winters flying this lane and they never once let me past the wardroom door.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Soren Ashby\nThat pair coming out from below the relay. I know those ships. Don’t open my hatch for them, Rook. They didn’t come all this way to hear me testify.",
+    "line": "That pair coming out from below the relay. I know those ships. Don’t open my hatch for them, Rook. They didn’t come all this way to hear me testify.",
+    "speaker": "Soren Ashby",
+    "text": "That pair coming out from below the relay. I know those ships. Don’t open my hatch for them, Rook. They didn’t come all this way to hear me testify.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Ward\nJuniper Reach, Gamma Six. We have a live prisoner and fighters on both sides of the lane. Can you put a wing between them and the carrier?",
+    "line": "Juniper Reach, Gamma Six. We have a live prisoner and fighters on both sides of the lane. Can you put a wing between them and the carrier?",
+    "speaker": "Ward",
+    "text": "Juniper Reach, Gamma Six. We have a live prisoner and fighters on both sides of the lane. Can you put a wing between them and the carrier?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Slate Lead\nJuniper flight control has cleared both sections. Rook, we’re coming off the pads now. Keep your hold shut.",
+    "line": "Juniper flight control has cleared both sections. Rook, we’re coming off the pads now. Keep your hold shut.",
+    "speaker": "Slate Lead",
+    "text": "Juniper flight control has cleared both sections. Rook, we’re coming off the pads now. Keep your hold shut.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Ward\nBoth sections accounted for. Thank you, Juniper. Rook, take the next lane. The medics are waiting on us.",
+    "line": "Both sections accounted for. Thank you, Juniper. Rook, take the next lane. The medics are waiting on us.",
+    "speaker": "Ward",
+    "text": "Both sections accounted for. Thank you, Juniper. Rook, take the next lane. The medics are waiting on us.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nSomebody just spent four ships trying to keep one man off a witness stand. Who gets to sit in when he talks?",
+    "line": "Somebody just spent four ships trying to keep one man off a witness stand. Who gets to sit in when he talks?",
+    "speaker": "Elias Rook",
+    "text": "Somebody just spent four ships trying to keep one man off a witness stand. Who gets to sit in when he talks?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nKade asked the same question. All she got back was a berth number. There’s the battleship now.",
+    "line": "Kade asked the same question. All she got back was a berth number. There’s the battleship now.",
+    "speaker": "Ward",
+    "text": "Kade asked the same question. All she got back was a berth number. There’s the battleship now.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Lane control\nSlate Reach deck control. Approach lights are amber. Send the receiving officer’s name and the seal from your hold.",
+    "line": "Slate Reach deck control. Approach lights are amber. Send the receiving officer’s name and the seal from your hold.",
+    "speaker": "Lane control",
+    "text": "Slate Reach deck control. Approach lights are amber. Send the receiving officer’s name and the seal from your hold.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Elias Rook\nCommander Nami Kade, receiving. The seal is intact. His pressure gauge is dipping. Please have somebody waiting with air.",
+    "line": "Commander Nami Kade, receiving. The seal is intact. His pressure gauge is dipping. Please have somebody waiting with air.",
+    "speaker": "Elias Rook",
+    "text": "Commander Nami Kade, receiving. The seal is intact. His pressure gauge is dipping. Please have somebody waiting with air.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nMedical detail at bay three. The green lights are yours, Rook. Gamma Six is cleared to break formation.",
+    "line": "Medical detail at bay three. The green lights are yours, Rook. Gamma Six is cleared to break formation.",
+    "speaker": "Lane control",
+    "text": "Medical detail at bay three. The green lights are yours, Rook. Gamma Six is cleared to break formation.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Ward\nI’ve got another convoy calling from Foundry. Give the medic that pressure reading before anybody asks you to sign anything. See you at the bar.",
+    "line": "I’ve got another convoy calling from Foundry. Give the medic that pressure reading before anybody asks you to sign anything. See you at the bar.",
+    "speaker": "Ward",
+    "text": "I’ve got another convoy calling from Foundry. Give the medic that pressure reading before anybody asks you to sign anything. See you at the bar.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {

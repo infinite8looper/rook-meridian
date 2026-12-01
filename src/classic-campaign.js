@@ -62,10 +62,15 @@
         action("scan", "Take the customs watch and investigate the arriving convoy.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport",bondedManifest:true}),
         action("hunt", "Follow the tagged cargo and bring Ashby in alive.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher."),
         action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod",livePod:true}),
+        action("crossing", "Carry the prisoner to the Meridian gate.", "Ward — His beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.", {system:"Colorado",destination:"New York",custodyCrossing:true}),
+        action("custody", "Escort the prisoner to the receiving ship.", "Kade — Change of berth, Rook. The prisoner transport never showed at Hearth. My team is on the battleship at Slate Reach. Bring Ashby here.", {system:"New York"}),
         action("dock", "Deliver Ashby to the battleship in New York.", "Kade — Prisoner transfer is ready. I'll meet the transport myself.", {system:"New York",targetName:"Battleship Platte",ashbyHandoff:true})
       ],
       [
-        say("Kade", "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.", "station"),
+        say("Elias Rook", "The pod’s holding pressure. Have your medic look at the return valve before anybody opens it.", "deck"),
+        say("Kade", "Bay three has its own air. Doctor, he goes with you. The watch can take his statement after you’ve seen him.", "deck"),
+        say("Elias Rook", "Quite a reception for a man who needed a blanket and a lift.", "receipt"),
+        {...say("Kade", "I’ve signed for the pod. Check the customs key, Rook. All the Concord gates this time. The bounty’s already in your account.", "station"),signsCustody:true},
         say("Kade", "Ward brought him in with all his teeth. That's rarer than you'd think.", "station"),
         say("Elias Rook", "Did anybody get a name off his buyers?", "ship"),
         say("Kade", "I asked to sit in on the questioning. Somebody higher up had me taken off the list.", "signal")

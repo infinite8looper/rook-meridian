@@ -81,7 +81,7 @@ function approachPose(s,q){
  f.speed=V.len(f.vel);
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
-function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&!checkDocking(port))return;
+function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&(holdCustodyBerth(port)||!checkDocking(port)))return;
  if(kind==='dock'&&portCorridorBusy(port)){if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');flight.dockingWait=port.id;if(kind==='dock'){flight.auto=port.id;flight.autoMode='dock';}return;}
  flight.dockingWait=null;
  if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
@@ -119,12 +119,12 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
  if(!keepCourse)flight.localCourse=null;
- flight.gateQueued=false;
+ flight.gateQueued=false;flight.berthQueued=false;
  flight.auto=e.id;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(kind==='dock'){if(!ashbyCrossing(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
-function manualFlight(){flight.gateQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function manualFlight(){flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f){let delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta),best=null,bestAlong=Infinity;
  for(const e of world){if(e===auto||e.dead||!['rock','planet','station'].includes(e.kind))continue;let rel=V.sub(e.pos,f.pos),along=V.dot(rel,forward),margin=e.r+Math.min(60,16+f.speed*.13);if(along<0||along>Math.min(780,d)||along>bestAlong)continue;let offset=V.sub(rel,V.mul(forward,along)),l=V.len(offset);if(l>=margin)continue;let side=l>2?V.mul(offset,-1/l):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));best=V.add(e.pos,V.mul(side,margin+26));bestAlong=along}
  return best
@@ -164,7 +164,7 @@ function updateFormationLane(dt){
  t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
  f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
- if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);finishIsarLane(t.e);save();}
+ if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);finishIsarLane(t.e);exitCustodyLane(t.e);save();}
  return true;
 }
 
@@ -190,7 +190,7 @@ function updatePlayerLane(dt){
  const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
- if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(finishIsarLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
+ if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(finishIsarLane(t.e)||exitCustodyLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
  return true;
 }
 
