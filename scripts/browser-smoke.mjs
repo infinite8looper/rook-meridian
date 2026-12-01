@@ -27,6 +27,9 @@ try{
  if(noPlanetGradients&&!canvasFallback){assert.equal(await evaluate('renderer.planetGradients'),false);assert.equal(await evaluate(`(()=>{const gl=renderer.gl,t=renderer.images.get('art/planet-terran.webp');if(!t)return false;gl.bindTexture(gl.TEXTURE_2D,t);return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR})()`),true);}
  await evaluate(`let smokeDestination=world.find(e=>e.kind==='gate'&&e.destination==='California');chart.level='local';chart.selected=smokeDestination.id;mapChoice=p.system;openPage('map');document.querySelector('[data-action^="localcourse:"]').click()`);
  assert.equal(await evaluate('!!flight.localCourse'),true);
+ await evaluate(`let smokeSavedAuto=flight.auto,smokeSavedCourse=flight.localCourse,smokeSavedCamera=flight.cam;openPage('map');document.querySelector('[data-action="back"]').click();let smokeResumeState={mode,retained:flight.auto===smokeSavedAuto&&flight.localCourse===smokeSavedCourse&&flight.cam===smokeSavedCamera}`);
+ assert.equal(await evaluate('smokeResumeState.mode'),'flight');assert.equal(await evaluate('smokeResumeState.retained'),true);
+
  await evaluate(`openPage('map');document.querySelector('[data-action="clearroute"]').click()`);assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
  await evaluate(`let smokeChartOrigin=flight.pos.slice();flight.pos=[23000,250,-31000];chart.level='local';openPage('map');document.querySelector('[data-action="navship"]').click()`);
  assert.ok(await evaluate(`(()=>{const r=document.querySelector('#chart').getBoundingClientRect();return dist(chartWaypointPosition(r.width/2,r.height/2,r.width,r.height),flight.pos)<.001})()`));

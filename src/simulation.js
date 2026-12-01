@@ -86,7 +86,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const end=()=>{notify('Mission complete · '+num(d.reward)+' credits',4500);if(p.port)stationPage('dispatch');else enterFlight()};
  if(wasStory&&d.outro?.length)playScene(d.outro,d,end);else end()
 }
-function enterFlight(keepCamera=false){mode='flight';page='';p.port=null;flight.auto=null;releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
+function enterFlight(keepCamera=false,preserveManeuver=false){mode='flight';page='';p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;}releaseInputs();mouse.x=mouse.y=0;if(!keepCamera)flight.cam=null;showHUD()}
 function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pilot(stored?.slot===slot?stored:newPilot(slot));routeEnd=p.route;spawnLocal(!!stored);if(!stored&&slot!=='free'){startMission('story',0);return}
  if(p.port){stationPage('concourse');return}enterFlight();if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }

@@ -443,3 +443,26 @@ test('late planet artwork fades from fallback to full texture without restarting
 test('flight preload includes each planetary texture and matching software-rendered disc',()=>{
  const run=game();run('loadFlightArt()');assert.equal(run(`['terran','ice','desert','gas','volcanic'].every(type=>['planet-','disc-'].every(prefix=>Art.images.has('art/'+prefix+type+'.webp')))`),true);
 });
+
+
+test('returning from the map preserves a plotted course autopilot and camera',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);flight.cam=[1,2,3];let beforeAuto=flight.auto,beforeCourse=flight.localCourse;openPage('map');back()`);
+ assert.equal(run('mode'),'flight');assert.equal(run('flight.auto'),run('beforeAuto'));assert.equal(run('flight.localCourse===beforeCourse'),true);assert.equal(run('flight.cam.join()'),'1,2,3');
+ run('for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)');assert.equal(run('flight.localCourse'),null);assert.ok(run('dist(flight.pos,port.pos)')<run('port.r+80'));
+});
+test('nested pause and map preserve formation and release held input on resume',()=>{
+ const run=game();run(`let leader=world.find(e=>e.kind==='traffic');maneuver('formation',leader);openPage('pause');openPage('map');back();keys.add('KeyJ');mouse.fire=true;back()`);
+ assert.equal(run('mode'),'flight');assert.equal(run('flight.auto'),run('leader.id'));assert.equal(run('flight.autoMode'),'formation');assert.equal(run('keys.size'),0);assert.equal(run('mouse.fire'),false);
+});
+test('returning from menus during lane travel preserves transit and its route',()=>{
+ const run=game();run(localCourseFixture+`plotLocalCourse(port);let savedTransit=transit,savedCourse=flight.localCourse;openPage('pause');back()`);
+ assert.equal(run('transit===savedTransit'),true);assert.equal(run('flight.localCourse===savedCourse'),true);assert.equal(run('transit.age'),0);
+});
+test('explicit fresh flight entry clears stale course metadata',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);enterFlight()`);assert.equal(run('flight.auto'),null);assert.equal(run('flight.autoMode'),null);assert.equal(run('flight.localCourse'),null);
+});
+
+test('locking a contact from a menu changes focus without canceling the route',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);let savedAuto=flight.auto,savedCourse=flight.localCourse;AudioDeck.unlock=()=>{};openPage('contacts');doAction('lock:'+c.id)`);
+ assert.equal(run('mode'),'flight');assert.equal(run('focusId'),run('c.id'));assert.equal(run('flight.auto'),run('savedAuto'));assert.equal(run('flight.localCourse===savedCourse'),true);
+});
