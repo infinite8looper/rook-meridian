@@ -42,7 +42,7 @@ function updatePlayerEquipment(dt){
 function playerMountPose(slot,turret,spec,craft=flight){
  const anchor=playerMountAnchor(slot,turret,craft),state=craft.mountAim?.[turret?'t'+slot:String(slot)],axis=worldWeaponAxis(state?.axis||[0,0,1],craft.direction);
  const key=turret?'t'+slot:String(slot),recoil=mountRecoil(craft,key);
- const center=V.sub(anchor,V.mul(axis,recoil));return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),basis:equipmentAimBasis(axis,craft.direction,turret&&slot%2===1)};
+ const center=V.sub(anchor,V.mul(axis,recoil));return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),basis:equipmentAimBasis(axis,craft.direction,turret&&slot%2===1)};
 }
 function missileRackPosition(craft=flight){return V.add(craft.pos,V.add(V.mul(craft.direction[0],-2.4),V.add(V.mul(craft.direction[1],-.7),V.mul(craft.direction[2],1.6))))}
 function missileRackCapacity(){return U.secondaries[p.secondary].kind==='torpedo'?1:4}

@@ -325,7 +325,7 @@ function flyCombatPass(e,destination,dt,slot){
     e.pass=V.add(e.pos,V.add(V.mul(basis[2],320),V.add(V.mul(basis[0],side*220),[0,side*80,0])));
   }
   if(e.pass&&dist(e.pos,e.pass)<55)e.pass=null;
-  const delta=V.sub(e.pass||destination,e.pos),model=U.ships[e.model];
+  const delta=V.sub(e.pass||destination,e.pos),model=U.ships[e.hullIndex??e.model];
   const turn=model.turn*dt;
   e.yaw+=clamp(normAngle(Math.atan2(delta[0],delta[2])-e.yaw),-turn,turn);
   e.pitch+=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))-e.pitch,-turn,turn);

@@ -129,6 +129,13 @@
       ztube(m,0,0,-.02,1.67,.15,.064,dark,9);const N=kind==='tachyon'?4:6;
       for(let i=0;i<N;i++){const z=.08+i*1.30/N,r=(kind==='tachyon'?.40:.30)-i*.018;ring(m,[0,0,z],r,.05,steel,'z',12);ring(m,[0,0,z+.047],r*.94,.020,accent,'z',12,.67);}
       for(const s of [-1,1])frustum(m,[s*.29,-.13,-.12],[s*.22,-.13,1.44],.045,.025,silver,6);
+    }else if(item.splitBeam){
+      block(m,[0,0,.22],[.97,.35,.55],dark);
+      for(const x of [-.45,.45]){
+        ztube(m,x,0,.23,1.19,.14,.11,armor,8);
+        for(let j=0;j<4;j++)ztube(m,x,0,.42+j*.16,.48+j*.16,.17,.17,steel,8);
+        ztube(m,x,0,1.19,1.30,.11,.13,gold,8);ztube(m,x,0,1.30,1.33,.082,.078,accent,8,.92);
+      }
     }else if(kind==='plasma'||kind==='neutron'){
       const radius=(kind==='plasma'?.45:.37)*bulk;
       ztube(m,0,0,.05,.44,.28,radius,armor,10);ztube(m,0,0,.44,1.25,radius,radius*.95,dark,10);

@@ -199,9 +199,10 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
   const outlaws=new Set(["Corsairs","Outcasts","Liberty Rogues","Lane Hackers","Junkers","Red Hessians","Mollys","LWB","Unioners","Golden Chrysanthemums","Hogosha","Xenos","Gaians","Farmers Alliance","Bundschuh","Blood Dragons"]);
   const shipVendors=new Map(),gunVendors=new Map();
   const add=(store,key,value)=>{let vals=store.get(key);if(!vals)store.set(key,vals=[]);if(!vals.includes(value))vals.push(value)};
-  U.ships.forEach((ship,i)=>(publicHomes[ship.registry]||"Manhattan").split('|').forEach(port=>add(shipVendors,port,i)));
+  U.ships.forEach((ship,i)=>(ship.yards||(publicHomes[ship.registry]||"Manhattan").split('|')).forEach(port=>add(shipVendors,port,i)));
   const hash=s=>{let v=2166136261;for(const ch of String(s))v=Math.imul(v^ch.charCodeAt(0),16777619);return v>>>0};
   U.guns.forEach((gun,i)=>{
+    if(gun.yards){gun.yards.forEach(port=>add(gunVendors,port,i));return}
     let outlets=armories.find(([re])=>re.test(gun.registry))?.[1].split('|');
     if(!outlets)outlets=gun.tier===10?salvage:independent;
     // Rotate family outlets, but keep the low-tier signature weapons at home.
@@ -297,10 +298,10 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     if(/battleship|shipyard|freeport/i.test(p.name)||black)secondaries.push(3,8,11);
     if(["Crete","Tripoli Shipyard","Ruiz Base","Freeport 9","Order Anchorage","Toledo"].includes(p.name))secondaries.push(4,7,9);
     // Local refit yards stock the new scout; major markets offer heavier variants.
-    U.ships.forEach((ship,index)=>{if(ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
-    U.guns.forEach((gun,index)=>{if(gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
+    U.ships.forEach((ship,index)=>{if(!ship.yards&&ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
+    U.guns.forEach((gun,index)=>{if(!gun.yards&&gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
     U.goods.forEach(g=>{if(g.expansion&&g.supply.includes(s.house))stock.push(g.name)});
-    const result={ships,guns:guns.sort((a,b)=>U.guns[a].tier-U.guns[b].tier||a-b),
+    const result={ships:[...new Set(ships)],guns:[...new Set(guns)].sort((a,b)=>U.guns[a].tier-U.guns[b].tier||a-b),
       secondaries:knownIndex(U.secondaries,secondaries),goods:goodsIndices(stock),exports:union(profileData.exports,special.exports),imports:union(profileData.imports,special.imports)};
     docks.set(p.name,result);return result;
   }

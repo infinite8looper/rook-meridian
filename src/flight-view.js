@@ -11,6 +11,10 @@ function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index
 function regionArt(){let house=sys().house.toLowerCase();return p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);r.begin(camera,'art/sky-'+regionArt()+'.webp',sys().color||'#3b769c',prefs.quality);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
+ if(e.oreFrame!==undefined){
+  if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,1.36,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
+  continue;
+ }
  if(e.bellCharge){
   if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}continue;
  }

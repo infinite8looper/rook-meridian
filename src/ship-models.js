@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -125,7 +125,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -213,6 +213,40 @@
       fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
     if(level===2||family==='order')engine(m,0,-.065,-1.83,.185,hull,'amber');
     return m;
+  }
+  function mainspring(stripe='#54b8be') {
+    const m=mesh(),ivory='#d6c9a3';
+    body(m,0,[[-1.64,.31,.25,0],[-1.08,.48,.32,.04],[.13,.37,.24,.09],[1.40,.23,.15,.08],[2.17,.036,.05,.07]],ivory,'steel','dark');
+    cockpit(m,0,.27,.54,.84);
+    for(const side of [-1,1]){
+      const point=(x,y,z)=>[side*x,y,z];
+      slab(m,[point(.23,.12,.56),point(1.65,.21,-.25),point(1.64,.21,-.83),point(.32,.09,-.58)],.09,ivory,'steel');
+      body(m,side*1.50,[[-1.54,.20,.19,.18],[-.93,.27,.24,.18],[-.22,.22,.19,.20],[.48,.06,.08,.21]],stripe,'gun');
+      engine(m,side*1.50,.18,-1.59,.23,ivory);
+      fin(m,[point(1.47,.31,-.53),point(1.55,.92,-1.28),point(1.48,.79,-1.62),point(1.44,.30,-1.42)],.062,ivory,stripe);
+      for(let i=0;i<4;i++)box(m,point(.79+i*.13,.19+i*.009,-.31-i*.06),[.071,.025,.32],stripe);
+      gun(m,side*.76,.11,-.13);
+    }
+    for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
+    return m;
+  }
+  function sounder(stripe='#be8050') {
+    const m=mesh(),hull='#b4b6a6';
+    body(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],hull,'steel','gun');
+    cockpit(m,0,.37,1.26,.91);
+    // The port sponson carries the interferometer. Its folding mast spans the baseline to the starboard receiver.
+    for(const side of [-1,1]){
+      for(const z of [-1.28,.25])box(m,[side*.93,.01,z],[.79,.19,.27],'gun');
+      body(m,side*1.29,[[-1.93,.26,.28,-.02],[-1.46,.35,.32,0],[.42,.34,.30,0],[.78,.21,.22,0]],stripe,'steel');
+      engine(m,side*1.29,0,-1.99,.26,hull,'amber');gun(m,side*.68,.41,.53);
+      for(let i=0;i<5;i++)box(m,[side*.89,.10,-1.62+i*.42],[.04,.39,.075],'dark');
+    }
+    tube(m,[-1.28,.25,-1.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
+    tube(m,[-1.28,.25,.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
+    ring(m,.47,.075,.08,20,'edge','z',[-1.55,1.14,-.76]);
+    for(let i=0;i<4;i++){const a=TAU*i/4;tube(m,[-1.55,1.14,-.56],[-1.55+Math.cos(a)*.46,1.14+Math.sin(a)*.46,-.76],.022,.017,'steel',5)}
+    box(m,[1.28,.41,.15],[.30,.18,.38],'dark');box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
+    gun(m,0,.41,1.78);return m;
   }
   function cargo(variant,faction) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f']];
@@ -419,7 +453,7 @@
   function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
-    return cached('s'+i+'_'+(factionColor||''),()=>family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+    return cached('s'+i+'_'+(factionColor||''),()=>family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
   globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
 })();

@@ -45,7 +45,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),52);assert.equal(run('U.guns.length'),204);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),54);assert.equal(run('U.guns.length'),206);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -1721,4 +1721,26 @@ test('Greyhaven convoy recovery uses the active lane and restores the surviving 
  spawnLocal();enterFlight();const entrance=bellLane().pos;hurt(bellShip('quill'),1e5,1e5,'explosive',false);`);
  assert.ok(run("dist(bellShip('quill').pos,entrance)<500&&dist(flight.pos,entrance)<600"));
  assert.ok(run("bellShip('pike0')&&!bellShip('pike1')"));
+});
+
+test('Wager shipyard hulls expose model hardpoints, local dealers and separate beam emitters',()=>{
+ const run=game();run(`const racer=U.ships.find(s=>s.name==='Mainspring'),sounder=U.ships.find(s=>s.name==='Sounder'),saw=U.guns.find(g=>g.name==='Parting Saw');
+ const query=(system,port,stock,item)=>Regions.dealer(system,port)[stock].includes((stock==='ships'?U.ships:U.guns).indexOf(item));
+ world=[];const rock=add('rock','Sample',[0,0,120],{hp:50,r:9,ore:1});fireBeam([0,0,0],[0,0,1],saw,0,[0,1,0]);const beams=[];renderBeams({beam(...seg){beams.push(seg)},glow(){}});`);
+ assert.ok(run("query('Dublin','Battleship Wager','ships',racer)&&query('Leeds','Leeds','ships',sounder)&&query('Dublin','Bellwether Mine','guns',saw)"));
+ assert.equal(run("query('New York','Manhattan','ships',racer)||query('New York','Manhattan','guns',saw)"),false);
+ for(const ship of ['racer','sounder'])assert.ok(run(`Models.ship(${ship}.model).exhaust.length===2&&Models.ship(${ship}.model).hardpoints.length===${ship}.mounts`));
+ assert.equal(run('beams.length'),4);assert.ok(run('beams[0][0][1]<0&&beams[2][0][1]>0'));
+ assert.ok(run('dist(beams[1][1],beams[3][1])<1e-8&&rock.hp===50-saw.damage'));
+});
+
+test('the Bellwether ore frames lead the pilot through open space before the Directorate demands Quill',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,wagerRevision:1,step:3,n:0,system:'Dublin'}});spawnLocal();enterFlight();const s=bellState();
+ const frames=world.filter(e=>e.oreFrame!==undefined);for(const f of frames){flight.pos=f.pos.slice();updateBell(.1)};`);
+ assert.equal(run("frames.length===5&&frames.every(e=>!e.mate&&e.kind==='waypoint')&&!transit"),true);
+ assert.equal(run('s.phase'),'lamp');
+ run("flight.pos=bellLamp.slice();updateBell(.1);flight.pos=V.add(bellPosition,[0,0,2500]);updateBell(1)");
+ assert.equal(run("s.phase==='challenge'&&bellFoes().length===6&&bellFoes().every(e=>!isHostile(e))"),true);
+ run("const gunboat=bellFoes().find(e=>e.gunboat);hurt(gunboat,30,30,'plasma',true)");
+ assert.equal(run("s.phase==='battle'&&isHostile(gunboat)&&gunboat.shield<42"),true);
 });

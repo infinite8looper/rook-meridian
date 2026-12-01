@@ -6,7 +6,7 @@ const authoredLaneRoutes={
  'Omega-3':[['gate:Cambridge','Freeport 1']],
  'Leeds':[['Glasgow Outpost','Leeds'],['Leeds','gate:New London']],
  'New London':[['gate:Leeds','Waterloo Station'],['Waterloo Station','gate:Dublin']],
- 'Dublin':[['gate:New London','Battleship Blackwater'],['Battleship Wager','Bellwether ore tip']],
+ 'Dublin':[['gate:New London','Battleship Blackwater']],
  'California':[['California Minor','San Diego Border Station']],
  'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[

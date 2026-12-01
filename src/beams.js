@@ -15,9 +15,9 @@ function entityRayHit(from,axis,e,margin=0){
  }
  return closest;
 }
-function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
+function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,range=spec.range;
  for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
- const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
+ const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
@@ -35,7 +35,13 @@ function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice
 function renderBeams(r){
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
- for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const from=b.tractor?forwardPoint(3):b.from,fade=Math.min(1,(b.life-age)*8);r.beam(from,b.to,b.color,b.width*fade);
+ for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const from=b.tractor?forwardPoint(3):b.from,fade=Math.min(1,(b.life-age)*8);if(b.split){
+   const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
+   for(const side of [-1,1]){
+    const tip=V.add(from,V.mul(b.split,side*.162)),arc=V.add(bend,V.mul(b.split,side*Math.min(2.2,distance*.03)));
+    r.beam(tip,arc,b.color,b.width*fade);r.beam(arc,b.to,b.color,b.width*fade);
+   }
+  }else r.beam(from,b.to,b.color,b.width*fade);
   if(b.tractor){for(let i=0;i<7;i++){const t=(age*1.7+i/7)%1;r.glow(V.mix(b.to,from,t),b.color,1.5+2*t)}r.glow(b.to,b.color,4*fade)}else{r.glow(from,b.color,2.5*fade);r.glow(b.to,b.color,2*fade)}
  }
 }

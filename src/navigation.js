@@ -8,7 +8,7 @@ function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic
  for(let e of world.filter(c=>c.kind==='traffic')){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(turns>=2&&random()>(.24+.76*l.traffic))e.dead=true;e.scale=U.ships[mi]?.role==='Freighter'?4.8:2.8;e.personality=patrol?'patrol':'merchant';turns++}
- for(let e of world.filter(c=>c.kind==='rock')){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
+ for(let e of world.filter(c=>c.kind==='rock'&&!c.good)){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
  world=world.filter(e=>!e.dead);
 }
 function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;

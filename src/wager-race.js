@@ -148,7 +148,7 @@ function buildWagerRace(){
   delete p.mission.legacyRaceGates;
  }
  const loc=s.rivalPos||V.add(grid,[34,0,4]);
- add('racer','Denny Hollis',loc.slice(),{mission:true,wagerRival:true,model:6,scale:2.6,r:8,yaw:s.rivalYaw||0,pitch:s.rivalPitch||0,health:240,shield:100});
+ add('racer','Denny Hollis',loc.slice(),{mission:true,wagerRival:true,model:40,hullIndex:U.ships.findIndex(ship=>ship.model===40),scale:2.6,r:8,yaw:s.rivalYaw||0,pitch:s.rivalPitch||0,health:240,shield:100});
  if(s.phase==='grid'&&!s.heard.includes('grid')){s.heard.push('grid');wagerSay('grid')}
  return wagerObjective()||mark;
 }

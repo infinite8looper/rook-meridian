@@ -66,3 +66,25 @@ for(const tier of [1,3,6,9]){
   damage:16+tier*7,shieldDamage:12+tier*5,energy:6+tier*2,rate:2,price:1050+tier*tier*385,
   projectileSpeed:570,range:900+tier*24,description:'Twin magnetic chambers fire a heavy plasma slug. Allow for the slower shot when tracking a fighter across your bow.'});
 }
+
+// Civilian hulls from the Wager circuit and Bellwether ore fleet.
+Universe.ships.push(
+ {...Universe.ships[8],name:'Mainspring',registry:'Mainspring',model:40,maker:'Wager racing cooperative',role:'Circuit racer',yards:['Battleship Wager'],
+  hull:135,shield:115,speed:129,turn:2.04,cargo:12,mounts:2,turrets:0,weaponClass:4,repairCapacity:10,price:15200,livery:'#54b8be',expansion:true,
+  description:'Two outboard engines frame the narrow cockpit. Mae Hollis set the Wager record with the original airframe. You feel the turn early, but the thin armor gives you little time under fire.'},
+ {...Universe.ships[10],name:'Sounder',registry:'Sounder',model:41,maker:'Bellwether ore fleet',role:'Survey transport',yards:['Bellwether Mine','Leeds'],
+  hull:456,shield:205,speed:79,turn:.98,cargo:116,mounts:3,turrets:2,weaponClass:5,repairCapacity:22,price:29500,livery:'#be8050',expansion:true,
+  description:'A pressure hull borrowed from the ore fleet surrounds a shock-mounted instrument deck. The receiver stands on the port boom. Quill flew the Long Measure, an early Sounder, for twenty-three years.'}
+);
+Universe.guns.push(
+ {name:'Parting Saw',registry:'Parting Saw',yards:['Bellwether Mine','Battleship Wager'],kind:'plasma',tier:3,price:3900,
+  damage:27,shieldDamage:7,energy:7,rate:4.8,range:590,projectileSpeed:100000,color:'#ffc56b',beam:true,beamWidth:.25,beamLife:.14,splitBeam:true,expansion:true,
+  description:'Two orange cutting beams leave the emitter side by side and meet at the aim point. Built for severing rock faces, with short reach and little effect on shields.'},
+ {name:'Gatekeeper',registry:'Gatekeeper',yards:['Battleship Wager','Battleship Blackwater'],kind:'pulse',tier:4,price:5400,
+  damage:11,shieldDamage:55,energy:10,rate:3,range:1080,projectileSpeed:1020,color:'#93f9da',expansion:true,
+  description:'A fast pulse projector adapted from the Wager range guns. Strip shields on a crossing target, then switch to a hull weapon.'}
+);
+const transitPlate={id:'greenwater-transit-plate',name:'Transit Plate',system:'Dublin',pos:[27700,705,-17800],model:41,base:4900,
+ lore:'An ore pilot scribed two arcs into this brass plate. The first gives a true bearing. The second corrects for an ore load hanging off the port rail. A surveyor later pencilled in the drift of the jump hole.'};
+Universe.artifacts.push(transitPlate);
+Universe.goods.push({name:transitPlate.name,base:transitPlate.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:transitPlate.lore});

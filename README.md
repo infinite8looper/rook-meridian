@@ -42,20 +42,20 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 52 ship configurations (including regional refits using existing hull geometry), 188 forward weapons, 16 dedicated turrets, and 12 secondary launchers.
-- Four beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 12 unique recoverable artifacts with a persistent discovery archive.
+- 54 ship configurations (including regional refits using existing hull geometry), 190 forward weapons, 16 dedicated turrets, and 12 secondary launchers.
+- Five forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 13 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 778 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 795 prerecorded Qwen3 dialogue clips across 42 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 778 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 795 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 42 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
-Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
+Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
 In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner or about work, meet her at the equipment counter, and decide when to take the Waylark. You can leave either conversation and resume it later. The pilot log keeps the exchange, and Kade remembers your concern in Chapter 2. Launch to meet Ward and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane to the depot. Select the Alder, Rowan, or Larch and press **F4** to take a formation slot. When the relay jams, protect the transports until the downstream ring comes back online. A second flight gives chase. Stay with the freight crews all the way to Foundry. On the landing pad you can collect your advance, ask second-watch engineer Iona why she held the tow switch, and refit for the rescue patrol. On the second sortie, join Ward and Linden wing on their sweep. Cinder 19 calls while the patrol is in flight. Protect her through two attack waves, then hold for the captain’s report. Linden stays to guard the disabled transport while a Foundry tender seals its hull breach. Rook takes the lead into the debris field, where Kestrel Four is trying to shake five fighters. Meet her after the fight to receive her recorder fix. It leads to a scout pursuit and a depot in the Badlands. Clear the gun platforms and protect Kiln wing while its bombers make their torpedo run. After the strike, form up with Ward for the trip home. Rook explains how he recognized Kestrel’s signal. Ward takes the recorder to Waystation Nine and transfers your balance. Kade calls with news of the survivor. An early landing carries the remaining radio exchange into the debrief, and the pilot log keeps a transcript. Ward remembers your answer from the landing pad in Chapter 2. The opening, convoy crews, landing replies and callbacks have prerecorded dialogue. Some later scripted exchanges still use captions alone.
 
@@ -187,7 +187,7 @@ Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 
 
 ![Rook approaching gate sixteen in the Greenwater copper tailings](docs/screenshots/wager-circuit.webp)
 
-At **Bellwether Mine**, get the gunboat off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
+Five unpowered ore-lane rings mark the way to the minefield. Fly through under your own power. At **Bellwether Mine**, a gunboat demands that Orla Pike surrender her passenger. Get it off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
 
 ![Quill challenging Rook to prove that Senet sent him](docs/screenshots/bellwether-interrogation.webp)
 
@@ -196,6 +196,12 @@ Escort Quill’s *Long Measure* and the mine watch through two separate intercep
 ![Senet confronting Quill about his disappearance](docs/screenshots/quill-reunion.webp)
 
 ![Tobin keeping two Directorate officials outside the workshop](docs/screenshots/tobin-inquiry.webp)
+
+The Wager’s ship dealer sells the **Mainspring** that Hollis flies, a two-engine racer with two gun mounts and a small hold. The **Sounder** is the survey transport Quill calls the *Long Measure*. Its instrument boom, receiver and armored cargo deck are visible in flight and in the dealer. You can buy one at Bellwether or on Greyhaven. The Wager sells the **Gatekeeper** shield projector and the **Parting Saw**, a twin-beam ore cutter. An abandoned survey ship near the ore tip still carries its pilot’s Transit Plate.
+
+| Mainspring at the Wager | Sounder on Greyhaven |
+| --- | --- |
+| ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](docs/screenshots/mainspring-dealer.webp) | ![The Sounder’s ring receiver on its port-side instrument boom](docs/screenshots/sounder-dealer.webp) |
 
 ### Earlier gameplay captures
 

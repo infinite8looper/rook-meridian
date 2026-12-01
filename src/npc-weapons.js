@@ -1,7 +1,7 @@
 'use strict';
 function npcWeaponMounts(e){
  if(reliefBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
- const hull=U.ships[e.model],count=e.structure||e.capital?1:Math.max(1,hull?.mounts||1),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
+ const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:Math.max(1,hull?.mounts||1),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=(localProfile?.gunCatalog||[primary]).filter(i=>U.guns[i]&&!U.guns[i].turret&&U.guns[i].tier<=(hull?.weaponClass||1));
  const seed=hash(e.name),indices=Array.from({length:count},(_,slot)=>slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]);
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
@@ -25,7 +25,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false){
  for(const mount of mounts){if(mount.turret&&V.dot(basis[1],axis)*(mount.slot%2?-1:1)<-.06)continue;if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle,damage=budget*spec.damage/weight;
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:2.9,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
-  if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
+  if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(shotAxis,spec.projectileSpeed*.42),shot);
   fired++;
  }
