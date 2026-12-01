@@ -111,6 +111,10 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 
 ![Lonner returning to warn Rook on the Hearth landing apron](docs/screenshots/lonner-warning.webp)
 
+![Three interceptors releasing missiles on Rell’s Broadback after he cuts the engines](docs/screenshots/sunward-interception.webp)
+
+At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception.
+
 ![Rook and Kade hearing the official identification over the staff canteen television](docs/screenshots/sunward-broadcast.webp)
 
 Earlier gameplay captures:

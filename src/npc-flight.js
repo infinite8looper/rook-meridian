@@ -94,8 +94,8 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt) {
-  const slot=V.add(flight.pos,V.add(V.mul(flight.direction[0],-65),V.mul(flight.direction[2],-75)));
+function followWingSlot(ship,dt,offset=[-65,0,-75]) {
+  const slot=mountToWorld(offset,flight.pos,flight.direction,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
   const correction=V.mul(delta,Math.min(1.3,180/Math.max(1,gap)));
   const desired=V.add(flight.vel,correction);

@@ -1247,11 +1247,12 @@ test('Sunward interception restores surviving ships and resolves through trackin
  const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;
  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:1};spawnLocal();enterFlight();
  flight.pos=V.add(witnessShip('lighter').pos,[-65,50,0]);
- for(let i=0;i<360;i++)updateLocalWorld(.1);
+ const lighter=witnessShip('lighter'),first=lighter.pos.slice();const freightModel=U.ships[lighter.model].role;
+ for(let i=0;i<360;i++)updateLocalWorld(.1);const moved=dist(first,lighter.pos)>20;
  hurt(witnessShip('navy2'),1e4);const before=witnessShip('lighter').pos.slice();save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
  const restored=!witnessShip('navy2')&&dist(before,witnessShip('lighter').pos)<.001;
  let tracked=false;for(let i=0;i<800&&step().kind==='witness';i++){updateLocalWorld(.1);tracked||=bolts.some(b=>b.witnessVolley&&b.track)}
- `);assert.ok(run("restored&&tracked&&p.sunwardWitness==='silence'&&step().targetName==='California Minor'"));
+ `);assert.ok(run("freightModel==='Freighter'&&moved&&restored&&tracked&&p.sunwardWitness==='silence'&&step().targetName==='California Minor'"));
 });
 
 test('Kade’s next private invitation follows independent net worth and never interrupts a live contract',()=>{
@@ -1276,4 +1277,16 @@ test('earlier third-chapter saves keep their convoy, scan, combat or berth progr
  for(let i=0;i<4;i++){const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:${i},n:0,system:p.system};
  const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
  assert.ok(run("p.mission.step==="+(i+3)+"&&p.mission.willardRevision===1&&p.lonnerBulletin"))}
+});
+
+test('the civilian view blends in, tracks the last known position and yields to manual flight',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';
+ p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:1};spawnLocal();enterFlight();
+ const s=witnessState(),lighter=witnessShip('lighter');flight.pos=V.add(lighter.pos,[0,20,-100]);s.started=true;s.age=28;
+ const chase=chaseCam(0),entry=flightCamera(0),joined=dist(chase.eye,entry.eye)<.001;
+ s.age=46;const close=dist(flightCamera(0).eye,lighter.pos)<70;renderer.cam=flightCamera(0);leaveFlightBroadcast();
+ const restored=dist(renderer.cam.eye,flightCamera(0).eye)<.001;
+ s.manualCamera=false;hurt(lighter,1e5,1e5,'explosive',false);const holds=witnessCameraActive();s.endAge=9;
+ const exits=dist(chaseCam(0).eye,flightCamera(0).eye)<.001;`);
+ assert.ok(run('joined&&close&&restored&&holds&&exits'));
 });

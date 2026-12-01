@@ -19,18 +19,21 @@ function custodyCameraActive(){
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
 function flightBroadcastName(){
+ if(witnessCameraActive())return 'Sunward gate · civilian channel';
  if(custodyCameraActive())return 'Customs watch · inspection camera';
  return isarBroadcast()?'Waystation Nine · approach channel':'';
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(!custodyCameraActive())return;
- p.mission.customs.manualCamera=true;
+ if(witnessCameraActive())p.mission.witness.manualCamera=true;
+ else if(custodyCameraActive())p.mission.customs.manualCamera=true;
+ else return;
  flight.broadcastReturn={age:0,cam:renderer.cam};save();updateHUD();
 }
 function flightCamera(dt){
  const chase=chaseCam(dt);
  if(isarBroadcast())return isarExteriorCamera(chase);
+ if(witnessCameraActive())return witnessCamera(chase);
  if(custodyCameraActive()){
    const ship=watchShip('survey'),s=p.mission.customs;if(!ship)return chase;
    const basis=V.basis(ship.yaw,ship.pitch),sweep=clamp(s.time/16,0,1),side=s.cameraSide||1;

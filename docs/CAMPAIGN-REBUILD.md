@@ -126,7 +126,20 @@ In the [next section of the gameplay recording](https://www.youtube.com/watch?v=
 
 Port newspapers now retain the public account of campaign events, and Rook can keep the full reports alongside his own log. The bulletin identifying Lonner becomes accessible once its broadcast is heard. After rank 5, Kade’s invitation opens a real return to Hearth. On the landing apron Lonner recognizes the lead Rook chose on the service stairs. The bartender sends Rook to Copper Reach. On launch Kade explains the change of plan. After crossing the gate, pilot Milo Rell approaches in a lighter. Three Navy ships order him to stop and fire tracking missiles. Destroying all three interceptors before the missiles hit allows Rell to escape. Rook reports the outcome to Kade on Copper Reach. The bulletin airs during their meeting. The reader keeps public reporting separate from the pilot’s private testimony.
 
-In Chrome on Pilot difficulty, the hailing, interception and final warning lasted 64 simulated seconds. All three naval ships fired. A second check exercised the rescue outcome. A pilot who declines Kade’s assignment can take an independent contract and later return to the same line. The convoy, station defense and subsequent chapters still need their full sequences. Exact retail economic thresholds and a real-time comparison of the complete chapter remain open.
+In Chrome on Pilot difficulty, the hailing, interception and final warning lasted 64 simulated seconds. All three naval ships fired. A foreground Chrome run on GitHub Pages also completed the encounter in 64.4 wall-clock seconds and played all seven calls through to the end of their MP3s. A second check exercised the rescue outcome. The civilian Broadback joins near the pilot’s starboard bow, then cuts its engines on the arrest order. The camera eases out to follow the freighter and three incoming missiles. The pilot can dismiss the view at any time. A pilot who declines Kade’s assignment can take an independent contract and later return to the same line. The convoy, station defense and subsequent chapters still need their full sequences. Exact retail economic thresholds and a real-time comparison of the complete chapter remain open.
+
+### Copper Reach to the Willard distress call
+
+The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4860s) cover several distinct sorties. The current convoy, scan and combat objectives still omit much of this sequence.
+
+| Time | Action visible or audible in the recording |
+| --- | --- |
+| 1:23:20–1:26:43 | Land on California Minor, visit the bar, discuss the suspected insider and hear the public identification of Lonnigan. Accept the assignment and launch with Juni. |
+| 1:26:44–1:29:19 | Join a private radio channel, ride the lane to San Diego and identify the flight to border control. The convoy has already left. Fly on to a separate rendezvous and accompany the transports to the first buoy. |
+| 1:29:38–1:33:52 | The transport leader reports each buoy. Hostiles intercept inside the passage. Juni calls for help. After the fight the survivors take flanking positions and escort the transports through the final stretch. |
+| 1:33:52–1:36:45 | Identify the freight at Willard. Dock while Juni pursues her contacts. The player can use the station services and save. On relaunch she reports what happened to her commanding officer. |
+| 1:36:46–1:39:19 | Unidentified contacts approach. The patrol hails the Rheinland fighters twice before the battle. Afterward Juni proposes consulting a local cruiser captain. Fly back to California Minor and land again. |
+| 1:40:39–1:44:00 | Juni introduces Captain Walker on the surface. Launch and meet his cruiser group on the far side of the planet. Willard calls in distress after torpedo hits. The cruisers divert to the station. The engagement continues beyond this extract. |
 
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>

@@ -22,7 +22,8 @@ function witnessFlightPath(){
 function witnessActor(role,name,model,offset){
   const s=witnessState();if(s.lost.includes(role))return null;
   const existing=witnessShip(role);if(existing)return existing;
-  const {center,side,axis}=witnessFlightPath(),pos=V.add(center,V.add(V.mul(side,offset[0]),V.add([0,offset[1],0],V.mul(axis,offset[2]))));
+  const {center,side,axis}=witnessFlightPath(),origin=witnessShip('lighter')?.pos||center;
+  const pos=V.add(origin,V.add(V.mul(side,offset[0]),V.add([0,offset[1],0],V.mul(axis,offset[2]))));
   const civilian=role==='lighter',health=civilian?95:175;
   return add('traffic',name,pos,{mission:true,witnessRole:role,model,scale:civilian?4.1:2.8,r:civilian?12:7,
     faction:civilian?'Universal Shipping':'Liberty Navy',vesselClass:civilian?'Civilian lighter':'Naval interception flight',health,maxHealth:health,shield:civilian?24:60,
@@ -30,7 +31,7 @@ function witnessActor(role,name,model,offset){
 }
 function buildWitness(){
   const s=witnessState();
-  const lighter=witnessActor('lighter','Milo Rell · night lighter',4,[70,18,50]);
+  const lighter=witnessActor('lighter','Milo Rell · night lighter',7,[70,18,50]);
   if(s.age>=28)for(let i=0;i<3;i++)witnessActor('navy'+i,['Shear One','Shear Two','Shear Three'][i],6,[(i-1)*75,70+i*18,500+i*58]);
   return lighter||witnessShip('navy0')||witnessGate();
 }
@@ -41,11 +42,16 @@ function saveWitness(){
 function moveWitness(e,dt){
   const s=witnessState(),{center,side,axis}=witnessFlightPath(),civilian=e.witnessRole==='lighter';
   if(civilian){
-    const at=V.add(center,V.add(V.mul(side,38),V.mul(axis,80)));
-    steerPatrol(e,at,s.age>=35?8:35,dt);return;
+    if(!s.started)return;
+    if(s.age<30){followWingSlot(e,dt,[28,6,93]);return}
+    // Rell complies with the order. Let his existing velocity bleed off.
+    e.thrust=clamp(1-(s.age-30)/1.2,0,1);
+    const damping=Math.exp(-1.3*dt);
+    e.pos=V.add(e.pos,V.mul(e.vel,(1-damping)/1.3));e.vel=V.mul(e.vel,damping);
+    e.roll*=damping;return;
   }
   const i=Number(e.witnessRole.slice(-1)),lighter=witnessShip('lighter'),at=lighter?.pos||center;
-  steerPatrol(e,V.add(at,V.add(V.mul(side,(i-1)*85),V.add(V.mul(axis,145+i*20),[0,32+i*9,0]))),95,dt);
+  steerPatrol(e,V.add(at,V.add(V.mul(side,(i-1)*34),V.add(V.mul(axis,82+i*11),[0,13+i*4,0]))),95,dt);
   if(lighter&&s.age>40){const aim=V.unit(V.sub(lighter.pos,e.pos));e.yaw=Math.atan2(aim[0],aim[2]);e.pitch=Math.asin(aim[1])}
 }
 function witnessLoss(e,playerCredit){
@@ -56,7 +62,7 @@ function witnessLoss(e,playerCredit){
     buildStage(false);save();notify('Civilian lighter lost to your fire. Interception checkpoint restored.');return true;
   }
   const s=witnessState();s.lost.push(e.witnessRole);delete s.ships[e.witnessRole];
-  if(e.witnessRole==='lighter'){s.ending='silence';s.endAge=0}
+  if(e.witnessRole==='lighter'){s.ending='silence';s.lastPosition=e.pos.slice();s.endAge=0}
   else if(s.lost.filter(role=>role.startsWith('navy')).length===3&&!s.ending){s.ending='saved';s.endAge=0}
   save();return true;
 }
@@ -71,7 +77,9 @@ function updateWitness(dt){
   const s=witnessState(),contact=witnessShip('lighter');
   if(!s.started&&!s.ending){
     if(!contact||dist(flight.pos,contact.pos)>1600||transit)return;
-    s.started=true;focusId=objectiveId=contact.id;save();
+    s.started=true;focusId=objectiveId=contact.id;
+    if(flight.auto===contact.id){flight.auto=null;flight.autoMode=null}
+    save();
   }
   s.age+=dt;
   if(s.ending){
@@ -87,4 +95,18 @@ function updateWitness(dt){
   if(next&&s.age>=next[0]){const [speaker,line]=witnessRadio[next[1]];say(line,speaker,1);s.heard++;save()}
   if(s.age>=28&&!s.shipsLaunched){s.shipsLaunched=true;buildWitness();save()}
   if(s.age>=54&&contact&&s.age>=s.volley){witnessVolley(contact);s.volley=s.age+6;save()}
+}
+
+function witnessCameraActive(){
+  const s=p?.mission?.witness;
+  return step()?.kind==='witness'&&p.system==='California'&&s?.started&&!s.manualCamera&&s.age>=28&&
+    !!(witnessShip('lighter')||s.lastPosition);
+}
+function witnessCamera(chase){
+  const s=witnessState(),position=witnessShip('lighter')?.pos||s.lastPosition,{side,axis}=witnessFlightPath();
+  const sweep=clamp((s.age-28)/32,0,1);
+  const eye=V.add(position,V.add(V.mul(axis,-45+7*sweep),V.add(V.mul(side,28+6*sweep),[0,12+sweep*3,0])));
+  const shot=lookAt(eye,V.add(position,V.mul(axis,22)),.90);
+  const enter=smoothStep(clamp((s.age-28)/2.4,0,1)),leave=s.ending?smoothStep(clamp((9-s.endAge)/2.4,0,1)):1;
+  return blendCamera(chase,shot,enter*leave);
 }
