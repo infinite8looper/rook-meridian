@@ -22,6 +22,10 @@ try{
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
  await new Promise(r=>setTimeout(r,500));
+ await evaluate(`keys.add('Tab')`);await new Promise(r=>setTimeout(r,300));
+ const thrustReadout=await evaluate(`updateHUD();({fuel:flight.thruster,text:document.querySelector('#thrusterval').textContent,value:document.querySelector('#thrustermeter').getAttribute('aria-valuenow'),status:document.querySelector('#speedline').textContent})`);
+ assert.ok(thrustReadout.fuel<100&&thrustReadout.fuel>0);assert.equal(thrustReadout.text,Math.ceil(thrustReadout.fuel)+'%');assert.equal(Number(thrustReadout.value),Math.ceil(thrustReadout.fuel));assert.match(thrustReadout.status,/AFTERBURNER/);
+ await evaluate(`keys.delete('Tab');flight.throttle=0;flight.vel=[0,0,0]`);
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
  assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
  if(noPlanetGradients&&!canvasFallback){assert.equal(await evaluate('renderer.planetGradients'),false);assert.equal(await evaluate(`(()=>{const gl=renderer.gl,t=renderer.images.get('art/planet-terran.webp');if(!t)return false;gl.bindTexture(gl.TEXTURE_2D,t);return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR})()`),true);}

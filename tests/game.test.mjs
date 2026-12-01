@@ -550,3 +550,11 @@ test('player docking waits for civilian clearance then starts automatically',()=
 test('destroyed or aborted queue members cannot reserve the corridor indefinitely',()=>{
  const run=game();run(npcPortFixture+`let next=add('traffic','Next',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(next,port);trader.dead=true;updateNpcPort(next,.1)`);assert.equal(run('next.npcPort.phase'),'approach');run('next.retaliating=true;updateNpcPort(next,.1)');assert.equal(run('portCorridorBusy(port)'),false);
 });
+
+
+test('drive HUD exposes cruise countdown during autopilot and disruption time',()=>{
+ const run=game();run(`flight.auto=world[0].id;flight.autoMode='goto';flight.charge=1.23`);assert.match(run('flightDriveStatus()'),/GO TO.*CRUISE CHARGING 1.2s/);run('p.cruiseDisabled=3.1');assert.match(run('flightDriveStatus()'),/CRUISE OFFLINE 4s/);
+});
+test('drive HUD distinguishes low thruster reserve from cruise and lane travel',()=>{
+ const run=game();run('flight.thruster=8;flight.boost=true');assert.match(run('flightDriveStatus()'),/AFTERBURNER.*LOW THRUST/);run('flight.cruise=true');assert.equal(run('flightDriveStatus()'),'CRUISE');run(`transitStart(world.find(e=>e.kind==='lane'))`);assert.equal(run('flightDriveStatus()'),'TRADE LANE');
+});

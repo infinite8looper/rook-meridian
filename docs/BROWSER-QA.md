@@ -128,3 +128,11 @@ Tests cover approach position/velocity continuity, hidden berth state, new manif
 ## Docking corridor queues
 
 Tests cover ordered civilian arrivals, hidden departure waits, automatic player hold/clearance and cleanup of destroyed or aborted reservations. The campaign objective-flow tests now advance simulation while awaiting docking clearance. Browser smoke places a civilian on approach before requesting player docking, checks the waiting state, then observes station arrival. Queueing is per port rather than per authored physical berth; player departures retain priority because docked gameplay pauses exterior simulation.
+
+## Flight reserves and drive status
+
+The flight HUD now includes a purple thruster reserve bar and percentage. Cruise charge and disruption countdowns remain visible alongside autopilot status. Low reserve is identified below 15% outside cruise, charging and transit. Reserve meters expose their current percentage through ARIA progressbar attributes.
+
+The browser checks hold the real afterburner input, observe reserve consumption, and compare the displayed percentage and accessible value against simulation state. Both WebGL and Canvas checks pass. Simulation tests cover autopilot charging, disruption countdown, low reserve and lane status. Desktop (1440 × 900) and compact (900 × 650) layouts were visually inspected; the compact countdown wraps without overlapping other controls. The screenshot uses controlled reserve/charge values to demonstrate both readouts, rather than an organically timed flight state.
+
+![Thruster reserve and cruise countdown](screenshots/flight-reserves.png)

@@ -36,7 +36,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 
-The in-game flight manual includes gamepad controls and weapon-mount bindings.
+The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
 ## Current content
 
@@ -63,6 +63,8 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 Captured from the expansion branch in Chrome at 1440 × 900 after restoring the stylesheet.
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)
+
+![Thruster reserve and cruise charging status](docs/screenshots/flight-reserves.png)
 
 ![Waystation Nine concourse](docs/screenshots/port.png)
 
