@@ -8,7 +8,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index
  const cached=r.cache.get(k)?.m;if(!cached||plume<=0)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  for(let s of sockets){let base=V.add(pos,V.add(V.mul(basis[0],s.x*scale),V.add(V.mul(basis[1],s.y*scale),V.mul(basis[2],s.z*scale))));for(let i=0;i<4;i++){let tail=V.add(base,V.mul(basis[2],-i*.15*scale*plume));r.glow(tail,i?'#fc8145':'#fff0bd',scale*(s.r||.12)*(6-i*.8)*Math.min(1,Math.sqrt(plume)))}}
 }
-function regionArt(){let house=sys().house.toLowerCase();return p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+function regionArt(){let house=sys().house.toLowerCase();return p.system==='Alaska'?'frostline':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);r.begin(camera,'art/sky-'+regionArt()+'.webp',sys().color||'#3b769c',prefs.quality);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.oreFrame!==undefined){
@@ -36,7 +36,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
  case 'beckfordDebris':r.mesh('beckford-fragment-'+e.part,()=>Landmarks.collectionStation(e.part),e.pos,e.scale,rot);break;
- case 'station':if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&expeditionLeg()==='kesselFerry'&&expeditionState().phase==='reveal'){
+ case 'station':if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'){
    const age=expeditionState().age,progress=smoothStep(clamp(age/7,0,1));
    r.mesh('h37#617975',()=>imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),e.pos,e.scale,rot,0,'#ffffff',null,0,2.8-5.6*progress);if(progress>.88)drawDefenseBattery(e,r,t);break;
   }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
@@ -51,12 +51,13 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'rock':if(e.fieldRock&&range>(fallback?2800:8500))break;r.mesh((e.ice?'ice':'r')+e.model,()=>Models.rock(e.model+11,e.ice),e.pos,e.scale,V.basis(e.yaw+t*e.spin,e.yaw*.5),3);break;
  case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.archFeed!==undefined){r.mesh('arch-feed',Landmarks.yardBattery,e.pos,e.scale,rot);r.mesh('arch-field-emitter',Landmarks.archCoil,V.add(e.pos,[0,6,0]),1,rot);r.glow(V.add(e.pos,[0,17,0]),'#91c7ff',4);break}
+ if(e.rescueDish){r.mesh('wake-tracker',Landmarks.trackingDish,e.pos,e.scale,V.basis(e.yaw+t*.06,.46));break}
  if(e.kesselHull){
   drawShip(39,e.pos,e.scale,rot,null,0);
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
- if(e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25);drawDefenseBattery(e,r,t);break}
+ if(e.rescueCapital||e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25);drawDefenseBattery(e,r,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag&&e.health<e.maxHealth*.8){

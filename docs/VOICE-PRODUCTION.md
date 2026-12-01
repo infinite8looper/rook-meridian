@@ -161,4 +161,8 @@ Listen to Onda’s private briefing in game, then compare the governor asking ab
 
 ## The Directorate extraction
 
-Greta Vahl, Marta Seifert and Anja Reiss have distinct synthetic voices. The extraction adds 95 prerecorded lines across the rooms, radio traffic, alternate outcomes and return visits. A separate recording covers the Ilex counterfoil. The active catalog contains 1,111 recordings across 48 identities. The market conversation played at native speed in Chrome, including Hasumi’s call carried over from the flight and Greta’s response when Rook withdrew his hand. [Listen to the cast](voice-review.html)
+Greta Vahl, Marta Seifert and Anja Reiss have distinct synthetic voices. The extraction adds 95 prerecorded lines across the rooms, radio traffic, alternate outcomes and return visits. A separate recording covers the Ilex counterfoil. The Chapter Ten catalog contained 1,111 recordings across 48 identities. The market conversation played at native speed in Chrome, including Hasumi’s call carried over from the flight and Greta’s response when Rook withdrew his hand. [Listen to the cast](voice-review.html)
+
+## The presidential rescue
+
+Chapter Eleven has 80 prerecorded dialogue lines for the carrier, the Badlands, the prison visit and the return flight. Chancellor Vey has a [new reference take](voice-auditions/supporting-cast/chancellor-vey.mp3). The ship computer has a separate discovery reading for the Ward Transfer Spool. The installed catalog now contains 1,182 lines across 49 identities. A Chrome audio run played all 16 lines of the infirmary scene at native speed and checked each caption against the active line. [Review the installed recordings](voice-review.html)

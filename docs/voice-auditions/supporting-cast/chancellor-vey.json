@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1239746561,
+  "record": {
+    "key": "Chancellor Vey\nYour secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important.",
+    "line": "Your secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important.",
+    "speaker": "Chancellor Vey",
+    "text": "Your secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Chancellor Vey",
+      "slot": 3324090529,
+      "direction": "A soft, unhurried male German-accented English voice around fifty. Precise, intimate, hospitable delivery. He has become accustomed to other people falling quiet."
+    },
+    "audition_seed": 1239746561
+  }
+}

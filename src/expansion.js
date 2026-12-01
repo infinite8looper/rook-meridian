@@ -134,3 +134,15 @@ const warClaim={id:'veil-war-counterfoil',name:'Gas Fleet Counterfoil',system:'S
  lore:'An insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.'};
 Universe.artifacts.push(warClaim);
 Universe.goods.push({name:warClaim.name,base:warClaim.base,supply:[],demand:['Rheinland','Kusari'],artifact:true,description:warClaim.lore});
+
+Universe.ships.push({...Universe.ships[6],name:'Morrowglass',registry:'Morrowglass',model:46,maker:'Juneau experimental works',role:'Gate interceptor',
+ yards:['Juneau Shipyard','Buffalo Base'],hull:318,shield:235,speed:115,turn:1.74,cargo:19,mounts:4,turrets:0,weaponClass:8,
+ repairCapacity:20,price:57800,livery:'#87729d',expansion:true,
+ description:'A long instrument nose sits between two swept cooling vanes. Juneau built the first three around the Choir emitters recovered at the gate. The Badlands yard fits the same airframe with civilian sockets.'});
+Universe.guns.push({name:'Afterimage',registry:'Afterimage',yards:['Juneau Shipyard','Buffalo Base'],kind:'nomad',tier:8,price:22300,
+ damage:55,shieldDamage:32,energy:17,rate:2.3,range:1080,projectileSpeed:100000,color:'#b9a3ff',beam:true,beamWidth:.44,beamLife:.23,expansion:true,
+ description:'A violet Choir beam fed through a human-built capacitor. The bright trace hangs in the eye after the emitter cuts off. It draws enough current to make sustained fire difficult.'});
+const wardSpool={id:'frostline-ward-spool',name:'Ward Transfer Spool',system:'Alaska',pos:[-10250,-390,-27600],model:1,base:7200,
+ lore:'A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.'};
+Universe.artifacts.push(wardSpool);
+Universe.goods.push({name:wardSpool.name,base:wardSpool.base,supply:[],demand:['Liberty','Kusari'],artifact:true,description:wardSpool.lore});

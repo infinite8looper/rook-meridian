@@ -200,24 +200,20 @@
         action("expedition","Find the Vigil carrier in Tidehaven and land with von Kessel.","",{"expedition":"kesselFerry","kessel":true,"system":"Hamburg"}),
         action("dock","Deliver the construction plans on the flight deck.","",{"kesselRoom":"deck","system":"Hamburg","targetName":"Battleship Night Ferry","carrier":true})
       ], []),
-    mission(11, "Into Alaska", "Alaska", "Zone 21 · Prison Station Mitchell",
-      "President Ivers is a prisoner. Strider's loyalists and the Order are opening the forbidden approach to Alaska for one rescue flight.", 19300,
-      [
-        say("Kade", "Buffalo Base gave shelter to every Liberty officer who refused the new orders. Quite a place for a reunion, Captain.", "station"),
-        say("Strider", "They'd tear down their own flag to get at Ivers. Let's get her out before they do.", "convoy"),
-        say("Ward", "I've got your wing again, Rook. Feels almost like a proper job.", "ship")
-      ],
-      [
-        action("kill", "Disable the tracking satellite.", "Kade — That satellite can see the Night Ferry through her cloak. Knock it out.", {count:1,targetType:"platform",enemyName:"Tracking satellite"}),
-        action("kill", "Clear the defense wing at the Alaska gate.", "Strider — Kade's breaking the gate lock. Put yourself between her and those guns.", {count:4,enemyName:"Compromised Liberty fighter"}),
-        action("dock", "Board Prison Station Mitchell.", "Kade — Her cell is at Mitchell. I'll take the security team in.", {targetName:"Prison Station Mitchell"}),
-        action("escort", "Cover the president's escape convoy.", "Strider — Keep going. My ship will clear the gate. See the president home.", {targetName:"Presidential transport"})
-      ],
-      [
-        say("Kade", "The convoy is through. Strider didn't come back with it.", "battle"),
-        say("President Ivers", "He gave me his seat at the table. I intend to use it.", "ship"),
-        say("Orrel", "We have the president. Now we find out what this artifact can do.", "gate")
-      ]),
+    mission(11, "Into Alaska", "Hamburg", "Night Ferry · Badlands · Prison Station Mitchell",
+      "A laundry ticket bearing President Ivers’s signature has reached Night Ferry. Orrel wants to speak to Rook and Kade aboard the carrier.", 0, [], [
+        action("dock","Meet Orrel on the carrier flight deck.","",{system:"Hamburg",targetName:"Battleship Night Ferry",carrier:true,briefing:"president",rescueRoom:"brief"}),
+        action("expedition","Fly with Kade and Ward to the Badlands hole.","",{system:"Hamburg",expedition:"rescueDeparture",president:true}),
+        action("expedition","Clear the ambush and land at Buffalo Base.","",{system:"New York",expedition:"rescueAmbush",president:true}),
+        action("dock","Find Strider at the repair berth.","",{system:"New York",targetName:"Buffalo Base",rescueRoom:"roster"}),
+        action("expedition","Join Kade and Ward at the short passage.","",{system:"New York",expedition:"rescueShortcut",president:true}),
+        action("expedition","Disable the listening station and reach Strider’s attack group.","",{system:"New York",expedition:"rescueFence",president:true}),
+        action("expedition","Cover the cruisers on the flight to Prison Station Mitchell.","",{system:"Alaska",expedition:"rescuePrison",president:true}),
+        action("dock","Join Kade inside the visitors’ ward.","",{system:"Alaska",targetName:"Prison Station Mitchell",rescueRoom:"ward"}),
+        action("expedition","Protect the evacuation and bring the president through the gate.","",{system:"Alaska",expedition:"rescueEscape",president:true}),
+        action("expedition","Escape the pursuit and dock aboard Night Ferry.","",{system:"New York",expedition:"rescueHome",president:true}),
+        action("dock","Meet President Ivers on the carrier.","",{system:"New York",targetName:"Battleship Night Ferry",carrier:true,rescueRoom:"report"})
+      ], []),
     mission(12, "The Nomad Power Cell", "Omicron Beta", "Nomad lair · unstable jump hole",
       "Quill and Senet need a living Nomad power source. The Night Ferry has found a lair reachable through an unstable jump hole.", 21400,
       [

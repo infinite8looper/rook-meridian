@@ -42,18 +42,18 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 58 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 18 dedicated turrets, and 13 secondary launchers.
-- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 15 unique recoverable artifacts with a persistent discovery archive.
+- 59 ship configurations (including regional refits using existing hull geometry), 193 forward weapons, 18 dedicated turrets, and 13 secondary launchers.
+- Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 1,111 prerecorded Qwen3 dialogue clips across 48 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 1,182 prerecorded Qwen3 dialogue clips across 49 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 1,111 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 48 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 1,182 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 49 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -61,7 +61,7 @@ In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner
 
 **Ashby** starts with an invitation to the Hearth arrivals bar. You can fly there from Foundry or take local contracts first. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Fly to the Red Mesa gate with Ward and take up the customs watch beside the trade lane. Select arriving ships and press **O** within 700 m to inspect cargo and papers. When Ward gives the order, follow the gray fighter and fire from behind to disable its drive. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the lane to Verdant Reach, cover its life-support sections against two flights of raiders, and listen for the tug crew’s tracker coordinates. Shadow the tagged Marram through the Brasswater field to a second freighter. Four pickets cover the transfer. When the border wing arrives and Ashby breaks away, follow his Lurcher to the jump hole or interrupt his cruise drive. Tractor his ejection pod from the spot where his ship goes down. A live prisoner pod occupies one cargo unit. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. At the border, wait for control to match Ashby’s beacon to your docket. Kade changes the rendezvous to Slate Reach Command. Take the first lane to Juniper Reach and fight alongside two patrol sections when Ashby’s old associates come for him. The next lane takes you to the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth.
 
-The original-inspired campaign has rebuilt encounters through Chapter Ten. Chapters Eleven through Thirteen still use short prototype missions. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
+The original-inspired campaign has rebuilt encounters through Chapter Eleven. Chapters Twelve and Thirteen still use short prototype missions. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
 
 See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
@@ -280,6 +280,22 @@ Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of
 ![Night Ferry uncovering her hull and firing on the pursuit cruiser](docs/screenshots/kessel-ferry.webp)
 
 Return to the market when you can. Marta leaves a letter, and Emil remembers what Rook told him at the scales.
+
+### The presidential rescue · Chapter Eleven
+
+A laundry ticket reaches Night Ferry with President Ivers’s signature on it. In the Badlands repair berth, Strider explains how his crew disappeared from the naval register. Ask about the missing sailors or the nurse who got the ticket out. Rook remembers the answer when he meets the president again.
+
+| Strider’s repair berth | The listening station |
+| --- | --- |
+| ![Rook and Strider talking about the crew nameplates in the Badlands](docs/screenshots/frostline-roster.webp) | ![The player firing on the tracking dish under its gun platforms](docs/screenshots/frostline-dish.webp) |
+
+Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
+
+| The visitors’ ward | Greyfin at the gate |
+| --- | --- |
+| ![Ivers testing the chancellor’s story through the infirmary glass](docs/screenshots/frostline-ward.webp) | ![The Greyfin making its final approach between two Choir capital ships](docs/screenshots/frostline-sacrifice.webp) |
+
+On the way out, three evacuation boats make separate runs through the gate. Keep the convoy covered until the last boat is clear. Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
 
 ### Earlier gameplay captures
 
