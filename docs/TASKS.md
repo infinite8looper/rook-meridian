@@ -89,4 +89,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fail warrants on expiry, search-area departure and player incapacitation.
 - [x] Show countdowns and secured prisoner cargo.
 - [ ] Visually verify warrant encounters, tractor recovery and delivery.
-- [ ] Add contraband destruction and multi-system procedural chains.
+- [x] Add contraband destruction and multi-system procedural chains.
+
+## Cross-system contract pass
+
+- [x] Add destruction-only contraband caches with persisted completion counts.
+- [x] Add outward scan/combat/return chains and per-stage system routing.
+- [x] Route warrants and contraband contracts to neighboring systems and back.
+- [x] Require the named return berth and normal travel for job contracts.
+- [x] Validate generated stage routes and return berths across all systems.
+- [ ] Visually play-test full outbound/return chains and cache destruction.

@@ -60,7 +60,8 @@ function makeEnemy(pos,mission=false,i=0,spec=null){let lev=(p.mission?.source==
  e.shieldType=['graviton','molecular','positron'][hash(e.faction||e.name)%3];if(!mission&&hash(e.name+e.id)%3===0)e.laneTarget=world.find(q=>q.kind==='lane'&&dist(q.pos,e.pos)<650)?.id;e.maxHealth=e.health;e.yaw=flight.yaw+Math.PI;return e}
 function routeTarget(){let path=systemPath(p.system,routeEnd);return path.length>1?world.find(e=>e.destination===path[1]):null}
 function buildStage(announce=true){world=world.filter(e=>!e.mission);objectiveId=null;stageTime=0;ringTime=0;let m=p.mission,d=currentDef(),st=step();if(!m||!d||!st){if(routeEnd){const g=routeTarget();if(g)focusId=g.id}return}
- if(p.system!==m.system){routeEnd=m.system;let g=routeTarget();if(g)focusId=objectiveId=g.id;return}
+ m.system=st.system||d.system||m.system;
+ if(p.system!==m.system){routeEnd=m.system;let g=routeTarget();if(g)focusId=objectiveId=g.id;if(announce)say('Assignment route set. Travel to '+m.system+'.');return}
  if(routeEnd===p.system)routeEnd=null;
  let n=(st.count||1)-m.n,e=buildSpecialContract(st);
  if(st.kind==='kill'){for(let i=0;i<Math.min(n,7);i++){let en=makeEnemy(forwardPoint(230+i*55,(i%2?1:-1)*(i*35+12),i%2?18:-5),true,i,st);if(!e)e=en}}
@@ -68,16 +69,16 @@ function buildStage(announce=true){world=world.filter(e=>!e.mission);objectiveId
  if(st.kind==='salvage'){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true});if(!e)e=pod}}
  if(st.kind==='escort'){e=add('escort',st.targetName||'Convoy leader',forwardPoint(155,4,0),{r:13,scale:5.2,model:7,yaw:flight.yaw,pitch:flight.pitch,mission:true,health:150,maxHealth:150,progress:0});e.axis=V.basis(e.yaw,e.pitch)[2];if(p.chapter>0||m.source==='job')makeEnemy(forwardPoint(310,90,35),true,1)}
  if(st.kind==='race'){const total=st.count||6;let j=m.n;let base=V.basis(flight.yaw,flight.pitch);for(let i=j;i<total;i++){let k=i-j+1;let way=forwardPoint(225*k,Math.sin(k*1.1)*Math.min(85,k*28),Math.sin(k*.9)*32);let ring=add('ring',(st.targetName||'Race gate')+' '+(i+1)+' / '+total,way,{r:45,scale:18,mission:true,seq:i,yaw:flight.yaw});if(!e)e=ring}ringTime=Math.max(24,(total-j)*8.5);if(e&&p.slot==='classic'&&m.index===5){const rival=add('racer','Dexter Hovis',forwardPoint(16,-23,6),{model:2,scale:2.4,r:7,mission:true,seq:j,yaw:flight.yaw});rival.finish=total}}
- if(st.kind==='dock'){e=world.find(x=>x.name===st.targetName)||world.find(x=>x.kind==='station')}
+ if(st.kind==='dock'){e=world.find(x=>x.name===st.targetName)||(m.source==='story'?world.find(x=>x.kind==='station'):null)}
  if(e){objectiveId=focusId=e.id}
  if(announce){say(st.radio||st.text);notify(st.text,3500)}
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
- p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.system,def:source==='job'?d:null};log('Accepted · '+d.title);if(p.system!==d.system)routeEnd=d.system;save();
+ p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};log('Accepted · '+d.title);if(p.system!==d.system)routeEnd=d.system;save();
  const depart=()=>{if(port){stationTransition('launch',port,()=>{finishLaunch();buildStage(true);save()})}else{enterFlight();buildStage(true);save()}};
  if(source==='story')playScene(d.scenes,d,depart);else depart();
 }
-function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.system!==p.system)return;m.n++;if(m.n<(st.count||1)){const next=nearest(world.filter(e=>e.mission&&!e.dead&&(st.kind==='race'?e.kind==='ring'&&e.seq===m.n:st.kind==='salvage'?e.kind==='salvage':e.kind==='enemy')));if(next)focusId=objectiveId=next.id;else buildStage(false);save();return}
+function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||m.system!==p.system)return;m.n++;if(m.n<(st.count||1)){const next=nearest(world.filter(e=>e.mission&&!e.dead&&(st.kind==='race'?e.kind==='ring'&&e.seq===m.n:st.kind==='contraband'?e.contraband:st.kind==='salvage'?e.kind==='salvage':e.kind==='enemy')));if(next)focusId=objectiveId=next.id;else buildStage(false);save();return}
  m.step++;m.n=0;delete m.remaining;if(m.step<d.steps.length){flight.auto=null;buildStage(true);save();return}
  const wasStory=m.source==='story';p.mission=null;p.credits+=d.reward;changeReputation(m.employer||d.employer||sys().house,7,'Contract completed');if(wasStory)p.chapter++;else p.contracts++;log('Completed · '+d.title+' · '+num(d.reward)+' cr');world=world.filter(e=>!e.mission);objectiveId=null;sound('reward');save();
  const end=()=>{notify('Mission complete · '+num(d.reward)+' credits',4500);if(p.port)stationPage('dispatch');else enterFlight()};
@@ -90,7 +91,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
 function arrive(dest){if(dest!==p.system&&p.mission?.source==='job'&&p.system===p.mission.system&&['assassinate','capture'].includes(step()?.kind))failContract('Search area abandoned before the warrant was secured.');p.system=dest;p.port=null;p.loc=null;if(!p.visited.includes(dest))p.visited.push(dest);if(routeEnd===dest)routeEnd=null;spawnLocal();enterFlight();if(p.mission?.system===dest)buildStage(true);else{let g=routeTarget();if(g)focusId=g.id;say('Jump complete. '+dest+' traffic control online.')}save()}
 function dockAt(e){flight.auto=null;flight.cruise=false;p.port=e.name;flight.vel=[0,0,0];p.shield=maxShield();log('Docked · '+e.name);sound('dock');
- if(p.mission?.system===p.system&&step()?.kind==='dock'&&(!obj()||e.id===objectiveId)){progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
+ if(p.mission?.system===p.system&&step()?.kind==='dock'&&(p.mission.source==='job'?e.name===step().targetName:(!obj()||e.id===objectiveId))){progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
 function launch(){const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
 function finishLaunch(){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;enterFlight(true);buildStage(false);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
@@ -102,7 +103,7 @@ function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify(
  case 'gate':case 'hole':case 'lane':transitStart(e);break;
  case 'wreck':searchWreck(e);break;
  case 'beacon':sound('scan');e.dead=true;flight.auto=null;progressStage();break;
- case 'salvage':if(e.prisoner){recoverPrisoner(e);break}if(e.mission){tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else if(load()<holdSize()){tractorEffect(e);e.dead=true;p.cargo[e.good]=(p.cargo[e.good]||0)+1;sound('tractor');notify('Tractored · '+e.good);save()}else notify('Cargo hold full');break;
+ case 'salvage':if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else if(load()<holdSize()){tractorEffect(e);e.dead=true;p.cargo[e.good]=(p.cargo[e.good]||0)+1;sound('tractor');notify('Tractored · '+e.good);save()}else notify('Cargo hold full');break;
  case 'traffic':case 'escort':case 'enemy':navigate(e);break;
  case 'rock':notify('Fire on the asteroid to release ore');break;
  case 'ring':if(!auto)navigate(e);break;
@@ -194,8 +195,8 @@ function updateFlight(dt){
  if(step()?.kind==='race'&&p.system===p.mission.system){ringTime-=dt;if(ringTime<=0){p.mission.n=0;buildStage(false);notify('Time expired. Course reset.',2600)}}
  for(let b of bolts){if(b.age>=b.ttl)continue;let old=b.pos;b.age+=dt;let lock=b.who==='player'?getE(b.lock):getE(b.victim);if(b.track&&b.who==='enemy'&&b.victim&&(!lock||lock.dead))b.track=0;if(b.track&&(b.who==='enemy'||lock)){let dst=lock?.pos||f.pos;const ax=V.unit(V.mix(V.unit(b.vel),V.unit(V.sub(dst,b.pos)),clamp(b.track*dt,0,1)));b.vel=V.mul(ax,b.speed)}b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(b.pos,V.mul(b.vel,dt));
   if(b.who==='enemy'){const npc=getE(b.victim);if(npc&&['enemy','traffic'].includes(npc.kind)&&!npc.dead&&segmentGap(old,b.pos,npc.pos)<npc.r){b.age=b.ttl;hurt(npc,b.damage,b.shieldDamage,b.weaponKind,false);continue}const lane=world.find(e=>e.kind==='lane'&&laneSegmentHit(old,b.pos,e));if(lane){damageLane(lane,b.damage);b.age=b.ttl;continue}if(escort&&!escort.dead&&segmentGap(old,b.pos,escort.pos)<escort.r){b.age=b.ttl;escort.health-=b.damage;if(escort.health<=0){buildStage(true);notify('Convoy lost. Formation checkpoint restored.')}continue}if(segmentGap(old,b.pos,f.pos)<6.5){b.age=b.ttl;takeHit(b.damage,b.weaponKind)}}
-  else{for(let e of world){if(e.dead||!['enemy','rock','traffic','lane','hazard','station','planet'].includes(e.kind))continue;if(e.kind==='lane'?!laneSegmentHit(old,b.pos,e):segmentGap(old,b.pos,e.pos)>e.r+(prefs.assist?3:1))continue;b.age=b.ttl;
-    if(e.kind==='lane')damageLane(e,b.damage);else if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e)}else if(e.kind==='enemy'){if(b.disrupt)e.slow=6;hurt(e,b.damage,b.shieldDamage,b.weaponKind)}
+  else{for(let e of world){if(e.dead||(!e.contraband&&!['enemy','rock','traffic','lane','hazard','station','planet'].includes(e.kind)))continue;if(e.kind==='lane'?!laneSegmentHit(old,b.pos,e):segmentGap(old,b.pos,e.pos)>e.r+(prefs.assist?3:1))continue;b.age=b.ttl;
+    if(e.contraband)damageContraband(e,b.damage);else if(e.kind==='lane')damageLane(e,b.damage);else if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e)}else if(e.kind==='enemy'){if(b.disrupt)e.slow=6;hurt(e,b.damage,b.shieldDamage,b.weaponKind)}
     else if(e.kind==='rock'){e.hp=(e.hp??26)-b.damage;burst(e.pos,'#bf9877',5,21);if(e.hp<=0){e.dead=true;let ore=U.goods.find(v=>v.name===e.good)||U.goods[0];for(let i=0;i<e.ore;i++)add('salvage',ore.name+' fragment',V.add(e.pos,[i*5,0,0]),{good:ore.name,r:3,scale:2});notify('Ore released · B to tractor')}}
     else if(e.kind==='traffic'){hurt(e,b.damage,b.shieldDamage,b.weaponKind)}break}}
  }

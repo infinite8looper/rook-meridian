@@ -2,8 +2,9 @@
 let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
- for(const e of world){if(e.dead||!['enemy','rock','traffic','station','planet','wreck','lane','hazard'].includes(e.kind))continue;const t=e.kind==='lane'?laneRayHit(origin,axis,e):raySphere(origin,axis,e.pos,e.r);if(t!==null&&t<range){range=t;hit=e}}
+ for(const e of world){if(e.dead||(!e.contraband&&!['enemy','rock','traffic','station','planet','wreck','lane','hazard'].includes(e.kind)))continue;const t=e.kind==='lane'?laneRayHit(origin,axis,e):raySphere(origin,axis,e.pos,e.r);if(t!==null&&t<range){range=t;hit=e}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
+ if(hit?.contraband)damageContraband(hit,spec.damage);
  if(hit?.kind==='lane')damageLane(hit,spec.damage);
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
  if(hit?.kind==='enemy')hurt(hit,spec.damage,spec.shieldDamage,spec.kind);

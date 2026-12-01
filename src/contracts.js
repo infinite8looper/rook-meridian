@@ -1,6 +1,6 @@
 'use strict';
 // Contract state lives on the pilot so rebuilding a system cannot reset its clock or target outcome.
-function buildSpecialContract(st){const m=p.mission;if(!['assassinate','capture'].includes(st.kind))return null;
+function buildSpecialContract(st){const m=p.mission;if(st.kind==='contraband'){let first=null;for(let i=m.n;i<(st.count||3);i++){let pod=add('salvage','Contraband cache '+(i+1),forwardPoint(270+i*65,(i%2?1:-1)*35,10),{r:6,scale:3,mission:true,contraband:true,health:30});first=first||pod}return first}if(!['assassinate','capture'].includes(st.kind))return null;
  if(m.targetDown&&st.kind==='capture')return spawnPrisoner(m.podPosition||forwardPoint(220));
  m.remaining=m.remaining??(st.timeLimit||150);
  const leader=makeEnemy(forwardPoint(370,0,8),true,0,{enemyName:st.targetName||'Wanted flight leader'});leader.contractTarget=true;
@@ -20,3 +20,5 @@ function failContract(reason){if(p.mission?.source!=='job')return false;changeRe
 function updateContract(dt){const m=p.mission;if(m?.source!=='job'||!['assassinate','capture'].includes(step()?.kind)||p.system!==m.system)return;
  if(!Number.isFinite(m.remaining))return;m.remaining=Math.max(0,m.remaining-dt);if(m.remaining<=0)failContract(m.targetDown?'Prisoner life support expired.':'The wanted pilot escaped the search area.');
 }
+
+function damageContraband(e,damage){if(!e?.contraband||e.dead||step()?.kind!=='contraband'||p.mission?.system!==p.system)return;e.health-=damage;if(e.health>0)return;e.dead=true;burst(e.pos,'#ffb56c',18,40);sound('explosion');progressStage()}

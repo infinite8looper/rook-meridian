@@ -40,7 +40,7 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings.
 ## Current content
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
-- Two 13-chapter campaigns and ten contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, and prisoner recovery.
+- Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
 - 52 ship configurations (including regional refits using existing hull geometry), 188 forward weapons, 12 dedicated turrets, and 12 secondary launchers.
 - Four beam-weapon families, visible tractor tethers, eight expedition trade goods, and 12 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
