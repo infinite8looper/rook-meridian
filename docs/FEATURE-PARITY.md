@@ -220,3 +220,9 @@ Remaining work includes per-hull hardpoint review, smooth articulated turret bas
 ## Weapon mount articulation
 
 The mounted variant of each gun omits its dealer-display mounting shoe. A separate pedestal stays aligned with the hull, a yoke turns in the hull plane, and the barrel follows the firing solution and recoils independently. Ventral mounts invert their mounting orientation. A banked or vertically aiming ship retains a finite orthonormal weapon basis. Dealer inspection models retain their complete static assembly.
+
+## Smooth player weapon tracking
+
+Player mounts now track in hull-relative yaw/pitch using time-based damping. Forward mounts stay inside their existing 60-degree cone; dorsal/ventral turrets retain their existing hemisphere limits. Rear-heading wrap takes the short turn, and pitch bases remain well-defined near vertical aim. Projectiles and beams use the current rendered barrel axis rather than instantly pointing at the desired target while the mesh catches up. Tracking state advances with flight simulation and pauses with menus.
+
+Recoil adds overlapping pulses instead of resetting a barrel to rest on each shot. This preserves barrel position at a repeat shot and settles after firing stops; the same recoil helper is used for NPC weapons. NPC aim tracking still uses last-fired direction, and per-hull joint limits and original tracking-speed tuning remain unfinished.

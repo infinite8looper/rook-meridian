@@ -182,3 +182,9 @@ Tests verify forward-cone rejection, forward fire, rear turret-only firing, disr
 Weapons now draw separate fixed bases, yaw yokes and aiming/recoiling barrels. Tests record the actual mesh transforms to verify that bases/yokes remain at the attachment point while the barrel recoils, and that yaw remains in the hull plane. Orthonormal-basis tests cover banked ships, vertical aim and ventral mounts. All 248 tests and the static build pass. A close WebGL view with elevated aim and one barrel at mid-recoil was visually inspected. Mechanical limits and smoothed tracking still need further work.
 
 ![Articulated weapon mounts](screenshots/articulated-weapons.png)
+
+## Smooth mounted aim and rapid-fire recoil
+
+252 tests pass, including 30/60/144 Hz convergence, shortest rear-heading turns, forward/turret limits, projectile-to-barrel alignment, and continuous overlapping recoil. The existing aft-turret test now allows its mount to turn before asserting aft fire; it still verifies that forward guns cannot fire through the hull. Static build passes.
+
+A live Chrome loop with a fixed aim point produced successive mount-yaw samples of approximately 0.388, 0.445, 0.474 and 0.482 radians, converging without a reversal. Timer scheduling is not a frame-rate measurement; this confirms runtime state progression rather than perceived smoothness on all hardware.

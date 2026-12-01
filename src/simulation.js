@@ -118,9 +118,9 @@ function weaponArcAllows(axis,turret,slot){return turret?V.dot(axis,flight.direc
 function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame();let fired=false,warm=false;
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
  for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>ship().weaponClass||i>=(turret?ship().turrets:ship().mounts)||!weaponEnabled(key)||(timers[key]||0)>simTime||flight.energy<g.energy)continue;
- const origin=playerMountPose(i,turret,g,frame).muzzle;
- const solution=aimAt(frame,g,origin),axis=V.unit(V.sub(solution.hit,origin));if(!weaponArcAllows(axis,turret,i))continue;
- flight.mountFired=flight.mountFired||{};flight.mountFired[key]=simTime;flight.energy-=g.energy;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600,distance=Math.min(g.range,dist(solution.hit,origin)),endpoint=V.add(origin,V.mul(axis,distance));
+ const mountPose=playerMountPose(i,turret,g,frame),origin=mountPose.muzzle;
+ const solution=aimAt(frame,g,origin),desired=V.unit(V.sub(solution.hit,origin)),axis=mountPose.axis;if(!weaponArcAllows(desired,turret,i)||!weaponArcAllows(axis,turret,i))continue;
+ markMountFired(flight,key);flight.energy-=g.energy;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600,distance=Math.min(g.range,dist(solution.hit,origin)),endpoint=V.add(origin,V.mul(axis,distance));
  if(g.beam)fireBeam(origin,axis,g,key);else launchBolt(origin,V.mul(axis,speed),{ttl:distance/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint});fired=true;warm=warm||g.kind==='plasma'}}
  if(fired)sound(warm?'plasma':'laser')}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
@@ -177,7 +177,7 @@ function updateFlight(dt){
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  f.pos=V.add(f.pos,V.mul(f.vel,dt));updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
- updateShieldRecovery(dt);
+ updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  updateLocalWorld(dt);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy').length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
