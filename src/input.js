@@ -19,42 +19,63 @@ document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.ma
  else if(code==='Escape'){e.preventDefault();if(!e.repeat)back()}else if(['ArrowDown','ArrowRight','ArrowLeft','ArrowUp'].includes(code)){e.preventDefault();moveMenu(['ArrowUp','ArrowLeft'].includes(code)?-1:1)}else if(code==='Enter'&&!items().includes(document.activeElement)){e.preventDefault();focusedClick()}
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
-let flightPointer=null;
+let flightPointer=null,mousePointer=false;
 const flightPanel='button,.deck-glass,.deck-center,.tele,.gear,.obj,.targetpanel,.comms';
 function pointFlightMouse(e){
  const r=ui.getBoundingClientRect();mouse.x=clamp(2*(e.clientX-r.left)/r.width-1,-1,1);mouse.y=clamp(2*(e.clientY-r.top)/r.height-1,-1,1);mouse.inside=true;
 }
 function readFlightButtons(buttons){
+ if((buttons&2)&&!mouse.fire)mouse.firePressed=true;
  const wasSteering=mouse.steer;mouse.steer=!!(buttons&1);mouse.fire=!!(buttons&2);
  if(mouse.steer&&!wasSteering)pickUnderPointer();
 }
-function resetFlightPointer(){
- const id=flightPointer;flightPointer=null;mouse.steer=false;mouse.fire=false;
+function resetFlightPointer(keepPress=false){
+ if(!keepPress)mouse.firePressed=false;
+ const id=flightPointer;flightPointer=null;mousePointer=false;mouse.steer=false;mouse.fire=false;
  if(id!==null&&ui.hasPointerCapture(id))ui.releasePointerCapture(id);
 }
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
  if(mode!=='flight'||flightPointer!==null||!(e.buttons&3)||e.target.closest(flightPanel))return;
- e.preventDefault();flightPointer=e.pointerId;ui.setPointerCapture(e.pointerId);stick.active=false;
+ mousePointer=e.pointerType==='mouse';
+ // Keep native mouse button transitions available during a captured drag.
+ if(!mousePointer)e.preventDefault();
+ flightPointer=e.pointerId;ui.setPointerCapture(e.pointerId);stick.active=false;
  pointFlightMouse(e);readFlightButtons(e.buttons);
 });
-ui.addEventListener('pointermove',e=>{
+for(const event of ['mousedown','mouseup'])addEventListener(event,e=>{
+ if(mode!=='flight'||!mousePointer)return;
+ readFlightButtons(e.buttons);
+ if(event==='mousedown')e.preventDefault();
+});
+addEventListener('pointermove',e=>{
  if(mode!=='flight')return;
  if(flightPointer!==null){
   if(flightPointer!==e.pointerId)return;
+  if(mousePointer&&!(e.buttons&3)){resetFlightPointer(true);return;}
   pointFlightMouse(e);
   // A chord change is a pointermove until the last physical button is up.
   readFlightButtons(e.buttons);
  }else{
-  if(e.pointerType==='touch')return;
+  if(e.pointerType==='touch'||!ui.contains(e.target))return;
   if(e.target.closest(flightPanel)){mouse.inside=false;return;}
   pointFlightMouse(e);
  }
  if(e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false;
 });
 ui.addEventListener('pointerleave',()=>{if(flightPointer===null){mouse.inside=false;mouse.x=mouse.y=0;}});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])addEventListener(event,e=>{
- if(e.pointerId===flightPointer)resetFlightPointer();
+addEventListener('pointerup',e=>{
+ if(e.pointerId!==flightPointer)return;
+ if(e.buttons&3)readFlightButtons(e.buttons);else resetFlightPointer(true);
+});
+addEventListener('pointercancel',e=>{if(e.pointerId===flightPointer)resetFlightPointer()});
+ui.addEventListener('lostpointercapture',e=>{
+ // Mouse capture can be revoked mid-drag. Window events still report each
+ // button transition until release, even when the cursor crosses a HUD control.
+ if(e.pointerId===flightPointer&&!mousePointer)resetFlightPointer();
+});
+addEventListener('pointerout',e=>{
+ if(e.pointerId===flightPointer&&!e.relatedTarget&&!ui.hasPointerCapture(e.pointerId))resetFlightPointer();
 });
 ui.addEventListener('contextmenu',e=>e.preventDefault());
 ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});

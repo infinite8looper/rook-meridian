@@ -21,9 +21,11 @@ function updatePortDeparture(dt){
  if(!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
 }
 function setNpcBerthRoute(e,port,s){
- if(!hasFixedBerth(port))return;
- const route=dockingRoute(port,e);reserveShutters(port,route.duration);
- Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration});
+ if(!hasFixedBerth(port))return true;
+ const route=dockingRoute(port,e);
+ if(!route){e.npcPort=null;e.routePrevious=port.id;e.routeDestination=null;e.routeWait=0;return false;}
+ reserveShutters(port,route.duration);
+ Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration});return true;
 }
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
@@ -32,7 +34,7 @@ function startNpcPortVisit(e,port){
 function queueNpcBerth(e,port,committed=false){
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
- if(portCorridorBusy(port,e))e.npcPort.phase='queue';else setNpcBerthRoute(e,port,e.npcPort);
+ if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
 }
@@ -46,7 +48,7 @@ function updateNpcPort(e,dt){
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
    if(portCorridorBusy(port,e))return true;
-  Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});setNpcBerthRoute(e,port,s);return true;
+  Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return setNpcBerthRoute(e,port,s);
  }
  s.age=Math.min(s.duration,s.age+dt);
  if(s.phase==='docked'||s.phase==='launchqueue'){

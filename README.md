@@ -21,7 +21,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Action | Controls |
 | --- | --- |
 | Steer | Hold left mouse and drag; Space toggles continuous mouse flight |
-| Aim / fire | Aim with the mouse and hold the right button or J to fire, including while dragging with the left button |
+| Aim / fire | Aim with the mouse. Tap the right button for one volley or hold it for sustained fire while left-dragging. J also fires. |
 | Throttle | W / S or mouse wheel |
 | Strafe / lift | A / D, I / K |
 | Afterburner / cruise | Tab / C or Shift+W |
@@ -284,6 +284,10 @@ The boarding party crosses the gangway in a sealed pressure car. Watch the bridg
 | Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |
 | --- | --- | --- |
 | ![Quiet Landing’s pressure car crossing the gangway, seen from the Waylark cockpit](docs/screenshots/quiet-landing-car.webp) | ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
+
+Visitors dock on the opposite side of Quiet Landing. If you request clearance between the cranes, the flight computer takes you out through the trusses before turning toward the receiving shed.
+
+![A Bale freighter on final approach to the Quiet Landing visitor shed](docs/screenshots/quiet-landing-visitor.webp)
 
 Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** in Heartwater, bring her the scan. You can visit while carrying a contract. Onda sends for you when his scouts return and you reach rank 16.
 

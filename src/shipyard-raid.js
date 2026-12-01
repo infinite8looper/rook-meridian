@@ -191,7 +191,7 @@ const yardLayout={
 const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardAssembly=[36500,550,18500],yardRally=[-2600,490,34500];
 function yardSector(){
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
- const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.r=165;yard.scale=45}
+ const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
 function yardLane(){const s=expeditionState();return s.leg==='yardOutbound'&&s.phase==='start'?escapeLane('Shinagawa Station → gate:Honshu',s.section):null}
 function yardPortal(){const leg=expeditionLeg();return leg==='yardOutbound'?expeditionPortal('hole','Honshu'):leg==='yardConvoy'?expeditionPortal('hole','Chugoku'):null}
@@ -398,7 +398,7 @@ function yardCasualty(e){
  selectExpedition();save();notify(e.name+' lost · regrouped at the last convoy fix');return true;
 }
 
-function drawYardGantry(e,r,rot,t){
+function visitYardHardware(e,r,rot){
  r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
  const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
  const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/yardBridgeTime,0,1)):s?.leg==='yardConvoy'?1:0;
@@ -411,7 +411,14 @@ function drawYardGantry(e,r,rot,t){
   const cart=mountToWorld([1.1+q*2.81,.24,.28],e.pos,rot,e.scale),axes=[V.mul(rot[2],-1),rot[1],rot[0]];
   drawTransferCart(r,cart,axes,2.8,q*2.81*e.scale);
   r.mesh('yard-transfer-cabin',Landmarks.yardTransferCabin,cart,2.8,axes);
-  r.glow(mountToWorld([0,2.32,-.35],cart,axes,2.8),'#ffae54',1.3);
+  return mountToWorld([0,2.32,-.35],cart,axes,2.8);
+ }
+}
+function drawYardGantry(e,r,rot,t){
+ const carLamp=visitYardHardware(e,r,rot);
+ if(carLamp){
+  r.glow(carLamp,'#ffae54',1.3);
+  const s=p.mission.expeditionState;
   if(p.yardPromise==='warn'&&s.phase==='assault'&&s.age<12&&s.age%6<4)for(const z of [-2.6,0,2.6])r.glow(mountToWorld([4.66,1.12,z],e.pos,rot,e.scale),'#ffdc97',5.7);
  }
  for(let i=0;i<4;i++)r.glow(mountToWorld([-.4,.58,-2.7+i*1.8],e.pos,rot,e.scale),'#9ddcd4',1.6+.2*Math.sin(t+i));

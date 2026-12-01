@@ -2,7 +2,7 @@
 const U=Universe, homeSys='New York', $=s=>document.querySelector(s), ui=$('#ui'), backdrop=$('#backdrop');
 let systems=U.systems.slice(),imported=null,renderer=null,mode='home',page='',fromPage='',p=null,world=[],bolts=[],debris=[],worldClock=0,simTime=0,entityId=0,stageTime=0,spawnClock=0,saveTime=0,ringTime=0;
 let flight,focusId=null,objectiveId=null,routeEnd=null,radio=null,cinema=null,sceneDone=null,sceneTimer=0,lastSources=[],mapChoice=null,navChoice=null,menuParent='home',lastPortTab='concourse',pauseFrom='flight',shake=0,flash=0,warp=null;
-const keys=new Set(),stick={x:0,y:0,strafe:0,lift:0,throttle:0,active:false,fire:false,boost:false},mouse={x:0,y:0,fire:false,inside:false,steer:false}, prefsKey='sirius.prefs.3',slotKey=s=>'sirius.pilot.3.'+s;
+const keys=new Set(),stick={x:0,y:0,strafe:0,lift:0,throttle:0,active:false,fire:false,boost:false},mouse={x:0,y:0,fire:false,firePressed:false,inside:false,steer:false}, prefsKey='sirius.prefs.3',slotKey=s=>'sirius.pilot.3.'+s;
 function readStore(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
 const prefs=Object.assign({volume:.6,music:true,voice:true,voiceFallback:false,quality:1,assist:true,invert:false,sens:1,difficulty:'Pilot',pilotView:'cockpit'},readStore(prefsKey,{}));
 // Earlier builds wrote cockpit:false on startup even when the pilot never
@@ -521,6 +521,7 @@ function findTarget(enemyOnly=false){let contacts=world.filter(e=>sensorVisible(
 function scanTarget(){const t=target();if(!t){notify('Select a contact first');return}if(t.kind==='beacon'||t.kind==='wreck'){interact(t);return}if(dist(t.pos,flight.pos)>700+t.r){notify('Scan range · 700 m');return}sound('scan');if(['enemy','traffic'].includes(t.kind)){prepareNpc(t);scanShip(t);return}say(t.kind==='enemy'?'Hostile transponder. Shield strength '+Math.ceil(t.shield||0)+'.':t.kind==='traffic'?'Manifest shows '+U.goods[hash(t.name)%U.goods.length].name+'.':t.kind==='rock'?'Mineral seam detected. Break the rock with your guns and tractor the fragments.':t.name+' · transponder authenticated.','Scanner')}
 function hail(){const e=target();if(!e)return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 function updateFlight(dt){
+ const firePressed=mouse.firePressed;mouse.firePressed=false;
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}
  updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
  if(flightBroadcastName()||wagerIsRunning()&&wagerState().phase==='countdown'){flight.vel=V.mul(flight.vel,Math.exp(-3*dt));flight.pos=V.add(flight.pos,V.mul(flight.vel,dt));flight.speed=V.len(flight.vel);updateLocalWorld(dt);return}
@@ -562,7 +563,7 @@ function updateFlight(dt){
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepTransitFrames(oldPosition,f.pos);sweepBerths(oldPosition);sweepAsteroids(oldPosition);sweepLairHull(oldPosition,f.pos);if(step()?.evac)sweepEvacuationHulls(oldPosition);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
- if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
+ if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  updateLocalWorld(dt);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;contactFromKade();sendDepartureInvitation();contactFromWayfarer();sendWagerInvitation();sendYardInvitation();save()}

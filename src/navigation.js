@@ -146,15 +146,18 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
   }
   return;
  }
- clearPortRequest();if(kind==='dock'&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
+ clearPortRequest();
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
+ const route=dock&&berth?dockingRoute(port,f):null;
+ if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
+ if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
  if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(1)}
  f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
- if(dock&&berth){f.sequence.berthRoute=dockingRoute(port,f);f.sequence.duration=f.sequence.berthRoute.duration;}
+ if(route){f.sequence.berthRoute=route;f.sequence.duration=route.duration;}
  if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
@@ -177,12 +180,14 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;s
  if(s.kind==='launch'||f.view==='cockpit'){
   // Keep the pilot’s selected seat and its instruments across the flight handoff.
   f.cam=ideal.slice();f.fov=1.05;camera=chaseCam(0);
-  if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,q/.32)));
+  if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/.45)));
  }
  f.cam=camera.eye.slice();renderWorld(camera,s.kind==='dock'&&f.view!=='cockpit');if(ui.classList.contains('flight')){
   overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}
  }else resizeOverlay();
- transitionCover(s.kind==='dock'?smoothStep(clamp((q-.78)/.22,0,1)):1-smoothStep(Math.min(1,q/.22)));
+ // Only cover the handoff at the pad, including on a long route through the yard.
+ const timeToHandoff=s.kind==='dock'?s.duration-s.t:s.t;
+ transitionCover(1-smoothStep(clamp(timeToHandoff/.8,0,1)));
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
@@ -206,7 +211,7 @@ function autopilotObstacle(auto,f){
  let first=Infinity,waypoint=null;
  function skirt(center,radius,contact){
   const fromCenter=V.sub(f.pos,center),distance=V.len(fromCenter),along=-V.dot(fromCenter,forward);
-  if(along<=0||distance<.001)return;
+  if((along<=0&&!contact)||distance<.001)return;
   const safe=radius+padding,entry=raySphere(f.pos,forward,center,safe);
   if(entry===null||entry>horizon||entry>=first)return;
   if(contact){
@@ -226,7 +231,9 @@ function autopilotObstacle(auto,f){
  }
  for(const e of world){
   if(e===auto||e.dead)continue;
-  if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
+  if(e.yardGantry){
+   skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
+  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.kind==='gate'||e.kind==='lane'){

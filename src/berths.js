@@ -6,12 +6,13 @@ function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
  if(port.kind==='planet')return true;
  if(port.kind!=='station')return false;
- return port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.yardGantry&&!port.beckford&&!port.wagerShip&&!port.bellStation&&!port.wick&&!port.evacHeavy);
+ return port.yardGantry||port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wagerShip&&!port.bellStation&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
  if(port.kind==='planet')return port.r;
  if(isResearchBerth(port))return port.r*.68*1.65;
  if(port.prisonWard)return port.scale*2.82;
+ if(port.yardGantry)return port.scale*6.15;
  return port.scale*(isFerryBerth(port)?2.4:2.22);
 }
 function berthFrame(port){
@@ -21,6 +22,10 @@ function berthFrame(port){
  if(planet){
   const axis=V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
   basis=lookAt([0,0,0],axis).basis;mouthRadius=body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
+ }else if(port.yardGantry){
+  basis=[rotation[2],rotation[1],V.mul(rotation[0],-1)];
+  origin=mountToWorld([0,.18,.98],port.pos,rotation,port.scale);
+  mouthRadius=.74*port.scale+34;depth=22;mesh=Landmarks.yardVisitorBerth;key='yard-visitor-berth';bound=47;
  }else if(isFerryBerth(port)){
   scale=clamp(port.scale/43,.76,1.45);
   origin=V.add(origin,V.mul(rotation[1],-.26*port.scale-8.6*scale));
@@ -44,7 +49,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.yardGantry||port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -101,6 +106,7 @@ function renderBerth(port,r,t){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
    if(isCustodyBerth(port))local=[Landmarks.custodyMouth[0]-sign*15.6,.33-Landmarks.custodyMouth[1],-2-i*5.4];
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
+   if(port.yardGantry)local=[sign*15.5,-6.96,-2-i*6.2];
    if(isFerryBerth(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(isResearchBerth(port))local=V.mul([sign*.32,-.12,-.07-i*.12],b.scale);
    const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
@@ -118,6 +124,14 @@ function berthHardwareContact(port,b,from,axis,limit){
 // Share the visible station surfaces between weapon rays and moving hulls.
 function berthBodyContact(port,against){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
+ if(port.yardGantry){
+  let first=null;
+  visitYardHardware(port,{mesh(key,build,pos,size,axes){
+   const hit=against(build(),pos,axes,size);
+   if(hit&&(!first||hit.distance<first.distance))first=hit;
+  }},basis);
+  return first;
+ }
  if(port.prisonWard)return against(Landmarks.prisonWard(),port.pos,basis,port.scale);
  if(isResearchBerth(port)){
   const hit=rock=>against(Landmarks.researchLab(rock),port.pos,basis,port.r*.68);
@@ -171,16 +185,48 @@ function sweepBerths(from){
 
  }
 }
+function yardCraftClearance(craft){
+ const hull=contactTree(shipMesh(craft.model??ship().model));
+ return Math.hypot(...hull.lo.map((v,i)=>Math.max(-v,hull.hi[i])))*(craft.scale||pilotHullScale)+1.2;
+}
+function yardCorridorContact(port,frame,start,delta,clearance){
+ const test=(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,size,start,clearance);
+ const body=berthBodyContact(port,test),shed=test(frame.mesh(),frame.mouth,frame.basis,frame.scale);
+ return shed&&(!body||shed.distance<body.distance)?shed:body;
+}
+// Inside an open truss the radial turn used at a closed station can cross a
+// crane. Test exits in yard coordinates and leave the truss before turning.
+function yardEscapeLeg(port,frame,start,craft){
+ const rel=V.sub(start,frame.origin),stand=frame.body+dist(port.pos,frame.origin)+26;
+ if(V.len(rel)>=stand||V.dot(rel,frame.axis)>frame.mouthRadius-25)return null;
+ const rot=V.basis(port.yaw,port.pitch,port.roll),clearance=yardCraftClearance(craft);
+ const directions=[V.unit(rel),rot[0],rot[2],V.mul(rot[2],-1),rot[1],V.mul(rot[1],-1),frame.axis];
+ for(const x of [-1,0,1])for(const y of [-1,0,1])for(const z of [-1,0,1]){
+  if(Math.abs(x)+Math.abs(y)+Math.abs(z)>1)directions.push(V.unit(mountToWorld([x,y,z],[0,0,0],rot,1)));
+ }
+ for(const axis of directions){
+  if(V.len(axis)<.99)continue;
+  const along=V.dot(rel,axis),length=-along+Math.sqrt(along*along+stand*stand-V.dot(rel,rel));
+  const delta=V.mul(axis,length),end=V.add(start,delta);
+  if(yardCorridorContact(port,frame,start,delta,clearance))continue;
+  return {from:start,end,axis,length,duration:Math.max(1.1,length/42)};
+ }
+ return false;
+}
 function dockingRoute(port,craft){
  const frame=berthFrame(port),from=craft.pos.slice(),velocity=craft.vel?.slice()||[0,0,0],speed=V.len(velocity),axis=frame.axis;
  // Capture existing momentum before turning. If metal is just ahead, shorten
  // the braking distance so the orbit starts on the same side of that surface.
  let brake=.46;
  if(speed>1){
-  const hit=berthSurface(port,from,V.mul(velocity,1/speed),speed*brake+7);
+  const hit=port.yardGantry
+   ?yardCorridorContact(port,frame,from,V.mul(velocity,brake*.5),yardCraftClearance(craft))
+   :berthSurface(port,from,V.mul(velocity,1/speed),speed*brake+7);
   if(hit)brake=Math.min(brake,Math.max(.001,hit.distance-6)*2/speed);
  }
- const pivot=V.add(from,V.mul(velocity,brake*.5)),radial=V.sub(pivot,frame.origin),radius=V.len(radial);
+ const pivot=V.add(from,V.mul(velocity,brake*.5)),escape=port.yardGantry?yardEscapeLeg(port,frame,pivot,craft):null;
+ if(escape===false)return null;
+ const arcStart=escape?.end||pivot,radial=V.sub(arcStart,frame.origin),radius=V.len(radial);
  const unit=radius>.001?V.mul(radial,1/radius):axis;
  const cos=clamp(V.dot(unit,axis),-1,1),angle=Math.acos(cos);
  let tangent=V.sub(axis,V.mul(unit,cos));
@@ -192,13 +238,13 @@ function dockingRoute(port,craft){
  const orbit=Math.max(frame.mouthRadius+45,frame.body+dist(frame.origin,port.pos)+24);
  const stand=onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=onAxis?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
- const startFinal=onAxis?pivot:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
+ const startFinal=onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
  const final={from:startFinal,end:frame.inside,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:[0,0,0],axis,duration:lastTime};
  const hold=hasShutters(port)?Math.max(0,shutterTravelTime*(1-shutterOpening(port))-brake):0;
- return {frame,from,velocity,brake,hold,pivot,unit,tangent,radius,angle,stand,arcTime,entrySpeed,final,
-  origin:frame.origin.slice(),duration:brake+hold+arcTime+lastTime};
+ return {frame,from,velocity,brake,hold,pivot,escape,unit,tangent,radius,angle,stand,arcTime,entrySpeed,final,
+  origin:frame.origin.slice(),duration:brake+hold+(escape?.duration||0)+arcTime+lastTime};
 }
 function dockingRoutePose(route,age){
  const s=route,t=Math.max(0,age);
@@ -207,7 +253,15 @@ function dockingRoutePose(route,age){
   return {pos:V.add(s.from,V.mul(s.velocity,t*(1-q*.5))),vel:V.mul(s.velocity,1-q)};
  }
  if(t<s.brake+s.hold)return {pos:s.pivot.slice(),vel:[0,0,0]};
- const elapsed=t-s.brake-s.hold;
+ let elapsed=t-s.brake-s.hold;
+ if(s.escape){
+  const leg=s.escape;
+  if(elapsed<leg.duration){
+   const q=elapsed/leg.duration;
+   return {pos:V.mix(leg.from,leg.end,smoothStep(q)),vel:V.mul(leg.axis,leg.length*6*q*(1-q)/leg.duration)};
+  }
+  elapsed-=leg.duration;
+ }
  if(elapsed>=s.arcTime)return playerLanePose(s.final,elapsed-s.arcTime);
  const q=elapsed/s.arcTime,q2=q*q,blend=smoothStep(q),db=6*q*(1-q)/s.arcTime;
  // Gain clearance before sweeping across another station wing or around a planet.
@@ -226,7 +280,7 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
  const moving=V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;
  const rotate=(a,b,t)=>blendCamera({eye:[0,0,0],basis:a,fov:1},{eye:[0,0,0],basis:b,fov:1},t).basis;
  const travel=rotate(initial,moving,arc(age/1.05));
- const lockAt=s.brake+s.hold+s.arcTime;
+ const lockAt=s.brake+s.hold+(s.escape?.duration||0)+s.arcTime;
  const settle=Math.min(lockAt,1.1,Math.max(.5,lockAt*.45));
  const basis=rotate(travel,inward,arc((age-lockAt+settle)/settle));
  const nose=basis[2],yaw=Math.atan2(nose[0],nose[2]),pitch=Math.asin(clamp(nose[1],-1,1)),up=V.basis(yaw,pitch);

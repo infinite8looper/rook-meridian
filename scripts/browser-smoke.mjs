@@ -16,11 +16,14 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  if(canvasFallback)await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:originalContext.call(this,type,...args)}`});
  if(noPlanetGradients)await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalExtension=WebGLRenderingContext.prototype.getExtension;WebGLRenderingContext.prototype.getExtension=function(name){return ['OES_standard_derivatives','EXT_shader_texture_lod'].includes(name)?null:originalExtension.call(this,name)}`});
- await send('Page.navigate',{url});
+ // Use a fresh pilot and camera preference without writing to an existing save slot.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'localStorage',{get:()=>sessionStorage})"});
+ await send('Page.navigate',{url});await send('Page.bringToFront');
  for(let i=0;i<80;i++){if(await evaluate('document.readyState==="complete"&&typeof showHome==="function"'))break;await new Promise(r=>setTimeout(r,100));}
  const layout=await evaluate(`({rules:document.styleSheets[0].cssRules.length,width:document.querySelector('#game').getBoundingClientRect().width,height:document.querySelector('#game').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflow})`);
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
+ assert.equal(await evaluate('flight.view'),'cockpit');
  await new Promise(r=>setTimeout(r,500));
  const pressMouse=(type,button,buttons,x,y)=>send('Input.dispatchMouseEvent',{type,button,buttons,x,y,pointerType:'mouse',clickCount:type==='mouseMoved'?0:1});
  for(const [first,mask,second] of [['left',1,'right'],['right',2,'left']]){
@@ -37,6 +40,20 @@ try{
   await pressMouse('mouseReleased',second,0,865,290);
   assert.deepEqual(await evaluate('[mouse.steer,mouse.fire]'),[false,false]);
  }
+ // A second right tap over a cockpit switch must still belong to the original drag.
+ const switchPoint=await evaluate(`(()=>{const r=ui.deck.rail.querySelector('button').getBoundingClientRect();
+  return [r.left+r.width/2,r.top+r.height/2]})()`);
+ await pressMouse('mousePressed','left',1,710,320);
+ await evaluate('if(ui.hasPointerCapture(flightPointer))ui.releasePointerCapture(flightPointer)');
+ await pressMouse('mouseMoved','none',1,...switchPoint);
+ for(let i=0;i<2;i++){
+  const before=await evaluate('flight.gunTimers=[];flight.energy=100;Number(flight.mountFired?.[0]??-1)');
+  await pressMouse('mousePressed','right',3,...switchPoint);
+  await pressMouse('mouseReleased','right',1,...switchPoint);
+  const after=await evaluate('updateFlight(1/30);[mouse.steer,mouse.fire,flight.mountFired[0]]');
+  assert.deepEqual(after.slice(0,2),[true,false]);assert.ok(after[2]>before,'tap fired during captured drag');
+ }
+ await pressMouse('mouseReleased','left',0,...switchPoint);
  const deckCheck=await evaluate(`(async()=>{
   flight.view='cockpit';const img=Art.images.get(cockpitFit(ship()).path);await img.decode();overlayFlight();updateHUD();
   const deck=ui.deck,button=deck.rail.querySelector('[data-mode="mouse"]'),box=button.getBoundingClientRect();

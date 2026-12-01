@@ -128,7 +128,7 @@ function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
 function sweepHullSphere(hull,from,to,basis,scale,center,radius){
  const travel=dist(from,to);if(travel<1e-7)return null;
  const origin=basis.map(v=>V.dot(V.sub(center,from),v)/scale),delta=basis.map(v=>V.dot(V.sub(from,to),v)/scale);
- const r=radius/scale,tree=contactTree(hull),maxRange=r+travel/scale;
+ const r=radius/scale,tree=contactTree(hull);
  let time=1,normal=null;
  function record(t,point){
   if(t<0||t>time)return;
@@ -164,8 +164,13 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
   }
  }
  function visit(node){
-  let squared=0;for(let i=0;i<3;i++){const d=origin[i]-clamp(origin[i],node.lo[i],node.hi[i]);squared+=d*d;}
-  if(squared>maxRange*maxRange)return;
+  let near=0,far=time;
+  for(let k=0;k<3;k++){
+   const low=node.lo[k]-r-origin[k],high=node.hi[k]+r-origin[k];
+   if(Math.abs(delta[k])<1e-12){if(low>0||high<0)return;continue;}
+   const a=low/delta[k],b=high/delta[k];near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+   if(near>far)return;
+  }
   if(node.faces){for(const tri of node.faces)face(tri);}
   else for(const child of node.children)visit(child);
  }

@@ -2506,8 +2506,47 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
 });
 
+test('Quiet Landing cranes, boarding car and retracting bridge share flight and weapon collision surfaces',()=>{
+ const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();const yard=laneRoutePort('Yukawa Shipyard');world=[yard];
+  const rot=V.basis(yard.yaw,yard.pitch,yard.roll),local=(x,y,z)=>mountToWorld([x,y,z],yard.pos,rot,yard.scale),down=V.mul(rot[1],-1);
+  const depth=(x,z)=>entityRayHit(local(x,3.2,z),down,yard);
+  const crane=depth(4.66,2.6),gap=depth(3,1.25),bridge=depth(2.505,.28);
+  p.mission={expeditionState:{leg:'yardRaid',phase:'board',age:6.5}};const cabin=depth(2.505,.28);
+  p.mission=null;p.heronSecured=true;const retracted=depth(2.505,.28);
+  const cross=x=>{const start=local(x,3.2,x===3?1.25:2.6),end=V.add(start,V.mul(down,220));
+   flight.pos=start;flight.speed=90;const avoid=autopilotObstacle({pos:end},flight);
+   flight.direction=rot;flight.vel=V.mul(down,200);flight.pos=end;sweepBerths(start);
+   return {avoid:!!avoid,travel:dist(start,flight.pos)};};
+  const metal=cross(4.66),clear=cross(3);`);
+ assert.ok(run('crane>0&&gap===null&&cabin<bridge&&bridge>0&&retracted===null'));
+ assert.ok(run('metal.avoid&&metal.travel<crane&&!clear.avoid&&Math.abs(clear.travel-220)<.001'));
+ run(`const mark=add('waypoint','Opposite side of crane',local(4.65,-4,2.6),{r:1});
+  flight=newFlight();flight.pos=local(4.65,3.8,2.6);flight.pitch=-1.49;flight.direction=V.basis(0,flight.pitch);
+  let impacts=0;const resolve=resolveHullImpact;resolveHullImpact=(...args)=>{impacts++;resolve(...args)};
+  maneuver('goto',mark);for(let i=0;i<1800&&flight.auto;i++)updateFlight(1/30);`);
+ assert.ok(run('!flight.auto&&impacts===0&&dist(flight.pos,mark.pos)<80'));
+});
+
+test('a freighter starting between the cranes clears the gantry before its visitor approach',()=>{
+ const run=game();run(`p.system='Honshu';p.ship=U.ships.findIndex(s=>s.name==='Bale');spawnLocal();
+  const yard=laneRoutePort('Yukawa Shipyard'),rot=V.basis(yard.yaw,yard.pitch,yard.roll);
+  for(const point of [[1.837,1.098,.581],[2.931,.857,-1.286]]){
+   const craft={pos:mountToWorld(point,yard.pos,rot,yard.scale),vel:[0,0,0],yaw:0,pitch:0,roll:0};
+   const route=dockingRoute(yard,craft);if(!route?.escape)throw Error('Missing escape from '+point);
+   const legEnd=route.brake+route.hold+route.escape.duration;
+   if(dist(dockingRoutePose(route,legEnd).pos,route.escape.end)>.001)throw Error('Discontinuous escape');
+   let prev=craft.pos;
+   for(let i=1;i<=80;i++){
+    const t=route.duration*i/80,next=dockingRoutePose(route,t).pos,att=dockingAttitude(route,t,0,0,0);
+    const hit=berthBodyContact(yard,(mesh,pos,basis,size)=>sweepHullMesh(shipMesh(ship().model),prev,next,att.basis,pilotHullScale,mesh,pos,basis,size));
+    if(hit)throw Error('Hit gantry from '+point+' at '+t);prev=next;
+   }
+   if(dist(prev,route.frame.inside)>.001)throw Error('Missed visitor berth');
+  }`);
+});
+
 test('campaign berths clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
- for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier']]){
+ for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier'],['Yukawa Shipyard',45,277,'yardGantry']]){
   const run=game();const result=run(`(()=>{
    p.ship=U.ships.findIndex(h=>h.model===45);
    const port=add('station',${JSON.stringify(name)},[400,64,-32],{scale:${scale},r:${r},${flag}:true,model:${name==='Battleship Platte'?36:37},yaw:.62,pitch:.15,roll:-.28});
@@ -2575,6 +2614,16 @@ test('a fresh pilot starts in the cockpit and an F5 choice is kept on the next f
  assert.equal(game(false,{pilotView:'chase'})('flight.view'),'chase');
  run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'chase');
  run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'cockpit');
+});
+
+test('a quick trigger tap fires once between flight frames and cancellation discards it',()=>{
+ const run=game();run(`mouse.inside=true;mouse.x=.5;mouse.y=0;
+  readFlightButtons(1);readFlightButtons(3);readFlightButtons(1);const before=flight.yaw;
+  updateFlight(1/30);const fired=flight.mountFired[0];`);
+ assert.ok(run('mouse.steer&&!mouse.fire&&fired===simTime&&flight.yaw!==before'));
+ run('flight.gunTimers=[];updateFlight(1/30)');assert.equal(run('flight.mountFired[0]'),run('fired'));
+ run('readFlightButtons(3);resetFlightPointer();updateFlight(1/30)');assert.equal(run('flight.mountFired[0]'),run('fired'));
+ run('readFlightButtons(2);resetFlightPointer(true);updateFlight(1/30)');assert.ok(run('!mouse.fire&&flight.mountFired[0]===simTime'));
 });
 
 test('a pilot departure waits on the pad for earlier traffic and leaves ahead of later requests',()=>{
