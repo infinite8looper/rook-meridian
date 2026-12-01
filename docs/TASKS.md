@@ -245,3 +245,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Support partial recovery from multi-unit loose canisters.
 - [ ] Add fuller equipment scan presentation and cargo surrender interactions.
 - [ ] Validate economy/drop tuning and cargo readout layout in browser play.
+
+## Docking camera continuity pass
+
+- [x] Preserve incoming camera roll through docking handoff.
+- [x] Interpolate full orientation safely across opposite headings.
+- [x] Handle vertical/coincident look-at targets without degenerate axes.
+- [ ] Inspect banked, rear-facing and cockpit docking transitions in motion; browser host remains unavailable.

@@ -141,3 +141,9 @@ References: [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%
 Scanning a fighter or civilian now records and displays its actual commodity manifest instead of choosing an unrelated commodity from its name. Destroyed ships release that same cargo, once. Generated merchant cargo favors local exports, stays within the hull's capacity and excludes unique artifacts; patrol commodity holds are empty. Cargo amounts and guaranteed survival of these canisters are provisional economy tuning, not original drop-probability parity.
 
 Loose commodity canisters now carry quantities. Tractor recovery fills available hold space, leaves the remaining units in space and prevents repeat recovery after the container empties. Existing one-unit fragments and mission-specific cargo retain their behavior. Tests cover scan/drop consistency, duplicate destruction/recovery, partial holds and cargo validity across every system. Detailed equipment scans, cargo demands/surrender and visual inspection remain unfinished.
+
+## Docking camera continuity
+
+Docking camera rotation now uses shortest-path quaternion interpolation, preserving the incoming camera bank instead of immediately rebuilding an upright view. Opposite headings no longer pass through a zero-length facing vector. The look-at helper also handles vertical and coincident targets without a degenerate camera basis. Tests verify exact starting pose, finite orthonormal intermediate poses and vertical/coincident views.
+
+The dedicated Chrome preview host was retried and remains unavailable. These mathematical checks do not verify perceived animation quality; docking/launch, beam visibility and full-speed gameplay still need direct visual inspection before promotion.
