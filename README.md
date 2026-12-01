@@ -84,4 +84,4 @@ This is an actively developed prototype. Full campaign playthroughs, detailed ga
 
 The source repository includes an MIT license. Embedded font notices are retained in `assets/FONT-LICENSES.txt`. Freelancer is the reference game, developed by Digital Anvil and published by Microsoft; Rook Meridian is an independent project.
 
-Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix and reputation-driven NPC behavior remain on the parity checklist.
+Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix remains on the parity checklist. Ambient ships now cease fire at neutral standing, support you at friendly standing, and attack at hostile standing. Mission enemies keep their scripted hostility.

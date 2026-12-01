@@ -68,5 +68,15 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Apply abandonment penalties and clean up mission entities.
 - [x] Apply faction consequences to combat, customs and broker payments.
 - [x] Show known faction relationships in the pilot log.
-- [ ] Audit full original empathy coefficients and NPC alliance/hostility behavior.
+- [ ] Audit full original empathy coefficients and starting standings.
 - [ ] Visually test expanded reputation log and broker flow.
+
+## NPC allegiance pass
+
+- [x] Make neutral ambient ships cease attacking and hostile patrols engage.
+- [x] Let friendly ships assist against nearby hostiles, respecting recorded alliances.
+- [x] Keep authored mission enemies hostile and add retaliation for player attacks.
+- [x] Align missile fallback, hostile target cycling, mines and HUD disposition.
+- [x] Separate player kill/reputation rewards from NPC and environmental damage.
+- [ ] Visually play-test mixed-faction encounters, friendly fire and HUD colors.
+- [ ] Add coordinated reinforcements, wing tactics and full faction combat rules.
