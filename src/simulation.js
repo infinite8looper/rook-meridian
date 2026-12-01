@@ -192,7 +192,7 @@ function updateLocalWorld(dt){
   if(updateNpcPort(e,dt))continue;
   if(updateNpcLane(e,dt))continue;
   updateNpcCountermeasures(e,dt);
-  if(updateNpcEscape(e,dt))continue;
+  if(updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue;}
   const supportTarget=npcOpponent(e);
   if((e.kind==='enemy'||e.kind==='traffic')&&(isHostile(e)||supportTarget)){
    prepareNpc(e);e.cruise=false;e.cruiseCharge=0;e.fire-=dt;e.slow=Math.max(0,e.slow-dt);

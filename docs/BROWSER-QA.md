@@ -164,3 +164,7 @@ Simulation tests verify current cargo/weapon identity, independent snapshot data
 Tests verify hull mount counts, separate muzzle positions, scanned/emitted weapon identity, total volley damage, mounted-equipment salvage, beam obstruction and source exclusion. The full 241-test suite and WebGL browser gameplay check pass. A controlled three-beam NPC volley was rendered and visually inspected in Chrome; it produced three beam records and visible separate rays. This is a fixture, not a full encounter-balance review.
 
 ![NPC beam volley](screenshots/npc-beam-volley.png)
+
+## NPC defensive arcs
+
+Tests verify forward-cone rejection, forward fire, rear turret-only firing, disrupted-retreat defense and weapon suppression during cruise/charge. The full suite passed 243 tests; targeted NPC checks passed again after centering each bank's muzzle offsets. A Chrome fixture placed a damaged freighter facing directly away from the player (heading dot product −1), with cruise disrupted. Its defensive volley emitted exactly five shots labeled t0–t4, matching its five turret hardpoints and including no forward guns.

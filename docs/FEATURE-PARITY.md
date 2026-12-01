@@ -201,3 +201,9 @@ The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%2
 NPC fighters and traders now have a forward-gun bank matching their hull's mount count. The primary weapon retains its existing identity; additional guns are selected deterministically from the region's class-compatible forward weapons. Structures/capitals retain one simulated mount pending authored batteries. Each gun fires from a separate approximate muzzle position. Beam specifications now produce actual visible NPC beams using the same nearest-surface collision rules as projectiles, excluding their source. Scans list the same bank, and equipment salvage selects a weapon from it.
 
 The existing per-volley hull-damage budget is distributed by weapon damage weight, with weapon-specific shield ratios. This deliberately preserves provisional encounter damage rather than claiming stock weapon-rate/damage parity. Hull-specific hardpoint geometry, independent gun cooldowns, turret arcs/AI and original loadouts remain open.
+
+## NPC defensive turrets and forward arcs
+
+NPC loadouts now include their hull's turret count, selected from class-compatible turret equipment. Forward guns require a target within a provisional 36-degree half-angle cone; rotating turrets can track behind the ship. Turret and gun muzzles use separately centered approximate positions, and scan reports identify each mount. Turrets can defend a hostile, cruise-disrupted retreat, with a 2.5-second defensive volley cooldown. Charging/cruising disables gun and turret fire. The volley damage budget still covers the entire installed bank; disabling forward fire does not redistribute its damage into turrets.
+
+Turrets currently have unrestricted tracking rather than hull-specific obstruction/elevation limits. Independently animated turret barrels, original hardpoint placement, separate mount cooldowns and original equipment/damage tuning remain unfinished.
