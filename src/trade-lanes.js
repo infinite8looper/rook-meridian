@@ -31,6 +31,9 @@ function setupAuthoredLanes(){
  const routes=authoredLaneRoutes[p.system];if(!routes)return;
  world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const path=laneCorridor(from,to);if(!path)continue;
+  // The Foundry run has a relay where the convoy can be forced out and
+  // couple to the downstream section after the ring comes back online.
+  if(source==='Fort Bush'&&target==='Pittsburgh')path.splice(1,0,V.mix(path[0],path[1],.58));
   for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;

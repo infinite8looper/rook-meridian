@@ -6,6 +6,12 @@ const wardReplies = {
     answer: 'Fair. Next time I ask you to cover a transport, you get the same briefing as the captain. Even if it costs me a pilot.',
     callback: 'A promise is a promise, Rook. Ashby is carrying something Intelligence wants. They haven’t told me what. Now you know exactly as much as I do.'
   },
+  iona: {
+    label: 'Iona, which boat did you leave behind?',
+    speaker: 'Iona',
+    answer: 'The Wren. I was nineteen. I let the tow go when the light went green. Nobody told me green only meant our end was locked. My brother swam the line across and brought them in. After that we wired a lamp at each end. See those two little bulbs on the switch? He sent me those.',
+    callback: 'Iona left two green bulbs in your locker. One for each end. She said you’d understand. I had to ask her what she meant.'
+  },
   crew: {
     label: 'Did her crew get a say?',
     answer: 'My daughter pulls second watch on the Alder. She voted yes. I asked her to sit this run out and she told me where I could stick my transfer papers.',
@@ -21,13 +27,14 @@ function wardOnPad() {
 function wardBriefingBody() {
   const reply = Object.hasOwn(wardReplies, p.wardReply) && wardReplies[p.wardReply];
   const response = reply
-    ? '<p><b>Rook</b> “' + esc(reply.label) + '”</p><p><b>Ward</b> “' + esc(reply.answer) + '”</p>'
+    ? '<p><b>Rook</b> “' + esc(reply.label) + '”</p><p><b>' + esc(reply.speaker || 'Ward') + '</b> “' + esc(reply.answer) + '”</p>'
     : '<div class="actions">' + Object.entries(wardReplies).map(([id, line]) => button(line.label, 'wardreply:' + id)).join('') + '</div>';
   return '<article class="leftcard"><span class="eyebrow">Landing pad · USV Alder</span><h2>Freight money</h2>' +
     '<p>The captain counts the sealed freight cases as they come off the ramp. Ward gives her a receipt. She tears the patrol insignia off the top before she signs.</p>' +
     '<p><b>Captain</b> “We said one trip, Ellis. Next week this is a flour boat again.”</p>' +
     '<p><b>Rook</b> “She knew they’d come. You paid her to draw them out?”</p>' +
     '<p><b>Ward</b> “Someone’s been selling convoy schedules. Only three desks got this one. The Alder gets her hazard pay and you get yours.”</p>' +
+    '<p>A deckhand in a second-watch jacket lifts the switch cover. Two green bulbs sit underneath. Rook recognizes her voice from the lane.</p>' +
     response + (reply ? '<p><b>Ward</b> “Get your ship squared away. The search wings are assembling outside the debris field. Meet me up there when you’re ready.”</p>' : '') + '</article>';
 }
 
@@ -37,7 +44,7 @@ function answerWard(id) {
   log('Foundry landing pad · Rook asked Ward: ' + wardReplies[id].label);
   save();
   stationPage('concourse');
-  AudioDeck.speak(wardReplies[id].answer, 'Ward');
+  AudioDeck.speak(wardReplies[id].answer, wardReplies[id].speaker || 'Ward');
 }
 
 function patrolAnchor(stage) {
@@ -94,33 +101,6 @@ function resetRescue() {
   save();
 }
 
-// Follow the actual lane corridor from the depot. Distance along the corridor
-// is saved independently of the player's position and the current camera.
-function buildAlder(stage) {
-  const entry = world.find(e => e.laneRoute === 'Fort Bush → Pittsburgh' && e.laneLeg === 0);
-  const exit = getE(entry.mate);
-  const axis = V.unit(V.sub(exit.pos, entry.pos));
-  const intercept = dist(entry.pos, exit.pos) * .58;
-  const state = p.mission.convoy ??= {meters:stage.kind === 'kill' ? intercept : 0, hull:150};
-  return add('escort', 'USV Alder', V.add(entry.pos, V.mul(axis, state.meters)), {
-    model:7, scale:5.2, r:13, mission:true, convoy:true, axis, intercept,
-    yaw:Math.atan2(axis[0], axis[2]), pitch:Math.asin(axis[1]), health:state.hull, maxHealth:150
-  });
-}
-
-function flyAlder(craft, distance, dt) {
-  if (step()?.kind !== 'escort' || distance > 500) {
-    craft.vel = [0,0,0];
-    return;
-  }
-  const state = p.mission.convoy;
-  const travel = Math.min(85 * dt, craft.intercept - state.meters);
-  craft.vel = V.mul(craft.axis, travel / Math.max(dt,.001));
-  craft.pos = V.add(craft.pos, V.mul(craft.axis, travel));
-  state.meters += travel;
-  if (state.meters >= craft.intercept) progressStage();
-}
-
 function releasePatrolShip(craft, stage) {
   // Hand the survivor back to civilian flight so it can reach a real berth.
   if (craft.rescue && !stage.speed) {
@@ -128,7 +108,7 @@ function releasePatrolShip(craft, stage) {
     craft.awaitingRepair = true;
     return;
   }
-  delete craft.bomber;
+  delete craft.bomber;delete craft.freightSlot;delete craft.rings;delete craft.freighters;
   craft.kind = 'traffic';
   craft.mission = false;
   craft.convoy = craft.rescue = false;

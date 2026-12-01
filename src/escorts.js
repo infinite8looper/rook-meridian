@@ -1,12 +1,9 @@
 'use strict';
 function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};const key=m.step+':'+m.n;if(m.escortState?.key!==key)m.escortState={key,health:150,progress:0};return m.escortState}
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
-function damageEscort(e,damage){if(!e||e.dead||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.convoy)p.mission.convoy.hull=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
+function damageEscort(e,damage){if(!e||e.dead||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);sound('explosion');
- if(e.convoy){
-  delete p.mission.convoy;p.mission.n=0;buildStage(true);
-  notify('Alder lost · convoy checkpoint restored');save();return true;
- }
+ if(e.freightSlot!==undefined){loseFoundryShip(e);return true}
  if(e.rescue){resetRescue();return true}
  if(e.mission&&step()?.kind==='escort'){
   if(p.mission.source==='job')failContract('The escorted ship was destroyed.');

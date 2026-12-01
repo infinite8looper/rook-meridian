@@ -57,7 +57,7 @@ The existing 254 catalog lines use prerecorded, reference-based Qwen3 takes on t
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
-In The Hollow Choir, meet Ward above Hearth and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane and join the Alder at the depot and escort it to the lane ambush. Land at Foundry to collect your advance, speak to Ward, and refit before launching on the rescue patrol. The surviving pilot’s coordinates lead to a scout pursuit and a depot in the Badlands. Clear the gun platforms and protect Kiln wing while its bombers make their torpedo run. Ward remembers your answer in Chapter 2. The new exchanges currently use captions.
+In The Hollow Choir, meet Ward above Hearth and witness the Isar’s arrival. You can leave the station’s exterior camera feed with **Return to flight**. After the battle and recovery sweep, ride the marked trade lane to the depot. Select the Alder, Rowan, or Larch and press **F4** to take a formation slot. When the relay jams, protect the transports until the downstream ring comes back online. A second flight gives chase. Stay with the freight crews all the way to Foundry. On the landing pad you can collect your advance, ask second-watch engineer Iona why she held the tow switch, and refit for the rescue patrol. The surviving pilot’s coordinates lead to a scout pursuit and a depot in the Badlands. Clear the gun platforms and protect Kiln wing while its bombers make their torpedo run. Ward remembers your answer in Chapter 2. The new exchanges currently use captions.
 
 The current campaigns remain abridged prototypes. The target is a complete, uncompressed baseline with expanded content and developed character interactions; see the [campaign rebuild requirements](docs/CAMPAIGN-REBUILD.md).
 
@@ -74,6 +74,8 @@ The latest HUD and dealer styling share graphite panels, cyan instruments and am
 ![Updated ship dealer](docs/screenshots/dealer-theme.png)
 
 ![The Isar under attack during the Waystation Nine approach broadcast](docs/screenshots/isar-arrival.png)
+
+![The three freight crews assembling at the Foundry lane entrance](docs/screenshots/foundry-convoy.png)
 
 ![Ward and the convoy captain at Foundry](docs/screenshots/foundry-landing.png)
 

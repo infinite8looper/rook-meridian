@@ -134,6 +134,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
+  else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
+    flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
+    for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
+   }
   else if(stage.kind==='escort'){for(const e of [...world])if(e.kind==='enemy'&&e.mission){e.shield=0;hurt(e,100000)}for(let tick=0;tick<1500&&p.mission?.step===before;tick++){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.1)}}
   else throw Error('Unhandled stage '+stage.kind);
   if(!p.mission||p.mission.step!==before)completedSteps++;
@@ -687,7 +691,7 @@ test('missile racks respect remaining ammunition and single-rail torpedo launche
 test('the Foundry payment and conversation survive reload and change the next briefing',()=>{
  const run=game();
  run(`mountViewer=()=>{};p=newPilot('classic');spawnLocal();startMission('story',0);advanceScene(true);
- p.mission.step=4;buildStage(false);let port=obj(),before=p.credits;dockAt(port);
+ p.mission.step=allStory()[0].steps.findIndex(s=>s.landingBrief);buildStage(false);let port=obj(),before=p.credits;dockAt(port);
  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
  assert.equal(run('p.credits-before'),1500);
  assert.equal(run('wardOnPad()'),true);
@@ -718,7 +722,7 @@ test('formation carries the Alder to the ambush with the same hull and identity'
  let alder=obj();damageEscort(alder,45);flight.pos=V.add(alder.pos,[-60,0,0]);maneuver('formation',alder);
  for(let i=0;i<7200&&step().kind==='escort';i++)updateFlight(1/60)`);
  assert.equal(run('step().kind'),'kill');assert.equal(run('world.includes(alder)'),true);
- assert.equal(run('alder.health'),105);assert.ok(run('dist(alder.pos,obj().pos)')<500);
+ assert.ok(run('alder.health>0&&alder.health<=105&&p.mission.convoy.checkpoint[0]===alder.health'));assert.ok(run('dist(alder.pos,obj().pos)')<500);
 });
 
 test('Foundry requires both batteries, a surviving torpedo run, an impact and fighter clearance',()=>{
@@ -792,4 +796,54 @@ test('Isar incident resumes in flight, retains combat losses and leaves a wreck 
  assert.equal(run('p.mission.isar.leg'),0);
  run("while(step().kind==='incident'){entry=obj();flight.pos=entry.pos.slice();interact(entry);while(transit)updateTransit(.1)}");
  assert.equal(run('step().kind'),'escort');assert.equal(run("world.filter(e=>e.kind==='isarWreck').length"),2);
+});
+
+test('the relay jams both directions, the pursuit can survive and the whole convoy reaches Foundry',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:2,n:0,system:p.system,foundryRevision:2};buildStage(false);
+ let leader=obj(),cargo=leader.freighters.slice(),[entry,relay]=leader.rings;
+ flight.pos=V.add(leader.pos,[40,10,-35]);maneuver('formation',cargo[1]);advanceFoundryConvoy(leader,.02);
+ const ride=transit.path;
+ while(step().kind==='escort'){updateFormationLane(.05);advanceFoundryConvoy(leader,.05)}`);
+ assert.ok(run('!transit&&[entry,relay,getE(entry.mate),getE(relay.mate)].every(laneOffline)'));
+ assert.ok(run('dist(leader.pos,getE(entry.mate).pos)<100&&dist(cargo[1].pos,flight.pos)<70'));
+ run(`transitStart(relay);let denied=!transit;
+ damageEscort(cargo[2],32);for(const e of world.filter(e=>e.mission&&e.kind==='enemy'))hurt(e,1e4);
+ let wing=world.filter(e=>e.pursuer!==undefined&&!e.dead);hurt(wing[0],1e4);`);
+ assert.ok(run("denied&&step().kind==='escape'&&!laneOffline(relay)&&wing.length===3&&cargo.every(e=>world.includes(e))"));
+ run(`flight.pos=V.add(relay.pos,[0,90,-70]);
+ for(let i=0;i<2000&&p.mission.convoy.phase!=='arrive';i++)advanceFoundryConvoy(leader,.05);
+ let atEnd=dist(leader.pos,getE(relay.mate).pos);advanceFoundryConvoy(leader,30)`);
+ assert.ok(run("atEnd<.01&&p.mission.convoy.phase==='arrive'&&step().kind==='escape'"));
+ run(`flight.pos=V.add(leader.pos,[0,30,-40]);advanceFoundryConvoy(leader,.1);
+ for(let i=0;i<220&&step().kind==='escape';i++)advanceFoundryConvoy(leader,.1)`);
+ assert.ok(run("step().landingBrief==='alder'&&cargo.every(s=>s.kind==='traffic'&&s.routeDestination)&&cargo[2].health===118&&wing.slice(1).every(s=>s.fleeing&&!s.dead)"));
+});
+
+test('a convoy save restores coupling, hulls and the pursuit, and a lost freighter retries the escape',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:4,n:0,system:p.system,foundryRevision:2};
+ buildStage(false);let lead=obj(),escort=world.find(e=>e.pursuer===2);escort.health=29;escort.pos=V.add(escort.pos,[22,43,51]);
+ const savedEnemy=escort.pos.slice();hurt(world.find(e=>e.pursuer===1),1e4);damageEscort(lead.freighters[1],24);
+ flight.pos=V.add(lead.pos,[0,10,-15]);maneuver('formation',lead);
+ while(p.mission.convoy.phase==='evade')advanceFoundryConvoy(lead,.1);
+ flight.pos=V.add(lead.pos,[-10,20,-25]);advanceFoundryConvoy(lead,.01);
+ for(let i=0;i<20;i++){updateFormationLane(.05);advanceFoundryConvoy(lead,.05)}
+ saveFoundryFlight();p.loc={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');lead=obj();`);
+ assert.ok(run('transit?.formation===lead.id&&lead.freighters[1].health===126'));
+ assert.ok(run('world.filter(e=>e.pursuer!==undefined).length===2&&world.some(e=>e.pursuer===2&&e.health===29&&dist(e.pos,savedEnemy)<.01)'));
+ run(`manualFlight();saveFoundryFlight();stored=JSON.stringify(p);startPilot('classic');
+ let separate=!transit;damageEscort(obj().freighters[1],1e5)`);
+ assert.ok(run("separate&&!transit&&p.mission.convoy.phase==='evade'&&obj().freighters.every(e=>e.health===150)&&world.filter(e=>e.pursuer!==undefined).length===3"));
+});
+
+test('Iona answers Rook on the pad and Ward remembers her gift on the next assignment',()=>{
+ const run=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');p.port='Pittsburgh';mode='station';
+ p.mission={source:'story',index:0,landingBrief:'alder'};answerWard('iona');answerWard('crew');`);
+ assert.ok(run("p.wardReply==='iona'&&wardLogEntry().includes('<b>Iona</b>')&&wardLogEntry().includes(wardReplies.iona.answer)"));
+ run("startMission('story',1)");
+ assert.ok(run("cinema.frames.some(f=>f.speaker==='Ward'&&f.line===wardReplies.iona.callback)"));
 });

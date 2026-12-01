@@ -24,8 +24,9 @@
       [
         action("meet", "Rendezvous with Ellis Ward above Manhattan.", "Ward — Gamma Six calling the Waylark. I have you on scope, Rook. Come alongside."),
         action("incident", "Join Ward at the diplomatic cruiser.", "Ward — Look off the station bow. That’s the Isar bringing the admiral in."),
-        action("escort", "Escort the USV Alder toward Pittsburgh.", "Ward — There's our freighter. Match her pace and keep her in sight.", { targetName:"USV Alder", convoy:true }),
+        action("escort", "Escort the Alder, Rowan and Larch toward Pittsburgh.", "Ward — There's the Alder. Rowan and Larch follow her through. Pick a transport and take a formation slot.", { targetName:"USV Alder", convoy:true }),
         action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:2, enemyName:"Liberty Rogue", convoy:true }),
+        action("escape", "Bring the convoy through the restored lane to Pittsburgh.", "Ward — Second flight coming in behind us. Stay with the transports. All three ships through the ring.", {convoy:true}),
         action("dock", "Land at Pittsburgh to settle the convoy contract.", "Alder — Cargo is intact. Ward, our agreement ends at the landing pad.", {targetName:"Pittsburgh", landingBrief:"alder", installment:1500}),
         action("rescue", "Answer the prison transport in the debris field.", "Ward — Kade has four wings out looking. A prison transport just broke radio silence. Come with me.", {
           targetName:"Prison transport Cinder 19", enemyName:"Rogue raider", offset:[1600,440,-1120], model:7, scale:7, radius:20, health:180,
