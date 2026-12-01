@@ -1,0 +1,109 @@
+'use strict';
+const orbitalMaterials={
+ 'art/planet-terran.webp':['art/orbital-land.webp',0],
+ 'art/planet-ice.webp':['art/orbital-ice.webp',1],
+ 'art/planet-desert.webp':['art/orbital-stone.webp',2],
+ 'art/planet-volcanic.webp':['art/orbital-stone.webp',3],
+ 'art/planet-gas.webp':['art/orbital-weather.webp',4]
+};
+// Retain full image resolution when the software renderer looks down through
+// an orbital ring. Subdivide the visible spherical cap around the observer,
+// then project longitude and local material coordinates onto each triangle.
+function orbitalPaint(renderer,path,mirrored){
+ if(!renderer.orbitalPaints)renderer.orbitalPaints=new Map();
+ if(renderer.orbitalPaints.has(path))return renderer.orbitalPaints.get(path);
+ const image=Art.image(path);if(!image)return null;
+ let tile=image;
+ if(mirrored){
+  tile=document.createElement('canvas');tile.width=image.width*2;tile.height=image.height*2;
+  const g=tile.getContext('2d');
+  for(const x of [0,1])for(const y of [0,1]){
+   g.save();g.translate(x*tile.width,y*tile.height);g.scale(x?-1:1,y?-1:1);g.drawImage(image,0,0);g.restore();
+  }
+ }
+ const paint={pattern:renderer.ctx.createPattern(tile,'repeat'),width:image.width,height:image.height};
+ if(path==='art/planet-terran.webp'){
+  // Project the sea mask with the map itself, so the shoreline stays smooth
+  // even where a single projection triangle contains both land and ocean.
+  const sea=document.createElement('canvas');sea.width=1024;sea.height=512;
+  const g=sea.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0,sea.width,sea.height);
+  const pixels=g.getImageData(0,0,sea.width,sea.height),data=pixels.data;
+  for(let i=0;i<data.length;i+=4){
+   const water=smoothStep(clamp((data[i+2]-data[i+1]+3)/20,0,1));
+   const cloud=smoothStep(clamp((Math.min(data[i],data[i+1],data[i+2])-101)/101,0,1));
+   data[i+3]=Math.round(255*Math.max(water,cloud*.64));
+  }
+  g.putImageData(pixels,0,0);
+  paint.sea={pattern:renderer.ctx.createPattern(sea,'repeat'),width:sea.width,height:sea.height};
+ }
+ renderer.orbitalPaints.set(path,paint);return paint;
+}
+function orbitalTriangle(ctx,paint,points,coords,alpha){
+ if(alpha<.005)return;
+ const [a,b,c]=points,[[u,v],[ub,vb],[uc,vc]]=coords;
+ const du=(ub-u)*paint.width,dv=(vb-v)*paint.height,eu=(uc-u)*paint.width,ev=(vc-v)*paint.height,det=du*ev-eu*dv;
+ if(Math.abs(det)<1e-6)return;
+ const xx=((b.x-a.x)*ev-(c.x-a.x)*dv)/det,yx=((b.y-a.y)*ev-(c.y-a.y)*dv)/det;
+ const xy=((c.x-a.x)*du-(b.x-a.x)*eu)/det,yy=((c.y-a.y)*du-(b.y-a.y)*eu)/det;
+ paint.pattern.setTransform(new DOMMatrix([xx,yx,xy,yy,a.x-xx*u*paint.width-xy*v*paint.height,a.y-yx*u*paint.width-yy*v*paint.height]));
+ ctx.globalAlpha=alpha;ctx.fillStyle=paint.pattern;ctx.fill();
+}
+function drawCanvasPlanetSurface(renderer,o){
+ const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
+ if(ratio>=2.65||ratio<=1)return;
+ const mat=orbitalMaterials[o.texture];if(!mat)return;
+ const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
+ if(!base||!terrain)return;
+ const weather=mat[1]===0?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
+ const opacity=smoothStep(clamp((2.65-ratio)/1.05,0,1))*Art.opacity(mat[0]);
+ if(opacity<.005)return;
+ const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
+ const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio),sun=V.unit([-.52,.68,-.49]);
+ const vertex=(angle,azimuth)=>{
+  const radial=V.add(V.mul(right,Math.cos(azimuth)),V.mul(up,Math.sin(azimuth)));
+  const n=V.add(V.mul(toward,Math.cos(angle)),V.mul(radial,Math.sin(angle)));
+  const world=V.add(o.pos,V.mul(n,radius)),p=renderer.project(world),l=o.basis.map(axis=>V.dot(n,axis));
+  return {x:p.x*w,y:p.y*h,z:p.z,l,n,u:.5+Math.atan2(l[0],l[2])/(2*Math.PI),v:.5-Math.asin(clamp(l[1],-1,1))/Math.PI};
+ };
+ const draw=(a,b,d)=>{
+  const p=[a,b,d];if(p.some(v=>v.z<=.2)||p.every(v=>v.x<0)||p.every(v=>v.x>w)||p.every(v=>v.y<0)||p.every(v=>v.y>h))return;
+  const cx=(a.x+b.x+d.x)/3,cy=(a.y+b.y+d.y)/3;
+  // Cover half a framebuffer pixel beyond the mathematical edge to suppress
+  // hairline gaps from independently antialiased adjacent triangles.
+  c.beginPath();p.forEach((v,i)=>{const x=v.x-cx,y=v.y-cy,k=.65/(Math.hypot(x,y)||1);c[i?'lineTo':'moveTo'](v.x+x*k,v.y+y*k)});c.closePath();
+  const uv=p.map(v=>[v.u-Math.round(v.u-a.u),v.v]);
+  orbitalTriangle(c,base,p,uv,opacity);
+  const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
+  const layers=[[2,1],[0,2],[0,1]];
+  for(let j=0;j<3;j++){
+   const weight=weights[j]/(sum||1);if(weight<.03)continue;
+   const [u,v]=layers[j],drift=worldClock*.008;
+   const coords=(freq,advect)=>p.map(s=>[s.l[u]*freq+(advect ? .22*drift : 0),s.l[v]*freq+(advect ? .07*drift : 0)]);
+   c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
+   orbitalTriangle(c,terrain,p,coords(10,mat[1]===4),opacity*weight*(mat[1]===0?.65:.77));
+   c.globalCompositeOperation='soft-light';
+   orbitalTriangle(c,terrain,p,coords(31.7,mat[1]===4),opacity*weight*.36);
+   if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*weight*.22);
+   c.globalCompositeOperation='source-over';
+  }
+  if(base.sea)orbitalTriangle(c,base.sea,p,uv,opacity*.91);
+  // Interpolate light through the triangle for a continuous terminator.
+  const light=p.map(v=>clamp(V.dot(v.n,sun),0,1)),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
+  if(Math.abs(area)<.01)return;
+  const gx=((light[1]-light[0])*ey-(light[2]-light[0])*dy)/area,gy=(dx*(light[2]-light[0])-ex*(light[1]-light[0]))/area,grad=gx*gx+gy*gy;
+  c.globalAlpha=opacity*.7;
+  if(grad<1e-10){c.fillStyle='rgb(7 18 31 / '+(1-light[0])+')';}
+  else{
+   const x=a.x-gx*light[0]/grad,y=a.y-gy*light[0]/grad,shade=c.createLinearGradient(x,y,x+gx/grad,y+gy/grad);
+   shade.addColorStop(0,'#07121f');shade.addColorStop(1,'#07121f00');c.fillStyle=shade;
+  }
+  c.fill();
+ };
+ c.save();const rings=11,sectors=36,center=vertex(0,0);let prev=Array(sectors).fill(center);
+ for(let row=1;row<=rings;row++){
+  const angle=limb*(row/rings)**1.55,ring=Array.from({length:sectors},(_,i)=>vertex(angle,2*Math.PI*i/sectors));
+  for(let i=0;i<sectors;i++){const j=(i+1)%sectors;draw(prev[i],ring[i],ring[j]);if(row>1)draw(prev[i],ring[j],prev[j]);}
+  prev=ring;
+ }
+ c.restore();
+}

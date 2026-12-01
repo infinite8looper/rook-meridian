@@ -20,6 +20,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
+ if(hasFixedBerth(e))renderBerth(e,r,t);
  if(e.oreFrame!==undefined){
   if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,1.36,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
   continue;
@@ -58,7 +59,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
    r.mesh('h37#617975',()=>imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),e.pos,e.scale,rot,0,'#ffffff',null,0,2.8-5.6*progress);if(progress>.88)drawDefenseBattery(e,r,t);break;
   }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
- r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
+ r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
  case 'hole':renderGateField(e,r,t);break;
  case 'gate':case 'ring':case 'lane':{
  renderGateField(e,r,t);const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
@@ -153,8 +154,8 @@ function cutPicture(){
 }
 function resizeOverlay(){let d=Math.min(devicePixelRatio||1,1.5),w=overlay.clientWidth,h=overlay.clientHeight;if(overlay.width!==Math.round(w*d)||overlay.height!==Math.round(h*d)){overlay.width=Math.round(w*d);overlay.height=Math.round(h*d)}pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);return [w,h]}
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML='<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div><div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="targetpanel" id="sensortarget"></div><div class="gear"><span class="minilabel">Active armament</span><b>'+esc(gun().name)+'</b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD()}
-function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;}const st=step(),off=p.mission&&p.mission.system!==p.system;
+function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML='<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div><div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="targetpanel" id="sensortarget"></div><div class="gear"><span class="minilabel">Active armament</span><b>'+esc(gun().name)+'</b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD()}
+function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;}const st=step(),off=p.mission&&p.mission.system!==p.system;
  for(let [k,v] of [['shield',100*p.shield/maxShield()],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  $('#speedline').innerHTML=num(flight.speed)+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  $('#sensortarget').innerHTML=sensorReadout();$('#sensortarget').setAttribute('data-disposition',isHostile(target())?'hostile':isFriendly(target())?'friendly':'neutral');updateWeaponHUD();
@@ -178,6 +179,7 @@ function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;updateManeuverS
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
+ if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
@@ -210,7 +212,7 @@ function drawCourseGuide(w,h){
 
 function flightDriveStatus(){
  const f=flight,nav=f.auto?(f.dockingWait?'AWAITING CLEARANCE':f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
- let drive=p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?'CRUISE':f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?'CRUISE':f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
  if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;
 }

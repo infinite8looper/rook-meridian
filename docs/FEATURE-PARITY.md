@@ -12,7 +12,7 @@ The presentation target is the welcome artwork's material, lighting and detail q
 
 | Area | Current implementation | Remaining parity work |
 | --- | --- | --- |
-| Flight | Civilian port approach/berth/launch cycles and cargo refresh, free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
+| Flight | Fixed station bays and planetary rings with shared player/civilian approach, berth and launch cycles, plus cargo refresh, free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
 | Navigation | Go To, Dock, Formation, destructible lane brackets, 30-second lane repair and emergency release, continuous traffic/combat simulation during transit, jump gates/holes, discovery-based sector chart, purchased surveys, known-route plotting and persistent player map waypoints | Full lane networks and coordinated pirate interdiction; original discovery ranges and atlas placement |
 | Combat | Lead indicator, forward gun banks, separate turret banks and U turret view, projectile guns, missiles, homing missiles, torpedoes, disruptors, mines, physical missile lures and finite NPC countermeasure stocks | Hull-specific turret placements and obstruction geometry (current arcs use upper/lower hemispheres), destructible hardpoints, richer enemy tactics, original missile tuning and seeker rules |
 | Equipment | Gun/launcher inventory and classes, recoverable combat weapon drops, spare-weapon jettison/recovery, armor/shield/reactor/drive/hold upgrades, 30 shield generators with three technology interactions, four thrusters, three mine droppers, three decoy dispensers, nanobots and batteries | Equipment wear, original class/ship-category restrictions and hardware balance audit |
@@ -249,3 +249,10 @@ External player racks now expose loaded ammunition as separate missile meshes. A
 The 59 ship definitions select a fitted instrument deck. Four canopy and panel designs support the different hulls. Seat position, finish, switch hardware, scope and the current hull diagram vary by model. The projected panel geometry keeps readouts and click targets on the same glass as the camera banks or resizes. Six marked switches follow the flight-control state. The throttle, drive and shield warning lamps respond to the simulation. Orders, contacts, weapon controls and radio captions are available in the dash. The chase view retains its HUD.
 
 Gate acquisition, crossing and release use the signed ring normal. The fog begins at the gate plane and stays behind the external ship. The Choir sphere uses a second architectural texture to retain district detail at the city approach. The active checkpoint and remaining work are in the [handoff](HANDOFF.md).
+
+
+## Civilian docking corridors
+
+The original flight manual describes selecting a berth and requesting docking control. The campaign playthrough shows the planetary approach using a fixed orbital ring. Rook Meridian now assigns the same physical entrance to pilots and NPCs at ordinary stations and planets. Arrival brakes the ship, brings it around the body where necessary, and finishes on the entrance normal. Launch follows the same axis outward. Five planetary surface families use additional near-field textures as the ground fills the windshield. [Freelancer flight manual, pp. 10–11](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=10) · [Campaign playthrough](https://www.youtube.com/watch?v=zpTCBJeaI4Q)
+
+Bespoke facilities such as campaign carriers, the shipyard and the prison still need individual geometry, clearance and camera reviews. Collision tests cover the rendered surfaces of ordinary stations, bay hardware and orbital rings. Full moving-hull contact, travel scale and every approach under traffic remain open.

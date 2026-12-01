@@ -111,7 +111,12 @@ function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
 const smoothStep=t=>t*t*(3-2*t);
 function approachPose(s,q){
- const f=flight,e=s.port,t=smoothStep(q),dock=s.kind==='dock';
+ const f=flight,t=smoothStep(q),dock=s.kind==='dock';
+ if(s.berthRoute){
+  const age=q*s.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);
+  Object.assign(f,pose,{yaw:orientation.yaw,pitch:orientation.pitch,roll:orientation.roll,direction:orientation.basis,speed:V.len(pose.vel)});
+  return;
+ }
  // Preserve the real approach position; never teleport to an arbitrary animation start.
  if(dock)f.pos=V.mix(s.start,s.end,t);
  else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,s.duration*h))}
@@ -129,16 +134,17 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(kind==='dock'&&portCorridorBusy(port)){if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');flight.dockingWait=port.id;if(kind==='dock'){flight.auto=port.id;flight.autoMode='dock';}return;}
  flight.dockingWait=null;
  if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
- const f=flight,axis=V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
- const near=V.add(port.pos,V.mul(axis,port.r+18)),far=V.add(port.pos,V.mul(axis,port.r+145));
+ const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
+ const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const camera=renderer.cam;
  if(!dock){radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=0;f.direction=V.basis(f.yaw,f.pitch);f.cam=null;transitionCover(1)}
  f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
- mode='approach';page='';setBackdrop('');ui.className='';
- ui.innerHTML='<div class="cineinfo approach-info"><span class="eyebrow">'+esc(dock?'Arrival clearance':'Departure clearance')+'</span><h1>'+esc(port.name)+'</h1></div><div class="cineactions">'+button('Skip approach','skipapproach','smallBtn')+'</div>';
- f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
+ if(dock&&berth){f.sequence.berthRoute=dockingRoute(port,f);f.sequence.duration=f.sequence.berthRoute.duration;}
+ mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
+ if(!ui.classList.contains('flight'))showHUD();
+ ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);flight.sequence=null;
  if(s.kind==='dock'){
@@ -149,17 +155,18 @@ function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1)
  }
  else {transitionCover(0);s.done()}
 }
-function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;updateRadio(dt);for(const e of world)if(!e.dead&&e.npcPort)updateNpcPort(e,dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
- if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,q/.45)));
+ if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));
  if(s.kind==='launch'||f.view==='cockpit'){
-  // Departure fades in from the berth directly into the selected flight view.
-  // Keep its camera and cockpit overlay through the manual-flight handoff.
+  // Keep the pilot’s selected seat and its instruments across the flight handoff.
   f.cam=ideal.slice();f.fov=1.05;camera=chaseCam(0);
   if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,q/.32)));
  }
- f.cam=camera.eye.slice();renderWorld(camera,s.kind==='dock'&&f.view!=='cockpit');const [w,h]=resizeOverlay();paintPilot(w,h);
+ f.cam=camera.eye.slice();renderWorld(camera,s.kind==='dock'&&f.view!=='cockpit');if(ui.classList.contains('flight')){
+  overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}
+ }else resizeOverlay();
  transitionCover(s.kind==='dock'?smoothStep(clamp((q-.78)/.22,0,1)):1-smoothStep(Math.min(1,q/.22)));
  if(q>=1)finishApproach();
 }

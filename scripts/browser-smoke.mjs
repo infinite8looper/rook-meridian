@@ -103,7 +103,7 @@ try{
  assert.equal(tractor.recovered,true);assert.equal(tractor.sparePreserved,true);assert.equal(tractor.cargo,1);assert.ok(tractor.beams>0);assert.ok(tractor.changed>100,'Tractor effect did not change visible canvas pixels');
  await evaluate(`let smokePort=world.find(e=>e.kind==='station'),smokeArrival=add('traffic','Clearance traffic',V.add(smokePort.pos,[0,0,smokePort.r+100]),{r:6,model:0,vel:[0,0,-20],faction:'Zoners'});startNpcPortVisit(smokeArrival,smokePort);flight.pos=V.add(smokePort.pos,[0,0,-fieldRange(smokePort)+1]);maneuver('dock',smokePort)`);
  assert.equal(await evaluate('mode'),'flight');assert.equal(await evaluate('flight.dockingWait===smokePort.id'),true);
- for(let i=0;i<140;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
+ for(let i=0;i<450;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
  assert.equal(await evaluate('lastPortTab'),'ships');
  await evaluate(`openPage('saves');document.querySelector('#saveName').value='Browser smoke checkpoint';document.querySelector('[data-action="savepilot"]').click();let smokeSaveId=namedPilotSaves()[0].id,smokeSaveCredits=p.credits;p.credits+=777;document.querySelector('[data-action="loadpilot:'+smokeSaveId+'"]').click()`);

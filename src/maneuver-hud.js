@@ -12,6 +12,7 @@ function maneuverStrip(){
   '<button type="button" data-action="hud'+id+'" data-mode="'+id+'" title="'+esc(help)+'" aria-label="'+esc(label)+'" aria-pressed="false"><i class="flight-glyph" aria-hidden="true"></i><span>'+label+'</span><kbd>'+key+'</kbd></button>').join('')+'</div>';
 }
 function currentManeuver(){
+ if(flight.sequence)return 'dock';
  if(transit)return transit.formation?'wing':'dock';
  const ship=flight.auto!=null&&getE(flight.auto);if(!ship)return 'manual';
  if(flight.autoMode==='formation')return 'wing';
@@ -68,7 +69,8 @@ function drawManeuverDirector(w,h){
  const active=currentManeuver();let point=e.pos;
  if(active==='wing'){
   const basis=V.basis(e.yaw,e.pitch);point=mountToWorld([-36,0,-54],e.pos,basis,1);
- }else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
+ }else if(active==='dock'&&hasFixedBerth(e))point=berthFrame(e).mouth;
+ else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
  const projection=renderer.project(point);if(projection.z<1||projection.x<.04||projection.x>.96||projection.y<.1||projection.y>.9)return;
  const x=projection.x*w,y=projection.y*h,g=pen;g.save();g.translate(x,y);g.lineWidth=1.7;
  g.strokeStyle='#ffcd8b';g.shadowColor='#102028';g.shadowBlur=3;g.beginPath();

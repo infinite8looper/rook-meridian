@@ -6,6 +6,7 @@ function entityRayHit(from,axis,e,margin=0){
  if(e.evacHeavy)return evacHeavyContact(e,from,axis)?.distance??null;
  if(e.kind==='lairHull')return lairSurface(from,axis)?.distance??null;
  if(e.kind==='gate'||e.kind==='lane')return transitFrameContact(e,from,axis)?.distance??null;
+ if(hasFixedBerth(e))return berthSurface(e,from,axis)?.distance??null;
  if(e.kind==='kesselFrame')return kesselFrameHit(from,axis,e,margin);
  if(e.special==='arch')return archSurfaceHit(from,axis,e);
  if(e.archCruiser){

@@ -4,11 +4,16 @@ function portCorridorBusy(port,ship=null){
  if(flight.sequence?.port?.id===port.id)return true;
  return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(['approach','launch'].includes(other.npcPort.phase)||ship&&['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ship.npcPort.ticket));
 }
+function setNpcBerthRoute(e,port,s){
+ if(!hasFixedBerth(port))return;
+ const route=dockingRoute(port,e);
+ Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration});
+}
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  e.npcPort={ticket:++portQueueTicket,port:port.id,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
- if(portCorridorBusy(port,e))e.npcPort.phase='queue';
+ if(portCorridorBusy(port,e))e.npcPort.phase='queue';else setNpcBerthRoute(e,port,e.npcPort);
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
 }
@@ -21,19 +26,23 @@ function updateNpcPort(e,dt){
  if(!port||(!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
-  const offset=V.sub(e.pos,port.pos),radius=port.r+70;if(V.len(offset)<radius){e.pos=V.add(port.pos,V.mul(s.axis,radius));e.vel=[0,0,0];}
-  if(portCorridorBusy(port,e))return true;
-  Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return true;
+   if(portCorridorBusy(port,e))return true;
+  Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});setNpcBerthRoute(e,port,s);return true;
  }
  s.age=Math.min(s.duration,s.age+dt);
  if(s.phase==='docked'||s.phase==='launchqueue'){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;npcCargo(e);
-  const start=V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:0});e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.docked=false;return true;
+  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:0});e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.docked=false;return true;
  }
+ if(s.berthRoute&&s.phase==='approach'){
+  const pose=dockingRoutePose(s.berthRoute,s.age),att=dockingAttitude(s.berthRoute,s.age,s.yaw,s.pitch,s.roll);
+  Object.assign(e,pose,{yaw:att.yaw,pitch:att.pitch,roll:att.roll});
+ }else{
  const pose=npcPortPose(s,s.age),heading=V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.roll*(1-blend);
+ }
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=6;e.docked=true;e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
  return true;
 }

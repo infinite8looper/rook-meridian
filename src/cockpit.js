@@ -93,7 +93,7 @@ function cockpitConsole(g,hull,fit){
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',210);
- let drive=transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto?'AUTO':'MANUAL';
+ let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto?'AUTO':'MANUAL';
  deckText(g,drive,352,14,10,fit.accent,'right');
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
  const sx=fit.handed?303:54,mx=fit.handed?52:305;
@@ -140,7 +140,7 @@ function cockpitHardware(g,fit){
  g.fillStyle=rail;g.fillRect(-6,-18,12,39);g.fillStyle='#b2a793';
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
- const lights=[!!(f.auto||transit),f.boost||f.cruise||f.charge>0,f.energy<20||p.shield<.25*maxShield()];
+ const lights=[!!(f.auto||transit||f.sequence),f.boost||f.cruise||f.charge>0,f.energy<20||p.shield<.25*maxShield()];
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of frame.lamps.entries()){
   const color=['#8af6cf','#ffc67b','#ff7354'][i],lit=lights[i];
@@ -185,18 +185,12 @@ function installDeck(){
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
  const deck={stage,center,port,starboard,rail,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
- if(mode==='flight'){
-  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail]]){
-   const node=ui.querySelector(selector);if(!node)continue;
-   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
-   (host.querySelector('.deck-scroll')||host).appendChild(node);
-  }
-  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
- }else{
-  stage.classList.add('deck-transition');
-  port.querySelector('.deck-scroll').textContent=flight.sequence?.port.name||'';
-  starboard.querySelector('.deck-scroll').textContent=flight.sequence?.kind==='dock'?'Landing clearance granted':'Cleared for departure';
+ for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail]]){
+  const node=ui.querySelector(selector);if(!node)continue;
+  const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
+  (host.querySelector('.deck-scroll')||host).appendChild(node);
  }
+ const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
  ui.deck=deck;return deck;
 }
 function leaveDeck(){

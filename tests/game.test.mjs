@@ -49,7 +49,7 @@ test('regional expansion stock and artifact systems are reachable',()=>{const ru
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
-test('beam hits the nearest obstruction and cannot shoot through stations',()=>{const run=game();run(`world=[];let station=add('station','Occluder',[0,0,100],{r:20});let enemy=makeEnemy([0,0,200]);let hp=enemy.health,shield=enemy.shield;let spec=U.guns.find(g=>g.beam);fireBeam([0,0,0],[0,0,1],spec,0)`);assert.equal(run('enemy.health===hp&&enemy.shield===shield'),true);assert.equal(run('beamShots[0].to[2]'),80);run(`station.dead=true;fireBeam([0,0,0],[0,0,1],spec,0)`);assert.equal(run('enemy.shield<shield'),true);});
+test('beam hits the nearest obstruction and cannot shoot through stations',()=>{const run=game();run(`world=[];let station=add('station','Occluder',[0,0,100],{r:20,scale:8.5});let enemy=makeEnemy([0,0,200]);let hp=enemy.health,shield=enemy.shield;let spec=U.guns.find(g=>g.beam);fireBeam([0,0,0],[0,0,1],spec,0)`);assert.equal(run('enemy.health===hp&&enemy.shield===shield'),true);assert.ok(Math.abs(run('beamShots[0].to[2]')-(100-2.22*8.5-3.1))<1e-6);run(`station.dead=true;fireBeam([0,0,0],[0,0,1],spec,0)`);assert.equal(run('enemy.shield<shield'),true);});
 test('beam families differ and obey firing energy and cruise restrictions',()=>{const run=game();assert.equal(run('new Set(U.guns.filter(g=>g.beam).map(g=>g.kind)).size'),5);run(`p.gun=U.guns.findIndex(g=>g.beam);p.mounts=[p.gun];world=[];flight.energy=100;firePrimary()`);assert.equal(run('beamShots.length'),1);assert.ok(run('flight.energy')<100);run(`flight.gunTimers=[];flight.cruise=true;firePrimary()`);assert.equal(run('beamShots.length'),1);run(`flight.cruise=false;flight.energy=0;firePrimary()`);assert.equal(run('beamShots.length'),1);});
 
 test('hardware upgrades require a compatible hull and charge once',()=>{const run=game();run(`mode='station';p.credits=50000;let initial=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),false);assert.equal(run('p.credits===initial'),true);assert.equal(run(`fitHardware('shield','positron-1')`),true);run('let after=p.credits');assert.equal(run(`fitHardware('shield','positron-1')`),true);assert.equal(run('p.credits===after'),true);assert.equal(run(`hardwareSpec('shield').technology`),'positron');});
@@ -451,10 +451,10 @@ test('missiles launch along the hull immediately when ready, using the selected 
 test('missile angular tracking is consistent across update rates and distinguishes seeker classes',()=>{for(const hz of [30,60,144]){const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]);let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:.28};for(let i=0;i<${hz};i++)guideMissile(b,1/${hz});`);assert.ok(Math.abs(run('Math.acos(V.dot(V.unit(b.vel),[0,0,1]))')-.28)<1e-8);}const run=game();run(`world=[];let e=makeEnemy([1000,0,1000]),shots=U.secondaries.filter(s=>['missile','homing','torpedo'].includes(s.kind)).map(s=>{let b={who:'player',lock:e.id,pos:[0,0,0],vel:[0,0,250],speed:250,track:s.tracking};guideMissile(b,.2);return {kind:s.kind,angle:Math.acos(V.dot(V.unit(b.vel),[0,0,1]))}})`);assert.ok(run(`shots.find(s=>s.kind==='homing').angle>shots.find(s=>s.kind==='missile').angle&&shots.find(s=>s.kind==='missile').angle>shots.find(s=>s.kind==='torpedo').angle`));});
 test('guidance stops after target loss or seeker escape and never switches to the player',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]),b={who:'enemy',victim:e.id,pos:[0,0,0],vel:[0,0,100],speed:100,track:1};e.dead=true;guideMissile(b,.1)`);assert.equal(run('b.track'),0);run(`e.dead=false;e.pos=[0,0,-100];b.track=1;guideMissile(b,.1)`);assert.equal(run('b.track'),0);assert.equal(run('b.vel.join()'),'0,0,100');});
 test('projectiles hit the nearest surface regardless of entity insertion order',()=>{for(const reverse of [false,true]){const run=game();run(`world=[];let far=makeEnemy([0,0,160]),near=makeEnemy([0,0,80]);far.r=near.r=8;far.shield=near.shield=0;far.health=near.health=100;if(${reverse})world.reverse();let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('near.health'),90);assert.equal(run('far.health'),100);assert.ok(run('shot.pos[2]')<80);}});
-test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.equal(run('shot.pos[2]'),50);}});
+test('solid scenery shields the player and NPC targets from enemy projectiles',()=>{for(const kind of ['station','planet','rock','wreck']){const run=game();run(`world=[];flight.pos=[0,0,200];let wall=add('${kind}','Cover',[0,0,70],{r:20,scale:8.5});let foe=makeEnemy([0,0,150]);foe.shield=0;foe.health=100;let hull=p.hull,shield=p.shield,shot={who:'enemy',victim:foe.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.25)`);assert.equal(run('foe.health'),100);assert.equal(run('p.hull===hull&&p.shield===shield'),true);assert.ok(Math.abs(run('shot.pos[2]')-(kind==='station'?70-2.22*8.5-3.1:50))<1e-6);}});
 test('projectile sweeps skip the firing ship but strike intervening traffic',()=>{const run=game();run(`world=[];flight.pos=[0,0,300];let source=makeEnemy([0,0,0]),other=makeEnemy([0,0,80]),victim=makeEnemy([0,0,180]);source.r=other.r=victim.r=8;source.shield=other.shield=victim.shield=0;source.health=other.health=victim.health=100;let shot={who:'enemy',source:source.id,victim:victim.id,pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:10};updateProjectile(shot,.2)`);assert.equal(run('source.health'),100);assert.equal(run('other.health'),90);assert.equal(run('victim.health'),100);});
 test('projectiles do not travel beyond their remaining lifetime',()=>{const run=game();run(`world=[];let distant=makeEnemy([0,0,150]);distant.r=5;distant.shield=0;distant.health=100;let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:.95,ttl:1,damage:50};updateProjectile(shot,.2)`);assert.equal(run('distant.health'),100);assert.ok(Math.abs(run('shot.pos[2]')-50)<1e-9);assert.equal(run('shot.age'),1);});
-test('player projectile cover ordering agrees with beam cover ordering',()=>{const run=game();run(`world=[];let foe=makeEnemy([0,0,160]);foe.r=8;foe.shield=0;foe.health=100;add('station','Cover',[0,0,70],{r:20});let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.2);fireBeam([0,0,0],[0,0,1],{range:200,damage:50,beamLife:.2,beamWidth:.2,color:'#fff'},0)`);assert.equal(run('foe.health'),100);assert.equal(run('shot.pos[2]'),run('beamShots[0].to[2]'));});
+test('player projectile cover ordering agrees with beam cover ordering',()=>{const run=game();run(`world=[];let foe=makeEnemy([0,0,160]);foe.r=8;foe.shield=0;foe.health=100;add('station','Cover',[0,0,70],{r:20,scale:8.5});let shot={who:'player',pos:[0,0,0],vel:[0,0,1000],age:0,ttl:1,damage:50};updateProjectile(shot,.2);fireBeam([0,0,0],[0,0,1],{range:200,damage:50,beamLife:.2,beamWidth:.2,color:'#fff'},0)`);assert.equal(run('foe.health'),100);assert.equal(run('shot.pos[2]'),run('beamShots[0].to[2]'));});
 test('gun and turret toggles are independent and persist through system rebuilds',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];keyFlight('Digit1',{shiftKey:true})`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`p=JSON.parse(JSON.stringify(p));spawnLocal();enterFlight()`);assert.equal(run(`weaponEnabled('t0')`),false);assert.equal(run(`weaponEnabled('0')`),true);run(`keyFlight('Digit1',{shiftKey:false})`);assert.equal(run(`weaponEnabled('0')`),false);});
 test('standby bank consumes no energy and arm-all restores firing',()=>{const run=game();run(`world=[];setWeaponBank(false);let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length+beamShots.length'),0);assert.equal(run('flight.energy===energy'),true);run('setWeaponBank(true);firePrimary()');assert.ok(run('bolts.length+beamShots.length')>0);assert.ok(run('flight.energy<energy'));});
 test('weapon HUD exposes actual mounted state and rejects nonexistent slots',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.weaponPanel=true;toggleWeapon('t0');let html=weaponBankHTML(),state=JSON.stringify(p.weaponStandby)`);assert.ok(run(`html.includes('weapon:t0')&&html.includes('Shift+1')&&html.includes('STANDBY')`));assert.equal(run(`toggleWeapon('t99')`),false);assert.equal(run('JSON.stringify(p.weaponStandby)===state'),true);run(`mode='station'`);assert.equal(run(`toggleWeapon('0')`),false);});
@@ -841,12 +841,12 @@ test('failure to store a recovery checkpoint leaves the active slot untouched',(
 const npcPortFixture=`world=[];let port=add('station','Dock',[0,0,0],{r:50}),other=add('station','Elsewhere',[0,0,4000],{r:50}),trader=add('traffic','Merchant',[0,0,-150],{r:6,model:0,yaw:0,pitch:0,roll:.2,vel:[0,0,30],cargo:{Water:7}});trader.routeDestination=port.id;startNpcPortVisit(trader,port);`;
 test('merchant docks inside a port then relaunches continuously with a new manifest',()=>{
  const run=game();run(npcPortFixture+`let initial=trader.pos.slice();updateNpcPort(trader,0)`);assert.ok(run('dist(initial,trader.pos)')<1e-9);assert.equal(run('trader.vel[2]'),30);
- run('updateNpcPort(trader,3.5)');assert.equal(run('trader.docked'),true);assert.equal(run('sensorVisible(trader)'),false);assert.equal(run('getE(trader.id)'),undefined);
+ run('updateNpcPort(trader,trader.npcPort.duration)');assert.equal(run('trader.docked'),true);assert.equal(run('sensorVisible(trader)'),false);assert.equal(run('getE(trader.id)'),undefined);
  run('updateNpcPort(trader,6)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);assert.equal(run('trader.routeLeg'),1);assert.equal(run('trader.cargo.Water===7'),false);
  run('updateNpcPort(trader,3)');assert.equal(run('trader.npcPort'),null);assert.ok(Math.abs(run('V.len(trader.vel)')-35)<1e-8);assert.equal(run('trader.routePrevious'),run('port.id'));assert.ok(run('dist(trader.pos,port.pos)')>run('port.r'));
 });
 test('docked merchants cannot be targeted damaged or attract mines',()=>{
- const run=game();run(npcPortFixture+`updateNpcPort(trader,3.5);trader.health=100;trader.maxHealth=100;hurt(trader,999)`);assert.equal(run('trader.health'),100);assert.equal(run('mineTargets().includes(trader)'),false);assert.equal(run('isHostile(trader)'),false);
+ const run=game();run(npcPortFixture+`updateNpcPort(trader,trader.npcPort.duration);trader.health=100;trader.maxHealth=100;hurt(trader,999)`);assert.equal(run('trader.health'),100);assert.equal(run('mineTargets().includes(trader)'),false);assert.equal(run('isHostile(trader)'),false);
 });
 test('attacks abort visible NPC approaches while patrols retain exterior holding patterns',()=>{
  const run=game();run(npcPortFixture+`trader.retaliating=true;updateNpcPort(trader,.1)`);assert.equal(run('trader.npcPort'),null);assert.equal(run('trader.docked'),false);run('trader.patrol=true');assert.equal(run('startNpcPortVisit(trader,port)'),false);
@@ -858,11 +858,11 @@ test('formation releases before the leader begins its independent docking approa
 
 test('NPC arrival queue admits one approach at a time in request order',()=>{
  const run=game();run(npcPortFixture+`let second=add('traffic','Second',[0,0,160],{r:6,model:0,vel:[0,0,-20]}),third=add('traffic','Third',[160,0,0],{r:6,model:0,vel:[-20,0,0]});startNpcPortVisit(second,port);startNpcPortVisit(third,port);updateNpcPort(second,.2)`);
- assert.equal(run('second.npcPort.phase'),'queue');assert.ok(run('dist(second.pos,port.pos)')>run('port.r'));run('updateNpcPort(trader,3.5);updateNpcPort(third,.1)');assert.equal(run('third.npcPort.phase'),'queue');run('updateNpcPort(second,.1)');assert.equal(run('second.npcPort.phase'),'approach');
+ assert.equal(run('second.npcPort.phase'),'queue');assert.ok(run('dist(second.pos,port.pos)')>run('port.r'));run('updateNpcPort(trader,trader.npcPort.duration);updateNpcPort(third,.1)');assert.equal(run('third.npcPort.phase'),'queue');run('updateNpcPort(second,.1)');assert.equal(run('second.npcPort.phase'),'approach');
 });
 test('departing merchants remain hidden until an occupied corridor clears',()=>{
- const run=game();run(npcPortFixture+`updateNpcPort(trader,3.5);let otherShip=add('traffic','Arrival',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(otherShip,port);updateNpcPort(trader,6)`);
- assert.equal(run('trader.npcPort.phase'),'launchqueue');assert.equal(run('trader.docked'),true);run('updateNpcPort(otherShip,3.5);updateNpcPort(trader,.1)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);
+ const run=game();run(npcPortFixture+`updateNpcPort(trader,trader.npcPort.duration);let otherShip=add('traffic','Arrival',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(otherShip,port);updateNpcPort(trader,6)`);
+ assert.equal(run('trader.npcPort.phase'),'launchqueue');assert.equal(run('trader.docked'),true);run('updateNpcPort(otherShip,otherShip.npcPort.duration);updateNpcPort(trader,.1)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);
 });
 test('player docking waits for civilian clearance then starts automatically',()=>{
  const run=game();run(npcPortFixture+`flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;maneuver('dock',port)`);
@@ -916,7 +916,7 @@ test('NPC gun banks match hull mount count and scanned weapons match emitted pro
  assert.equal(run('bolts.length'),run('U.ships[0].mounts'));assert.equal(run('JSON.stringify(bolts.map(b=>b.weaponIndex))'),run('JSON.stringify(e.scanReport.weapons.map(m=>m.index))'));assert.equal(run('new Set(bolts.map(b=>b.pos.join())).size'),run('bolts.length'));assert.ok(Math.abs(run('bolts.reduce((n,b)=>n+b.damage,0)')-run('5.5+Math.min(p.chapter,9)*.35'))<1e-9);
 });
 test('NPC beam mounts emit visible beams and respect nearest obstruction without hitting their source',()=>{
- const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
+ const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15,scale:7});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
  assert.equal(run('beamShots.length'),1);assert.ok(run('beamShots[0].to[2]')>50);assert.equal(run('p.shield'),run('shield'));run('cover.dead=true;fireNpcGuns(e,[0,0,-1],null)');assert.ok(run('p.shield')<run('shield'));assert.equal(run('bolts.length'),0);
 });
 test('NPC equipment drops select an actual mounted weapon',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;localProfile.gunCatalog=[0,1];let mounts=npcWeaponMounts(e);let drops=[0,.08,.16,.249].map(roll=>dropShipEquipment(e,roll).equipmentIndex)`);assert.equal(run('drops.every(index=>mounts.some(m=>m.index===index))'),true);});
@@ -2353,4 +2353,41 @@ test('every catalog hull has a stable cockpit fit and all projected display corn
  assert.equal(run('fits.every((f,i)=>f===cockpitFit(U.ships[i]))'),true);
  assert.equal(run('new Set(fits.map(f=>f.frame)).size'),4);
  assert.ok(run('error')<1e-10);assert.ok(run('depth')>.4);
+});
+
+test('civilian and player dock through the same fixed aperture from either side of a station or planet',()=>{
+ for(const kind of ['station','planet']){
+  const run=game();run(`const port=world.find(e=>e.kind==='${kind}'&&hasFixedBerth(e)),b=berthFrame(port);
+   const signs=[[0,0,1],[.7,.6,-.2],[0,0,-1],[.95,-.02,.28]];
+   let strike=null,alignment=1,crossings=0,maxEntryError=0,maxVelocityError=0,maxSide=0;
+   for(const [i,offset] of signs.entries()){
+    const dir=V.unit(mountToWorld(offset,[0,0,0],b.basis,1));
+    flight.pos=V.add(port.pos,V.mul(dir,port.r+83));flight.vel=V.mul(dir,-38);
+    const craft={pos:flight.pos.slice(),vel:flight.vel.slice(),yaw:.6,pitch:-.18,roll:.19};
+    const route=dockingRoute(port,craft),trader=add('traffic','Visiting freighter',craft.pos.slice(),{...craft,model:7,scale:4.8});
+    startNpcPortVisit(trader,port);
+    maxEntryError=Math.max(maxEntryError,dist(route.final.end,trader.npcPort.end),dist(route.final.end,b.inside));
+    const origin=dockingRoutePose(route,0);maxEntryError=Math.max(maxEntryError,dist(origin.pos,craft.pos),dist(origin.vel,craft.vel));
+    let prev=origin.pos;
+    for(let j=1;j<=240;j++){
+     const age=route.duration*j/240,pose=dockingRoutePose(route,age),delta=V.sub(pose.pos,prev),at=V.sub(pose.pos,b.mouth);
+     if(V.len(delta)>1e-5&&berthSurface(port,prev,V.unit(delta),V.len(delta)))strike=[i,j,age];
+     if(age>route.brake+route.arcTime&&V.dot(at,b.axis)<9&&V.dot(at,b.axis)>-12){
+      const heading=dockingAttitude(route,age,craft.yaw,craft.pitch,craft.roll).basis[2];alignment=Math.min(alignment,-V.dot(heading,b.axis));
+      maxSide=Math.max(maxSide,V.len(V.sub(at,V.mul(b.axis,V.dot(at,b.axis)))));crossings++;
+     }
+     if(j%19===0){const eps=.00001,derivative=V.mul(V.sub(dockingRoutePose(route,age+eps).pos,dockingRoutePose(route,age-eps).pos),.5/eps);maxVelocityError=Math.max(maxVelocityError,dist(derivative,pose.vel));}
+     prev=pose.pos;
+    }
+    trader.dead=true;
+   }`);
+  assert.equal(run('strike'),null);assert.ok(run('crossings')>3);
+  assert.ok(run('alignment')>1-1e-9);assert.ok(run('maxSide')<1e-7);assert.ok(run('maxEntryError')<1e-8);assert.ok(run('maxVelocityError')<1e-4);
+ }
+});
+test('the planetary ring catches swept wings but the center remains clear and opens toward the planet',()=>{
+ const run=game();run(`const port=world.find(e=>e.kind==='planet'),b=berthFrame(port),ray=V.mul(b.axis,-1);
+  const cast=x=>berthSurface(port,mountToWorld([x,0,24],b.mouth,b.basis,1),ray,45);
+  const from=mountToWorld([31,0,24],b.mouth,b.basis,1);flight.pos=V.add(from,V.mul(ray,48));flight.vel=V.mul(ray,160);flight.direction=lookAt(from,flight.pos).basis;sweepBerths(from);`);
+ assert.equal(run('cast(0)'),null);assert.ok(run('cast(32).distance')<31);assert.ok(run('dist(from,flight.pos)')<24);
 });
