@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 437 prerecorded Qwen3 dialogue clips across 36 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 467 prerecorded Qwen3 dialogue clips across 36 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 437 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 36 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 467 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 36 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -116,6 +116,12 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception.
 
 ![Rook and Kade hearing the official identification over the staff canteen television](docs/screenshots/sunward-broadcast.webp)
+
+Kade takes the border lane with you to meet two familiar freight crews. Alder still commands the lead transport. Iona, the engineer who held the switch at Foundry, now has a bridge of her own. If you asked her about the Wren at Foundry, she remembers the two green bulbs her brother sent. Join Alder with **F4** and scan Iona’s ship before the convoy reaches the old supply depot. If both crews get through the ambush, Iona meets you at the research station. If her ship is lost, Alder waits at the freight desk alone. You can take the surviving captain’s statement or countersign the scan you brought in. Kade follows up on your next launch.
+
+![Flying with Alder and Iona through Sable Passage after scanning the second transport](docs/screenshots/sable-passage.webp)
+
+![Iona discussing the altered freight receipt at Pale Reach Station](docs/screenshots/sable-receipt.webp)
 
 Earlier gameplay captures:
 

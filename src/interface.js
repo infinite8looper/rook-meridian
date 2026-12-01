@@ -34,6 +34,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fi
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods');if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=barBody();
+ if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
  if(atWillardMeeting()&&['bar','concourse','dispatch'].includes(tab))body=warningInvitation()+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
@@ -89,6 +90,7 @@ function exportPilot(){save();let u=URL.createObjectURL(new Blob([JSON.stringify
 function restorePilot(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const file=input.files[0];if(!file||file.size>1000000)throw Error('Choose a Sirius pilot backup.');let v=JSON.parse(await file.text()),s=v.pilot;if(!['sirius-pilot-3','rook-meridian-pilot-3'].includes(v.format)||!['classic','register','free'].includes(s?.slot)||!systemByName(s.system)||!U.ships[s.ship]||!U.guns[s.gun]||!Number.isFinite(s.credits)||s.credits<0||!s.up||!Array.isArray(s.visited)||!Array.isArray(s.log)||!s.cargo||!s.gunOwned?.every(i=>U.guns[i])||!(s.chapter>=0&&s.chapter<=13))throw Error('This backup is not a recognized pilot record.');if(readStore(slotKey(s.slot),null)&&!confirm('Replace your '+s.slot+' pilot with this backup?'))return;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();notify('Pilot restored. Choose the matching campaign to continue.')}catch(e){notify(e.message||'Unable to read pilot file.')}};input.click()}
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
+ if(a==='freightdesk'){passageDeskAction(k);return}
  if(a==='warning'){warningAction(k);return}
  if(a==='ashby'){ashbyAction(k);return}
  if(a==='hearth'){hearthAction(k);return}

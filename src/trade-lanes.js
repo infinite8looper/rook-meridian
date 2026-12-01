@@ -2,6 +2,7 @@
 // Connections documented for the original starter system. Positions use the
 // current Rook Meridian layout; they are not a reconstruction of original INIs.
 const authoredLaneRoutes={
+ 'California':[['California Minor','San Diego Border Station']],
  'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[
   ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
@@ -31,7 +32,7 @@ function laneCorridor(from,to){
 }
 function setupAuthoredLanes(){
  const routes=authoredLaneRoutes[p.system];if(!routes)return;
- world=world.filter(e=>e.kind!=='lane');
+ if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const path=laneCorridor(from,to);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.

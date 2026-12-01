@@ -888,10 +888,27 @@
     }
   },
   {
-    "key": "Kade\nSan Diego traffic has cleared the route. Stay near the lead transport.",
-    "line": "San Diego traffic has cleared the route. Stay near the lead transport.",
+    "key": "Kade\nMeet me above the terraforming station. We’ll take the border lane together.",
+    "line": "Meet me above the terraforming station. We’ll take the border lane together.",
     "speaker": "Kade",
-    "text": "San Diego traffic has cleared the route. Stay near the lead transport.",
+    "text": "Meet me above the terraforming station. We’ll take the border lane together.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe cargo crews have the collars. Request your own clearance. I’ll call you when you launch.",
+    "line": "The cargo crews have the collars. Request your own clearance. I’ll call you when you launch.",
+    "speaker": "Kade",
+    "text": "The cargo crews have the collars. Request your own clearance. I’ll call you when you launch.",
     "profile": {
       "names": [
         "Samantha",
@@ -6220,6 +6237,480 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Lane control\nEscort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
+    "line": "Escort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
+    "speaker": "Lane control",
+    "text": "Escort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Alder\nThere you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.",
+    "line": "There you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.",
+    "speaker": "Alder",
+    "text": "There you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Iona\nI got my own boat, Captain. If you forget and call me down to the engine room, it’s a long walk.",
+    "line": "I got my own boat, Captain. If you forget and call me down to the engine room, it’s a long walk.",
+    "speaker": "Iona",
+    "text": "I got my own boat, Captain. If you forget and call me down to the engine room, it’s a long walk.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Iona\nRook, did those green bulbs ever get to you? My brother sent another pair for this bridge. He still checks both ends of a tow before he lets go.",
+    "line": "Rook, did those green bulbs ever get to you? My brother sent another pair for this bridge. He still checks both ends of a tow before he lets go.",
+    "speaker": "Iona",
+    "text": "Rook, did those green bulbs ever get to you? My brother sent another pair for this bridge. He still checks both ends of a tow before he lets go.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Alder\nWard’s daughter has the second watch again. We let the deckhands hear this contract before we signed. She said you’d ask.",
+    "line": "Ward’s daughter has the second watch again. We let the deckhands hear this contract before we signed. She said you’d ask.",
+    "speaker": "Alder",
+    "text": "Ward’s daughter has the second watch again. We let the deckhands hear this contract before we signed. She said you’d ask.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Kade\nTake us in, Captain. Rook, try your cargo scanner on the second ship. Read what the dock put on the manifest.",
+    "line": "Take us in, Captain. Rook, try your cargo scanner on the second ship. Read what the dock put on the manifest.",
+    "speaker": "Kade",
+    "text": "Take us in, Captain. Rook, try your cargo scanner on the second ship. Read what the dock put on the manifest.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Alder\nFirst buoy. Both bridges can still see the border lights. My orders say keep the port side of the next lamp.",
+    "line": "First buoy. Both bridges can still see the border lights. My orders say keep the port side of the next lamp.",
+    "speaker": "Alder",
+    "text": "First buoy. Both bridges can still see the border lights. My orders say keep the port side of the next lamp.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Iona\nThe dock called those boxes instruments. I had to sign for the weight twice. The first clerk wouldn’t put her name on it.",
+    "line": "The dock called those boxes instruments. I had to sign for the weight twice. The first clerk wouldn’t put her name on it.",
+    "speaker": "Iona",
+    "text": "The dock called those boxes instruments. I had to sign for the weight twice. The first clerk wouldn’t put her name on it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Kade\nSecond buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
+    "line": "Second buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
+    "speaker": "Kade",
+    "text": "Second buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Iona\nI have a return under the third lamp. It’s moving against the drift. Mine!",
+    "line": "I have a return under the third lamp. It’s moving against the drift. Mine!",
+    "speaker": "Iona",
+    "text": "I have a return under the third lamp. It’s moving against the drift. Mine!",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Kade\nContacts on both flanks. Border control, two loaded civilian ships under fire at the old depot. Send whoever you have.",
+    "line": "Contacts on both flanks. Border control, two loaded civilian ships under fire at the old depot. Send whoever you have.",
+    "speaker": "Kade",
+    "text": "Contacts on both flanks. Border control, two loaded civilian ships under fire at the old depot. Send whoever you have.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Linden Lead\nI hear you. Coming through the gap above the depot. Keep the middle clear for my wing.",
+    "line": "I hear you. Coming through the gap above the depot. Keep the middle clear for my wing.",
+    "speaker": "Linden Lead",
+    "text": "I hear you. Coming through the gap above the depot. Keep the middle clear for my wing.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Linden Lead",
+      "slot": 1272129824,
+      "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
+    }
+  },
+  {
+    "key": "Alder\nThat was the last one on my board. Resetting the route. Please stay where I can see you.",
+    "line": "That was the last one on my board. Resetting the route. Please stay where I can see you.",
+    "speaker": "Alder",
+    "text": "That was the last one on my board. Resetting the route. Please stay where I can see you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Alder\nIona? Switch to the old yard frequency if you can hear me. I’ll keep it open all the way in.",
+    "line": "Iona? Switch to the old yard frequency if you can hear me. I’ll keep it open all the way in.",
+    "speaker": "Alder",
+    "text": "Iona? Switch to the old yard frequency if you can hear me. I’ll keep it open all the way in.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Kade\nLast lamp. Station control, I have your research shipment. Where do you want these people?",
+    "line": "Last lamp. Station control, I have your research shipment. Where do you want these people?",
+    "speaker": "Kade",
+    "text": "Last lamp. Station control, I have your research shipment. Where do you want these people?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nHold off the collars. We lost power to the inner doors. The green lamps are on the emergency circuit.",
+    "line": "Hold off the collars. We lost power to the inner doors. The green lamps are on the emergency circuit.",
+    "speaker": "Lane control",
+    "text": "Hold off the collars. We lost power to the inner doors. The green lamps are on the emergency circuit.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nInner doors cycling. Carriers first, escort follows. Welcome in.",
+    "line": "Inner doors cycling. Carriers first, escort follows. Welcome in.",
+    "speaker": "Lane control",
+    "text": "Inner doors cycling. Carriers first, escort follows. Welcome in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Iona\nTwo hulls on the arrivals board. Captain, next time you come aboard you can sign my bulkhead, too.",
+    "line": "Two hulls on the arrivals board. Captain, next time you come aboard you can sign my bulkhead, too.",
+    "speaker": "Iona",
+    "text": "Two hulls on the arrivals board. Captain, next time you come aboard you can sign my bulkhead, too.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Alder\nOne berth will do. I’m leaving that frequency open.",
+    "line": "One berth will do. I’m leaving that frequency open.",
+    "speaker": "Alder",
+    "text": "One berth will do. I’m leaving that frequency open.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Iona\nThey gave me a desk copy of the receipt. See where my thumb went through the paper? My first command and I spent half of it gripping a pencil.",
+    "line": "They gave me a desk copy of the receipt. See where my thumb went through the paper? My first command and I spent half of it gripping a pencil.",
+    "speaker": "Iona",
+    "text": "They gave me a desk copy of the receipt. See where my thumb went through the paper? My first command and I spent half of it gripping a pencil.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Alder\nThe board says cargo short, nine units. Her sister is going to call here. Somebody ought to tell her before she reads it off a freight board.",
+    "line": "The board says cargo short, nine units. Her sister is going to call here. Somebody ought to tell her before she reads it off a freight board.",
+    "speaker": "Alder",
+    "text": "The board says cargo short, nine units. Her sister is going to call here. Somebody ought to tell her before she reads it off a freight board.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Elias Rook\nI took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.",
+    "line": "I took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.",
+    "speaker": "Elias Rook",
+    "text": "I took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere’s room on the back of my flight record. Tell me what happened in your own words. I’ll keep a copy for you.",
+    "line": "There’s room on the back of my flight record. Tell me what happened in your own words. I’ll keep a copy for you.",
+    "speaker": "Elias Rook",
+    "text": "There’s room on the back of my flight record. Tell me what happened in your own words. I’ll keep a copy for you.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Iona\nGood. The clerk wanted me to sign for optical chips and nothing else. I’ll keep that reading with my license.",
+    "line": "Good. The clerk wanted me to sign for optical chips and nothing else. I’ll keep that reading with my license.",
+    "speaker": "Iona",
+    "text": "Good. The clerk wanted me to sign for optical chips and nothing else. I’ll keep that reading with my license.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Iona\nWhen that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
+    "line": "When that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
+    "speaker": "Iona",
+    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Iona",
+      "slot": 2284921,
+      "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
+    }
+  },
+  {
+    "key": "Alder\nGive the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.",
+    "line": "Give the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.",
+    "speaker": "Alder",
+    "text": "Give the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Alder\nI hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.",
+    "line": "I hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.",
+    "speaker": "Alder",
+    "text": "I hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    }
+  },
+  {
+    "key": "Kade\nI got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.",
+    "line": "I got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.",
+    "speaker": "Kade",
+    "text": "I got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI heard the bridge recording. I’ve sent the crew a copy on the yard frequency. You did right by them.",
+    "line": "I heard the bridge recording. I’ve sent the crew a copy on the yard frequency. You did right by them.",
+    "speaker": "Kade",
+    "text": "I heard the bridge recording. I’ve sent the crew a copy on the yard frequency. You did right by them.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

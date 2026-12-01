@@ -24,7 +24,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':r.mesh('r'+e.model,()=>Models.rock(e.model+11),e.pos,e.scale,V.basis(e.yaw+t*e.spin,e.yaw*.5),3);break;
- case 'wreck':drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
+ case 'wreck':if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.prisonTransport){
    r.mesh('cinder-transport',Landmarks.prisonTransport,e.pos,e.scale,rot);
    if(range<2800)drawPrisonBreach(r,e,rot,t);break;
@@ -32,9 +32,9 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
- case 'salvage':case 'mine':case 'beacon':if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
+ case 'salvage':case 'mine':case 'beacon':if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
  if(flight.view!=='cockpit'||keys.has('KeyV')||cinematic&&dist(camera.eye,flight.pos)>8){drawShip(ship().model,flight.pos,2.25,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle);renderPlayerEquipment();}
  drawIsarSalvo(r);renderBeams(r);
@@ -76,6 +76,7 @@ function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;const broadcast
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off){text='Answer the lighter near the Meridian gate.';hint=p.mission.witness?.started?'Monitor the civilian and naval channels.':'Fly within hailing distance of Milo Rell.'}
  if((st?.custodyCrossing||st?.kind==='custody')&&!off)[text,hint]=custodyOrders();
+ if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';

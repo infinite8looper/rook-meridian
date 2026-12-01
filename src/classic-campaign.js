@@ -91,7 +91,8 @@
         action("dock", "Return to the Hearth arrivals bar to meet Kade.", "Kade — Rook, I’m back in Meridian. Come to the Hearth arrivals bar when you can. I have news about Ashby.", {system:"New York",targetName:"Manhattan",briefing:"willard",willardMeeting:"hearth"}),
         action("witness", "Cross into California and answer a civilian hailing your ship.", "Kade — Rook, they moved my assignment. Ashby gave us a location. I can explain in person at the terraforming station on California Minor. I need an independent pilot for this.", {system:"California"}),
         action("dock", "Find Kade at the terraforming station on California Minor.", "Elias Rook — I need to tell Kade what happened at that gate.", {system:"California",targetName:"California Minor",willardMeeting:"moon"}),
-        action("escort", "Escort the research transport through the passage.", "Kade — San Diego traffic has cleared the route. Stay near the lead transport.", {targetName:"Research transport"}),
+        action("escort", "Take the border lane with Kade and escort the research convoy.", "Kade — Meet me above the terraforming station. We’ll take the border lane together.", {barrera:true}),
+        action("dock", "Land at Willard Research Station with the convoy.", "Kade — The cargo crews have the collars. Request your own clearance. I’ll call you when you launch.", {targetName:"Willard Research Station",convoyStop:true}),
         action("scan", "Investigate the unidentified signal.", "Kade — Those returns weren't there a moment ago. Have a closer look.", {targetName:"Cloak signature"}),
         action("kill", "Repel the Rheinland attack on Willard.", "Strider — Break up their formation. Willard's civilian decks are still occupied.", {count:3,enemyName:"Rheinland attacker"}),
         action("dock", "Dock at the research station.", "Kade — Willard is still answering. Let's talk somewhere we can close the door.", {targetName:"Willard Research Station"})

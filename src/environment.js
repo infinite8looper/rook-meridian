@@ -2,7 +2,7 @@
 // Authored local zones in Rook Meridian coordinates; not original atlas copies.
 const EnvironmentZones={
  'New York':[['Morrow Badlands','nebula',[-1650,150,-1250],1050]],
- 'California':[['Cinder Veil','gas',[-2250,0,-1650],900]],
+ 'California':[['Cinder Veil','gas',[-2250,0,-1650],900],['Sable Passage','nebula',[1400,680,14500],7200]],
  'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
  'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
  'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850]],

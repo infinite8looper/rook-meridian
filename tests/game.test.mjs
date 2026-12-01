@@ -183,6 +183,16 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.barrera){
+   flight.pos=laneRoutePort('San Diego Border Station').pos.slice();updatePassage(.1);
+   for(let i=0;i<1500&&step()?.barrera;i++){
+    const lead=passageShip('lead');flight.pos=V.add(lead.pos,[0,24,0]);
+    for(const foe of world.filter(e=>e.passageFoe&&!e.dead))hurt(foe,1e5);
+    for(const e of world.filter(e=>e.passageRole&&!e.dead))movePassageShip(e,.4);
+    updatePassage(.4);
+   }
+   if(step()?.barrera)throw Error('Convoy stalled '+passageState().phase);
+  }
   else if(stage.kind==='escort'){for(const e of [...world])if(e.kind==='enemy'&&e.mission){e.shield=0;hurt(e,100000)}for(let tick=0;tick<1500&&p.mission?.step===before;tick++){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.1)}}
   else throw Error('Unhandled stage '+stage.kind);
   if(!p.mission||p.mission.step!==before)completedSteps++;
@@ -1276,7 +1286,7 @@ test('the survivor can escape if all three interceptors fall and Kade hears that
 test('earlier third-chapter saves keep their convoy, scan, combat or berth progress',()=>{
  for(let i=0;i<4;i++){const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:${i},n:0,system:p.system};
  const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
- assert.ok(run("p.mission.step==="+(i+3)+"&&p.mission.willardRevision===1&&p.lonnerBulletin"))}
+ assert.ok(run("p.mission.step==="+([3,5,6,7][i])+"&&p.mission.willardRevision===2&&p.lonnerBulletin"))}
 });
 
 test('the civilian view blends in, tracks the last known position and yields to manual flight',()=>{
@@ -1289,4 +1299,30 @@ test('the civilian view blends in, tracks the last known position and yields to 
  s.manualCamera=false;hurt(lighter,1e5,1e5,'explosive',false);const holds=witnessCameraActive();s.endAge=9;
  const exits=dist(chaseCam(0).eye,flightCamera(0).eye)<.001;`);
  assert.ok(run('joined&&close&&restored&&holds&&exits'));
+});
+
+test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:2};
+ spawnLocal();enterFlight();const border=laneRoutePort('San Diego Border Station'),station=laneRoutePort('Willard Research Station');
+ flight.pos=border.pos.slice();updatePassage(.1);p.wardReply='iona';flight.pos=passageShip('lead').pos.slice();updatePassage(.1);const lamps=passageState().calls.includes('bulbs');
+ scanShip(passageShip('wing'));const scan=p.passageScanned&&passageShip('wing').scanReport.cargo.Artifacts;
+ const mark=passageMark(0);flight.pos=mark.pos.slice();interact(mark);const current=step();
+ flight.pos=border.pos.slice();const start=passageShip('lead').pos.slice();movePassageShip(passageShip('lead'),20);
+ const held=dist(start,passageShip('lead').pos)<.01;
+ for(let i=0;i<550&&passageState().phase==='travel';i++){let lead=passageShip('lead');flight.pos=lead.pos.slice();movePassageShip(lead,.25);movePassageShip(passageShip('wing'),.25);updatePassage(.25)}
+ const fought=passageState().phase==='fight';hurt(passageShip('raider0'),1e5);hurt(passageShip('wing'),1e5,1e5,'explosive',false);
+ passageShip('lead').health=307;save();const saved=JSON.stringify(p);readStore=()=>JSON.parse(saved);startPilot('classic');
+ const resumed=passageState().phase==='fight'&&passageShip('lead').health===307&&!passageShip('wing')&&!passageShip('raider0');
+ hurt(passageShip('lead'),1e5,1e5,'explosive',false);
+ const retry=passageState().phase==='fight'&&!!passageShip('wing')&&!!passageShip('raider0')&&!!passageShip('lead');
+ `);
+ assert.equal(run('scan'),9);assert.ok(run('lamps&&held&&fought&&retry&&resumed&&current.barrera&&!mark.dead'));
+});
+test('freight receipt requires a scan for physical evidence and remembers the surviving captain',()=>{
+ const run=game();run(`p.chapter=2;p.system='California';p.port='Willard Research Station';mode='station';stationPage=()=>{};p.passageArrival='leader';
+ passageDeskAction('read');const blocked=!p.passageReply;passageDeskAction('listen');const pilot=passageDeskLines[passageDeskKey()][0];
+ passageDeskAction('continue');const response=passageDeskKey();p=JSON.parse(JSON.stringify(p));
+ const locked=passageDeskBody();passageDeskAction('read');`);
+ assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
 });

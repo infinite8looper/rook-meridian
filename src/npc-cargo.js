@@ -15,6 +15,7 @@ function scanShip(e){
  prepareNpc(e);const gun=U.guns[e.gunIndex||0],hull=U.ships[e.model];
  const weapons=npcWeaponMounts(e).map(m=>({label:m.label,index:m.index,name:U.guns[m.index].name,tier:U.guns[m.index].tier}));
  e.scanned=true;e.scanReport={time:simTime,weapons,cargo:{...npcCargo(e)},ship:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'Unidentified',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
  if(scanWatchShip(e))return true;
  say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);return true;
 }

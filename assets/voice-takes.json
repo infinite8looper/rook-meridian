@@ -4428,5 +4428,315 @@
     "text": "Use my personal receiver. I\u2019ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e5bcd69188d05ac8eda1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3854358161,
+    "speaker": "Alder",
+    "text": "There you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "07db5f67ff3e19286b6c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 131817319,
+    "speaker": "Alder",
+    "text": "First buoy. Both bridges can still see the border lights. My orders say keep the port side of the next lamp.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "e5d7abea6e5a1d39f745.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3856116714,
+    "speaker": "Alder",
+    "text": "That was the last one on my board. Resetting the route. Please stay where I can see you.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "c0ab895508ed99eac346.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3232467285,
+    "speaker": "Alder",
+    "text": "Iona? Switch to the old yard frequency if you can hear me. I\u2019ll keep it open all the way in.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "41185342af0ee0616129.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1092113218,
+    "speaker": "Alder",
+    "text": "One berth will do. I\u2019m leaving that frequency open.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "5e11a7c62150e85a925b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1578215366,
+    "speaker": "Iona",
+    "text": "I got my own boat, Captain. If you forget and call me down to the engine room, it\u2019s a long walk.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "541329cba2921aecc612.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1410542027,
+    "speaker": "Iona",
+    "text": "The dock called those boxes instruments. I had to sign for the weight twice. The first clerk wouldn\u2019t put her name on it.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "42b163815f13bf3a47c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1118921601,
+    "speaker": "Iona",
+    "text": "I have a return under the third lamp. It\u2019s moving against the drift. Mine!",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "8abbdf29f8e6a4c5a16f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2327568169,
+    "speaker": "Iona",
+    "text": "Two hulls on the arrivals board. Captain, next time you come aboard you can sign my bulkhead, too.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "b22b908431b255288211.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2989199492,
+    "speaker": "Nami Kade",
+    "text": "Meet me above the terraforming station. We\u2019ll take the border lane together.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ccccf8702351d65617bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3435985008,
+    "speaker": "Nami Kade",
+    "text": "The cargo crews have the collars. Request your own clearance. I\u2019ll call you when you launch.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "29909990a0b88fc6c68e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 697342352,
+    "speaker": "Nami Kade",
+    "text": "Take us in, Captain. Rook, try your cargo scanner on the second ship. Read what the dock put on the manifest.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "9206c3f7d8fae77d4398.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2449916919,
+    "speaker": "Nami Kade",
+    "text": "Second buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b62749ef046cdb28a4d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3056028143,
+    "speaker": "Nami Kade",
+    "text": "Contacts on both flanks. Border control, two loaded civilian ships under fire at the old depot. Send whoever you have.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "91fc9db4ba492d448b2c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2449251764,
+    "speaker": "Nami Kade",
+    "text": "Last lamp. Station control, I have your research shipment. Where do you want these people?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e1c51cb205491fffab55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3787791538,
+    "speaker": "Lane control",
+    "text": "Escort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "d4a717eaa78f191e6f46.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3567720426,
+    "speaker": "Lane control",
+    "text": "Hold off the collars. We lost power to the inner doors. The green lamps are on the emergency circuit.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ecbfaa5fc783e399fa6c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3971983967,
+    "speaker": "Lane control",
+    "text": "Inner doors cycling. Carriers first, escort follows. Welcome in.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "0db0d74b5c0252f4e50e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 229693259,
+    "speaker": "Linden Lead",
+    "text": "I hear you. Coming through the gap above the depot. Keep the middle clear for my wing.",
+    "reference_sha256": "583c94e6270cb8eb5d1f9fb6d8491ff4682510817f93720535456ec86b458a08",
+    "reference_text": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us."
+  },
+  "b1c3727c6f3c53b4bb89.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2982376060,
+    "speaker": "Alder",
+    "text": "The board says cargo short, nine units. Her sister is going to call here. Somebody ought to tell her before she reads it off a freight board.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "e684a3a98f9ef3176bf0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3867452329,
+    "speaker": "Alder",
+    "text": "Give the reading to her sister. She\u2019d like something in Iona\u2019s hand. That signature at the bottom is hers.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "8da4f0f856dc16578272.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2376397048,
+    "speaker": "Alder",
+    "text": "I hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "e1b6ae45485cdee331db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3786845765,
+    "speaker": "Elias Rook",
+    "text": "I took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "08a93b2ce6a9ce194acb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 145308460,
+    "speaker": "Elias Rook",
+    "text": "There\u2019s room on the back of my flight record. Tell me what happened in your own words. I\u2019ll keep a copy for you.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4d196e65a448eb452f17.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1293512293,
+    "speaker": "Iona",
+    "text": "They gave me a desk copy of the receipt. See where my thumb went through the paper? My first command and I spent half of it gripping a pencil.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "c407096fd8df44627454.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3288795503,
+    "speaker": "Iona",
+    "text": "Good. The clerk wanted me to sign for optical chips and nothing else. I\u2019ll keep that reading with my license.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "50d07fb059d78b4c8924.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1355841456,
+    "speaker": "Iona",
+    "text": "When that mine came up, Alder called me captain. First time in eleven years at that yard he\u2019s ever called me that. Put that in.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
+  },
+  "abf689af799a43815760.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2885061039,
+    "speaker": "Nami Kade",
+    "text": "I got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b5ac6c1a41ad1e92d8e1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3047975962,
+    "speaker": "Nami Kade",
+    "text": "I heard the bridge recording. I\u2019ve sent the crew a copy on the yard frequency. You did right by them.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "c40c930eab2e4f2a995d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3289158414,
+    "speaker": "Alder",
+    "text": "Ward\u2019s daughter has the second watch again. We let the deckhands hear this contract before we signed. She said you\u2019d ask.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "bd2086554a6d31f2a487.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3173025365,
+    "speaker": "Iona",
+    "text": "Rook, did those green bulbs ever get to you? My brother sent another pair for this bridge. He still checks both ends of a tow before he lets go.",
+    "reference_sha256": "c6150a8a3942984e49003a03613503364572c90187fdadeaf24b0c2588e4cd95",
+    "reference_text": "Three green, Captain. Rowan, your aft latch is sticking again. I can hear it through the deck."
   }
 }

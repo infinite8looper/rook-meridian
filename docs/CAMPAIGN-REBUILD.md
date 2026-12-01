@@ -130,7 +130,7 @@ In Chrome on Pilot difficulty, the hailing, interception and final warning laste
 
 ### Copper Reach to the Willard distress call
 
-The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4860s) cover several distinct sorties. The current convoy, scan and combat objectives still omit much of this sequence.
+The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4860s) cover several distinct sorties. The new convoy covers the run from the terraforming station through the first research-station landing. The later sorties listed below still need their original sequence and encounter depth.
 
 | Time | Action visible or audible in the recording |
 | --- | --- |
@@ -140,6 +140,12 @@ The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCB
 | 1:33:52–1:36:45 | Identify the freight at Willard. Dock while Juni pursues her contacts. The player can use the station services and save. On relaunch she reports what happened to her commanding officer. |
 | 1:36:46–1:39:19 | Unidentified contacts approach. The patrol hails the Rheinland fighters twice before the battle. Afterward Juni proposes consulting a local cruiser captain. Fly back to California Minor and land again. |
 | 1:40:39–1:44:00 | Juni introduces Captain Walker on the surface. Launch and meet his cruiser group on the far side of the planet. Willard calls in distress after torpedo hits. The cruisers divert to the station. The engagement continues beyond this extract. |
+
+In the [border crossing and escort footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5204s), the transports have already passed border control when the escort arrives. Their successive reports let the pilot follow the flight as the visibility closes in. The mine contact near the abandoned supply depot precedes the distress call. A [pilot’s mission guide](https://www.speedrun.com/freelancer/guides/cq15x) identifies the lead transport as essential while the other transport can be lost.
+
+In Rook Meridian the Copper Reach lane leads to border control. From there fly to the white pilot light to meet Alder and Iona. The passage, buoy chain and derelict loading arm also exist in independent flight. Seven raiders attack in two groups. Linden’s pair approaches from the depot side, and the flight resumes after the last hostile falls. The cargo collars cycle before the player can land with the carriers. The two captains have different arrival scenes and remember whether Rook brought an instrument reading or took a personal statement.
+
+An accelerated Chrome flight on Pilot difficulty took 31 simulated seconds to reach the border, 19 to meet the carriers, 253 in escorted flight, 36 in combat and 29 holding for the collars. Both crews landed. The pilot scanned Iona’s cargo, countersigned the receipt and heard Kade acknowledge it on relaunch. The positions and the combat balance are authored for this game. The two hails on relaunch, the return to Copper Reach, the cruiser captain and the full station defense remain open.
 
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>

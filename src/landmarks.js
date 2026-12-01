@@ -371,5 +371,35 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function abandonedLoadingArm(){
+    const m=mesh(),rust='#966b51';
+    for(const z of [-.3,.3]){
+      tube(m,[-3,0,z],[2.75,0,z],.095,.08,steel);
+      tube(m,[-3,.65,z],[2.55,.65,z],.075,.06,rust);
+      for(let i=0;i<8;i++){
+        const x=-2.96+i*.69;
+        tube(m,[x,i%2?.64:0,z],[x+.69,i%2?0:.64,z],.054,.054,titanium,6);
+        if(!i||i===6)tube(m,[x,0,-.3],[x,0,.3],.056,.056,steel,6);
+      }
+    }
+    box(m,[-2.15,-.39,0],[1.75,.75,1.15],charcoal);
+    for(let i=0;i<3;i++)box(m,[-2.75+i*.58,-.4,.59],[.42,.47,.045],rust);
+    tube(m,[1.6,0,0],[1.6,-1.35,.08],.055,.032,steel);
+    box(m,[1.60,-1.38,.08],[.51,.18,.27],rust);
+    box(m,[-1.84,.91,0],[.82,.51,.88],titanium);
+    box(m,[-1.82,.96,.45],[.61,.16,.02],dark);
+    tube(m,[-1.8,1.17,0],[-1.84,1.86,.12],.04,.018,rust,6);
+    return m;
+  }
+  function tugEmblem(){
+    const m=mesh(),red='#e64f3b';
+    for(const side of [-1,1]){
+      const x=side*.356;
+      box(m,[x,.175,1.29],[.018,.056,.23],red,.15);
+      box(m,[x,.222,1.28],[.018,.06,.10],red,.15);
+      box(m,[x,.27,1.25],[.018,.052,.035],red,.15);
+    }
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();
