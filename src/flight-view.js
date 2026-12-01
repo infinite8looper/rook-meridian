@@ -5,7 +5,7 @@ function skinFor(e){return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind
 function shipMesh(i){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i)}
 function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis);
- const cached=r.cache.get(k)?.m;if(!cached)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
+ const cached=r.cache.get(k)?.m;if(!cached||plume<=0)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  for(let s of sockets){let base=V.add(pos,V.add(V.mul(basis[0],s.x*scale),V.add(V.mul(basis[1],s.y*scale),V.mul(basis[2],s.z*scale))));for(let i=0;i<4;i++){let tail=V.add(base,V.mul(basis[2],-i*.15*scale*plume));r.glow(tail,i?'#fc8145':'#fff0bd',scale*(s.r||.12)*(6-i*.8))}}
 }
 function regionArt(){let house=sys().house.toLowerCase();return p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
@@ -31,7 +31,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
- if(flight.view!=='cockpit'||cinematic||keys.has('KeyV'))drawShip(ship().model,flight.pos,2.25,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:1+.35*flight.throttle);
+ if(flight.view!=='cockpit'||cinematic||keys.has('KeyV'))drawShip(ship().model,flight.pos,2.25,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle);
  renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
  for(let q of debris)r.glow(q.pos,q.col,q.size*(1-q.age/q.ttl)*2.2);

@@ -230,3 +230,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Persist escort hull health and progress across objective reconstruction.
 - [x] Test serialization, stage changes and repeated hits on removed escorts.
 - [ ] Visually play through escort success, contract loss and story retry.
+
+## Engine-kill control pass
+
+- [x] Preserve velocity while rotating and firing after cutting cruise.
+- [x] Re-engage engines on throttle/strafe input; retain drift with reverse/afterburner.
+- [x] Suppress exhaust for zero-plume/unpowered states.
+- [ ] Compare drift, reverse and afterburner transitions against full-speed original footage.

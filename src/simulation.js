@@ -150,6 +150,7 @@ function updateFlight(dt){
  const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
  f.throttle=clamp(f.throttle+throttleDelta*dt*.65,0,1);
  let strafe=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+stick.strafe,lift=(keys.has('KeyI')?1:0)-(keys.has('KeyK')?1:0)+stick.lift;
+ if(f.engineKill&&(Math.abs(throttleDelta)>.001||Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;
  let auto=getE(f.auto),desiredSpeed=f.throttle*model.speed*(1+p.up.drive*.13);
  if(f.auto&&!auto)f.auto=null;
  if(auto){let avoid=autopilotObstacle(auto,f),stationary=f.autoMode==='goto',dock=f.autoMode==='dock';let intended=auto.pos;
@@ -171,7 +172,7 @@ function updateFlight(dt){
  f.roll+=(clamp(-yawInput*.47-strafe*.17,-.86,.86)-f.roll)*(1-Math.exp(-dt*4));f.direction=V.basis(f.yaw,f.pitch,f.roll);let b=f.direction;
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);
- if(!f.engineKill||auto||boosting)f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));else f.vel=V.add(f.vel,V.mul(V.add(V.mul(b[0],strafe),V.mul(b[1],lift)),dt*46));
+ if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  f.pos=V.add(f.pos,V.mul(f.vel,dt));updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();

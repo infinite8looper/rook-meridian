@@ -22,7 +22,7 @@ ui.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.tar
 ui.addEventListener('pointerleave',()=>{mouse.inside=false;mouse.x=mouse.y=0});
 ui.addEventListener('pointerdown',e=>{AudioDeck.unlock();if(mode==='flight'&&!e.target.closest('button,.gear')){e.preventDefault();const rect=ui.getBoundingClientRect();mouse.x=2*(e.clientX-rect.left)/rect.width-1;mouse.y=2*(e.clientY-rect.top)/rect.height-1;mouse.inside=true;stick.active=false;if(e.button===2)mouse.fire=true;else if(e.button===0){mouse.steer=true;pickUnderPointer()}}});
 addEventListener('pointerup',()=>{mouse.fire=false;mouse.steer=false});addEventListener('pointercancel',()=>{mouse.fire=false;mouse.steer=false});ui.addEventListener('contextmenu',e=>e.preventDefault());
-ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear')){e.preventDefault();flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
+ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
 function releaseInputs(){keys.clear();mouse.fire=false;mouse.steer=false;Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}});
