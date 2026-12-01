@@ -11,6 +11,9 @@ function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index
 function regionArt(){let house=sys().house.toLowerCase();return p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);r.begin(camera,'art/sky-'+regionArt()+'.webp',sys().color||'#3b769c',prefs.quality);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
+ if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);continue}
+ if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);continue}
+ if(e.expeditionRole&&e.cloak>0){drawPhasingShip(e,r,rot);continue}
  switch(e.kind){
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
@@ -43,7 +46,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'salvage':case 'mine':case 'beacon':if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
  if(flight.view!=='cockpit'||keys.has('KeyV')||cinematic&&dist(camera.eye,flight.pos)>8){drawShip(ship().model,flight.pos,2.25,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle);renderPlayerEquipment();}
- drawIsarSalvo(r);renderBeams(r);
+ drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel)r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
  for(let q of debris)r.glow(q.pos,q.col,q.size*(1-q.age/q.ttl)*2.2);
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
@@ -84,6 +87,7 @@ function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;const broadcast
  if(st?.kind==='witness'&&!off){text='Answer the lighter near the Meridian gate.';hint=p.mission.witness?.started?'Monitor the civilian and naval channels.':'Fly within hailing distance of Milo Rell.'}
  if((st?.custodyCrossing||st?.kind==='custody')&&!off)[text,hint]=custodyOrders();
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
+ if(st?.expedition&&!off)[text,hint]=expeditionOrders();
  if(st?.wayfarer&&!off)[text,hint]=outlawOrders();
  if(st?.escapeFlight&&!off)[text,hint]=escapeOrders();
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();

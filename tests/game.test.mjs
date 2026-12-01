@@ -107,12 +107,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===2)p.rank=5;
  if(p.slot==='classic'&&chapter===3)p.rank=7;
  if(p.slot==='classic'&&chapter===4)p.rank=9;
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ if(p.slot==='classic'&&chapter===5)p.rank=11;
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';startMission('story',chapter);if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(outlawRoom()){
+  if(mode==='station'){if(expeditionRoom()){
+   const before=p.mission.step;showExpeditionRoom();
+   for(let i=0;i<60&&expeditionRoom();i++){
+    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];expeditionRoomAction(key==='offer'?'join':key==='empty'?'paper':key==='beacon'?'shelf':'next');
+   }
+   if(!p.mission||p.mission.step!==before)completedSteps++;continue;
+  }if(outlawRoom()){
    const before=p.mission.step;showOutlawRoom();
    for(let i=0;i<16&&outlawRoom();i++)outlawRoomAction(outlawRoom()==='tobin'&&p.mission.refugeLine===3?'tell':'next');
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
@@ -211,6 +218,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.expedition){
+   for(let i=0;i<260&&step()===stage;i++){
+    const s=expeditionState(),goal=expeditionObjective();updateRadio(1);
+    if(expeditionEntrance()){exitExpeditionLane(expeditionEntrance());continue}
+    if(goal)flight.pos=V.add(goal.pos,[0,75,0]);
+    if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
+    if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
+    if(['fight','battle'].includes(s.phase)||s.leg==='breakout')for(const e of expeditionHostiles())hurt(e,1e5);
+    if(['guide','attack'].includes(s.phase))for(const q of expeditionShips().filter(e=>e.expeditionRole.startsWith('defector')))moveExpedition(q,1);
+    updateExpedition(1);
+   }
+   if(step()===stage)throw Error('Expedition stalled '+JSON.stringify(expeditionState()));
+  }
   else if(stage.wayfarer){
    for(let i=0;i<250&&step()===stage;i++){
     const s=outlawState();updateRadio(1);
@@ -1558,4 +1578,42 @@ test('Lantern shelter, a single mentor payment, changed standings and rank-nine 
  assert.ok(run('held&&remembered&&completed&&blocked&&callback&&p.quillDispatch'));
  assert.equal(run("factionStanding('Lane Hackers')"),30);
  assert.equal(run("factionStanding('Liberty Navy')"),-90);
+});
+
+test('Quill expedition restores the pilot and escort halfway through the first trade lane',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{rank:9,chapter:4,system:'Cambridge',port:null,mission:{source:'story',index:4,step:1,n:0,system:'Cambridge',quillRevision:1}});
+ spawnLocal();enterFlight();const entry=expeditionEntrance();flight.pos=entry.pos.slice();transitStart(entry);
+ const escort=expeditionShip('kade');escort.pos=entry.pos.slice();escort.health=410;moveExpedition(escort,.1);updateTransit(.8);save();
+ const oldEntry=entry.id,oldPosition=flight.pos.slice();startPilot('classic');`);
+ assert.equal(run("transit?.age"),.8);
+ assert.equal(run("dist(flight.pos,oldPosition)"),0);
+ assert.equal(run("transit.e===expeditionEntrance()&&oldEntry!==transit.e.id"),true);
+ assert.equal(run("expeditionShip('kade').health"),410);
+ assert.equal(run("getE(expeditionShip('kade').npcLane.entry)===expeditionEntrance()"),true);
+ assert.equal(run("holdExpedition(expeditionPortal('gate','Omega-3'))"),true);
+ run("updateTransit(transit.duration);");assert.equal(run('expeditionState().route+expeditionState().section'),1);
+});
+
+test('Golden Anchor wreckage persists when the expedition leaves the system',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Omega-3',chapter:4,port:null,mission:{source:'story',index:4,step:4,n:0,system:'Omega-3',quillRevision:1}});spawnLocal();enterFlight();
+ const first=world.filter(e=>e.digQuarter!==undefined);updateExpedition(3);updateLocalWorld(5);const broken=first.map(e=>e.pos.join()).join('|');p.mission=null;spawnLocal();`);
+ assert.equal(run('first.length'),4);assert.equal(run('p.digRingLost'),true);
+ assert.equal(run("new Set(first.map(e=>e.pos.join())).size"),4);
+ assert.equal(run("world.filter(e=>e.digQuarter!==undefined).map(e=>e.pos.join()).join('|')"),run('broken'));
+});
+
+test('Tobin’s hull registration clears the warrant when the first replacement is actually bought',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:4,tobinGift:true,system:'Leeds',port:'Leeds',credits:0,rank:10});spawnLocal();stationPage=()=>{};
+ p.rep['Bounty Hunters Guild']=-65;selectedShip=1;purchaseShip();`);
+ assert.equal(run("p.rep['Bounty Hunters Guild']"),-65);
+ run("p.credits=1e6;purchaseShip()");assert.equal(run('p.ship'),1);assert.equal(run("p.rep['Bounty Hunters Guild']"),0);
+ run("p.rep['Bounty Hunters Guild']=-20;selectedShip=0;purchaseShip()");assert.equal(run('p.ship'),0);assert.equal(run("p.rep['Bounty Hunters Guild']"),-20);
+});
+
+test('Senet’s Greyhaven investigation opens at rank eleven and preserves the independent job slot',()=>{
+ const run=game();run("p=newPilot('classic');Object.assign(p,{chapter:5,rank:10,senetSheltered:true,system:'Leeds',port:'Leeds'});spawnLocal();");
+ assert.equal(run("startMission('story',5)"),false);assert.equal(run("p.mission"),null);
+ run("p.rank=11");assert.equal(run("waitingForHollis()"),false);
 });

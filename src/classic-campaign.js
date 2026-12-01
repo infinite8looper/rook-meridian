@@ -120,22 +120,20 @@
         action("outlaw", "Defend Lantern Anchor, then take the Greyhaven jump hole.", "", {system:"Magellan",wayfarer:"raid"}),
         action("dock", "Land on Greyhaven and visit Tobin’s equipment shop.", "", {system:"Leeds",targetName:"Leeds",refugeRoom:"tobin"})
       ], []),
-    mission(5, "The Sprague Excavation", "Omega-3", "Planet Sprague · Baxter Research Station",
-      "Quill's Cambridge lab is in ruins. A lead from his colleague's pilot takes Kade and Rook to an excavation on Sprague.", 9400,
+    mission(5, "The Sprague Excavation", "Cambridge", "Scholar’s Reach · Golden Anchor · Greyhaven",
+      "Quill’s laboratory has burned and his letters have stopped. Kade has arranged to meet a pilot who flew for the university.", 0, [],
       [
-        say("Kade", "Voss flew Dr. Senet out to Sprague. If the gunfire keeps following us, we should get there before it does.", "gate"),
-        say("Mara Senet", "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.", "planet"),
-        say("Elias Rook", "So we've returned some lost property. Could you tell us why everyone's trying to kill the finder?", "ship")
-      ],
-      [
-        action("kill", "Clear the interceptors over Sprague.", "Kade — They're going after the excavation. Break up that first wing.", {count:3,enemyName:"Rheinland Sturmkrone"}),
-        action("escort", "Escort Senet's freighter through the ice cloud.", "Senet — My notes are aboard. Give me room to turn. She was built for digging equipment.", {targetName:"Senet's Cleveland Bay"}),
-        action("kill", "Fight through the blockade beyond Baxter.", "Kade — Baxter is coming apart. Two Rheinland deserters know a way into Leeds. Clear their exit.", {count:3,enemyName:"Rheinland blockader"})
-      ],
-      [
-        say("Mara Senet", "I photographed that stone before it was stolen. The markings have changed since I last saw it.", "signal"),
-        say("Kade", "Then we'd better put the actual thing in front of Quill. There's a pilot in Dublin who knows where he went.", "gate")
-      ]),
+        action("dock", "Meet Kade at the university bar on Scholar’s Reach.", "", {system:"Cambridge",targetName:"Cambridge",briefing:"quill",quillRoom:"pub"}),
+        action("expedition", "Fly with Kade through the two lanes and take the Rift-3 gate.", "", {system:"Cambridge",expedition:"yards"}),
+        action("expedition", "Take the Glass Anchor lane and clear the landing shelf.", "", {system:"Omega-3",expedition:"field"}),
+        action("dock", "Land on Golden Anchor and find Doctor Senet at the excavation.", "", {system:"Omega-3",targetName:"Sprague",quillRoom:"dig"}),
+        action("expedition", "Get Senet and her crew clear of the dig and into the ice cloud.", "", {system:"Omega-3",expedition:"ice"}),
+        action("dock", "Dock at Wick Sound Survey Station and examine Senet’s field prints.", "", {system:"Omega-3",targetName:"Wick Sound Survey Station",quillRoom:"darkroom"}),
+        action("expedition", "Fight through the station attack and escape by the survey hole.", "", {system:"Omega-3",expedition:"breakout"}),
+        action("expedition", "Return through Scholar’s Reach with Senet and the Directorate deserters.", "", {system:"Cambridge",expedition:"defectors"}),
+        action("expedition", "Escort the freighter through the Greyhaven trade lane.", "", {system:"Leeds",expedition:"homeward"}),
+        action("dock", "Land on Greyhaven and introduce Kade and Senet to Tobin.", "", {system:"Leeds",targetName:"Leeds",quillRoom:"shop"})
+      ], []),
     mission(6, "Hollis's Wager", "Dublin", "Battleship Wager · Glorious Station",
       "Denny Hollis knows where Professor Quill is hiding. The price of that information is a lap of the Dublin racecourse.", 11000,
       [

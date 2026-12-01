@@ -2,6 +2,7 @@
 // Authored local zones in Rook Meridian coordinates; not original atlas copies.
 const EnvironmentZones={
  'New York':[['Morrow Badlands','nebula',[-1650,150,-1250],1050],['Cresset dust cloud','nebula',[-42200,350,-41200],7550]],
+ 'Omega-3':[['Wick Sound ice cloud','ice',[26200,-620,-26900],14300]],
  'Magellan':[['Lantern ice field','ice',[-15000,20,-16700],22100]],
  'California':[['Cinder Veil','gas',[-2250,0,-1650],900],['Sable Passage','nebula',[1400,680,14500],7200]],
  'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
@@ -20,8 +21,16 @@ const EnvironmentZones={
 };
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
- for(const z of hazardZones){if(z.kind==='ice')populateLanternIce();if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
+ for(const z of hazardZones){if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
+ }
+}
+function populateWickIce(zone){
+ const rand=seeded(zone.name);
+ for(let i=0;i<85;i++){
+  const center=V.mix(icePocket,wickPosition,rand()),a=rand()*Math.PI*2,d=180+rand()*1500,r=15+rand()*45;
+  const pos=V.add(center,[Math.sin(a)*d,(rand()-.5)*650,Math.cos(a)*d]);
+  if(dist(pos,wickPosition)>220&&dist(pos,icePocket)>130)add('rock','Wick ice '+(i+1),pos,{ice:true,model:i%12,scale:r,r,yaw:rand()*6,spin:rand()*.02,good:'Water',ore:2});
  }
 }
 function populateLanternIce(){

@@ -481,5 +481,43 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({collectionStation,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function surveyCollar(quarter){
+    const m=mesh(),point=(angle,radius,z)=>[radius*Math.cos(angle),radius*Math.sin(angle),z];
+    for(let i=quarter*4;i<(quarter+1)*4;i++){
+      const a=TAU*i/16,b=TAU*(i+1)/16;
+      tube(m,point(a,1,0),point(b,1,0),.105,.105,steel,8);
+      tube(m,point(a,1,-.29),point(b,1,-.29),.048,.048,titanium,6);
+      tube(m,point(a,1,-.29),point(b,1,0),.026,.026,amber,5);
+      box(m,point(a,.91,.06),[.065,.065,.08],ice,.9);
+    }
+    return m;
+  }
+  function wickSurvey(part=null){
+    const m=mesh();
+    if(part===null||part===0){
+      disc(m,-.46,.12,.47,.4,steel,12);disc(m,.12,.3,.4,.32,titanium,12);
+      for(let i=0;i<10;i++){
+        const a=i*TAU/10,at=radial(a,.42,.03);
+        box(m,at,[.13,.07,.035],i%3===0?amber:'#718d99',i%3===0?.8:.1,-a);
+        tube(m,radial(a,.38,-.15),radial(a,.71,-.52),.026,.038,steel);
+      }
+    }
+    if(part===null||part===1){
+      tube(m,[.25,-.07,0],[1.18,-.07,0],.16,.14,steel,8);
+      for(let i=0;i<6;i++)box(m,[.35+i*.14,.085,0],[.045,.035,.21],amber,.65);
+      box(m,[1.08,.23,0],[.48,.35,.55],titanium);
+      box(m,[1.08,.26,.285],[.34,.12,.018],'#688b98',.35);
+    }
+    if(part===null||part===2){
+      tube(m,[-.30,.03,0],[-.78,.20,0],.09,.10,titanium,8);
+      tube(m,[-.77,.12,0],[-.77,.86,0],.065,.034,steel,6);
+      for(let j=0;j<14;j++){
+        const a=TAU*j/14,b=TAU*(j+1)/14,start=[-.77+.38*Math.cos(a),.82+.18*Math.sin(a),.32*Math.sin(a)];
+        tube(m,start,[-.77+.38*Math.cos(b),.82+.18*Math.sin(b),.32*Math.sin(b)],.019,.019,titanium,5);
+        if(j%2===0)tube(m,[-.77,.65,-.04],start,.015,.01,steel,5);
+      }
+    }
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({surveyCollar,wickSurvey,collectionStation,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

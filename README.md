@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 620 prerecorded Qwen3 dialogue clips across 38 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 698 prerecorded Qwen3 dialogue clips across 40 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 620 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 38 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 698 lines in the recording catalog have prerecorded Qwen3 takes. Each of the 40 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -156,6 +156,22 @@ Warrant pilots intercept you on the way to Slate Anchor. Mair Vale brings her cu
 After the Directorate attack, Kade takes a separate route to look for Quill. Land on **Greyhaven** and visit the equipment counter. Tobin has kept Rook’s tool tin and his share of their first engine job. You choose what to tell him and how to spend the 25,000 credits. Kade calls when she arrives. At rank 9 she has a lead for you.
 
 ![Tobin asking Rook why he waited so long to come home](docs/screenshots/tobin-reunion.webp)
+
+### Searching for Quill
+
+At rank 9, Kade asks you to meet a pilot in the university bar on **Scholar’s Reach**. She has told Voss that you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Kade remembers which question you asked on the flight to Golden Anchor.
+
+![Voss turning over his docket while Kade waits for Rook’s question](docs/screenshots/voss-interview.webp)
+
+Beyond Glass Anchor, four ships appear over the dig. Once the sky is clear, follow a weak signal down into the canyon and find the western trench. Senet recognizes the stone. Her field print shows why she wants another look at it, and the evidence you brought from Hearth changes what Rook can show her.
+
+![Choosing which canyon reflection to follow on the descent to Golden Anchor](docs/screenshots/golden-anchor-descent.webp)
+
+![Senet showing Rook and Kade where the inscription changed hands](docs/screenshots/golden-anchor-dig.webp)
+
+When the attack reaches the surface, get Senet’s freighter into the ice. Give her time to check for pursuit. An abandoned survey station still has a working darkroom, and Senet has a reason of her own for wanting to find Quill. The flight home takes you through two jump holes. Tobin keeps a room for her while she works on the prints.
+
+![Senet answering Kade’s question at the light table in Wick Sound](docs/screenshots/wick-darkroom.webp)
 
 Earlier gameplay captures:
 

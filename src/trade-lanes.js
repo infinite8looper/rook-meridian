@@ -2,6 +2,9 @@
 // Connections documented for the original starter system. Positions use the
 // current Rook Meridian layout; they are not a reconstruction of original INIs.
 const authoredLaneRoutes={
+ 'Cambridge':[['Cambridge','Battleship Broadland'],['Battleship Broadland','gate:Omega-3']],
+ 'Omega-3':[['gate:Cambridge','Freeport 1']],
+ 'Leeds':[['Glasgow Outpost','Leeds']],
  'California':[['California Minor','San Diego Border Station']],
  'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[

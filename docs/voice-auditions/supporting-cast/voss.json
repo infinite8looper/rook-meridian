@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3351170528,
+  "record": {
+    "key": "Voss\nSorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships.",
+    "line": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships.",
+    "speaker": "Voss",
+    "text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "audition_seed": 3351170528
+  }
+}

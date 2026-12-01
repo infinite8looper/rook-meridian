@@ -1,4 +1,9 @@
 globalThis.SIRIUS_ART={
+  "art/golden-anchor-descent.webp": "assets/art/golden-anchor-descent.webp",
+  "art/voss-docket.webp": "assets/art/voss-docket.webp",
+  "art/senet-field.webp": "assets/art/senet-field.webp",
+  "art/wick-darkroom.webp": "assets/art/wick-darkroom.webp",
+  "art/tobin-visitors.webp": "assets/art/tobin-visitors.webp",
   "art/tobin-workshop.webp": "assets/art/tobin-workshop.webp",
   "art/lantern-workshop.webp": "assets/art/lantern-workshop.webp",
   "art/beckford-lab.webp": "assets/art/beckford-lab.webp",

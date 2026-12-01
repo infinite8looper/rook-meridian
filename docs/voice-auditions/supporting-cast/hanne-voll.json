@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1836209551,
+  "record": {
+    "key": "Hanne Voll\nPlease hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station.",
+    "line": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station.",
+    "speaker": "Hanne Voll",
+    "text": "Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    },
+    "audition_seed": 1836209551
+  }
+}

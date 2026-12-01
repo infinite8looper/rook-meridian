@@ -132,3 +132,5 @@ The opening of *Out of Concord* adds 69 Qwen3 takes for the Hearth apron, the or
 
 
 The Beckford sortie, Wayfarer refuge and Greyhaven reunion add 49 Qwen3 recordings. Four lines from the previous escort and ending left the active catalog. Mair Vale (production identity `Mair Bell`) and Writ Seven each have a new synthetic reference under `docs/voice-auditions/supporting-cast/`. Mair has separate takes for a full return and lost wingmates. Tobin’s question has two player replies, with a further Rook recording if the player recovered Beckford’s log. The active catalog contains 620 recorded lines across 38 identities.
+
+*Searching for Quill* adds 87 prerecorded Qwen3 lines. Voss and Hanne Voll use new synthetic reference performances under `docs/voice-auditions/supporting-cast/`. The bar interview has separate recordings for the freight docket and Senet’s testimony, with a later Kade reply for each. Senet’s excavation conversation also has alternate takes based on what Rook brought from Hearth. The active catalog now has 698 installed recordings across 40 identities.

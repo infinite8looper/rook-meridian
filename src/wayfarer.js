@@ -48,7 +48,6 @@ const wayfarerTalk={
  gift:['Tobin','For three days, Elias. Buy another ship if you want to change your silhouette. Or fix the one you love. Your money, your call.'],
  ledger:['Elias Rook','His name was Van Esch. I brought the station log out. Forty names on the first page, then his signature every day for eleven years.'],
  name:['Elias Rook','Doctor Van Esch. I never asked his first name. I thought we’d go back for those coats.'],
- invitation:['Kade','Rook, I found someone who flew out of Quill’s district. There’s a dig at Sprague. I left the details at dispatch.'],
  call:['Kade','Rook, I made it. No sign of Quill yet. And yes, I remembered what I promised.']
 };
 
@@ -290,7 +289,7 @@ function contactFromWayfarer(){
  let key;
  if(!p.kadeCheckedIn){key='call';p.kadeCheckedIn=true}
  else if(!p.quillDispatch&&!p.mission&&!waitingForQuill()){key='invitation';p.quillDispatch=true;log('Private dispatch · Kade has a lead from Quill’s district.')}
- if(key){const [speaker,line]=wayfarerTalk[key];say(line,speaker,1);save()}
+ if(key){const [speaker,line]=key==='invitation'?quillTalk.invitation:wayfarerTalk[key];say(line,speaker,1);save()}
 }
 
 function recoverBeckfordLog(e){
