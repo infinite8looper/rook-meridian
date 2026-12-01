@@ -3,6 +3,7 @@ let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
 function entityRayHit(from,axis,e,margin=0){
  if(e.kind==='lane')return laneRayHit(from,axis,e);
+ if(e.kind==='kesselFrame')return kesselFrameHit(from,axis,e,margin);
  if(e.special==='arch')return archSurfaceHit(from,axis,e);
  if(e.archCruiser){
   const b=V.basis(e.yaw,e.pitch||0);let best=null;
@@ -25,7 +26,7 @@ function entityRayHit(from,axis,e,margin=0){
  return closest;
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
+ for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','kesselFrame','kesselWreck','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);

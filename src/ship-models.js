@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const TAU = Math.PI * 2;
-  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel'];
+  const names = ['Starflier','Startracker','Hawk','Falcon','Eagle','Patriot','Defender','Rhino','Cavalier','Crusader','Clydesdale','Drake','Dragon','Drone','Banshee','Valkyrie','Humpback','Piranha','Barracuda','Hammerhead','Dagger','Stiletto','Sabre','Dromedary','Legionnaire','Centurion','Titan','Bloodhound','Wolfhound','Mule','Anubis','CSV','Armored Transport','Transport','Train','Liberty Cruiser','Liberty Dreadnought','Osiris','Nomad Fighter','Nomad Battleship','Mainspring','Sounder','Capstan','Glasswing','Lintel','Bale'];
   const swatches = { steel:'#58646c', edge:'#9ba7aa', white:'#d6d6c9', dark:'#262f37', seam:'#17212a', black:'#111a23', gun:'#414d56', orange:'#ef7239', amber:'#ffc089', ice:'#83ddff', blue:'#4186a5', glass:'#174457', mint:'#68f5cf', red:'#ff5141', green:'#83ffbf' };
   const rgb = x => {
     if (Array.isArray(x) || ArrayBuffer.isView(x)) return x;
@@ -125,7 +125,7 @@
     outlaw:  [1.35,-.44,-.50, .21, '#999590','#aa4637'],
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
-  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0]];
+  const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['cargo',7],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0]];
   function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>.77+zShift+(tipZ-.77)*t, back=t=>-1.15+zShift+(tipZ+.92)*t;
@@ -228,6 +228,23 @@
       gun(m,side*.76,.11,-.13);
     }
     for(let i=0;i<7;i++)box(m,[0,.34,-1.18+i*.10],[.49,.035,.039],'seam');
+    return m;
+  }
+  function bale(stripe='#7d9a95'){
+    const m=mesh(),hull='#beac83';
+    body(m,0,[[-2.05,.38,.22,-.10],[-1.57,.77,.30,-.08],[1.60,.78,.28,-.08],[2.10,.49,.21,-.06]],hull,'steel','gun');
+    for(const z of [-1.18,-.08,1.02]){
+      cylinderZ(m,.20,.35,z-.47,z+.47,.52,.52,stripe,14);
+      for(const offset of [-.34,.34])cylinderZ(m,.20,.35,z+offset-.04,z+offset+.04,.56,.56,'gun',14);
+      box(m,[.2,.89,z],[.23,.08,.29],hull);
+      box(m,[-.56,.05,z],[.24,.12,.9],'steel');
+    }
+    body(m,-.69,[[.60,.27,.27,.22],[1.22,.32,.34,.27],[1.87,.23,.26,.21],[2.05,.12,.16,.15]],hull,'edge','steel');
+    cockpit(m,-.69,.56,1.27,.67);
+    for(const side of [-1,1]){
+      body(m,side*.79,[[-2.14,.23,.27,-.1],[-1.73,.29,.33,-.08],[-.84,.17,.18,-.07]],'steel',hull,'gun');
+      engine(m,side*.79,-.10,-2.15,.22,'gun','amber');gun(m,side*.67,-.04,1.75);
+    }
     return m;
   }
   function lintel(stripe='#ac623e'){
@@ -511,7 +528,7 @@
   function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
-    return cached('s'+i+'_'+(factionColor||''),()=>family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
+    return cached('s'+i+'_'+(factionColor||''),()=>family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
   globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),rock,buoy:()=>cached('buoy',buoy)});
 })();

@@ -122,3 +122,15 @@ Universe.ships.push({...Universe.ships[12],name:'Lintel',registry:'Lintel',model
  description:'Silver Spire pilots built their strike craft around two armored engine beds. The low center cockpit and split nose give the pilot a view between the forward rails on a steep launch approach.'});
 Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,damage:248,tracking:.21,ammoPrice:270,price:4320,
  yards:['Kyoto Base','Ryuku Base'],expansion:true,description:'A Silver Spire strike torpedo for exposed power feeds and large, slow targets. Its heavy casing trades turning ability for a harder impact.'});
+
+Universe.ships.push({...Universe.ships[7],name:'Bale',registry:'Bale',model:45,maker:'Eisenmark Water Board',role:'Utility freighter',
+ yards:['New Berlin','Holstein','Bruchsal Base'],hull:455,shield:210,speed:81,turn:.99,cargo:98,mounts:2,turrets:2,weaponClass:6,
+ repairCapacity:28,price:46500,livery:'#7d9a95',expansion:true,
+ description:'The water board ordered a shallow-draft freighter with three removable pressure drums and a bridge offset to port. Marta Seifert operates the Tin Kettle between the capital and Juniper Rest.'});
+Universe.guns.push({name:'Pilot Light',registry:'Pilot Light',yards:['New Berlin','Holstein','Bruchsal Base'],kind:'laser',tier:4,turret:true,
+ price:6400,damage:16,shieldDamage:22,energy:4,rate:5.2,range:830,projectileSpeed:100000,color:'#8ae4bd',beam:true,beamWidth:.14,beamLife:.12,expansion:true,
+ description:'A fast-return green pulse turret fitted over municipal cargo drums. Its low draw leaves enough current for the freight pumps.'});
+const warClaim={id:'veil-war-counterfoil',name:'Gas Fleet Counterfoil',system:'Sigma-13',pos:[20250,-650,33920],model:33,base:6400,
+ lore:'An insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.'};
+Universe.artifacts.push(warClaim);
+Universe.goods.push({name:warClaim.name,base:warClaim.base,supply:[],demand:['Rheinland','Kusari'],artifact:true,description:warClaim.lore});

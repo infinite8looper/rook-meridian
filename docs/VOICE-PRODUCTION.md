@@ -158,3 +158,7 @@ The Glass Heron adds 73 recorded character lines across the station meetings, ra
 Governor Takase and Aki Noda each have an original synthetic reference. The sortie and its station scenes have 80 prerecorded lines. Another eight lines cover the coat pegs after Onda’s death and the supper visit with Sumi. The active catalog contains 1,025 recordings across 45 identities. [Installed takes](voice-review.html)
 
 Listen to Onda’s private briefing in game, then compare the governor asking about Onda’s father with Sumi’s account for the night shift. The briefing’s ten clips played to completion in Chrome at their native speed. The remaining performances still need a listening review.
+
+## The Directorate extraction
+
+Greta Vahl, Marta Seifert and Anja Reiss have distinct synthetic voices. The extraction adds 95 prerecorded lines across the rooms, radio traffic, alternate outcomes and return visits. A separate recording covers the Ilex counterfoil. The active catalog contains 1,111 recordings across 48 identities. The market conversation played at native speed in Chrome, including Hasumi’s call carried over from the flight and Greta’s response when Rook withdrew his hand. [Listen to the cast](voice-review.html)

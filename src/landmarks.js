@@ -461,6 +461,22 @@
     for(const x of [-.24,.24]){tube(m,[x,.19,.31],[x,.19,1.66],.15,.082,dark,8);tube(m,[x,.19,1.25],[x,.19,1.52],.135,.12,steel,8);}
     return m;
   }
+  function slipFrame(size,radius){
+    const m=mesh(),[x,y,z]=size,vertical=y>z,length=vertical?y:z;
+    const p=(side,h,t)=>[side*(x/2-1),vertical?t:h*(y/2-1),vertical?h*(z/2-1):t];
+    for(const side of [-1,1])for(const h of [-1,1])tube(m,p(side,h,-length/2),p(side,h,length/2),1.4,1.4,'#839294',4);
+    const bays=Math.ceil(length/15);
+    for(let j=0;j<=bays;j++){
+      const a=length*(j/bays-.5),b=a+length/bays;
+      for(const side of [-1,1]){
+        tube(m,p(side,-1,a),p(side,1,a),.75,.75,'#495659',4);
+        if(j<bays)tube(m,p(side,j%2?1:-1,a),p(side,j%2?-1:1,b),.8,.8,'#a29266',4);
+      }
+      tube(m,p(-1,1,a),p(1,1,a),.9,.9,'#546467',4);
+      if(j%2===0)box(m,p(1,1,a),[1.1,1.1,1.8],'#e7bb77',.85);
+    }
+    m.p=m.p.map(value=>value/radius);return m;
+  }
   function quietLandingYard(){
     const m=mesh(),paint='#c9bda6',red='#8c4d3e',beam='#57626c',gold='#ffbb65';
     // The main building runs down the port side. Three lattice cranes leave the berth open to space.
@@ -746,5 +762,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({slipFrame,wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

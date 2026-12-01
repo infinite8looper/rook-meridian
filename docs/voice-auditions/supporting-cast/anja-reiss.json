@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2589066758,
+  "record": {
+    "key": "Anja Reiss\nOtto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "line": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "speaker": "Anja Reiss",
+    "text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    },
+    "audition_seed": 2589066758
+  }
+}

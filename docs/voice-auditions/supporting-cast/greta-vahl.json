@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1047386666,
+  "record": {
+    "key": "Greta Vahl\nKeep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do.",
+    "line": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do.",
+    "speaker": "Greta Vahl",
+    "text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    },
+    "audition_seed": 1047386666
+  }
+}

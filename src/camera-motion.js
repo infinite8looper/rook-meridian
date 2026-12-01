@@ -20,6 +20,7 @@ function custodyCameraActive(){
 }
 function flightBroadcastName(){
  if(wagerGridCameraActive())return 'Wager race control · starting grid';
+ if(kesselCameraActive())return expeditionLeg()==='kesselYard'?'Amber Rest · fitting slips':'Night Ferry · cloak recovery';
  if(archCameraActive())return 'Serpent flight · gallery approach';
  if(heronCameraActive())return 'Quiet Landing · cradle release';
  if(shearCameraActive())return 'Shear flight · Sundial broadside';
@@ -32,7 +33,7 @@ function flightBroadcastName(){
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
  if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
- else if(archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive())p.mission.witness.manualCamera=true;
@@ -43,6 +44,7 @@ function leaveFlightBroadcast(){
 function flightCamera(dt){
  const chase=chaseCam(dt);
  if(wagerGridCameraActive())return wagerGridCamera(chase);
+ if(kesselCameraActive())return kesselCamera(chase);
  if(archCameraActive())return archCamera(chase);
  if(heronCameraActive())return heronCamera(chase);
  if(shearCameraActive())return shearCamera(chase);

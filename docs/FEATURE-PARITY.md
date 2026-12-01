@@ -6,7 +6,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 
 No mission, travel leg, encounter, interaction, character arc, progression gate or task may be compressed to satisfy parity. The original campaign and systems are the baseline; added ships, weapons, missions and discoveries expand that baseline. A shortened substitute, larger enemy count or passing objective-flow test does not establish equivalence. Missing or shortened content stays unfinished until an event-by-event reference comparison and a complete playable run verify it.
 
-Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. The current `ClassicStory` explicitly abridges flight legs and story missions and therefore fails this acceptance requirement. See [campaign rebuild](CAMPAIGN-REBUILD.md).
+Narrative is a core requirement: preserve character backgrounds, motivations, relationships, evolving interactions, reveals, consequences and deliberate pacing with renamed identities and newly written dialogue. Optional bios cannot replace enacted scenes. Chapters Eleven through Thirteen still use abbreviated flight legs. Earlier rebuilt chapters retain open timing and presentation checks. See [campaign rebuild](CAMPAIGN-REBUILD.md).
 
 The presentation target is the welcome artwork's material, lighting and detail quality throughout live gameplay, with a coherent HUD/menu visual language. Current renderer and interface improvements are intermediate work, not proof of meeting that target.
 
@@ -20,9 +20,9 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
 | Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display, neutral ceasefire, friendly support fire and hostile patrol response | Coordinated faction combat and reinforcements, full original faction relationship matrix |
 | Missions | Twelve procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
-| Campaign | Two thirteen-chapter scripts; the original-inspired campaign is explicitly abridged and not parity-complete. Objective-flow tests and voiced dialogue exist | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
+| Campaign | Two thirteen-chapter scripts. The reference-led rebuild reaches the Directorate extraction. Chapters Eleven through Thirteen still use the prototype encounters | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
-| Voices | 254 reference-based Qwen3 recordings across 24 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
+| Voices | 1,111 reference-based Qwen3 recordings across 48 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
 ## Current expansion
@@ -30,7 +30,7 @@ The presentation target is the welcome artwork's material, lighting and detail q
 - 18 regional refits built on existing hull geometry, with separate handling, cargo, armor, colors and market availability.
 - Four beam families at classes 1/4/7: Sunline thermal, Ionshear shield-focused, Violet Lance long-range, Quarry cutting. Twelve additional regional projectile guns.
 - Eight expedition commodities with producer/consumer markets.
-- Twelve named artifacts with persistent research records, physical cargo, bar clues and resale.
+- Fifteen named artifacts with persistent research records, physical cargo, bar clues and resale.
 - Visible tractor tethers and traveling particles for loose cargo, wreck recovery and artifacts. Projectile weapons also gain longer tracers.
 - Partial wreck recovery retains remaining cargo for a later visit.
 

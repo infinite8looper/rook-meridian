@@ -42,18 +42,18 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 57 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 17 dedicated turrets, and 13 secondary launchers.
-- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 14 unique recoverable artifacts with a persistent discovery archive.
+- 58 ship configurations (including regional refits using existing hull geometry), 192 forward weapons, 18 dedicated turrets, and 13 secondary launchers.
+- Six forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 15 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 1,025 prerecorded Qwen3 dialogue clips across 45 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 1,111 prerecorded Qwen3 dialogue clips across 48 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 1,025 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 45 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 1,111 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 48 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -61,7 +61,7 @@ In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner
 
 **Ashby** starts with an invitation to the Hearth arrivals bar. You can fly there from Foundry or take local contracts first. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Fly to the Red Mesa gate with Ward and take up the customs watch beside the trade lane. Select arriving ships and press **O** within 700 m to inspect cargo and papers. When Ward gives the order, follow the gray fighter and fire from behind to disable its drive. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the lane to Verdant Reach, cover its life-support sections against two flights of raiders, and listen for the tug crew’s tracker coordinates. Shadow the tagged Marram through the Brasswater field to a second freighter. Four pickets cover the transfer. When the border wing arrives and Ashby breaks away, follow his Lurcher to the jump hole or interrupt his cruise drive. Tractor his ejection pod from the spot where his ship goes down. A live prisoner pod occupies one cargo unit. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. At the border, wait for control to match Ashby’s beacon to your docket. Kade changes the rendezvous to Slate Reach Command. Take the first lane to Juniper Reach and fight alongside two patrol sections when Ashby’s old associates come for him. The next lane takes you to the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth.
 
-The current campaigns remain abridged prototypes. The target is a complete, uncompressed baseline with expanded content and developed character interactions; see the [campaign rebuild requirements](docs/CAMPAIGN-REBUILD.md).
+The original-inspired campaign has rebuilt encounters through Chapter Ten. Chapters Eleven through Thirteen still use short prototype missions. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
 
 See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
@@ -260,6 +260,26 @@ Board the gallery once the field falls. The **Meridian Folio** changes hands in 
 Brass Spire and Silver Spire sell the **Lintel** heavy strike fighter and the class 6 **Keystone** torpedo. Aki’s flight uses the same split-nose, four-mount hull you can inspect and buy.
 
 ![The Lintel strike fighter in the Silver Spire showroom](docs/screenshots/lintel-dealer.webp)
+
+### The Directorate extraction · Chapter Ten
+
+After the supper at Brass Spire, meet Hasumi in the map room. He gives Rook an address on Eisenmark. Take time to refit, then follow the Serpents through Veil-13. An insurance counterfoil aboard a wreck in the gas-war anchorage has a second use if you bring its passenger list back to the city.
+
+At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what he’ll remember after he lets go, or take his hand back. Their freight pilot, Marta Seifert, has a manifest for pump seals and an explanation for the empty fighter beside her. Stay with her for the inspection and the two lanes past Brass Rest. Her ship, **Tin Kettle**, is a **Bale** utility freighter with two **Pilot Light** turrets. Both the hull and the turrets are available locally.
+
+| The Vahls’ market stall | Inside Amber Rest |
+| --- | --- |
+| ![Greta and Emil at the scales when Rook decides how to answer the reading](docs/screenshots/kessel-market.webp) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](docs/screenshots/kessel-print.webp) |
+
+Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
+
+| The fitting slips | Night Ferry’s flight deck |
+| --- | --- |
+| ![Experimental battleships moored at the shipyard during the strike](docs/screenshots/kessel-attack.webp) | ![The carrier crew meeting on the flight deck after the extraction](docs/screenshots/kessel-deck.webp) |
+
+![Night Ferry uncovering her hull and firing on the pursuit cruiser](docs/screenshots/kessel-ferry.webp)
+
+Return to the market when you can. Marta leaves a letter, and Emil remembers what Rook told him at the scales.
 
 ### Earlier gameplay captures
 

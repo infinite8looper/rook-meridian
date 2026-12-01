@@ -1,7 +1,7 @@
 'use strict';
 // Original progression tuning; exact Freelancer rank/market tables remain to be audited.
 const rankThresholds=Array.from({length:40},(_,i)=>i?Math.round(10000*(Math.pow(1.28,i)-1)/.28):0);
-function pilotWorth(){let value=p.credits+Math.floor(ship().price*.62);const stock=inventoryCounts();for(const [id,count] of Object.entries(stock))value+=Math.floor((U.guns[id]?.price||0)*.6)*count;
+function pilotWorth(){let value=p.credits+hullAllowance();const stock=inventoryCounts();for(const [id,count] of Object.entries(stock))value+=Math.floor((U.guns[id]?.price||0)*.6)*count;
  for(const id of new Set(p.launcherOwned||[]))value+=Math.floor((U.secondaries[id]?.price||0)*.6);
  for(const [type,ids] of Object.entries(p.hardwareOwned||{}))for(const id of new Set(ids))value+=Math.floor((Hardware[type]?.find(o=>o.id===id)?.price||0)*.6);
  for(const [name,count] of Object.entries(p.cargo))value+=(U.goods.find(g=>g.name===name)?.base||0)*.6*count;

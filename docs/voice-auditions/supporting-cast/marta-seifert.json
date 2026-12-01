@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1834304442,
+  "record": {
+    "key": "Marta Seifert\nWas it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "line": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "speaker": "Marta Seifert",
+    "text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    },
+    "audition_seed": 1834304442
+  }
+}

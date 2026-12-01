@@ -1,7 +1,7 @@
 /*
- * Abridged playable reconstruction of the thirteen retail story missions.
- * Newly written dialogue and encounter scripting. Flight legs within chapters
- * are condensed. Sources identify the events, their order, and the locations.
+ * Thirteen chapters with original dialogue and encounter scripting.
+ * Reference footage and the reconstruction status of each chapter appear
+ * in docs/CAMPAIGN-REBUILD.md.
  */
 (() => {
   "use strict";
@@ -183,24 +183,23 @@
         action("expedition","Bring the Folio back to Brass Spire.","",{expedition:"archReturn",arch:true,system:"Chugoku"}),
         action("dock","Meet Kade at Onda’s table.","",{archRoom:"home",system:"Chugoku",targetName:"Kyoto Base"})
       ], []),
-    mission(10, "The Shipyard at Frankfurt", "Frankfurt", "Holstein · Bruchsal · experimental shipyard",
-      "Hasumi's contact, von Kessel, has evidence of a hidden shipyard. Get him out of Rheinland and bring the evidence to the Order.", 17000,
+    mission(10, "The Shipyard at Forge Vale", "Chugoku", "Brass Spire · Eisenmark · Juniper Rest · Amber Rest · Tidehaven",
+      "Hasumi has heard from his missing informant. Reach the Directorate capital under a neutral passport and bring von Kessel out alive.", 0, [],
       [
-        say("Hasumi", "We crossed a fleet in Sigma-13 to reach this man. I hope you like his answer.", "battle"),
-        say("von Kessel", "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.", "planet"),
-        say("Elias Rook", "I'm beginning to miss simple freight work.", "ship")
-      ],
-      [
-        action("escort", "Follow von Kessel's group through the perimeter.", "von Kessel — Holstein's behind us. The Bruchsal pilots know the gap in the mines.", {targetName:"Bruchsal lead"}),
-        action("scan", "Scan the experimental ships.", "von Kessel — Those hulls in the yard. Get me a scan before they can move them.", {targetName:"Experimental berth"}),
-        action("kill", "Fight off the shipyard patrol.", "Kade — They're sealing the way out. Give von Kessel enough room to turn.", {count:4,enemyName:"Shipyard guard"}),
-        action("dock", "Rendezvous with the Order after the escape.", "Orrel — You're looking at empty space because our ship is cloaked. Hold your course.", {targetName:"Battleship Night Ferry",carrier:true})
-      ],
-      [
-        say("Orrel", "Welcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.", "ship"),
-        say("Elias Rook", "The first man Liberty paid me to fight is the one offering me a bunk.", "station"),
-        say("Orrel", "Use it while you can. We need to go back for your president.", "gate")
-      ]),
+        action("dock","Speak with Hasumi and Kade at Brass Spire.","",{"briefing":"kessel","kesselRoom":"map","system":"Chugoku","targetName":"Kyoto Base"}),
+        action("expedition","Join Hasumi at the unregistered passage into Veil-13.","",{"expedition":"kesselDepart","kessel":true,"system":"Chugoku"}),
+        action("expedition","Cross the Directorate fleet and the old war graveyard.","",{"expedition":"kesselVeil","kessel":true,"system":"Sigma-13"}),
+        action("expedition","Take the inbound trade lane and land on Eisenmark.","",{"expedition":"kesselCapital","kessel":true,"system":"New Berlin"}),
+        action("dock","Find von Kessel’s contacts in the landing market.","",{"kesselRoom":"scales","system":"New Berlin","targetName":"New Berlin"}),
+        action("expedition","Meet Marta Seifert and clear the freight inspection.","",{"expedition":"kesselPapers","kessel":true,"system":"New Berlin"}),
+        action("expedition","Ride the Forge Vale lanes with Marta to Juniper Rest.","",{"expedition":"kesselWater","kessel":true,"system":"Frankfurt"}),
+        action("dock","Find the informant at the old desalination pump.","",{"kesselRoom":"terrace","system":"Frankfurt","targetName":"Holstein"}),
+        action("expedition","Fly with von Kessel to Amber Rest and help the rebel base.","",{"expedition":"kesselRelief","kessel":true,"system":"Frankfurt"}),
+        action("dock","Meet the rebel commander in the print room.","",{"kesselRoom":"shop","system":"Frankfurt","targetName":"Bruchsal Base"}),
+        action("expedition","Take the mine passage, attack the experimental ships and escape.","",{"expedition":"kesselYard","kessel":true,"system":"Frankfurt"}),
+        action("expedition","Find the Vigil carrier in Tidehaven and land with von Kessel.","",{"expedition":"kesselFerry","kessel":true,"system":"Hamburg"}),
+        action("dock","Deliver the construction plans on the flight deck.","",{"kesselRoom":"deck","system":"Hamburg","targetName":"Battleship Night Ferry","carrier":true})
+      ], []),
     mission(11, "Into Alaska", "Alaska", "Zone 21 · Prison Station Mitchell",
       "President Ivers is a prisoner. Strider's loyalists and the Order are opening the forbidden approach to Alaska for one rescue flight.", 19300,
       [

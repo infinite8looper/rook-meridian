@@ -1,5 +1,9 @@
 globalThis.SIRIUS_ART={
   "art/arch-empty-chair.webp": "assets/art/arch-empty-chair.webp",
+  "art/eisenmark-scales.webp": "assets/art/eisenmark-scales.webp",
+  "art/juniper-pump.webp": "assets/art/juniper-pump.webp",
+  "art/amber-print-room.webp": "assets/art/amber-print-room.webp",
+  "art/night-ferry-deck.webp": "assets/art/night-ferry-deck.webp",
   "art/arch-audience.webp": "assets/art/arch-audience.webp",
   "art/arch-pressure-door.webp": "assets/art/arch-pressure-door.webp",
   "art/slate-noodle-counter.webp": "assets/art/slate-noodle-counter.webp",

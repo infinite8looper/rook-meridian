@@ -5,7 +5,7 @@ function disruptPlayerCruise(){flight.cruise=false;flight.charge=0;p.cruiseDisab
 
 function canLockMissile(e){return isHostile(e)||customsDriveTarget(e)&&U.secondaries[p.secondary]?.kind==='disruptor'}
 function missileReadiness(target){if(!canLockMissile(target)||!sensorVisible(target))return 'NO HOSTILE TARGET';const offset=V.sub(target.pos,flight.pos),range=V.len(offset);if(range>launcherLockRange)return 'OUT OF RANGE';if(V.dot(V.unit(offset),flight.direction[2])<.5)return 'AIM FORWARD';
- const origin=forwardPoint(9),ray=V.unit(V.sub(target.pos,origin)),distance=dist(origin,target.pos);for(const e of world){if(e===target||e.dead||!['station','planet','rock'].includes(e.kind))continue;const hit=e.special==='arch'?archSurfaceHit(origin,ray,e):raySphere(origin,ray,e.pos,e.r);if(hit!==null&&hit<distance)return 'TARGET OBSCURED'}return 'MISSILE READY'}
+ const origin=forwardPoint(9),ray=V.unit(V.sub(target.pos,origin)),distance=dist(origin,target.pos);for(const e of world){if(e===target||e.dead||!['station','planet','rock','kesselFrame','kesselWreck'].includes(e.kind))continue;const hit=entityRayHit(origin,ray,e);if(hit!==null&&hit<distance)return 'TARGET OBSCURED'}return 'MISSILE READY'}
 function missileTarget(){const selected=target();if(canLockMissile(selected))return selected;return nearest(world.filter(e=>missileReadiness(e)==='MISSILE READY'))}
 function guideMissile(b,dt){if(!b.track)return;let prey=b.decoy?getE(b.decoy):b.who==='player'?getE(b.lock):b.victim?getE(b.victim):{pos:flight.pos};if(!prey||prey.dead){b.track=0;return}
  const delta=V.sub(prey.pos,b.pos);if(V.len(delta)<.001)return;const desired=V.unit(delta),axis=V.unit(b.vel),cos=clamp(V.dot(axis,desired),-1,1);if(cos<(b.seekerCos??-.5)){b.track=0;return}

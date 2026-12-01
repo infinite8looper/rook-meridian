@@ -169,7 +169,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     Barracuda:"Honshu|Kyushu|New Tokyo|Curacao",Hammerhead:"Freistadt Base",Dagger:"Buffalo Base",
     Stiletto:"Bruchsal Base",Sabre:"Malta|Vogtland Base",Dromedary:"Mactan Base",Legionnaire:"Trafalgar Base",
     Centurion:"Cadiz Base",Titan:"Crete|Leon Base",Bloodhound:"Rochester Base",Wolfhound:"Arranmore Base|Montezuma Base",
-    Mule:"Alcatraz Depot",Anubis:"Toledo|Order Anchorage"
+    Mule:"Alcatraz Depot",Anubis:"Toledo|Order Anchorage|Battleship Night Ferry"
   };
   // Weapon families stock regional armourers and grow rarer with their class.
   // Upper-class wreck weapons enter circulation at remote salvage exchanges.

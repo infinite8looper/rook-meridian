@@ -1107,171 +1107,6 @@
     }
   },
   {
-    "key": "Hasumi\nWe crossed a fleet in Sigma-13 to reach this man. I hope you like his answer.",
-    "line": "We crossed a fleet in Sigma-13 to reach this man. I hope you like his answer.",
-    "speaker": "Hasumi",
-    "text": "We crossed a fleet in Veil-13 to reach this man. I hope you like his answer.",
-    "profile": {
-      "names": [
-        "Rishi"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "Hasumi",
-      "slot": 2154422295,
-      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
-    }
-  },
-  {
-    "key": "von Kessel\nMy own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
-    "line": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
-    "speaker": "von Kessel",
-    "text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "von Kessel",
-      "slot": 2832184620,
-      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
-    }
-  },
-  {
-    "key": "Elias Rook\nI'm beginning to miss simple freight work.",
-    "line": "I'm beginning to miss simple freight work.",
-    "speaker": "Elias Rook",
-    "text": "I'm beginning to miss simple freight work.",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Orrel\nWelcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.",
-    "line": "Welcome aboard the Night Ferry. The diplomat killed over Manhattan carried a Nomad. I made the decision to fire.",
-    "speaker": "Orrel",
-    "text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
-    "key": "Elias Rook\nThe first man Liberty paid me to fight is the one offering me a bunk.",
-    "line": "The first man Liberty paid me to fight is the one offering me a bunk.",
-    "speaker": "Elias Rook",
-    "text": "The first man Concord paid me to fight is the one offering me a bunk.",
-    "profile": {
-      "names": [
-        "Rishi",
-        "Alex",
-        "Google US English"
-      ],
-      "rate": 1.02,
-      "pitch": 0.96,
-      "id": "Elias Rook",
-      "slot": 0,
-      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
-  },
-  {
-    "key": "Orrel\nUse it while you can. We need to go back for your president.",
-    "line": "Use it while you can. We need to go back for your president.",
-    "speaker": "Orrel",
-    "text": "Use it while you can. We need to go back for your president.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
-    "key": "von Kessel\nHolstein's behind us. The Bruchsal pilots know the gap in the mines.",
-    "line": "Holstein's behind us. The Bruchsal pilots know the gap in the mines.",
-    "speaker": "von Kessel",
-    "text": "Juniper Rest's behind us. The Bruchsal pilots know the gap in the mines.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "von Kessel",
-      "slot": 2832184620,
-      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
-    }
-  },
-  {
-    "key": "von Kessel\nThose hulls in the yard. Get me a scan before they can move them.",
-    "line": "Those hulls in the yard. Get me a scan before they can move them.",
-    "speaker": "von Kessel",
-    "text": "Those hulls in the yard. Get me a scan before they can move them.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "von Kessel",
-      "slot": 2832184620,
-      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
-    }
-  },
-  {
-    "key": "Kade\nThey're sealing the way out. Give von Kessel enough room to turn.",
-    "line": "They're sealing the way out. Give von Kessel enough room to turn.",
-    "speaker": "Kade",
-    "text": "They're sealing the way out. Give von Kessel enough room to turn.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Orrel\nYou're looking at empty space because our ship is cloaked. Hold your course.",
-    "line": "You're looking at empty space because our ship is cloaked. Hold your course.",
-    "speaker": "Orrel",
-    "text": "You're looking at empty space because our ship is cloaked. Hold your course.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
     "key": "Kade\nBuffalo Base gave shelter to every Liberty officer who refused the new orders. Quite a place for a reunion, Captain.",
     "line": "Buffalo Base gave shelter to every Liberty officer who refused the new orders. Quite a place for a reunion, Captain.",
     "speaker": "Kade",
@@ -4217,6 +4052,24 @@
     }
   },
   {
+    "key": "Ship computer\nAn insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.",
+    "line": "An insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.",
+    "speaker": "Ship computer",
+    "text": "An insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
     "key": "Ship computer\nShield failure.",
     "line": "Shield failure.",
     "speaker": "Ship computer",
@@ -5741,6 +5594,1574 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Kade\nPut your cup down here a minute. You’ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
+    "line": "Put your cup down here a minute. You’ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
+    "speaker": "Kade",
+    "text": "Put your cup down here a minute. You’ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nI thought I’d nicked it on the case. I didn’t feel it until she asked me to write his name.",
+    "line": "I thought I’d nicked it on the case. I didn’t feel it until she asked me to write his name.",
+    "speaker": "Elias Rook",
+    "text": "I thought I’d nicked it on the case. I didn’t feel it until she asked me to write his name.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nSumi says there’s a photograph of his father. Someone who used to go to the hearings kept a copy.",
+    "line": "Sumi says there’s a photograph of his father. Someone who used to go to the hearings kept a copy.",
+    "speaker": "Elias Rook",
+    "text": "Sumi says there’s a photograph of his father. Someone who used to go to the hearings kept a copy.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nThe nurses at the yard still fold the paper in around the pin. Here. Bend your fingers. Can you feel them all?",
+    "line": "The nurses at the yard still fold the paper in around the pin. Here. Bend your fingers. Can you feel them all?",
+    "speaker": "Kade",
+    "text": "The nurses at the yard still fold the paper in around the pin. Here. Bend your fingers. Can you feel them all?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nVon Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.",
+    "line": "Von Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.",
+    "speaker": "Hasumi",
+    "text": "Von Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou said he was alive. Did he call?",
+    "line": "You said he was alive. Did he call?",
+    "speaker": "Elias Rook",
+    "text": "You said he was alive. Did he call?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nYesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "line": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "speaker": "Hasumi",
+    "text": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nYou have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "line": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "speaker": "Hasumi",
+    "text": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nI have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.",
+    "line": "I have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.",
+    "speaker": "Kade",
+    "text": "I have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou can tell me over supper. I remember which door to come in now.",
+    "line": "You can tell me over supper. I remember which door to come in now.",
+    "speaker": "Elias Rook",
+    "text": "You can tell me over supper. I remember which door to come in now.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nWait. Your collar’s caught under the strap. There. Come back with him, Elias.",
+    "line": "Wait. Your collar’s caught under the strap. There. Come back with him, Elias.",
+    "speaker": "Kade",
+    "text": "Wait. Your collar’s caught under the strap. There. Come back with him, Elias.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Greta Vahl\nKeep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that’s been against your skin. Your watch would do.",
+    "line": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that’s been against your skin. Your watch would do.",
+    "speaker": "Greta Vahl",
+    "text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that’s been against your skin. Your watch would do.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Elias Rook\nThat watch hasn’t run since Haven. My thumb will do the same job.",
+    "line": "That watch hasn’t run since Haven. My thumb will do the same job.",
+    "speaker": "Elias Rook",
+    "text": "That watch hasn’t run since Haven. My thumb will do the same job.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Greta Vahl\nEmil lost the use of his voice before I met him. He can hear you. If you want to ask him something, turn the chair round. He reads people better when he can see them.",
+    "line": "Emil lost the use of his voice before I met him. He can hear you. If you want to ask him something, turn the chair round. He reads people better when he can see them.",
+    "speaker": "Greta Vahl",
+    "text": "Emil lost the use of his voice before I met him. He can hear you. If you want to ask him something, turn the chair round. He reads people better when he can see them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Elias Rook\nAll right, Emil. A man asked me to come the whole way out here. What happened to his house?",
+    "line": "All right, Emil. A man asked me to come the whole way out here. What happened to his house?",
+    "speaker": "Elias Rook",
+    "text": "All right, Emil. A man asked me to come the whole way out here. What happened to his house?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Greta Vahl\nThey took the door off the hinges to get the furniture out. Emil’s been to see. Now he needs to know who’s come to collect its owner.",
+    "line": "They took the door off the hinges to get the furniture out. Emil’s been to see. Now he needs to know who’s come to collect its owner.",
+    "speaker": "Greta Vahl",
+    "text": "They took the door off the hinges to get the furniture out. Emil’s been to see. Now he needs to know who’s come to collect its owner.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nOn the other side of a pane of glass someone is holding on to a red handle. You keep looking back to see whether he’s let go. Does that mean anything to you?",
+    "line": "On the other side of a pane of glass someone is holding on to a red handle. You keep looking back to see whether he’s let go. Does that mean anything to you?",
+    "speaker": "Greta Vahl",
+    "text": "On the other side of a pane of glass someone is holding on to a red handle. You keep looking back to see whether he’s let go. Does that mean anything to you?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Elias Rook\nI never told anyone here about the glass. Will he remember what he saw when he lets my hand go?",
+    "line": "I never told anyone here about the glass. Will he remember what he saw when he lets my hand go?",
+    "speaker": "Elias Rook",
+    "text": "I never told anyone here about the glass. Will he remember what he saw when he lets my hand go?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThat belongs to someone who can’t be here to answer you. Take your hand off mine, Emil.",
+    "line": "That belongs to someone who can’t be here to answer you. Take your hand off mine, Emil.",
+    "speaker": "Elias Rook",
+    "text": "That belongs to someone who can’t be here to answer you. Take your hand off mine, Emil.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Greta Vahl\nHe says he’s sorry. When they got into the safe house the first thing they took was the address book. A face and a name don’t tell us as much as they used to.",
+    "line": "He says he’s sorry. When they got into the safe house the first thing they took was the address book. A face and a name don’t tell us as much as they used to.",
+    "speaker": "Greta Vahl",
+    "text": "He says he’s sorry. When they got into the safe house the first thing they took was the address book. A face and a name don’t tell us as much as they used to.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nEmil kept the little cover over the brass this time. He said you’d had enough of lending people your memories. He’s quite good at asking with his hands when he remembers to.",
+    "line": "Emil kept the little cover over the brass this time. He said you’d had enough of lending people your memories. He’s quite good at asking with his hands when he remembers to.",
+    "speaker": "Greta Vahl",
+    "text": "Emil kept the little cover over the brass this time. He said you’d had enough of lending people your memories. He’s quite good at asking with his hands when he remembers to.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nA letter came for you. Marta says the girl who counted the pump seals has been promoted. She’s now in charge of getting the jam off them. She wants paying by the drum.",
+    "line": "A letter came for you. Marta says the girl who counted the pump seals has been promoted. She’s now in charge of getting the jam off them. She wants paying by the drum.",
+    "speaker": "Greta Vahl",
+    "text": "A letter came for you. Marta says the girl who counted the pump seals has been promoted. She’s now in charge of getting the jam off them. She wants paying by the drum.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’d give her the job. Are you and Emil staying on here, now they’ve taken the house apart?",
+    "line": "I’d give her the job. Are you and Emil staying on here, now they’ve taken the house apart?",
+    "speaker": "Elias Rook",
+    "text": "I’d give her the job. Are you and Emil staying on here, now they’ve taken the house apart?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Greta Vahl\nWe bought the scales when everyone was leaving the district. There were so many people with a suitcase who wanted to know what they could take. It’s a very good place to hear when somebody comes back.",
+    "line": "We bought the scales when everyone was leaving the district. There were so many people with a suitcase who wanted to know what they could take. It’s a very good place to hear when somebody comes back.",
+    "speaker": "Greta Vahl",
+    "text": "We bought the scales when everyone was leaving the district. There were so many people with a suitcase who wanted to know what they could take. It’s a very good place to hear when somebody comes back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nA counterfoil from the Ilex? Give me the date. Someone sat on that very stool last winter looking for a relative who had been her cook.",
+    "line": "A counterfoil from the Ilex? Give me the date. Someone sat on that very stool last winter looking for a relative who had been her cook.",
+    "speaker": "Greta Vahl",
+    "text": "A counterfoil from the Ilex? Give me the date. Someone sat on that very stool last winter looking for a relative who had been her cook.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere are names on the back. Make her a copy before I take it away. Forty-three names ought to be worth more than what the exchange offered me.",
+    "line": "There are names on the back. Make her a copy before I take it away. Forty-three names ought to be worth more than what the exchange offered me.",
+    "speaker": "Elias Rook",
+    "text": "There are names on the back. Make her a copy before I take it away. Forty-three names ought to be worth more than what the exchange offered me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Greta Vahl\nEmil’s got good ink. We’ll leave a copy at the families’ desk too. Nobody should have to weigh a suitcase to ask what happened to their people.",
+    "line": "Emil’s got good ink. We’ll leave a copy at the families’ desk too. Nobody should have to weigh a suitcase to ask what happened to their people.",
+    "speaker": "Greta Vahl",
+    "text": "Emil’s got good ink. We’ll leave a copy at the families’ desk too. Nobody should have to weigh a suitcase to ask what happened to their people.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nThere’s a desalination pump above the west terraces on Juniper Rest. Go up the stairs with the chipped green paint. You’ll find him there.",
+    "line": "There’s a desalination pump above the west terraces on Juniper Rest. Go up the stairs with the chipped green paint. You’ll find him there.",
+    "speaker": "Greta Vahl",
+    "text": "There’s a desalination pump above the west terraces on Juniper Rest. Go up the stairs with the chipped green paint. You’ll find him there.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "Greta Vahl\nMarta will meet you above the ring when you’re ready to leave. She’s carried our parcels for years. She can tell you which inspector reads the little print.",
+    "line": "Marta will meet you above the ring when you’re ready to leave. She’s carried our parcels for years. She can tell you which inspector reads the little print.",
+    "speaker": "Greta Vahl",
+    "text": "Marta will meet you above the ring when you’re ready to leave. She’s carried our parcels for years. She can tell you which inspector reads the little print.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Greta Vahl",
+      "slot": 1651699944,
+      "direction": "A mature woman with warm, slightly husky lower middle register, light German-accented English. Intimate, gently amused delivery as if across a counter."
+    }
+  },
+  {
+    "key": "von Kessel\nDo sit down. I put my coat over the pump in winter to keep the bearing from freezing. Nobody has ever asked why a man who lives on a water world owns such a good coat.",
+    "line": "Do sit down. I put my coat over the pump in winter to keep the bearing from freezing. Nobody has ever asked why a man who lives on a water world owns such a good coat.",
+    "speaker": "von Kessel",
+    "text": "Do sit down. I put my coat over the pump in winter to keep the bearing from freezing. Nobody has ever asked why a man who lives on a water world owns such a good coat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Elias Rook\nYour friends in the city knew things about me I’d have liked to keep. Was that your idea?",
+    "line": "Your friends in the city knew things about me I’d have liked to keep. Was that your idea?",
+    "speaker": "Elias Rook",
+    "text": "Your friends in the city knew things about me I’d have liked to keep. Was that your idea?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "von Kessel\nMy first courier was my sister’s boy. Somebody put him on the wire to me after he was taken. He knew what I’d given him for his birthday. I never found out who else was there with him.",
+    "line": "My first courier was my sister’s boy. Somebody put him on the wire to me after he was taken. He knew what I’d given him for his birthday. I never found out who else was there with him.",
+    "speaker": "von Kessel",
+    "text": "My first courier was my sister’s boy. Somebody put him on the wire to me after he was taken. He knew what I’d given him for his birthday. I never found out who else was there with him.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nI should have told the Vahls to ask you first. I’m sorry. I’m glad you came all the same.",
+    "line": "I should have told the Vahls to ask you first. I’m sorry. I’m glad you came all the same.",
+    "speaker": "von Kessel",
+    "text": "I should have told the Vahls to ask you first. I’m sorry. I’m glad you came all the same.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Elias Rook\nCan you tell me about the coat some other time? They’ve closed our way west. Hasumi wants to meet us at Tidehaven.",
+    "line": "Can you tell me about the coat some other time? They’ve closed our way west. Hasumi wants to meet us at Tidehaven.",
+    "speaker": "Elias Rook",
+    "text": "Can you tell me about the coat some other time? They’ve closed our way west. Hasumi wants to meet us at Tidehaven.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "von Kessel\nThen I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
+    "line": "Then I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
+    "speaker": "von Kessel",
+    "text": "Then I can leave it where it is. I have a ship on the next terrace. I’m afraid you’ll get your boots wet on the way down.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nOtto. You’re late. Give me your sleeve. You’ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "line": "Otto. You’re late. Give me your sleeve. You’ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "speaker": "Anja Reiss",
+    "text": "Otto. You’re late. Give me your sleeve. You’ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nHe taught me to lay a clean strip of cloth under the bearing. I found the other half of it behind the motor this morning.",
+    "line": "He taught me to lay a clean strip of cloth under the bearing. I found the other half of it behind the motor this morning.",
+    "speaker": "von Kessel",
+    "text": "He taught me to lay a clean strip of cloth under the bearing. I found the other half of it behind the motor this morning.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nFour of us can fly. The others are still working on the base. They took the glass out of the schoolroom after the first attack. There’s a whole class down there sorting screws.",
+    "line": "Four of us can fly. The others are still working on the base. They took the glass out of the schoolroom after the first attack. There’s a whole class down there sorting screws.",
+    "speaker": "Anja Reiss",
+    "text": "Four of us can fly. The others are still working on the base. They took the glass out of the schoolroom after the first attack. There’s a whole class down there sorting screws.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nThe ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "line": "The ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "speaker": "von Kessel",
+    "text": "The ships we came to find are in those berths right now. If we leave them there, they’ll be overhead in a week. I brought you the original yard drawings.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nI designed part of that dock. There’s a brass plate on the stairs with my name on it. I’d have liked to show it to my sister’s boy.",
+    "line": "I designed part of that dock. There’s a brass plate on the stairs with my name on it. I’d have liked to show it to my sister’s boy.",
+    "speaker": "von Kessel",
+    "text": "I designed part of that dock. There’s a brass plate on the stairs with my name on it. I’d have liked to show it to my sister’s boy.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Elias Rook\nI won’t tell you I know how that feels. I can carry a copy of those drawings out, if you let me.",
+    "line": "I won’t tell you I know how that feels. I can carry a copy of those drawings out, if you let me.",
+    "speaker": "Elias Rook",
+    "text": "I won’t tell you I know how that feels. I can carry a copy of those drawings out, if you let me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Anja Reiss\nI’ll make two. My husband spent thirty years taking orders from your ministry. I’d like them to know whose name to look for on our copy.",
+    "line": "I’ll make two. My husband spent thirty years taking orders from your ministry. I’d like them to know whose name to look for on our copy.",
+    "speaker": "Anja Reiss",
+    "text": "I’ll make two. My husband spent thirty years taking orders from your ministry. I’d like them to know whose name to look for on our copy.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Hasumi\nRook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
+    "line": "Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
+    "speaker": "Hasumi",
+    "text": "Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nOne of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn’t put it on a chart yet. We’ll take you to it.",
+    "line": "One of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn’t put it on a chart yet. We’ll take you to it.",
+    "speaker": "Hasumi",
+    "text": "One of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn’t put it on a chart yet. We’ll take you to it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a tug coming up for me. You ought to get moving too. Give me a call when you can.",
+    "line": "There’s a tug coming up for me. You ought to get moving too. Give me a call when you can.",
+    "speaker": "Kade",
+    "text": "There’s a tug coming up for me. You ought to get moving too. Give me a call when you can.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nThe near cruiser is launching fighters. Draw them off the passage or they’ll see us make the turn.",
+    "line": "The near cruiser is launching fighters. Draw them off the passage or they’ll see us make the turn.",
+    "speaker": "Hasumi",
+    "text": "The near cruiser is launching fighters. Draw them off the passage or they’ll see us make the turn.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThe blue lights down there aren’t on buoys. They’re the turning lamps of the first division. I was wrong about how much time we had.",
+    "line": "The blue lights down there aren’t on buoys. They’re the turning lamps of the first division. I was wrong about how much time we had.",
+    "speaker": "Hasumi",
+    "text": "The blue lights down there aren’t on buoys. They’re the turning lamps of the first division. I was wrong about how much time we had.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Aki Noda\nDrive flashes on the near cruiser. Their fighters are coming up to us. Break and draw them away from the passage.",
+    "line": "Drive flashes on the near cruiser. Their fighters are coming up to us. Break and draw them away from the passage.",
+    "speaker": "Aki Noda",
+    "text": "Drive flashes on the near cruiser. Their fighters are coming up to us. Break and draw them away from the passage.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Hasumi\nWe’ve bought the time we needed. Let them have the field. Get your cruise engines up and follow me through the wrecks.",
+    "line": "We’ve bought the time we needed. Let them have the field. Get your cruise engines up and follow me through the wrecks.",
+    "speaker": "Hasumi",
+    "text": "We’ve bought the time we needed. Let them have the field. Get your cruise engines up and follow me through the wrecks.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nAre those things on the scanner dead ships or live ones? I keep waiting for one ahead to move.",
+    "line": "Are those things on the scanner dead ships or live ones? I keep waiting for one ahead to move.",
+    "speaker": "Elias Rook",
+    "text": "Are those things on the scanner dead ships or live ones? I keep waiting for one ahead to move.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nDead. My grandmother claimed one of those freighters on her insurance every year until the government admitted it had been carrying soldiers. They used to mine gas in here. Watch your radiation gauge.",
+    "line": "Dead. My grandmother claimed one of those freighters on her insurance every year until the government admitted it had been carrying soldiers. They used to mine gas in here. Watch your radiation gauge.",
+    "speaker": "Hasumi",
+    "text": "Dead. My grandmother claimed one of those freighters on her insurance every year until the government admitted it had been carrying soldiers. They used to mine gas in here. Watch your radiation gauge.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThis is where we turn back. A ship from the Compact ran its lights and asked for inspection yesterday. They arrested the crew while the passengers were still getting off. You should be all right alone.",
+    "line": "This is where we turn back. A ship from the Compact ran its lights and asked for inspection yesterday. They arrested the crew while the passengers were still getting off. You should be all right alone.",
+    "speaker": "Hasumi",
+    "text": "This is where we turn back. A ship from the Compact ran its lights and asked for inspection yesterday. They arrested the crew while the passengers were still getting off. You should be all right alone.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nElias, he’s had to leave the flat. The people at the market downstairs saw a van come for the door. I’m still trying to find where he’s gone.",
+    "line": "Elias, he’s had to leave the flat. The people at the market downstairs saw a van come for the door. I’m still trying to find where he’s gone.",
+    "speaker": "Hasumi",
+    "text": "Elias, he’s had to leave the flat. The people at the market downstairs saw a van come for the door. I’m still trying to find where he’s gone.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Marta Seifert\nWas it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "line": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "speaker": "Marta Seifert",
+    "text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Marta Seifert\nMy manifest says pump seals. There really are pump seals in the hold. My little girl counted them out for me at the kitchen table. Two of them still have jam on.",
+    "line": "My manifest says pump seals. There really are pump seals in the hold. My little girl counted them out for me at the kitchen table. Two of them still have jam on.",
+    "speaker": "Marta Seifert",
+    "text": "My manifest says pump seals. There really are pump seals in the hold. My little girl counted them out for me at the kitchen table. Two of them still have jam on.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Directorate examiner\nWestbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
+    "line": "Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
+    "speaker": "Directorate examiner",
+    "text": "Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Marta Seifert\nCarrier nine six three. Juniper Rest water board. That’s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.",
+    "line": "Carrier nine six three. Juniper Rest water board. That’s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.",
+    "speaker": "Marta Seifert",
+    "text": "Carrier nine six three. Juniper Rest water board. That’s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Directorate examiner\nI can see the receipt. You can both use the lane. Please move off.",
+    "line": "I can see the receipt. You can both use the lane. Please move off.",
+    "speaker": "Directorate examiner",
+    "text": "I can see the receipt. You can both use the lane. Please move off.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Marta Seifert\nSee that mesh over the windows at Brass Rest? They used to print the evening paper in there. My daughter and I still walk round to the kiosk on Saturdays. We get an ice instead.",
+    "line": "See that mesh over the windows at Brass Rest? They used to print the evening paper in there. My daughter and I still walk round to the kiosk on Saturdays. We get an ice instead.",
+    "speaker": "Marta Seifert",
+    "text": "See that mesh over the windows at Brass Rest? They used to print the evening paper in there. My daughter and I still walk round to the kiosk on Saturdays. We get an ice instead.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Hasumi\nWe’ve lost the return corridor. The Directorate crossed into Heartwater. The Vigil can send a ship to Tidehaven. I will meet you there when you have him.",
+    "line": "We’ve lost the return corridor. The Directorate crossed into Heartwater. The Vigil can send a ship to Tidehaven. I will meet you there when you have him.",
+    "speaker": "Hasumi",
+    "text": "We’ve lost the return corridor. The Directorate crossed into Heartwater. The Vigil can send a ship to Tidehaven. I will meet you there when you have him.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Marta Seifert\nJuniper Rest, right-hand side. I have to go and meet a woman on the southern continent. If you see von Kessel, tell him I’d like my coat back before we get another winter.",
+    "line": "Juniper Rest, right-hand side. I have to go and meet a woman on the southern continent. If you see von Kessel, tell him I’d like my coat back before we get another winter.",
+    "speaker": "Marta Seifert",
+    "text": "Juniper Rest, right-hand side. I have to go and meet a woman on the southern continent. If you see von Kessel, tell him I’d like my coat back before we get another winter.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "von Kessel\nI thought I’d send the plans by freight and let you take me to the border. Then one of the people who drew them turned up for work, and didn’t know how to read his own drawing. I should like you to see what they’re building.",
+    "line": "I thought I’d send the plans by freight and let you take me to the border. Then one of the people who drew them turned up for work, and didn’t know how to read his own drawing. I should like you to see what they’re building.",
+    "speaker": "von Kessel",
+    "text": "I thought I’d send the plans by freight and let you take me to the border. Then one of the people who drew them turned up for work, and didn’t know how to read his own drawing. I should like you to see what they’re building.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nAmber Rest calling any friendly ship. We have a patrol firing on the dock. The lower hangar is still occupied.",
+    "line": "Amber Rest calling any friendly ship. We have a patrol firing on the dock. The lower hangar is still occupied.",
+    "speaker": "Anja Reiss",
+    "text": "Amber Rest calling any friendly ship. We have a patrol firing on the dock. The lower hangar is still occupied.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nTwo more callsigns off the lane. Otto, nobody can get through the outer doors until those ships disengage.",
+    "line": "Two more callsigns off the lane. Otto, nobody can get through the outer doors until those ships disengage.",
+    "speaker": "Anja Reiss",
+    "text": "Two more callsigns off the lane. Otto, nobody can get through the outer doors until those ships disengage.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nMy rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
+    "line": "My rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
+    "speaker": "Anja Reiss",
+    "text": "My rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nWe measured a hundred metres between the mines where they’re closest. My right wing will take the markers in single file. Keep clear of the pilot in front if she slows down.",
+    "line": "We measured a hundred metres between the mines where they’re closest. My right wing will take the markers in single file. Keep clear of the pilot in front if she slows down.",
+    "speaker": "Anja Reiss",
+    "text": "We measured a hundred metres between the mines where they’re closest. My right wing will take the markers in single file. Keep clear of the pilot in front if she slows down.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nWe’re losing shield charge in here. My scanner couldn’t see this far from the outside. We’ll have to identify what’s at the far end when we come out.",
+    "line": "We’re losing shield charge in here. My scanner couldn’t see this far from the outside. We’ll have to identify what’s at the far end when we come out.",
+    "speaker": "von Kessel",
+    "text": "We’re losing shield charge in here. My scanner couldn’t see this far from the outside. We’ll have to identify what’s at the far end when we come out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Elias Rook\nI see the drawings now. That’s a hull hanging in each berth. The lights are moving under the skin.",
+    "line": "I see the drawings now. That’s a hull hanging in each berth. The lights are moving under the skin.",
+    "speaker": "Elias Rook",
+    "text": "I see the drawings now. That’s a hull hanging in each berth. The lights are moving under the skin.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Anja Reiss\nAll flights, those are the ships we came to destroy. Take a berth and go in. The heavy gunners on the far side can only turn so fast.",
+    "line": "All flights, those are the ships we came to destroy. Take a berth and go in. The heavy gunners on the far side can only turn so fast.",
+    "speaker": "Anja Reiss",
+    "text": "All flights, those are the ships we came to destroy. Take a berth and go in. The heavy gunners on the far side can only turn so fast.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nThere’s a second service channel across the yard. I can see the marks they drilled for it. That will get us out.",
+    "line": "There’s a second service channel across the yard. I can see the marks they drilled for it. That will get us out.",
+    "speaker": "von Kessel",
+    "text": "There’s a second service channel across the yard. I can see the marks they drilled for it. That will get us out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nI brought these people here. I can still see a light on at the aft berth. Get Otto outside. He has the plans. Let him take them to someone who can use them.",
+    "line": "I brought these people here. I can still see a light on at the aft berth. Get Otto outside. He has the plans. Let him take them to someone who can use them.",
+    "speaker": "Anja Reiss",
+    "text": "I brought these people here. I can still see a light on at the aft berth. Get Otto outside. He has the plans. Let him take them to someone who can use them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nAt the dock she gave me a second copy. She even wrote her address on the back in case it went astray. I’ll keep it inside my coat.",
+    "line": "At the dock she gave me a second copy. She even wrote her address on the back in case it went astray. I’ll keep it inside my coat.",
+    "speaker": "von Kessel",
+    "text": "At the dock she gave me a second copy. She even wrote her address on the back in case it went astray. I’ll keep it inside my coat.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nThe last berth’s dark. That was every hull on the print. I think I can still make the far channel. Leave me space behind you, Otto.",
+    "line": "The last berth’s dark. That was every hull on the print. I think I can still make the far channel. Leave me space behind you, Otto.",
+    "speaker": "Anja Reiss",
+    "text": "The last berth’s dark. That was every hull on the print. I think I can still make the far channel. Leave me space behind you, Otto.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nI can’t raise Anja. We have people listening for us at the other end of the hole. We must take the drawings through.",
+    "line": "I can’t raise Anja. We have people listening for us at the other end of the hole. We must take the drawings through.",
+    "speaker": "von Kessel",
+    "text": "I can’t raise Anja. We have people listening for us at the other end of the hole. We must take the drawings through.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThe line on the old plan ends here. Navigation gives me Tidehaven on the far side. Go first.",
+    "line": "The line on the old plan ends here. Navigation gives me Tidehaven on the far side. Go first.",
+    "speaker": "von Kessel",
+    "text": "The line on the old plan ends here. Navigation gives me Tidehaven on the far side. Go first.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Hasumi\nThe ship off your bow is ours. We’re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
+    "line": "The ship off your bow is ours. We’re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
+    "speaker": "Hasumi",
+    "text": "The ship off your bow is ours. We’re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nThe first time I came through that hatch I had the museum case in both hands and salt all over the front of my shirt. The landing party thought I’d been crying. It was the ferry spray.",
+    "line": "The first time I came through that hatch I had the museum case in both hands and salt all over the front of my shirt. The landing party thought I’d been crying. It was the ferry spray.",
+    "speaker": "Kade",
+    "text": "The first time I came through that hatch I had the museum case in both hands and salt all over the front of my shirt. The landing party thought I’d been crying. It was the ferry spray.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou got the book to Quill then? I kept thinking of his face if you turned up and told him we’d both forgotten it.",
+    "line": "You got the book to Quill then? I kept thinking of his face if you turned up and told him we’d both forgotten it.",
+    "speaker": "Elias Rook",
+    "text": "You got the book to Quill then? I kept thinking of his face if you turned up and told him we’d both forgotten it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nQuill, Senet, half the laboratory. They’ve got a microscope clamped to a table in what used to be the captain’s pantry. Nobody’s had a hot breakfast in two days.",
+    "line": "Quill, Senet, half the laboratory. They’ve got a microscope clamped to a table in what used to be the captain’s pantry. Nobody’s had a hot breakfast in two days.",
+    "speaker": "Kade",
+    "text": "Quill, Senet, half the laboratory. They’ve got a microscope clamped to a table in what used to be the captain’s pantry. Nobody’s had a hot breakfast in two days.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nOtto. We have a clean table in the sail room. Did you bring the construction plans?",
+    "line": "Otto. We have a clean table in the sail room. Did you bring the construction plans?",
+    "speaker": "Hasumi",
+    "text": "Otto. We have a clean table in the sail room. Did you bring the construction plans?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "von Kessel\nBoth sets, and the name of the woman who flew cover for us. Put hers on your report. You and I can manage without the credit.",
+    "line": "Both sets, and the name of the woman who flew cover for us. Put hers on your report. You and I can manage without the credit.",
+    "speaker": "von Kessel",
+    "text": "Both sets, and the name of the woman who flew cover for us. Put hers on your report. You and I can manage without the credit.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Hasumi\nThe Riveter signed in at another port twenty minutes ago. Anja asked me to tell you that she got her copy dirty and wants a clean one. There’s a printer in the sail room, Otto.",
+    "line": "The Riveter signed in at another port twenty minutes ago. Anja asked me to tell you that she got her copy dirty and wants a clean one. There’s a printer in the sail room, Otto.",
+    "speaker": "Hasumi",
+    "text": "The Riveter signed in at another port twenty minutes ago. Anja asked me to tell you that she got her copy dirty and wants a clean one. There’s a printer in the sail room, Otto.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "von Kessel\nWe had a clear look at the surviving berths before we left. Give me a pencil and I’ll mark them. She stayed so that number could get out.",
+    "line": "We had a clear look at the surviving berths before we left. Give me a pencil and I’ll mark them. She stayed so that number could get out.",
+    "speaker": "von Kessel",
+    "text": "We had a clear look at the surviving berths before we left. Give me a pencil and I’ll mark them. She stayed so that number could get out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Hasumi\nI’ve given the listening stations Anja’s call. They will keep a watch. I wish I could tell you more than that.",
+    "line": "I’ve given the listening stations Anja’s call. They will keep a watch. I wish I could tell you more than that.",
+    "speaker": "Hasumi",
+    "text": "I’ve given the listening stations Anja’s call. They will keep a watch. I wish I could tell you more than that.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Ward\nLook at the state of that collar. They said you were coming aboard so I turned the second bunk down myself. You’d better sleep in it once so I haven’t wasted my time.",
+    "line": "Look at the state of that collar. They said you were coming aboard so I turned the second bunk down myself. You’d better sleep in it once so I haven’t wasted my time.",
+    "speaker": "Ward",
+    "text": "Look at the state of that collar. They said you were coming aboard so I turned the second bunk down myself. You’d better sleep in it once so I haven’t wasted my time.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThat little star on the hatch cover. I’ve seen it in a Concord naval yard. Where did you get a ship with their lab stamp on every door?",
+    "line": "That little star on the hatch cover. I’ve seen it in a Concord naval yard. Where did you get a ship with their lab stamp on every door?",
+    "speaker": "Elias Rook",
+    "text": "That little star on the hatch cover. I’ve seen it in a Concord naval yard. Where did you get a ship with their lab stamp on every door?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nI signed her out for a pressure test. My name was still on the list of officers with authority to do that. I imagine they’ve had time to cross it off since.",
+    "line": "I signed her out for a pressure test. My name was still on the list of officers with authority to do that. I imagine they’ve had time to cross it off since.",
+    "speaker": "Orrel",
+    "text": "I signed her out for a pressure test. My name was still on the list of officers with authority to do that. I imagine they’ve had time to cross it off since.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nThe night my commanding officer changed, he called my desk and asked me to bring him my wife. He knew I lived alone. I checked the duty log to see who had put him up to it. He was the only person on the floor.",
+    "line": "The night my commanding officer changed, he called my desk and asked me to bring him my wife. He knew I lived alone. I checked the duty log to see who had put him up to it. He was the only person on the floor.",
+    "speaker": "Orrel",
+    "text": "The night my commanding officer changed, he called my desk and asked me to bring him my wife. He knew I lived alone. I checked the duty log to see who had put him up to it. He was the only person on the floor.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Elias Rook\nHasumi told me about the Isar. I could see the people at the windows when the torpedoes struck. Who made the decision to fire?",
+    "line": "Hasumi told me about the Isar. I could see the people at the windows when the torpedoes struck. Who made the decision to fire?",
+    "speaker": "Elias Rook",
+    "text": "Hasumi told me about the Isar. I could see the people at the windows when the torpedoes struck. Who made the decision to fire?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nI did. Hasumi carried my order. There’s a chair in my office for anyone who wants to ask me why. I know he doesn’t have one for all the people you saw at those windows.",
+    "line": "I did. Hasumi carried my order. There’s a chair in my office for anyone who wants to ask me why. I know he doesn’t have one for all the people you saw at those windows.",
+    "speaker": "Orrel",
+    "text": "I did. Hasumi carried my order. There’s a chair in my office for anyone who wants to ask me why. I know he doesn’t have one for all the people you saw at those windows.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nA survey ship drilled down to a buried chamber. It sent a routine landing report home. So did the party that followed it. We can account for nearly every minister the crews visited when they came back.",
+    "line": "A survey ship drilled down to a buried chamber. It sent a routine landing report home. So did the party that followed it. We can account for nearly every minister the crews visited when they came back.",
+    "speaker": "Orrel",
+    "text": "A survey ship drilled down to a buried chamber. It sent a routine landing report home. So did the party that followed it. We can account for nearly every minister the crews visited when they came back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Elias Rook\nIf the Choir can step straight into a man with a fleet, why go to the trouble of getting us to fight each other?",
+    "line": "If the Choir can step straight into a man with a fleet, why go to the trouble of getting us to fight each other?",
+    "speaker": "Elias Rook",
+    "text": "If the Choir can step straight into a man with a fleet, why go to the trouble of getting us to fight each other?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Orrel\nThose annotated drawings you carried out have Directorate steel wrapped round a hull their yards couldn’t have built. They still need our ships and our crews. Every colony that turns its guns on a neighbour gives them the time they need.",
+    "line": "Those annotated drawings you carried out have Directorate steel wrapped round a hull their yards couldn’t have built. They still need our ships and our crews. Every colony that turns its guns on a neighbour gives them the time they need.",
+    "speaker": "Orrel",
+    "text": "Those annotated drawings you carried out have Directorate steel wrapped round a hull their yards couldn’t have built. They still need our ships and our crews. Every colony that turns its guns on a neighbour gives them the time they need.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nThey made me a colonel while you were gone. Ellis has been standing up every time I come into the mess. Please talk some sense into him before I have to start saluting him back.",
+    "line": "They made me a colonel while you were gone. Ellis has been standing up every time I come into the mess. Please talk some sense into him before I have to start saluting him back.",
+    "speaker": "Kade",
+    "text": "They made me a colonel while you were gone. Ellis has been standing up every time I come into the mess. Please talk some sense into him before I have to start saluting him back.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nCome below when you’ve stowed your things. We can pick this up over a plate of something. And there’s a ship down on the flight line I think you ought to see.",
+    "line": "Come below when you’ve stowed your things. We can pick this up over a plate of something. And there’s a ship down on the flight line I think you ought to see.",
+    "speaker": "Ward",
+    "text": "Come below when you’ve stowed your things. We can pick this up over a plate of something. And there’s a ship down on the flight line I think you ought to see.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
     }
   },
   {

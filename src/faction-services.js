@@ -25,7 +25,8 @@ function reputationBody(){const known=new Set(Object.keys(p.rep));for(const name
 function dockingAllowed(port){if(!port||!['planet','station'].includes(port.kind))return true;
  if(!p.mission&&((p.yardCourse&&p.chapter===7)||(p.ondaCourse&&p.slot==='classic'&&p.chapter===8&&!waitingForOnda()))&&port===invitedPort())return true;
  // Authored mission clearance must not trap a campaign at its required berth.
- if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.arch&&port===archBerth()||step()?.krell&&port===krellPort()||step()?.yard&&expeditionState().phase==='berth'&&port===yardPort()))return true;
+ if((p.kesselCourse||p.slot==='classic'&&p.chapter===9&&!p.mission)&&p.system==='Chugoku'&&port===yardPort())return true;
+ if(p.mission?.source==='story'&&port.id===objectiveId&&(step()?.kind==='dock'||step()?.kessel&&port===kesselBerth()||step()?.arch&&port===archBerth()||step()?.krell&&port===krellPort()||step()?.yard&&expeditionState().phase==='berth'&&port===yardPort()))return true;
  return !wantedByConcord(portOwner(port))&&factionStanding(portOwner(port))>-40;
 }
 function checkDocking(port){if(holdBell(port)||holdExpedition(port)||holdOutlawRoute(port)||queuePassageBerth(port)||holdResearchBerth(port)||holdBeckfordBerth(port))return false;const restriction=concordGateRestriction(port);if(restriction){flight.auto=null;notify(restriction);return false}if(dockingAllowed(port))return true;flight.auto=null;flight.autoMode=null;say('Docking denied. Your transponder is flagged as hostile. Seek a broker at a neutral port.',port.name);notify('Hostile reputation · clearance denied');return false}

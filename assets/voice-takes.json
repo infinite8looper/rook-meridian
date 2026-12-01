@@ -849,106 +849,6 @@
     "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
     "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
-  "f8fc2d8fc733fdb197e3.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4177276303,
-    "speaker": "Hasumi",
-    "text": "We crossed a fleet in Veil-13 to reach this man. I hope you like his answer.",
-    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
-    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
-  },
-  "bda47f77907c1333efa7.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3181674359,
-    "speaker": "von Kessel",
-    "text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
-    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
-    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
-  },
-  "d44e6d293b9c9878835c.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3561909545,
-    "speaker": "Elias Rook",
-    "text": "I'm beginning to miss simple freight work.",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
-  },
-  "30afb633169889d52ff2.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 816821811,
-    "speaker": "Orrel",
-    "text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire.",
-    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
-    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
-  },
-  "0f1e0f1e157bae0d86ff.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 253628190,
-    "speaker": "Elias Rook",
-    "text": "The first man Concord paid me to fight is the one offering me a bunk.",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
-  },
-  "e6d6d3658ef22126c367.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3872838501,
-    "speaker": "Orrel",
-    "text": "Use it while you can. We need to go back for your president.",
-    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
-    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
-  },
-  "e9d87b7607a290e9e686.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3923278710,
-    "speaker": "von Kessel",
-    "text": "Juniper Rest's behind us. The Bruchsal pilots know the gap in the mines.",
-    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
-    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
-  },
-  "fdb12771a21667200451.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4256245617,
-    "speaker": "von Kessel",
-    "text": "Those hulls in the yard. Get me a scan before they can move them.",
-    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
-    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
-  },
-  "c76a6371c31863433c6e.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3345638257,
-    "speaker": "Nami Kade",
-    "text": "They're sealing the way out. Give von Kessel enough room to turn.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "41918d036743cc610b78.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1100057859,
-    "speaker": "Orrel",
-    "text": "You're looking at empty space because our ship is cloaked. Hold your course.",
-    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
-    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
-  },
   "4984ef1b096a594526d6.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -10848,5 +10748,965 @@
     "text": "Silver lead has stopped transmitting. The rest of you, stay with your partners. Aki knows where we\u2019ll look for her.",
     "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
     "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "d9086cc86efdf4ee7e55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3641208008,
+    "speaker": "Greta Vahl",
+    "text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "9c778408c240c695fdbc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2625078280,
+    "speaker": "Greta Vahl",
+    "text": "Emil lost the use of his voice before I met him. He can hear you. If you want to ask him something, turn the chair round. He reads people better when he can see them.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "f422befa363a8c1498e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4095917818,
+    "speaker": "Greta Vahl",
+    "text": "They took the door off the hinges to get the furniture out. Emil\u2019s been to see. Now he needs to know who\u2019s come to collect its owner.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "8c09a2d84bbc5fc1e8b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2349441752,
+    "speaker": "Greta Vahl",
+    "text": "On the other side of a pane of glass someone is holding on to a red handle. You keep looking back to see whether he\u2019s let go. Does that mean anything to you?",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "448386a118c790e53ee0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1149470369,
+    "speaker": "Greta Vahl",
+    "text": "He says he\u2019s sorry. When they got into the safe house the first thing they took was the address book. A face and a name don\u2019t tell us as much as they used to.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "af236655b8b116d7b53f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2938332757,
+    "speaker": "Greta Vahl",
+    "text": "There\u2019s a desalination pump above the west terraces on Juniper Rest. Go up the stairs with the chipped green paint. You\u2019ll find him there.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "943de30fd50e70c29442.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2487083791,
+    "speaker": "Greta Vahl",
+    "text": "Marta will meet you above the ring when you\u2019re ready to leave. She\u2019s carried our parcels for years. She can tell you which inspector reads the little print.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "66242fd4e15c865bfe9c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1713647572,
+    "speaker": "Marta Seifert",
+    "text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right.",
+    "reference_sha256": "a9ca4d7c2c39a92e4923a1d33266ce3ccf3d72bba01ab671ecbeaf0ebe0b9500",
+    "reference_text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right."
+  },
+  "c48f02259a2e687dabd0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3297706533,
+    "speaker": "Marta Seifert",
+    "text": "My manifest says pump seals. There really are pump seals in the hold. My little girl counted them out for me at the kitchen table. Two of them still have jam on.",
+    "reference_sha256": "a9ca4d7c2c39a92e4923a1d33266ce3ccf3d72bba01ab671ecbeaf0ebe0b9500",
+    "reference_text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right."
+  },
+  "72f27279b38f50c6f386.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1928491641,
+    "speaker": "Marta Seifert",
+    "text": "Carrier nine six three. Juniper Rest water board. That\u2019s my fitter coming out to install them. Somebody stamped him as cargo last time and I had to pay for a seventy-kilo parcel.",
+    "reference_sha256": "a9ca4d7c2c39a92e4923a1d33266ce3ccf3d72bba01ab671ecbeaf0ebe0b9500",
+    "reference_text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right."
+  },
+  "d5ddf3ca172c64499a2f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3588092874,
+    "speaker": "Marta Seifert",
+    "text": "See that mesh over the windows at Brass Rest? They used to print the evening paper in there. My daughter and I still walk round to the kiosk on Saturdays. We get an ice instead.",
+    "reference_sha256": "a9ca4d7c2c39a92e4923a1d33266ce3ccf3d72bba01ab671ecbeaf0ebe0b9500",
+    "reference_text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right."
+  },
+  "b5e0260bacb03e59ece0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3051365899,
+    "speaker": "Marta Seifert",
+    "text": "Juniper Rest, right-hand side. I have to go and meet a woman on the southern continent. If you see von Kessel, tell him I\u2019d like my coat back before we get another winter.",
+    "reference_sha256": "a9ca4d7c2c39a92e4923a1d33266ce3ccf3d72bba01ab671ecbeaf0ebe0b9500",
+    "reference_text": "Was it Greta who said I knew the inspectors? I spent a winter in the same third-form classroom as their captain. He made a miserable milk monitor too. Come up on my right."
+  },
+  "e2a04c951a9da8989048.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3802156181,
+    "speaker": "Anja Reiss",
+    "text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "6ab6e6277e15d6b23552.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1790371367,
+    "speaker": "Anja Reiss",
+    "text": "Four of us can fly. The others are still working on the base. They took the glass out of the schoolroom after the first attack. There\u2019s a whole class down there sorting screws.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "31a0617378138ff99c41.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 832594291,
+    "speaker": "Anja Reiss",
+    "text": "I\u2019ll make two. My husband spent thirty years taking orders from your ministry. I\u2019d like them to know whose name to look for on our copy.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "0e31f069febd8312a876.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 238153833,
+    "speaker": "Anja Reiss",
+    "text": "Amber Rest calling any friendly ship. We have a patrol firing on the dock. The lower hangar is still occupied.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "10369c7fcd13437747b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 272014463,
+    "speaker": "Anja Reiss",
+    "text": "Two more callsigns off the lane. Otto, nobody can get through the outer doors until those ships disengage.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "eadb0db0bed7f3cae95d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3940224432,
+    "speaker": "Anja Reiss",
+    "text": "My rigger has a green lamp out for you. Come in above the damaged arm. She\u2019ll show you where there\u2019s still a piece of deck.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "a6bb1eebadf7126e8b16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2797281003,
+    "speaker": "Anja Reiss",
+    "text": "We measured a hundred metres between the mines where they\u2019re closest. My right wing will take the markers in single file. Keep clear of the pilot in front if she slows down.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "f50eb2247c9dbd5dedb4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4111381028,
+    "speaker": "Anja Reiss",
+    "text": "All flights, those are the ships we came to destroy. Take a berth and go in. The heavy gunners on the far side can only turn so fast.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "5c03dfcbb7ad2c398e5f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1543757771,
+    "speaker": "Anja Reiss",
+    "text": "I brought these people here. I can still see a light on at the aft berth. Get Otto outside. He has the plans. Let him take them to someone who can use them.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "2754066ea0d4c4ca63d4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 659818094,
+    "speaker": "von Kessel",
+    "text": "Do sit down. I put my coat over the pump in winter to keep the bearing from freezing. Nobody has ever asked why a man who lives on a water world owns such a good coat.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "9908d891986b0c55e4c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2567493777,
+    "speaker": "von Kessel",
+    "text": "My first courier was my sister\u2019s boy. Somebody put him on the wire to me after he was taken. He knew what I\u2019d given him for his birthday. I never found out who else was there with him.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "208874a27b0e26578511.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 545813666,
+    "speaker": "von Kessel",
+    "text": "I should have told the Vahls to ask you first. I\u2019m sorry. I\u2019m glad you came all the same.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "c460e0e4e0e53141e65f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3294683364,
+    "speaker": "von Kessel",
+    "text": "Then I can leave it where it is. I have a ship on the next terrace. I\u2019m afraid you\u2019ll get your boots wet on the way down.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "e490f031fbc3b06165a1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3834703921,
+    "speaker": "von Kessel",
+    "text": "He taught me to lay a clean strip of cloth under the bearing. I found the other half of it behind the motor this morning.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "0c8f575f5ccc0ab4d4bc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 210720607,
+    "speaker": "von Kessel",
+    "text": "The ships we came to find are in those berths right now. If we leave them there, they\u2019ll be overhead in a week. I brought you the original yard drawings.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "4b442fbf1ace255d8a05.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1262759871,
+    "speaker": "von Kessel",
+    "text": "I designed part of that dock. There\u2019s a brass plate on the stairs with my name on it. I\u2019d have liked to show it to my sister\u2019s boy.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "ff2ca0576a362358e1b4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4281114711,
+    "speaker": "von Kessel",
+    "text": "I thought I\u2019d send the plans by freight and let you take me to the border. Then one of the people who drew them turned up for work, and didn\u2019t know how to read his own drawing. I should like you to see what they\u2019re building.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "9d2057eeff397a41ef3e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2636142574,
+    "speaker": "von Kessel",
+    "text": "We\u2019re losing shield charge in here. My scanner couldn\u2019t see this far from the outside. We\u2019ll have to identify what\u2019s at the far end when we come out.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "ad4f20e208b37be1ba70.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2907644130,
+    "speaker": "von Kessel",
+    "text": "There\u2019s a second service channel across the yard. I can see the marks they drilled for it. That will get us out.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "b53e17fde4bdec3c6461.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3040745469,
+    "speaker": "von Kessel",
+    "text": "At the dock she gave me a second copy. She even wrote her address on the back in case it went astray. I\u2019ll keep it inside my coat.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "0f1d8501e48884d4a948.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 253592833,
+    "speaker": "von Kessel",
+    "text": "The line on the old plan ends here. Navigation gives me Tidehaven on the far side. Go first.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "e2b5a73a614db9582e85.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3803555642,
+    "speaker": "von Kessel",
+    "text": "Both sets, and the name of the woman who flew cover for us. Put hers on your report. You and I can manage without the credit.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "ccf3bca5af79ac8fd438.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3438525605,
+    "speaker": "Orrel",
+    "text": "I signed her out for a pressure test. My name was still on the list of officers with authority to do that. I imagine they\u2019ve had time to cross it off since.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "b31b139482237025df24.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3004896148,
+    "speaker": "Orrel",
+    "text": "The night my commanding officer changed, he called my desk and asked me to bring him my wife. He knew I lived alone. I checked the duty log to see who had put him up to it. He was the only person on the floor.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "e99b249a1dd481c8ade2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3919258778,
+    "speaker": "Orrel",
+    "text": "I did. Hasumi carried my order. There\u2019s a chair in my office for anyone who wants to ask me why. I know he doesn\u2019t have one for all the people you saw at those windows.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "6c9a6afcb0e46d21d6c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1822059260,
+    "speaker": "Orrel",
+    "text": "A survey ship drilled down to a buried chamber. It sent a routine landing report home. So did the party that followed it. We can account for nearly every minister the crews visited when they came back.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "0ff71468d8b24ce7ef51.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 267850856,
+    "speaker": "Orrel",
+    "text": "Those annotated drawings you carried out have Directorate steel wrapped round a hull their yards couldn\u2019t have built. They still need our ships and our crews. Every colony that turns its guns on a neighbour gives them the time they need.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "a042d740719b193c4027.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2688735040,
+    "speaker": "Ellis Ward",
+    "text": "Look at the state of that collar. They said you were coming aboard so I turned the second bunk down myself. You\u2019d better sleep in it once so I haven\u2019t wasted my time.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5f7b60d8e9280e662588.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1601921240,
+    "speaker": "Ellis Ward",
+    "text": "Come below when you\u2019ve stowed your things. We can pick this up over a plate of something. And there\u2019s a ship down on the flight line I think you ought to see.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b44e2f861a91ebe25bd0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3025022854,
+    "speaker": "Aki Noda",
+    "text": "Drive flashes on the near cruiser. Their fighters are coming up to us. Break and draw them away from the passage.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "8dca50943a0e48846a6f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2378846356,
+    "speaker": "Directorate examiner",
+    "text": "Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
+    "reference_sha256": "d175af90ca0dc5e487227cff91de1ff06d964723e4e71280b1577bcd967c819f",
+    "reference_text": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office."
+  },
+  "7da84b73c3e9c445f67b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2108181363,
+    "speaker": "Directorate examiner",
+    "text": "I can see the receipt. You can both use the lane. Please move off.",
+    "reference_sha256": "d175af90ca0dc5e487227cff91de1ff06d964723e4e71280b1577bcd967c819f",
+    "reference_text": "We understand an individual sought by the Directorate may have entered this port. You would save us all some inconvenience by opening your office."
+  },
+  "6921d2ee904d64f173fe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1763824366,
+    "speaker": "Hasumi",
+    "text": "Von Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "bdac93ec006b817c0c5e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3182203884,
+    "speaker": "Hasumi",
+    "text": "Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "943168dfbf86ef6f7740.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2486266079,
+    "speaker": "Hasumi",
+    "text": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "0ed34c99ee6c03b169e5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 248728729,
+    "speaker": "Hasumi",
+    "text": "Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "29f72128fd9dd28fed77.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 704061736,
+    "speaker": "Hasumi",
+    "text": "One of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn\u2019t put it on a chart yet. We\u2019ll take you to it.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "f35712477fd9d6205600.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4082569799,
+    "speaker": "Hasumi",
+    "text": "The near cruiser is launching fighters. Draw them off the passage or they\u2019ll see us make the turn.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "d03a872d9947c04b9173.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3493496621,
+    "speaker": "Hasumi",
+    "text": "The blue lights down there aren\u2019t on buoys. They\u2019re the turning lamps of the first division. I was wrong about how much time we had.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "a2eef6f3078a1ac8a088.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2733569779,
+    "speaker": "Hasumi",
+    "text": "We\u2019ve bought the time we needed. Let them have the field. Get your cruise engines up and follow me through the wrecks.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "357bd51d594c3aae28d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 897307933,
+    "speaker": "Hasumi",
+    "text": "Dead. My grandmother claimed one of those freighters on her insurance every year until the government admitted it had been carrying soldiers. They used to mine gas in here. Watch your radiation gauge.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "6c055a4320fac00132c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1812290115,
+    "speaker": "Hasumi",
+    "text": "This is where we turn back. A ship from the Compact ran its lights and asked for inspection yesterday. They arrested the crew while the passengers were still getting off. You should be all right alone.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "32b64ad8ed1e46f157b9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 850807512,
+    "speaker": "Hasumi",
+    "text": "Elias, he\u2019s had to leave the flat. The people at the market downstairs saw a van come for the door. I\u2019m still trying to find where he\u2019s gone.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "609e6dca92e811792745.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1620995530,
+    "speaker": "Hasumi",
+    "text": "We\u2019ve lost the return corridor. The Directorate crossed into Heartwater. The Vigil can send a ship to Tidehaven. I will meet you there when you have him.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "8e0f9794ba5d4365aa4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2383386516,
+    "speaker": "Hasumi",
+    "text": "The ship off your bow is ours. We\u2019re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "4da90dcbba2f9257c1d2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1302924747,
+    "speaker": "Hasumi",
+    "text": "Otto. We have a clean table in the sail room. Did you bring the construction plans?",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "25a87ed9d2330acc2bcc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 631799513,
+    "speaker": "Elias Rook",
+    "text": "I thought I\u2019d nicked it on the case. I didn\u2019t feel it until she asked me to write his name.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "af3d29d4390287ea5a25.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2940021204,
+    "speaker": "Elias Rook",
+    "text": "Sumi says there\u2019s a photograph of his father. Someone who used to go to the hearings kept a copy.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "af286bd50f8b7b25d993.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2938661845,
+    "speaker": "Elias Rook",
+    "text": "You said he was alive. Did he call?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "5fd1677707726276b8d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1607559031,
+    "speaker": "Elias Rook",
+    "text": "You can tell me over supper. I remember which door to come in now.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "870f0288e89cb34ad86d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2265907848,
+    "speaker": "Elias Rook",
+    "text": "That watch hasn\u2019t run since Haven. My thumb will do the same job.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "0bb7a6765d98a3482fb6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 196585078,
+    "speaker": "Elias Rook",
+    "text": "All right, Emil. A man asked me to come the whole way out here. What happened to his house?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e7d2c316fd52f0e88e82.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3889349398,
+    "speaker": "Elias Rook",
+    "text": "I never told anyone here about the glass. Will he remember what he saw when he lets my hand go?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "a26cfe17960eae438bb6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2725051927,
+    "speaker": "Elias Rook",
+    "text": "That belongs to someone who can\u2019t be here to answer you. Take your hand off mine, Emil.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "25809c2ccb8d494d5ffa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 629185580,
+    "speaker": "Elias Rook",
+    "text": "Your friends in the city knew things about me I\u2019d have liked to keep. Was that your idea?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "08c37893d5d5ad2771fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 147028115,
+    "speaker": "Elias Rook",
+    "text": "Can you tell me about the coat some other time? They\u2019ve closed our way west. Hasumi wants to meet us at Tidehaven.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "7fdb35550e1878bb404d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2145072469,
+    "speaker": "Elias Rook",
+    "text": "I won\u2019t tell you I know how that feels. I can carry a copy of those drawings out, if you let me.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "3237cc691e5607e62337.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 842517609,
+    "speaker": "Elias Rook",
+    "text": "Are those things on the scanner dead ships or live ones? I keep waiting for one ahead to move.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8f7a29c928ba938c0c6a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2407147977,
+    "speaker": "Elias Rook",
+    "text": "I see the drawings now. That\u2019s a hull hanging in each berth. The lights are moving under the skin.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "09d818acf7a6d0b0ff95.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 165157036,
+    "speaker": "Elias Rook",
+    "text": "You got the book to Quill then? I kept thinking of his face if you turned up and told him we\u2019d both forgotten it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c4a560f0d44dd1337ac8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3299172592,
+    "speaker": "Elias Rook",
+    "text": "That little star on the hatch cover. I\u2019ve seen it in a Concord naval yard. Where did you get a ship with their lab stamp on every door?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e67fb4596c22b1bb814b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3867128921,
+    "speaker": "Elias Rook",
+    "text": "Hasumi told me about the Isar. I could see the people at the windows when the torpedoes struck. Who made the decision to fire?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "19f7c8f2222f8e09c99e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 435669234,
+    "speaker": "Elias Rook",
+    "text": "If the Choir can step straight into a man with a fleet, why go to the trouble of getting us to fight each other?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "32f5c652737d10d68885.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 854967890,
+    "speaker": "Nami Kade",
+    "text": "Put your cup down here a minute. You\u2019ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f47b4b678c93528e8796.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4101720935,
+    "speaker": "Nami Kade",
+    "text": "The nurses at the yard still fold the paper in around the pin. Here. Bend your fingers. Can you feel them all?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "c04c04c47a4f7c630bb3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3226207428,
+    "speaker": "Nami Kade",
+    "text": "I have to get the Folio to Quill. I thought I\u2019d get to tell you what it says before they sent either of us out again.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ff14cd5384edf8a275be.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4279553363,
+    "speaker": "Nami Kade",
+    "text": "Wait. Your collar\u2019s caught under the strap. There. Come back with him, Elias.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a54df1f95b2fbd6a7a3b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2773348857,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s a tug coming up for me. You ought to get moving too. Give me a call when you can.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0a9cc6609adceeff3130.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 178046560,
+    "speaker": "Nami Kade",
+    "text": "The first time I came through that hatch I had the museum case in both hands and salt all over the front of my shirt. The landing party thought I\u2019d been crying. It was the ferry spray.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "505528468304824e8a11.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1347758150,
+    "speaker": "Nami Kade",
+    "text": "Quill, Senet, half the laboratory. They\u2019ve got a microscope clamped to a table in what used to be the captain\u2019s pantry. Nobody\u2019s had a hot breakfast in two days.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "c70a1ea96f503b4cddec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3339329193,
+    "speaker": "Nami Kade",
+    "text": "They made me a colonel while you were gone. Ellis has been standing up every time I come into the mess. Please talk some sense into him before I have to start saluting him back.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f4bc96e3681a677b3ffa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4106000099,
+    "speaker": "Ship computer",
+    "text": "An insurance receipt for the gas lighter Ilex. It lists six passengers on the outward journey. A different hand has added forty-three names to the back.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "b6e2c6c7c95b71ba475f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3068315335,
+    "speaker": "Greta Vahl",
+    "text": "Emil kept the little cover over the brass this time. He said you\u2019d had enough of lending people your memories. He\u2019s quite good at asking with his hands when he remembers to.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "22d9666dee097f0e9140.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 584672877,
+    "speaker": "Greta Vahl",
+    "text": "A letter came for you. Marta says the girl who counted the pump seals has been promoted. She\u2019s now in charge of getting the jam off them. She wants paying by the drum.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "422f5d46d334f4f634bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1110400326,
+    "speaker": "Greta Vahl",
+    "text": "We bought the scales when everyone was leaving the district. There were so many people with a suitcase who wanted to know what they could take. It\u2019s a very good place to hear when somebody comes back.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "ee33d56c93e99b1d1cad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3996374380,
+    "speaker": "Greta Vahl",
+    "text": "A counterfoil from the Ilex? Give me the date. Someone sat on that very stool last winter looking for a relative who had been her cook.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "363b92f67f908c9cd335.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 909873910,
+    "speaker": "Greta Vahl",
+    "text": "Emil\u2019s got good ink. We\u2019ll leave a copy at the families\u2019 desk too. Nobody should have to weigh a suitcase to ask what happened to their people.",
+    "reference_sha256": "a313c863a78ebee096b5d35df0ab486dda7c3e9fe4e5414656f64543439d4d39",
+    "reference_text": "Keep your hand on the scales, sir. We do lost things as well as lost people. Emil needs something that\u2019s been against your skin. Your watch would do."
+  },
+  "40492e26ed31f5f1980c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1078537766,
+    "speaker": "Anja Reiss",
+    "text": "The last berth\u2019s dark. That was every hull on the print. I think I can still make the far channel. Leave me space behind you, Otto.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "50d786e8c2b513750949.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1356302056,
+    "speaker": "von Kessel",
+    "text": "I can\u2019t raise Anja. We have people listening for us at the other end of the hole. We must take the drawings through.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "43942fb2b55fc37b059a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1133785010,
+    "speaker": "von Kessel",
+    "text": "We had a clear look at the surviving berths before we left. Give me a pencil and I\u2019ll mark them. She stayed so that number could get out.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "441db07ddb1054755586.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1142796413,
+    "speaker": "Hasumi",
+    "text": "The Riveter signed in at another port twenty minutes ago. Anja asked me to tell you that she got her copy dirty and wants a clean one. There\u2019s a printer in the sail room, Otto.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "babda932cfd78b266a46.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3132991794,
+    "speaker": "Hasumi",
+    "text": "I\u2019ve given the listening stations Anja\u2019s call. They will keep a watch. I wish I could tell you more than that.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "9da73a0a4423012a5ef3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2644982282,
+    "speaker": "Elias Rook",
+    "text": "I\u2019d give her the job. Are you and Emil staying on here, now they\u2019ve taken the house apart?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "beb2492761d56d7d8bd7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3199355175,
+    "speaker": "Elias Rook",
+    "text": "There are names on the back. Make her a copy before I take it away. Forty-three names ought to be worth more than what the exchange offered me.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }
