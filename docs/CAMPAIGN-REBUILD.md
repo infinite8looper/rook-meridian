@@ -317,3 +317,31 @@ The yard has 112 destructible mines on the two routes, separate collision geomet
 The four new illustrated locations use original generated art. The art direction called for a married couple at working brass scales under the shadow of the landing market, a displaced designer at a wet desalination pump, two former colleagues with duplicating paper in a rebel print room, and a recovered carrier’s crew gathered among the launch gear. The screenshots in the README are captures from the browser. Station conversations still use illustrations and voiced captions. Character blocking, performance quality and human combat pacing need a side-by-side playtest.
 
 A Chrome flight with the starter Waylark took 811 simulated seconds from acceptance to delivery, with station dialogue advanced by hand controls and docking sequences skipped. It destroyed one hull, restored a save inside the minefield, and reunited both pilots on Night Ferry. In a separate real-time audio run at the scales, the incoming radio call and all ten lines of the interrupted-reading branch played through with matching captions in 91 seconds.
+
+The published flight reached rank 18 after 814 simulated seconds in Chrome. It restored the player’s place at the Vahls’ stall and at the second survey turn, handed Anja’s plans to Hasumi and decoded all 95 chapter dialogue MP3s.
+
+### Character artwork corrections
+
+These built-in ImageGen edits were checked in the game at 1440 × 900. Each prompt used the existing scene as the edit target.
+
+| Scene | Pose and staging requested |
+| --- | --- |
+| [Lonner’s warning](../assets/art/hearth-apron-warning.webp) | Turn Rook’s shoulders toward Lonner and relax his arms at his sides. Restore the ship panels where the hands used to be. |
+| [The equipment clerk](../assets/art/hearth-witness.webp) | Seat both people on the bottom stair, with four boots resting on the hangar floor. Give Rook one hand for the paper and one resting on his thigh. |
+| [The pad standoff](../assets/art/hearth-pad-standoff.webp) | Lay Kez on his side with shoulders, hips and legs aligned. Let him turn his head toward Rook and offer the stone with his free hand. |
+| [Juniper Rest](../assets/art/juniper-pump.webp) | Pull back to show Rook and von Kessel standing beside the pump. Keep wet stone visible under and around both pairs of boots. |
+| [Verdant Gate](../assets/art/krell-hangar.webp) | Place the case on a wheeled trolley. Separate the two men at its handles and show each man’s two boots and their contact with the floor. |
+| [Quill’s reunion](../assets/art/quill-reunion.webp) | Rest Senet’s nearer hand on the case, leaving space between her fingertips and the notebook. Have Quill support the covers himself. |
+| [Senet’s field prints](../assets/art/senet-field.webp) | Stand Rook in profile with his nearer hand in his pocket and his far arm behind his torso. Keep Senet holding the two prints. |
+
+## Chapter Eleven · presidential rescue footage
+
+The four objectives in the prototype cover only part of this trip. The mission begins aboard the carrier before the playthrough’s chapter marker. On the [flight deck](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=20186s), Juni learns who is holding the president, receives conditional orders about her rescue, and hears that Walker survived. Hakkera comes to say goodbye. The player can refit. Juni and King follow the player to a debris-field hole. A patrol intercepts them inside the Badlands. The player lands at Buffalo, where Walker and Trent meet in person and can prepare for the second departure.
+
+| Reference sequence | What the rescue needs to account for |
+| --- | --- |
+| [Buffalo departure and tracking installation](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=20680s) | Walker leaves to collect his attack group. The others go after a satellite capable of detecting the cloaked carrier. Its weapons platforms cover the approach. |
+| [Zone 21](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=20957s) | Walker rejoins the flight. His group and the pilot clear the gate defense. Juni needs cover while she runs the codes. The party then flies to the silent prison station in Alaska. |
+| [Prison interior](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=21360s) | The recording shows the captive president and her interrogator before the rescuers reach her. The extraction aboard the station occupies its own scene. |
+| [The return to the gate](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=21591s) | Nomad ships block the return. The player defends the Order ships. Walker breaks off with his cruiser. The camera stays on him while he clears the exit for the president. |
+| [Pursuit and reunion](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=21802s) | Hostiles pursue the survivors on the New York side. The president meets Orillion, hears about Walker and thanks her rescuers. The scientists’ request for a power source follows. |
