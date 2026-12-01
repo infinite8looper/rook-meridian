@@ -222,19 +222,18 @@
         action("dock","Bring Senet the cell on the valley runway.","",{system:"Omicron Minor",targetName:"Toledo",lairRoom:"pad"}),
         action("dock","Join Quill, Senet and the president in the laboratory.","",{system:"Omicron Minor",targetName:"Toledo",lairRoom:"lab"})
       ], []),
-    mission(13, "The Hypergate", "Omicron Major", "Toledo · Dyson sphere · Nomad city",
-      "Toledo is under attack. The Order has one chance to evacuate the scientists and carry their key into the city beyond the Dyson sphere.", 30000,
+    mission(13, "The Hypergate", "Omicron Minor", "Toledo · Night Ferry · Dyson sphere · Nomad city",
+      "The scientists have found the far side of the gate. Orrel needs a pilot to carry their key.", 30000, [],
       [
-        say("Orrel", "Order ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.", "battle"),
-        say("Mara Senet", "When you get inside the sphere, don't look for the horizon. Look for the city and the shield feeds around it.", "gate"),
-        say("Kade", "Whatever else you see in there, you'll see my ship on your wing.", "ship")
-      ],
-      [
-        action("kill", "Break the Nomad battleship attacking Toledo.", "Orrel — Form up on the battleship. We need time to get the last transport off the ground.", {count:1,targetType:"capital",enemyName:"Nomad battleship"}),
-        action("escort", "Cover the scientists' evacuation.", "Ward — Transport away. The Night Ferry is holding her bay open on the far side.", {targetName:"Science transport"}),
-        action("kill", "Break the sphere's four barrier generators.", "Kade — That surface fills the whole canopy. Work around the entrance. Four shield feeds.", {count:4,targetType:"platform",enemyName:"Sphere barrier generator"}),
-        action("kill", "Destroy the two city shield generators.", "Orrel — We have the fleet's attention. Open the city shield while they're looking our way.", {count:2,targetType:"platform",enemyName:"City shield generator"}),
-        action("scan", "Bring the artifact to the hypergate control point.", "Senet — The network is reading you. Take the ship close enough for the artifact to answer.", {targetName:"Hypergate control point"})
+        action("dock","Join the flight at Juniper Beacon.","",{system:"Omicron Minor",targetName:"Toledo",briefing:"evac",evacRoom:"offer"}),
+        action("expedition","Defend the evacuation above Juniper Beacon.","",{system:"Omicron Minor",expedition:"juniperDefense",evac:true}),
+        action("dock","Help Senet fit the Folio to your ship.","",{system:"Omicron Minor",targetName:"Toledo",evacRoom:"pad"}),
+        action("expedition","Escort the scientists to Night Ferry.","",{system:"Omicron Minor",expedition:"juniperLift",evac:true}),
+        action("dock","Report to the carrier’s flight deck.","",{system:"Omicron Minor",targetName:"Battleship Night Ferry",carrier:true,evacRoom:"briefing"}),
+        action("expedition","Lead Alpha flight to the home gate.","",{system:"Omicron Minor",expedition:"choirIngress",evac:true}),
+        action("kill", "Break the sphere's four barrier generators.", "Kade — That surface fills the whole canopy. Work around the entrance. Four shield feeds.", {system:"Omicron Major",count:4,targetType:"platform",enemyName:"Sphere barrier generator"}),
+        action("kill", "Destroy the two city shield generators.", "Orrel — We have the fleet's attention. Open the city shield while they're looking our way.", {system:"Omicron Major",count:2,targetType:"platform",enemyName:"City shield generator"}),
+        action("scan", "Bring the artifact to the hypergate control point.", "Senet — The network is reading you. Take the ship close enough for the artifact to answer.", {system:"Omicron Major",targetName:"Hypergate control point"})
       ],
       [
         say("Ward", "Every contact just changed direction. They're being pulled through the gate.", "gate"),

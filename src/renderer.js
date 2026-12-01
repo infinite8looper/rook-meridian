@@ -71,13 +71,13 @@ class SpaceRenderer{
      result*=1.-min(.72,shade);
     }
    }
-   else {float rock=mode==3?1.:0.;float density=mode==6?.009:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3?1.:0.;float density=mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
     vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;vec2 uv=fract(tuv*density);
     vec3 surf=texture2D(relief,uv).rgb;float hx=texture2D(relief,fract(uv+vec2(.002,0.))).r-surf.r,hy=texture2D(relief,fract(uv+vec2(0.,.002))).r-surf.r;
     vec3 slope=abs(localN.y)>.55?vec3(hx,0.,hy):abs(localN.x)>.55?vec3(0.,hy,hx):vec3(hx,hy,0.);
     vec3 n2=normalize(nn-orient*slope*hasRelief*2.4);float rough=clamp(mix(.45,.23+surf.g*.59,hasRelief)+rock*.15,.18,.95),ao=mix(1.,.5+.5*surf.b,hasRelief);
     vec3 albedo=pow(max(col*mix(vec3(1.),.52+mat*.90,hasTex),vec3(.001)),vec3(2.2));
-    if(mode==6)albedo=pow(mix(col,col*(.16+1.9*mat),hasTex),vec3(2.2));
+    if(mode==6||mode==7)albedo=pow(mix(col,col*(.16+1.9*mat),hasTex),vec3(2.2));
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
     float metal=.18*(1.-rock),a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
@@ -116,7 +116,7 @@ class SpaceRenderer{
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
- const img=Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0&&(!path.includes('planet-')||this.planetGradients)){if(path.includes('planet-'))gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}this.images.set(path,t);return t}
+ const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0&&(!path.includes('planet-')||this.planetGradients)){if(path.includes('planet-'))gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}

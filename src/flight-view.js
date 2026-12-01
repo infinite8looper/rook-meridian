@@ -8,7 +8,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index
  const cached=r.cache.get(k)?.m;if(!cached||plume<=0)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  for(let s of sockets){let base=V.add(pos,V.add(V.mul(basis[0],s.x*scale),V.add(V.mul(basis[1],s.y*scale),V.mul(basis[2],s.z*scale))));for(let i=0;i<4;i++){let tail=V.add(base,V.mul(basis[2],-i*.15*scale*plume));r.glow(tail,i?'#fc8145':'#fff0bd',scale*(s.r||.12)*(6-i*.8)*Math.min(1,Math.sqrt(plume)))}}
 }
-function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()?'plasma':p.system==='Alaska'?'frostline':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Alaska'?'frostline':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);r.begin(camera,'art/sky-'+regionArt()+'.webp',sys().color||'#3b769c',prefs.quality);
  for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.oreFrame!==undefined){
@@ -64,6 +64,11 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
+ if(e.evacHeavy){r.mesh('choir-launch-vessel',Landmarks.choirLaunchVessel,e.pos,e.scale,rot,7,'#ffffff','art/material-choir.webp');drawDefenseBattery(e,r,t);
+  for(const side of [-1,1])for(let i=0;i<6;i++){
+   const pulse=.5+.5*Math.cos(t*2.8-i*.55);r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,-1.52+i*.36],e.pos,rot,e.scale),'#76d5fc',e.scale*(.028+.022*pulse));
+  }
+  if(e.health<e.maxHealth*.5)r.glow(mountToWorld([-.57,.29,-1.14],e.pos,rot,e.scale),'#f28853',e.scale*(.16+.06*Math.sin(t*7)));break}
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25);drawDefenseBattery(e,r,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);

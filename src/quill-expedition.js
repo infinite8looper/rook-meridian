@@ -203,7 +203,7 @@ function expeditionState(){
 function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
 function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
-function expeditionEntrance(){if(step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
+function expeditionEntrance(){if(step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
@@ -243,6 +243,7 @@ function expeditionOrigin(){
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
 function buildExpedition(){
+ if(step()?.evac)return buildEvacuationFlight();
  if(step()?.lair)return buildLairFlight();
  if(step()?.president)return buildRescueFlight();
  if(step()?.kessel)return buildKesselFlight();
@@ -274,6 +275,7 @@ function buildExpedition(){
 }
 
 function expeditionObjective(){
+ if(step()?.evac)return evacuationObjective();
  if(step()?.lair)return lairObjective();
  if(step()?.president)return rescueObjective();
  if(step()?.kessel)return kesselObjective();
@@ -308,8 +310,8 @@ function queueExpedition(...keys){
 }
 function speakExpedition(){
  const q=p.mission?.expeditionCalls;if(!q?.length||radio?.priority>=1&&radio.time>0)return;
- const key=q.shift();if(p.mission.lairRevision)p.mission.lairOnAir=key;if(p.mission.rescueRevision)p.mission.rescueOnAir=key;if(p.mission.kesselRevision)p.mission.kesselOnAir=key;if(p.mission.archRevision)p.mission.archOnAir=key;
- const [actor,line]=(p.mission.lairRevision?lairTalk:p.mission.rescueRevision?rescueTalk:p.mission.kesselRevision?kesselFlightTalk:p.mission.archRevision?archTalk:p.mission.yardRevision?yardTalk:p.mission.krellRevision?krellTalk:quillTalk)[key];say(line,actor,1);
+ const key=q.shift();if(p.mission.evacRevision)p.mission.evacOnAir=key;if(p.mission.lairRevision)p.mission.lairOnAir=key;if(p.mission.rescueRevision)p.mission.rescueOnAir=key;if(p.mission.kesselRevision)p.mission.kesselOnAir=key;if(p.mission.archRevision)p.mission.archOnAir=key;
+ const [actor,line]=(p.mission.evacRevision?evacuationTalk:p.mission.lairRevision?lairTalk:p.mission.rescueRevision?rescueTalk:p.mission.kesselRevision?kesselFlightTalk:p.mission.archRevision?archTalk:p.mission.yardRevision?yardTalk:p.mission.krellRevision?krellTalk:quillTalk)[key];say(line,actor,1);
 }
 function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
@@ -328,6 +330,7 @@ function finishExpeditionLeg(){
 function expeditionCrossing(e){
  const leg=expeditionLeg();if(!leg||!e||p.mission.system!==p.system)return false;
  const s=expeditionState();
+ if(step()?.evac)return leg==='choirIngress'&&s.phase==='open'&&e===evacGate();
  if(step()?.lair)return s.phase==='open'&&leg==='cellRaid'&&e===cellPortal();
  if(step()?.president)return s.phase==='open'&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
@@ -340,6 +343,7 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
+ if(step()?.evac)return holdEvacuation(e);
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
   if(e===rescueBerth()||expeditionCrossing(e)){
@@ -408,6 +412,7 @@ function exitExpeditionLane(e){
  selectExpedition();save();return true;
 }
 function expeditionVictim(e){
+ if(step()?.evac)return evacuationVictim(e);
  if(step()?.lair)return lairVictim(e);
  if(step()?.president)return rescueVictim(e);
  if(step()?.kessel)return kesselVictim(e);
@@ -429,6 +434,7 @@ function moveExpedition(e,dt){
   if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
   delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
  }
+ if(step()?.evac)return moveEvacuationShip(e,dt);
  if(step()?.lair)return moveLairShip(e,dt);
  if(step()?.president)return moveRescueShip(e,dt);
  if(step()?.kessel&&moveKesselShip(e,dt))return true;
@@ -476,7 +482,8 @@ function expeditionLoss(e,credit){
  const role=e.expeditionRole;if(!role)return false;
  const s=expeditionState();
  if(!e.expeditionFoe){
-  if(step()?.lair)return lairCasualty(e);
+  if(step()?.evac)return evacuationCasualty(e);
+ if(step()?.lair)return lairCasualty(e);
  if(step()?.president)return rescueCasualty(e);
  if(step()?.kessel)return kesselCasualty(e);
   if(step()?.arch)return archCasualty(e);
@@ -542,9 +549,9 @@ function vollCamera(chase){
 }
 function drawPhasingShip(e,r,b){
  const visible=Math.max(0,Math.min(12,Math.ceil((1-e.cloak)*12)));
- if(visible){const flag=e.krellFlag||e.expeditionRole==='flag',key='phasing-'+(e.krellFlag?'sundial':flag?'flag':e.gunboat?'gunboat':e.model)+'-'+visible;
+ if(visible){const flag=e.krellFlag||e.expeditionRole==='flag',key='phasing-'+(e.evacHeavy?'choir-launch':e.krellFlag?'sundial':flag?'flag':e.gunboat?'gunboat':e.model)+'-'+visible;
   r.mesh(key,()=>{
-   const src=e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat():shipMesh(e.model),out={p:[],n:[],c:[],e:[]};
+   const src=e.evacHeavy?Landmarks.choirLaunchVessel():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat():shipMesh(e.model),out={p:[],n:[],c:[],e:[]};
    for(let i=0;i<src.e.length;i+=3){
     if((i/3*17+Math.floor(i/39))%12>=visible)continue;
     for(const k of ['p','n','c'])for(let j=i*3;j<i*3+9;j++)out[k].push(src[k][j]);
@@ -555,6 +562,7 @@ function drawPhasingShip(e,r,b){
  if(e.cloak<.99)r.glow(e.pos,'#a5dafa',5*Math.sin(Math.PI*e.cloak));
 }
 function updateExpedition(dt){
+ if(step()?.evac)return updateEvacuationFlight(dt);
  if(step()?.lair)return updateLairFlight(dt);
  if(step()?.president)return updateRescueFlight(dt);
  if(step()?.kessel)return updateKesselFlight(dt);
@@ -604,6 +612,7 @@ function updateExpedition(dt){
  }
 }
 function expeditionOrders(){
+ if(step()?.evac)return evacuationOrders();
  if(step()?.lair)return lairOrders();
  if(step()?.president)return rescueOrders();
  if(step()?.kessel)return kesselOrders();

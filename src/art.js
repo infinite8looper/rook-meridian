@@ -5,6 +5,21 @@ const Art={
  image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
+ panoramas:new Map(),
+ panorama(path){
+  if(this.panoramas.has(path))return this.panoramas.get(path);
+  const img=this.image(path);if(!img)return null;
+  // Overlap the two painted ends so a full turn joins neighboring pixels.
+  const overlap=Math.max(1,Math.round(img.width*.085)),width=img.width-overlap,height=img.height;
+  if(width<1)return img;
+  const sky=document.createElement('canvas');sky.width=width;sky.height=height;
+  const ctx=sky.getContext('2d');ctx.drawImage(img,0,0);
+  for(let x=0;x<overlap;x++){
+   const t=x/overlap;ctx.globalAlpha=1-t*t*(3-2*t);
+   ctx.drawImage(img,width+x,0,1,height,x,0,1,height);
+  }
+  this.panoramas.set(path,sky);return sky;
+ },
  glowCache:new Map(),
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;
  let v=typeof color==='string'?rgb(color):color,cs=v.map(i=>Math.round(255*i)).join(',');bitmap=document.createElement('canvas');bitmap.width=bitmap.height=60;let ctx=bitmap.getContext('2d'),g=ctx.createRadialGradient(30,30,0,30,30,30);g.addColorStop(0,'rgba(255,252,239,1)');g.addColorStop(.11,'rgba('+cs+',.97)');g.addColorStop(.29,'rgba('+cs+',.65)');g.addColorStop(.58,'rgba('+cs+',.18)');g.addColorStop(1,'rgba('+cs+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,60,60);this.glowCache.set(key,bitmap);return bitmap},

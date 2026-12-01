@@ -170,3 +170,7 @@ Chapter Eleven has 80 prerecorded dialogue lines for the carrier, the Badlands, 
 Chapter Twelve adds 66 prerecorded lines for the carrier conversation, the aperture countdown, the lair sortie, von Kessel’s arrival, the runway and the Folio laboratory. They replace ten prototype cues. The catalog contains 1,238 recordings across 49 identities. The lab has alternate recordings for the field print and the ward tape.
 
 In Chrome, the 16-line ward-tape branch of the laboratory scene played at native speed in 140 seconds. Every clip ended with the matching caption displayed and the final line unlocked the next chapter.
+
+The Juniper Beacon evacuation adds 40 prerecorded cues for the offer, orbital engagement, recall, core fitting, convoy and carrier briefing. They replace five prototype cues and bring the installed catalog to 1,273 recordings. Rook’s line on the apron changes with the evidence he chose in the previous chapter.
+
+A real-time Chrome pass played each of the six runway recordings on the ward-recording branch at native speed and checked the displayed caption. The scene took 43 seconds and advanced to the lighter escort after the player secured the core.

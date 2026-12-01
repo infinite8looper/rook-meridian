@@ -43,6 +43,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fi
  if(tab==='yardVisit'&&yardVisit()){showYardVisit();return}
  if(tab==='krellVisit'&&krellVisit()){showKrellRoom(true);return}
  if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
+ if(evacuationRoom()&&['evac','bar'].includes(tab)){showEvacuationRoom();return}
  if(lairRoom()&&['lair','bar'].includes(tab)){showLairRoom();return}
  if(presidentialRoom()&&['president','bar'].includes(tab)){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}
@@ -61,6 +62,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fi
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
  if(tab==='concourse'){const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);body='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(sys().description)+'</p></div><div class="dockgrid"><div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+button('Repair & resupply','service','smallBtn')+'</div><div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(p.mission?currentDef().title:p.slot==='free'?'Local contracts':allStory()[p.chapter]?.title||'Independent contracts')+'</h2><p>'+esc(p.mission?'Read your current assignment.':'Review story briefings and local contracts.')+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>'}
  if(['concourse','bar'].includes(tab)&&kesselVisit())body='<article class="leftcard section"><h2>The families’ desk</h2>'+button(kesselVisit()==='claim'?'Show Greta the gas-fleet counterfoil':'Collect Marta’s letter','dock:kesselVisit','act primary')+'</article>'+body;
+ if(tab==='concourse'&&evacuationRoom()){const d=evacuationRooms[evacuationRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:evac','act primary')+'</article>'+body}
  if(tab==='concourse'&&lairRoom()){const d=lairRooms[lairRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:lair','act primary')+'</article>'+body}
  if(tab==='concourse'&&presidentialRoom()){const d=presidentialRooms[presidentialRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:president','act primary')+'</article>'+body}
  if(tab==='concourse'&&kesselRoom()){const d=kesselRooms[kesselRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:kessel','act primary')+'</article>'+body}
@@ -107,7 +109,7 @@ function canCharterToMission(){
  const m=p.mission;
  return m?.source==='story'&&m.system!==p.system&&
   !(m.ashbyRevision||m.willardRevision||m.departureRevision||m.quillRevision||
-    m.wagerRevision||m.krellRevision||m.yardRevision||m.archRevision||m.kesselRevision||m.rescueRevision||m.lairRevision);
+    m.wagerRevision||m.krellRevision||m.yardRevision||m.archRevision||m.kesselRevision||m.rescueRevision||m.lairRevision||m.evacRevision);
 }
 function dispatchBody(){if(p.mission){let d=currentDef();return '<article class="leftcard"><span class="eyebrow">Active assignment / '+esc(p.mission.system)+'</span><h2>'+esc(d.title)+'</h2><p>'+esc(step().text)+'</p><div class="actions">'+button('Return to flight','launch','act primary')+(canCharterToMission()?button('Charter to mission system','transfer'):'')+(p.mission.source==='job'?button('Abandon contract','abandon'):'')+'</div></article>'}
  let story=p.slot!=='free'?allStory()[p.chapter]:null,main=story?'<article class="leftcard section"><span class="eyebrow">Chapter '+story.number+' / '+esc(story.system)+'</span><h2>'+esc(story.title)+'</h2><p>'+esc(story.brief)+'</p><div class="actions">'+button(story.system===p.system?'Attend briefing':'Accept & plot route','acceptstory','act primary')+(story.system!==p.system?button('Rendezvous in '+story.system,'charterstory'):'')+'</div></article>':p.slot!=='free'?'<div class="leftcard section"><span class="eyebrow">Campaign complete</span><h2>Sirius is yours.</h2><p>Keep your ship, explore the sector, and take contracts from any port.</p></div>':'';
@@ -118,6 +120,7 @@ function dispatchBody(){if(p.mission){let d=currentDef();return '<article class=
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='yard')main='<article class="leftcard section"><h2>Meet Kade at Slate Landing</h2><p>'+esc(yardTalk.invitation[1])+'</p>'+button(atYardOffer()?'Go to the noodle counter':'Plot a course to Slate Landing','acceptstory','act primary')+'</article>';
+ if(story?.steps[0]?.briefing==='evac')main='<article class="leftcard section"><h2>Juniper Beacon flight line</h2><p>Orrel is waiting for a pilot to carry the Folio.</p>'+button(evacuationRoom()?'Speak to Orrel':'Plot a course to Juniper Beacon','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='lair')main='<article class="leftcard section"><h2>The recovery flight</h2><p>The scientists have found a socket in the Folio. Kade and Ward are waiting aboard Night Ferry.</p>'+button(lairRoom()?'Join the watch':'Plot a course to Night Ferry','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='president')main='<article class="leftcard section"><h2>The laundry ticket</h2><p>A message from a prison infirmary reached Night Ferry. Orrel wants Kade to look at the signature.</p>'+button(presidentialRoom()?'Meet Orrel on the flight line':'Plot a course to Night Ferry','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='kessel')main='<article class="leftcard section"><h2>A call for Hasumi</h2><p>His informant in the Directorate has broken silence. Hasumi wants to see you at Brass Spire.</p>'+button(atOndaMeeting()?'Sit with Kade and Hasumi':'Plot a course to Brass Spire','acceptstory','act primary')+'</article>';
@@ -131,7 +134,7 @@ function dispatchBody(){if(p.mission){let d=currentDef();return '<article class=
  return main+'<div class="section row"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div><div class="cards">'+jobs().map((j,i)=>'<article class="card"><span class="eyebrow">'+j.kind+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p><b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</article>').join('')+'</div>'
 }
 function hullListPrice(i){
- const hull=U.ships[i];return p.port==='Battleship Night Ferry'&&hull.registry==='Anubis'?1100:hull.price;
+ const hull=U.ships[i];return (p.port==='Battleship Night Ferry'||p.port==='Toledo'&&p.slot==='classic'&&p.chapter===12)&&hull.registry==='Anubis'?1100:hull.price;
 }
 function hullAllowance(){return Math.floor((p.discountedHull===p.ship?1100:ship().price)*.62)}
 function shipCost(i){return Math.max(0,hullListPrice(i)-hullAllowance())}
@@ -166,6 +169,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='archroute'){steerArchApproach();return}
  if(a==='kesselVisit'&&k==='next'){advanceKesselVisit();return}
+ if(a==='evac'){evacuationAction(k);return}
  if(a==='lair'){lairAction(k);return}
  if(a==='president'){presidentialAction(k);return}
  if(a==='kessel'){kesselRoomAction(k);return}

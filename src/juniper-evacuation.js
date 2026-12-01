@@ -1,0 +1,256 @@
+'use strict';
+const evacuationTalk={
+ map:['Rowan Quill','This mark is still moving. I thought it was a star until I put yesterday’s plate over it. It’s the other end of a door.'],
+ glass:['Mara Senet','The cell can ask for that door to open. I’m building a carrier for it. Elias, I need the engine signature from the ship that took it out of the lair.'],
+ hull:['Orrel','You can take a Jackal Crown from our stores or keep your own ship. The yard has my requisition. Either way, the decision to take that key through is yours.'],
+ sign:['Elias Rook','Put my name down. I want to see what happens when somebody knocks from this side.'],
+ alarm:['Ellis Ward','Control, that flash above the ice wasn’t lightning. I have returns coming in behind it. Multiple groups.'],
+ leave:['Orrel','They followed the cell. Clear the labs. Kade, buy us enough time to get the people out. Leave the instruments where they are.'],
+ key:['Rowan Quill','I spent a year wishing I’d got one more crate out of that first dig. This time I know which seat on the transport matters. Mara, come on.'],
+ launch:['Nami Kade','Ward, take the high pair. Elias, come up under my wing. The ice field will hide us until we clear the ridge.'],
+ orbit:['Orrel','The northern power house is down. Two flights are already above the atmosphere. Find their lights and keep the Choir away from the runway.'],
+ amber:['Ellis Ward','Amber section has a hole in its line. I can see the transports taking off between the flashes.'],
+ shadow:['Nami Kade','Look through the fighters, Rook. There was a star behind them a moment ago. Something big just came out of cloak.'],
+ split:['Orrel','Amber flight, take its engines. Ward, draw the guns off its bow. Rook, put everything you have into that ship.'],
+ wound:['Ellis Ward','Its starboard guns are dark. Come around that side. You can see the light going out underneath the plating.'],
+ sunk:['Nami Kade','The carrier is breaking up. Clear your flight paths and drive the small ships away from the planet.'],
+ second:['Ellis Ward','There’s another one. Same silhouette, coming in over the opposite pole. Amber is turning to meet it.'],
+ breakoff:['Orrel','Kade, Rook, leave it to Amber. The scientists are ready. I need both your ships on the ground, now.'],
+ run:['Nami Kade','Understood. Ward, that line is yours. Elias, go through the ring first. I’ll cover you down.'],
+ socket:['Mara Senet','There’s the socket, under the service hatch. The ring of copper carries a signal from your engine governor. The core stays cold until you reach the lock.'],
+ print:['Elias Rook','The shape on your field print. There was a gap at the bottom. Is that where it goes?'],
+ tape:['Elias Rook','I can hear it through the hull. The last two notes from the hospital tape, over and over.'],
+ confirm:['Rowan Quill','That’s it. The Folio knows what to ask for. It still needs someone living to take it there.'],
+ fasten:['Elias Rook','Latch is shut. I’ll carry it. Who’s taking the two of you?'],
+ manifest:['Orrel','The last freight lighter. Quill has the helm. You and Kade are his escort. Night Ferry is holding inside the far side of the cloud.'],
+ count:['Mara Senet','Everybody on this ramp is on my manifest. Wait. There’s one more at the stairs. Now we can close.'],
+ climb:['Rowan Quill','This is the survey lighter. Gear up. I can fly a steady heading, but I could use a set of eyes behind me.'],
+ screen:['Ellis Ward','One more heavy coming in. I’m taking Amber back across its nose. Whatever you hear on our channel, keep going.'],
+ flank:['Nami Kade','Rook, stay close to the lighter. If anything comes off that battleship after us, get between it and the freight bay.'],
+ quiet:['Mara Senet','There’s snow on the cuffs of my coat. We left so quickly I forgot there might never be another winter there.'],
+ reply:['Elias Rook','Keep the coat. Last time I packed in a hurry I left everything that reminded me of home behind. I wish I hadn’t.'],
+ carrier:['Rowan Quill','Night Ferry, I have the two guide lamps. All hands are aboard. Request a straight run into your bay.'],
+ received:['Nami Kade','The lighter’s down and they’re bringing the ramp across. Your clearance is next, Elias. See you on the deck.'],
+ board:['Orrel','Quill and Senet are aboard. The flight line is short six places. Leave their names on the board until Ward calls them in.'],
+ alpha:['Orrel','Rook leads Alpha through the home gate. I’ll take the second flight. Kade takes the third. The bombers hold outside the firing line until we open a way in.'],
+ ask:['Elias Rook','Otto, you have people waiting in Amber Rest. You got them home once. Nobody would mind if you stayed with them.'],
+ answer:['von Kessel','There is a boy at the scales who thinks every uniform means somebody is coming to take his mother. I would like him to grow out of that. Count me in.'],
+ ready:['Nami Kade','Come find me on the flight line when you’re ready. Take the time to get that ship right. I want to see it come back.'],
+ form:['Orrel','All four flights, take your stations. The gate is just outside the cloud. The Ferry won’t fit, so this is as far as she can take us.'],
+ contact:['Ellis Ward','The home gate has company. Hostile ships are forming up across the opening. Clear them before we send the bombers across.'],
+ through:['Nami Kade','The mouth is clear. Go ahead, Alpha. I’m right behind you.'],
+ lost:['Orrel','We lost a ship on the evacuation run. Fall back. We’ll pick it up from the last protected position.']
+};
+const evacuationRooms={
+ offer:{title:'The requisition',place:'Juniper Beacon · command laboratory',art:'folio-network',button:'Speak to Orrel'},
+ pad:{title:'The last lighter',place:'Juniper Beacon · evacuation apron',art:'juniper-evacuation',button:'Inspect the fitted core'},
+ briefing:{title:'Four flights',place:'Night Ferry · flight deck',art:'night-ferry-letter',button:'Join the flight briefing'}
+};
+function evacuationRoom(){
+ if(p.slot!=='classic')return null;
+ if(!p.mission)return p.chapter===12&&p.port==='Toledo'&&p.system==='Omicron Minor'?'offer':null;
+ const st=step();return st?.evacRoom&&p.system===st.system&&p.port===st.targetName?st.evacRoom:null;
+}
+function evacuationLines(room){
+ if(room==='offer')return ['map','glass','hull','sign','alarm','leave','key','launch'];
+ if(room==='pad')return [...(p.mission.evacRecalled||[]),'socket',p.lairReading==='tape'?'tape':'print','confirm','fasten','manifest','count'];
+ return [...(p.mission.evacRecalled||[]),'board','alpha','ask','answer','ready'];
+}
+function evacuationLine(room){return p.mission?.evacLine||p.evacBookmark||evacuationLines(room)[0]}
+function showEvacuationRoom(){
+ const room=evacuationRoom();if(!room)return;
+ const keys=evacuationLines(room),key=evacuationLine(room);
+ const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
+ button(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue','evac:'+(key==='confirm'?'secure':'next'),'act primary');
+ showPortDialogue('evac',evacuationRooms[room],evacuationTalk[key],actions);
+}
+function evacuationAction(action){
+ const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
+ const key=evacuationLine(room),m=p.mission;
+ if(key==='hull'){
+  if(action==='sign')startMission('story',12,{signed:true});
+  if(action==='later'){p.evacBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
+  return;
+ }
+ if(action!==(key==='confirm'?'secure':'next'))return;
+ if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
+ const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
+ if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
+ delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+}
+
+const evacuationFerry=[-18600,2100,-20900],evacuationGate=[-9000,670,-38500];
+function evacOrbit(offset=[0,0,0]){return V.add(cellColony,V.add([-3200,850,-7200],offset))}
+function evacuationSector(){
+ if(p.system!=='Omicron Minor'||!p.mission?.evacRevision&&!p.evacFerryMoored)return;
+ const surface=laneRoutePort('Toledo');surface.pos=cellColony.slice();surface.texture='ice';
+ const ferry=laneRoutePort(ferryName)||(lairCarrierSystem()===p.system&&campaignDockTarget({targetName:ferryName,carrier:true}));
+ if(ferry){ferry.pos=evacuationFerry.slice();ferry.yaw=1.12;ferry.pitch=0}
+ if(!p.mission?.evacRevision)return;
+ const gate=expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major');
+ if(gate)gate.pos=evacuationGate.slice();
+ if(!hazardZones.some(z=>z.name==='Lantern cloud'))hazardZones.push({name:'Lantern cloud',kind:'mist',pos:evacuationFerry.slice(),r:10800});
+}
+function evacGate(){return expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major')}
+function evacBerth(){
+ const s=expeditionState();if(s.phase!=='berth')return null;
+ return laneRoutePort(s.leg==='juniperLift'?ferryName:'Toledo');
+}
+function evacHeavy(role,name,pos){
+ return rescueActor(role,name,39,pos,3900,true,{r:105,scale:44,evacHeavy:true,capital:true,rescueCapital:true,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+}
+function evacWing(prefix,count,pos){rescueWing(prefix,'Choir interceptor',count,pos,38,{hull:230,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')})}
+function buildEvacuationFlight(){
+ const s=expeditionState(),phase=s.phase,defense=s.leg==='juniperDefense',escort=s.leg==='juniperLift',origin=s.origin??=flight.pos.slice();
+ rescueActor('kade','Nami Kade',6,V.add(origin,[120,40,140]),990);
+ rescueActor('ward','Ellis Ward',5,V.add(origin,[-120,35,110]),1000);
+ if(defense){
+  for(let i=0;i<4;i++)rescueActor('amber'+i,'Amber flight '+(i+1),16,evacOrbit([(i-1)*180,40,130+i*65]),650);
+  evacWing('screen',8,evacOrbit([200,80,300]));
+  if(['capital','mop','reinforcement','berth'].includes(phase))evacHeavy('flagship','Choir launch vessel',evacOrbit([780,100,790]));
+  if(['mop','reinforcement','berth'].includes(phase))evacWing('reserve',4,evacOrbit([-610,90,500]));
+  if(['reinforcement','berth'].includes(phase))evacHeavy('secondHeavy','Choir reinforcement',evacOrbit([-610,240,-940]));
+ }else if(escort){
+  if(!s.lightDocked)rescueActor('lighter','Survey lighter · Quill and Senet',30,V.add(origin,[-85,45,145]),950,false,{r:19,scale:8,evacTransport:true});
+  if(s.sortie)evacWing('tail',3,s.sortie);
+  evacHeavy('diversion','Choir siege ship',evacOrbit([-650,140,-700]));
+  for(let i=0;i<3;i++)rescueActor('amber'+i,'Amber rear guard '+(i+1),16,evacOrbit([-520+i*100,140,-790]),900);
+ }else{
+  rescueActor('orrel','Orrel · Beta flight',16,V.add(origin,[-170,50,-20]),1000);
+  rescueActor('otto','Otto von Kessel',15,V.add(origin,[165,65,30]),1000);
+  for(let i=0;i<3;i++)rescueActor('bomber'+i,'Reserve bomber '+(i+1),32,V.add(origin,[(i-1)*120,-50,-185]),1250,false,{r:13,scale:5});
+  if(['guard','open'].includes(phase))evacWing('guard',5,V.add(evacuationGate,[190,60,-100]));
+ }
+ return evacuationObjective();
+}
+function evacuationObjective(){
+ const s=expeditionState(),phase=s.phase;
+ if(phase==='berth')return evacBerth();
+ if(s.leg==='juniperDefense'){
+  if(phase==='start')return expeditionMark('Amber orbital line',evacOrbit());
+  if(phase==='capital')return expeditionShip('flagship')||expeditionShip('ward');
+  if(phase==='reinforcement')return expeditionShip('secondHeavy')||expeditionShip('ward');
+  return expeditionHostiles()[0]||expeditionShip('ward');
+ }
+ if(s.leg==='juniperLift')return expeditionShip('lighter')||laneRoutePort(ferryName);
+ if(phase==='start')return expeditionShip('orrel');
+ if(phase==='guard')return expeditionHostiles()[0]||evacGate();
+ return phase==='open'?evacGate():expeditionMark('Home gate · outer bearing',V.add(evacuationGate,[290,100,1150]));
+}
+function evacuationOrders(){
+ const s=expeditionState(),phase=s.phase,leg=s.leg;
+ const text=leg==='juniperDefense'?{start:'Join Amber flight above Juniper Beacon.',screen:'Hold the orbital line with Amber flight.',capital:'Concentrate fire on the Choir launch vessel.',mop:'Drive the remaining fighters away from the runway.',reinforcement:'A second heavy has decloaked. Listen for orders.',berth:'Break off and return to Juniper Beacon.'}:leg==='juniperLift'?{start:'Rendezvous with the scientists’ lighter.',run:'Cover the lighter to Night Ferry.',berth:'The lighter is aboard. Land on Night Ferry.'}:{start:'Form up with Orrel outside the carrier.',approach:'Lead the flights out of the cloud.',guard:'Clear the home gate for the bomber flight.',open:'Take Alpha through the home gate.'};
+ const lighter=expeditionShip('lighter');return [text[phase],phase==='run'&&lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+num(dist(lighter.pos,evacuationFerry)/1000)+' km to carrier':evacuationObjective()?.name||''];
+}
+function evacPhase(phase,...calls){
+ rescuePhase(phase,...calls);const s=expeditionState();snapshotExpedition();
+ s.protected={phase,point:flight.pos.slice(),lost:s.lost.slice(),ships:JSON.parse(JSON.stringify(s.ships)),sortie:s.sortie?.slice()};save();
+}
+function updateEvacuationFlight(dt){
+ const s=expeditionState(),phase=s.phase;s.age+=dt;speakExpedition();
+ if(s.leg==='juniperDefense'){
+  if(phase==='start'){queueExpedition('orbit');if(dist(flight.pos,evacOrbit())<1100)evacPhase('screen','amber')}
+  if(phase==='screen'&&s.age>=39)evacPhase('capital','shadow','split');
+  if(phase==='capital'){
+   const heavy=expeditionShip('flagship');if(heavy&&heavy.health<heavy.maxHealth*.48)queueExpedition('wound');
+   if(!heavy)evacPhase('mop','sunk');
+  }
+  if(phase==='mop'&&(s.age>=38||s.age>=15&&!expeditionHostiles().length))evacPhase('reinforcement','second');
+  if(phase==='reinforcement'&&s.age>=10)evacPhase('berth','breakoff','run');
+ }else if(s.leg==='juniperLift'){
+  const lighter=expeditionShip('lighter');
+  if(phase==='start'&&lighter&&dist(flight.pos,lighter.pos)<700)evacPhase('run','climb','screen','flank');
+  if(phase==='run'&&lighter){
+   const d=dist(lighter.pos,evacuationFerry);
+   if(!s.sortie&&d<41000){s.sortie=V.add(lighter.pos,[210,80,-460]);evacWing('tail',3,s.sortie);save()}
+   if(d<24000)queueExpedition('quiet','reply');if(d<3300)queueExpedition('carrier');
+  }
+  if(phase==='run'&&s.lightDocked)evacPhase('berth','received');
+ }else{
+  if(phase==='start'&&dist(flight.pos,expeditionShip('orrel').pos)<850)evacPhase('approach','form');
+  if(phase==='approach'&&dist(flight.pos,evacuationGate)<2200)evacPhase('guard','contact');
+  if(phase==='guard'&&!expeditionHostiles().length)evacPhase('open','through');
+ }
+}
+function evacuationVictim(e){
+ const s=expeditionState();if(e.evacTransport)return null;
+ if(e.expeditionRole==='ward'&&s.leg==='juniperLift'&&s.phase!=='berth')return expeditionShip('diversion');
+ if(e.expeditionRole.startsWith('tail'))return expeditionShip('lighter');
+ return rescueVictim(e);
+}
+function moveEvacuationShip(e,dt){
+ const s=expeditionState(),role=e.expeditionRole;
+ if(e.evacTransport){
+  if(s.phase!=='run')return true;
+  const ferry=laneRoutePort(ferryName),axis=V.basis(ferry.yaw,0)[2];
+  const bay=V.add(ferry.pos,[0,10,0]),outer=V.sub(bay,V.mul(axis,ferry.r+225));
+  const point=s.finalApproach?bay:outer,near=dist(e.pos,point);
+  const speed=s.finalApproach?Math.min(58,12+near*.48):near<600?Math.min(170,32+near*.4):dist(flight.pos,e.pos)>1200?92:460;
+  if(steerPatrol(e,point,speed,dt)){
+   if(!s.finalApproach){s.finalApproach=true;save();return true}
+   e.dead=true;s.lightDocked=true;delete s.ships[role];save();
+  }
+  return true;
+ }
+ if(e.rescueCapital){
+  if((role==='flagship'&&s.phase==='capital'||role==='secondHeavy'&&s.phase==='reinforcement')&&s.age<5){e.cloak=1-s.age/5;return true}
+  e.cloak=0;const victim=evacuationVictim(e);if(victim||dist(e.pos,flight.pos)<1250)updateDefenseBattery(e,victim||flight,dt);return true;
+ }
+ if(e.expeditionFoe)return false;
+ const victim=evacuationVictim(e);if(victim&&dist(victim.pos,e.pos)<1200)return false;
+ if(role.startsWith('amber')||role==='ward'&&s.leg==='juniperLift'){
+  const marker=evacOrbit([(e.id%4-2)*130,70,260]);steerPatrol(e,marker,200,dt);return true;
+ }
+ if(role.startsWith('bomber')&&s.phase==='guard'){steerPatrol(e,V.add(evacuationGate,[600,150,1400+(e.id%3)*90]),310,dt);return true}
+ const slot=role==='kade'?[88,35,110]:role==='ward'?[-90,30,84]:role==='otto'?[170,60,-70]:role==='orrel'?[-170,45,-70]:[(Number(role.slice(-1))-1)*115,-55,-200];
+ followWingSlot(e,dt,slot);return true;
+}
+function evacuationCasualty(e){
+ const s=expeditionState(),role=e.expeditionRole;
+ if(role.startsWith('amber')){s.lost.push(role);delete s.ships[role];save();return true}
+ const c=s.protected;world=world.filter(q=>!q.expeditionRole&&!q.expeditionMark);bolts=[];flight.auto=null;flight.charge=0;flight.cruise=false;flight.vel=[0,0,0];flight.pos=(c?.point||s.origin).slice();
+ delete s.finalApproach;s.ships=JSON.parse(JSON.stringify(c?.ships||{}));s.lost=(c?.lost||[]).slice();s.phase=c?.phase||'start';s.age=0;s.sortie=c?.sortie?.slice();s.lightDocked=s.phase==='berth'&&s.leg==='juniperLift';
+ p.mission.expeditionCalls=[];buildEvacuationFlight();selectExpedition();say(evacuationTalk.lost[1],evacuationTalk.lost[0],2);notify(e.name+' lost · flight checkpoint restored');save();return true;
+}
+function holdEvacuation(e){
+ if(!['gate','hole','station','planet','lane'].includes(e.kind)||e===evacBerth()||expeditionCrossing(e))return false;
+ flight.auto=null;flight.throttle=0;flight.cruise=false;notify(evacuationOrders()[0]);return true;
+}
+function migrateEvacuation(){
+ const m=p.mission,old=m.step;m.evacRevision=1;m.legacyReward=30000;
+ m.step=old===0?1:old===1?3:old+4;m.system=step().system;
+ if(old>=1){p.folioMounted=true;p.cellCustody='Rook'}
+ if(old<2){p.system=m.system;p.port=null;m.n=0;p.loc={pos:old===0?evacOrbit():V.mix(V.add(cellColony,[0,300,-1750]),evacuationFerry,clamp((m.escortState?.progress||0)/16,0,1))};const s=expeditionState();s.phase=old===0?'capital':'run';s.origin=p.loc.pos.slice();if(old===1&&Number.isFinite(m.escortState?.health))m.expeditionHull={lighter:Math.max(1,950*m.escortState.health/150)}}
+ p.evacFerryMoored=true;stationFerry('Omicron Minor');learnMissionRoutes();
+}
+
+function evacHeavyContact(e,from,axis,limit=Infinity){
+ if(raySphere(from,axis,e.pos,e.scale*4)===null)return null;
+ const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ let best=orientedMeshContact(Landmarks.choirLaunchVessel(),e.pos,b,e.scale,from,axis,limit);
+ for(let i=0;i<2;i++){
+  const gun=evacBatteryPose(e,i);
+  if(raySphere(from,axis,gun.anchor,gun.size*2)===null)continue;
+  best=orientedMeshContact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size,from,axis,best?.distance??limit)||best;
+  best=orientedMeshContact(Landmarks.choirGunEmitter(),gun.breech,gun.aim,gun.size,from,axis,best?.distance??limit)||best;
+ }
+ return best;
+}
+function sweepEvacuationHulls(from){
+ const reach=dist(from,flight.pos)+8;
+ for(const e of world)if(e.evacHeavy&&!e.dead&&dist(from,e.pos)<e.scale*4+reach){
+  sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>evacHeavyContact(e,pt,axis,limit));
+ }
+}
+
+function landEvacuationFlight(){
+ const m=p.mission;m.evacRecalled=(m.expeditionCalls||[]).slice();
+ if(evacuationTalk[m.evacOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.evacRecalled.unshift(m.evacOnAir);
+ m.expeditionCalls=[];finishExpeditionLeg();
+}
+
+function evacBatteryPose(e,i){
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.scale*.27;
+ const recoil=Math.max(0,1-(simTime-(e.batteryFlash??-10))/.36);
+ return {anchor,axis,size,b,aim:equipmentAimBasis(axis,b),breech:V.add(anchor,V.mul(axis,-size*.23*recoil))};
+}

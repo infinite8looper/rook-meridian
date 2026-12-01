@@ -130,6 +130,7 @@ globalThis.SIRIUS_ART={
   "art/sky-bretonia.webp": "assets/art/sky-bretonia.webp",
   "art/sky-dyson.webp": "assets/art/sky-dyson.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",
+  "art/juniper-evacuation.webp": "assets/art/juniper-evacuation.webp",
   "art/juniper-runway.webp": "assets/art/juniper-runway.webp",
   "art/folio-bench.webp": "assets/art/folio-bench.webp",
   "art/folio-network.webp": "assets/art/folio-network.webp",

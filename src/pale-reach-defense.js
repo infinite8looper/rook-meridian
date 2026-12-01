@@ -126,7 +126,7 @@ function moveDefenseShip(e,dt){
 }
 function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
- const socket=e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'||e.krellFlag?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
+ const socket=e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'||e.krellFlag?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
  const anchor=mountToWorld(socket,e.pos,b,e.scale);
  return {b,anchor};
 }
@@ -146,6 +146,11 @@ function updateDefenseBattery(e,victim,dt){
 function drawDefenseBattery(e,r,t){
  for(let i=0;i<2;i++){
   const {b,anchor}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],aim=equipmentAimBasis(axis,b),size=e.scale*.27;
+  if(e.evacHeavy){
+   const gun=evacBatteryPose(e,i);r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,size,b,7,'#ffffff','art/material-choir.webp');
+   r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp');
+   const tip=V.add(gun.breech,V.mul(axis,size*1.65));r.glow(tip,'#87dae1',size*(simTime-(e.batteryFlash??-10)<.12?.46:.10));continue;
+  }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b);
   r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,anchor,size,aim);
   if(simTime-(e.batteryFlash??-10)<.095)r.glow(V.add(anchor,V.mul(axis,size*1.7)),'#ffdeb2',3);

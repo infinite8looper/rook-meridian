@@ -95,6 +95,69 @@
     const m=mesh();disc(m,-5,0,2.7,6.9,'#9d70cb',9,.46);disc(m,0,5,6.9,3.3,'#bddfdb',9,.58);
     for(let i=0;i<3;i++)ring(m,4.8,.35,-1.9+i*1.8,9,'#e8d6fa',.8);return m;
   }
+  // A transverse rib cage supports two long pairs of hollow, swept blades.
+  function choirLaunchVessel(){
+    const m=mesh(),metal='#7d8b9c',blade='#6b8298',vein='#76c9dd';
+    function limb(nodes,col,sides=18){
+      const rings=[],normals=[];
+      for(let step=0;step<=(nodes.length-1)*5;step++){
+        const i=Math.min(nodes.length-2,Math.floor(step/5)),t=step/5-i;
+        const A=nodes[Math.max(0,i-1)],B=nodes[i],C=nodes[i+1],D=nodes[Math.min(nodes.length-1,i+2)];
+        const row=B.map((v,k)=>.5*(2*v+(-A[k]+C[k])*t+(2*A[k]-5*v+4*C[k]-D[k])*t*t+(-A[k]+3*v-3*C[k]+D[k])*t*t*t));
+        const tangent=unit(B.slice(0,3).map((v,k)=>.5*((-A[k]+C[k])+2*(2*A[k]-5*v+4*C[k]-D[k])*t+3*(-A[k]+3*v-3*C[k]+D[k])*t*t)));
+        const lateral=unit(cross([0,1,0],tangent)),vertical=cross(tangent,lateral),ring=[],normal=[];
+        for(let k=0;k<sides;k++){
+          const a=TAU*k/sides,w=Math.max(.003,row[3]),h=Math.max(.003,row[4]);
+          ring.push(add(row.slice(0,3),add(scale(lateral,w*Math.cos(a)),scale(vertical,h*Math.sin(a)))));
+          normal.push(unit(add(scale(lateral,Math.cos(a)/w),scale(vertical,Math.sin(a)/h))));
+        }
+        rings.push(ring);normals.push(normal);
+      }
+      for(let i=0;i<rings.length-1;i++)for(let k=0;k<sides;k++){
+        const j=(k+1)%sides,A=rings[i],B=rings[i+1],N=normals[i],Q=normals[i+1];
+        quad(m,A[k],A[j],B[j],B[k],col);
+        m.n.splice(m.n.length-18,18,...N[k],...N[j],...Q[j],...N[k],...Q[j],...Q[k]);
+      }
+      cap(m,rings[0],col,0,mean(rings[1]));cap(m,rings.at(-1),col,0,mean(rings.at(-2)));
+    }
+    limb([[0,.07,-3.32,.025,.025],[0,.03,-2.3,.41,.31],[0,.02,-1.12,.76,.52],
+      [0,0,.04,.87,.57],[0,.13,1.02,.59,.37],[0,.23,1.76,.25,.19],[0,.19,2.42,.014,.014]],metal,32);
+    for(const side of [-1,1]){
+      for(const upper of [-1,1]){
+        const points=[[.44,-1.26,.23,.15],[1.01,-.68,.35,.18],[1.43,.22,.30,.18],
+          [1.53,1.28,.24,.12],[1.30,2.23,.16,.075],[.87,3.12,.045,.032],[.56,3.46,.009,.009]];
+        const limbNodes=points.map(([x,z,w,h],i)=>[x*side,upper*(.19+.14*Math.sin(i*.62))+.09,z+(upper<0?-.38:.12),w,h]);
+        limb(limbNodes,blade);
+        let prior=null;for(const [x,y,z,w,h] of limbNodes){const lamp=[x-side*w*.7,y+upper*h*.7,z];if(prior)tube(m,prior,lamp,.019,.015,vein,7,.38);prior=lamp}
+      }
+      limb([[side*.52,.06,-.84,.22,.13],[side*1.14,.01,-1.30,.31,.12],[side*1.63,-.05,-1.97,.19,.095],[side*1.68,-.12,-2.93,.012,.012]],metal);
+      for(let i=0;i<12;i++){
+        const z=-1.95+i*.23,width=.74-.14*Math.abs(z+.25),y=.44-.05*Math.abs(z);
+        const ridge=[[side*.10,y+.04,z+.11],[side*width*.70,y*.90,z],[side*width,y*.26,z-.09],[side*width*.94,-y*.35,z-.16]];
+        for(let j=1;j<ridge.length;j++)tube(m,ridge[j-1],ridge[j],.045,.031,'#838ea0',7,.025);
+      }
+    }
+    return m;
+  }
+  function choirGunSocket(){
+    const m=mesh();disc(m,-.35,.02,1.06,.87,'#454f60',36);disc(m,.02,.17,.87,.65,'#809298',36);
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12,r=radial(a,.9,-.14),elbow=radial(a+.1,.72,.13),tip=radial(a+.17,.52,.24);
+      tube(m,r,elbow,.145,.1,'#687382',8);tube(m,elbow,tip,.1,.028,'#8996a4',8);
+    }
+    ring(m,.75,.027,.11,40,'#85d3d0',.22);return m;
+  }
+  function choirGunEmitter(){
+    const m=mesh();tube(m,[0,0,-.62],[0,0,.22],.16,.45,'#626879',24);
+    tube(m,[0,0,.22],[0,0,1.45],.34,.11,'#567e91',24);tube(m,[0,0,1.45],[0,0,1.65],.11,.09,'#89e6da',18,.58);
+    for(let i=0;i<5;i++){
+      const a=i*TAU/5,point=(r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
+      tube(m,point(.27,-.27),point(.44,.25),.13,.105,'#89949d',9);
+      tube(m,point(.44,.25),point(.33,1.09),.105,.081,'#7a7d93',9);
+      tube(m,point(.33,1.09),point(.13,1.54),.081,.018,'#729096',8);
+    }
+    return m;
+  }
   function trackingDish(){
     const m=mesh(),steps=32,point=(i,r)=>[Math.cos(i*TAU/steps)*r,.28+r*r*.21,Math.sin(i*TAU/steps)*r];
     disc(m,-.93,.3,.35,.18,steel);disc(m,-.73,-.54,.64,.64,charcoal);
@@ -848,5 +911,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},choirLair:()=>cache.choirLair??=choirLair(),lairEmitter,lairCell,trackingDish,prisonWard,slipFrame,wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},choirLair:()=>cache.choirLair??=choirLair(),lairEmitter,lairCell,trackingDish,prisonWard,slipFrame,wagerGallery,bellOreWorks,miningCharge,wagerFrame,surveyCollar,wickSurvey,collectionStation,quietLandingYard,yardGangway,margravine,sundial,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();
