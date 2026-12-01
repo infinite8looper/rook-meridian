@@ -187,3 +187,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Allow beam/projectile interception and selectable mine contacts.
 - [ ] Visually test launch motion, target brackets and blast feedback.
 - [ ] Audit original arming, movement, damage and detonation-radius parameters.
+
+## Countermeasure fidelity pass
+
+- [x] Replace immediate guidance cancellation with moving, expiring missile lures.
+- [x] Add finite NPC fighter/escort countermeasure stock and cooldown.
+- [x] Resolve missile impact against its lure and stop guidance on lure expiry.
+- [ ] Compare original seeker attraction, duration, stock and deployment behavior against footage/data.
+- [ ] Inspect flare visibility and missile diversion in the browser; dedicated host unavailable at last attempt.

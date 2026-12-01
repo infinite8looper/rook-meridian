@@ -125,7 +125,7 @@ function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;c
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
  p.missiles--;flight.missileCD=1.4;const speed=spec.kind==='torpedo'?165:250,seekerAngle=spec.kind==='torpedo'?60:spec.kind==='missile'?85:120;launchBolt(forwardPoint(9),V.mul(flight.direction[2],speed),{ttl:6.5,col:'#ffa664',radius:3.6,damage:spec.damage,weaponKind:'explosive',track:spec.tracking,lock:t.id,speed,seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'});sound('missile')}
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+max*.65);sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
- if(k==='cm'){if(!p.cm){notify('Countermeasures empty');return}p.cm--;for(let b of bolts)if(b.who==='enemy'&&b.track&&dist(b.pos,flight.pos)<=hardwareSpec('countermeasure').radius)b.track=0;burst(flight.pos,'#dcf9ff',24,75);sound('cm');notify('Countermeasures away')}
+ if(k==='cm'){if(!p.cm){notify('Countermeasures empty');return}p.cm--;deployCountermeasure(null,hardwareSpec('countermeasure'));sound('cm');notify('Countermeasures away')}
  if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;let e=add('mine','Proximity mine',forwardPoint(-18),{owner:'player',vel:V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45)),scale:1.8,r:4,life:hardwareSpec('mine').lifetime,mineSpec:{...hardwareSpec('mine')},armedAt:simTime+(hardwareSpec('mine').arming||1.2)});sound('mine');notify('Mine deployed')}save()}
 function takeHit(n,kind){if(mode!=='flight'||warp)return;flight.lastHit=simTime;const was=p.shield,gain=prefs.difficulty==='Cadet'?.45:prefs.difficulty==='Ace'?1.35:.78;n*=gain;const shieldDamage=n*shieldFactor(hardwareSpec('shield').technology,kind);p.shield=Math.max(0,p.shield-shieldDamage);p.hull=Math.max(0,p.hull-n*(shieldDamage>0?Math.max(0,1-was/shieldDamage):0));shake=Math.max(shake,.35);flash=Math.min(.4,flash+.12);sound(was>0?'shield':'hit');if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead)return;prepareNpc(e);if(playerCredit&&!isHostile(e)){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);let shield=e.shield||0;e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1);if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}
@@ -177,6 +177,7 @@ function updateFlight(dt){
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.dead);
  for(let e of [...world]){if(e.dead||mode!=='flight')continue;let delta=V.sub(f.pos,e.pos),range=V.len(delta);
+  updateNpcCountermeasures(e,dt);
   const supportTarget=npcOpponent(e);
   if((e.kind==='enemy'||e.kind==='traffic')&&(isHostile(e)||supportTarget)){
    prepareNpc(e);e.fire-=dt;e.slow=Math.max(0,e.slow-dt);
@@ -191,6 +192,7 @@ function updateFlight(dt){
   else if(e.kind==='racer'){let ring=world.find(q=>q.kind==='ring'&&q.seq>=e.seq);if(ring){let v=V.sub(ring.pos,e.pos),l=V.len(v);e.vel=V.mul(V.unit(v),37);e.pos=V.add(e.pos,V.mul(e.vel,dt));e.yaw=Math.atan2(v[0],v[2]);e.pitch=Math.asin(clamp(v[1]/(l||1),-1,1));if(l<32)e.seq++}else e.vel=[0,0,0]}
   else if(e.kind==='ring'&&e.seq===p.mission?.n&&range<e.r){e.dead=true;sound('scan');progressStage();break}
   else if(e.kind==='mine')updateMine(e,dt);
+  else if(e.kind==='decoy')updateCountermeasure(e,dt);
   if(['rock','planet','station'].includes(e.kind)&&range<e.r+3){let normal=range>0?V.mul(delta,1/range):[0,1,0];f.pos=V.add(e.pos,V.mul(normal,e.r+5));const impact=V.dot(f.vel,normal);if(impact<0){f.vel=V.sub(f.vel,V.mul(normal,impact*1.5));if(f.speed>35&&simTime-f.lastHit>1.4)takeHit(Math.min(18,f.speed*.07))}}
  }
  if(step()?.kind==='race'&&p.system===p.mission.system){ringTime-=dt;if(ringTime<=0){p.mission.n=0;buildStage(false);notify('Time expired. Course reset.',2600)}}

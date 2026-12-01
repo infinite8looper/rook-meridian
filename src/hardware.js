@@ -13,9 +13,9 @@ const Hardware={
   {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,arming:1.8,description:'Slower-arming heavy charge. Blast can damage any nearby ship.'}
  ],
  countermeasure:[
-  {id:'standard',name:'Chaff dispenser',price:0,tier:1,radius:300,description:'Breaks nearby incoming missile guidance within 300 m.'},
-  {id:'screen',name:'Veil dispenser',price:2800,tier:3,radius:650,description:'Broad decoy coverage within 650 m.'},
-  {id:'escort',name:'Lantern escort dispenser',price:6500,tier:6,radius:1000,description:'Protects a formation against guided missiles within 1,000 m.'}
+  {id:'standard',name:'Chaff dispenser',price:0,tier:1,radius:300,description:'Releases a short-lived missile lure with 300 m coverage.'},
+  {id:'screen',name:'Veil dispenser',price:2800,tier:3,radius:650,description:'Short-lived missile lure with broad 650 m coverage.'},
+  {id:'escort',name:'Lantern escort dispenser',price:6500,tier:6,radius:1000,description:'Releases a missile lure covering a formation within 1,000 m.'}
  ]
 };
 for(const [technology,name,description] of [
