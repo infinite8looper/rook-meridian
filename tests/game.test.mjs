@@ -862,7 +862,7 @@ test('both Hearth recruitment conversations survive reload and lead to a docked 
   run("while(p.recruitment.outfit<=hearthMeetings.outfit.length)hearthAction('next');stationPage('bar');stationPage('outfit');hearthAction('accept')");
   assert.ok(run("mode==='station'&&!p.recruitment&&p.mission.index===0&&step().kind==='meet'"));
   run("stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
-  assert.ok(run("mode==='flight'&&p.port===null&&step().kind==='meet'&&obj().name.includes('Ward')"));
+  assert.ok(run("mode==='flight'&&p.port===null&&step().kind==='meet'&&obj().name.includes('Ward')&&radio.speaker==='Ward'"));
   run("startMission('story',1)");
   assert.ok(run(`cinema.frames.some(f=>f.speaker==='Kade'&&f.line===hearthConcerns['${concern}'].callback)`));
  }

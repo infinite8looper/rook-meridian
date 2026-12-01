@@ -93,14 +93,15 @@ function buildStage(announce=true){
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
  if(source==='job'){const restriction=contractRestriction(d);if(restriction){notify(restriction);return false}}
- p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=2;learnMissionRoutes();log('Accepted · '+d.title);if(p.system!==d.system)routeEnd=d.system;save();
+ p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=2;learnMissionRoutes();log('Accepted · '+d.title);if(p.system!==d.system)routeEnd=d.system;
  if(source==='story'&&index===0&&p.recruitment){
   delete p.recruitment;
   stationPage('concourse');save();
   notify('Waylark released · launch to meet Ellis Ward');
   return;
  }
- const depart=()=>{if(port){stationTransition('launch',port,()=>{finishLaunch();buildStage(true);save()})}else{enterFlight();buildStage(true);save()}};
+ save();
+ const depart=()=>{if(port){stationTransition('launch',port,()=>finishLaunch(true))}else{enterFlight();buildStage(true);save()}};
  if(source==='story'){
   const reply=p.slot==='classic'&&index===1&&wardReplies[p.wardReply];
   const frames=[...d.scenes];
@@ -161,7 +162,9 @@ function launch(){
  if(p.recruitment){stationPage(p.recruitment.room);return}
  if(wardOnPad()&&!p.wardReply){stationPage('concourse');setFocusAction('wardreply:warn');return}
  const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
-function finishLaunch(){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;const departingPatrol=wardOnPad();if(departingPatrol)delete p.mission.landingBrief;enterFlight(true);buildStage(departingPatrol);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
+function finishLaunch(announce=false){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;const departingPatrol=wardOnPad(),departingHearth=p.port==='Manhattan'&&step()?.kind==='meet';
+ if(departingPatrol)delete p.mission.landingBrief;
+ enterFlight(true);buildStage(announce||departingPatrol||departingHearth);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){if(!e)return;flight.localCourse=null;if(e.kind==='enemy'){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
 function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);

@@ -61,7 +61,21 @@ The following observations use the [original-game recording](https://www.youtube
 | 20:40–22:14 | Restored lane, second hostile contact, orders to stay with the transports, escape, convoy payment and landing clearance. |
 | Around 22:44–26:44 | Landing sequence, conversation on the pad, equipment dealer and return to space. |
 
-This covers the first landing in one recording. The remainder of the second sortie and subsequent chapters still need their own footage comparison.
+### Foundry patrol and the transition to the second assignment
+
+The next [twenty-minute extract](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=1604s) covers the patrol and the beginning of the following assignment. Ten-second frame samples show the objective changes, travel, battles, cinematic cuts and station visits. A local speech transcript helps locate the radio exchanges amid the player commentary. Times below are approximate.
+
+| Time in recording | On screen | Rook Meridian comparison |
+| --- | --- | --- |
+| 26:44–28:14 | Delta reports a clear sweep. Four wings are searching. At about 27:24 the prison ship calls for help. The patrol diverts and the transport reports fires while the player is still en route. | The launch currently points straight to the prison transport. The outbound search and supporting patrol need scripting. |
+| 28:14–30:14 | Fighters engage around the smoking prison ship. After the fight the captain reports partial life-support loss and repairs inbound. King leaves Epsilon on guard and gives the player the lead. | The transport is vulnerable in two waves and remains on station after the fight. Relief traffic and damage presentation are incomplete. |
+| 30:14–33:24 | A separate waypoint leads into the debris field. A second battle ends, radio traffic continues, and a new waypoint takes the pilot deeper into the field. | The surviving patrol pilot and her pursuers exist at a separate location. The player's search and supporting wing movements need work. |
+| 33:24–35:54 | The pilot follows contacts into a darker cloud, engages weapon platforms at the base, and sees an exterior view of the installation's destruction. | Scouts, platforms, defenders and an allied torpedo run are playable. The explosion camera and engagement pacing still differ. |
+| 35:54–38:44 | On the return leg King receives a secure message, diverts, and sends payment. Juni calls about the investigation and suggests independent work. A level notification appears after landing. The player visits a bar and a job board before the recording cuts. | Compare reward timing, progression unlocks and the interval between assignments before setting thresholds. The edit makes elapsed free-flight time uncertain. |
+| 38:44–43:24 | Juni and King brief Trent on artifact smuggling. They issue the Colorado gate code, scanner and tractor, and promise other Liberty gate codes on delivery. On the pad Lonnigan describes his escape from medical and fears the passenger manifest will expose survivors. He disappears before departure. | Chapter 2 currently starts with a short briefing. The bar, landing-pad confrontation and intervening character scenes require a rebuild. |
+| 43:24–46:44 | An exterior flight passes through the docking ring. The player regains the HUD, rides a lane and approaches the Colorado gate. | The route out of the capital system belongs to Chapter 2. Starting the operation in Colorado omits it. |
+
+The original recordings stay outside the game. The exact encounter composition and combat timings still need a player-paced comparison in Rook Meridian.
 
 ## Implementation order
 
