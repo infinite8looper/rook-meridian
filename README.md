@@ -173,6 +173,10 @@ When the attack reaches the surface, get Senet’s freighter into the ice. Give 
 
 ![Senet answering Kade’s question at the light table in Wick Sound](docs/screenshots/wick-darkroom.webp)
 
+On the way home, Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
+
+![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](docs/screenshots/voll-torpedo-run.webp)
+
 Earlier gameplay captures:
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)

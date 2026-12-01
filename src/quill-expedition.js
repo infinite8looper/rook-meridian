@@ -358,7 +358,23 @@ function moveExpedition(e,dt){
  if(e.cloak>0&&!(role.startsWith('defector')&&s.phase==='attack'))e.cloak=Math.max(0,e.cloak-dt*.42);
  if(role.startsWith('defector')&&s.phase==='attack'){
   const flag=expeditionShip('flag');
-  if(flag){e.cloak=Math.min(1,(e.cloak||0)+dt*.7);steerPatrol(e,V.add(flag.pos,[role==='defector0'?140:-140,70,-160]),440,dt);return true}
+  if(flag){
+   const elapsed=s.pass?s.age-s.pass.start:0,side=role==='defector0'?1:-1;
+   e.cloak=clamp((e.cloak||0)+dt*(elapsed>=2?-.9:.7),0,1);
+   steerPatrol(e,V.add(flag.pos,[side*(140+Math.min(8,elapsed)*9),70,-160+Math.min(8,elapsed)*28]),440,dt);return true;
+  }
+ }
+ if(s.leg==='defectors'&&s.phase==='attack'&&e.expeditionFoe&&(e.capital||e.health>=e.maxHealth)){
+  const flag=expeditionShip('flag');
+  if(flag&&e===flag){
+   const pilot=expeditionShip('defector0');
+   if(s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
+   return true;
+  }
+  if(flag){
+   const slot=Number(role.slice(-1)),angle=s.age*.14+slot*2*Math.PI/5;
+   steerPatrol(e,V.add(flag.pos,[Math.cos(angle)*280,55+slot*15,Math.sin(angle)*280]),92,dt);return true;
+  }
  }
  if(e.expeditionFoe&&e.capital){
   const victim=expeditionVictim(e);if(victim&&dist(e.pos,victim.pos)<1300){
@@ -383,7 +399,7 @@ function expeditionLoss(e,credit){
   // Restore the encounter, including its vulnerable freighter, at the last navigation fix.
   const point=s.phase==='fight'?s.contact:s.leg==='defectors'&&['attack','battle'].includes(s.phase)?V.add(expeditionAnchor(),[0,250,1100]):s.leg==='ice'&&s.phase==='listen'?icePocket:expeditionOrigin();
   const savedPhase=s.phase;world=world.filter(q=>!q.expeditionRole);bolts=[];flight.auto=null;flight.pos=V.add(point,[0,280,330]);flight.vel=[0,0,0];
-  s.ships={};if(savedPhase!=='hole')s.lost=[];delete s.salvo;s.age=0;
+  s.ships={};if(savedPhase!=='hole')s.lost=[];delete s.salvo;delete s.pass;s.age=0;
   if(s.leg==='defectors'&&savedPhase==='battle')s.phase='attack';
   if(p.mission.expeditionHull)delete p.mission.expeditionHull[role];
   buildExpedition();for(const ally of expeditionShips().filter(q=>!q.expeditionFoe))ally.pos=V.add(flight.pos,[ally.expeditionRole==='kade'?80:-100,25,120]);
@@ -396,27 +412,47 @@ function expeditionLoss(e,credit){
 }
 function expeditionSalvo(s){
  const flag=expeditionShip('flag');if(!flag)return;
+ const pilots=[expeditionShip('defector0'),expeditionShip('defector1')];
+ if(pilots.some(e=>!e||dist(e.pos,flag.pos)>520))return;
  const launches=s.salvo??={};
- for(const role of ['defector0','defector1']){
-  const pilot=expeditionShip(role);if(!pilot||launches[role])continue;
-  if(dist(pilot.pos,flag.pos)>520)continue;
-  const axis=V.unit(V.sub(flag.pos,pilot.pos)),origin=V.add(pilot.pos,V.mul(axis,13));
-  launches[role]={from:origin,to:flag.pos.slice(),t:0,duration:dist(origin,flag.pos)/185};
+ if(!s.pass){s.pass={start:s.age,from:pilots[0].pos.slice(),target:flag.pos.slice(),broadside:V.basis(flag.yaw,flag.pitch,flag.roll)}}
+ const elapsed=s.age-s.pass.start;
+ for(let rank=0;rank<3;rank++)for(let wing=0;wing<pilots.length;wing++){
+  const key='defector'+wing+(rank?'-'+rank:'');
+  if(launches[key]||elapsed<2+rank*1.5+wing*.44)continue;
+  const pilot=pilots[wing],rail=V.basis(pilot.yaw,pilot.pitch)[0];
+  const origin=V.add(pilot.pos,V.mul(rail,wing?3.7:-3.7));
+  const impact=V.add(flag.pos,[(rank-1)*14,wing?9:-7,(wing?1:-1)*(rank+1)*9]);
+  launches[key]={from:origin,to:impact,t:0,duration:Math.max(2,dist(origin,impact)/135)};
  }
 }
 function advanceExpeditionSalvo(s,dt){
  const flag=expeditionShip('flag');
  for(const shot of Object.values(s.salvo||{})){
   if(shot.hit)continue;shot.t+=dt;
-  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',flag.pos,65);hurt(flag,850,950,'explosive',false)}}
+  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',shot.to,35);hurt(flag,205,255,'explosive',false)}}
  }
 }
 function drawExpeditionSalvo(r){
  for(const shot of Object.values(p?.mission?.expeditionState?.salvo||{})){
   if(shot.hit||!expeditionLeg())continue;
   const pos=V.mix(shot.from,shot.to,clamp(shot.t/shot.duration,0,1)),b=lookAt(shot.from,shot.to).basis;
-  r.mesh('expedition-torpedo',()=>missileBody('torpedo'),pos,.9,b);r.glow(V.sub(pos,V.mul(b[2],2.5)),'#f8ad7e',4.5);
+  r.mesh('expedition-torpedo',()=>missileBody('torpedo'),pos,.9,b);
+  for(let i=0;i<6;i++)r.glow(V.sub(pos,V.mul(b[2],2.5+i*2)),i?'#e9ad69':'#fff3bb',(5-i*.7));
  }
+}
+function vollCameraActive(){
+ const s=p?.mission?.expeditionState;
+ return !!(s?.leg==='defectors'&&s.phase==='attack'&&s.pass&&!s.pass.manual&&p.mission.system===p.system);
+}
+function vollCamera(chase){
+ const s=expeditionState(),pass=s.pass,elapsed=s.age-pass.start;
+ const approach=smoothStep(clamp(elapsed/6,0,1)),axis=lookAt(pass.from,pass.target).basis,aim=V.mix(pass.from,pass.target,.80+.17*approach);
+ const broadside=pass.broadside||V.basis(),wide=V.add(V.mul(axis[0],165),V.add(V.mul(axis[1],50),V.mul(axis[2],-185)));
+ const side=V.dot(wide,broadside[0])<0?-1:1;
+ const close=V.add(V.mul(broadside[0],168*side),V.add(V.mul(broadside[1],54),V.mul(broadside[2],65)));
+ const eye=V.add(aim,V.mix(wide,close,approach));
+ return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(elapsed/1.7,0,1)));
 }
 function drawPhasingShip(e,r,b){
  const visible=Math.max(0,Math.min(12,Math.ceil((1-e.cloak)*12)));
@@ -466,7 +502,7 @@ function updateExpedition(dt){
   else if(s.phase==='guide'&&dist(flight.pos,expeditionAnchor())<2200){expeditionPhase('attack');queueExpedition('ambush')}
   else if(s.phase==='attack'){
    if(s.age>4)expeditionSalvo(s);advanceExpeditionSalvo(s,dt);
-   if(!expeditionShip('flag')){queueExpedition('torpedoes');expeditionPhase('battle')}
+   if(!expeditionShip('flag')){if(vollCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};queueExpedition('torpedoes');expeditionPhase('battle')}
   }else if(s.phase==='battle'&&!expeditionHostiles().length){queueExpedition('exit');expeditionPhase('hole')}
  }else if(s.leg==='homeward'){
   queueExpedition('surrender','traffic');if(s.age>=14&&s.phase==='start'){

@@ -1617,3 +1617,16 @@ test('Senet’s Greyhaven investigation opens at rank eleven and preserves the i
  assert.equal(run("startMission('story',5)"),false);assert.equal(run("p.mission"),null);
  run("p.rank=11");assert.equal(run("waitingForHollis()"),false);
 });
+
+test('Voll’s two wing ships fire three spaced pairs and a saved volley continues from its current rail',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{system:'Cambridge',port:null,chapter:4,mission:{source:'story',index:4,step:7,n:0,system:'Cambridge',quillRevision:1}});
+ spawnLocal();enterFlight();let s=expeditionState();s.phase='attack';s.defectorFix=expeditionAnchor();buildStage(false);
+ let flag=expeditionShip('flag');for(const [i,role] of ['defector0','defector1'].entries())expeditionShip(role).pos=V.add(flag.pos,[i?80:-80,60,-380]);
+ s.age=5;expeditionSalvo(s);const cam=chaseCam(0);let startView=vollCamera(cam);s.age=7.1;expeditionSalvo(s);advanceExpeditionSalvo(s,.3);
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);save();startPilot('classic');s=expeditionState();`);
+ assert.equal(run("dist(cam.eye,startView.eye)"),0);
+ assert.equal(run("Object.keys(s.salvo).length"),1);assert.equal(run("s.salvo.defector0.t"),.3);
+ run("leaveFlightBroadcast();for(let i=0;i<100;i++){s.age+=.1;expeditionSalvo(s);advanceExpeditionSalvo(s,.1)}");
+ assert.equal(run("vollCameraActive()"),false);assert.equal(run("Object.keys(s.salvo).length"),6);
+ assert.equal(run("Object.values(s.salvo).every(q=>q.hit)&&!expeditionShip('flag')"),true);
+});

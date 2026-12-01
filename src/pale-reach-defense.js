@@ -125,7 +125,9 @@ function moveDefenseShip(e,dt){
  return true;
 }
 function defenseMount(e,i){
- const b=V.basis(e.yaw,e.pitch||0,e.roll||0),anchor=mountToWorld([i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62],e.pos,b,e.scale);
+ const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ const socket=e.expeditionRole==='flag'?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
+ const anchor=mountToWorld(socket,e.pos,b,e.scale);
  return {b,anchor};
 }
 function updateDefenseBattery(e,victim,dt){

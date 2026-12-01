@@ -409,6 +409,38 @@
     for(const x of [-.24,.24]){tube(m,[x,.19,.31],[x,.19,1.66],.15,.082,dark,8);tube(m,[x,.19,1.25],[x,.19,1.52],.135,.12,steel,8);}
     return m;
   }
+  function margravine(){
+    const m=mesh(),iron='#454b43',plate='#637064',trim='#93907a',brass='#a78958',green='#a5cba9';
+    const frame=(z,w,h)=>[[-w,.03,z],[-w*.86,h*.57,z],[-w*.43,h,z],[w*.43,h,z],[w*.86,h*.57,z],[w,.03,z],[w*.84,-h*.72,z],[w*.41,-h,z],[-w*.41,-h,z],[-w*.84,-h*.72,z]];
+    const sections=[[-3.3,.59,.47],[-2.72,.94,.74],[-1.74,1.09,.84],[.98,1.05,.73],[1.62,.85,.58],[3.40,.48,.40],[3.69,.29,.25]];
+    const hull=sections.map(args=>frame(...args));
+    for(let i=1;i<hull.length;i++)join(m,hull[i-1],hull[i],i%2?plate:iron);
+    cap(m,hull[0],charcoal,0,[0,0,0]);cap(m,hull.at(-1),trim,0,[0,0,0]);
+    for(let bay=0;bay<5;bay++){
+      const z=-1.92+bay*.68,h=.87-bay*.027,rib=frame(z,1.12,h);
+      join(m,rib,frame(z+.105,1.12,h),trim);
+      for(const side of [-1,1]){
+        box(m,[side*1.02,.01,z+.31],[.22,.42,.49],iron);
+        for(let port=0;port<3;port++)box(m,[side*1.14,.1,z+.17+port*.12],[.025,.074,.06],green,.7);
+        tube(m,[side*.98,-.44,z],[side*.72,-.63,z+.52],.055,.044,brass,6);
+      }
+      box(m,[0,h+.015,z+.31],[.50,.055,.39],charcoal);
+      for(let slat=0;slat<4;slat++)box(m,[0,h+.05,z+.17+slat*.082],[.45,.04,.023],trim);
+    }
+    for(const side of [-1,1]){
+      tube(m,[side*.69,-.11,-2.43],[side*.69,-.13,-3.52],.37,.30,charcoal,10);
+      tube(m,[side*.69,-.13,-3.54],[side*.69,-.13,-3.57],.26,.21,amber,10,.7);
+      tube(m,[side*.83,-.22,-2.14],[side*.72,-.22,1.65],.076,.064,brass,8);
+      box(m,[side*.91,.31,.64],[.53,.18,.68],iron);
+      box(m,[side*.91,.31,-.88],[.53,.18,.68],iron);
+      box(m,[side*.58,.16,2.34],[.32,.21,1.36],trim,0,side*.12);
+    }
+    box(m,[0,.85,-1.54],[.70,.34,.94],iron);
+    box(m,[0,1.08,-1.40],[.96,.18,.57],trim);
+    box(m,[0,1.09,-1.10],[.76,.08,.026],green,.8);
+    tube(m,[0,1.17,-1.53],[0,1.61,-1.63],.045,.025,brass,6);
+    return m;
+  }
   function directorateGunboat(){
     const m=mesh(),armor='#697462',oxide='#604539',band='#c4af7d';
     const sections=[[-1.85,.24,.23],[-1.52,.56,.38],[-.62,.74,.39],[.67,.56,.28],[1.65,.37,.19],[2.18,.16,.12]];
@@ -519,5 +551,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({surveyCollar,wickSurvey,collectionStation,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({surveyCollar,wickSurvey,collectionStation,margravine,directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();
