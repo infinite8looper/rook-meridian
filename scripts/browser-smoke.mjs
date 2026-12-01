@@ -1,6 +1,7 @@
 /* Run against a dedicated Chrome --headless=new --remote-debugging-port=9226
    profile and a local preview on port 8080. Uses Node 22's built-in WebSocket. */
 import assert from 'node:assert/strict';
+const canvasFallback=process.argv.includes('--canvas');
 const endpoint=process.env.ROOK_CDP_URL||'http://127.0.0.1:9226';
 const url=process.env.ROOK_PREVIEW_URL||'http://127.0.0.1:8080';
 const page=await(await fetch(endpoint+'/json/new?'+encodeURIComponent('about:blank'),{method:'PUT'})).json();
@@ -13,6 +14,7 @@ const evaluate=async expression=>{const result=await send('Runtime.evaluate',{ex
 try{
  await send('Runtime.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Page.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ if(canvasFallback)await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:originalContext.call(this,type,...args)}`});
  await send('Page.navigate',{url});
  for(let i=0;i<80;i++){if(await evaluate('document.readyState==="complete"&&typeof showHome==="function"'))break;await new Promise(r=>setTimeout(r,100));}
  const layout=await evaluate(`({rules:document.styleSheets[0].cssRules.length,width:document.querySelector('#game').getBoundingClientRect().width,height:document.querySelector('#game').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflow})`);
@@ -20,13 +22,13 @@ try{
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
  await new Promise(r=>setTimeout(r,500));
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
- assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,true);
+ assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
  const tractor=await evaluate(`(()=>{
   beamShots=[];const camera=chaseCam(.016),gl=renderer.gl;
   const before=new Uint8Array(space.width*space.height*4),after=new Uint8Array(before.length);
-  renderWorld(camera);gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,before);
+  renderWorld(camera);if(gl)gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,before);else before.set(renderer.ctx.getImageData(0,0,space.width,space.height).data);
   const cargo=add('salvage','Smoke cargo',forwardPoint(90,40,0),{r:3,scale:2,good:'Scrap Metal'});collect();
-  simTime+=.35;renderWorld(camera);gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,after);
+  simTime+=.35;renderWorld(camera);if(gl)gl.readPixels(0,0,space.width,space.height,gl.RGBA,gl.UNSIGNED_BYTE,after);else after.set(renderer.ctx.getImageData(0,0,space.width,space.height).data);
   let changed=0;for(let i=0;i<before.length;i+=4)if(Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2])>20)changed++;
   const result={recovered:cargo.dead,cargo:p.cargo['Scrap Metal'],beams:beamShots.length,changed};beamShots=[];return result;
  })()`);
@@ -36,5 +38,5 @@ try{
  for(let i=0;i<90;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
  assert.equal(await evaluate('lastPortTab'),'ships');assert.deepEqual(exceptions,[]);
- console.log('Chrome smoke passed: parsed CSS, full viewport, WebGL flight, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

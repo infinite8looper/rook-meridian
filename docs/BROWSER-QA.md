@@ -36,3 +36,11 @@ Cockpit/turret views, near-camera beam clipping in live flight, Canvas fallback,
 ## Cockpit and turret follow-up
 
 Near-camera tractor fixtures were inspected in cockpit and rear-facing turret views; both retain a visible tether. A cockpit departure exposed an 18.59-world-unit camera jump from the external approach camera to the normal cockpit camera. Departure now uses the selected flight view throughout, including the cockpit overlay. The same live-browser measurement is now zero. Automated checks verify matching eye, orientation and field of view at launch handoff for chase, cockpit and turret views. Full-speed animation assessment and Canvas fallback remain open.
+
+## Canvas renderer
+
+`node scripts/browser-smoke.mjs --canvas` disables WebGL in its own disposable tab before the game loads. It runs the same flight, tractor pixel-difference, timed docking and dealer checks using Canvas pixel reads. Both renderer modes pass.
+
+The software path previously enlarged 192-pixel cached ship images and rounded viewing angles to 1/16 radian. It now projects mesh triangles continuously, including bank and nonuniform scale, clips polygons at the near plane, and sorts faces for drawing. Tests cover small-angle motion, scale and near-plane clipping. It retains simpler lighting, planet discs and approximate painter ordering; heavy scenes and slower machines still need performance assessment.
+
+![Canvas flight after removing quantized ship sprites](screenshots/canvas-flight.png)

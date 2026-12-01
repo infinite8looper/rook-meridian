@@ -236,3 +236,12 @@ test('launch camera hands off continuously in chase, cockpit, and turret views',
  assert.equal(run('mode'),'flight');assert.ok(run('dist(exitCamera.eye,nextCamera.eye)')<1e-8,view);assert.ok(run('exitCamera.basis.every((v,i)=>dist(v,nextCamera.basis[i])<1e-8)'),view);assert.equal(run('exitCamera.fov'),run('nextCamera.fov'));
  }
 });
+
+test('Canvas meshes respond continuously to small bank changes and nonuniform scale',()=>{
+ const run=game();run(`let paths=[],current=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},closePath(){},fill(){paths.push(current)}};let mesh={p:[-1,-1,0,1,-1,0,0,1,0],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};let object={obj:{m:mesh},pos:[0,0,5],scale:[1,1,1],basis:V.basis(),mode:0};r.drawCanvasMesh(object);let initial=JSON.stringify(paths);paths=[];object.basis=V.basis(0,0,.001);r.drawCanvasMesh(object);let banked=JSON.stringify(paths);paths=[];object.basis=V.basis();object.scale=[2,1,1];r.drawCanvasMesh(object);`);
+ assert.notEqual(run('initial'),run('banked'));assert.equal(run('paths[0][0][0]'),240);assert.equal(run('paths[0][1][0]'),560);
+});
+test('Canvas mesh triangles crossing the near plane clip to finite polygons',()=>{
+ const run=game();run(`let vertices=[],fills=0;let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,1];r.canvas={width:800,height:600};r.ctx={beginPath(){},moveTo(...p){vertices.push(p)},lineTo(...p){vertices.push(p)},closePath(){},fill(){fills++}};let mesh={p:[-.1,-.1,.5,.1,-.1,.5,0,.1,-.3],n:[0,0,-1,0,0,-1,0,0,-1],c:Array(9).fill(.7),e:[0,0,0]};r.drawCanvasMesh({obj:{m:mesh},pos:[0,0,0],scale:[1,1,1],basis:V.basis(),mode:0});`);
+ assert.equal(run('fills'),1);assert.equal(run('vertices.length'),4);assert.equal(run('vertices.flat().every(Number.isFinite)'),true);
+});

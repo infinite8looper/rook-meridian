@@ -27,7 +27,7 @@ vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/
 class SpaceRenderer{
  constructor(canvas){
   this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');
-  this.cache=new Map();this.stamps=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
+  this.cache=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
   if(!this.gl){this.ctx=canvas.getContext('2d');return}
   const gl=this.gl;
   const program=(vs,fs)=>{const shaders=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{let s=gl.createShader(t); gl.shaderSource(s,i?fs:vs);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s});let p=gl.createProgram();shaders.forEach(s=>gl.attachShader(p,s));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
@@ -100,21 +100,28 @@ class SpaceRenderer{
  card(path,pos,width,angle=0,flip=1,intensity=1){
   const img=Art.image(path);if(!img)return false;const proj=this.project(pos);if(proj.z>0){const o={card:true,img,path,pos,proj,width,angle,flip,intensity};if(this.gl)this.cards.push(o);else this.faces.push(o)}return true
  }
- stamp(o){const {obj,proj,pos,scale,basis}=o,view=V.unit(V.sub(this.cam.eye,pos));
-  const local=[V.dot(view,basis[0]),V.dot(view,basis[1]),V.dot(view,basis[2])],q=this.showroom?90:16;
-  let yaw=Math.round(Math.atan2(local[0],local[2])*q)/q,pitch=Math.round(Math.asin(clamp(local[1],-1,1))*q)/q;
-  let key=(obj.stampKey??(obj.stampKey=this.cache.size+'-'+Math.random()))+':'+yaw+':'+pitch;
-  let stamp=this.stamps.get(key);if(!stamp){const canvas=document.createElement('canvas'),sz=this.showroom?400:192;canvas.width=canvas.height=sz;const ctx=canvas.getContext('2d'),m=obj.m,pts=m.p,ns=m.n,col=m.c,b=V.basis(yaw,pitch),r=b[0],u=b[1],f=b[2],rr=Math.max(...[0,1,2].map(k=>{let v=0;for(let i=k;i<pts.length;i+=3)v=Math.max(v,Math.abs(pts[i]));return v}))*1.5||1;const fac=sz/(2*rr);let tris=[];
-  for(let i=0;i<pts.length;i+=9){const n=[ns[i],ns[i+1],ns[i+2]];if(V.dot(n,f)<-.03)continue;const xy=[];let z=0;for(let j=i;j<i+9;j+=3){let x=pts[j],y=pts[j+1],pz=pts[j+2];xy.push(sz*.5-(x*r[0]+y*r[1]+pz*r[2])*fac,sz*.5-(x*u[0]+y*u[1]+pz*u[2])*fac);z+=x*f[0]+y*f[1]+pz*f[2]}const ll=.38+.82*Math.max(0,n[0]*-.52+n[1]*.69-n[2]*.49)+(m.e[i/3]||0);tris.push([z,xy,'rgb('+[0,1,2].map(j=>Math.round(clamp(col[i+j]*ll*255,0,255))).join(',')+')'])}
-  tris.sort((a,b)=>a[0]-b[0]);for(let [,v,c] of tris){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(v[0],v[1]);ctx.lineTo(v[2],v[3]);ctx.lineTo(v[4],v[5]);ctx.closePath();ctx.fill()}stamp={canvas,rr};if(this.stamps.size>150)this.stamps.delete(this.stamps.keys().next().value);this.stamps.set(key,stamp)}
-  return stamp
+ drawCanvasMesh(o){
+  const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21,triangles=[];
+  const transform=(v,normal=false)=>V.add(normal?[0,0,0]:pos,V.add(V.mul(basis[0],normal?v[0]/scale[0]:v[0]*scale[0]),V.add(V.mul(basis[1],normal?v[1]/scale[1]:v[1]*scale[1]),V.mul(basis[2],normal?v[2]/scale[2]:v[2]*scale[2]))));
+  for(let i=0;i<m.p.length;i+=9){
+   const points=[0,3,6].map(j=>transform(m.p.slice(i+j,i+j+3))),normal=V.unit(transform(m.n.slice(i,i+3),true));
+   if(V.dot(normal,V.sub(this.cam.eye,points[0]))<0)continue;
+   const polygon=points.map(p=>{const d=V.sub(p,this.cam.eye);return this.cam.basis.map(axis=>V.dot(d,axis))}),clipped=[];
+   for(let j=0;j<polygon.length;j++){const a=polygon[j],b=polygon[(j+1)%polygon.length],inside=a[2]>=near,next=b[2]>=near;if(inside)clipped.push(a);if(inside!==next)clipped.push(V.mix(a,b,(near-a[2])/(b[2]-a[2])))}
+   if(clipped.length<3)continue;
+   const xy=clipped.map(p=>[(.5+.5*p[0]/(this.lens[0]*p[2]))*w,(.5-.5*p[1]/(this.lens[1]*p[2]))*h]);
+   if(xy.every(p=>p[0]<0)||xy.every(p=>p[0]>w)||xy.every(p=>p[1]<0)||xy.every(p=>p[1]>h))continue;
+   const light=.38+.82*Math.max(0,V.dot(normal,[-.52,.69,-.49]))+(m.e[i/3]||0),color=o.mode===2?rgb(o.color):m.c.slice(i,i+3);
+   triangles.push({depth:clipped.reduce((sum,p)=>sum+p[2],0)/clipped.length,xy,color:'rgb('+color.map(c=>Math.round(clamp(c*light*255,0,255))).join(',')+')'});
+  }
+  triangles.sort((a,b)=>b.depth-a.depth);
+  for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(...t.xy[0]);for(const point of t.xy.slice(1))ctx.lineTo(...point);ctx.closePath();ctx.fill()}
  }
  finish(){const gl=this.gl;
- if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.proj.z<.2)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
+ if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.proj.z<.2&&(o.card||o.mode===1))continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){const name=o.texture.split('/').pop().replace('planet-','disc-'),im=Art.image('art/'+name);if(im){ctx.drawImage(im,x-r,y-r,2*r,2*r)}else{let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}continue}
-  if(r<1.4){ctx.fillStyle='#94a1ab';ctx.fillRect(x,y,Math.max(1,r),Math.max(1,r));continue}
-  const cap=this.stamp(o),rad=cap.rr*r;ctx.drawImage(cap.canvas,x-rad,y-rad,2*rad,2*rad)}
+  this.drawCanvasMesh(o)}
   ctx.globalCompositeOperation='screen';for(let i=0;i<this.particles.length;i+=7){const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;let r=clamp(this.particles[i+6]*h/(2*p.z),1.5,160);ctx.drawImage(Art.glow(this.particles.slice(i+3,i+6)),p.x*w-r/2,p.y*h-r/2,r,r)}ctx.globalCompositeOperation='source-over';this.drawBeams();return}
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();

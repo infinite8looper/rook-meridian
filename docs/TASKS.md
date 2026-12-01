@@ -314,3 +314,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Inspect near-camera tractor tethers in cockpit and rear-facing turret views.
 - [x] Remove the launch-to-cockpit camera jump; maintain the selected flight view and cockpit overlay during departure.
 - [x] Verify launch camera handoff eye, orientation and field of view across chase/cockpit/turret modes.
+
+## Canvas flight rendering
+
+- [x] Replace low-resolution, angle-quantized ship sprites with continuously projected mesh triangles.
+- [x] Preserve bank, nonuniform scale and near-plane clipping in software rendering.
+- [x] Verify flight, tractor recovery, docking and dealer in both Chrome WebGL and forced Canvas modes.
+- [ ] Profile software rendering on slower machines and assess overlapping geometry/draw-order artifacts.
