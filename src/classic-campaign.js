@@ -59,7 +59,7 @@
       [
         action("dock", "Meet Kade and Ward at the Hearth arrivals bar.", "Kade — Ward has the customs key. I’ll meet you downstairs at the Hearth bar.", {system:"New York",targetName:"Manhattan",briefing:"ashby"}),
         action("crossing", "Take Ward through the Colorado jump gate.", "Ward — I’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.", {system:"New York",destination:"Colorado"}),
-        action("scan", "Scan the suspect convoy's transponder.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport",bondedManifest:true}),
+        action("scan", "Take the customs watch and investigate the arriving convoy.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport",bondedManifest:true}),
         action("hunt", "Follow the tagged cargo and bring Ashby in alive.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher."),
         action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod",livePod:true}),
         action("dock", "Deliver Ashby to the battleship in New York.", "Kade — Prisoner transfer is ready. I'll meet the transport myself.", {system:"New York",targetName:"Battleship Platte",ashbyHandoff:true})

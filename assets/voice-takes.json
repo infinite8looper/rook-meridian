@@ -3648,5 +3648,165 @@
     "text": "I\u2019m in the pod. The beacon works. The pump doesn\u2019t. Get me out of here.",
     "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
     "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "587cdd01001d5e126b09.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1484578049,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ve got your name and the time, Merrit. I\u2019ll put both in the flight record.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "cd9662c54405b0c0ee20.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3449184965,
+    "speaker": "Elias Rook",
+    "text": "We were sitting on the lane. How did two loaded ships get past you?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c2d84a5597dc658f2de5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3268954709,
+    "speaker": "Nami Kade",
+    "text": "The border watch has set a second net at Verdant Reach. Take the outer lane. Anything they miss comes out your end.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a31f481162a5b04128c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2736736273,
+    "speaker": "Nami Kade",
+    "text": "Ashby just broke through at Verdant Reach. I\u2019ve lost the station channel. Leave the customs watch with the civilian and get there.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1118570027330bfbe55a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 286807808,
+    "speaker": "Lane control",
+    "text": "Verdant Reach calling any ship. There\u2019s a fire under the aerial and my people are carrying air bottles up two decks. Can you get these fighters off us?",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "630324d6cbccc3e0da34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1661150422,
+    "speaker": "Lane control",
+    "text": "Last fighter\u2019s gone. We sealed two sections. I\u2019ve got six people in the chart room and everybody\u2019s breathing.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "07644acc21edff802fdf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 124013260,
+    "speaker": "Lane control",
+    "text": "They came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "bb0001056b106f834d4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3137339653,
+    "speaker": "Merrit Fenn",
+    "text": "I have a carriage license. Read the back before you put another hole in something I own.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "589b4bc2ef8630c31a24.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1486572482,
+    "speaker": "Merrit Fenn",
+    "text": "All right! I\u2019ve cut the fuel. Those white streaks are my coolant. Do you see them? Take your finger off the trigger.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "b099983594b458636856.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2962855989,
+    "speaker": "Merrit Fenn",
+    "text": "Merrit Fenn. Turn the license over. My wife signed for twenty pieces from the dig. She\u2019ll want your name on the repair bill.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "24138f08fbca726752bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 605261576,
+    "speaker": "Ellis Ward",
+    "text": "Casting stock. Look at those weights. My uncle used to haul that stuff. Took him half a system to stop. Clear them.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1a3c9fca61b001ce93d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 440180682,
+    "speaker": "Ellis Ward",
+    "text": "Empty hold, one person aboard. Let the courier through.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5a09901d88fc78bcfc11.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1510576157,
+    "speaker": "Ellis Ward",
+    "text": "Twenty relics in a fighter. Customs to the gray ship. Cut your drive and hold position for inspection.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3bf1884a5dc473f9831c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1005684810,
+    "speaker": "Ellis Ward",
+    "text": "He\u2019s opening the throttle. Come up behind him and put a short burst into the drive. I need that cockpit intact.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9c7e84b5d338f0e60012.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2625537205,
+    "speaker": "Ellis Ward",
+    "text": "Soren Ashby, your ship is detained. Stand by for a boarding party.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "c75046a6a1204f3b92a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3343926950,
+    "speaker": "Ellis Ward",
+    "text": "A second pair coming around the station. Watch the one running straight at the aerial.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

@@ -146,7 +146,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
   else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<230&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
-  else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();if(stage.bondedManifest)scanShip(objective);else interact(objective)}
+  else if(stage.bondedManifest){
+   flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);
+   for(const spec of watchTraffic){const contact=watchShip(spec.role);moveWatchCivilian(contact,20);flight.pos=contact.pos.slice();scanShip(contact)}
+   updateCustoms(8);updateCustoms(8);const survey=watchShip('survey');
+   hitSurveyDrive(survey,surveyDriveHull,V.basis(survey.yaw,survey.pitch)[2],false,true);
+   for(let i=0;i<40;i++)updateCustoms(1);
+   flight.pos=V.add(watchPort().pos,[0,100,100]);updateCustoms(.1);
+   for(let i=0;i<70&&step().bondedManifest;i++){
+    for(const enemy of world.filter(q=>q.watchRaider&&!q.dead))hurt(enemy,1e5);
+    updateCustoms(1);
+   }
+  }
+  else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
@@ -1067,4 +1079,64 @@ test('losing the tagged ship retries the search and a missed pursuit can be reac
  let lost=p.mission.hunt.phase==='reacquire'&&dist(ashby.pos,huntDrop())<1&&flight.auto===null;
  flight.pos=ashby.pos.slice();updateHunt(.1);`);
  assert.ok(run("reset&&lost&&p.mission.hunt.phase==='chase'&&obj().huntRole==='ashby'"));
+});
+
+test('outer lane inspections retain real cargo, a licensed identity, and a damaged drive through reload',()=>{
+ const run=game();run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:1};spawnLocal();enterFlight();
+ const post=obj();flight.pos=post.pos.slice();updateCustoms(.1);const freighter=watchShip('alloy');moveWatchCivilian(freighter,20);
+ flight.pos=freighter.pos.slice();scanShip(freighter);scanShip(freighter);updateCustoms(11);
+ const courier=watchShip('courier');moveWatchCivilian(courier,20);flight.pos=courier.pos.slice();scanShip(courier);updateCustoms(13);
+ let survey=watchShip('survey');moveWatchCivilian(survey,20);flight.pos=survey.pos.slice();scanShip(survey);
+ const manifests=freighter.scanReport.cargo['Super Alloy']===48&&!Object.keys(courier.scanReport.cargo).length&&survey.scanReport.cargo.Artifacts===20;
+ updateCustoms(8);updateCustoms(8);moveWatchCivilian(survey,.1);
+ const tail=V.basis(survey.yaw,survey.pitch)[2],credits=p.credits,kills=p.kills;
+ const noseHit=hitSurveyDrive(survey,10,V.mul(tail,-1),false,true);
+ hitSurveyDrive(survey,10,tail,false,true);const oldPos=survey.pos.slice();snapshotCustoms();
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);survey=obj();const restored=dist(survey.pos,oldPos)<.01&&p.mission.customs.drive===surveyDriveHull-10;
+ hitSurveyDrive(survey,surveyDriveHull-10,V.basis(survey.yaw,survey.pitch)[2],false,true);
+ updateCustoms(9);updateCustoms(7);snapshotCustoms();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const alive=obj().driveOut&&!obj().dead&&p.mission.customs.line===2;
+ for(let i=0;i<20;i++)updateCustoms(1);`);
+ assert.ok(run("post.watchPost&&manifests&&!noseHit&&restored&&alive&&p.credits===credits&&p.kills===kills"));
+ assert.ok(run("p.mission.customs.scans.length===3&&p.mission.customs.phase==='relief'&&obj()===watchLane()&&p.log.some(t=>t.includes('Merrit Fenn'))"));
+});
+
+test('a civilian loss retries the disable order and actual raider rounds threaten the station',()=>{
+ const run=game();run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:1};spawnLocal();enterFlight();
+ flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);let suspect=watchShip('survey');moveWatchCivilian(suspect,20);
+ flight.pos=suspect.pos.slice();scanShip(suspect);updateCustoms(16);const funds=p.credits;
+ hurt(suspect,1e4);let replacement=watchShip('survey');const retried=replacement.id!==suspect.id&&p.credits===funds&&p.mission.customs.phase==='disable';
+ hitSurveyDrive(replacement,0,[1,0,0],true,true);
+ for(let i=0;i<37;i++)updateCustoms(1);flight.pos=watchPort().pos.slice();updateCustoms(.1);
+ const port=watchPort(),raider=watchShip('raider0');
+ const salvo={who:'enemy',source:raider.id,damage:55,ttl:2};applyProjectileImpact(salvo,{entity:port,point:port.pos});
+ const initial=p.mission.customs.hull;hurt(raider,1e5);snapshotCustoms();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const restored=p.mission.customs.hull===initial&&!watchShip('raider0')&&watchShip('raider1');
+ hitWatchPort(watchPort(),360,{stationStriker:true});const retry=p.mission.customs.hull===360&&watchShip('raider0')&&p.mission.customs.wave===0;
+ for(const foe of world.filter(q=>q.watchRaider&&!q.dead))hurt(foe,1e5);updateCustoms(28);
+ const wave2=world.filter(q=>q.watchRaider&&!q.dead);for(const foe of wave2)hurt(foe,1e5);
+ updateCustoms(.1);const report=p.mission.customs.phase==='report';updateCustoms(9);updateCustoms(7);updateCustoms(11);`);
+ assert.ok(run("retried&&initial===305&&restored&&retry&&wave2.length===2&&report&&step().kind==='hunt'&&obj().huntFix"));
+});
+
+test('a customs disruptor may lock the detained drive only during the disable order',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:1};spawnLocal();enterFlight();
+ const gate=world.find(e=>e.kind==='gate'&&e.destination==='New York');chart.level='local';
+ const mapped=chartOverviewZoom()*Math.max(Math.abs(gate.pos[0]),Math.abs(gate.pos[2]))<3500;
+ flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);const craft=watchShip('survey');
+ const coupling=craft.pos.slice();moveWatchCivilian(craft,1);const moved=dist(coupling,craft.pos)>100;
+ flight.pos=craft.pos.slice();const unavailable=!canScanShip(craft);moveWatchCivilian(craft,20);
+ flight.yaw=craft.yaw;flight.pitch=craft.pitch;flight.direction=V.basis(flight.yaw,flight.pitch);
+ flight.pos=V.sub(craft.pos,V.mul(flight.direction[2],90));focusId=craft.id;scanShip(craft);
+ p.secondary=U.secondaries.findIndex(spec=>spec.kind==='disruptor');const early=!canLockMissile(craft);
+ updateCustoms(16);const lock=missileReadiness(craft);p.secondary=0;const lethal=!canLockMissile(craft);
+ p.secondary=U.secondaries.findIndex(spec=>spec.kind==='disruptor');secondary();
+ const missile=bolts.find(b=>b.disrupt);for(let i=0;i<100&&missile.age<missile.ttl;i++)updateProjectile(missile,1/120);
+ const testimony=radio.line;say('Docking request registered.','Port control');
+ `);
+ assert.ok(run("mapped&&moved&&unavailable&&early&&lethal&&lock==='MISSILE READY'&&craft.driveOut&&p.mission.customs.phase==='statement'&&!canLockMissile(craft)"));
+ assert.ok(run("radio.line===testimony&&radio.speaker==='Gray fighter'"));
 });

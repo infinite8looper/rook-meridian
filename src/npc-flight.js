@@ -22,6 +22,11 @@ function updateNpcEscape(e,dt){
 function updateNpcRoute(e,dt){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if(e.kind!=='traffic'||e.mission||e.dead||e.fleeing)return false;
+ if(e.recoveryWait>0){
+   e.recoveryWait=Math.max(0,e.recoveryWait-dt);e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));
+   if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
+   return true;
+ }
  const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
  if(ports.length<2)return false;
  let destination=getE(e.routeDestination);

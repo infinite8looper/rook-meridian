@@ -16,7 +16,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
  case 'station':if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);break}if(e.special==='arch'){r.mesh('arch',()=>Landmarks.arch(),e.pos,e.scale,rot);break}
 
- r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));break;
+ r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
  case 'hole':break;
  case 'gate':case 'ring':case 'lane':{
  r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);
@@ -32,7 +32,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.cruise?3.5:1);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:1);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
@@ -73,7 +73,7 @@ function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;ui.dataset.broa
  if(!p.mission&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='hunt'&&!off)hint=huntHint();
- if(st?.bondedManifest&&!off)hint='Select the bonded transport · O reads its manifest within 700 m';
+ if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';

@@ -184,7 +184,7 @@ function saveAshbyWing(){
 }
 
 function retryAshbyContact(e){
-  if(!e.caseWing&&!e.caseManifest)return false;
+  if(!e.caseWing)return false;
   delete p.mission.gateWait;delete p.mission.gateCleared;
   if(e.caseWing)delete p.mission.ashbyWing;
   flight.gateQueued=false;flight.auto=null;

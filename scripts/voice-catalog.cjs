@@ -12,6 +12,8 @@ for(const st of ClassicStory[0].steps){add(st.distress);add(st.reinforcement)}
 const replies=vm.runInNewContext(fs.readFileSync('src/foundry-patrol.js','utf8')+
   "\nObject.values(wardReplies).flatMap(r=>[[r.speaker||'Ward',r.answer],['Ward',r.callback]])");
 for(const [speaker,line] of [...convoy,...replies,...patrol,...returning])add(line,speaker);
+const customs=vm.runInNewContext(fs.readFileSync('src/ashby-customs.js','utf8')+'\nObject.values(customsRadio)');
+for(const [speaker,line] of customs)add(line,speaker);
 const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+'\nObject.values(huntRadio)');
 for(const [speaker,line] of hunting)add(line,speaker);
 const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+

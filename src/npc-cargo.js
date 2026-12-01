@@ -8,21 +8,14 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function canScanShip(e){return !!e&&!e.dead&&!e.docked&&['enemy','traffic'].includes(e.kind)&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
+function canScanShip(e){return !!e&&!e.dead&&!e.docked&&['enemy','traffic'].includes(e.kind)&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
  prepareNpc(e);const gun=U.guns[e.gunIndex||0],hull=U.ships[e.model];
  const weapons=npcWeaponMounts(e).map(m=>({label:m.label,index:m.index,name:U.guns[m.index].name,tier:U.guns[m.index].tier}));
  e.scanned=true;e.scanReport={time:simTime,weapons,cargo:{...npcCargo(e)},ship:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'Unidentified',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
- if(p.ashbyClearance&&e.caseManifest){
-  e.scanReport.bond='Ashby consignment · declared as optical components';
-  p.mission.bondedReport=e.scanReport.bond;
-  log('Customs scan · '+e.name+' · '+e.scanReport.bond);
-  delete e.caseManifest;e.mission=false;
-  e.routeDestination=world.find(q=>q.name==='Pueblo Station').id;
-  progressStage();notify('Bonded manifest decoded · '+e.scanReport.bond,5000);return true;
- }
+ if(scanWatchShip(e))return true;
  say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);return true;
 }
 function scanReportBody(e){

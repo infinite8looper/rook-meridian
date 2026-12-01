@@ -2,6 +2,7 @@
 // Connections documented for the original starter system. Positions use the
 // current Rook Meridian layout; they are not a reconstruction of original INIs.
 const authoredLaneRoutes={
+ 'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[
   ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
   ['Manhattan','Detroit Munitions'],['Manhattan','West Point Military Academy'],
@@ -33,10 +34,11 @@ function setupAuthoredLanes(){
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const path=laneCorridor(from,to);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
+  if(source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));
   if(source==='Fort Bush'&&target==='Pittsburgh')path.splice(1,0,V.mix(path[0],path[1],.58));
   for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
-   const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
+   const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Debris should not occupy the newly authored transport corridor.
    for(const rock of world.filter(e=>e.kind==='rock')){const length=dist(entry.pos,exit.pos),along=clamp(V.dot(V.sub(rock.pos,entry.pos),axis),0,length),center=V.add(entry.pos,V.mul(axis,along));if(dist(rock.pos,center)<rock.r+70){let side=V.unit(V.sub(rock.pos,center));if(V.len(side)<.1)side=[0,1,0];rock.pos=V.add(center,V.mul(side,rock.r+100));}}
   }

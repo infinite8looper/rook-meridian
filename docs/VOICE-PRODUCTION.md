@@ -109,10 +109,12 @@ VoiceDesign supports natural-language performance directions ([upstream implemen
 
 ## Hearth and Foundry performances
 
-The current recording catalog contains 359 installed MP3s across 33 identities. The Hearth meetings use 18 takes for the two conversations and two further Kade takes for the Chapter 2 callbacks. Rook and Kade use their conversational audition references for these scenes. Search the listening page for the bartender, equipment clerk, Alder, Iona, or Kestrel Four to hear the five additional voices. Cinder 19, Slate Lead and Linden Lead have separate recorded voices for the second sortie. The return flight uses nine additional takes from Ward, Rook and Kade, including the order to leave the depot. The three supporting patrol voices’ references and exact transcripts are in `docs/voice-auditions/supporting-cast/`.
+The current recording catalog contains 375 installed MP3s across 34 identities. The Hearth meetings use 18 takes for the two conversations and two further Kade takes for the Chapter 2 callbacks. Rook and Kade use their conversational audition references for these scenes. Search the listening page for the bartender, equipment clerk, Alder, Iona, or Kestrel Four to hear the five additional voices. Cinder 19, Slate Lead and Linden Lead have separate recorded voices for the second sortie. The return flight uses nine additional takes from Ward, Rook and Kade, including the order to leave the depot. The three supporting patrol voices’ references and exact transcripts are in `docs/voice-auditions/supporting-cast/`.
 
 Use `--scene hearth` with the Qwen recorder to select the recruitment dialogue and its callbacks. Add `--missing-only` to record newly cataloged lines while preserving existing performances. Runtime radio lines outside the catalog still need recording. Speech-recognition checks cover wording, while acting and timing require listening in game.
 
 The Ashby briefing, both possible questions for Lonner, the equipment clerk’s account, the gate check and Kade’s handoff use 29 further takes from the existing cast. The pilot can pause a conversation at the concourse and resume at the same line.
 
 The Brasswater pursuit adds ten radio takes. Soren Ashby has a separate voice for the escape, final turn and pod beacon. Ward uses the names shown on the map for the field and Verdant Reach.
+
+The outer customs watch and Verdant Reach defense add sixteen takes. Merrit Fenn has his own [synthetic casting reference](voice-auditions/supporting-cast/merrit-fenn.mp3). Ward, Rook, Kade and the lane controller use their existing voices. The radio identifies the civilian only after he gives his name.

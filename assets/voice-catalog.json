@@ -5194,6 +5194,274 @@
     }
   },
   {
+    "key": "Kade\nThe border watch has set a second net at Verdant Reach. Take the outer lane. Anything they miss comes out your end.",
+    "line": "The border watch has set a second net at Verdant Reach. Take the outer lane. Anything they miss comes out your end.",
+    "speaker": "Kade",
+    "text": "The border watch has set a second net at Verdant Reach. Take the outer lane. Anything they miss comes out your end.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nCasting stock. Look at those weights. My uncle used to haul that stuff. Took him half a system to stop. Clear them.",
+    "line": "Casting stock. Look at those weights. My uncle used to haul that stuff. Took him half a system to stop. Clear them.",
+    "speaker": "Ward",
+    "text": "Casting stock. Look at those weights. My uncle used to haul that stuff. Took him half a system to stop. Clear them.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nEmpty hold, one person aboard. Let the courier through.",
+    "line": "Empty hold, one person aboard. Let the courier through.",
+    "speaker": "Ward",
+    "text": "Empty hold, one person aboard. Let the courier through.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nTwenty relics in a fighter. Customs to the gray ship. Cut your drive and hold position for inspection.",
+    "line": "Twenty relics in a fighter. Customs to the gray ship. Cut your drive and hold position for inspection.",
+    "speaker": "Ward",
+    "text": "Twenty relics in a fighter. Customs to the gray ship. Cut your drive and hold position for inspection.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Merrit Fenn\nI have a carriage license. Read the back before you put another hole in something I own.",
+    "line": "I have a carriage license. Read the back before you put another hole in something I own.",
+    "speaker": "Merrit Fenn",
+    "text": "I have a carriage license. Read the back before you put another hole in something I own.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    }
+  },
+  {
+    "key": "Ward\nHe’s opening the throttle. Come up behind him and put a short burst into the drive. I need that cockpit intact.",
+    "line": "He’s opening the throttle. Come up behind him and put a short burst into the drive. I need that cockpit intact.",
+    "speaker": "Ward",
+    "text": "He’s opening the throttle. Come up behind him and put a short burst into the drive. I need that cockpit intact.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Merrit Fenn\nAll right! I’ve cut the fuel. Those white streaks are my coolant. Do you see them? Take your finger off the trigger.",
+    "line": "All right! I’ve cut the fuel. Those white streaks are my coolant. Do you see them? Take your finger off the trigger.",
+    "speaker": "Merrit Fenn",
+    "text": "All right! I’ve cut the fuel. Those white streaks are my coolant. Do you see them? Take your finger off the trigger.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    }
+  },
+  {
+    "key": "Ward\nSoren Ashby, your ship is detained. Stand by for a boarding party.",
+    "line": "Soren Ashby, your ship is detained. Stand by for a boarding party.",
+    "speaker": "Ward",
+    "text": "Soren Ashby, your ship is detained. Stand by for a boarding party.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Merrit Fenn\nMerrit Fenn. Turn the license over. My wife signed for twenty pieces from the dig. She’ll want your name on the repair bill.",
+    "line": "Merrit Fenn. Turn the license over. My wife signed for twenty pieces from the dig. She’ll want your name on the repair bill.",
+    "speaker": "Merrit Fenn",
+    "text": "Merrit Fenn. Turn the license over. My wife signed for twenty pieces from the dig. She’ll want your name on the repair bill.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ve got your name and the time, Merrit. I’ll put both in the flight record.",
+    "line": "I’ve got your name and the time, Merrit. I’ll put both in the flight record.",
+    "speaker": "Elias Rook",
+    "text": "I’ve got your name and the time, Merrit. I’ll put both in the flight record.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nAshby just broke through at Verdant Reach. I’ve lost the station channel. Leave the customs watch with the civilian and get there.",
+    "line": "Ashby just broke through at Verdant Reach. I’ve lost the station channel. Leave the customs watch with the civilian and get there.",
+    "speaker": "Kade",
+    "text": "Ashby just broke through at Verdant Reach. I’ve lost the station channel. Leave the customs watch with the civilian and get there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nVerdant Reach calling any ship. There’s a fire under the aerial and my people are carrying air bottles up two decks. Can you get these fighters off us?",
+    "line": "Verdant Reach calling any ship. There’s a fire under the aerial and my people are carrying air bottles up two decks. Can you get these fighters off us?",
+    "speaker": "Lane control",
+    "text": "Verdant Reach calling any ship. There’s a fire under the aerial and my people are carrying air bottles up two decks. Can you get these fighters off us?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Ward\nA second pair coming around the station. Watch the one running straight at the aerial.",
+    "line": "A second pair coming around the station. Watch the one running straight at the aerial.",
+    "speaker": "Ward",
+    "text": "A second pair coming around the station. Watch the one running straight at the aerial.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Lane control\nLast fighter’s gone. We sealed two sections. I’ve got six people in the chart room and everybody’s breathing.",
+    "line": "Last fighter’s gone. We sealed two sections. I’ve got six people in the chart room and everybody’s breathing.",
+    "speaker": "Lane control",
+    "text": "Last fighter’s gone. We sealed two sections. I’ve got six people in the chart room and everybody’s breathing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Elias Rook\nWe were sitting on the lane. How did two loaded ships get past you?",
+    "line": "We were sitting on the lane. How did two loaded ships get past you?",
+    "speaker": "Elias Rook",
+    "text": "We were sitting on the lane. How did two loaded ships get past you?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nThey came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.",
+    "line": "They came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.",
+    "speaker": "Lane control",
+    "text": "They came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Ward\nThe tag’s answering from the Silverton field. Short pulse, long pulse. Somebody’s still got it bolted to a ship.",
     "line": "The tag’s answering from the Silverton field. Short pulse, long pulse. Somebody’s still got it bolted to a ship.",
     "speaker": "Ward",

@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1148497350,
+  "record": {
+    "key": "Merrit Fenn\nI have a carriage license. Read the back before you put another hole in something I own.",
+    "line": "I have a carriage license. Read the back before you put another hole in something I own.",
+    "speaker": "Merrit Fenn",
+    "text": "I have a carriage license. Read the back before you put another hole in something I own.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "audition_seed": 1148497350
+  }
+}

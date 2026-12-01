@@ -42,7 +42,10 @@ function portalVFX(w,h){const g=pen;g.save();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
  return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')+(['salvage','wreck'].includes(e.kind)?button('Tractor target','tractortarget','smallBtn','Shift+B · Recover only this target',d>fieldRange(e)||!!transit||!!warp||!!e.salvaged):'')}
-function aimSolution(e){if(!isHostile(e))return null;return intercept(e,gun().projectileSpeed||600,flight.pos)}
+function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos){
+ if(customsDriveTarget(e))return V.sub(intercept(e,speed,origin),V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
+ return isHostile(e)?intercept(e,speed,origin):null;
+}
 function drawLead(w,h){let e=target(),pos=aimSolution(e);if(!pos)return;let pp=renderer.project(pos),pp0=renderer.project(e.pos);if(pp.z<0||pp.x<0||pp.y<0||pp.x>1||pp.y>1)return;let x=w*pp.x,y=h*pp.y,g=pen;g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);g.beginPath();g.moveTo(pp0.x*w,pp0.y*h);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();g.restore()}
 function pickUnderPointer(){let u=(mouse.x+1)/2,v=(mouse.y+1)/2,best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e))continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
@@ -53,7 +56,7 @@ function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotio
 }
 function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=='station')return;let c=document.createElement('canvas');c.id='portTraffic';backdrop.appendChild(c);portMotion={el:c,t:0,seed:(hash(p.port)%103)/103}}
 function aimAt(frame,spec,origin){
- const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=isHostile(focus)?intercept(focus,spec.projectileSpeed||600,origin):null;
+ const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
  const r=.057*(stick.active?1.55:1);let assist=false;if(look&&look.z>2&&look.z<spec.range&&prefs.assist&&Math.hypot((look.x*2-1-x)*l[0]/l[1],look.y*2-1-y)<r){x=look.x*2-1;y=look.y*2-1;assist=true}
  const ray=V.unit(V.add(b[2],V.add(V.mul(b[0],x*l[0]),V.mul(b[1],-y*l[1]))));const z=near&&near.z>10&&near.z<spec.range&&(Math.hypot((near.x*2-1-x)*l[0]/l[1],near.y*2-1-y)<.45||assist)?(look?.z||near.z):spec.range||800;
