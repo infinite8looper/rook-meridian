@@ -350,3 +350,29 @@ test('local best path replans if its next lane breaks before coupling',()=>{
 test('choosing a different manual maneuver replaces a plotted local course',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);maneuver('goto',port)`);assert.equal(run('flight.localCourse'),null);assert.equal(run('flight.auto'),run('port.id'));
 });
+
+
+test('player waypoints persist per system and restore with stable coordinates',()=>{
+ const run=game();run(`let mark=createWaypoint([123,45,-678]),name=mark.name;spawnLocal();let restored=world.find(e=>e.kind==='waypoint')`);assert.equal(run('restored.name'),run('name'));assert.equal(run('restored.pos.join()'),'123,45,-678');assert.equal(run('sensorVisible(restored)'),true);
+ run(`p.system='Colorado';spawnLocal()`);assert.equal(run(`world.some(e=>e.kind==='waypoint')`),false);run(`p.system='New York';spawnLocal()`);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),1);
+});
+test('map waypoint coordinates invert pan and zoom and preserve flight altitude',()=>{
+ const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+948,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
+});
+test('waypoint limits and invalid save records cannot create nonfinite contacts',()=>{
+ const run=game();assert.equal(run('createWaypoint([NaN,0,0])'),null);assert.equal(run('createWaypoint([60000,0,0])'),null);run('for(let i=0;i<8;i++)createWaypoint([i*100,0,0])');assert.equal(run('createWaypoint([900,0,0])'),null);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),8);
+ run(`p.waypoints[p.system]=[{key:10,pos:[0,0,Infinity]},{key:11,pos:[5,6,7]}];spawnLocal()`);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),1);assert.equal(run(`world.find(e=>e.kind==='waypoint').pos.join()`),'5,6,7');
+});
+test('removing a waypoint cancels its active course and removes its saved marker',()=>{
+ const run=game();run(`let mark=createWaypoint([0,0,8000]);plotLocalCourse(mark);removeWaypoint(mark.id)`);assert.equal(run('flight.localCourse'),null);assert.equal(run('getE(mark.id)'),undefined);assert.equal(run('waypointRecords().length'),0);
+});
+
+test('player waypoints remain charted beyond sensors and accept safe keys after malformed saves',()=>{
+ const run=game();run(`p.waypoints={[p.system]:[{key:Number.MAX_SAFE_INTEGER,pos:[0,0,0]}]};let distantMark=createWaypoint([49000,0,49000])`);
+ assert.equal(run('Number.isSafeInteger(distantMark.waypointKey)'),true);assert.equal(run('chartContactVisible(distantMark)'),true);assert.equal(run('plotLocalCourse(distantMark)'),true);
+});
+
+test('a plotted player waypoint completes a multi-lane journey without docking',()=>{
+ const run=game();run(localCourseFixture+`let mark=createWaypoint([0,0,11400]);plotLocalCourse(mark);let course=flight.localCourse;for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)`);
+ assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.ok(run('course.used.length')>=4);assert.ok(run('dist(flight.pos,mark.pos)')<85);assert.equal(run('p.port'),null);assert.equal(run('waypointRecords().length'),1);
+});

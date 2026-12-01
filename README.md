@@ -98,3 +98,9 @@ The sector chart now grows through exploration, accepted assignments and purchas
 Wrecks, artifact signals and hidden jump holes must now be approached within sensor range before their locations are recorded. Nebula interference reduces discovery range. Recovered ordinary wrecks remain as empty landmarks.
 
 Mines now arm after launch and can harm any nearby ship, including yours. Seekers pursue the nearest ship, and deployed mines can be targeted and destroyed with weapons.
+
+## Player map waypoints
+
+In **Navigation → Local system**, choose **Set waypoint**, then click an empty location. Markers use your current flight altitude and persist in your pilot save, with up to eight per system. Select a marker to **Go To**, **Plot best path** through useful trade lanes, or **Remove waypoint**. Removing the active destination cancels its course. Markers remain visible beyond sensor range; active courses themselves are session-only.
+
+![Player waypoint and plotted course](docs/screenshots/waypoint.png)

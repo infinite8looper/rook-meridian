@@ -26,6 +26,19 @@ try{
  await evaluate(`let smokeDestination=world.find(e=>e.kind==='gate'&&e.destination==='California');chart.level='local';chart.selected=smokeDestination.id;mapChoice=p.system;openPage('map');document.querySelector('[data-action^="localcourse:"]').click()`);
  assert.equal(await evaluate('!!flight.localCourse'),true);
  await evaluate(`openPage('map');document.querySelector('[data-action="clearroute"]').click()`);assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
+ await evaluate(`chart.level='local';chart.filter='all';openPage('map');document.querySelector('[data-action="waypointplace"]').click()`);
+ for(let i=0;i<40;i++){if(await evaluate(`typeof document.querySelector('#chart')?.onpointerup==='function'`))break;await new Promise(r=>setTimeout(r,50));}
+ assert.equal(await evaluate(`typeof document.querySelector('#chart')?.onpointerup`),'function');
+ const markerPoint=await evaluate(`(()=>{const r=document.querySelector('#chart').getBoundingClientRect();return {x:r.left+r.width*.78,y:r.top+r.height*.2}})()`);
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',...markerPoint,button:'left',clickCount:1});
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',...markerPoint,button:'left',clickCount:1});
+ assert.equal(await evaluate(`world.filter(e=>e.kind==='waypoint').length`),1);
+ assert.equal(await evaluate(`getE(chart.selected)?.kind`),'waypoint');
+ await evaluate(`document.querySelector('[data-action^="localcourse:"]').click()`);
+ assert.equal(await evaluate(`getE(flight.localCourse?.destination)?.kind`),'waypoint');
+ await evaluate(`openPage('map');document.querySelector('[data-action^="waypointremove:"]').click()`);
+ assert.equal(await evaluate(`world.filter(e=>e.kind==='waypoint').length`),0);
+ assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
  if(process.argv.includes('--benchmark')){
   const benchmark=await evaluate(`(()=>{
    const originalWorld=world.slice(),results=[];
@@ -52,5 +65,5 @@ try{
  for(let i=0;i<90;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
  assert.equal(await evaluate('lastPortTab'),'ships');assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

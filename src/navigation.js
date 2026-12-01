@@ -161,7 +161,7 @@ function updateFormationLane(dt){
 
 
 function plotLocalCourse(destination){
- if(mode!=='flight'||transit||warp||!destination||destination.dead||!['station','planet','gate','hole','beacon','wreck'].includes(destination.kind)||!chartContactVisible(destination))return false;
+ if(mode!=='flight'||transit||warp||!destination||destination.dead||!['station','planet','gate','hole','beacon','wreck','waypoint'].includes(destination.kind)||!chartContactVisible(destination))return false;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[]};return advanceLocalCourse();
 }
 function advanceLocalCourse(){

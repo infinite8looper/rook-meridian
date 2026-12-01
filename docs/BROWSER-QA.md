@@ -56,3 +56,9 @@ On this development machine, the initial triangle implementation measured 71.3 m
 The browser smoke check now plots and clears a course through the local chart buttons. The local chart was visually inspected with all five starter-system connections and a highlighted route.
 
 ![Local chart with a plotted lane course](screenshots/local-course.png)
+
+## Player waypoints
+
+Both WebGL and Canvas smoke runs use actual pointer input to place a marker, plot a course through its sidebar button, and remove it while the course is active. They verify marker removal and course cancellation. The chart screenshot was visually inspected at 1440 × 900. Simulation tests separately cover per-system persistence, pan/zoom coordinate conversion, sensor-independent visibility, invalid records, the eight-marker limit and multi-lane arrival without docking.
+
+![Player waypoint](screenshots/waypoint.png)
