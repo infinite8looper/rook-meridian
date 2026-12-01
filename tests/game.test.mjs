@@ -2295,3 +2295,23 @@ test('gate metal stops a swept hull and projectiles while its energized opening 
  assert.equal(run("projectileImpact({who:'player'},[0,0,0],[0,0,180])"),null);
  assert.equal(run("projectileImpact({who:'player'},[52,0,0],[52,0,180]).entity===gate"),true);
 });
+
+test('maneuver controls follow the selected contact, coupling, cancellation and cruise disruption',()=>{
+ const run=game();
+ run("let leader=world.find(e=>e.kind==='traffic'&&!isHostile(e)),lane=world.find(e=>e.kind==='lane');focusId=leader.id;pilotCommand('wing')");
+ assert.equal(run('currentManeuver()'),'wing');
+ run("keyFlight('F4',{})");assert.equal(run('currentManeuver()'),'manual');
+ assert.equal(run("pilotControlState('dock',leader,'manual').available"),false);
+ run("focusId=lane.id;flight.pos=V.add(lane.pos,[0,0,-350]);keyFlight('F3',{})");
+ assert.equal(run('currentManeuver()'),'dock');run("pilotCommand('dock')");
+ assert.equal(run('currentManeuver()'),'manual');
+ run("flight.pos=lane.pos.slice();keyFlight('F3',{});");
+ assert.equal(run('currentManeuver()'),'dock');
+ assert.equal(run("pilotControlState('cruise',lane,'dock').available"),false);
+ run('damageLane(lane,180);updateTransit(.02)');assert.equal(run('currentManeuver()'),'manual');
+ run("pilotCommand('cruise');");assert.ok(run("pilotControlState('cruise',null,'manual').selected"));
+ run("disruptPlayerCruise();keyFlight('Space',{})");assert.equal(run("pilotControlState('cruise',null,'manual').available"),false);
+ assert.equal(run("pilotControlState('mouse',null,'manual').selected"),true);
+ run("p.cruiseDisabled=0;focusId=leader.id;pilotCommand('goto');leader.dead=true");
+ assert.equal(run('currentManeuver()'),'manual');assert.equal(run("pilotControlState('wing',target(),'manual').available"),false);
+});

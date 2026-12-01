@@ -22,6 +22,14 @@ try{
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
  await new Promise(r=>setTimeout(r,500));
+ const controls=await evaluate(`(()=>{
+   const btn=id=>document.querySelector('[data-mode="'+id+'"]'),pressed=id=>btn(id).getAttribute('aria-pressed')==='true';
+   focusId=world.find(e=>e.kind==='gate').id;updateHUD();
+   const formationDisabled=btn('wing').disabled;btn('goto').click();const engaged=pressed('goto')&&flight.auto===focusId;
+   keyFlight('F2',{});btn('mouse').click();const steering=pressed('mouse');keyFlight('Space',{});
+   return {formationDisabled,engaged,steering,released:pressed('manual')&&!pressed('mouse')};
+ })()`);
+ assert.ok(Object.values(controls).every(Boolean),'HUD modes diverged from the flight controls');
  await evaluate(`keys.add('Tab')`);await new Promise(r=>setTimeout(r,300));
  const thrustReadout=await evaluate(`updateHUD();({fuel:flight.thruster,text:document.querySelector('#thrusterval').textContent,value:document.querySelector('#thrustermeter').getAttribute('aria-valuenow'),status:document.querySelector('#speedline').textContent})`);
  assert.ok(thrustReadout.fuel<100&&thrustReadout.fuel>0);assert.equal(thrustReadout.text,Math.ceil(thrustReadout.fuel)+'%');assert.equal(Number(thrustReadout.value),Math.ceil(thrustReadout.fuel));assert.match(thrustReadout.status,/AFTERBURNER/);

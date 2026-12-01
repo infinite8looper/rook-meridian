@@ -36,6 +36,8 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 | Turret view (equipped hulls) | U; mouse rotates aim |
 | Toggle gun / turret mount | 1–9 / Shift+1–9, or HUD Weapons list |
 
+The flight-mode strip is shared by cockpit and chase views. Amber marks the active maneuver. Select a contact to enable the applicable modes, then click an icon or use its shortcut. Pressing the active **Go To**, **Dock** or **Formation** control again cancels that maneuver when cancellation is available. The amber brackets show the navigation target or formation slot. **Mouse flight** adds a steering line from the nose to the cursor.
+
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
 ## Current content
@@ -77,15 +79,15 @@ The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0
 
 Captured in Chrome at 1440 × 900.
 
-![Waylark approaching the rotating Frostline gate above the planet](docs/screenshots/frostline-gate.webp)
+![Dock mode active as the Waylark approaches the rotating Frostline gate](docs/screenshots/frostline-gate.webp)
+
+![The same approach in the cockpit with the flight-mode strip and steering instruments](docs/screenshots/cockpit-approach.webp)
 
 ![The natural Red Mesa jump hole seen from the chase camera](docs/screenshots/red-mesa-jump-hole.webp)
 
 ![Alpha flight observing the hypergate opening above the city](docs/screenshots/city-hypergate.webp)
 
 ![Orrel sliding his private number across the table at the Hearth arrivals bar](docs/screenshots/orrel-number.webp)
-
-![Updated flight HUD](docs/screenshots/hud-theme.png)
 
 ![Updated ship dealer](docs/screenshots/dealer-theme.png)
 

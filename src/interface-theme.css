@@ -27,10 +27,22 @@ button:hover:not(:disabled){filter:none;border-color:#ade9e8b0;color:#f0ffff;bac
 #ui.flight .minilabel{font-size:10px;letter-spacing:.16em}.meter{font-variant-numeric:tabular-nums;gap:8px;margin-top:7px}.bar{height:6px;position:relative;background:#02080c;box-shadow:inset 0 0 0 1px #9ad9dc24}
 .bar:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),#06121cb0 calc(20% - 1px),#06121cb0 20%)}
 .bar[data-low="true"] i{background:#ff8b67!important}.speed{color:#e5f3f3;line-height:1.5;border-color:#94cdd22b}.speed>small{color:#9fc6ce;font-size:10px}
-#ui.flight .maneuvers{gap:0;border:1px solid #8dc7c747;background:#08121ceb;border-radius:2px;box-shadow:0 4px 18px #0006}
-.maneuvers button{border:0;border-right:1px solid #8dc7c72c;padding:7px 10px;background:transparent}.maneuvers button:last-child{border:0}
-.maneuvers button:before{font-size:9px;color:var(--navigation);margin-right:7px;opacity:.9}
-[data-action="hudgoto"]:before{content:"F2"}[data-action="huddock"]:before{content:"F3"}[data-action="hudwing"]:before{content:"F4"}[data-action="hudmanual"]:before{content:"ESC"}
+#ui.flight .maneuvers{top:9px;bottom:auto;gap:2px;padding:3px;border:1px solid #7caaa957;border-radius:5px;background:linear-gradient(175deg,#20323bea,#07131dee 75%);box-shadow:0 3px 14px #0007;pointer-events:auto}
+#ui.flight .maneuvers button{position:relative;display:grid;grid-template-columns:21px auto;grid-template-rows:auto auto;align-items:center;gap:0 6px;min-width:58px;padding:4px 8px;border:1px solid transparent;border-radius:3px;background:#10232a90;color:#b4ccd1;text-align:left;font:600 11px var(--sans)}
+.maneuvers kbd{grid-column:2;font:9px var(--mono);color:#8fa9b0}
+#ui.flight .maneuvers button[aria-pressed="true"]{border-color:#dfb87b80;color:#f4d099;background:linear-gradient(130deg,#684b2c99,#26272be6);box-shadow:inset 0 -2px #e5ba77}
+#ui.flight .maneuvers button[aria-pressed="true"] kbd{color:#ceba99}
+#ui.flight .maneuvers button:disabled{opacity:.45}
+#ui.flight .maneuvers button:hover:enabled{border-color:#9bcfcf}
+.flight-glyph{grid-row:1/3;display:block;width:21px;height:21px;background:currentColor}
+[data-mode="manual"] .flight-glyph{clip-path:polygon(50% 2%,94% 87%,57% 71%,50% 90%,42% 71%,6% 87%)}
+[data-mode="goto"] .flight-glyph{clip-path:polygon(0 26%,42% 26%,42% 4%,97% 50%,42% 96%,42% 73%,0 73%,0 58%,55% 58%,55% 66%,76% 50%,55% 34%,55% 42%,0 42%)}
+[data-mode="dock"] .flight-glyph{clip-path:polygon(0 16%,24% 16%,24% 28%,13% 28%,13% 72%,87% 72%,87% 28%,76% 28%,76% 16%,100% 16%,100% 85%,0 85%)}
+[data-mode="wing"] .flight-glyph{clip-path:polygon(50% 2%,67% 38%,50% 31%,33% 38%,50% 2%,50% 45%,75% 57%,80% 40%,100% 88%,79% 80%,61% 88%,71% 64%,50% 54%,29% 64%,39% 88%,21% 80%,0 88%,20% 40%,25% 57%,50% 45%)}
+[data-mode="cruise"] .flight-glyph{clip-path:polygon(5% 70%,43% 26%,60% 26%,22% 70%,5% 70%,35% 70%,74% 26%,94% 26%,55% 70%,35% 70%)}
+[data-mode="mouse"] .flight-glyph{width:14px;height:20px;margin-left:3px;border:1.6px solid currentColor;border-radius:8px 8px 6px 6px;background:linear-gradient(currentColor,currentColor) center 3px/2px 6px no-repeat}
+@media(max-width:1120px){#ui.flight .maneuvers button{min-width:0;gap:0 3px;padding:4px 5px}.maneuvers kbd{font-size:8px}}
+@media(max-width:960px){#ui.flight .maneuvers{top:auto;bottom:8px}#ui.flight .maneuvers button{min-width:43px;grid-template-columns:1fr;justify-items:center}.maneuvers .flight-glyph{grid-row:1;width:18px;height:18px}.maneuvers [data-mode="mouse"] .flight-glyph{width:13px}.maneuvers kbd{display:none}}
 #ui.flight .iconbtn{font-size:11px;letter-spacing:.04em}.bank-toggle{color:#d7eceb;border-top:1px solid #8bc7ca30;padding-top:8px}.weapon-mount.armed{border-color:#8bc7ca60;background:#1b424247}
 button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{outline:2px solid var(--signal);outline-offset:3px;box-shadow:0 0 0 5px #06151ce0}
 @media(max-width:1000px){#ui.flight .tele{padding:9px 11px}.meter{gap:5px;margin-top:5px}.maneuvers button{padding:6px 7px}.maneuvers button:before{margin-right:4px}}
