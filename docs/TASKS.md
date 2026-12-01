@@ -204,3 +204,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add combat repair-supply salvage and include its resale value in pilot net worth.
 - [ ] Verify service-bay controls, salvage effects and ship trade feedback visually.
 - [ ] Match original restoration amounts, use behavior, prices and drop distributions.
+
+## Shield recovery pass
+
+- [x] Separate active recharge from collapse downtime and show the recovery countdown.
+- [x] Preserve remaining recovery on the pilot; reset it on battery use or full service.
+- [x] Test repeat hull hits and frame-rate independence.
+- [ ] Verify original per-generator rebuild time, restart strength and recharge rates.
+- [ ] Inspect the countdown and listen to the shield-failure announcement in combat.

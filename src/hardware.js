@@ -35,3 +35,13 @@ function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).
 function jettison(index){const good=U.goods[index];if(!p||p.port||!good||!(p.cargo[good.name]>0)||!['flight','menu'].includes(mode))return false;
  p.cargo[good.name]--;add('salvage',good.name+' canister',forwardPoint(-24,14),{good:good.name,r:3,scale:2});log('Jettisoned · '+good.name);save();return true;
 }
+
+// Collapse recovery is distinct from ordinary recharge; duration remains balance tuning.
+function updateShieldRecovery(dt){
+ if(p.shield>0)p.shieldRecovery=0;
+ const remaining=Math.max(0,p.shieldRecovery||0),waiting=Math.min(dt,remaining);
+ p.shieldRecovery=Math.max(0,remaining-dt);
+ const charging=dt-waiting;
+ if(charging>0)p.shield=Math.min(maxShield(),p.shield+charging*maxShield()*hardwareSpec('shield').regen);
+}
+function shieldCollapsed(previous){if(previous>0&&p.shield<=0){p.shieldRecovery=10;say('Shield failure.','Ship computer');notify('Shields offline · rebuilding',2500)}}

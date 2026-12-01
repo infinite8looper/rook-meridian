@@ -4287,6 +4287,24 @@
     }
   },
   {
+    "key": "Ship computer\nShield failure.",
+    "line": "Shield failure.",
+    "speaker": "Ship computer",
+    "text": "Shield failure.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
     "key": "Ship computer\nIncoming missile. Deploy countermeasures.",
     "line": "Incoming missile. Deploy countermeasures.",
     "speaker": "Ship computer",
