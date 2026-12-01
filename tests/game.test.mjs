@@ -230,3 +230,9 @@ test('close formation does not copy cruise velocity while the player drive is di
  const run=game();run(`world=[];let leader=add('traffic','Fast wing',[36,0,54],{r:5,pace:565,yaw:0,pitch:0,vel:[0,0,565]});flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=0;flight.auto=leader.id;flight.autoMode='formation';disruptPlayerCruise();for(let i=0;i<240;i++){leader.pos=V.add(flight.pos,[36,0,54]);leader.vel=[0,0,565];leader.yaw=leader.pitch=0;updateFlight(1/120)}`);
  assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.ok(run('flight.speed')<run('ship().speed*1.55+1'));
 });
+
+test('launch camera hands off continuously in chase, cockpit, and turret views',()=>{
+ for(const view of ['chase','cockpit','turret']){const run=game();run(`let port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';flight.view='${view}';flight.turretYaw=1.4;flight.turretPitch=.25;flight.fov=1.19;stationTransition('launch',port,finishLaunch);approachFrame(3.8);let exitCamera=renderer.cam,nextCamera=chaseCam(0)`);
+ assert.equal(run('mode'),'flight');assert.ok(run('dist(exitCamera.eye,nextCamera.eye)')<1e-8,view);assert.ok(run('exitCamera.basis.every((v,i)=>dist(v,nextCamera.basis[i])<1e-8)'),view);assert.equal(run('exitCamera.fov'),run('nextCamera.fov'));
+ }
+});

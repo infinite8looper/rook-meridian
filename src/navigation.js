@@ -96,7 +96,12 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;s
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,q/.45)));
- f.cam=camera.eye.slice();renderWorld(camera,true);resizeOverlay();
+ if(s.kind==='launch'){
+  // Departure fades in from the berth directly into the selected flight view.
+  // Keep its camera and cockpit overlay through the manual-flight handoff.
+  f.cam=ideal.slice();f.fov=1.05;camera=chaseCam(0);
+ }
+ f.cam=camera.eye.slice();renderWorld(camera,s.kind==='dock');const [w,h]=resizeOverlay();if(s.kind==='launch')paintPilot(w,h);
  transitionCover(s.kind==='dock'?smoothStep(clamp((q-.78)/.22,0,1)):1-smoothStep(Math.min(1,q/.22)));
  if(q>=1)finishApproach();
 }

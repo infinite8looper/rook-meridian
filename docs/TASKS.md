@@ -308,3 +308,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add actual cargo recovery and visible WebGL pixel-change assertions to browser smoke.
 - [x] Sample docking start/midpoint/late frames and verify full-viewport handoff cover.
 - [ ] Inspect full-speed docking/launch motion, cockpit/turret effects and Canvas fallback.
+
+## Departure view continuity
+
+- [x] Inspect near-camera tractor tethers in cockpit and rear-facing turret views.
+- [x] Remove the launch-to-cockpit camera jump; maintain the selected flight view and cockpit overlay during departure.
+- [x] Verify launch camera handoff eye, orientation and field of view across chase/cockpit/turret modes.

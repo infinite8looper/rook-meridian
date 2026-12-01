@@ -32,3 +32,7 @@ Chrome WebGL captures at 1440 × 900 now confirm:
 ![Four-family beam comparison fixture](screenshots/beam-families.png)
 
 Cockpit/turret views, near-camera beam clipping in live flight, Canvas fallback, launch motion and full-speed transition smoothness still need separate visual verification.
+
+## Cockpit and turret follow-up
+
+Near-camera tractor fixtures were inspected in cockpit and rear-facing turret views; both retain a visible tether. A cockpit departure exposed an 18.59-world-unit camera jump from the external approach camera to the normal cockpit camera. Departure now uses the selected flight view throughout, including the cockpit overlay. The same live-browser measurement is now zero. Automated checks verify matching eye, orientation and field of view at launch handoff for chase, cockpit and turret views. Full-speed animation assessment and Canvas fallback remain open.
