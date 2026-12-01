@@ -10,6 +10,12 @@ The public release immediately preceding this session was `c57cbc1`. The rebuilt
 
 The December 1 releases cover forward motion through the Frostline gate, alignment from either face, ship-specific instrumented cockpits, fixed civilian docking corridors and close-range planet textures. The gate uses its physical plane normal, matches the chase camera to the final run, and reveals the fog at the threshold. The ship, fitted equipment and exhaust remain visible during transit. The six-second clip in the README is an actual in-game capture.
 
+## Regional combat checkpoint
+
+Patrol hulls and gun banks now use the local market and system security. Generic contract opponents use the same regional equipment and armor budget. In the classic campaign, later military encounters have a minimum gun tier. Named formations retain their authored ships and objectives. Enemy shots use their mounted weapon’s speed, and shields and exposed hull take their respective weapon yields. Firing at a nearby hostile fighter can draw it off a protected ship or installation for six seconds.
+
+In Chrome on Pilot difficulty, the Waylark beat a solo opening-system raider with its Writ Mk I. In the Bellwether pressure-lock defense, the Banneret with a Dublin gun bank finished with 197/197 hull after spending one battery. The Waylark finished with 56/100 hull and used all five batteries. Both ships used their starting missile stock. These are single runs. Continue the campaign playthrough with one saved pilot to check larger groups, escape attempts and escort survival at each rank and difficulty.
+
 ## Work queue
 
 1. Verify each ship’s cockpit fit, legibility, animated controls, radio and instrument pages during flight, combat, docking and launch. Verify the perspective fit on both renderers and across window sizes. Continue matching the quality of the opening art in exterior models, materials, moving equipment, animations, HUD and menus.

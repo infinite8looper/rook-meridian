@@ -65,7 +65,7 @@ function passageActor(role,name,model,pos,hull,options={}){
  const s=passageState();if(s.lost.includes(role))return;
  const existing=passageShip(role);if(existing)return existing;
  const carrier=role==='lead'||role==='wing',foe=role.startsWith('raider');
- const e=foe?makeEnemy(pos,true,options.passSlot,{enemyName:name}):add('traffic',name,pos,{mission:true,scale:carrier?(role==='lead'?19:16):3,r:carrier?39:7});
+ const e=foe?makeEnemy(pos,true,options.passSlot,{enemyName:name,model}):add('traffic',name,pos,{mission:true,scale:carrier?(role==='lead'?19:16):3,r:carrier?39:7});
  Object.assign(e,{passageRole:role,model,maxHealth:hull,health:hull,shield:carrier?120:45,passageFoe:foe,
   faction:foe?'Liberty Rogues':carrier?'Universal Shipping':'Liberty Navy',yaw:1.4,...options,...s.poses[role]});
  return e;

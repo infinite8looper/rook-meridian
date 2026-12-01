@@ -7,6 +7,12 @@ function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p
 function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
  for(let e of world.filter(c=>c.kind==='traffic')){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
+ if(!e.mission&&U.ships[mi]){
+  const tier=regionalCombatProfile().tier;
+  if(!patrol)e.fitClass=Math.max(1,tier-2);
+  const difficulty=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
+  fitRegionalFighter(e,U.ships[mi],difficulty,turns);
+ }
  if(turns>=2&&random()>(.24+.76*l.traffic))e.dead=true;e.scale=U.ships[mi]?.role==='Freighter'?4.8:2.8;e.personality=patrol?'patrol':'merchant';turns++}
  for(let e of world.filter(c=>c.kind==='rock'&&!c.good)){let ores=l.ores||['Scrap Metal'];e.good=ores[(e.model+Math.floor(random()*ores.length))%ores.length]}
  world=world.filter(e=>!e.dead);

@@ -102,7 +102,10 @@ test('gun purchase mutation cannot bypass reputation restriction',()=>{const run
 test('owned hardware and guns remain refittable after standing falls',()=>{const run=game();run(`mode='station';p.ship=4;p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.hardware.shield='balanced';p.rep[portOwner(p.port)]=-100;let before=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),true);assert.equal(run('p.credits===before'),true);assert.equal(run('refitBank(0,0)'),true);});
 test('contract acceptance enforces rank and employer standing before departure',()=>{const run=game();run(`let job={title:'Restricted',rankRequired:40,employer:'Ageira Technologies',system:p.system,reward:1,steps:[{kind:'scan',text:'Scan'}]};let previousMode=mode;startMission('job',0,job)`);assert.equal(run('p.mission'),null);assert.equal(run('mode===previousMode'),true);run(`p.rank=40;p.rep['Ageira Technologies']=-1;startMission('job',0,job)`);assert.equal(run('p.mission'),null);run(`p.rep['Ageira Technologies']=0;startMission('job',0,job)`);assert.equal(run('p.mission.def.title'),'Restricted');});
 test('every refreshed board includes a rank-one assignment',()=>{const run=game();assert.equal(run(`(()=>{p.port=sys().base;for(boardSeed=0;boardSeed<100;boardSeed++)if(!jobs().some(job=>job.rankRequired===1))return false;return true})()`),true);});
-for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();run(`p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
+for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
+ // This walkthrough fast-forwards world and dialogue handlers without flying or
+ // servicing the pilot. Separate flight tests exercise incoming fire and death.
+ run(`takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===2)p.rank=5;
  if(p.slot==='classic'&&chapter===3)p.rank=7;
@@ -188,6 +191,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
+  // Clear unrelated hostile traffic before fast-forwarding an authored encounter.
+  for(const contact of world.filter(e=>!e.mission&&isHostile(e)))hurt(contact,1e5,1e5,'laser',false);
   if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
   const before=p.mission.step;
   if(stage.kind==='meet'){flight.pos=objective.pos.slice();for(let i=0;i<330&&step()?.kind==='meet';i++)updateLocalWorld(.1)}else if(stage.kind==='incident'){
@@ -211,7 +216,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
    if(step()?.kind==='assault')throw Error('Torpedo run stalled');
   }else if(['sweep','relief','search','statement'].includes(stage.kind)){
-    for(let i=0;i<500&&step().kind===stage.kind;i++){flight.pos=obj().pos.slice();updateLocalWorld(.1)}
+    for(let i=0;i<500&&step().kind===stage.kind;i++){flight.pos=V.add(obj().pos,[35,25,-50]);updateLocalWorld(.1)}
   }else if(stage.kind==='rescue'){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
@@ -272,6 +277,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
+    for(const foe of world.filter(e=>e.pursuer!==undefined&&!e.dead))hurt(foe,1e5);
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
@@ -915,7 +921,7 @@ test('remote, docked and transit scans cannot reveal changed manifests',()=>{
 
 test('NPC gun banks match hull mount count and scanned weapons match emitted projectiles',()=>{
  const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;e.gunIndex=0;localProfile.gunCatalog=[0,1];e.yaw=Math.PI;flight.pos=[0,0,0];scanShip(e);fireNpcGuns(e,[0,0,-1],null)`);
- assert.equal(run('bolts.length'),run('U.ships[0].mounts'));assert.equal(run('JSON.stringify(bolts.map(b=>b.weaponIndex))'),run('JSON.stringify(e.scanReport.weapons.map(m=>m.index))'));assert.equal(run('new Set(bolts.map(b=>b.pos.join())).size'),run('bolts.length'));assert.ok(Math.abs(run('bolts.reduce((n,b)=>n+b.damage,0)')-run('5.5+Math.min(p.chapter,9)*.35'))<1e-9);
+ assert.equal(run('bolts.length'),run('U.ships[0].mounts'));assert.equal(run('JSON.stringify(bolts.map(b=>b.weaponIndex))'),run('JSON.stringify(e.scanReport.weapons.map(m=>m.index))'));assert.equal(run('new Set(bolts.map(b=>b.pos.join())).size'),run('bolts.length'));assert.ok(Math.abs(run('bolts.reduce((n,b)=>n+b.damage,0)')-run('e.scanReport.weapons.reduce((sum,m)=>sum+npcSalvoDamage(e,U.guns[m.index],e.scanReport.weapons.length),0)'))<1e-9);
 });
 test('NPC beam mounts emit visible beams and respect nearest obstruction without hitting their source',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15,scale:7});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
@@ -2968,4 +2974,69 @@ test('a pilot departure waits on the pad for earlier traffic and leaves ahead of
  assert.equal(run('earlier.npcPort.phase'),'approach');assert.equal(run('later.npcPort.phase'),'queue');
  run('updatePortDeparture(earlier.npcPort.duration+.01)');
  assert.equal(run('flight.sequence.kind'),'launch');assert.equal(run('later.npcPort.phase'),'queue');
+});
+
+test('patrol and contract equipment follow the regional market and survive player upgrades at fixed strength',()=>{
+ const run=game();
+ function encounter(system,upgraded,mission){
+  return JSON.parse(run(`(()=>{p=newPilot('free');p.system=${JSON.stringify(system)};spawnLocal();enterFlight();
+   if(${upgraded}){p.ship=U.ships.length-1;p.gun=U.guns.length-1;p.up.armor=5;p.up.shield=5}
+   if(${mission})p.mission={source:'job',def:{targetFaction:'Test raiders'}};
+   entityId=9000;Math.random=seeded('regional patrol');const e=makeEnemy([0,0,400],${mission});
+   const guns=npcWeaponMounts(e).map(m=>U.guns[m.index].tier);
+   return JSON.stringify({tier:npcCombatTier(e),model:e.model,hull:e.health,shield:e.shield,guns,cap:U.ships[e.model].weaponClass});
+  })()`));
+ }
+ for(const mission of [false,true]){
+  const inner=encounter('New York',false,mission),frontier=encounter('Omicron Alpha',false,mission);
+  assert.deepEqual(inner,encounter('New York',true,mission));
+  assert.deepEqual(frontier,encounter('Omicron Alpha',true,mission));
+  assert.ok(frontier.tier>inner.tier&&frontier.hull>inner.hull);
+  for(const fleet of [inner,frontier])assert.ok(fleet.guns.every(tier=>tier<=fleet.cap&&tier<=fleet.tier));
+ }
+});
+
+test('a live raider fires its fitted bolts at rated speed and can break shields and damage the pilot',()=>{
+ const run=game();run(`p.system='Dublin';spawnLocal();enterFlight();world=[];bolts=[];
+  Math.random=seeded('patrol-check');flight.pos=[0,0,0];flight.vel=[0,0,0];flight.throttle=0;
+  spawnClock=1e6;let en=makeEnemy([0,0,450]);en.retaliating=true;
+  const initial=p.hull;let fired=false,collapsed=false;
+  for(let tick=0;tick<1200&&p.hull===initial;tick++){
+   updateFlight(1/40);collapsed||=p.shield===0;
+   for(const b of bolts){if(b.who==='enemy'&&b.weaponIndex!==undefined){
+    const spec=U.guns[b.weaponIndex];if(Math.abs(V.len(b.vel)-spec.projectileSpeed)>1e-6||Math.abs(b.ttl*spec.projectileSpeed-spec.range)>1e-6)throw Error('Incorrect bolt flight');fired=true;
+   }}
+  }`);assert.equal(run('fired&&collapsed&&p.hull<initial'),true);
+});
+
+test('hostile shots sweep a moving pilot, stop at their range, and apply shield and hull yields separately',()=>{
+ const run=game();
+ run(`world=[];flight.pos=[20,0,0];flight.direction=V.basis();p.shield=80;
+  const from=[0,0,-30],to=[0,0,30],start=[-20,0,0];
+  const shot={who:'enemy',damage:10,shieldDamage:30,ttl:1,weaponKind:'laser'};
+  let crossing=projectileImpact(shot,from,to,start);
+  let missed=projectileImpact(shot,from,to),expired=projectileImpact(shot,from,V.mix(from,to,.2),start,.2);
+  const initial=p.hull;applyProjectileImpact(shot,crossing);let shieldLoss=80-p.shield;
+  p.shield=0;let bare=projectileImpact(shot,from,to,start);applyProjectileImpact(shot,bare);`);
+ assert.equal(run('!!crossing?.player&&!!bare?.player&&!missed&&!expired'),true);
+ assert.ok(run('p.hull<initial&&shieldLoss>initial-p.hull'));
+});
+
+test('a capital battery attacking the pilot fires hostile rounds that can destroy the ship',()=>{
+ const run=game();run(`world=[];bolts=[];flight.pos=[0,0,0];flight.direction=V.basis();
+  const cruiser=add('enemy','Blockade cruiser',[0,0,220],{capital:true,model:35,scale:9,gunIndex:0,fire:0,yaw:Math.PI});
+  p.shield=0;p.hull=1;updateDefenseBattery(cruiser,flight,3);
+  const rounds=bolts.slice();for(const b of rounds)updateProjectile(b,b.ttl);`);
+ assert.equal(run("rounds.length===2&&rounds.every(b=>b.who==='enemy'&&Math.abs(V.len(b.vel)-U.guns[0].projectileSpeed)<1e-6)"),true);
+ assert.equal(run("mode==='dead'&&p.hull===0"),true);
+ run('respawn()');assert.equal(run("mode==='flight'&&p.hull===maxHull()&&p.shield===maxShield()"),true);
+});
+
+test('pressure-lock impacts damage Bellwether while its surrounding rock absorbs stray rounds',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',mission:{source:'story',index:5,step:3,n:0,wagerRevision:1,system:'Dublin'}});spawnLocal();enterFlight();setBellPhase('battle');
+  const mine=bellPort(),b=berthFrame(mine),initial=mine.health;
+  const shot={who:'enemy',damage:55,shieldDamage:55,ttl:1};
+  mine.shield=0;applyProjectileImpact(shot,{entity:mine,point:mine.pos});const rock=mine.health;
+  applyProjectileImpact(shot,{entity:mine,point:b.inside});`);
+ assert.equal(run('rock===initial&&mine.health===initial-55'),true);
 });

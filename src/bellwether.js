@@ -177,8 +177,14 @@ function detonateBellCharge(e){
  effect3D('detonation',e.pos,40);burst(e.pos,'#ffad61',22,36);soundAt('explosion',e.pos,{size:40});
  const range=dist(flight.pos,e.pos);if(range<115)takeHit(48*(1-range/115),'explosive');save();
 }
-function hitBellStation(e,damage,shield,kind,credit){
+function hitBellStation(e,damage,shield,kind,credit,point){
  if(!e.bellStation||bellLeg()!=='station'||bellState().phase!=='battle')return false;
+ // The outer rock absorbs stray rounds. The pressure lock and its machinery
+ // are exposed along the short passage from the mouth to the inner doors.
+ if(point){
+  const frame=berthFrame(e);
+  if(segmentGap(frame.mouth,frame.inside,point)>.58*frame.scale){burst(point,'#b5a58d',3,12);return true}
+ }
  hurt(e,damage,shield,kind,credit);return true;
 }
 function bellLeg(){return step()?.bellFlight}
@@ -265,8 +271,10 @@ function bellObjective(){
 function selectBell(){const e=bellObjective();if(e)focusId=objectiveId=e.id}
 function bellRaiders(n,at,heavy=false,basis=V.basis()){
  const phase=bellState().phase,key=phase==='challenge'?'battle':phase;
- if(heavy)bellActor(key+'-gun','Directorate interdiction gunboat',35,mountToWorld([210,35,260],at,basis,1),520,{bellFoe:true,gunboat:true,capital:true,blockadeFoe:true,scale:13,r:30,gunIndex:reliefGunIndex()});
- for(let i=0;i<n;i++)bellActor(key+'-'+i,'Directorate interceptor '+(i+1),15,mountToWorld([(i%3-1)*150,i%2?70:-50,120+i*88],at,basis,1),112,{bellFoe:true,bellSlot:i});
+ const tier=regionalCombatProfile().tier,hull=U.ships[15],guns=localCombatGuns({mission:true},hull);
+ const armor=Math.round(hull.hull*(.60+.055*tier)),shield=Math.round(hull.shield*(.45+.05*tier));
+ if(heavy)bellActor(key+'-gun','Directorate interdiction gunboat',35,mountToWorld([210,35,260],at,basis,1),520+45*tier,{bellFoe:true,gunboat:true,capital:true,blockadeFoe:true,scale:13,r:30,gunIndex:reliefGunIndex()});
+ for(let i=0;i<n;i++)bellActor(key+'-'+i,'Directorate interceptor '+(i+1),15,mountToWorld([(i%3-1)*150,i%2?70:-50,120+i*88],at,basis,1),armor,{bellFoe:true,bellSlot:i,shield,gunIndex:guns[i%guns.length]});
 }
 function buildBell(){
  const s=bellState(),m=p.mission,base=s.leg==='inbound'?world.find(e=>e.kind==='hole'&&e.destination==='Dublin')?.pos||flight.pos:bellPosition;
@@ -277,12 +285,12 @@ function buildBell(){
    if(s.station)[bellPort().health,bellPort().shield]=s.station;
    const frame=berthFrame(bellPort());
    bellRaiders(5,mountToWorld([-150,70,370],frame.mouth,frame.basis,1),true,frame.basis);
-   for(let i=0;i<3;i++)bellActor('mine'+i,'Pike’s mine watch '+(i+1),26,V.add(bellPosition,[i*110-100,45,-140]),250);
+   for(let i=0;i<3;i++)bellActor('mine'+i,'Pike’s mine watch '+(i+1),27,V.add(bellPosition,[i*110-100,45,-140]),160,{gunSlots:2,turretSlots:0,fitClass:2});
   }
  }else{
   bellActor('quill','Quill · Long Measure',41,V.add(base,[180,60,-200]),950,{hullIndex:U.ships.findIndex(ship=>ship.model===41),health:m.quillHull??950,r:16,scale:4.5});
   for(const [i,name] of ['Orla Pike','Pike’s second escort','Bellwether tail guard'].entries())if(!m.lostWatch?.includes(i))
-   bellActor('pike'+i,name,26,V.add(base,[[ -130,80,-60],[120,80,-60],[20,-40,-200]][i]),320);
+   bellActor('pike'+i,name,27,V.add(base,[[ -130,80,-60],[120,80,-60],[20,-40,-200]][i]),200,{gunSlots:2,turretSlots:0,fitClass:2});
   if(s.phase==='ambush'){bellShip('quill').driveOut=!s.pump;bellRaiders(5,s.contact,true)}
   if(s.phase==='screen')bellRaiders(3,V.add(bellHole().pos,[0,50,170]));
  }
@@ -324,6 +332,7 @@ function bellOpponent(e){
  const nearestAt=(a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos);
  if(!e.bellFoe)return e.bellRole==='quill'?null:bellFoes().filter(q=>dist(q.pos,e.pos)<800).sort(nearestAt)[0];
  if(e.gunboat||e.bellSlot%3===2)return bellShip('quill')||bellPort();
+ if(e.bellSlot%3===1)return world.filter(q=>!q.dead&&!q.docked&&q.bellRole&&!q.bellFoe&&q.bellRole!=='quill'&&dist(q.pos,e.pos)<850).sort(nearestAt)[0]||null;
  return null;
 }
 function moveBell(e,dt){

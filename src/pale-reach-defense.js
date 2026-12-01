@@ -133,12 +133,13 @@ function defenseMount(e,i){
 function updateDefenseBattery(e,victim,dt){
  e.fire=(e.fire??1)-dt;e.batteries??=[];
  const weapon=U.guns[e.gunIndex],damage=e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
- const ready=e.fire<=0&&dist(e.pos,victim.pos)<750;
+ const ready=e.fire<=0&&dist(e.pos,victim.pos)<weapon.range;
  for(let i=0;i<2;i++){
-  const {b,anchor}=defenseMount(e,i),desired=V.unit(V.sub(victim.pos,anchor));
+  const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
+  const desired=V.unit(V.sub(lead,anchor));
   const axis=e.batteries[i]=V.unit(V.mix(e.batteries[i]||b[2],desired,1-Math.exp(-dt*2.7)));
   if(!ready||V.dot(desired,axis)<.96)continue;
-  const pos=V.add(anchor,V.mul(axis,e.scale*.45+2));launchBolt(pos,V.mul(axis,weapon.projectileSpeed*.42),{who:e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:3,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
+  const pos=V.add(anchor,V.mul(axis,e.scale*.45+2));launchBolt(pos,V.mul(axis,weapon.projectileSpeed),{who:victim===flight||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
   e.batteryFlash=simTime;
  }
  if(ready)e.fire=e.gunboat?2.1:3.1;

@@ -39,7 +39,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
- if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true))return;
+ if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true,end))return;
  if(hit?.kind==='mine')detonateMine(hit);
  if(hit?.contraband)damageContraband(hit,spec.damage);
  if(hit?.kind==='lane')damageLane(hit,spec.damage);

@@ -102,7 +102,7 @@ function buildIsarCombatShips(state) {
   const center=V.add(isarSite(),V.mul(isarVector,isarImpact*3.4));
   function fighter(key, name, position, model, enemy){
     if(state.losses.includes(key))return;
-    const e=enemy?makeEnemy(position,true,Number(key.slice(-1)),{enemyName:name}):
+    const e=enemy?makeEnemy(position,true,Number(key.slice(-1)),{enemyName:name,model}):
       add('traffic',name,position,{mission:true,model,r:7,scale:3,health:110,maxHealth:110,shield:40,fire:1});
     e.model=model;e.isarKey=key;e.isarFoe=enemy;e.isarAlly=!enemy;
     if(state.ships[key])Object.assign(e,state.ships[key]);
