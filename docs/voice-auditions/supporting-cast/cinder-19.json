@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1927596279,
+  "record": {
+    "key": "Cinder 19\nFire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "line": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "speaker": "Cinder 19",
+    "text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    },
+    "audition_seed": 1927596279
+  }
+}

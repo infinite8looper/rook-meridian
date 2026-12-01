@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2099769456,
+  "record": {
+    "key": "Slate Lead\nThe east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "line": "The east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "speaker": "Slate Lead",
+    "text": "The east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "audition_seed": 2099769456
+  }
+}

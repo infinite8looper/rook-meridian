@@ -6,9 +6,11 @@ for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(co
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
 const convoy=vm.runInNewContext(fs.readFileSync('src/foundry-convoy.js','utf8')+'\nObject.values(foundryDialogue)');
+const patrol=vm.runInNewContext(fs.readFileSync('src/patrol-sweep.js','utf8')+'\nObject.values(patrolRadio)');
+for(const st of ClassicStory[0].steps){add(st.distress);add(st.reinforcement)}
 const replies=vm.runInNewContext(fs.readFileSync('src/foundry-patrol.js','utf8')+
   "\nObject.values(wardReplies).flatMap(r=>[[r.speaker||'Ward',r.answer],['Ward',r.callback]])");
-for(const [speaker,line] of [...convoy,...replies])add(line,speaker);
+for(const [speaker,line] of [...convoy,...replies,...patrol])add(line,speaker);
 const opening=vm.runInNewContext(fs.readFileSync('src/hearth-recruitment.js','utf8')+
   '\n[...hearthMeetings.bar,...hearthMeetings.outfit,...Object.values(hearthCounterLines),'+
   '...Object.values(hearthConcerns).flatMap(c=>[[\'Kade\',c.answer],[\'Kade\',c.returnLine],[\'Kade\',c.callback]])]');

@@ -3,6 +3,7 @@ function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};co
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
 function damageEscort(e,damage){if(!e||e.dead||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);sound('explosion');
+ if(e.patrolRole){patrolLoss(e);return true}
  if(e.freightSlot!==undefined){loseFoundryShip(e);return true}
  if(e.rescue){resetRescue();return true}
  if(e.mission&&step()?.kind==='escort'){

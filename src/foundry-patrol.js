@@ -57,7 +57,7 @@ function buildRescue(stage) {
   const mission = p.mission;
   const craft = add('escort', stage.targetName, V.add(pos, [0,0,mission.rescueDistance || 0]), {
     model: stage.model, scale: stage.scale, r: stage.radius, mission: true,
-    rescue: true, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
+    rescue: true, prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
     vel: [0, 0, 0], yaw: 0
   });
   if (mission.rescueEngaged) return spawnRescueWave(stage, craft);
@@ -65,14 +65,21 @@ function buildRescue(stage) {
 }
 
 function spawnRescueWave(stage, craft) {
-  const n = p.mission.n;
-  const end = stage.waveEnds.find(limit => limit > n);
+  const m=p.mission,end=stage.waveEnds.find(limit=>limit>m.n);
+  const contacts=m.rescueContacts??=Object.fromEntries(Array.from({length:m.n},(_,i)=>[i,{lost:true}]));
   let first;
-  for (let i = n; i < end; i++) {
-    const offset = [Math.cos(i * 2.4) * 270, 55 + i * 7, Math.sin(i * 2.4) * 270];
-    const enemy = makeEnemy(V.add(craft.pos, offset), true, i, stage);
-    enemy.rescueAttacker = true;
-    first ??= enemy;
+  for(let i=0;i<end;i++){
+    const recorded=contacts[i];if(recorded?.lost)continue;
+    const inbound=i>=stage.waveEnds[0],angle=i*2.4+(inbound?.6:0);
+    const radius=(inbound?870:420)+(i%3)*80;
+    const offset=[Math.cos(angle)*radius,75+(i%3)*45,Math.sin(angle)*radius];
+    const enemy=makeEnemy(V.add(craft.pos,offset),true,i,stage);
+    const difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
+    const hull=U.ships[i%3===1?28:27];
+    enemy.model=hull.model;enemy.maxHealth=enemy.health=hull.hull*difficulty;enemy.shield=hull.shield*difficulty;
+    enemy.yaw=Math.atan2(-offset[0],-offset[2]);enemy.rescueAttacker=true;enemy.rescueSlot=i;
+    if(recorded)Object.assign(enemy,recorded);
+    first??=enemy;
   }
   return first;
 }
@@ -92,7 +99,9 @@ function updateRescueCraft(craft, range, dt) {
 }
 
 function resetRescue() {
+  if(step().patrol){restartPatrol('Rescue failed');return}
   p.mission.n = 0;
+  delete p.mission.rescueContacts;
   delete p.mission.rescueHull;
   delete p.mission.rescueEngaged;
   delete p.mission.rescueDistance;
@@ -103,8 +112,18 @@ function resetRescue() {
 
 function releasePatrolShip(craft, stage) {
   // Hand the survivor back to civilian flight so it can reach a real berth.
+  if(craft.rescue&&stage.survivor){
+    p.mission.patrol.survivor={pos:craft.pos.slice(),health:craft.health};
+    craft.patrolRole='kestrel';craft.rescue=false;craft.vel=[0,0,0];
+    return;
+  }
   if (craft.rescue && !stage.speed) {
-    craft.mission = craft.rescue = false;
+    if(stage.prison){
+      p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health};
+      craft.patrolRole='cinder';
+    }
+    craft.mission = !!stage.prison;
+    craft.rescue = false;
     craft.awaitingRepair = true;
     return;
   }

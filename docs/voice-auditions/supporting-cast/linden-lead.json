@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3844939352,
+  "record": {
+    "key": "Linden Lead\nUnderstood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us.",
+    "line": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us.",
+    "speaker": "Linden Lead",
+    "text": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Linden Lead",
+      "slot": 1272129824,
+      "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
+    },
+    "audition_seed": 3844939352
+  }
+}

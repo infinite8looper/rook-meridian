@@ -223,10 +223,10 @@
     }
   },
   {
-    "key": "Ward\nKade has four wings out looking. A prison transport just broke radio silence. Come with me.",
-    "line": "Kade has four wings out looking. A prison transport just broke radio silence. Come with me.",
+    "key": "Ward\nFour wings are checking the approaches. Join us on the near sweep, Rook.",
+    "line": "Four wings are checking the approaches. Join us on the near sweep, Rook.",
     "speaker": "Ward",
-    "text": "Kade has four wings out looking. A prison transport just broke radio silence. Come with me.",
+    "text": "Four wings are checking the approaches. Join us on the near sweep, Rook.",
     "profile": {
       "names": [
         "Daniel",
@@ -240,10 +240,77 @@
     }
   },
   {
-    "key": "Ward\nRepairs are inbound. Leave a wing on the transport. There’s another call at the edge of the field.",
-    "line": "Repairs are inbound. Leave a wing on the transport. There’s another call at the edge of the field.",
+    "key": "Ward\nWe have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.",
+    "line": "We have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.",
     "speaker": "Ward",
-    "text": "Repairs are inbound. Leave a wing on the transport. There’s another call at the edge of the field.",
+    "text": "We have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nRadar’s clear. Cinder, how many people still need to come off that ship?",
+    "line": "Radar’s clear. Cinder, how many people still need to come off that ship?",
+    "speaker": "Ward",
+    "text": "Radar’s clear. Cinder, how many people still need to come off that ship?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nYour lead, Rook. Sweep the broken towers on the far edge of the field.",
+    "line": "Your lead, Rook. Sweep the broken towers on the far edge of the field.",
+    "speaker": "Ward",
+    "text": "Your lead, Rook. Sweep the broken towers on the far edge of the field.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kestrel Four\nAnybody on patrol frequency? I’m outbound from the cloud with five ships behind me. I can’t turn toward home.",
+    "line": "Anybody on patrol frequency? I’m outbound from the cloud with five ships behind me. I can’t turn toward home.",
+    "speaker": "Kestrel Four",
+    "text": "Anybody on patrol frequency? I’m outbound from the cloud with five ships behind me. I can’t turn toward home.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Kestrel Four",
+      "slot": 3331409608,
+      "direction": "A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses."
+    }
+  },
+  {
+    "key": "Ward\nFour, the fighters are clear. Where are the other three ships from your patrol?",
+    "line": "Four, the fighters are clear. Where are the other three ships from your patrol?",
+    "speaker": "Ward",
+    "text": "Four, the fighters are clear. Where are the other three ships from your patrol?",
     "profile": {
       "names": [
         "Daniel",
@@ -4439,6 +4506,55 @@
     }
   },
   {
+    "key": "Cinder 19\nFire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "line": "Fire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "speaker": "Cinder 19",
+    "text": "Fire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Ward\nSecond flight at the stern! Stay between their guns and those dark windows.",
+    "line": "Second flight at the stern! Stay between their guns and those dark windows.",
+    "speaker": "Ward",
+    "text": "Second flight at the stern! Stay between their guns and those dark windows.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kestrel Four\nI lost the others in the cloud. The canopy won’t seal. I can still send you our last fix.",
+    "line": "I lost the others in the cloud. The canopy won’t seal. I can still send you our last fix.",
+    "speaker": "Kestrel Four",
+    "text": "I lost the others in the cloud. The canopy won’t seal. I can still send you our last fix.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Kestrel Four",
+      "slot": 3331409608,
+      "direction": "A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses."
+    }
+  },
+  {
     "key": "Alder\nRoll call. Alder, Rowan, Larch. Second watch, take the board.",
     "line": "Roll call. Alder, Rowan, Larch. Second watch, take the board.",
     "speaker": "Alder",
@@ -4652,6 +4768,222 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Slate Lead\nThe east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "line": "The east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "speaker": "Slate Lead",
+    "text": "The east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Ward\nKeep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.",
+    "line": "Keep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.",
+    "speaker": "Ward",
+    "text": "Keep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Cinder 19\nPatrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+    "line": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+    "speaker": "Cinder 19",
+    "text": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Cinder 19\nWe got everyone out of the stern. You see that row of dark windows? There’s no air behind them.",
+    "line": "We got everyone out of the stern. You see that row of dark windows? There’s no air behind them.",
+    "speaker": "Cinder 19",
+    "text": "We got everyone out of the stern. You see that row of dark windows? There’s no air behind them.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Cinder 19\nFoundry has a tender on the way. Their fitter wants us dead still until she clamps on.",
+    "line": "Foundry has a tender on the way. Their fitter wants us dead still until she clamps on.",
+    "speaker": "Cinder 19",
+    "text": "Foundry has a tender on the way. Their fitter wants us dead still until she clamps on.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Cinder 19",
+      "slot": 3566870335,
+      "direction": "A working ship captain in her forties, a low and clear American voice. Quick breath under pressure, restrained urgency, precise about the people depending on her."
+    }
+  },
+  {
+    "key": "Ward\nLinden, stay with the transport. Rook, take the next sweep. I’ll watch your tail.",
+    "line": "Linden, stay with the transport. Rook, take the next sweep. I’ll watch your tail.",
+    "speaker": "Ward",
+    "text": "Linden, stay with the transport. Rook, take the next sweep. I’ll watch your tail.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nThe pirates wanted that prison ship badly. A fighter can’t carry that many prisoners. They must have a place to put them close by.",
+    "line": "The pirates wanted that prison ship badly. A fighter can’t carry that many prisoners. They must have a place to put them close by.",
+    "speaker": "Ward",
+    "text": "The pirates wanted that prison ship badly. A fighter can’t carry that many prisoners. They must have a place to put them close by.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nHold on. There’s somebody keying a transmitter. Three short taps, then nothing.",
+    "line": "Hold on. There’s somebody keying a transmitter. Three short taps, then nothing.",
+    "speaker": "Elias Rook",
+    "text": "Hold on. There’s somebody keying a transmitter. Three short taps, then nothing.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kestrel Four\nLead went into the cloud first. I saw her running lights wink out. Two and Three turned back for her and I lost them both on scope.",
+    "line": "Lead went into the cloud first. I saw her running lights wink out. Two and Three turned back for her and I lost them both on scope.",
+    "speaker": "Kestrel Four",
+    "text": "Lead went into the cloud first. I saw her running lights wink out. Two and Three turned back for her and I lost them both on scope.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Kestrel Four",
+      "slot": 3331409608,
+      "direction": "A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses."
+    }
+  },
+  {
+    "key": "Ward\nCan you give me a bearing from the last good return? We can send another wing.",
+    "line": "Can you give me a bearing from the last good return? We can send another wing.",
+    "speaker": "Ward",
+    "text": "Can you give me a bearing from the last good return? We can send another wing.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kestrel Four\nI’ve still got the recorder. Take the fix straight off it. I don’t trust myself to read those numbers twice.",
+    "line": "I’ve still got the recorder. Take the fix straight off it. I don’t trust myself to read those numbers twice.",
+    "speaker": "Kestrel Four",
+    "text": "I’ve still got the recorder. Take the fix straight off it. I don’t trust myself to read those numbers twice.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Kestrel Four",
+      "slot": 3331409608,
+      "direction": "A woman in her thirties, mid register, even Pacific Northwest English. A focused pilot controlling her breathing, easy consonants and conversational pauses."
+    }
+  },
+  {
+    "key": "Elias Rook\nWe have it, Four. Linden’s on the near side if you need somebody to talk you down.",
+    "line": "We have it, Four. Linden’s on the near side if you need somebody to talk you down.",
+    "speaker": "Elias Rook",
+    "text": "We have it, Four. Linden’s on the near side if you need somebody to talk you down.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Linden Lead\nUnderstood. Cinder, we’re on your port side. Give the deck crew a wave so they know it’s us.",
+    "line": "Understood. Cinder, we’re on your port side. Give the deck crew a wave so they know it’s us.",
+    "speaker": "Linden Lead",
+    "text": "Understood. Cinder, we’re on your port side. Give the deck crew a wave so they know it’s us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Linden Lead",
+      "slot": 1272129824,
+      "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
     }
   },
   {

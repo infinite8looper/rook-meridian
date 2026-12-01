@@ -3,7 +3,7 @@
 function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
  for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lane','hazard','mine'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
-  const hit=e.kind==='lane'?laneRayHit(from,axis,e):raySphere(from,axis,e.pos,e.r+margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
+  const hit=entityRayHit(from,axis,e,margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
  }
  if(b.who==='enemy'){const hit=raySphere(from,axis,flight.pos,6.5);if(hit!==null&&hit<=length&&hit<best)nearest={player:true,point:V.add(from,V.mul(axis,hit))}}
  return nearest;

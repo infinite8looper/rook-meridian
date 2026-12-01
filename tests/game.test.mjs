@@ -127,6 +127,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     updateLocalWorld(1/60);
    }
    if(step()?.kind==='assault')throw Error('Torpedo run stalled');
+  }else if(['sweep','relief','search','statement'].includes(stage.kind)){
+    for(let i=0;i<500&&step().kind===stage.kind;i++){flight.pos=obj().pos.slice();updateLocalWorld(.1)}
   }else if(stage.kind==='rescue'){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
@@ -698,6 +700,8 @@ test('the Foundry payment and conversation survive reload and change the next br
  run("launch()");assert.equal(run('mode'),'station');
  run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
  assert.ok(run('wardLogEntry().includes(wardReplies.crew.answer)'));assert.equal(run('p.wardReply'),'crew');assert.equal(run('mode'),'flight');
+ assert.equal(run('step().kind'),'sweep');
+ run("while(step().kind==='sweep'){flight.pos=obj().pos.slice();updateLocalWorld(.1)}");
  assert.equal(run('step().kind'),'rescue');
  run("let rescue=obj();flight.pos=V.add(rescue.pos,[0,0,-500]);updateLocalWorld(.01);damageEscort(rescue,37);let enemy=obj();hurt(enemy,9999);stored=JSON.stringify(p);startPilot('classic')");
  assert.equal(run('world.find(e=>e.rescue).health'),143);
@@ -866,4 +870,74 @@ test('both Hearth recruitment conversations survive reload and lead to a docked 
   run("startMission('story',1)");
   assert.ok(run(`cinema.frames.some(f=>f.speaker==='Kade'&&f.line===hearthConcerns['${concern}'].callback)`));
  }
+});
+
+test('the patrol diverts together, keeps Linden with Cinder, and waits for the survivor’s recorder',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ const stages=allStory()[0].steps;
+ p.mission={source:'story',index:0,step:stages.findIndex(x=>x.kind==='sweep'),n:0,system:p.system,foundryRevision:3};
+ buildStage(false);let ward=obj(),start=ward.pos.slice();flight.pos=V.add(start,[0,1300,0]);updatePatrol(step(),50);
+ let waited=!p.mission.patrol.met;flight.pos=start.slice();updatePatrol(step(),.1);
+ for(let i=0;i<460&&step().kind==='sweep';i++){flight.pos=ward.pos.slice();updateLocalWorld(.1)}
+ let craft=obj(),guard=patrolActor('linden'),wingman=patrolActor('lindenTwo');
+ flight.pos=V.add(craft.pos,[0,30,-190]);updateLocalWorld(.01);hurt(wingman,9999,9999,undefined,false);
+ damageEscort(craft,32);while(step().prison)hurt(obj(),9999);
+ flight.pos=V.add(craft.pos,[0,0,-1500]);updatePatrol(step(),50);
+ let waitedForReport=!p.mission.patrol.reportTime;
+ flight.pos=V.add(craft.pos,[0,30,-100]);
+ for(let i=0;i<250;i++)updateLocalWorld(.1);
+ let savedHull=craft.health,tender=patrolActor('tender'),positions=[tender.pos.slice(),guard.pos.slice(),ward.pos.slice()];
+ savePatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ `);
+ assert.ok(run('waited&&waitedForReport&&dist(positions[2],start)>700'));
+ assert.ok(run("step().kind==='relief'&&patrolActor('cinder').health===savedHull&&savedHull>0&&savedHull<=148&&!patrolActor('lindenTwo')"));
+ assert.ok(run("dist(patrolActor('tender').pos,positions[0])<.001&&dist(patrolActor('linden').pos,positions[1])<.001"));
+ run(`craft=patrolActor('cinder');ward=patrolActor('ward');flight.pos=V.add(craft.pos,[0,20,-80]);
+ while(step().kind==='relief')updateLocalWorld(.1);
+ const fix=obj();flight.pos=V.add(fix.pos,[0,1400,0]);
+ for(let i=0;i<480;i++)updateLocalWorld(.1);let neededFix=step().kind==='search';
+ flight.pos=fix.pos.slice();for(let i=0;i<80&&step().kind==='search';i++)updateLocalWorld(.1);
+ let kestrel=obj();flight.pos=V.add(kestrel.pos,[0,30,-150]);updateLocalWorld(.01);
+ while(step().kind==='rescue')hurt(obj(),9999);
+ let sameKestrel=kestrel===obj();for(let i=0;i<410&&step().kind==='statement';i++)updateLocalWorld(.1);`);
+ assert.ok(run("neededFix&&sameKestrel&&step().kind==='assault'&&kestrel.kind==='traffic'"));
+ assert.ok(run("dist(patrolActor('linden').pos,craft.pos)<180&&p.mission.patrol.serviced&&craft.health===180"));
+});
+
+test('prior convoy saves keep active rescue targets and the pad gains the new outbound sweep',()=>{
+ for(const [oldStep,landing,kind,name] of [[6,true,'sweep',undefined],[6,false,'rescue','Prison transport Cinder 19'],[7,false,'rescue','Kestrel Four'],[8,false,'assault',undefined],[9,false,'dock','Pittsburgh']]){
+  const run=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');p.port=${landing?"'Pittsburgh'":"null"};
+  p.mission={source:'story',index:0,step:${oldStep},n:0,system:p.system,foundryRevision:2,advancePaid:1500};
+  if(${landing})p.mission.landingBrief='alder';
+  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+  assert.equal(run('step().kind'),kind);assert.equal(run('step().targetName'),name);assert.equal(run('p.mission.advancePaid'),1500);
+ }
+});
+
+test('raider losses and damage reload by ship, and a lost command fighter retries the rescue checkpoint',()=>{
+ const run=game();run(`p=newPilot('classic');spawnLocal();enterFlight();const prison=allStory()[0].steps.findIndex(s=>s.prison);
+ p.mission={source:'story',index:0,step:prison,n:0,system:p.system,foundryRevision:3};
+ buildStage(false);flight.pos=V.add(obj().pos,[0,20,-400]);updateLocalWorld(.01);
+ let raiders=world.filter(e=>e.rescueAttacker);hurt(raiders[1],9999,9999,undefined,false);
+ raiders[0].health=83;raiders[0].shield=23;raiders[0].pass=V.add(raiders[0].pos,[230,120,80]);
+ const lastPos=raiders[0].pos.slice();savePatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const active=world.filter(e=>e.rescueAttacker);const survivor=active[0];
+ let center=world.find(e=>e.rescue),w=patrolActor('ward');
+ launchBolt(w.pos,[0,0,1],{source:w.id,victim:center.id});hurt(w,9999,9999,undefined,false);`);
+ assert.ok(run("active.length===1&&survivor.rescueSlot===0&&survivor.health===83&&survivor.shield===23&&dist(survivor.pos,lastPos)<.001&&!!survivor.pass"));
+ assert.ok(run("step().prison&&p.mission.n===0&&obj().rescue&&!p.mission.rescueContacts&&!bolts.some(b=>b.source===w.id)&&patrolActor('ward').health===120"));
+});
+
+test('Cinder has a narrow hittable stern, and hull repair needs the tender to reach the plating',()=>{
+ const run=game();run(`p=newPilot('classic');spawnLocal();enterFlight();const stages=allStory()[0].steps,prison=stages.find(s=>s.prison),pos=patrolAnchor(prison);
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.kind==='relief'),n:0,system:p.system,foundryRevision:3,patrol:{ships:{},reportTime:20,sweepTime:45,repairCalled:true,transport:{health:118,pos}}};
+ buildStage(false);let c=patrolActor('cinder'),t=patrolActor('tender');
+ let side=entityRayHit(V.add(pos,[20,30,0]),[0,-1,0],c),stern=entityRayHit(V.add(pos,[0,30,-28]),[0,-1,0],c);
+ let before=c.health;movePatrolActor(t,.1);let distant=c.health;
+ for(let i=0;i<2000&&!p.mission.patrol.repairTime;i++)movePatrolActor(t,.05);
+ let seam=prisonBreachPoint(c,V.basis(c.yaw,c.pitch)),nose=V.add(t.pos,V.mul(V.basis(t.yaw,t.pitch)[2],t.scale*2.1));
+ for(let i=0;i<380;i++)movePatrolActor(t,.05);`);
+ assert.equal(run('side'),null);assert.ok(run('stern>0&&before===distant&&dist(seam,nose)<2.7&&c.health>150&&p.mission.patrol.serviced'));
 });

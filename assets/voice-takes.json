@@ -2948,5 +2948,225 @@
     "text": "The mechanic brought me the Waylark\u2019s log. Saw your name under mine. He\u2019s stopped calling her my loaner.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2bf5afcaa9f70d4f1b92.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 737521610,
+    "speaker": "Cinder 19",
+    "text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "942ea9f0b2104e0ff708.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2486086128,
+    "speaker": "Cinder 19",
+    "text": "Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "6266a572907013ab1582.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1650894194,
+    "speaker": "Cinder 19",
+    "text": "We got everyone out of the stern. You see that row of dark windows? There\u2019s no air behind them.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "21f704252c9021de02e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 569836581,
+    "speaker": "Cinder 19",
+    "text": "Foundry has a tender on the way. Their fitter wants us dead still until she clamps on.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "498aad5917d8635084d3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1233825113,
+    "speaker": "Slate Lead",
+    "text": "The east cut is empty. Just two miners with their drills out. Do you want us back?",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "f499cfc9168d667a085f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4103720905,
+    "speaker": "Linden Lead",
+    "text": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us.",
+    "reference_sha256": "583c94e6270cb8eb5d1f9fb6d8491ff4682510817f93720535456ec86b458a08",
+    "reference_text": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us."
+  },
+  "f114a676475e4aeafdee.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4044662390,
+    "speaker": "Ellis Ward",
+    "text": "Four wings are checking the approaches. Join us on the near sweep, Rook.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8fd3b3cf1f83a87fe83e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2413016015,
+    "speaker": "Ellis Ward",
+    "text": "We have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9363ce18639867c8702d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2472791576,
+    "speaker": "Ellis Ward",
+    "text": "Radar\u2019s clear. Cinder, how many people still need to come off that ship?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "06f86478412f42bc6583.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 116941944,
+    "speaker": "Ellis Ward",
+    "text": "Your lead, Rook. Sweep the broken towers on the far edge of the field.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "461aac60129e5311f321.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1176153184,
+    "speaker": "Ellis Ward",
+    "text": "Four, the fighters are clear. Where are the other three ships from your patrol?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "feae2990915764cac728.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4272826768,
+    "speaker": "Ellis Ward",
+    "text": "Second flight at the stern! Stay between their guns and those dark windows.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9b5c02315cff640be317.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2606498353,
+    "speaker": "Ellis Ward",
+    "text": "Keep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3c6928bc8132e1cacca0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1013524668,
+    "speaker": "Ellis Ward",
+    "text": "Linden, stay with the transport. Rook, take the next sweep. I\u2019ll watch your tail.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9f589327b572f48d85d3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2673382183,
+    "speaker": "Ellis Ward",
+    "text": "The pirates wanted that prison ship badly. A fighter can\u2019t carry that many prisoners. They must have a place to put them close by.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8f0eb325f239fa35dd2a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2400105253,
+    "speaker": "Ellis Ward",
+    "text": "Can you give me a bearing from the last good return? We can send another wing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "0ea18ad450bb4a69700f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 245467860,
+    "speaker": "Elias Rook",
+    "text": "Hold on. There\u2019s somebody keying a transmitter. Three short taps, then nothing.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "ce8e7aa96c9c1a79c436.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3465444009,
+    "speaker": "Elias Rook",
+    "text": "We have it, Four. Linden\u2019s on the near side if you need somebody to talk you down.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "10b7c046373910f52a70.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 280477766,
+    "speaker": "Kestrel Four",
+    "text": "Anybody on patrol frequency? I\u2019m outbound from the cloud with five ships behind me. I can\u2019t turn toward home.",
+    "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
+    "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
+  },
+  "7734f0dbcadcd59b32ca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1999958235,
+    "speaker": "Kestrel Four",
+    "text": "I lost the others in the cloud. The canopy won\u2019t seal. I can still send you our last fix.",
+    "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
+    "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
+  },
+  "609d1c864426f81fa347.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1620909190,
+    "speaker": "Kestrel Four",
+    "text": "Lead went into the cloud first. I saw her running lights wink out. Two and Three turned back for her and I lost them both on scope.",
+    "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
+    "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
+  },
+  "802fd773c6341b618ddd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2150618995,
+    "speaker": "Kestrel Four",
+    "text": "I\u2019ve still got the recorder. Take the fix straight off it. I don\u2019t trust myself to read those numbers twice.",
+    "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
+    "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
   }
 }

@@ -1,8 +1,22 @@
 'use strict';
 let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
+function entityRayHit(from,axis,e,margin=0){
+ if(e.kind==='lane')return laneRayHit(from,axis,e);
+ if(!e.prisonTransport)return raySphere(from,axis,e.pos,e.r+margin);
+ // Adjacent pressure decks form a long, narrow hull. Shots beside the
+ // amidships section pass through clear space.
+ if(raySphere(from,axis,e.pos,e.scale*5)===null)return null;
+ const forward=V.basis(e.yaw,e.pitch)[2];let closest=null;
+ for(let z=-4;z<=3.5;z+=.75){
+   const center=V.add(e.pos,V.mul(forward,z*e.scale));
+   const t=raySphere(from,axis,center,e.scale*(z>2.5?.83:1.02));
+   if(t!==null&&(closest===null||t<closest))closest=t;
+ }
+ return closest;
+}
 function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','mine'].includes(e.kind)))continue;const t=e.kind==='lane'?laneRayHit(origin,axis,e):raySphere(origin,axis,e.pos,e.r);if(t!==null&&t<range){range=t;hit=e}}
+ for(const e of world){if(e.dead||e.docked||(!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lane','hazard','mine'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.kind==='mine')detonateMine(hit);

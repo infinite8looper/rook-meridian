@@ -28,16 +28,21 @@
         action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:2, enemyName:"Liberty Rogue", convoy:true }),
         action("escape", "Bring the convoy through the restored lane to Pittsburgh.", "Ward — Second flight coming in behind us. Stay with the transports. All three ships through the ring.", {convoy:true}),
         action("dock", "Land at Pittsburgh to settle the convoy contract.", "Alder — Cargo is intact. Ward, our agreement ends at the landing pad.", {targetName:"Pittsburgh", landingBrief:"alder", installment:1500}),
-        action("rescue", "Answer the prison transport in the debris field.", "Ward — Kade has four wings out looking. A prison transport just broke radio silence. Come with me.", {
+        action("sweep", "Join Ward’s search patrol outside Pittsburgh.", "Ward — Four wings are checking the approaches. Join us on the near sweep, Rook.", {patrol:true}),
+        action("rescue", "Divert to the prison transport and protect her crew.", "Ward — We have your fix, Cinder. Linden wing, break off the sweep. Rook, the prison ship is marked on your scope.", {
+          prison:true, patrol:true, reinforcement:"Ward — Second flight at the stern! Stay between their guns and those dark windows.",
           targetName:"Prison transport Cinder 19", enemyName:"Rogue raider", offset:[1600,440,-1120], model:7, scale:7, radius:20, health:180,
           count:5, waveEnds:[2,5], distress:"Cinder 19 — Fire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us."
         }),
-        action("rescue", "Reach the surviving patrol pilot and clear her pursuers.", "Ward — Repairs are inbound. Leave a wing on the transport. There’s another call at the edge of the field.", {
-          targetName:"Kestrel Four", enemyName:"Rogue pursuer", offset:[-850,640,-1950], model:5, scale:3, radius:7, health:90, speed:46,
+        action("relief", "Hold near Cinder 19 for the damage report.", "Ward — Radar’s clear. Cinder, how many people still need to come off that ship?", {patrol:true}),
+        action("search", "Lead Ward through the debris field.", "Ward — Your lead, Rook. Sweep the broken towers on the far edge of the field.", {patrol:true,offset:[-620,610,-1170]}),
+        action("rescue", "Reach the surviving patrol pilot and clear her pursuers.", "Kestrel Four — Anybody on patrol frequency? I’m outbound from the cloud with five ships behind me. I can’t turn toward home.", {
+          survivor:true, patrol:true, targetName:"Kestrel Four", enemyName:"Rogue pursuer", offset:[-850,640,-1950], model:5, scale:3, radius:7, health:90, speed:46,
           count:5, waveEnds:[5], distress:"Kestrel Four — I lost the others in the cloud. The canopy won’t seal. I can still send you our last fix."
         }),
-        action("assault", "Break the depot defenses and cover the torpedo wing.", "Kestrel Four — Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.", {offset:[-1750,580,-2750]}),
-        action("dock", "Dock after the Pittsburgh operation.", "Kade — Ward says you kept your head. Pittsburgh control has your clearance.", {targetName:"Pittsburgh"})
+        action("statement", "Rendezvous with Kestrel Four for the last patrol fix.", "Ward — Four, the fighters are clear. Where are the other three ships from your patrol?", {patrol:true}),
+        action("assault", "Break the depot defenses and cover the torpedo wing.", "Kestrel Four — Sending my last fix now. Follow the contact into the cloud. I need to get this ship home.", {patrol:true,offset:[-1750,580,-2750]}),
+        action("dock", "Dock after the Pittsburgh operation.", "Kade — Ward says you kept your head. Pittsburgh control has your clearance.", {patrol:true,targetName:"Pittsburgh"})
       ],
       [
         say("Ward", "Pittsburgh has its supplies. That ore convoy might actually ship on time.", "convoy"),

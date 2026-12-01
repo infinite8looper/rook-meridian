@@ -46,6 +46,37 @@
     const section=a=>[radial(a,R+r,y-r),radial(a,R+r,y+r),radial(a,R-r,y+r),radial(a,R-r,y-r)];
     for(let i=0;i<segments;i++){const A=section(start+(end-start)*i/segments),B=section(start+(end-start)*(i+1)/segments);join(m,A,B,col,e);}
   }
+  function prisonTransport(){
+    const m=mesh(),pale='#a8afac',stripe='#c06c43';
+    // A continuous service spine connects the pressure decks to the bridge.
+    tube(m,[0,0,-4.6],[0,0,3.85],.57,.45,steel,10);
+    box(m,[0,.54,-.24],[.65,.25,7.5],pale);
+    for(let bay=0;bay<6;bay++){
+      const z=-3.2+bay*1.09;
+      for(const side of [-1,1]){
+        const x=side*.45;
+        tube(m,[x,0,z-.47],[x,0,z+.47],.55,.55,bay%2?pale:'#899398',8,0,Math.PI/8);
+        tube(m,[x,0,z-.50],[x,0,z-.37],.575,.575,bay%3===0?stripe:charcoal,8,0,Math.PI/8);
+        box(m,[side*.96,.13,z],[.045,.15,.58],dark);
+        for(let win=-1;win<=1;win++){
+          const lit=bay>=2;
+          box(m,[side*.99,.14,z+win*.17],[.035,.075,.11],lit?'#9dcdd0':'#202a30',lit?.55:0);
+        }
+      }
+      box(m,[0,.74,z],[.38,.11,.70],charcoal);
+    }
+    box(m,[0,.36,3.12],[1.14,.68,1.40],titanium);
+    box(m,[0,.81,3.34],[1.42,.32,.85],charcoal);
+    box(m,[0,.82,3.78],[1.02,.13,.04],ice,.8);
+    for(const side of [-1,1]){
+      tube(m,[side*.62,-.08,-3.65],[side*.62,-.08,-4.68],.43,.33,dark,10);
+      tube(m,[side*.62,-.08,-4.69],[side*.62,-.08,-4.74],.30,.27,titanium,10);
+      box(m,[side*.73,.7,2.7],[.15,.12,.34],amber,.45);
+    }
+    tube(m,[0,.95,2.82],[0,1.56,2.82],.06,.02,steel);
+    return m;
+  }
+
   function freightDepot(){
     const m=mesh();
     // The ore hoppers hang beneath the loading gallery and pressure tanks.
@@ -211,5 +242,5 @@
     return m;
   }
   const cache={};
-  globalThis.Landmarks=Object.freeze({freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();
