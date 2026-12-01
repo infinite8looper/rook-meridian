@@ -124,7 +124,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
   r.glow(q.pos,q.col,q.size*fade*2.2);
  }
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
- const external=flight.view!=='cockpit'||keys.has('KeyV')||cinematic&&dist(camera.eye,flight.pos)>8;
+ const external=mode!=='station'&&(flight.view!=='cockpit'||keys.has('KeyV')||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
  if(external&&!(jump?.opacity>0))drawPilotHull(r);
  r.finish();r.jumpDrawn=r.drawJumpSpace?.(jump)||false;

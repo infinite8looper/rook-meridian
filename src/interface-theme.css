@@ -133,3 +133,5 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight:not(.approaching) .skip-approach,#ui.flight.approaching .hudtop .util button:not(.skip-approach){display:none}
 #ui.flight.approaching :is(.gear,.targetpanel,.obj) button{pointer-events:none}
 @media(prefers-reduced-motion:reduce){#ui.flight .deck-keys .maneuvers button:before{transition:none}}
+
+.wager-windows{display:flex;flex-wrap:wrap;gap:.5rem;align-self:center;padding:.6rem;background:#09141ddd;border-top:1px solid #aa986b}

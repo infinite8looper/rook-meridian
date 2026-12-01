@@ -571,23 +571,26 @@ function scanTarget(){const t=target();if(!t){notify('Select a contact first');r
 function hail(){const e=target();if(!e)return;if(silentPrison(e)){notify('No response from the prison');return;}const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 // Steer the free-flight frame about its own axes. Euler angles are retained
 // for saves, instruments and scripted approaches; they do not limit a turn.
-function steerPilot(f,yaw,pitch,bank,auto,dt){
+function pilotAimError(frame,delta){
+ const length=V.len(delta);if(length<1e-8)return [0,0];
+ const right=V.dot(delta,frame[0]),up=V.dot(delta,frame[1]),forward=V.dot(delta,frame[2]);
+ const lateral=Math.hypot(right,up);
+ if(lateral<1e-9*length)return [forward<0?Math.PI:0,0];
+ const angle=Math.atan2(lateral,forward);
+ return [angle*right/lateral,angle*up/lateral];
+}
+function steerPilot(f,yaw,pitch,bank,dt){
  const previousBank=f.controlBank||0,blend=1-Math.exp(-dt*4);
  f.controlBank=previousBank+(bank-previousBank)*blend;
- if(auto){
-  f.yaw=normAngle(f.yaw+yaw);f.pitch=clamp(f.pitch+pitch,-Math.PI/2,Math.PI/2);
-  f.roll=normAngle(f.roll+normAngle(bank-f.roll)*blend);
- }else{
-  const [right,up,nose]=V.basis(f.yaw,f.pitch,f.roll-previousBank);
-  const r=V.add(V.mul(right,Math.cos(yaw)),V.mul(nose,-Math.sin(yaw)));
-  const heading=V.add(V.mul(nose,Math.cos(yaw)),V.mul(right,Math.sin(yaw)));
-  const forward=V.add(V.mul(heading,Math.cos(pitch)),V.mul(up,Math.sin(pitch)));
-  const horizontal=Math.hypot(forward[0],forward[2]);
-  if(horizontal>1e-8)f.yaw=Math.atan2(forward[0],forward[2]);
-  f.pitch=Math.atan2(forward[1],horizontal);
-  const level=V.basis(f.yaw,f.pitch);
-  f.roll=normAngle(Math.atan2(V.dot(r,level[1]),V.dot(r,level[0]))+f.controlBank);
- }
+ const [right,up,nose]=V.basis(f.yaw,f.pitch,f.roll-previousBank);
+ const r=V.add(V.mul(right,Math.cos(yaw)),V.mul(nose,-Math.sin(yaw)));
+ const heading=V.add(V.mul(nose,Math.cos(yaw)),V.mul(right,Math.sin(yaw)));
+ const forward=V.add(V.mul(heading,Math.cos(pitch)),V.mul(up,Math.sin(pitch)));
+ const horizontal=Math.hypot(forward[0],forward[2]);
+ if(horizontal>1e-8)f.yaw=Math.atan2(forward[0],forward[2]);
+ f.pitch=Math.atan2(forward[1],horizontal);
+ const level=V.basis(f.yaw,f.pitch);
+ f.roll=normAngle(Math.atan2(V.dot(r,level[1]),V.dot(r,level[0]))+f.controlBank);
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
@@ -613,14 +616,15 @@ function updateFlight(dt){
  if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=auto.kind==='station'||auto.kind==='planet';let intended=navigationPoint(auto);
  const avoid=autopilotObstacle(auto,f,intended);
  if(f.autoMode==='formation'){const wing=V.basis(auto.yaw||0,auto.pitch||0);intended=V.add(auto.pos,V.add(V.mul(wing[0],-36),V.mul(wing[2],-54)))}
- let to=V.sub(avoid||intended,f.pos),d=dist(intended,f.pos),aimD=V.len(to),yd=normAngle(Math.atan2(to[0],to[2])-f.yaw),pd=Math.asin(clamp(to[1]/Math.max(1,aimD),-1,1))-f.pitch;
+ let to=V.sub(avoid||intended,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
+  const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
   if(port)stop=stationary?6:0;
   if(f.autoMode==='formation')stop=0;
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
-  if(f.autoMode==='formation'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));yawInput=clamp(normAngle(auto.yaw-f.yaw)*2,-1,1);pitchInput=clamp((auto.pitch-f.pitch)*2,-1,1);desiredSpeed=V.len(auto.vel)}}
+  if(f.autoMode==='formation'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));const [yaw,pitch]=pilotAimError(frame,V.basis(auto.yaw,auto.pitch)[2]);yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);desiredSpeed=V.len(auto.vel)}}
   if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,!avoid&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
@@ -630,7 +634,7 @@ function updateFlight(dt){
  f.boost=boosting;f.thruster=clamp(f.thruster+dt*(boosting?-hardwareSpec('thruster').drain:hardwareSpec('thruster').recharge),0,100);if(boosting)desiredSpeed=Math.max(230,model.speed*2.65*(1+p.up.drive*.1))*hardwareSpec('thruster').speed;
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
-  clamp(-yawInput*.47-strafe*.17,-.86,.86),auto,dt);
+  clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
  const b=f.direction;
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
  if(keys.has('KeyX'))wish=V.mul(b[2],-45);

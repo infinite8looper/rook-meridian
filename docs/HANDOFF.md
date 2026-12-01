@@ -91,3 +91,9 @@ The Leeds gate previously released the player against the Waterloo lane frame. T
 The independent eight-gate courier trial has 840–1,380 m timed legs and remembers the gate layout, next gate and clock across reloads. Timers are 93, 79 and 66 seconds on Cadet, Pilot and Ace. Cross each aperture in its marked direction. A missed deadline reopens the same starting gate. Chrome flew the timed section in about 51 seconds using the starter Waylark and afterburner on the straights.
 
 The Slate custody scene uses curved crew meshes, articulated shoulders, cloth lighting and a tracking shot alongside the trolley. The README includes new flight captures of the transfer and courier trial. Windshield symbols use a fine optical texture, a secondary reflection and a slight edge skew on contact labels. The primary reticle stays registered to the weapon aim.
+
+## Polar navigation and the Battleship Wager
+
+Go To now measures the target direction against the ship’s own right and up axes. From 85 degrees above or below level, a fix ten degrees across the pole stays directly ahead through the turn. Regression coverage also retains manual loops, inverted saves and yaw at the zenith.
+
+The Wager in Greenwater receives ships through starboard shutters beneath its observation gallery. The equipped Bale clearance sweep includes the bay, hull and upper gallery. The concourse and Hollis’s table both lead to three windows onto the loaded course. Returning to the table retains the current line. The screenshots in the README show an actual arrival and the finish-line window. Bellwether Mine still needs a fitted entrance, an approach clearance survey and a window view of its ore works.

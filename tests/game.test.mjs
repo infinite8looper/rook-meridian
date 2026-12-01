@@ -2553,9 +2553,28 @@ test('pilots can fly repeated loops in either direction without a camera flip at
  }
 });
 
+test('Go To takes the short arc across either pole and keeps the cockpit upright relative to its own deck',()=>{
+ for(const sign of [-1,1]){
+  const run=game(),result=run(`(()=>{
+   const sign=${sign};world=[];const origin=flight.pos.slice();
+   flight.vel=[0,0,0];flight.pitch=sign*Math.PI*85/180;flight.yaw=0;flight.roll=flight.controlBank=0;
+   flight.direction=V.basis(0,flight.pitch);const right=flight.direction[0];
+   const goal=add('waypoint','Polar fix',V.add(origin,V.mul(V.basis(Math.PI,flight.pitch)[2],3000)),{r:0});
+   flight.auto=goal.id;flight.autoMode='goto';let length=0,minimumRight=1;
+   for(let i=0;i<120;i++){
+    const before=flight.direction;updateFlight(1/120);
+    length+=Math.atan2(V.len(V.cross(before[2],flight.direction[2])),V.dot(before[2],flight.direction[2]));
+    minimumRight=Math.min(minimumRight,V.dot(right,flight.direction[0]));
+   }
+   return [length,minimumRight,V.dot(flight.direction[2],V.unit(V.sub(goal.pos,flight.pos))),flight.direction[2][2]];
+  })()`);
+  assert.ok(result[0]>.12&&result[0]<.20&&result[1]>.999&&result[2]>.999&&result[3]<0);
+ }
+});
+
 test('an inverted pilot reloads with the same orientation and can yaw at the zenith',()=>{
  const run=game(true);run(`flight.yaw=.37;flight.pitch=Math.PI/2;flight.roll=Math.PI;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
-  const right=flight.direction[0],nose=flight.direction[2];steerPilot(flight,.15,0,-.1,false,1/60);
+  const right=flight.direction[0],nose=flight.direction[2];steerPilot(flight,.15,0,-.1,1/60);
   const before=flight.direction;let stored;localStorage.setItem=(k,v)=>{if(k===slotKey('free'))stored=v};save();
   localStorage.getItem=k=>k===slotKey('free')?stored:null;startPilot('free');`);
  assert.ok(run('V.dot(before[2],right)>.14&&V.dot(before[2],nose)>.98'));
@@ -2762,10 +2781,12 @@ test('a freighter starting between the cranes clears the gantry before its visit
 });
 
 test('campaign berths clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
- for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier'],['Yukawa Shipyard',45,277,'yardGantry']]){
+ for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Battleship Wager',32,104,'wagerShip'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier'],['Yukawa Shipyard',45,277,'yardGantry']]){
+  const model=['Battleship Platte','Battleship Wager'].includes(name)?36:37;
+  const portData={scale,r,model,yaw:.62,pitch:.15,roll:-.28,carrier:flag==='wagerShip'||flag==='carrier',[flag]:true};
   const run=game();const result=run(`(()=>{
    p.ship=U.ships.findIndex(h=>h.model===45);
-   const port=add('station',${JSON.stringify(name)},[400,64,-32],{scale:${scale},r:${r},${flag}:true,model:${name==='Battleship Platte'?36:37},yaw:.62,pitch:.15,roll:-.28});
+   const port=add('station',${JSON.stringify(name)},[400,64,-32],${JSON.stringify(portData)});
    const b=berthFrame(port),inward=V.mul(b.axis,-1),origin=mountToWorld([0,0,18],b.mouth,b.basis,1);
    const ray=()=>berthSurface(port,origin,inward,200)?.distance;
    const closed=ray(),saved=renderer.mesh,models=new Map(),parts=[];
@@ -2802,6 +2823,21 @@ test('campaign berths clear the equipped Bale, open their pressure shutters and 
   assert.ok(Math.abs(result.closedAgain-result.closed)<1e-7);assert.ok(Math.abs(result.half-.5)<1e-7);
   assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
  }
+});
+
+test('the Wager observation windows face the live starting grid and scoring rings while the pilot stays docked',()=>{
+ const run=game();run(`p.system='Dublin';spawnLocal();const w=laneRoutePort('Battleship Wager');
+  p.port=w.name;mode='station';const start=worldClock;const viewpoints=[];
+  for(const [key,target] of [['grid',wagerGrid()],['turn',wagerGate(0).pos],['finish',wagerGate(21).pos]]){
+   stationPage('wagerWindow-'+key);renderWagerWindow(.5);const camera=renderer.cam;
+   if(V.dot(camera.basis[2],V.unit(V.sub(target,camera.eye)))<.99999)throw Error('Missed '+key);
+   viewpoints.push(camera.eye);
+  }`);
+ assert.ok(run("mode==='station'&&p.port===w.name&&worldClock-start===1.5&&dist(viewpoints[1],viewpoints[2])>15"));
+ run(`p.slot='classic';p.chapter=5;
+  p.mission={source:'story',index:5,step:ClassicStory[5].steps.findIndex(s=>s.wagerRoom),wagerLine:4,system:p.system};
+  stationPage('wager');stationPage('wagerWindow-finish');stationPage('wager');`);
+ assert.ok(run("lastPortTab==='wager'&&p.mission.wagerLine===4&&ui.innerHTML.includes('Had a pair through that door')"));
 });
 
 test('Kade lands ahead of the pilot at the silent prison and resumes the same approach after reload',()=>{

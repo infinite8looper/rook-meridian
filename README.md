@@ -20,7 +20,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 
 | Action | Controls |
 | --- | --- |
-| Steer | Left-drag anywhere on the flight display. Space toggles continuous mouse steering, including over the instrument panel. Hold pitch to fly a full loop. |
+| Steer | Left-drag anywhere on the flight display. Space toggles continuous mouse steering, including over the instrument panel. Hold pitch to keep looping through either pole. Go To can also cross straight over a pole. |
 | Aim / fire | Aim with the mouse. Tap the right button for one volley or hold it for sustained fire while left-dragging. J also fires. |
 | Throttle | W / S or mouse wheel |
 | Strafe / lift | A / D, I / K |
@@ -238,6 +238,12 @@ On the way home, Voll’s two ships slip past the battleship’s screen. The ext
 At rank 11, Kade traces an old passenger to **Greenwater**. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
 
 ![Hollis waiting for Rook’s question on the Wager observation deck](docs/screenshots/hollis-wager.webp)
+
+Go To brings you to the Wager’s starboard approach. Request docking to enter beneath the observation windows. From the landing deck or Hollis’s table, you can walk to the windows overlooking the starting grid, first gate and finish line.
+
+| Approaching in a Bale freighter | Looking out over the finish line |
+| --- | --- |
+| ![Bale lining up with the Wager’s starboard shutters](docs/screenshots/wager-starboard.webp) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](docs/screenshots/wager-finish-window.webp) |
 
 Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 gates in order. The starting ship can win in cruise. Keep an eye on the disused firing range on the back turn. The bartender calls the race from the windows, but Hollis wants the winner back on the landing deck for a private conversation.
 

@@ -6,12 +6,13 @@ function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
  if(port.kind==='planet')return true;
  if(port.kind!=='station')return false;
- return port.yardGantry||port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wagerShip&&!port.bellStation&&!port.wick&&!port.evacHeavy);
+ return port.yardGantry||port.prisonWard||port.wagerShip||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.bellStation&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
  if(port.kind==='planet')return port.r;
  if(isResearchBerth(port))return port.r*.68*1.65;
  if(port.prisonWard)return port.scale*2.82;
+ if(port.wagerShip)return port.scale*2.3;
  if(port.yardGantry)return port.scale*6.15;
  return port.scale*(isFerryBerth(port)?2.4:2.22);
 }
@@ -30,6 +31,10 @@ function berthFrame(port){
   scale=clamp(port.scale/43,.76,1.45);
   origin=V.add(origin,V.mul(rotation[1],-.26*port.scale-8.6*scale));
   mouthRadius=1.7*port.scale;depth=20*scale;mesh=Landmarks.carrierHangar;key='carrier-hangar';bound=45*scale;
+ }else if(port.wagerShip){
+  basis=[V.mul(rotation[2],-1),rotation[1],rotation[0]];
+  origin=mountToWorld([0,9,0],port.pos,rotation,1);
+  mouthRadius=76;depth=21;mesh=Landmarks.wagerBerth;key='wager-berth';bound=64;
  }else if(isCustodyBerth(port)){
   // Starboard receiving lock low on the keel. Preserve the deck's up axis.
   basis=[V.mul(rotation[2],-1),rotation[1],rotation[0]];
@@ -56,7 +61,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.yardGantry||port.prisonWard||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.yardGantry||port.prisonWard||port.wagerShip||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -113,6 +118,7 @@ function renderBerth(port,r,t){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
    if(isCustodyBerth(port))local=[Landmarks.custodyMouth[0]-sign*15.6,.33-Landmarks.custodyMouth[1],-2-i*5.4];
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
+   if(port.wagerShip)local=[sign*15.6,-7.9,-1-i*6.3];
    if(port.yardGantry)local=[sign*15.5,-6.96,-2-i*6.2];
    if(isFerryBerth(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(isResearchBerth(port))local=V.mul([sign*.32,-.12,-.07-i*.12],b.scale);
@@ -145,7 +151,10 @@ function berthBodyContact(port,against){
   const stone=hit(true),lab=hit(false);
   return lab&&(!stone||lab.distance<stone.distance)?lab:stone;
  }
- return against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ const body=against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ if(!port.wagerShip)return body;
+ const gallery=against(Landmarks.wagerGallery(),port.pos,basis,port.scale);
+ return gallery&&(!body||gallery.distance<body.distance)?gallery:body;
 }
 function berthSurface(port,from,axis,limit=Infinity){
  // Reject remote ports before constructing their local coordinate system.

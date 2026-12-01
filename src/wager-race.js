@@ -72,6 +72,30 @@ function wagerLines(room){
  if(room==='winner')return ['private',p.hollisQuestion==='watch'?'paidClock':'paidFare','address','why','reason'];
  return ['bar','tender','watch','passenger','door',...(p.hollisQuestion==='watch'?['clock','partner']:['money','fare']),'offer','sign','announce'];
 }
+const wagerWindows={grid:'Starting grid',turn:'First gate',finish:'Finish line'};
+function showWagerWindows(view){
+ const port=laneRoutePort('Battleship Wager');
+ if(!port?.wagerShip||port.name!==p.port||!Object.hasOwn(wagerWindows,view))return;
+ mode='station';page='station';lastPortTab='wagerWindow-'+view;
+ setBackdrop('');overlay.style.display='none';
+ ui.className='hearth-meeting';
+ const switches=Object.entries(wagerWindows).map(([key,label])=>button(label,'dock:wagerWindow-'+key,key===view?'act primary':'act','',key===view)).join('');
+ const back=wagerRoom()?button('Return to Hollis','dock:wager','act'):button('Landing deck','dock:concourse','act');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>Observation deck</h1></div></header><nav class="wager-windows">'+switches+back+'</nav>';
+ renderWagerWindow(0);ensurePadFocus();
+}
+function renderWagerWindow(dt){
+ const port=laneRoutePort('Battleship Wager'),view=lastPortTab.slice(12);
+ if(!port||!Object.hasOwn(wagerWindows,view))return;
+ if(!flight.portRequest&&dt>0){
+  worldClock+=dt;
+  for(const e of world)if(!e.dead&&e.kind==='traffic'&&!e.mission&&!updateNpcLane(e,dt))updateNpcRoute(e,dt);
+ }
+ const b=berthFrame(port),x=view==='finish'?8:view==='turn'?-8:0;
+ const eye=mountToWorld([x,14.5,-6.1],b.mouth,b.basis,1);
+ const subject=view==='grid'?wagerGrid():wagerPoint(view==='turn'?0:wagerGateCount-1);
+ renderWorld(lookAt(eye,subject,.94,b.basis[1]),true);
+}
 function showWagerRoom(){
  const room=wagerRoom();if(!room)return;
  const i=p.mission.wagerLine||0,lines=wagerLines(room),key=lines[i],[speaker,line]=wagerTalk[key];
@@ -80,6 +104,7 @@ function showWagerRoom(){
  let buttons=act(i===lines.length-1?'Return to the landing deck':key==='tender'?'Walk to the observation windows':'Continue','next',true);
  if(key==='door')buttons=act('Offer the fare','fare',true)+act('Ask about the watch','watch');
  if(key==='offer')buttons=act('Take the wager','sign',true)+act('Leave the table','later');
+ if(room!=='winner'&&i>=2)buttons+=button('Look out at the course','dock:wagerWindow-grid','act');
  ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':i<2?'The lounge bar':'Observation deck')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
@@ -103,7 +128,7 @@ function wagerSector(){
  for(const [name,pos] of Object.entries(anchors[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  if(p.system!=='Dublin')return;
  const port=laneRoutePort('Battleship Wager');if(!port)return;
- port.pos=[16100,650,-13400];port.carrier=true;port.wagerShip=true;port.model=36;port.scale=32;port.r=104;
+ port.pos=[16100,650,-13400];port.carrier=true;port.wagerShip=true;port.model=36;port.scale=32;port.r=104;port.yaw=-.4;
  layWagerCourse();
 }
 function wagerState(){
