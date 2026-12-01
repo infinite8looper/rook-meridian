@@ -68,3 +68,7 @@ The pilot manual, printed pages 16–17, describes selectable purple waypoint di
 ## Selected tractor command
 
 The original [Windows readme hotkeys](https://oldgamesdownload.com/manual/freelancer-windows-readme-english/) distinguish Shift+B (Tractor Target) from B (Tractor All Loot), also listed in the pilot manual's command chart. Both commands are now available alongside a target-panel button. Selected recovery retains existing capacity limits and visible tethers; out-of-range selection reports the range problem without redirecting flight.
+
+## Perishable trading cargo
+
+The [community perishable reference](https://freelancer.fandom.com/wiki/Perishable) describes flat one-unit decay, independent commodity freshness, paused decay while landed, and decay of loose canisters. It identifies MOX as perishable and Alien Organisms/Luxury Food as highly perishable. The [commodity INI tutorial](https://swat-portal.com/forum/thread/12471-adding-commodities/) documents `hit_pts` and `decay_per_second`, but we have not audited original stock INIs for the exact rates. Current 100-second highly-perishable and 250-second MOX intervals are explicitly provisional. Inventory and loose-cargo aging are implemented; market prices are not discounted for partial freshness.

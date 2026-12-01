@@ -106,3 +106,5 @@ In **Navigation → Local system**, choose **Set waypoint**, then click an empty
 ![Player waypoint and plotted course](docs/screenshots/waypoint.png)
 
 **Salvage controls:** B tractors nearby loot; Shift+B or **Tractor target** in the target panel recovers only the selected cargo or wreck. Selected recovery never switches to another canister or engages autopilot when out of range.
+
+Perishable commodities now lose one unit at a time during flight, including lane travel and loose cargo: Luxury Food and Alien Organisms every 100 seconds, MOX every 250 seconds. These intervals are provisional balance values. Docking or pausing stops spoilage; freshness persists in saves and through jettison/recovery. The cargo manifest and commodity dealer show freshness and time to the next loss.

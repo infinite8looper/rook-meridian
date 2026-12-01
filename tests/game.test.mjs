@@ -480,3 +480,20 @@ test('selected tractor refuses distant or incompatible targets without changing 
 test('selected tractor preserves excess cargo and rejects collection during transit',()=>{
  const run=game();run(`p.cargo.Water=holdSize()-1;let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',amount:4,r:3});focusId=cargo.id;collect(true)`);assert.equal(run('cargo.amount'),3);assert.equal(run('beamShots.length'),1);run(`transitStart(world.find(e=>e.kind==='lane'));p.cargo={};collect(true);collect()`);assert.equal(run('cargo.amount'),3);assert.equal(run('beamShots.length'),1);
 });
+
+test('perishable cargo decays at a flat independent rate rather than a percentage',()=>{
+ const run=game();run(`p.cargo={'Luxury Food':20,'Alien Organisms':2,MOX:4,Water:3};updatePerishables(100)`);
+ assert.equal(run('p.cargo["Luxury Food"]'),19);assert.equal(run('p.cargo["Alien Organisms"]'),1);assert.equal(run('p.cargo.MOX'),4);assert.equal(run('p.cargo.Water'),3);run('updatePerishables(150)');assert.equal(run('p.cargo.MOX'),3);assert.equal(run('p.cargo["Alien Organisms"]'),0);assert.equal(run('p.cargoAge["Luxury Food"]'),50);
+});
+test('cargo freshness persists across saves and pauses while docked or in menus',()=>{
+ const run=game();run(`p.cargo={'Luxury Food':3};updatePerishables(60);p=JSON.parse(JSON.stringify(p));mode='menu';updatePerishables(100);mode='station';p.port='Manhattan';updatePerishables(100)`);assert.equal(run('p.cargo["Luxury Food"]'),3);assert.equal(run('p.cargoAge["Luxury Food"]'),60);run(`p.port=null;mode='flight';updatePerishables(40)`);assert.equal(run('p.cargo["Luxury Food"]'),2);
+});
+test('jettison and recovery preserve freshness and loose canisters also decay',()=>{
+ const run=game();run(`world=[];p.cargo={'Luxury Food':2};updatePerishables(70);jettison(U.goods.findIndex(g=>g.name==='Luxury Food'));let pod=world[0];updatePerishables(20);focusId=pod.id;collect(true)`);assert.equal(run('p.cargo["Luxury Food"]'),2);assert.equal(run('p.cargoAge["Luxury Food"]'),90);run(`jettison(U.goods.findIndex(g=>g.name==='Luxury Food'));let loose=world[world.length-1];updatePerishables(10)`);assert.equal(run('loose.dead'),true);assert.equal(run('p.cargo["Luxury Food"]'),0);
+});
+test('perishables continue decaying in a trade lane and never become negative',()=>{
+ const run=game();run(`p.cargo={MOX:1};p.cargoAge={MOX:249.99};transitStart(world.find(e=>e.kind==='lane'));updateFlight(.02)`);assert.equal(run('p.cargo.MOX'),0);run('updatePerishables(10000)');assert.equal(run('p.cargo.MOX'),0);
+});
+test('selling the last perishable resets freshness for a later purchase',()=>{
+ const run=game();run(`p.port=sys().base;mode='station';p.cargo={'Luxury Food':2};p.cargoAge={'Luxury Food':75};counter.type='goods';counter.selected.goods=U.goods.findIndex(g=>g.name==='Luxury Food');counter.stock='hold';counter.qty=2;refreshCounter=()=>{};checkout('transact')`);assert.equal(run('p.cargo["Luxury Food"]'),0);assert.equal(run('p.cargoAge["Luxury Food"]'),undefined);
+});

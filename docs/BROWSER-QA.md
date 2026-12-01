@@ -108,3 +108,9 @@ Returning from a menu previously cleared the autopilot target while retaining th
 ## Selected tractor recovery
 
 The tractor browser fixture now clicks the actual **Tractor target** button with two nearby canisters. It checks that only the selected one is recovered and that the tether changes visible canvas pixels. Both WebGL and Canvas run this check. Simulation tests cover Shift+B versus B, range refusal without autopilot changes, partial recovery and transit rejection.
+
+## Perishable cargo
+
+Tests cover independent flat-rate losses, pause/dock behavior, saved freshness, jettison/recovery, loose canister decay, lane travel and clearing the freshness clock after selling the last unit. The browser smoke check starts cargo just before spoilage, observes a loss through the real game loop, then verifies that opening the cargo manifest pauses its clock and displays freshness. The cargo manifest was visually inspected. Exact stock-game intervals remain unaudited.
+
+![Cargo freshness](screenshots/cargo-freshness.png)
