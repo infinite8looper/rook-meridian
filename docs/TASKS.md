@@ -43,7 +43,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add hostile docking denial and paid reputation reconciliation.
 - [x] Fix hull damage leaking through exactly depleted shields.
 - [ ] Visually test hardware menus, cargo controls, seeker mines and faction services.
-- [ ] Add rank and reputation gates (see parity audit).
+- [x] Add rank and reputation gates (see parity audit).
 
 ## Environment and navigation pass
 
@@ -99,3 +99,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Require the named return berth and normal travel for job contracts.
 - [x] Validate generated stage routes and return berths across all systems.
 - [ ] Visually play-test full outbound/return chains and cache destruction.
+
+## Progression pass
+
+- [x] Add retained pilot rank with net-worth valuation and next threshold display.
+- [x] Enforce rank and faction clearance for new ships, guns, launchers and hardware.
+- [x] Enforce rank and neutral employer standing on job acceptance.
+- [x] Preserve refitting rights for already-owned equipment.
+- [x] Ensure a rank-one job appears on every refreshed board.
+- [ ] Audit original rank thresholds, campaign gates and per-market requirements.
+- [ ] Visually verify requirements in the dealer, hardware and dispatch screens.

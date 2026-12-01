@@ -48,3 +48,7 @@ The shipped recordings currently use local macOS system voices as preview takes.
 ## Faction research and limits
 
 The [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) states that accepted missions carry reputation consequences if not completed. The [Freelancer reputation reference](https://freelancer.fandom.com/wiki/Reputation) describes changes from ship destruction, missions and bribes; the [factions reference](https://freelancer.fandom.com/wiki/Factions) describes ally/enemy empathy. These support implementing connected consequences, but do not establish the exact coefficients used here. Current weights are provisional original tuning, pending a complete matrix audit.
+
+## Progression reference
+
+The [original pilot manual, player status and trading sections](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) describes skill-level requirements for purchases and net-worth-based multiplayer levels, including ships, weapons and credits. This implementation adds net-worth rank and purchase clearance to its single-player freeflight economy. Thresholds, retention and class-to-rank mappings are original tuning pending a table-by-table parity audit; campaign rank gates remain unfinished.
