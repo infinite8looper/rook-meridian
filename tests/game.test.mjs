@@ -100,14 +100,26 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();startMission('story',chapter);
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
-  if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind);
+  if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
   if(mode==='station'){if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
   const before=p.mission.step;
-  if(stage.kind==='assault'){
+  if(stage.kind==='meet'){flight.pos=objective.pos.slice();for(let i=0;i<330&&step()?.kind==='meet';i++)updateLocalWorld(.1)}else if(stage.kind==='incident'){
+   flight.pos=V.add(isarSite(),[-85,40,-200]);
+   for(let i=0;i<1200&&step()?.kind==='incident';i++){
+    if(p.mission.isar.phase==='lane'){
+      const entry=obj();flight.pos=entry.pos.slice();interact(entry);while(transit)updateTransit(.1);continue;
+    }
+    if(p.mission.isar.phase==='combat'){
+      const hostile=world.find(e=>e.isarFoe&&!e.dead);if(hostile)hurt(hostile,1e6);
+    }
+    updateLocalWorld(.1);
+   }
+   if(step()?.kind==='incident')throw Error('Isar operation stalled');
+  }else if(stage.kind==='assault'){
    const center=patrolAnchor(stage);flight.pos=world.find(e=>e.searchFix).pos.slice();updateLocalWorld(.1);
    flight.pos=V.add(center,[0,300,-250]);
    for(let i=0;i<2400&&step()?.kind==='assault';i++){
@@ -751,4 +763,33 @@ test('depot search remembers a lost scout and reaches the depot if both scouts a
  assert.equal(run('world.filter(e=>e.depotSlot>=2&&!e.dead).length'),0);
  assert.equal(run('world.some(e=>e.searchWing&&!e.dead)'),true);
  assert.equal(run('world.filter(e=>e.depotSlot<2&&!e.dead).length'),2);
+});
+
+test('Isar incident resumes in flight, retains combat losses and leaves a wreck after the cutters report',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:1,n:0,system:p.system,foundryRevision:1};
+ buildStage(false);flight.pos=V.add(isarSite(),[0,0,-980]);updateLocalWorld(.1);
+ let approachOnly=p.mission.isar.phase==='approach';flight.pos=V.add(isarSite(),[100,0,-150]);
+ for(let i=0;i<435;i++)updateIsarIncident(.1);
+ let before=obj().pos.slice();p=JSON.parse(JSON.stringify(p));buildStage(false);let after=obj().pos.slice();
+ let trails=0;drawIsarSalvo({mesh:()=>{},glow:()=>{},beam:()=>trails++});
+ for(let i=0;i<40;i++)updateIsarIncident(.1);
+ const fighters=world.filter(e=>e.isarFoe&&!e.dead);hurt(fighters[1],1e6);
+ fighters[2].pos=V.add(fighters[2].pos,[70,0,50]);fighters[2].health=19;updateIsarIncident(.1);
+ const lastPos=fighters[2].pos.slice();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ `);
+ assert.equal(run('approachOnly'),true);assert.ok(run('dist(before,after)<.001'));
+ assert.equal(run('trails'),5);assert.equal(run('fighters.length'),5);
+ assert.equal(run('world.filter(e=>e.isarFoe&&!e.dead).length'),4);
+ assert.equal(run("dist(lastPos,world.find(e=>e.isarKey==='strike2').pos)"),0);
+ assert.equal(run("world.find(e=>e.isarKey==='strike2').health"),19);
+ run("for(const e of world.filter(e=>e.isarFoe))hurt(e,1e6);updateIsarIncident(.1)");
+ assert.equal(run('step().kind'),'incident');assert.equal(run('p.mission.isar.phase'),'search');
+ assert.equal(run("world.filter(e=>e.isarRole==='rescue').length"),2);
+ run("for(let i=0;i<300&&step().kind==='incident';i++)updateIsarIncident(.1);spawnLocal(true)");
+ assert.equal(run('p.mission.isar.phase'),'lane');
+ run("let entry=obj();flight.pos=entry.pos.slice();interact(entry);manualFlight()");
+ assert.equal(run('p.mission.isar.leg'),0);
+ run("while(step().kind==='incident'){entry=obj();flight.pos=entry.pos.slice();interact(entry);while(transit)updateTransit(.1)}");
+ assert.equal(run('step().kind'),'escort');assert.equal(run("world.filter(e=>e.kind==='isarWreck').length"),2);
 });

@@ -46,7 +46,7 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
 function gameLoop(now){let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='flight'){
   let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
-  if(mode==='flight'){renderWorld(chaseCam(dt));overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
+  if(mode==='flight'){renderWorld(isarFlightCamera(dt),isarBroadcast());if(isarBroadcast())resizeOverlay();else overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
  }else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){animatePort(dt);viewerFrame(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}renderWorld(cinemaCam(),true);resizeOverlay()}
  AudioDeck.tick(dt,{mode:mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':mode==='flight'?'flight':'menu',combat:mode==='flight'&&world.some(e=>e.kind==='enemy'&&dist(e.pos,flight.pos)<850),speed:flight?.speed||0,maxSpeed:p?ship().speed:94,threat:mode==='flight'&&localProfile?1-localProfile.security:0,boost:mode==='flight'&&flight.boost,cruise:mode==='flight'&&flight.cruise});
  requestAnimationFrame(gameLoop)

@@ -22,8 +22,8 @@
         say("Kade", "Then take the Waylark. Ellis Ward needs an extra gun on the Pittsburgh run. Bring it back with the paint on.", "ship")
       ],
       [
-        action("scan", "Check in at the Manhattan departure beacon.", "Ward — Start with that signal ahead. Get close and scan it so I can put you in the convoy.", { targetName:"Departure beacon" }),
-        action("kill", "Drive off the Order attacker near the Isar.", "Ward — The diplomatic cruiser is hit! Break off and cover the survivors.", { count:1, enemyName:"Order interceptor" }),
+        action("meet", "Rendezvous with Ellis Ward above Manhattan.", "Ward — Gamma Six calling the Waylark. I have you on scope, Rook. Come alongside."),
+        action("incident", "Join Ward at the diplomatic cruiser.", "Ward — Look off the station bow. That’s the Isar bringing the admiral in."),
         action("escort", "Escort the USV Alder toward Pittsburgh.", "Ward — There's our freighter. Match her pace and keep her in sight.", { targetName:"USV Alder", convoy:true }),
         action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:2, enemyName:"Liberty Rogue", convoy:true }),
         action("dock", "Land at Pittsburgh to settle the convoy contract.", "Alder — Cargo is intact. Ward, our agreement ends at the landing pad.", {targetName:"Pittsburgh", landingBrief:"alder", installment:1500}),

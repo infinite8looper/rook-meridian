@@ -31,7 +31,7 @@ Acceptance requires watching and playing these interactions in sequence, checkin
 
 | Reference sequence | Playable in Rook Meridian | Still to build or verify |
 | --- | --- | --- |
-| Isar’s arrival and destruction above the capital | Departure check and interceptor fight | Cruiser, diplomatic escort, attack, reinforcements, search for survivors, and the trip to the convoy |
+| Isar’s arrival and destruction above the capital | Meet Ward in his fighter. The Isar requests clearance with its escorts alongside. Five contacts approach and launch a salvo. Patrol fighters reinforce the battle. Recovery cutters sweep the broken hull before Ward directs Rook into the depot trade lane. | Expand the ground briefing and hangar scenes, record the cast, and playtest the full sortie for difficulty and timing |
 | Rendezvous at Fort Bush, flight in formation, disruption and escape | The Alder starts at the depot’s lane entry. Rook can join formation to reach the ambush. Raiders attack the same freighter with its remaining hull. After the fight the freighter heads for Foundry. | Multiple transports, lane transit and disruption choreography, second hostile contact and covered escape |
 | Landing pad payment, hidden purpose of the convoy and refit | Intermediate landing pays 1,500 of the chapter’s 4,500 credits. Rook questions Ward and can shop before launching the second sortie. Ward remembers the reply during the next chapter. | Character blocking, recorded performances and original economy verification |
 | Patrol and prison ship relief | A fixed distress location, vulnerable prison transport, two attack waves and checkpoint recovery. The transport remains at the encounter site awaiting repair. | Patrol formation, visible repair party, allies and complete radio exchanges |
@@ -43,6 +43,24 @@ The landing conversation and Ward’s family history are original writing for th
 ## Footage audit status
 
 The selected [unmodified longplay](https://www.youtube.com/watch?v=lZLymo573F8) and [first-flight footage](https://www.youtube.com/watch?v=ZRWW06eDjhY) remain the starting references. Earlier work sampled short visual segments only. That is not a full mission/story review. This rebuild has not yet verified a complete event-by-event video ledger; exact counts, triggers, dialogue beats and timing must be checked before claiming them implemented.
+
+### Opening sortie timing in the original-game recording
+
+The following observations use the [original-game recording](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=644s). Times are approximate. Two adjacent extracts cover 10:44–26:44. Ten-second frame samples show the camera and gameplay transitions. A local speech transcript of the audio helps locate the radio cues. The recording also contains player commentary. Combat duration and time spent in shops depend on the pilot.
+
+| Time in recording | Event |
+| --- | --- |
+| 10:44–13:24 | Conversation at the bar, transfer to the hangar, ship handover and launch. Both locations have actors facing one another and several camera setups. |
+| 13:29–14:01 | King introduces himself. Trent notices the diplomatic cruiser. King identifies the passenger and asks him to keep clear. |
+| 14:01–14:47 | Clearance, unidentified contacts, station challenge and attackers’ reply. External cameras show the cruiser and attackers during the approach. |
+| Around 14:44–16:00 | The view returns to the flight HUD for combat. The patrol calls for reinforcements. |
+| 16:05–16:29 | Rescue status comes over the radio. King redirects Trent to the transports at Fort Bush. |
+| 17:12–18:44 | Lane instructions, transit, rendezvous and convoy formation. |
+| 18:50–20:40 | Convoy enters the lane, is disrupted and fights the ambush. |
+| 20:40–22:14 | Restored lane, second hostile contact, orders to stay with the transports, escape, convoy payment and landing clearance. |
+| Around 22:44–26:44 | Landing sequence, conversation on the pad, equipment dealer and return to space. |
+
+This covers the first landing in one recording. The remainder of the second sortie and subsequent chapters still need their own footage comparison.
 
 ## Implementation order
 

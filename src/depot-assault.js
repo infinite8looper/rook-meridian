@@ -224,13 +224,3 @@ function updateDepotSearch(s,center,dt) {
   else say('That’s the depot. Two live batteries. I’ll draw the fighters. You take the emplacements.','Slate Lead');
   save();
 }
-
-function followDepotWing(ship,dt) {
-  const slot=V.add(flight.pos,V.add(V.mul(flight.direction[0],-65),V.mul(flight.direction[2],-75)));
-  const delta=V.sub(slot,ship.pos),gap=V.len(delta);
-  if(gap<1)return;
-  const axis=V.unit(delta);
-  ship.vel=V.mul(axis,Math.min(200,gap*1.2));
-  ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
-  ship.yaw=Math.atan2(axis[0],axis[2]);ship.pitch=Math.asin(clamp(axis[1],-1,1));
-}
