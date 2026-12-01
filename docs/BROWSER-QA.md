@@ -86,3 +86,17 @@ The local map now draws purple course lines with numbered lane-entry, lane-exit 
 ## Late planet artwork
 
 A frozen first-frame fixture showed an untextured ice planet; live flight confirmed its texture loaded successfully with no asset faults. All five planet textures and their Canvas discs now preload at the home screen. Late images blend in over 450 ms instead of appearing in one frame. Tests verify absent/initial/half/full blend states and preload coverage. Both renderer smoke checks pass, and a forced half-loaded WebGL planet was visually inspected. This does not resolve texture seams, original planetary scale or the remaining environment-composition work.
+
+## Planet longitude seam
+
+A controlled 0.35-radian planet view reproduced a dotted vertical strip with mip filtering; switching the same texture to linear filtering removed it. The shader now wraps longitude derivatives before explicit gradient sampling, following the [Khronos texture-LOD extension](https://registry.khronos.org/webgl/extensions/EXT_shader_texture_lod/). This preserves mip filtering without the artificial large derivative at the longitude wrap. Power-of-two planet textures also repeat horizontally. If derivative or texture-LOD extensions are unavailable, planets use linear filtering instead; other texture filtering is unchanged.
+
+The corrected shader compiled and rendered in Chrome with no WebGL error, and the identical view was visually inspected. Use `node scripts/browser-smoke.mjs --no-planet-gradients` to exercise the extension fallback and verify its planet filter.
+
+Before:
+
+![Longitude mip artifact](screenshots/planet-seam-before.png)
+
+After:
+
+![Corrected longitude sampling](screenshots/planet-seam-after.png)

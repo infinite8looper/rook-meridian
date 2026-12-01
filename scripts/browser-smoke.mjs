@@ -1,7 +1,7 @@
 /* Run against a dedicated Chrome --headless=new --remote-debugging-port=9226
    profile and a local preview on port 8080. Uses Node 22's built-in WebSocket. */
 import assert from 'node:assert/strict';
-const canvasFallback=process.argv.includes('--canvas');
+const canvasFallback=process.argv.includes('--canvas'),noPlanetGradients=process.argv.includes('--no-planet-gradients');
 const endpoint=process.env.ROOK_CDP_URL||'http://127.0.0.1:9226';
 const url=process.env.ROOK_PREVIEW_URL||'http://127.0.0.1:8080';
 const page=await(await fetch(endpoint+'/json/new?'+encodeURIComponent('about:blank'),{method:'PUT'})).json();
@@ -15,6 +15,7 @@ try{
  await send('Runtime.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Page.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  if(canvasFallback)await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:originalContext.call(this,type,...args)}`});
+ if(noPlanetGradients)await send('Page.addScriptToEvaluateOnNewDocument',{source:`const originalExtension=WebGLRenderingContext.prototype.getExtension;WebGLRenderingContext.prototype.getExtension=function(name){return ['OES_standard_derivatives','EXT_shader_texture_lod'].includes(name)?null:originalExtension.call(this,name)}`});
  await send('Page.navigate',{url});
  for(let i=0;i<80;i++){if(await evaluate('document.readyState==="complete"&&typeof showHome==="function"'))break;await new Promise(r=>setTimeout(r,100));}
  const layout=await evaluate(`({rules:document.styleSheets[0].cssRules.length,width:document.querySelector('#game').getBoundingClientRect().width,height:document.querySelector('#game').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflow})`);
@@ -23,6 +24,7 @@ try{
  await new Promise(r=>setTimeout(r,500));
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
  assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
+ if(noPlanetGradients&&!canvasFallback){assert.equal(await evaluate('renderer.planetGradients'),false);assert.equal(await evaluate(`(()=>{const gl=renderer.gl,t=renderer.images.get('art/planet-terran.webp');if(!t)return false;gl.bindTexture(gl.TEXTURE_2D,t);return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR})()`),true);}
  await evaluate(`let smokeDestination=world.find(e=>e.kind==='gate'&&e.destination==='California');chart.level='local';chart.selected=smokeDestination.id;mapChoice=p.system;openPage('map');document.querySelector('[data-action^="localcourse:"]').click()`);
  assert.equal(await evaluate('!!flight.localCourse'),true);
  await evaluate(`openPage('map');document.querySelector('[data-action="clearroute"]').click()`);assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
