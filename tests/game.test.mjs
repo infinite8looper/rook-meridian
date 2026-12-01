@@ -2435,11 +2435,11 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
 });
 
-test('Night Ferry and Pale Reach clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
- for(const lab of [false,true]){
+test('campaign berths clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
+ for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard']]){
   const run=game();const result=run(`(()=>{
    p.ship=U.ships.findIndex(h=>h.model===45);
-   const port=add('station',${lab?"'Willard Research Station'":"'Battleship Night Ferry'"},[400,64,-32],{scale:43,r:${lab?46:88},carrier:${!lab},model:37,yaw:.62,pitch:.15,roll:-.28});
+   const port=add('station',${JSON.stringify(name)},[400,64,-32],{scale:${scale},r:${r},${flag}:true,model:37,yaw:.62,pitch:.15,roll:-.28});
    const b=berthFrame(port),inward=V.mul(b.axis,-1),origin=mountToWorld([0,0,18],b.mouth,b.basis,1);
    const ray=()=>berthSurface(port,origin,inward,200)?.distance;
    const closed=ray(),saved=renderer.mesh,models=new Map(),parts=[];
@@ -2476,6 +2476,26 @@ test('Night Ferry and Pale Reach clear the equipped Bale, open their pressure sh
   assert.ok(Math.abs(result.closedAgain-result.closed)<1e-7);assert.ok(Math.abs(result.half-.5)<1e-7);
   assert.ok(result.held<1e-8&&result.exit<1e-8&&result.align>.9999&&result.equipment>=4);
  }
+});
+
+test('Kade lands ahead of the pilot at the silent prison and resumes the same approach after reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',mission:{source:'story',index:10,step:6,n:0,system:'Alaska',rescueRevision:1}});
+  spawnLocal();enterFlight();var prison=laneRoutePort('Prison Station Mitchell'),lock=berthFrame(prison);
+  var kade=expeditionShip('kade'),ward=expeditionShip('ward');
+  flight.pos=V.add(lock.exit,[10,4,0]);ward.pos=V.add(lock.exit,[40,15,0]);
+  kade.pos=V.add(lock.exit,[45,34,-20]);kade.vel=[0,0,0];rescuePhase('arrival');updateRescueFlight(5.1);
+  moveRescueShip(kade,1.9);var kadeBefore=kade.pos.slice(),pitchBefore=kade.pitch,ageBefore=kade.npcPort.age;
+  var stored;localStorage.setItem=(key,value)=>{if(key===slotKey('classic'))stored=value};save();
+  localStorage.getItem=key=>key===slotKey('classic')?stored:null;startPilot('classic');
+  prison=laneRoutePort('Prison Station Mitchell');lock=berthFrame(prison);kade=expeditionShip('kade');ward=expeditionShip('ward');`);
+ assert.ok(run('dist(kadeBefore,kade.pos)<.001&&Math.abs(kade.pitch-pitchBefore)<.001&&kade.npcPort.age===ageBefore'));
+ assert.equal(run("expeditionState().phase"),'landing');
+ run("radio=null;focusId=prison.id;hail();maneuver('dock',prison)");assert.equal(run("flight.dockingWait===prison.id&&mode==='flight'&&radio===null"),true);
+ run("kade.aggressed=true;moveRescueShip(kade,kade.npcPort.duration);updateRescueFlight(.1);");
+ assert.equal(run("kade.docked&&dist(kade.pos,lock.inside)<.001&&expeditionState().phase==='berth'"),true);
+ run("interact(prison);");assert.equal(run("mode==='approach'&&flight.sequence.port===prison"),true);
+ run("mountViewer=()=>{};finishApproach()");assert.equal(run("p.port==='Prison Station Mitchell'&&presidentialRoom()==='ward'"),true);
 });
 
 test('a fresh pilot starts in the cockpit and an F5 choice is kept on the next flight',()=>{

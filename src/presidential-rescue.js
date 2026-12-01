@@ -160,6 +160,10 @@ const rescueSites={
 const rescueFenceMarks=[[2200,600,-37500],[860,430,-40000],[1400,500,-41600],[-500,380,-43500],[-1500,390,-44900]];
 function rescueMouth(key){return world.find(e=>e.rescueMouth===key)}
 function rescueSector(){
+ if(p.system==='Alaska'){
+  const prison=laneRoutePort('Prison Station Mitchell');
+  if(prison)Object.assign(prison,{prisonWard:true,scale:37,r:118});
+ }
  if(p.slot!=='classic')return;
  const active=!!p.mission?.rescueRevision,origin=rescueOriginSystem();
  if(p.chapter===10&&!p.mission&&p.system===origin&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
@@ -168,7 +172,7 @@ function rescueSector(){
  if(active&&p.system===origin&&p.system!=='New York')hole('departure','Badlands debris passage',V.add(laneRoutePort(ferryName)?.pos||kesselFerry,[9200,470,13400]),'New York',81);
  if(p.system==='Alaska'){
   laneRoutePort('gate:New York').pos=rescueSites.alaskaGate.slice();
-  const prison=laneRoutePort('Prison Station Mitchell');prison.pos=rescueSites.prison.slice();prison.prisonWard=true;prison.scale=37;prison.r=118;
+  const prison=laneRoutePort('Prison Station Mitchell');prison.pos=rescueSites.prison.slice();
  }
  if(p.system!=='New York')return;
  if(active)hole('entry','Carrier debris passage',rescueSites.entry,origin,81);
@@ -193,8 +197,12 @@ function rescuePortal(){
  case 'rescueFence':case 'rescueEscape':return rescueGate();
  }return null;
 }
+function silentPrison(port){
+ return port.prisonWard&&['rescuePrison','rescueEscape'].includes(expeditionLeg());
+}
 function rescueBerth(){
- if(expeditionState().phase!=='berth')return null;
+ const phase=expeditionState().phase;
+ if(phase!=='berth'&&!(expeditionLeg()==='rescuePrison'&&phase==='landing'))return null;
  const name=({rescueAmbush:'Buffalo Base',rescuePrison:'Prison Station Mitchell',rescueHome:ferryName})[expeditionLeg()];return name&&laneRoutePort(name);
 }
 function rescuePhase(phase,...calls){
@@ -235,7 +243,25 @@ function bringCarrierToMeridian(){
 function rescueGateOffset(offset){return V.add(rescueGate().pos,offset)}
 function buildRescueFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,home=s.checkpoint||rescueOrigin();
- rescueActor('kade','Nami Kade',6,V.add(home,[95,75,140]),900);
+ const kade=rescueActor('kade','Nami Kade',6,V.add(home,[95,75,140]),900);
+ if(leg==='rescuePrison'&&kade){
+  const prison=laneRoutePort('Prison Station Mitchell');
+  if(phase==='berth'){
+   kade.docked=true;kade.npcPort=null;kade.pos=berthFrame(prison).inside;kade.vel=[0,0,0];
+  }else if(phase==='landing'&&!kade.npcPort&&!kade.docked){
+   // Restore the original approach rather than drawing a second arc from mid-tunnel.
+   const saved=s.kadeApproach;
+   if(saved)Object.assign(kade,{pos:saved.start.slice(),vel:saved.velocity.slice(),yaw:saved.yaw,pitch:saved.pitch,roll:saved.roll});
+   queueNpcBerth(kade,prison,true);
+   if(saved&&kade.npcPort?.phase==='approach'){
+    const visit=kade.npcPort,route=visit.berthRoute;
+    route.duration+=saved.hold-route.hold;route.hold=saved.hold;visit.duration=route.duration;
+    const age=Math.min(saved.age,visit.duration);
+    Object.assign(prison.shutterCycle,{start:worldClock-age,until:worldClock-age+visit.duration+.8,from:saved.opening});
+    updateNpcPort(kade,age);
+   }
+  }
+ }
  rescueActor('ward','Ellis Ward',6,V.add(home,[-90,60,160]),830);
  if(leg==='rescueAmbush'&&phase==='ambush')rescueWing('watch','Border picket',5,V.add(rescueSites.entry,[160,130,-450]));
  if(leg==='rescueFence'){
@@ -277,7 +303,7 @@ function buildRescueFlight(){
 function rescueObjective(){
  const s=expeditionState(),phase=s.phase;
  if(phase==='open')return rescuePortal();
- if(phase==='berth')return rescueBerth();
+ if(phase==='berth'||phase==='landing')return rescueBerth();
  const first=prefix=>expeditionHostiles().find(q=>q.expeditionRole.startsWith(prefix));
  switch(s.leg){
  case 'rescueDeparture':return expeditionShip('kade');
@@ -311,6 +337,7 @@ function rescueOrders(){
   prototypes:'Destroy the experimental fighters at the gate.',codes:'Cover Kade while she enters the gate codes.',run:'Take the president to the gate.',
   blockade:'Protect the evacuation at the gate.',evacuate:'Cover Strider and the evacuation boat.',sacrifice:'Stay clear of the Greyfin’s last run.',
   pursuit:'Bring the president to the recovery bearing.',reveal:'Join Night Ferry at her landing line.'};
+ if(s.phase==='landing')return ['Dock after Kade.','First berth occupied · request docking clearance'];
  if(s.phase==='codes')return [captions.codes,'Code accepted · '+Math.floor(100*Math.min(48,s.codeTime||0)/48)+'%'];
  if(s.phase==='blockade')return [captions.blockade,(s.evacuated?.length||0)+' of 3 evacuation boats through'];
  return [captions[s.phase]||step().text,rescueObjective()?.name||''];
@@ -342,7 +369,9 @@ function updateRescueFlight(dt){
  if(leg==='rescuePrison'){
   if(phase==='start')rescuePhase('approach','deadend');
   if(phase==='approach'&&near(rescueObjective(),850))rescuePhase('arrival','port');
-  if(phase==='arrival'&&s.age>=5&&dist(expeditionShip('kade').pos,rescueSites.prison)<380)rescuePhase('berth');
+  const kade=expeditionShip('kade');
+  if(phase==='arrival'&&s.age>=5&&kade&&dist(kade.pos,rescueSites.prison)<380)rescuePhase('landing');
+  if(phase==='landing'&&kade?.docked){delete s.kadeApproach;rescuePhase('berth');}
  }
  if(leg==='rescueEscape'){
   if(phase==='start')rescuePhase('run','lift','blue');
@@ -401,7 +430,20 @@ function moveRescueShip(e,dt){
   }
   return false;
  }
- const goal=s.leg==='rescuePrison'&&['arrival','berth'].includes(s.phase)?V.add(rescueSites.prison,[100,50,130]):
+ if(s.leg==='rescuePrison'&&role==='kade'){
+  if(e.docked)return true;
+  if(s.phase==='landing'&&e.npcPort){
+   updateNpcPort(e,dt);
+   const visit=e.npcPort;
+   if(visit?.phase==='approach'){
+    s.kadeApproach??={start:visit.start,velocity:visit.velocity,yaw:visit.yaw,pitch:visit.pitch,roll:visit.roll,hold:visit.berthRoute.hold,opening:getE(visit.port).shutterCycle.from};
+    s.kadeApproach.age=visit.age;
+   }
+   if(e.docked)e.npcPort=null;
+   return true;
+  }
+ }
+ const goal=s.leg==='rescuePrison'&&s.phase==='arrival'?berthFrame(laneRoutePort('Prison Station Mitchell')).exit:
   s.phase==='codes'?rescueGateOffset([110,75,80]):null;
  if(goal&&role==='kade'){steerPatrol(e,goal,260,dt);return true}
  if(e.rescueCapital){

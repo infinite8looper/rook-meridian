@@ -93,6 +93,10 @@ Night Ferry receives ships through a pressure door below its stern engines. At P
 | --- | --- |
 | ![Bale approaching the carrier flight deck beneath Night Ferry’s engines](docs/screenshots/night-ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](docs/screenshots/pale-reach-berth.webp) |
 
+During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
+
+![Bale holding outside Juniper Harbor’s open pressure lock as Kade takes the first berth](docs/screenshots/frostline-prison-berth.webp)
+
 Go To steers around intervening planets, asteroids and port hardware. The ship’s hull geometry determines whether its wingtip clears a ring or clips an outcrop. Rocky and icy fragments have individual shapes and surface relief.
 
 ![The Waylark flying beside a fractured ice outcrop in the Wayfarer system](docs/screenshots/wayfarer-ice.webp)

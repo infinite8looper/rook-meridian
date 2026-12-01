@@ -27,8 +27,11 @@ function setNpcBerthRoute(e,port,s){
 }
 function startNpcPortVisit(e,port){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
+ return queueNpcBerth(e,port);
+}
+function queueNpcBerth(e,port,committed=false){
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
- e.npcPort={ticket:++portQueueTicket,port:port.id,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
+ e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else setNpcBerthRoute(e,port,e.npcPort);
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
@@ -39,7 +42,7 @@ function npcPortPose(s,age){
 }
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;const port=getE(s.port);
- if(!port||(!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
+ if(!port||(!s.committed&&!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
    if(portCorridorBusy(port,e))return true;
