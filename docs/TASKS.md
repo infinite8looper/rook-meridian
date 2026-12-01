@@ -280,3 +280,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Replace the remaining 150 system-voice previews.
 - [x] Generate and back up distinct references for the remaining 20 character/radio identities.
 - [x] Finish and validate the remaining 150-line recording batch, then install it for review.
+
+## Recorded dialogue timing
+
+- [x] Keep flight captions visible through active recorded speech and allow longer reading time for long silent lines.
+- [x] Prevent routine traffic and clean customs chatter from interrupting an active recording.
+- [ ] Verify caption timing with actual audio playback during flight and cinematics.

@@ -14,7 +14,7 @@ function game(){
   vm.runInContext(code,context,{filename:path});
  }
  const run=code=>vm.runInContext(code,context);
- run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){}};
+ run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};save=()=>{};
  p=newPilot('free');spawnLocal();enterFlight();
  renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(){throw Error('World billboard used')},finish(){}};`);
@@ -197,3 +197,15 @@ test('Canvas fallback draws the visible portion of beams crossing behind the cam
 
 test('launch path ends at the same velocity used by manual flight without stopping',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';let endpointVelocity;stationTransition('launch',port,()=>{endpointVelocity=flight.vel.slice();finishLaunch()});let sequence=flight.sequence;approachPose(sequence,.999);let before=flight.vel.slice();finishApproach()`);assert.ok(run('dist(before,endpointVelocity)')<.1);assert.ok(run('dist(endpointVelocity,flight.vel)')<1e-8);assert.equal(run('flight.speed'),35);});
 test('launch motion is monotonic and reported velocity matches the path derivative',()=>{const run=game();assert.equal(run(`(()=>{const s={kind:'launch',port:{},start:[0,0,0],end:[0,0,127],duration:3.8,exitSpeed:35,yaw:0,pitch:0,roll:0,endYaw:0,endPitch:0};let previous=-1;for(let i=1;i<100;i++){const q=i/100,epsilon=.00001;approachPose(s,q);const pos=flight.pos.slice(),velocity=flight.vel.slice();if(pos[2]<previous)return false;previous=pos[2];approachPose(s,q+epsilon);const numerical=V.mul(V.sub(flight.pos,pos),1/(s.duration*epsilon));if(dist(numerical,velocity)>.01)return false}return true})()`),true);});
+
+
+test('flight captions last through a long recording and expire after completion or cancellation',()=>{
+ const run=game();run(`let speaking=true;AudioDeck.isSpeaking=()=>speaking;say('Hold formation.','Ward');updateRadio(12)`);
+ assert.ok(run('radio.time')>0);run('speaking=false;updateRadio(.3)');assert.equal(run('radio.time'),0);
+ run(`speaking=true;say('New transmission.','Kade');updateRadio(20);speaking=false;updateRadio(.3)`);assert.equal(run('radio.time'),0);
+ run(`say('A long caption. '.repeat(60),'Ward');updateRadio(9)`);assert.ok(run('radio.time')>0);run('updateRadio(100)');assert.equal(run('radio.time'),0);
+});
+test('routine traffic chatter waits for active recorded speech even after a caption expires',()=>{
+ const run=game();run(`world=world.filter(e=>e.kind==='traffic');world[0].pos=flight.pos.slice();p.mission=null;radio=null;radioTimer=-1;customsTimer=100;let speaking=true;AudioDeck.isSpeaking=()=>speaking;ambient(.1)`);
+ assert.equal(run('radio'),null);run('speaking=false;radioTimer=-1;ambient(.1)');assert.ok(run('radio.line.length')>0);
+});
