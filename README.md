@@ -53,9 +53,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-All 254 catalog lines now use prerecorded, reference-based Qwen3 takes on the expansion branch. Each of the 24 identities has a reusable synthetic voice reference. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The existing 254 catalog lines use prerecorded, reference-based Qwen3 takes on the expansion branch. Each of the 24 identities has a reusable synthetic voice reference. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
+
+In The Hollow Choir, join the Alder at the depot and escort it to the lane ambush. Land at Foundry to collect your advance, speak to Ward, and refit before launching on the rescue patrol. Ward remembers your answer in Chapter 2. The new exchanges currently use captions.
 
 The current campaigns remain abridged prototypes. The target is a complete, uncompressed baseline with expanded content and developed character interactions; see the [campaign rebuild requirements](docs/CAMPAIGN-REBUILD.md).
 
@@ -70,6 +72,8 @@ The latest HUD and dealer styling share graphite panels, cyan instruments and am
 ![Updated flight HUD](docs/screenshots/hud-theme.png)
 
 ![Updated ship dealer](docs/screenshots/dealer-theme.png)
+
+![Ward and the convoy captain at Foundry](docs/screenshots/foundry-landing.png)
 
 Earlier gameplay captures:
 

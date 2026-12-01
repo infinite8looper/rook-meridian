@@ -27,13 +27,18 @@ The implementation needs stable character and scene identifiers, separate campai
 
 Acceptance requires watching and playing these interactions in sequence, checking motivation and continuity as well as technical triggers. These are requirements for the rebuild, not features already present in the current script.
 
-## Mission 1: confirmed compression in the current code
+## Mission 1 progress
 
-`src/classic-campaign.js` currently reduces the first chapter to six actions: departure scan, one attacker, a timed escort, two raiders, one platform and docking. There is no corresponding second sortie, rescue sequence or staged base assault.
+| Reference sequence | Playable in Rook Meridian | Still to build or verify |
+| --- | --- | --- |
+| Isar’s arrival and destruction above the capital | Departure check and interceptor fight | Cruiser, diplomatic escort, attack, reinforcements, search for survivors, and the trip to the convoy |
+| Rendezvous at Fort Bush, flight in formation, disruption and escape | The Alder starts at the depot’s lane entry. Rook can join formation to reach the ambush. Raiders attack the same freighter with its remaining hull. After the fight the freighter heads for Foundry. | Multiple transports, lane transit and disruption choreography, second hostile contact and covered escape |
+| Landing pad payment, hidden purpose of the convoy and refit | Intermediate landing pays 1,500 of the chapter’s 4,500 credits. Rook questions Ward and can shop before launching the second sortie. Ward remembers the reply during the next chapter. | Character blocking, recorded performances and original economy verification |
+| Patrol and prison ship relief | A fixed distress location, vulnerable prison transport, two attack waves and checkpoint recovery. The transport remains at the encounter site awaiting repair. | Patrol formation, visible repair party, allies and complete radio exchanges |
+| Second search and surviving pilot | A separate distress location, a moving pilot, five pursuers, hull damage and a return flight | Patrol search pattern, cloud clue, briefing and rendezvous with the supporting wings |
+| Cloud approach, depot strike and return | Two defense platforms at a world location and return to Foundry | Fleeing scouts, supported approach, torpedo wing, depot destruction and fighter cleanup |
 
-Reference walkthroughs describe docking at Pittsburgh followed by another launch, a patrol/search assignment, aid to prison ship XT-19, a damaged Beta 4 pursued by five Rogues, further investigation and a supported base assault. These are distinct sequences, not interchangeable kill-count increases. [Mission 1 reference](https://freelancer.fandom.com/wiki/Mission_1), [walkthrough](https://swat-portal.com/forum/cms/wiki/freelancer/walkthrough/).
-
-The current simulation also completes an escort after a short timer and creates objectives near the player. Rebuilding the script alone will not restore the experience: mission actors need persistent identities, authored routes and formations, staged reinforcements, radio sequencing, landing/relaunch continuation and reference-backed progression/failure rules.
+The landing conversation and Ward’s family history are original writing for this game. Payout split, flight distances, damage and the prison transport’s wave sizes are current game tuning. Exact timing and balance still require a complete playthrough comparison. The sequence above follows the [Mission 1 dialogue transcript](https://wedge009.net/freelancer/mission-1/) and [mission walkthrough](https://swat-portal.com/forum/cms/wiki/freelancer/walkthrough/).
 
 ## Footage audit status
 

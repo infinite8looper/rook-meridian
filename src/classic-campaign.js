@@ -24,9 +24,18 @@
       [
         action("scan", "Check in at the Manhattan departure beacon.", "Ward — Start with that signal ahead. Get close and scan it so I can put you in the convoy.", { targetName:"Departure beacon" }),
         action("kill", "Drive off the Order attacker near the Isar.", "Ward — The diplomatic cruiser is hit! Break off and cover the survivors.", { count:1, enemyName:"Order interceptor" }),
-        action("escort", "Escort the USV Alder toward Pittsburgh.", "Ward — There's our freighter. Match her pace and keep her in sight.", { targetName:"USV Alder" }),
-        action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:2, enemyName:"Liberty Rogue" }),
-        action("kill", "Destroy the Rogue base's defense platform.", "Ward — Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.", {count:1,targetType:"platform",enemyName:"Rogue weapons platform"}),
+        action("escort", "Escort the USV Alder toward Pittsburgh.", "Ward — There's our freighter. Match her pace and keep her in sight.", { targetName:"USV Alder", convoy:true }),
+        action("kill", "Clear the Rogue fighters at the convoy lane.", "Ward — Lane disruption. The Rogues like to catch a freighter while her drives are cold.", { count:2, enemyName:"Liberty Rogue", convoy:true }),
+        action("dock", "Land at Pittsburgh to settle the convoy contract.", "Alder — Cargo is intact. Ward, our agreement ends at the landing pad.", {targetName:"Pittsburgh", landingBrief:"alder", installment:1500}),
+        action("rescue", "Answer the prison transport in the debris field.", "Ward — Kade has four wings out looking. A prison transport just broke radio silence. Come with me.", {
+          targetName:"Prison transport Cinder 19", enemyName:"Rogue raider", offset:[1600,440,-1120], model:7, scale:7, radius:20, health:180,
+          count:5, waveEnds:[2,5], distress:"Cinder 19 — Fire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us."
+        }),
+        action("rescue", "Reach the surviving patrol pilot and clear her pursuers.", "Ward — Repairs are inbound. Leave a wing on the transport. There’s another call at the edge of the field.", {
+          targetName:"Kestrel Four", enemyName:"Rogue pursuer", offset:[-850,640,-1950], model:5, scale:3, radius:7, health:90, speed:46,
+          count:5, waveEnds:[5], distress:"Kestrel Four — I lost the others in the cloud. The canopy won’t seal. I can still send you our last fix."
+        }),
+        action("kill", "Destroy the Rogue base's defense platform.", "Ward — Beta's distress call led us straight to their hideout. Take the gun platform and our bombers can finish the job.", {count:2,targetType:"platform",enemyName:"Rogue weapons platform",offset:[-1750,580,-2750]}),
         action("dock", "Dock after the Pittsburgh operation.", "Kade — Ward says you kept your head. Pittsburgh control has your clearance.", {targetName:"Pittsburgh"})
       ],
       [

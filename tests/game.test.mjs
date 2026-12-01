@@ -102,16 +102,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind);
   if(mode==='cine'){advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){launch();continue}
+  if(mode==='station'){if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   if(!objective)throw Error('Missing objective '+chapter+' / '+stage.kind);
   const before=p.mission.step;
-  if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
+  if(stage.kind==='rescue'){
+   if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
+   else {objective.shield=0;hurt(objective,100000)}
+  }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
   else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
-  else if(stage.kind==='escort'){for(const e of [...world])if(e.kind==='enemy'&&e.mission){e.shield=0;hurt(e,100000)}for(let tick=0;tick<200&&p.mission?.step===before;tick++){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.1)}}
+  else if(stage.kind==='escort'){for(const e of [...world])if(e.kind==='enemy'&&e.mission){e.shield=0;hurt(e,100000)}for(let tick=0;tick<1500&&p.mission?.step===before;tick++){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.1)}}
   else throw Error('Unhandled stage '+stage.kind);
   if(!p.mission||p.mission.step!==before)completedSteps++;
  }
@@ -119,7 +122,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
 }
 `);assert.equal(run('p.chapter'),13);assert.equal(run('p.mission'),null);assert.equal(run('completedSteps===allStory().reduce((n,c)=>n+c.steps.length,0)'),true);assert.ok(run('p.credits>=expectedRewards'));});
 test('named campaign carrier materializes and remains a real berth after mission completion and reload',()=>{const run=game();run(`stationPage=()=>{mode='station'};p.slot='classic';p.chapter=9;let def=allStory()[9];p.system=def.system;p.port=null;spawnLocal();p.mission={source:'story',index:9,step:def.steps.length-1,n:0,system:p.system};buildStage(false);let carrier=obj();`);assert.equal(run('carrier.name'),'Battleship Night Ferry');assert.equal(run('carrier.carrier'),true);assert.equal(run('carrier.model'),37);assert.equal(run('portOwner(carrier)'), 'The Order');run(`flight.pos=V.add(carrier.pos,[0,0,fieldRange(carrier)-1]);interact(carrier);finishApproach();if(mode==='cine')advanceScene(true);p=JSON.parse(JSON.stringify(p));spawnLocal(true)`);assert.equal(run('p.port'),'Battleship Night Ferry');assert.equal(run(`world.filter(e=>e.name==='Battleship Night Ferry').length`),1);assert.equal(run(`world.find(e=>e.name===p.port).carrier`),true);run('launch()');assert.equal(run('flight.sequence.port.name'),'Battleship Night Ferry');run(`p.port='Battleship Night Ferry'`);assert.equal(run(`dealerStock('ship').includes(30)`),true);});
-test('missing named campaign destination cannot be satisfied by an unrelated station',()=>{const run=game();run(`p.slot='classic';let original=allStory()[0].steps[5].targetName;allStory()[0].steps[5].targetName='Missing story berth';p.mission={source:'story',index:0,step:5,n:0,system:p.system};buildStage(false);stationPage=()=>{};dockAt(world.find(e=>e.kind==='station'))`);assert.equal(run('objectiveId'),null);assert.equal(run('p.chapter'),0);assert.equal(run('p.mission.step'),5);});
+test('missing named campaign destination cannot be satisfied by an unrelated station',()=>{const run=game();run(`p.slot='classic';let berth=allStory()[0].steps.findIndex(s=>s.kind==='dock');allStory()[0].steps[berth].targetName='Missing story berth';p.mission={source:'story',index:0,step:berth,n:0,system:p.system};buildStage(false);stationPage=()=>{};dockAt(world.find(e=>e.kind==='station'))`);assert.equal(run('objectiveId'),null);assert.equal(run('p.chapter'),0);assert.equal(run('p.mission.step===berth'),true);});
 test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
 test('equipment recovery adds a physical copy once and emits a tractor tether',()=>{const run=game();run(`let index=U.guns.findIndex(g=>g.turret),pod=equipmentCanister(index,flight.pos);let beams=beamShots.length;interact(pod);interact(pod)`);assert.equal(run('p.gunStock[index]'),1);assert.equal(run('p.gunOwned.filter(i=>i===index).length'),1);assert.equal(run('beamShots.length'),1);assert.equal(run('p.cargo[U.guns[index].name]'),undefined);run('p=JSON.parse(JSON.stringify(p))');assert.equal(run('inventoryCounts()[index]'),1);});
 test('jettison protects mounted equipment and permits recovery from the paused manifest',()=>{const run=game();run(`p.mounts=[0];p.gunStock={0:1};`);assert.equal(run('jettisonEquipment(0)'),false);run(`addEquipment(0);mode='menu';jettisonEquipment(0);let pod=world.find(e=>e.equipmentIndex===0);mode='flight';interact(pod)`);assert.equal(run('p.gunStock[0]'),2);assert.equal(run('p.mounts[0]'),0);assert.equal(run('pod.dead'),true);run(`p.port='Docked'`);assert.equal(run('jettisonEquipment(0)'),false);});
@@ -659,4 +662,41 @@ test('external missile rack empties its fired rail and feeds a replacement durin
 test('missile racks respect remaining ammunition and single-rail torpedo launchers',()=>{
  const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=1;secondary()`);assert.equal(run('missileRackRounds().length'),0);
  run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=1.4');assert.equal(run('missileRackRounds().length'),1);
+});
+
+test('the Foundry payment and conversation survive reload and change the next briefing',()=>{
+ const run=game();
+ run(`mountViewer=()=>{};p=newPilot('classic');spawnLocal();startMission('story',0);advanceScene(true);
+ p.mission.step=4;buildStage(false);let port=obj(),before=p.credits;dockAt(port);
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.equal(run('p.credits-before'),1500);
+ assert.equal(run('wardOnPad()'),true);
+ run("launch()");assert.equal(run('mode'),'station');
+ run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
+ assert.ok(run('wardLogEntry().includes(wardReplies.crew.answer)'));assert.equal(run('p.wardReply'),'crew');assert.equal(run('mode'),'flight');
+ assert.equal(run('step().kind'),'rescue');
+ run("let rescue=obj();flight.pos=V.add(rescue.pos,[0,0,-500]);updateLocalWorld(.01);damageEscort(rescue,37);let enemy=obj();hurt(enemy,9999);stored=JSON.stringify(p);startPilot('classic')");
+ assert.equal(run('world.find(e=>e.rescue).health'),143);
+ assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),1);
+ run("hurt(obj(),9999)");assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),3);
+ run("damageEscort(world.find(e=>e.rescue),9999)");assert.equal(run('p.mission.n'),0);
+ assert.equal(run('obj().health'),180);assert.equal(run('p.credits>=before+1500'),true);
+ run("startMission('story',1)");assert.ok(run("cinema.frames.some(f=>f.line===wardReplies.crew.callback)"));
+});
+
+test('a pilot saved on the old final landing keeps that destination and balance',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.mission={source:'story',index:0,step:5,n:0,system:p.system};
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
+ assert.equal(run('step().kind'),'dock');assert.equal(run('p.mission.step'),run('currentDef().steps.length-1'));
+ assert.equal(run('p.mission.advancePaid'),undefined);
+});
+
+test('formation carries the Alder to the ambush with the same hull and identity',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();p.mission={source:'story',index:0,step:2,system:p.system,n:0};buildStage(false);
+ let alder=obj();damageEscort(alder,45);flight.pos=V.add(alder.pos,[-60,0,0]);maneuver('formation',alder);
+ for(let i=0;i<7200&&step().kind==='escort';i++)updateFlight(1/60)`);
+ assert.equal(run('step().kind'),'kill');assert.equal(run('world.includes(alder)'),true);
+ assert.equal(run('alder.health'),105);assert.ok(run('dist(alder.pos,obj().pos)')<500);
 });
