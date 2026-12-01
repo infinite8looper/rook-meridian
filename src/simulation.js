@@ -97,7 +97,7 @@ function dockAt(e){flight.auto=null;flight.cruise=false;p.port=e.name;flight.vel
 function launch(){const port0=world.find(e=>e.name===p.port)||world[0];stationTransition('launch',port0,finishLaunch)}
 function finishLaunch(){flight.vel=V.mul(flight.direction[2],35);flight.speed=35;flight.throttle=35/ship().speed;enterFlight(true);buildStage(false);if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
-function navigate(e){if(!e)return;if(e.kind==='enemy'){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
+function navigate(e){if(!e)return;flight.localCourse=null;if(e.kind==='enemy'){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
 function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
  if(d>fieldRange(e)&&e.kind!=='traffic'&&e.kind!=='escort'&&e.kind!=='enemy'){if(!auto)navigate(e);return}
  switch(e.kind){
@@ -139,7 +139,7 @@ function scanTarget(){const t=target();if(!t){notify('Select a contact first');r
 function hail(){const e=target();if(!e)return;const destination=e.kind==='traffic'&&!isHostile(e)&&getE(e.routeDestination);if(destination){const origin=getE(e.routePrevious);say((e.routeWait?'Holding near ':'En route to ')+destination.name+'.'+(origin?' Departed '+origin.name+'.':''),e.name);return}const role=isHostile(e)?(e.faction||localProfile.rival):e.faction||(e.kind==='traffic'?'merchant':'port');say(Voices.line(sys(),role,isHostile(e)?'hostile':'hail',standing(role),Math.floor(simTime/7)),e.name)}
 function updateFlight(dt){
  p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
- updateLaneRepairs();if(updateTransit(dt)){for(const e of world)if(!e.dead&&e.npcLane)updateNpcLane(e,dt);updateEnvironment(dt);return}ambient(dt);
+ updateLaneRepairs();if(!transit&&flight.localCourse?.nextLane&&(!getE(flight.localCourse.nextLane)||laneOffline(getE(flight.localCourse.nextLane))))advanceLocalCourse();if(updateTransit(dt)){for(const e of world)if(!e.dead&&e.npcLane)updateNpcLane(e,dt);updateEnvironment(dt);return}ambient(dt);
  if(warp){warp.age+=dt;if(warp.age>=warp.dur){const w=warp;warp=null;if(w.to)arrive(w.to);else{flight.pos=V.add(w.lane,[0,20,110]);flight.auto=null;flight.cam=null;flight.vel=[0,0,0];save()}}return}
  const f=flight,model=ship(),turn=model.turn*prefs.sens;f.missileCD=Math.max(0,f.missileCD-dt);f.fireCD=Math.max(0,f.fireCD-dt);
  if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cruise=true;f.charge=0}}
@@ -163,7 +163,7 @@ function updateFlight(dt){
   desiredSpeed=clamp(((f.autoMode==='formation'?aimD:d)-stop)*1.1,0,d>680?570:model.speed*1.55)*clamp(1-Math.abs(yd)*.42-Math.abs(pd)*.3,.15,1);
   if((auto.kind==='escort'||auto.kind==='traffic')&&d<=110)desiredSpeed=V.len(auto.vel);
   if(f.autoMode==='formation'){desiredSpeed=V.len(auto.vel)+aimD*.7;if(aimD<15){if(f.cruise||V.len(auto.vel)<=model.speed*1.55)f.vel=V.mix(f.vel,auto.vel,Math.min(1,dt*4));yawInput=clamp(normAngle(auto.yaw-f.yaw)*2,-1,1);pitchInput=clamp((auto.pitch-f.pitch)*2,-1,1);desiredSpeed=V.len(auto.vel)}}
-  if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;notify('Go To complete · '+auto.name)}
+  if(stationary&&d<stop+18&&!avoid){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid)desiredSpeed=Math.min(desiredSpeed,170);
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,!avoid&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
   if(!stationary&&f.autoMode!=='formation'&&!avoid&&d<fieldRange(auto)&&['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind)){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}

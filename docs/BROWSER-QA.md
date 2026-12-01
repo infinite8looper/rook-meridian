@@ -50,3 +50,9 @@ The software path previously enlarged 192-pixel cached ship images and rounded v
 Use `node scripts/browser-smoke.mjs --canvas --benchmark` for a repeatable local CPU render-submission measurement (5 warmups, 60 samples per scenario, 1440 × 900). It includes the normal starting scene and a fixture with twelve additional nearby ships. It does not measure presentation, full game-loop frame rate or slower devices.
 
 On this development machine, the initial triangle implementation measured 71.3 ms median / 73.6 ms p95 for the starting scene. Combining object/camera transforms, rejecting back faces before vertex work and reducing temporary arrays lowered the same measurement to 11.9 / 14.2 ms. A repeat with the checked-in benchmark measured 11.5 / 13.8 ms (72 objects), and 21.3 / 22.9 ms with twelve additional ships (84 objects). The geometry remains continuous; no angle quantization or sprite substitution was reintroduced. The busy-scene CPU cost still exceeds a 60 Hz frame budget before simulation/compositing costs.
+
+## Local course controls
+
+The browser smoke check now plots and clears a course through the local chart buttons. The local chart was visually inspected with all five starter-system connections and a highlighted route.
+
+![Local chart with a plotted lane course](screenshots/local-course.png)

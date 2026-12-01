@@ -23,6 +23,9 @@ try{
  await new Promise(r=>setTimeout(r,500));
  const flightState=await evaluate(`({mode,width:space.width,height:space.height,webgl:!!renderer.gl})`);
  assert.equal(flightState.mode,'flight');assert.equal(flightState.width,1440);assert.equal(flightState.height,900);assert.equal(flightState.webgl,!canvasFallback);
+ await evaluate(`let smokeDestination=world.find(e=>e.kind==='gate'&&e.destination==='California');chart.level='local';chart.selected=smokeDestination.id;mapChoice=p.system;openPage('map');document.querySelector('[data-action^="localcourse:"]').click()`);
+ assert.equal(await evaluate('!!flight.localCourse'),true);
+ await evaluate(`openPage('map');document.querySelector('[data-action="clearroute"]').click()`);assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
  if(process.argv.includes('--benchmark')){
   const benchmark=await evaluate(`(()=>{
    const originalWorld=world.slice(),results=[];

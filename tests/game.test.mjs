@@ -334,3 +334,19 @@ test('authored lane network and clearances reproduce across fresh system spawns'
 test('starter-system network provides a multi-pair route from the capital to the California gate',()=>{
  const run=game();run(`let capital=world.find(e=>e.name==='Manhattan'),gate=world.find(e=>e.kind==='gate'&&e.destination==='California');let plan=npcLanePlan({pos:capital.pos,routeLaneUsed:[]},gate)`);assert.ok(run('plan.entries.length')>=2);assert.ok(run('plan.cost')<run('dist(capital.pos,gate.pos)'));
 });
+
+
+const localCourseFixture=multiLaneFixture+`port.pos=[0,0,11000];world=world.filter(e=>e!==trader);flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.throttle=0;spawnClock=1e9;`;
+test('player best path traverses multiple lanes then stops near the final destination',()=>{
+ const run=game();run(localCourseFixture+`plotLocalCourse(port);let course=flight.localCourse;for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)`);
+ assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.equal(run('flight.auto'),null);assert.ok(run('course.used.length')>=4);assert.ok(run('dist(flight.pos,port.pos)')<run('port.r+80'));assert.equal(run('p.port'),null);
+});
+test('manual cancellation and disruption clear a local best path without moving the player',()=>{
+ for(const disrupt of [true,false]){const run=game();run(localCourseFixture+`plotLocalCourse(port);updateFlight(.1);let before=flight.pos.slice();`);run(disrupt?'damageLane(a,999);updateFlight(.01)':'manualFlight()');assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.ok(run('dist(before,flight.pos)')<1e-9);}
+});
+test('local best path replans if its next lane breaks before coupling',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);let first=flight.localCourse.nextLane;damageLane(getE(first),999);updateFlight(.01)`);assert.notEqual(run('flight.localCourse.nextLane'),run('first'));assert.equal(run('flight.localCourse.destination'),run('port.id'));
+});
+test('choosing a different manual maneuver replaces a plotted local course',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);maneuver('goto',port)`);assert.equal(run('flight.localCourse'),null);assert.equal(run('flight.auto'),run('port.id'));
+});

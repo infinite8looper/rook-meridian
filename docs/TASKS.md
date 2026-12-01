@@ -364,3 +364,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Clear corridors and verify a real multi-pair route between existing destinations.
 - [x] Make overlap correction deterministic across fresh spawns.
 - [ ] Complete the starter network and other system networks, including original ring counts, positions and patrol paths.
+
+## Player local best paths
+
+- [x] Add a local chart best-path command with lane graph traversal and final approach.
+- [x] Display all lane pairs, disruptions and the highlighted course; show the final destination in flight.
+- [x] Handle replanning before coupling and cancellation on manual control or mid-lane disruption.
+- [x] Verify the actual plot/clear buttons in Chrome.
+- [ ] Add course persistence, explicit map waypoints and clearance-aware route planning.
