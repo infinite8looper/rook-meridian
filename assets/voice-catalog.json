@@ -922,10 +922,10 @@
     }
   },
   {
-    "key": "Kade\nThose returns weren't there a moment ago. Have a closer look.",
-    "line": "Those returns weren't there a moment ago. Have a closer look.",
+    "key": "Kade\nI’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.",
+    "line": "I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.",
     "speaker": "Kade",
-    "text": "Those returns weren't there a moment ago. Have a closer look.",
+    "text": "I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.",
     "profile": {
       "names": [
         "Samantha",
@@ -939,10 +939,44 @@
     }
   },
   {
-    "key": "Strider\nBreak up their formation. Willard's civilian decks are still occupied.",
-    "line": "Break up their formation. Willard's civilian decks are still occupied.",
+    "key": "Kade\nI’ll get us a table at the terraforming canteen. Give the landing control your own number.",
+    "line": "I’ll get us a table at the terraforming canteen. Give the landing control your own number.",
+    "speaker": "Kade",
+    "text": "I’ll get us a table at the terraforming canteen. Give the landing control your own number.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nStrider’s ships are holding beyond the moon. I have their assembly point. Form up there.",
+    "line": "Strider’s ships are holding beyond the moon. I have their assembly point. Form up there.",
+    "speaker": "Kade",
+    "text": "Strider’s ships are holding beyond the moon. I have their assembly point. Form up there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nGreyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.",
+    "line": "Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.",
     "speaker": "Strider",
-    "text": "Break up their formation. Willard's civilian decks are still occupied.",
+    "text": "Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.",
     "profile": {
       "names": [
         "Tessa"
@@ -955,10 +989,10 @@
     }
   },
   {
-    "key": "Kade\nWillard is still answering. Let's talk somewhere we can close the door.",
-    "line": "Willard is still answering. Let's talk somewhere we can close the door.",
+    "key": "Kade\nStrider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
+    "line": "Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
     "speaker": "Kade",
-    "text": "Willard is still answering. Let's talk somewhere we can close the door.",
+    "text": "Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.",
     "profile": {
       "names": [
         "Samantha",
@@ -6237,6 +6271,643 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "Lane control\nThe Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "line": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "speaker": "Lane control",
+    "text": "The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nThose gunboats are crossing inside the cruiser batteries. Get on their tails. I’ll keep the fighters off you.",
+    "line": "Those gunboats are crossing inside the cruiser batteries. Get on their tails. I’ll keep the fighters off you.",
+    "speaker": "Kade",
+    "text": "Those gunboats are crossing inside the cruiser batteries. Get on their tails. I’ll keep the fighters off you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nNew contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.",
+    "line": "New contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.",
+    "speaker": "Strider",
+    "text": "New contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nTorpedoes away. Get the bombers or shoot down what they’ve launched.",
+    "line": "Torpedoes away. Get the bombers or shoot down what they’ve launched.",
+    "speaker": "Kade",
+    "text": "Torpedoes away. Get the bombers or shoot down what they’ve launched.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nOur board is clear. The pressure door on the laboratory deck is holding. I have the first repair team inside.",
+    "line": "Our board is clear. The pressure door on the laboratory deck is holding. I have the first repair team inside.",
+    "speaker": "Lane control",
+    "text": "Our board is clear. The pressure door on the laboratory deck is holding. I have the first repair team inside.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nAll hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we’ve counted them back in.",
+    "line": "All hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we’ve counted them back in.",
+    "speaker": "Lane control",
+    "text": "All hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we’ve counted them back in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Strider\nYou asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.",
+    "line": "You asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.",
+    "speaker": "Strider",
+    "text": "You asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nYour civilian channel carried the first call that got through to us. Keep it. I know the number now.",
+    "line": "Your civilian channel carried the first call that got through to us. Keep it. I know the number now.",
+    "speaker": "Strider",
+    "text": "Your civilian channel carried the first call that got through to us. Keep it. I know the number now.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nWe got no identification. Rook fired before they answered the second hail. I want that on the record too.",
+    "line": "We got no identification. Rook fired before they answered the second hail. I want that on the record too.",
+    "speaker": "Kade",
+    "text": "We got no identification. Rook fired before they answered the second hail. I want that on the record too.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.",
+    "line": "I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.",
+    "speaker": "Kade",
+    "text": "I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.",
+    "line": "I called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.",
+    "speaker": "Kade",
+    "text": "I called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nWhat about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
+    "line": "What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
+    "speaker": "Elias Rook",
+    "text": "What about Ward? I watched him leave the receiving deck. He meant to go back to Foundry.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nHe made it. I asked him to find out who signed the order. He made me give him a number that wasn’t in the directory.",
+    "line": "He made it. I asked him to find out who signed the order. He made me give him a number that wasn’t in the directory.",
+    "speaker": "Kade",
+    "text": "He made it. I asked him to find out who signed the order. He made me give him a number that wasn’t in the directory.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThree heavy ships crossing our course. Directorate outlines. We’re a long way inside the border.",
+    "line": "Three heavy ships crossing our course. Directorate outlines. We’re a long way inside the border.",
+    "speaker": "Kade",
+    "text": "Three heavy ships crossing our course. Directorate outlines. We’re a long way inside the border.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nFlight crossing Copper Reach, this is Nami Kade, Concord Security. Give me your registry and your destination.",
+    "line": "Flight crossing Copper Reach, this is Nami Kade, Concord Security. Give me your registry and your destination.",
+    "speaker": "Kade",
+    "text": "Flight crossing Copper Reach, this is Nami Kade, Concord Security. Give me your registry and your destination.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nDirectorate flight, you have my identification. Please acknowledge. Rook, keep your guns where you can reach them.",
+    "line": "Directorate flight, you have my identification. Please acknowledge. Rook, keep your guns where you can reach them.",
+    "speaker": "Kade",
+    "text": "Directorate flight, you have my identification. Please acknowledge. Rook, keep your guns where you can reach them.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nWeapons hot! Break away from my wing.",
+    "line": "Weapons hot! Break away from my wing.",
+    "speaker": "Kade",
+    "text": "Weapons hot! Break away from my wing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nThree naval fighters that far from home, and nobody at the border saw them come in?",
+    "line": "Three naval fighters that far from home, and nobody at the border saw them come in?",
+    "speaker": "Elias Rook",
+    "text": "Three naval fighters that far from home, and nobody at the border saw them come in?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nA freight clerk changed the record, and now a navy patrol comes looking for the two people who kept the original. Who else got a copy?",
+    "line": "A freight clerk changed the record, and now a navy patrol comes looking for the two people who kept the original. Who else got a copy?",
+    "speaker": "Elias Rook",
+    "text": "A freight clerk changed the record, and now a navy patrol comes looking for the two people who kept the original. Who else got a copy?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nThe lab has one. Whether those ships wanted the stones or the witnesses, I can’t take this back to my office.",
+    "line": "The lab has one. Whether those ships wanted the stones or the witnesses, I can’t take this back to my office.",
+    "speaker": "Kade",
+    "text": "The lab has one. Whether those ships wanted the stones or the witnesses, I can’t take this back to my office.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a cruiser captain down on Copper Reach. Years ago I put a bad fix on his navigation board. He brought a hundred people home on it anyway. I want you to meet him.",
+    "line": "There’s a cruiser captain down on Copper Reach. Years ago I put a bad fix on his navigation board. He brought a hundred people home on it anyway. I want you to meet him.",
+    "speaker": "Kade",
+    "text": "There’s a cruiser captain down on Copper Reach. Years ago I put a bad fix on his navigation board. He brought a hundred people home on it anyway. I want you to meet him.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nNami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
+    "line": "Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
+    "speaker": "Ward",
+    "text": "Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nKeep your head down, Ellis. Directorate fighters met us over the moon. I’m going to take this to the lab with Strider.",
+    "line": "Keep your head down, Ellis. Directorate fighters met us over the moon. I’m going to take this to the lab with Strider.",
+    "speaker": "Kade",
+    "text": "Keep your head down, Ellis. Directorate fighters met us over the moon. I’m going to take this to the lab with Strider.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nMy squadron just got orders to come into dock for a maintenance inquiry. Half an hour’s notice. My chief signed off on those engines last week.",
+    "line": "My squadron just got orders to come into dock for a maintenance inquiry. Half an hour’s notice. My chief signed off on those engines last week.",
+    "speaker": "Strider",
+    "text": "My squadron just got orders to come into dock for a maintenance inquiry. Half an hour’s notice. My chief signed off on those engines last week.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Lane control\nPale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
+    "line": "Pale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
+    "speaker": "Lane control",
+    "text": "Pale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Strider\nInspection can wait. All cruisers come about. Pale Reach, you’ll see my running lights before you see my guns. We’re coming.",
+    "line": "Inspection can wait. All cruisers come about. Pale Reach, you’ll see my running lights before you see my guns. We’re coming.",
+    "speaker": "Strider",
+    "text": "Inspection can wait. All cruisers come about. Pale Reach, you’ll see my running lights before you see my guns. We’re coming.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nRook, stay with the cruisers. They’ll need a fighter out in front when we reach the station.",
+    "line": "Rook, stay with the cruisers. They’ll need a fighter out in front when we reach the station.",
+    "speaker": "Kade",
+    "text": "Rook, stay with the cruisers. They’ll need a fighter out in front when we reach the station.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.",
+    "line": "Rook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.",
+    "speaker": "Kade",
+    "text": "Rook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThe table was fine. Our clock was eleven minutes slow. You were the only one who thought to look up through the glass.",
+    "line": "The table was fine. Our clock was eleven minutes slow. You were the only one who thought to look up through the glass.",
+    "speaker": "Strider",
+    "text": "The table was fine. Our clock was eleven minutes slow. You were the only one who thought to look up through the glass.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nI heard you were on the Haven boat. My sister met it at Hearth. She took people’s shoes off while the medics worked. She still has a pair nobody came back for.",
+    "line": "I heard you were on the Haven boat. My sister met it at Hearth. She took people’s shoes off while the medics worked. She still has a pair nobody came back for.",
+    "speaker": "Strider",
+    "text": "I heard you were on the Haven boat. My sister met it at Hearth. She took people’s shoes off while the medics worked. She still has a pair nobody came back for.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nI remember her. She loosened the laces first. The man beside me had both hands on the bench and she let him keep them there.",
+    "line": "I remember her. She loosened the laces first. The man beside me had both hands on the bench and she let him keep them there.",
+    "speaker": "Elias Rook",
+    "text": "I remember her. She loosened the laces first. The man beside me had both hands on the bench and she let him keep them there.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nThree Directorate ships. No reply on either channel. If my office has a record of them crossing the border, I can’t get anybody there to pick up a phone.",
+    "line": "Three Directorate ships. No reply on either channel. If my office has a record of them crossing the border, I can’t get anybody there to pick up a phone.",
+    "speaker": "Kade",
+    "text": "Three Directorate ships. No reply on either channel. If my office has a record of them crossing the border, I can’t get anybody there to pick up a phone.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nTake a berth on my cruiser, Rook. You can fly the same ship. The difference is, if someone comes for you, the night watch has to wake me.",
+    "line": "Take a berth on my cruiser, Rook. You can fly the same ship. The difference is, if someone comes for you, the night watch has to wake me.",
+    "speaker": "Strider",
+    "text": "Take a berth on my cruiser, Rook. You can fly the same ship. The difference is, if someone comes for you, the night watch has to wake me.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Elias Rook\nKeep me on a civilian frequency. There were people on that boat who’d have gone quiet the moment they saw a uniform. I want them to be able to call.",
+    "line": "Keep me on a civilian frequency. There were people on that boat who’d have gone quiet the moment they saw a uniform. I want them to be able to call.",
+    "speaker": "Elias Rook",
+    "text": "Keep me on a civilian frequency. There were people on that boat who’d have gone quiet the moment they saw a uniform. I want them to be able to call.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nA night watch sounds good. But I want to know who signed the orders before I put my name under them. I’ll fly beside you for now.",
+    "line": "A night watch sounds good. But I want to know who signed the orders before I put my name under them. I’ll fly beside you for now.",
+    "speaker": "Elias Rook",
+    "text": "A night watch sounds good. But I want to know who signed the orders before I put my name under them. I’ll fly beside you for now.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Strider\nCivilian frequency it is. My sister wrote her own number inside the shoes. I think you and she would get along.",
+    "line": "Civilian frequency it is. My sister wrote her own number inside the shoes. I think you and she would get along.",
+    "speaker": "Strider",
+    "text": "Civilian frequency it is. My sister wrote her own number inside the shoes. I think you and she would get along.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nFair enough. I still read an order all the way down to the signature. Some mornings that’s the longest part of my day.",
+    "line": "Fair enough. I still read an order all the way down to the signature. Some mornings that’s the longest part of my day.",
+    "speaker": "Strider",
+    "text": "Fair enough. I still read an order all the way down to the signature. Some mornings that’s the longest part of my day.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nMy cruisers are on the far side of this moon. Meet me aboard the Greyfin’s wing. We’ll take your record back to the station together.",
+    "line": "My cruisers are on the far side of this moon. Meet me aboard the Greyfin’s wing. We’ll take your record back to the station together.",
+    "speaker": "Strider",
+    "text": "My cruisers are on the far side of this moon. Meet me aboard the Greyfin’s wing. We’ll take your record back to the station together.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
     }
   },
   {

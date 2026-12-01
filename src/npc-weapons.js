@@ -1,5 +1,6 @@
 'use strict';
 function npcWeaponMounts(e){
+ if(reliefBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
  const hull=U.ships[e.model],count=e.structure||e.capital?1:Math.max(1,hull?.mounts||1),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=(localProfile?.gunCatalog||[primary]).filter(i=>U.guns[i]&&!U.guns[i].turret&&U.guns[i].tier<=(hull?.weaponClass||1));
  const seed=hash(e.name),indices=Array.from({length:count},(_,slot)=>slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]);

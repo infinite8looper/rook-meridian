@@ -130,7 +130,7 @@ In Chrome on Pilot difficulty, the hailing, interception and final warning laste
 
 ### Copper Reach to the Willard distress call
 
-The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4860s) cover several distinct sorties. The new convoy covers the run from the terraforming station through the first research-station landing. The later sorties listed below still need their original sequence and encounter depth.
+The [next 23 minutes of original gameplay](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4860s) cover several distinct sorties. The new convoy covers the run from the terraforming station through the first research-station landing. The subsequent return, meeting, cruiser diversion and relief engagement are also playable.
 
 | Time | Action visible or audible in the recording |
 | --- | --- |
@@ -145,7 +145,17 @@ In the [border crossing and escort footage](https://www.youtube.com/watch?v=zpTC
 
 In Rook Meridian the Copper Reach lane leads to border control. From there fly to the white pilot light to meet Alder and Iona. The passage, buoy chain and derelict loading arm also exist in independent flight. Seven raiders attack in two groups. Linden’s pair approaches from the depot side, and the flight resumes after the last hostile falls. The cargo collars cycle before the player can land with the carriers. The two captains have different arrival scenes and remember whether Rook brought an instrument reading or took a personal statement.
 
-An accelerated Chrome flight on Pilot difficulty took 31 simulated seconds to reach the border, 19 to meet the carriers, 253 in escorted flight, 36 in combat and 29 holding for the collars. Both crews landed. The pilot scanned Iona’s cargo, countersigned the receipt and heard Kade acknowledge it on relaunch. The positions and the combat balance are authored for this game. The two hails on relaunch, the return to Copper Reach, the cruiser captain and the full station defense remain open.
+An accelerated Chrome flight on Pilot difficulty took 31 simulated seconds to reach the border, 19 to meet the carriers, 253 in escorted flight, 36 in combat and 29 holding for the collars. Both crews landed. The pilot scanned Iona’s cargo, countersigned the receipt and heard Kade acknowledge it on relaunch. The positions and the combat balance are authored for this game. The next sortie begins when the pilot launches from the research station.
+
+### Return flight and rescue at Pale Reach
+
+The [return flight and captain’s introduction](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5760s) show three Directorate counterparts on a crossing course. The escort issues two hails before they attack. The original captain knows the escort from earlier operations, asks the pilot to join the service, then meets the pilot with his cruisers beyond the moon. On the [relief flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6180s), the station reports torpedo damage to its guard ship. At about 1:44:14 the squadron breaks formation, at 1:44:56 the captain asks the fighters to engage the gunboats, and at 1:45:11 he calls out the incoming bombers. The lab occupies a hollowed asteroid. Around 1:47:00–1:48:00 the captain discusses repairs, the escort pays the pilot and grants leave in space.
+
+Rook’s return takes him past three scannable heavy fighters. Their positions persist through the two hails, and the same ships fight with tachyon weapons. Opening fire changes Kade’s testimony. She takes Rook to meet Captain Strider on Copper Reach. The player decides how to answer his offer of a commission. The captain remembers the answer after the battle. Ward’s independent inquiry, Strider’s recall order and the distress transmission each occur on the next flight. Three physical cruisers divert around the moon and fly to the station with Rook.
+
+The research station has an asteroid shell, a recessed dock and surface machinery. The guard ship, three gunboats, six fighters and the incoming four-bomber flight share one battle space. The large ships have tracking batteries. Torpedoes travel to individual hulls and can be destroyed by beams or projectiles. Losing a supporting cruiser or the station guard reduces payment by 1,000 credits. Losing Greyfin or the pressure hull restores the approach checkpoint. After the damage report, Kade approaches the dock and the pilot is paid in space. The routes, reward scale, numbers of initial fighters, timing and flight dynamics are authored tuning. Exact retail balance and a human-paced comparison across every branch remain open.
+
+The canteen illustration was generated from the existing Copper Reach briefing art. The reference fixed Rook and Kade’s appearance and the room. The new scene introduces an older cruiser captain offering a brass commissioning pin at dusk, with all three faces clear of the dialogue panel.
 
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>

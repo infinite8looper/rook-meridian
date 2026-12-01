@@ -58,3 +58,11 @@
 
 /* Append-only turret catalog keeps all previous save indices stable. */
 (()=>{for(const [name,kind,color,beam] of [['Watchlight','laser','#ffc879',false],['Stormguard','pulse','#68e9ff',false],['Evening Lance','tachyon','#c99aff',true]])for(const tier of [1,3,6,9])Universe.guns.push({name:name+' Turret '+tier,registry:name+' Turret '+tier,kind,color,tier,turret:true,expansion:true,damage:8+tier*5,shieldDamage:(kind==='pulse'?3:1)*(8+tier*5),energy:3+tier*1.5,rate:beam?2:4,price:800+tier*tier*350,projectileSpeed:750,range:850+tier*25,beam,beamWidth:.22+tier*.025,beamLife:.18,description:'Independent defensive turret. Mounts only on turret hardpoints; U enters turret view.'});})();
+
+// The gunboat plasma battery also fits civilian turret hardpoints.
+for(const tier of [1,3,6,9]){
+ const name='Kiln Turret '+tier;
+ Universe.guns.push({name,registry:name,kind:'plasma',tier,turret:true,expansion:true,color:'#ffa66a',
+  damage:16+tier*7,shieldDamage:12+tier*5,energy:6+tier*2,rate:2,price:1050+tier*tier*385,
+  projectileSpeed:570,range:900+tier*24,description:'Twin magnetic chambers fire a heavy plasma slug. Allow for the slower shot when tracking a fighter across your bow.'});
+}

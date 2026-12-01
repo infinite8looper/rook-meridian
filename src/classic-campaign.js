@@ -93,9 +93,11 @@
         action("dock", "Find Kade at the terraforming station on California Minor.", "Elias Rook — I need to tell Kade what happened at that gate.", {system:"California",targetName:"California Minor",willardMeeting:"moon"}),
         action("escort", "Take the border lane with Kade and escort the research convoy.", "Kade — Meet me above the terraforming station. We’ll take the border lane together.", {barrera:true}),
         action("dock", "Land at Willard Research Station with the convoy.", "Kade — The cargo crews have the collars. Request your own clearance. I’ll call you when you launch.", {targetName:"Willard Research Station",convoyStop:true}),
-        action("scan", "Investigate the unidentified signal.", "Kade — Those returns weren't there a moment ago. Have a closer look.", {targetName:"Cloak signature"}),
-        action("kill", "Repel the Rheinland attack on Willard.", "Strider — Break up their formation. Willard's civilian decks are still occupied.", {count:3,enemyName:"Rheinland attacker"}),
-        action("dock", "Dock at the research station.", "Kade — Willard is still answering. Let's talk somewhere we can close the door.", {targetName:"Willard Research Station"})
+        action("returnPatrol", "Fly the short crossing back to Copper Reach with Kade.", "Kade — I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency."),
+        action("dock", "Land on California Minor and meet Kade’s cruiser captain in the canteen.", "Kade — I’ll get us a table at the terraforming canteen. Give the landing control your own number.", {targetName:"California Minor",captainMeeting:true}),
+        action("cruiserRun", "Rendezvous with Strider’s cruisers beyond Copper Reach.", "Kade — Strider’s ships are holding beyond the moon. I have their assembly point. Form up there."),
+        action("stationDefense", "Relieve the station and its damaged guard ship.", "Strider — Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.", {stationDefense:true}),
+        action("standDown", "Hold for the rescue crews’ report.", "Kade — Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.", {stationDefense:true})
       ],
       [
         say("Strider", "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.", "ship"),

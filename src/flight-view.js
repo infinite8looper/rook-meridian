@@ -14,7 +14,8 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  switch(e.kind){
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
- case 'station':if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);break}if(e.special==='arch'){r.mesh('arch',()=>Landmarks.arch(),e.pos,e.scale,rot);break}
+ case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
+ case 'station':if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);break}if(e.special==='arch'){r.mesh('arch',()=>Landmarks.arch(),e.pos,e.scale,rot);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,V.basis(e.yaw||0));if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
  case 'hole':break;
@@ -25,14 +26,18 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':r.mesh('r'+e.model,()=>Models.rock(e.model+11),e.pos,e.scale,V.basis(e.yaw+t*e.spin,e.yaw*.5),3);break;
  case 'wreck':if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
- case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.prisonTransport){
+ case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.gunboat){
+   r.mesh('directorate-gunboat',Landmarks.directorateGunboat,e.pos,e.scale,rot);
+   for(const x of [-.93,.93])r.glow(mountToWorld([x,-.11,-1.95],e.pos,rot,e.scale),'#f8a25e',e.scale*.40);
+   if(range<2300)drawDefenseBattery(e,r,t);break;
+ }if(e.prisonTransport){
    r.mesh('cinder-transport',Landmarks.prisonTransport,e.pos,e.scale,rot);
    if(range<2800)drawPrisonBreach(r,e,rot,t);break;
  }if(e.depot){r.mesh('freight-depot',Landmarks.freightDepot,e.pos,e.scale,rot);break}if(e.structure){const alien=/nomad/i.test(e.name),asset=alien?'nomad':'platform';r.mesh('weapon-'+asset,()=>Landmarks[asset](),e.pos,e.scale,V.basis(t*.04));r.glow(e.pos,alien?'#ae5cff':'#ff922c',8)}else{
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1);if((e.returnCruiser||e.defenseRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e)}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
@@ -76,6 +81,8 @@ function updateHUD(){if(mode!=='flight'||!$('#speedline'))return;const broadcast
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off){text='Answer the lighter near the Meridian gate.';hint=p.mission.witness?.started?'Monitor the civilian and naval channels.':'Fly within hailing distance of Milo Rell.'}
  if((st?.custodyCrossing||st?.kind==='custody')&&!off)[text,hint]=custodyOrders();
+ if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
+ if(st?.stationDefense&&!off)[text,hint]=defenseOrders();
  if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
@@ -93,7 +100,7 @@ function overlayFlight(){const [w,h]=resizeOverlay(),g=pen,cx=w/2,cy=h/2;screenE
  }
  drawCourseGuide(w,h);
  const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}
- if(w>660){const rx=cx,ry=h-49,rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
+ if(w>660){const rx=cx,ry=h-49,rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  if(flash>0){g.fillStyle='rgba(73,152,243,'+flash+')';g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
  g.restore();
 }

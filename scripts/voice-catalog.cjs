@@ -18,6 +18,10 @@ const customs=vm.runInNewContext(fs.readFileSync('src/ashby-customs.js','utf8')+
 for(const [speaker,line] of customs)add(line,speaker);
 const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+'\nObject.values(huntRadio)');
 for(const [speaker,line] of hunting)add(line,speaker);
+const rescueFlight=vm.runInNewContext(fs.readFileSync('src/pale-reach-defense.js','utf8')+'\nObject.values(defenseCalls)');
+for(const [speaker,line] of rescueFlight)add(line,speaker);
+const returningFlight=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\n[...Object.values(returnCalls),...Object.values(captainLines)]');
+for(const [speaker,line] of returningFlight)add(line,speaker);
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
 for(const [speaker,line] of barrera)add(line,speaker);
 const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');

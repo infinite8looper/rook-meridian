@@ -401,5 +401,62 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  function cruiserCradle(){
+    const m=mesh();disc(m,-.12,.16,.63,.53,steel);box(m,[0,.16,0],[.79,.34,.82],charcoal);return m;
+  }
+  function cruiserBarrels(){
+    const m=mesh();box(m,[0,.16,.13],[.92,.36,.74],titanium);
+    for(const x of [-.24,.24]){tube(m,[x,.19,.31],[x,.19,1.66],.15,.082,dark,8);tube(m,[x,.19,1.25],[x,.19,1.52],.135,.12,steel,8);}
+    return m;
+  }
+  function directorateGunboat(){
+    const m=mesh(),armor='#697462',oxide='#604539',band='#c4af7d';
+    const sections=[[-1.85,.24,.23],[-1.52,.56,.38],[-.62,.74,.39],[.67,.56,.28],[1.65,.37,.19],[2.18,.16,.12]];
+    const decks=sections.map(([z,w,h])=>[[-w,.06,z],[-w*.70,h,z],[w*.70,h,z],[w,.06,z],[w*.64,-h,z],[-w*.64,-h,z]]);
+    for(let i=1;i<decks.length;i++)join(m,decks[i-1],decks[i],i%2?armor:steel);
+    cap(m,decks[0],dark,0,[0,0,0]);cap(m,decks.at(-1),band,0,[0,0,0]);
+    for(const side of [-1,1]){
+      tube(m,[side*.30,.02,-.45],[side*.92,-.10,-1.02],.28,.20,oxide,6);
+      tube(m,[side*.93,-.11,-1.89],[side*.93,-.09,-.58],.23,.16,armor,8);
+      tube(m,[side*.93,-.11,-1.95],[side*.93,-.11,-1.90],.14,.15,amber,8,.8);
+      for(let i=0;i<6;i++)box(m,[side*.49,.25,-1.13+i*.30],[.17,.065,.14],i===3?band:armor);
+    }
+    box(m,[0,.42,-.17],[.49,.22,.74],charcoal);
+    box(m,[0,.45,.21],[.34,.059,.045],ice,.8);
+    return m;
+  }
+  function researchLab(rock){
+    let m=mesh();const rand=grow(874),rings=[],n=18;
+    for(const [z,r] of [[-1.42,.31],[-1.03,.88],[-.46,1.15],[.24,1.02],[.82,.79],[1.08,.48]]){
+      const ring=[];for(let i=0;i<n;i++){
+        const a=TAU*i/n,w=r*(.84+rand()*.28);
+        ring.push([Math.cos(a)*w*1.16,Math.sin(a)*w*.85,z+(rand()-.5)*.16]);
+      }rings.push(ring);
+    }
+    for(let k=1;k<rings.length;k++)for(let i=0;i<n;i++){
+      const j=(i+1)%n,col=shade('#83909a',.58+rand()*.55);
+      tri(m,rings[k-1][i],rings[k][i],rings[k][j],col,0,[0,0,0]);
+      tri(m,rings[k-1][i],rings[k][j],rings[k-1][j],shade(col,.8+rand()*.25),0,[0,0,0]);
+    }
+    cap(m,rings[0],steel,0,[0,0,0]);
+    const mouth=[[-.36,-.19,1.16],[-.36,.22,1.16],[.36,.22,1.16],[.36,-.19,1.16]];
+    for(let i=0;i<n;i++){
+      const a=TAU*i/n,b=TAU*(i+1)/n,inner=t=>[Math.cos(t)*.41,Math.sin(t)*.26,1.10];
+      quad(m,rings.at(-1)[i],rings.at(-1)[(i+1)%n],inner(b),inner(a),steel,0,[0,0,0]);
+    }
+    if(rock)return m;
+    m=mesh();const back=mouth.map(([x,y])=>[x*.80,y*.8,.85]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
+    for(const x of [-.36,.36]){
+      box(m,[x,0,1.15],[.055,.47,.09],titanium);
+      for(let k=0;k<4;k++)box(m,[x,-.15+k*.095,1.21],[.022,.028,.025],ice,.8);
+    }
+    box(m,[0,.23,1.15],[.76,.06,.12],steel);
+    for(let i=0;i<6;i++){
+      const z=-.71+i*.19;box(m,[.51,.63,z],[.52,.19,.15],i%2?titanium:steel);
+      box(m,[.78,.65,z],[.02,.03,.09],amber,.7);
+    }
+    tube(m,[.42,.60,-.65],[.42,1.04,-.65],.036,.014,titanium,7);
+    return m;
+  }
+  globalThis.Landmarks=Object.freeze({directorateGunboat,researchLab,cruiserCradle,cruiserBarrels,abandonedLoadingArm,tugEmblem,landingGear,custodyBay,custodyCart,deckUniform,deckLimb,rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),platform:()=>cache.platform??=(platform()),arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

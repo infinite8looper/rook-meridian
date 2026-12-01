@@ -1,5 +1,6 @@
 globalThis.SIRIUS_ART={
   "art/hearth-apron-warning.webp": "assets/art/hearth-apron-warning.webp",
+  "art/strider-canteen.webp": "assets/art/strider-canteen.webp",
   "art/sunward-briefing.webp": "assets/art/sunward-briefing.webp",
   "art/slate-receiving-deck.webp": "assets/art/slate-receiving-deck.webp",
   "art/bar.webp": "assets/art/bar.webp",

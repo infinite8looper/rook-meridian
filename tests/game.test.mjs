@@ -38,7 +38,7 @@ test('display aliases keep canonical navigation and saves intact',()=>{const run
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),52);assert.equal(run('U.guns.length'),200);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),52);assert.equal(run('U.guns.length'),204);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -103,7 +103,11 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(atWillardMeeting()){
+  if(mode==='station'){if(atCaptainTable()){
+   captainAction('open');const before=p.mission.step;
+   for(let i=0;i<12&&p.mission.step===before;i++)captainAction(p.mission.captainLine===5?'duty':'next');
+   if(p.mission.step!==before)completedSteps++;continue;
+  }if(atWillardMeeting()){
    warningAction('open');const atStep=p.mission.step,room=step().willardMeeting==='moon'?'moon':p.mission.warningRoom||'apron';
    for(let i=0;i<warningDialogue(room).length;i++)warningAction('next');
    if(p.mission.step!==atStep)completedSteps++;
@@ -183,6 +187,25 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.stationDefense){
+   flight.pos=V.add(defenseStation().pos,[180,0,0]);
+   for(let i=0;i<200&&step()===stage;i++){
+    for(const e of defenseHostiles())hurt(e,1e5);
+    updateDefense(1);
+   }
+  }
+  else if(stage.kind==='returnPatrol'){
+   flight.pos=returnPorts().fix;
+   for(let i=0;i<180&&step()===stage;i++){
+    if(sunwardFlight().phase==='combat')for(const e of returnFighters())hurt(e,1e5);
+    updateSunwardFlight(1);
+   }
+  }else if(stage.kind==='cruiserRun'){
+   for(let i=0;i<450&&step()===stage;i++){
+    const lead=returnShip('cruiser0');flight.pos=V.add(lead.pos,[0,80,0]);
+    for(const e of world.filter(q=>q.returnRole&&!q.dead))moveReturnActor(e,1);updateSunwardFlight(1);
+   }
+  }
   else if(stage.barrera){
    flight.pos=laneRoutePort('San Diego Border Station').pos.slice();updatePassage(.1);
    for(let i=0;i<1500&&step()?.barrera;i++){
@@ -1286,7 +1309,7 @@ test('the survivor can escape if all three interceptors fall and Kade hears that
 test('earlier third-chapter saves keep their convoy, scan, combat or berth progress',()=>{
  for(let i=0;i<4;i++){const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:${i},n:0,system:p.system};
  const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')`);
- assert.ok(run("p.mission.step==="+([3,5,6,7][i])+"&&p.mission.willardRevision===2&&p.lonnerBulletin"))}
+ assert.ok(run("p.mission.step==="+([3,5,8,9][i])+"&&p.mission.willardRevision===3&&p.lonnerBulletin"))}
 });
 
 test('the civilian view blends in, tracks the last known position and yields to manual flight',()=>{
@@ -1325,4 +1348,65 @@ test('freight receipt requires a scan for physical evidence and remembers the su
  passageDeskAction('continue');const response=passageDeskKey();p=JSON.parse(JSON.stringify(p));
  const locked=passageDeskBody();passageDeskAction('read');`);
  assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
+});
+
+test('Copper Reach challenges the same three physical ships twice and restores their poses before combat',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:5,n:0,system:p.system,willardRevision:3};
+ spawnLocal();enterFlight();flight.pos=returnPorts().fix;for(let i=0;i<52;i++)updateSunwardFlight(1);
+ const ids=returnFighters().map(e=>e.id);const neutral=returnFighters().every(e=>!isHostile(e));
+ for(let i=0;i<19;i++){for(const e of returnFighters())moveReturnActor(e,1);updateSunwardFlight(1)}
+ const hailsHeard=sunwardFlight().line;const camera=returnCameraActive();leaveFlightBroadcast();
+ const before=returnFighters()[0].pos.slice();save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const held=sunwardFlight().line===hailsHeard&&dist(returnFighters()[0].pos,before)<.01&&!returnCameraActive();
+ const contacts=returnFighters().map(e=>e.id);for(let i=0;i<7;i++)updateSunwardFlight(1);
+ const armed=returnFighters().every(e=>contacts.includes(e.id)&&isHostile(e)&&e.kind==='enemy');`);
+ assert.ok(run('ids.length===3&&neutral&&camera&&held&&armed&&hailsHeard===3'));
+});
+
+test('opening fire during the hails changes Kade’s testimony at the canteen',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:5,n:0,system:p.system,willardRevision:3};
+ spawnLocal();enterFlight();sunwardFlight().hailOrigin=returnPorts().fix;setReturnPhase('hails');hurt(returnFighters()[0],5);
+ const early=p.mission.firstShot&&sunwardFlight().phase==='combat';
+ p.mission.step=6;p.port='California Minor';p.mission.captainLine=4;showCaptainTable();const testimony=ui.innerHTML;
+ captainAction('next');captainAction('next');const blocked=p.mission.captainLine===5;captainAction('freedom');showCaptainTable();captainAction('next');
+ const response=ui.innerHTML;`);assert.ok(run("early&&blocked&&testimony.includes('Rook fired')&&p.striderReply==='freedom'&&response.includes('Civilian frequency')"));
+});
+
+test('heavy torpedoes can be intercepted, survive save/load, hit their assigned hull and end the battle only after impact',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:8,n:0,system:p.system,willardRevision:3};
+ spawnLocal();enterFlight();flight.pos=V.add(defenseStation().pos,[300,0,0]);updateDefense(.1);defenseState().age=48;updateDefense(.1);
+ const guard=defenseVessel('guard');const bomber=defenseVessel('bomber0');
+ bomber.pos=V.add(guard.pos,[0,0,410]);fireDefenseTorpedo(bomber,guard);fireDefenseTorpedo(bomber,guard);
+ const intercepted=world.find(e=>e.torpedoSerial);applyProjectileImpact({who:'player',age:0,ttl:2,damage:20}, {entity:intercepted,point:intercepted.pos});
+ const one=defenseState().torpedoes.length===1;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const torpedo=world.find(e=>e.torpedoSerial&&!e.dead),tracked=torpedo.victimRole==='guard'&&isHostile(torpedo);
+ for(const e of defenseHostiles())hurt(e,1e6);updateDefense(1);const live=step().kind==='stationDefense';
+ const h=defenseVessel('guard').health;for(let i=0;i<20&&!torpedo.dead;i++)flyDefenseTorpedo(torpedo,.5);
+ const hit=defenseVessel('guard').health<h;updateDefense(.1);
+ `);assert.ok(run("one&&tracked&&live&&hit&&step().kind==='standDown'"));
+});
+
+test('relief checkpoints restore the squadron, preserve earned bounties and reduce pay if a protected ship is lost',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:8,n:0,system:p.system,willardRevision:3};
+ spawnLocal();enterFlight();flight.pos=V.add(defenseStation().pos,[230,0,0]);updateDefense(.1);
+ hurt(defenseVessel('fighter0'),1e5);const earned=p.credits;defenseImpact(defenseStation(),1e5);updateDefense(.1);
+ hurt(defenseVessel('fighter0'),1e5);const once=earned===p.credits;
+ hurt(defenseVessel('guard'),1e5,1e5,'explosive',false);for(const e of defenseHostiles())hurt(e,1e5);
+ defenseState().age=50;updateDefense(.1);for(const e of defenseHostiles())hurt(e,1e5);updateDefense(.1);
+ const base=p.credits;for(let i=0;i<36&&p.mission;i++)updateDefense(1);
+ `);assert.ok(run("once&&p.researchRescue==='casualties'&&p.chapter===3&&p.credits-base===6100&&mode==='flight'"));
+});
+
+test('a delayed draw cannot bring a dismissed broadcast camera into a later battle',()=>{
+ const run=game();run(`flight.pos=[11000,700,15000];flight.cam=null;flight.broadcastReturn={age:.02,started:simTime,cam:lookAt([0,1,-8],[0,0,5])};
+ simTime+=4;const pose=flightCamera(0);`);assert.ok(run('!flight.broadcastReturn&&dist(pose.eye,flight.pos)<30'));
+});
+
+test('squadron transponders and cargo scans identify friendly cruisers and their two fitted batteries',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=2;p.system='California';p.rep['Liberty Navy']=-60;p.mission={source:'story',index:2,step:8,n:0,system:p.system,willardRevision:3};spawnLocal();enterFlight();
+ flight.pos=V.add(defenseStation().pos,[210,0,0]);updateDefense(.1);const greyfin=returnShip('cruiser0'),boat=defenseVessel('gunboat0');
+ const scanAt=e=>{flight.pos=V.add(e.pos,[0,62,0]);scanShip(e);return e.scanReport};
+ const blue=scanAt(greyfin),red=scanAt(boat);focusId=greyfin.id;const hud=sensorReadout();
+ `);assert.ok(run("isFriendly(greyfin)&&!isHostile(greyfin)&&hud.includes('Concord cruiser')&&blue.weapons.length===2&&blue.weapons.every(m=>m.name==='Stormguard Turret 6')&&red.weapons.length===2&&red.weapons.every(m=>m.name==='Kiln Turret 6')"));
 });

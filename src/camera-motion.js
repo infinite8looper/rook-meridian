@@ -19,20 +19,23 @@ function custodyCameraActive(){
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
 function flightBroadcastName(){
+ if(returnCameraActive())return 'Copper Reach · naval identification';
  if(witnessCameraActive())return 'Sunward gate · civilian channel';
  if(custodyCameraActive())return 'Customs watch · inspection camera';
  return isarBroadcast()?'Waystation Nine · approach channel':'';
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(witnessCameraActive())p.mission.witness.manualCamera=true;
+ if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
+ else if(witnessCameraActive())p.mission.witness.manualCamera=true;
  else if(custodyCameraActive())p.mission.customs.manualCamera=true;
  else return;
- flight.broadcastReturn={age:0,cam:renderer.cam};save();updateHUD();
+ flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};save();updateHUD();
 }
 function flightCamera(dt){
  const chase=chaseCam(dt);
  if(isarBroadcast())return isarExteriorCamera(chase);
+ if(returnCameraActive())return returnCamera(chase);
  if(witnessCameraActive())return witnessCamera(chase);
  if(custodyCameraActive()){
    const ship=watchShip('survey'),s=p.mission.customs;if(!ship)return chase;
@@ -44,7 +47,7 @@ function flightCamera(dt){
    return blendCamera(chase,shot,mix);
  }
  const back=flight.broadcastReturn;if(!back)return chase;
- back.age+=dt;
+ back.age=Math.max(back.age+dt,simTime-back.started);
  if(back.age>=1.15){delete flight.broadcastReturn;return chase}
  return blendCamera(back.cam,chase,smoothStep(back.age/1.15));
 }

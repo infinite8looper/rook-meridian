@@ -28,6 +28,7 @@ function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','P
 function stationTabs(){return '<div class="tabs">'+[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']].map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('')+'</div>'}
 function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fire=false;flight.auto=null;let body='';
  if(p.recruitment){recruitmentPage(tab==='concourse'?p.recruitment.room:tab);return}
+ if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
  if(tab==='warning'&&atWillardMeeting()){openWarningRoom();return}
  if(tab==='case'&&ashbyAtHearth()){showAshbyRoom();return}
  if(tab==='concourse'){const port=sys().ports?.find(q=>q.name===p.port)||campaignPortRecords().find(q=>q.name===p.port);body='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(sys().description)+'</p></div><div class="dockgrid"><div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+button('Repair & resupply','service','smallBtn')+'</div><div class="card"><span class="eyebrow">Mission desk</span><h2>'+esc(p.mission?currentDef().title:p.slot==='free'?'Local contracts':allStory()[p.chapter]?.title||'Independent contracts')+'</h2><p>'+esc(p.mission?'Read your current assignment.':'Review story briefings and local contracts.')+'</p>'+button('Visit dispatch','dock:dispatch','smallBtn')+'</div></div>'}
@@ -35,6 +36,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;mouse.fi
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods');if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=barBody();
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
+ if(atCaptainTable()&&['bar','concourse','dispatch'].includes(tab))body=captainInvitation()+body;
  if(atWillardMeeting()&&['bar','concourse','dispatch'].includes(tab))body=warningInvitation()+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
@@ -91,6 +93,7 @@ function restorePilot(){const input=document.createElement('input');input.type='
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='resumeflightview'){leaveFlightBroadcast();return}
  if(a==='freightdesk'){passageDeskAction(k);return}
+ if(a==='captain'){captainAction(k);return}
  if(a==='warning'){warningAction(k);return}
  if(a==='ashby'){ashbyAction(k);return}
  if(a==='hearth'){hearthAction(k);return}

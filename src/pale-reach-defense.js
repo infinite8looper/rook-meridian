@@ -1,0 +1,201 @@
+'use strict';
+
+const defenseCalls={
+ entry:['Strider','Greyfin to all hands. Break formation. Put our cruisers between the gunboats and the station. Rook, you have the smaller ships.'],
+ guard:['Lane control','The Bellwether is still alongside us. Her aft batteries have no power. Watch for escape craft below the starboard side.'],
+ guns:['Kade','Those gunboats are crossing inside the cruiser batteries. Get on their tails. I’ll keep the fighters off you.'],
+ bombers:['Strider','New contacts on the far scope. Four bombers inbound, lined up on the big hulls. Rook, get out to them before they release.'],
+ torps:['Kade','Torpedoes away. Get the bombers or shoot down what they’ve launched.'],
+ safe:['Lane control','Our board is clear. The pressure door on the laboratory deck is holding. I have the first repair team inside.'],
+ losses:['Lane control','All hostile tracks clear. I still have people in suits outside. Leave the rescue channel free until we’ve counted them back in.'],
+ sign:['Strider','You asked me who signs an order. My name is on the diversion. It stays there when I take this squadron home.'],
+ civil:['Strider','Your civilian channel carried the first call that got through to us. Keep it. I know the number now.'],
+ gate:['Kade','Strider, thank you. Rook, I’ll land here and get the lab staff out myself. Find me on Hearth once you’ve had time to get some work.'],
+ firstFire:['Kade','We got no identification. Rook fired before they answered the second hail. I want that on the record too.']
+};
+const defenseSlots={gunboats:3,fighters:6,bombers:4};
+function reliefBatteryShip(e){return !!(e?.gunboat||e?.returnCruiser||e?.defenseRole==='guard')}
+function reliefGunIndex(hostile=false){return U.guns.findIndex(g=>g.turret&&g.tier===6&&g.kind===(hostile?'plasma':'pulse'))}
+function defenseState(){return p.mission.defense??={age:0,hull:900,phase:'inbound',heard:0,torpedoes:[],serial:0,lost:[],ships:{},paid:[]}}
+function defenseStation(){return laneRoutePort('Willard Research Station')}
+function defenseHostiles(){return world.filter(e=>e.defenseFoe&&!e.dead)}
+function defenseVessel(role){return world.find(e=>e.defenseRole===role&&!e.dead)}
+function defenseCall(key){const [speaker,line]=defenseCalls[key];say(line,speaker,1)}
+function defenseShip(role,name,model,offset,options){
+ const d=defenseState();if(d.lost.includes(role))return;
+ let e=defenseVessel(role);if(e)return e;
+ const hull=options.health,at=V.add(defenseStation().pos,offset);
+ e=add(options.defenseFoe?'enemy':'traffic',name,at,{mission:true,defenseRole:role,model,scale:3.4,r:8,yaw:1.6,
+  shield:48,t0:options.passSlot*1.7,fire:2,slow:0,gunIndex:4,maxHealth:hull,faction:options.defenseFoe?'Rheinland Military':'Liberty Navy',...options,...d.ships[role]});
+ return e;
+}
+function buildDefense(){
+ const d=defenseState(),port=defenseStation();port.reachDamage=clamp(1-d.hull/1200,0,1);
+ const {axis,side}=returnPorts(),flightState=sunwardFlight();
+ // Old pilots can resume directly at the former three-fighter objective.
+ for(let i=0;i<3;i++)if(!flightState.poses['cruiser'+i])flightState.poses['cruiser'+i]={pos:V.add(port.pos,V.add(V.mul(axis,420),V.mul(side,(i-1)*190)))};
+ buildSunwardFlight();
+ defenseShip('guard','CNS Bellwether · station guard',36,[-220,65,115],{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+ if(d.phase==='inbound'||step().kind==='standDown')return port;
+ for(let i=0;i<defenseSlots.fighters;i++)defenseShip('fighter'+i,'Directorate wing · '+(i+1),15,[(i%2?-1:1)*(245+35*i),35*i-85,160-i*85],{defenseFoe:true,health:94,passSlot:i});
+ for(let i=0;i<defenseSlots.gunboats;i++)defenseShip('gunboat'+i,'Directorate gunboat · '+(i+1),35,[-390+i*275,130+i*35,300-i*245],
+  {defenseFoe:true,gunboat:true,capital:true,vesselClass:'Directorate gunboat',gunIndex:reliefGunIndex(true),scale:8,r:22,health:245,shield:0,passSlot:i});
+ if(d.bombers)for(let i=0;i<defenseSlots.bombers;i++)defenseShip('bomber'+i,'Directorate torpedo bomber · '+(i+1),15,[-6900-i*95,510+i*55,1060-i*145],
+  {defenseFoe:true,bombRun:true,vesselClass:'Torpedo bomber',scale:3.8,health:95,passSlot:i,torpCooldown:0});
+ for(const t of d.torpedoes)if(!world.some(e=>e.torpedoSerial===t.serial&&!e.dead))addDefenseTorpedo(t);
+ return defenseTarget()||port;
+}
+function saveDefense(){
+ const d=p?.mission?.defense;if(!d||p.system!=='California')return;
+ for(const e of world)if(e.defenseRole&&!e.dead)d.ships[e.defenseRole]={pos:e.pos.slice(),vel:e.vel.slice(),health:e.health,shield:e.shield,yaw:e.yaw,pitch:e.pitch,fire:e.fire,torpCooldown:e.torpCooldown,pass:e.pass};
+ for(const e of world)if(e.torpedoSerial&&!e.dead){const t=d.torpedoes.find(q=>q.serial===e.torpedoSerial);if(t)t.pos=e.pos.slice()}
+}
+function defenseTarget(){
+ const foes=defenseHostiles(),bomber=foes.filter(e=>e.bombRun);
+ return nearest(bomber.length?bomber:foes);
+}
+function defenseVictim(e){
+ if(e.bombRun||e.gunboat)return [defenseVessel('guard'),returnShip('cruiser1'),returnShip('cruiser2'),returnShip('cruiser0')][e.passSlot%4]||defenseStation();
+ if(e.defenseFoe)return e.passSlot%3===0?returnShip('kade'):e.passSlot%3===1?defenseStation():null;
+ return defenseHostiles().sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
+}
+function defenseLoss(e,credit){
+ if(!e.defenseRole||!step()?.stationDefense)return false;
+ const d=defenseState();if(!d.lost.includes(e.defenseRole))d.lost.push(e.defenseRole);
+ delete d.ships[e.defenseRole];if(e.defenseFoe&&credit&&!d.paid.includes(e.defenseRole)){
+  d.paid.push(e.defenseRole);p.kills++;p.credits+=90;dropShipEquipment(e);dropRepairSupplies(e);dropNpcCargo(e);
+ }
+ if(e.id===focusId||e.id===objectiveId)focusId=objectiveId=defenseTarget()?.id||defenseStation().id;
+ save();return true;
+}
+function defenseImpact(port,damage){
+ if(!step()?.stationDefense||step().kind==='standDown'||port!==defenseStation())return;
+ const d=defenseState();if(d.phase!=='battle')return;
+ d.hull=Math.max(0,d.hull-damage);port.reachDamage=1-d.hull/1200;
+ if(d.hull<=0)restartDefense('Station pressure hull breached');
+}
+function restartDefense(message){
+ const old=defenseState(),s=sunwardFlight();
+ const participants=new Set(world.filter(e=>e.defenseRole||e.returnRole||e.torpedoSerial).map(e=>e.id));
+ world=world.filter(e=>!participants.has(e.id));bolts=bolts.filter(b=>!participants.has(b.source)&&!participants.has(b.victim));
+ // A retry restores the squadron present when it reached the station.
+ if(old.entryWing)Object.assign(s,JSON.parse(old.entryWing));
+ delete p.mission.defense;const d=defenseState();d.paid=old.paid;d.entryWing=old.entryWing;
+ buildStage(false);save();notify(message+' · station approach restored.',4000);
+}
+function addDefenseTorpedo(t){
+ return add('torpedo','Incoming heavy torpedo',t.pos.slice(),{mission:true,torpedoSerial:t.serial,victimRole:t.victim,r:3.4,scale:1.4,health:1,maxHealth:1});
+}
+function fireDefenseTorpedo(e,victim){
+ const d=defenseState(),axis=V.unit(V.sub(victim.pos,e.pos)),pos=V.add(e.pos,V.mul(axis,e.r+9));
+ const t={serial:++d.serial,pos,victim:victim.returnRole||victim.defenseRole||'station'};d.torpedoes.push(t);addDefenseTorpedo(t);
+ if(!d.warnedTorp){d.warnedTorp=true;defenseCall('torps')}sound('missile');save();
+}
+function clearDefenseTorpedo(e){e.dead=true;const d=defenseState();d.torpedoes=d.torpedoes.filter(t=>t.serial!==e.torpedoSerial);burst(e.pos,'#ffc878',14,32)}
+function flyDefenseTorpedo(e,dt){
+ const victim=returnShip(e.victimRole)||defenseVessel(e.victimRole)||(e.victimRole==='station'?defenseStation():null);
+ if(!victim){clearDefenseTorpedo(e);return}
+ const delta=V.sub(victim.pos,e.pos),axis=V.unit(delta),distance=V.len(delta);e.vel=V.mul(axis,107);e.yaw=Math.atan2(axis[0],axis[2]);e.pitch=Math.asin(clamp(axis[1],-1,1));
+ if(distance>victim.r+107*dt){e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
+ clearDefenseTorpedo(e);effect3D('detonation',e.pos,60);
+ if(victim.kind==='station')defenseImpact(victim,185);else hurt(victim,185,185,'explosive',false);
+}
+function moveDefenseShip(e,dt){
+ if(e.torpedoSerial){flyDefenseTorpedo(e,dt);return true}
+ const d=defenseState();
+ if(step().kind==='standDown'&&e.returnRole==='kade'&&d.age>=23){returnToRepairDeck(e,dt);return true}
+ if(d.phase!=='battle'||step().kind==='standDown'){e.vel=[0,0,0];return true}
+ if(!e.capital&&!e.bombRun)return false;
+ const victim=defenseVictim(e);if(!victim)return true;
+ if(e.bombRun){
+  e.torpCooldown=Math.max(0,e.torpCooldown-dt);
+  const gap=dist(e.pos,victim.pos);
+  if(gap<760&&e.torpCooldown===0){fireDefenseTorpedo(e,victim);e.torpCooldown=22}
+  if(gap>900)steerPatrol(e,victim.pos,180,dt);else flyCombatPass(e,victim.pos,dt,e.passSlot);
+ }else{
+  const gap=dist(victim.pos,e.pos),bearing=Math.atan2(victim.pos[0]-e.pos[0],victim.pos[2]-e.pos[2]);
+  e.yaw+=clamp(normAngle(bearing-e.yaw),-dt*.38,dt*.38);
+  if(e.gunboat){
+   const side=e.passSlot%2?-1:1;
+   const flank=V.add(victim.pos,[Math.cos(d.age*.095+e.passSlot)*200,62,side*Math.sin(d.age*.095+e.passSlot)*245]);
+   steerPatrol(e,flank,64,dt);
+  }else if(e.returnCruiser&&gap>440&&gap<1400){steerPatrol(e,victim.pos,32,dt)}else e.vel=[0,0,0];
+  updateDefenseBattery(e,victim,dt);
+ }
+ return true;
+}
+function defenseMount(e,i){
+ const b=V.basis(e.yaw,e.pitch||0,e.roll||0),anchor=mountToWorld([i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62],e.pos,b,e.scale);
+ return {b,anchor};
+}
+function updateDefenseBattery(e,victim,dt){
+ e.fire=(e.fire??1)-dt;e.batteries??=[];
+ const weapon=U.guns[e.gunIndex],damage=e.gunboat?7:10;
+ const ready=e.fire<=0&&dist(e.pos,victim.pos)<750;
+ for(let i=0;i<2;i++){
+  const {b,anchor}=defenseMount(e,i),desired=V.unit(V.sub(victim.pos,anchor));
+  const axis=e.batteries[i]=V.unit(V.mix(e.batteries[i]||b[2],desired,1-Math.exp(-dt*2.7)));
+  if(!ready||V.dot(desired,axis)<.96)continue;
+  const pos=V.add(anchor,V.mul(axis,e.scale*.45+2));launchBolt(pos,V.mul(axis,weapon.projectileSpeed*.42),{who:e.defenseFoe?'enemy':'ally',victim:victim.id,source:e.id,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:3,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
+  e.batteryFlash=simTime;
+ }
+ if(ready)e.fire=e.gunboat?2.1:3.1;
+}
+function drawDefenseBattery(e,r,t){
+ for(let i=0;i<2;i++){
+  const {b,anchor}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],aim=equipmentAimBasis(axis,b),size=e.scale*.27;
+  r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b);
+  r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,anchor,size,aim);
+  if(simTime-(e.batteryFlash??-10)<.095)r.glow(V.add(anchor,V.mul(axis,size*1.7)),'#ffdeb2',3);
+ }
+}
+function holdResearchBerth(port){
+ if(!step()?.stationDefense||port!==defenseStation())return false;
+ flight.berthQueued=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+ notify(step().kind==='standDown'?'Rescue cutters have priority · clearance request queued':'Berth closed under fire · clearance request queued');return true;
+}
+function returnToRepairDeck(e,dt){
+ const port=defenseStation(),gap=dist(e.pos,port.pos);
+ if(gap>port.r+125){steerPatrol(e,port.pos,116,dt);return}
+ delete e.returnRole;e.mission=false;e.routeDestination=port.id;
+ startNpcPortVisit(e,port);
+}
+function updateDefense(dt){
+ const d=defenseState(),s=sunwardFlight();d.age+=dt;
+ if(step().kind==='standDown'){
+  const safe=d.lost.includes('guard')||s.lost.some(x=>x.startsWith('cruiser'));
+  const lines=[[1,safe?'losses':'safe'],[12,p.striderReply==='duty'?'sign':'civil'],[23,'gate']];
+  if(d.heard<lines.length&&d.age>=lines[d.heard][0]){defenseCall(lines[d.heard++][1]);save()}
+  if(d.age>=35){
+   const port=defenseStation(),kade=returnShip('kade');
+   for(const e of world.filter(q=>(q.defenseRole||q.returnRole)&&!q.dead)){
+    delete e.defenseRole;delete e.returnRole;e.mission=false;e.routeDestination=port.id;
+    if(e.capital){e.reliefWatch=180;e.vel=[0,0,0]}
+    if(e===kade&&dist(e.pos,port.pos)<port.r+240)startNpcPortVisit(e,port);
+   }
+   p.researchRescue=safe?'casualties':'all hulls';log('Pale Reach relief · '+(safe?'Rescue cutters are searching for the missing crews.':'The three cruisers and the Bellwether survived.'));
+   const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
+   if(queued)maneuver('dock',port);
+  }
+  return;
+ }
+ if(d.phase==='inbound'){
+  if(dist(flight.pos,defenseStation().pos)>1200)return;
+  d.phase='battle';d.age=0;rememberReturnShips();d.entryWing=JSON.stringify(s);buildDefense();defenseCall('entry');focusId=objectiveId=defenseTarget().id;save();
+ }else{
+  if(d.heard===0&&d.age>=10){d.heard++;defenseCall('guard')}
+  if(d.heard===1&&d.age>=21){d.heard++;defenseCall('guns')}
+  if(!d.bombers&&d.age>=46){d.bombers=true;buildDefense();defenseCall('bombers');objectiveId=defenseTarget().id;save()}
+  if(d.bombers&&!defenseHostiles().length&&!d.torpedoes.length){
+   d.phase='secured';d.age=0;d.heard=0;saveDefense();rememberReturnShips();progressStage();
+  }
+ }
+}
+function defenseOrders(){
+ const d=defenseState();
+ if(step().kind==='standDown')return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
+ if(d.phase==='inbound')return ['Answer the Pale Reach distress call.','Fly within 1.2 km of the station.'];
+ const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length;
+ return [bombers?'Intercept the torpedo bombers.':'Protect the station and its defenders.',
+ 'Pressure hull '+Math.ceil(d.hull/900*100)+'% · '+foes.length+' hostile · '+d.torpedoes.length+' torpedoes in flight'];
+}
