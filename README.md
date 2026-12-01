@@ -42,6 +42,8 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings.
 - Two 13-chapter campaigns and eight contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, and time trial.
 - 52 ship configurations (including regional refits using existing hull geometry), 188 primary weapons, and 12 secondary launchers.
 - Four beam-weapon families, visible tractor tethers, eight expedition trade goods, and 12 unique recoverable artifacts with a persistent discovery archive.
+- 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
+- Cargo jettison/recovery, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Procedural engine, combat, and music audio; 253 recorded dialogue previews and character-specific speech fallback for other lines.
 

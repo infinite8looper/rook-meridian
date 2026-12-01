@@ -4,7 +4,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 function fireBeam(origin,axis,spec,mount){let hit=null,range=spec.range;
  for(const e of world){if(e.dead||!['enemy','rock','traffic','station','planet','wreck'].includes(e.kind))continue;const t=raySphere(origin,axis,e.pos,e.r);if(t!==null&&t<range){range=t;hit=e}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,mount});
- if(hit?.kind==='enemy')hurt(hit,spec.damage,spec.shieldDamage);
+ if(hit?.kind==='enemy')hurt(hit,spec.damage,spec.shieldDamage,spec.kind);
  if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;for(let i=0;i<(hit.ore||1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
  if(hit?.kind==='traffic'&&target()?.id===hit.id){p.rep[sys().house]=clamp((p.rep[sys().house]||0)-8,-100,100);hit.kind='enemy';hit.health=hit.maxHealth=70;hit.shield=30;hit.t0=0;hit.slow=0;hit.fire=1;hit.mission=false;say('Unprovoked attack logged.',sys().house+' dispatch');save()}
 }

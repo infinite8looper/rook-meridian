@@ -73,7 +73,7 @@ function approachPose(s,q){
  f.vel=V.mul(V.unit(V.sub(s.end,s.start)),f.speed);
 }
 function transitionCover(opacity){let cover=document.getElementById('transitionCover');if(!cover){cover=document.createElement('div');cover.id='transitionCover';cover.setAttribute('aria-hidden','true');document.getElementById('game').appendChild(cover)}cover.style.transition='none';cover.style.opacity=String(opacity);return cover}
-function stationTransition(kind,port,done){if(!port||flight.sequence)return;
+function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(kind==='dock'&&!checkDocking(port))return;
  if(kind==='dock')say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const f=flight,axis=V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const near=V.add(port.pos,V.mul(axis,port.r+18)),far=V.add(port.pos,V.mul(axis,port.r+145));
@@ -100,7 +100,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;s
 }
 function maneuver(kind,e=target()){
  if(!e||e.dead){notify('Select a contact first.');return}
- if(transit||flight.sequence)return;
+ if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
  flight.auto=e.id;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;

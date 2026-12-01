@@ -33,3 +33,14 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Document feature parity gaps in FEATURE-PARITY.md.
 - [ ] Visually verify beams, tractor recovery, archive, dealer stock and market quotes in Chrome.
 - [ ] Publish expansion after visual verification.
+
+## Equipment and faction parity pass
+
+- [x] Add 30 shield generators and symmetric weapon/shield interactions.
+- [x] Add selectable thrusters, mine droppers and countermeasure dispensers.
+- [x] Retain purchased hardware while enforcing hull equipment class.
+- [x] Add cargo manifest, jettison, and recovery without duplication.
+- [x] Add hostile docking denial and paid reputation reconciliation.
+- [x] Fix hull damage leaking through exactly depleted shields.
+- [ ] Visually test hardware menus, cargo controls, seeker mines and faction services.
+- [ ] Add environmental hazards, trade-lane disruption, rank gates, turret behavior and reputation propagation (see parity audit).

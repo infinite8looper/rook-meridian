@@ -1,0 +1,37 @@
+'use strict';
+const Hardware={
+ shield:[],
+ thruster:[
+  {id:'standard',name:'Standard thruster',price:0,tier:1,drain:19,recharge:11,speed:1,description:'Balanced reserve and acceleration.'},
+  {id:'endurance',name:'Longburn thruster',price:2600,tier:3,drain:12,recharge:13,speed:.96,description:'Longer burns with a small reduction in top boost speed.'},
+  {id:'sprint',name:'Flashpoint thruster',price:4800,tier:5,drain:25,recharge:10,speed:1.23,description:'Fast interception burns consume reserve rapidly.'},
+  {id:'advanced',name:'Vector thruster',price:9400,tier:8,drain:14,recharge:16,speed:1.13,description:'Efficient high-output drive for advanced hulls.'}
+ ],
+ mine:[
+  {id:'standard',name:'Anchor proximity dropper',price:0,tier:1,damage:85,radius:64,lifetime:20,speed:0,description:'Stationary defensive mine.'},
+  {id:'seeker',name:'Hound seeker dropper',price:3400,tier:3,damage:65,radius:28,lifetime:25,speed:48,description:'Tracks the nearest hostile within 240 m.'},
+  {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,description:'Slower-arming heavy charge with concentrated damage.'}
+ ],
+ countermeasure:[
+  {id:'standard',name:'Chaff dispenser',price:0,tier:1,radius:300,description:'Breaks nearby incoming missile guidance within 300 m.'},
+  {id:'screen',name:'Veil dispenser',price:2800,tier:3,radius:650,description:'Broad decoy coverage within 650 m.'},
+  {id:'escort',name:'Lantern escort dispenser',price:6500,tier:6,radius:1000,description:'Protects a formation against guided missiles within 1,000 m.'}
+ ]
+};
+for(const [technology,name,description] of [
+ ['graviton','Bulwark','Resists laser, photon and pulse; vulnerable to plasma and particle.'],
+ ['molecular','Lattice','Resists plasma and particle; vulnerable to tachyon and neutron.'],
+ ['positron','Aurora','Resists tachyon and neutron; vulnerable to laser, photon and pulse.']
+])for(let tier=1;tier<=10;tier++)Hardware.shield.push({id:technology+'-'+tier,name:name+' '+tier,technology,tier,price:700+tier*tier*310,capacity:1+(tier-1)*.08,regen:.077+(tier-1)*.002,description});
+const shieldFallback={id:'balanced',name:'Factory shield',technology:'balanced',capacity:1,regen:.077};
+function hardwareSpec(type){return Hardware[type]?.find(o=>o.id===p?.hardware?.[type]&&o.tier<=ship().weaponClass)||(type==='shield'?shieldFallback:Hardware[type][0])}
+function shieldFactor(type,kind){const groups={graviton:[['laser','photon','pulse'],['plasma','particle']],molecular:[['plasma','particle'],['tachyon','neutron']],positron:[['tachyon','neutron'],['laser','photon','pulse']]},g=groups[type];return !g?1:g[0].includes(kind)?.8:g[1].includes(kind)?1.2:1}
+function fitHardware(type,id){if(mode!=='station')return false;const spec=Hardware[type]?.find(o=>o.id===id);if(!spec||spec.tier>ship().weaponClass)return false;
+ p.hardware=p.hardware||{};p.hardwareOwned=p.hardwareOwned||{};const owned=p.hardwareOwned[type]||(p.hardwareOwned[type]=[]);if(!owned.includes(id)){if(p.credits<spec.price)return false;p.credits-=spec.price;owned.push(id)}
+ p.hardware[type]=id;if(type==='shield')p.shield=Math.min(p.shield,maxShield());log('Installed · '+spec.name);save();return true;
+}
+function hardwareBody(){return '<h2>Ship hardware</h2><p>Hardware remains in your locker when swapped. Class requirements follow your hull’s equipment rating. Shields alter incoming weapon damage; hull damage remains unchanged.</p>'+Object.entries(Hardware).map(([type,items])=>'<div class="section"><h3>'+esc(({shield:'Shield generators',thruster:'Thrusters',mine:'Mine droppers',countermeasure:'Countermeasure dispensers'})[type])+'</h3>'+items.map(o=>{const equipped=hardwareSpec(type).id===o.id,owned=p.hardwareOwned?.[type]?.includes(o.id),locked=o.tier>ship().weaponClass;return '<div class="equiprow"><div><b>'+esc(o.name)+' · class '+o.tier+'</b><div class="small">'+esc(o.description)+(type==='shield'?' Capacity '+Math.round(o.capacity*100)+'% · recharge '+(o.regen*100).toFixed(1)+'%/s.':'')+'</div></div>'+button(equipped?'Installed':locked?'Hull class '+o.tier+' required':owned?'Install':num(o.price)+' cr','hardware:'+type+'/'+o.id,'smallBtn','',equipped||locked||(!owned&&p.credits<o.price))+'</div>'}).join('')+'</div>').join('')}
+function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).filter(([, ,n])=>n>0);shell('Flight computer','Cargo manifest','<p>'+load()+' / '+holdSize()+' units. Jettisoned cargo remains nearby and can be tractored back with B.</p>'+entries.map(([g,i,n])=>'<div class="equiprow"><div><b>'+esc(g.name)+'</b><div class="small">'+n+' units</div></div>'+button('Jettison one','jettison:'+i,'smallBtn','',!!p.port)+'</div>').join('')+(entries.length?'':'<p>Your cargo hold is empty.</p>'))}
+function jettison(index){const good=U.goods[index];if(!p||p.port||!good||!(p.cargo[good.name]>0)||!['flight','menu'].includes(mode))return false;
+ p.cargo[good.name]--;add('salvage',good.name+' canister',forwardPoint(-24,14),{good:good.name,r:3,scale:2});log('Jettisoned · '+good.name);save();return true;
+}

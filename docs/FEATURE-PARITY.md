@@ -7,10 +7,10 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 | Flight | Free aim, mouse flight, throttle, cruise, afterburner, engine kill, chase/cockpit/rear view | Match acceleration, banking, camera lag and original scale against footage |
 | Navigation | Go To, Dock, Formation, lanes, jump gates/holes, route chart | Lane disruption/repair and hostile interdiction; discovery-based chart visibility |
 | Combat | Lead indicator, six gun mounts, projectile guns, missiles, homing missiles, torpedoes, disruptors, mines, decoys | Turret-specific arcs and turret view, destructible hardpoints, richer enemy tactics and missile lock rules |
-| Equipment | Gun/launcher inventory and classes, armor/shield/reactor/drive/hold upgrades, nanobots and batteries | Distinct shield-generator technologies and damage interactions; thruster/mine/decoy hardware catalogs; equipment wear |
-| Economy | Regional quotes, commodity holds, purchase/sale, ship trade-in | Rank/reputation-gated stock and missions; broader smuggling consequences and cargo jettison |
+| Equipment | Gun/launcher inventory and classes, armor/shield/reactor/drive/hold upgrades, 30 shield generators with three technology interactions, four thrusters, three mine droppers, three decoy dispensers, nanobots and batteries | Equipment wear, original class/ship-category restrictions and hardware balance audit |
+| Economy | Regional quotes, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery | Rank/reputation-gated stock and missions; broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel; unique artifact archive added in expansion | Radiation, nebula visibility, minefields, volatile gas, hidden sensor contacts; more authored discoveries |
-| Factions | Standing, patrol chatter, customs, hostile responses, bar dialogue | Allied/enemy reputation propagation, faction-specific docking denial, paid information and bribes |
+| Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, bar dialogue | Allied/enemy reputation propagation, paid information, full original faction relationship matrix |
 | Missions | Eight procedural contract types, escort/race/scan/salvage/dock/kill stages | Assassination, prisoner capture, contraband destruction, multi-system procedural chains, stronger failure/checkpoint rules |
 | Campaign | Two thirteen-chapter scripts with mission stages and voiced dialogue | Full playthrough validation; authored staging, pacing and branching consequences; richer character animation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
@@ -26,3 +26,7 @@ This is a working implementation audit, not a claim of complete Freelancer parit
 - Partial wreck recovery retains remaining cargo for a later visit.
 
 These additions need browser visual verification before promotion to the live game. They do not close the remaining parity gaps above.
+
+## Hardware and service verification
+
+Added equipment-class checks, retained hardware ownership on swaps, player/enemy shield type damage, countermeasure coverage, seeker/heavy mines, cargo jettison/recovery, hostile docking denial, and broker reconciliation. Required story berths retain mission clearance to avoid reputation soft-locks. Shield relationships follow the [weapon/shield reference matrix](https://freelancer.fandom.com/wiki/Guns); catalog names and numeric capacities/prices are Rook Meridian balance, not original stat copies. Automated scenarios cover core mechanics; menu layout, effects and live combat still need browser checks.
