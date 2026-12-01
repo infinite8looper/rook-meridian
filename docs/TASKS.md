@@ -139,3 +139,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Verify turning consistency at 30, 60 and 144 updates per second.
 - [ ] Visually compare missile launch, turn rates and evasions against reference footage.
 - [ ] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables.
+
+## Projectile collision audit
+
+- [x] Resolve projectile hits by nearest swept surface for player and NPC weapons.
+- [x] Block NPC fire with solid scenery and intervening ships.
+- [x] Exclude the firing ship from its own projectile sweep.
+- [x] Clamp final-frame travel to remaining projectile lifetime.
+- [x] Test hit ordering independently of world entity insertion order.
+- [ ] Visually play-test firing around station/asteroid cover and formations.
+- [ ] Replace spherical ship collision approximations with authored component geometry.

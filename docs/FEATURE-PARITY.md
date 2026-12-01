@@ -72,3 +72,7 @@ Destroyed non-capital ships can release their actual gun as recoverable equipmen
 ## Missile guidance pass
 
 The misleading acquisition timer was removed. HUD readiness and launch checks now share hostility, sensor visibility, range, forward aim and solid-obstruction rules. Missiles launch along the hull, then turn at their catalog tracking rate; the previous universal +1.7 guidance boost was removed. Guidance uses an angular limit independent of frame rate, stops on target loss and breaks when a target leaves the seeker cone. No player lock-on delay was introduced. Launch/seeker angles and movement values remain provisional, and full-speed missile behavior needs visual comparison.
+
+## Projectile collision audit
+
+Player and NPC projectiles now sweep their travel segment and resolve the nearest surface. NPC shots are blocked by stations, planets, rocks and wrecks, and cannot pass through an intervening ship to hit a selected target. The firing ship is excluded from its own shots. Projectile travel is clamped to remaining lifetime; collision results no longer depend on world entity insertion order. Tests compare beam/projectile station-cover behavior. Hull collision shapes remain spheres, and turret/ship component geometry still needs a separate fidelity pass.
