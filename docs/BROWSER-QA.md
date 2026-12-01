@@ -70,3 +70,9 @@ The browser smoke check measures an uncoupled trader moving during half a second
 ## Player lane velocity continuity
 
 Lane travel now uses a distance-scaled cubic path with the actual incoming velocity and a 60 m/s release velocity. The speed display and velocity vector follow the path derivative throughout. Tests compare that derivative against finite-difference displacement, verify endpoint position/velocity and initial bank, and compare 30/60/144 Hz sampling. The previous stop-then-release jump and fixed 2.25-second travel duration are removed. This verifies mathematical continuity; original-game speed tuning and full-speed perceptual review remain open.
+
+## Deep-space navigation
+
+Simulation tests cross the former 16 km teleport boundary without changing momentum or heading and complete a best-path journey to an 18 km player marker. Browser smoke checks click **Your ship** from a distant position and verify the local chart center maps back to that position. This does not establish original atlas scale or unlimited-coordinate rendering precision.
+
+![Local chart centered on the ship beyond the former boundary](screenshots/deep-space-map.png)

@@ -407,3 +407,17 @@ test('lane motion is frame-rate independent and longer corridors take longer',()
  for(const pos of positions)assert.ok(Math.hypot(...pos.map((v,i)=>v-positions[0][i]))<1e-8);
  const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);let shortDuration=transit.duration;transit=null;getE(lane.mate).pos=V.add(lane.pos,V.mul(V.unit(V.sub(getE(lane.mate).pos,lane.pos)),10000));transitStart(lane)`);assert.ok(run('transit.duration')>run('shortDuration'));
 });
+
+
+test('deep-space flight crosses the former boundary without teleporting or reversing',()=>{
+ const run=game();run(`world=[];spawnClock=1e9;flight.pos=[0,0,15999];flight.vel=[0,0,100];flight.engineKill=true;flight.yaw=0;updateFlight(.1)`);
+ assert.ok(Math.abs(run('flight.pos[2]')-16009)<1e-8);assert.equal(run('flight.yaw'),0);assert.equal(run('flight.vel[2]'),100);
+});
+test('best path reaches a player waypoint beyond the former flight boundary',()=>{
+ const run=game();run(`world=[];spawnClock=1e9;flight.pos=[0,0,15000];flight.vel=[0,0,0];flight.yaw=0;flight.throttle=0;let deepMark=createWaypoint([0,0,18000]);plotLocalCourse(deepMark);for(let i=0;i<120*45&&flight.localCourse;i++)updateFlight(1/120)`);
+ assert.equal(run('flight.localCourse'),null);assert.ok(run('dist(flight.pos,deepMark.pos)')<85);assert.ok(run('flight.pos[2]')>17900);
+});
+test('ship-centered chart inverts to the current location even in deep space',()=>{
+ const run=game();run(`flight.pos=[23000,250,-31000];chart.zoom=2.4;chart.offset=chartShipOffset(1000,600);let position=chartWaypointPosition(500,300,1000,600)`);
+ assert.ok(run('dist(position,flight.pos)')<1e-8);
+});

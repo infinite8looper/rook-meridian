@@ -26,6 +26,9 @@ try{
  await evaluate(`let smokeDestination=world.find(e=>e.kind==='gate'&&e.destination==='California');chart.level='local';chart.selected=smokeDestination.id;mapChoice=p.system;openPage('map');document.querySelector('[data-action^="localcourse:"]').click()`);
  assert.equal(await evaluate('!!flight.localCourse'),true);
  await evaluate(`openPage('map');document.querySelector('[data-action="clearroute"]').click()`);assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
+ await evaluate(`let smokeChartOrigin=flight.pos.slice();flight.pos=[23000,250,-31000];chart.level='local';openPage('map');document.querySelector('[data-action="navship"]').click()`);
+ assert.ok(await evaluate(`(()=>{const r=document.querySelector('#chart').getBoundingClientRect();return dist(chartWaypointPosition(r.width/2,r.height/2,r.width,r.height),flight.pos)<.001})()`));
+ await evaluate('flight.pos=smokeChartOrigin;chart.offset=[0,0]');
  await evaluate(`chart.level='local';chart.filter='all';openPage('map');document.querySelector('[data-action="waypointplace"]').click()`);
  for(let i=0;i<40;i++){if(await evaluate(`typeof document.querySelector('#chart')?.onpointerup==='function'`))break;await new Promise(r=>setTimeout(r,50));}
  assert.equal(await evaluate(`typeof document.querySelector('#chart')?.onpointerup`),'function');

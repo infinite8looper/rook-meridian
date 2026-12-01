@@ -180,7 +180,6 @@ function updateFlight(dt){
  if(mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  updateLocalWorld(dt);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy').length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
- if(V.len(f.pos)>16000&&!warp){f.pos=V.mul(V.unit(f.pos),14500);f.yaw=Math.atan2(-f.pos[0],-f.pos[2]);f.pitch=0;f.auto=null;notify('Deep-space boundary · returning to charted space')}
  if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;save()}
 }
 

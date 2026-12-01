@@ -60,3 +60,7 @@ The [pilot manual combat section](https://download.wcnews.com/files/manuals/Free
 ## Mine behavior reference
 
 The [original pilot manual, combat section](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=14) describes mines as indiscriminate and varying in homing ability. This corrects the earlier hostile-only implementation. Coast, arming delays and damage falloff remain provisional rather than verified original equipment values.
+
+## Waypoint navigation follow-up
+
+The pilot manual, printed pages 16–17, describes selectable purple waypoint diamonds, Go To, and best paths through multiple trade lanes. The current player-marker and best-path controls implement those core interactions; numbered path guides and exact original behavior still need work. An implementation audit found a conflicting 16 km forced-return boundary that canceled travel to valid player markers. That artificial boundary is now removed, with a ship-centering control for the local map. This is a consistency fix, not evidence of matching the original system scale or outer limits.
