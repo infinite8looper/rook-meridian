@@ -48,3 +48,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
+
+.port-news{display:grid;grid-template-columns:minmax(195px,.88fr) minmax(0,2fr);gap:clamp(16px,3vw,48px);max-width:1150px;align-items:start}
+.port-news nav{display:grid;border-top:1px solid var(--edge)}
+.port-news nav button{display:grid;gap:.35rem;padding:14px 12px;border-bottom:1px solid var(--edge)}
+.port-news nav button[aria-pressed="true"]{background:#13303a;border-left:3px solid var(--cyan)}
+.port-news nav small,.news-dateline{font:12px var(--mono);color:#adbec6}
+.port-news article{background:#0b171eeb;border-top:3px solid #cdaa77;padding:clamp(18px,3.5vw,46px)}
+.port-news article header{border-bottom:1px solid var(--edge);padding-bottom:16px;margin-bottom:20px}
+.port-news article .eyebrow{color:#e8bd81}
+.port-news article h2{font:600 clamp(26px,3.6vw,50px)/1.05 var(--display);margin:12px 0}
+.port-news article p{color:#e1e5e2;max-width:62ch}
+.port-news aside{border-left:2px solid #74b9ba;padding-left:16px;margin:24px 0}
+.port-news aside b{color:#9fd6d6}
+.port-news aside p{margin-top:5px}
+@media(max-width:690px){.port-news{grid-template-columns:1fr}.port-news nav{display:flex;max-width:100%;overflow-x:auto}.port-news nav button{min-width:min(68vw,245px);flex:0 0 64%;border-right:1px solid var(--edge)}}

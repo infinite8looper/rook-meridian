@@ -231,7 +231,7 @@ function updateCustoms(dt){
       const key=calls[s.line++][1];customsCall(key);
       if(key==='identity')watchShip('survey').name='Merrit Fenn · survey pilot';
       if(s.line===calls.length){
-        log('Detention record · Merrit Fenn, licensed survey carrier. Ashby identified at Verdant Reach.');
+        p.fennTestimony=true;log('Detention record · Merrit Fenn, licensed survey carrier. Ashby identified at Verdant Reach.');
         for(const e of world.filter(q=>q.watchRole&&!q.dead)){
           e.mission=false;e.routeDestination=watchPort().id;delete e.watchRole;
           if(e.driveOut){e.name='Merrit Fenn · awaiting recovery';e.recoveryWait=60}

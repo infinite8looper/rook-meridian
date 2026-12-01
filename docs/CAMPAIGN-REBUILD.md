@@ -112,6 +112,20 @@ Two accelerated Chrome runs on Pilot difficulty took the two different Lonner le
 5. Integrate expanded missions and equipment into that complete progression without removing the original content.
 
 
+### From the battleship to the third assignment
+
+In the [next section of the gameplay recording](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3890s), Juni goes back on assignment. Independent work and an invitation precede the next operation. The pilot recorded here was away from Manhattan when the invitation arrived. Travel times include that pilot’s route choices.
+
+| Time | Observed sequence |
+| --- | --- |
+| 1:04:40–1:06:33 | Payment and codes appear in the neural net. After another assignment the pilot receives Juni’s request to meet on Manhattan. |
+| 1:06:33–1:11:46 | A player-flown return through lanes, gates and a police scan ends at the planetary docking ring. |
+| 1:11:47–1:12:30 | Lonnigan confronts Trent on the apron. He describes his escape, connects the loss of Freeport to the artifacts and the authorities, warns Trent to leave, then runs. |
+| 1:12:30–1:15:10 | The bartender passes along a change of rendezvous. The player visits the dealers and saves. After launch, Juni explains the change herself over a private channel. |
+| 1:15:10–1:19:00 | The pilot flies to California. A second survivor approaches in a freighter and asks for a meeting on Los Angeles. Three Navy fighters intercept him. The survivors’ exchange ends in missile fire and a warning to the player. |
+
+Port newspapers now retain the public account of campaign events, and Rook can keep the full reports alongside his own log. The bulletin identifying Lonner becomes accessible once its broadcast is heard. Establishing each intervening meeting, flight leg and encounter remains part of the third chapter rebuild.
+
 <details id="receiving-deck-art">
 <summary>Receiving-deck illustration prompt</summary>
 

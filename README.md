@@ -103,6 +103,10 @@ The latest HUD and dealer styling share graphite panels, cyan instruments and am
 
 ![Kade and Rook closing the custody docket while the medic takes Ashby inside](docs/screenshots/ashby-receipt.webp)
 
+Open **News** at a port to read the local press. The papers follow the campaign as it happens. Fenn files a claim for the drive you disabled. A later bulletin names Lonner, and Rook can compare the official account to the answer Lonner actually gave him on the service stairs. File a clipping to keep the full article in your pilot log.
+
+![Fenn’s published account beside Rook’s own entry in the custody log](docs/screenshots/port-news.webp)
+
 Earlier gameplay captures:
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)

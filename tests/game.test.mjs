@@ -1209,3 +1209,12 @@ test('the Juniper rescue attempt remembers destroyed ships, damaged ships and th
  assert.ok(run("p.mission.transport.phase==='ambush'&&!custodyShip('pursuer1')&&custodyShip('pursuer2').health===31&&dist(at,custodyShip('pursuer2').pos)===0"));
  assert.ok(run("world.filter(e=>e.custodyAlly).length===4&&world.filter(e=>e.custodyRole&&!e.custodyAlly).length===3"));
 });
+
+test('station news withholds the official identification until the broadcast and files the pilot’s clipping',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.system='New York';p.port='Manhattan';p.ashbyQuestion='windows';
+ stationPage('news');const before=ui.innerHTML;portNewsAction('clipnews','lonner');const withheld=!p.newsClips;
+ p.lonnerBulletin=true;portNewsAction('readnews','lonner');const article=ui.innerHTML;portNewsAction('clipnews','lonner');portNewsAction('clipnews','lonner');
+ p.log=[];const filed=clippingArchive();p=newPilot('free');stationPage('news');`);
+ assert.ok(run("withheld&&before.includes('Slate Reach')&&!before.includes('Silas Lonner')"));
+ assert.ok(run("article.includes('Three ships')&&filed.includes('identification')&&filed.match(/<summary>/g).length===1&&!ui.innerHTML.includes('Haven survivor')"));
+});

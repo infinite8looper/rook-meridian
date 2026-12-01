@@ -78,7 +78,7 @@
     mission(3, "The Willard Incident", "California", "Barrera Passage · Willard Research Station",
       "A routine research convoy crosses a poorly charted stretch of California. Kade is flying escort in person.", 7100,
       [
-        say("Elias Rook", "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.", "planet"),
+        {...say("Elias Rook", "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.", "planet"),bulletin:true},
         say("Kade", "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.", "station"),
         say("Strider", "California patrol to incoming convoy. I'll keep a channel open for you.", "convoy")
       ],

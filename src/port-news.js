@@ -1,0 +1,65 @@
+'use strict';
+
+const portReports=[
+  {id:'beacons',desk:'Traffic bulletin',place:'Meridian',title:'Controllers ask pilots to leave the lane mouth clear',
+    body:['Controllers at Juniper Reach have asked ships waiting for berth clearance to hold beside the lane entrance. A heavy freighter can leave a ring with its tractor still extended, carrying loose cargo behind the hull.',
+      'The station has painted a second set of approach marks for independent pilots. The white lamps lead to the berth. The green lamps belong to the through lane.']},
+  {id:'haven',chapter:0,desk:'Hearth Evening Register',place:'Hearth',title:'The coats from Haven Seven',
+    body:['At the end of the arrivals hall a woman has pinned a child’s blue coat to the rail. Somebody washed it before handing it in. The ink has run on the name tag.',
+      'The people behind the counter have stopped asking which ship brought a passenger here. They write down one thing the passenger remembers from the station. A baker has drawn his shop window three times. He thinks somebody will recognize the street.']},
+  {id:'foundry',chapter:1,desk:'Foundry Dock Record',place:'Foundry',title:'Second lamp stays lit on the freight apron',
+    body:['Two lamps hang over the freight entrance. The second one used to come on only when the night foreman remembered. Now a jumper runs between the switches.',
+      'Iona, who rode with the last convoy, fitted it herself. Asked what the lamp was for, she pointed down the apron. From the deck of a ship waiting in the dark, one light could be anywhere. Two meant you were home.']},
+  {id:'fenn',chapter:2,desk:'Red Mesa Commercial',place:'Outer lane customs',title:'Survey pilot files a claim for a drive',
+    body:['Merrit Fenn has submitted a repair bill for the drive of his gray survey fighter. The customs docket confirms that he carried twenty licensed excavation pieces. It gives the time his ship stopped and the time he was released. There is no space on the form for the hours between.',
+      'Fenn wants the docket amended before his insurer sees it. His daughter handles the invoices. He says she should be able to read the official account and recognize what happened to her father.'],
+    note:'Rook’s custody log pairs Fenn’s repair claim with the beacon number of the pilot actually brought aboard.'},
+  {id:'slate',chapter:2,desk:'Meridian Wire',place:'Slate Reach Command',title:'Navy acknowledges receiving a live prisoner',
+    body:['The medical watch at Slate Reach Command has confirmed that a prisoner arrived in a sealed rescue pod. The duty officer released the receiving time and withheld the name of the hospital compartment. The seal was intact.',
+      'Four ships intercepted the transport near Juniper Reach. Port control records two patrol sections leaving their pads during the engagement. The Navy referred questions about the prisoner’s next hearing to the office that ordered the transfer.']},
+  {id:'lonner',chapter:3,desk:'Concord Public Service',place:'Hearth',title:'Authorities identify a Haven survivor as Orrel',
+    body:['The Concord security service has named Silas Lonner, a survivor of the loss of Haven Seven, as the man who used the name Orrel. A spokesman says Lonner died during an attempt to take him into custody.',
+      'The announcement lists the charges against Orrel. It gives no time or place for the identification. A request for the surviving passengers to be interviewed together was referred to the officer who signed the announcement.']}
+];
+let currentReport=null;
+function availablePortReports(){
+  return portReports.filter(report=>report.chapter===undefined||p.slot==='classic'&&(p.chapter>=report.chapter||report.id==='lonner'&&p.lonnerBulletin)).slice().reverse();
+}
+function reportNote(report){
+  if(report.id==='lonner'){
+    const lead=ashbyQuestions[p.ashbyQuestion];
+    if(lead)return 'On the Hearth service stairs, you asked Lonner, “'+lead.ask+'” His answer was “'+lead.reply+'”';
+  }
+  if(report.id==='fenn'&&!p.fennTestimony&&!p.log.some(line=>line.includes('Detention record · Merrit Fenn')))return '';
+  return report.note||'';
+}
+function portNewsBody(){
+  const reports=availablePortReports(),selected=reports.find(report=>report.id===currentReport)||reports[0];
+  currentReport=selected.id;
+  const clipped=p.newsClips?.includes(selected.id),note=reportNote(selected);
+  const headlines=reports.map(report=>'<button type="button" data-action="readnews:'+report.id+'" aria-pressed="'+(report===selected)+'"><small>'+
+    esc(report.desk)+'</small><b>'+esc(report.title)+'</b></button>').join('');
+  return '<section class="port-news"><nav aria-label="News headlines">'+headlines+'</nav><article><header><div class="eyebrow">'+esc(selected.desk)+
+    '</div><h2>'+esc(selected.title)+'</h2><div class="news-dateline">'+esc(selected.place)+'</div></header>'+
+    selected.body.map(paragraph=>'<p>'+esc(paragraph)+'</p>').join('')+(note?'<aside><b>Your flight record</b><p>'+esc(note)+'</p></aside>':'')+
+    button(clipped?'Filed in pilot log':'File clipping in pilot log','clipnews:'+selected.id,'smallBtn','',clipped)+'</article></section>';
+}
+function portNewsAction(action,id){
+  if(mode!=='station'||lastPortTab!=='news')return;
+  const report=availablePortReports().find(item=>item.id===id);
+  if(!report)return;
+  currentReport=id;
+  if(action==='clipnews'){
+    p.newsClips??=[];
+    if(!p.newsClips.includes(id)){p.newsClips.push(id);log('Press clipping · '+report.desk+' · '+report.title);save()}
+  }
+  stationPage('news');
+}
+
+function clippingArchive(){
+  const clipped=availablePortReports().filter(report=>p.newsClips?.includes(report.id));
+  if(!clipped.length)return '';
+  return '<section class="section"><h2>Press clippings</h2>'+clipped.map(report=>
+    '<details class="card"><summary>'+esc(report.title)+'</summary><div class="eyebrow">'+esc(report.desk+' · '+report.place)+'</div>'+
+      report.body.map(text=>'<p>'+esc(text)+'</p>').join('')+'</details>').join('')+'</section>';
+}
