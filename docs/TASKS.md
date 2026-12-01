@@ -157,3 +157,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Persist standby state across jumps and save/reload; clear stale choices after refitting.
 - [x] Exclude weapon-panel pointer/wheel input from steering and throttle.
 - [ ] Visually test panel size, scrolling, focus and controller access at multiple resolutions.
+
+## Sector discovery pass
+
+- [x] Limit sector nodes and directory to known systems.
+- [x] Distinguish visited/purchased surveys from transit-only knowledge.
+- [x] Reveal neighboring transits on arrival and retain accepted mission routes.
+- [x] Add station survey purchases with persisted route and system information.
+- [x] Plot courses through known systems and preserve older saved courses.
+- [ ] Visually verify chart styling, hidden details and survey broker menus.
+- [ ] Add local-contact/jump-hole discovery and audit original broker offerings.

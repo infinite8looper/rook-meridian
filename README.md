@@ -90,3 +90,5 @@ Faction standings now respond to ship losses, contracts, customs and broker sett
 Pilot rank now tracks retained net-worth milestones. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. Original campaign progression and exact market requirements are still being audited.
 
 Combat salvage can include the defeated ship’s weapon. Tractor it into the equipment locker, fit it at a dealer, or jettison spare copies from the cargo manifest. Mounted copies cannot be jettisoned. Drop rates are still provisional.
+
+The sector chart now grows through exploration, accepted assignments and purchased surveys. Unvisited transit destinations remain unsurveyed until you visit or buy their information from a station bar’s survey broker.
