@@ -62,3 +62,7 @@ The browser smoke check now plots and clears a course through the local chart bu
 Both WebGL and Canvas smoke runs use actual pointer input to place a marker, plot a course through its sidebar button, and remove it while the course is active. They verify marker removal and course cancellation. The chart screenshot was visually inspected at 1440 × 900. Simulation tests separately cover per-system persistence, pan/zoom coordinate conversion, sensor-independent visibility, invalid records, the eight-marker limit and multi-lane arrival without docking.
 
 ![Player waypoint](screenshots/waypoint.png)
+
+## World continuity during transit
+
+The browser smoke check measures an uncoupled trader moving during half a second of player lane travel. Simulation tests also cover projectile and lure expiry, shield/cooldown recovery and a projectile striking a lane bracket and releasing the player in the same update. Normal flight and transit now share the NPC, combat and projectile update path. Jump arrival skips that path when it has replaced the source-system world. Full-speed traffic choreography and jump/docking traffic lifecycle remain separate work.

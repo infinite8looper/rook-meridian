@@ -376,3 +376,20 @@ test('a plotted player waypoint completes a multi-lane journey without docking',
  const run=game();run(localCourseFixture+`let mark=createWaypoint([0,0,11400]);plotLocalCourse(mark);let course=flight.localCourse;for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)`);
  assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.ok(run('course.used.length')>=4);assert.ok(run('dist(flight.pos,mark.pos)')<85);assert.equal(run('p.port'),null);assert.equal(run('waypointRecords().length'),1);
 });
+
+test('uncoupled traffic keeps navigating while the player travels in a lane',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane'),trader=world.find(e=>e.kind==='traffic');trader.pos=[900,600,900];trader.vel=[0,0,30];let before=trader.pos.slice();transitStart(lane);for(let i=0;i<60;i++)updateFlight(1/120)`);
+ assert.ok(run('transit'));assert.ok(run('dist(before,trader.pos)')>1);assert.ok(run('trader.routeDestination'));
+});
+test('projectiles and physical countermeasures expire during player transit',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');transitStart(lane);launchBolt([20000,20000,20000],[0,0,100],{ttl:.2});let shot=bolts[0],lure=deployCountermeasure(null);lure.life=.2;for(let i=0;i<60;i++)updateFlight(1/120)`);
+ assert.ok(run('transit'));assert.ok(run('shot.age>=shot.ttl'));assert.equal(run('world.includes(lure)'),false);assert.equal(run('bolts.includes(shot)'),false);
+});
+test('lane-targeted projectile interrupts player coupling during the same simulation step',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);let bracket=laneBrackets(lane)[0],axis=V.basis(lane.yaw,lane.pitch)[2];launchBolt(V.sub(bracket,V.mul(axis,5)),V.mul(axis,1000),{who:'enemy',victim:lane.id,damage:200,ttl:2});updateFlight(.01)`);
+ assert.equal(run('laneOffline(lane)'),true);assert.equal(run('transit'),null);assert.equal(run('flight.cruise'),false);
+});
+test('shield recovery and weapon cooldowns continue during lane coupling',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');p.shield=maxShield()/2;let before=p.shield;flight.missileCD=2;flight.fireCD=2;flight.energy=50;transitStart(lane);for(let i=0;i<60;i++)updateFlight(1/120)`);
+ assert.ok(run('p.shield')>run('before'));assert.ok(run('flight.missileCD')<1.6);assert.ok(run('flight.fireCD')<1.6);assert.ok(run('flight.energy')>50);
+});

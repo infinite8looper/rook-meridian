@@ -39,6 +39,10 @@ try{
  await evaluate(`openPage('map');document.querySelector('[data-action^="waypointremove:"]').click()`);
  assert.equal(await evaluate(`world.filter(e=>e.kind==='waypoint').length`),0);
  assert.equal(await evaluate('flight.localCourse'),null);await evaluate('enterFlight()');
+ await evaluate(`let smokeLane=world.find(e=>e.kind==='lane'),smokeTrader=world.find(e=>e.kind==='traffic'),smokeOrigin=flight.pos.slice();smokeTrader.pos=[900,600,900];smokeTrader.vel=[0,0,30];let smokeTraderBefore=smokeTrader.pos.slice();transitStart(smokeLane)`);
+ await new Promise(r=>setTimeout(r,500));
+ assert.ok(await evaluate('dist(smokeTraderBefore,smokeTrader.pos)>1'),'Uncoupled traffic froze during player transit');
+ assert.equal(await evaluate('!!transit'),true);await evaluate('manualFlight();flight.pos=smokeOrigin;flight.vel=[0,0,0];flight.throttle=0');
  if(process.argv.includes('--benchmark')){
   const benchmark=await evaluate(`(()=>{
    const originalWorld=world.slice(),results=[];
@@ -65,5 +69,5 @@ try{
  for(let i=0;i<90;i++){if(await evaluate('mode==="station"'))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await evaluate('mode'),'station');await evaluate(`stationPage('ships')`);
  assert.equal(await evaluate('lastPortTab'),'ships');assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, ship dealer, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}
