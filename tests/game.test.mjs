@@ -434,3 +434,12 @@ test('course guides advance to the exit on coupling and keep numbers after relea
 test('course guides discard a missing final destination and contain no stale replan nodes',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);damageLane(a,999);updateFlight(.01)`);assert.equal(run('localCourseGuides().some(g=>g.entity.id===a.id||g.entity.id===b.id)'),false);run('port.dead=true');assert.equal(run('localCourseGuides().length'),0);
 });
+
+
+test('late planet artwork fades from fallback to full texture without restarting on reuse',()=>{
+ const run=game();run(`let path='art/planet-ice.webp';Art.images.set(path,{complete:false,naturalWidth:0});let absent=Art.opacity(path,1000);Art.images.set(path,{complete:true,naturalWidth:512});let first=Art.opacity(path,1000),middle=Art.opacity(path,1225),last=Art.opacity(path,1450),again=Art.opacity(path,2000)`);
+ assert.equal(run('absent'),0);assert.equal(run('first'),0);assert.equal(run('middle'),.5);assert.equal(run('last'),1);assert.equal(run('again'),1);
+});
+test('flight preload includes each planetary texture and matching software-rendered disc',()=>{
+ const run=game();run('loadFlightArt()');assert.equal(run(`['terran','ice','desert','gas','volcanic'].every(type=>['planet-','disc-'].every(prefix=>Art.images.has('art/'+prefix+type+'.webp')))`),true);
+});
