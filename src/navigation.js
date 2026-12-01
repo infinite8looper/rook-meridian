@@ -184,3 +184,13 @@ function updatePlayerLane(dt){
  if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
  return true;
 }
+
+function localCourseGuides(){
+ const course=flight.localCourse;if(!course||!getE(course.destination))return [];
+ const guides=[];let number=(course.used?.length||0)+1;
+ for(const id of course.itinerary){const entry=getE(id),exit=getE(entry?.mate);if(!entry||!exit)continue;
+  if(transit?.e?.id!==entry.id)guides.push({entity:entry,number,action:'Enter lane'});
+  guides.push({entity:exit,number:number+1,action:'Lane exit'});number+=2;
+ }
+ guides.push({entity:getE(course.destination),number,action:'Destination'});return guides;
+}

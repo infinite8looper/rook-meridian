@@ -421,3 +421,16 @@ test('ship-centered chart inverts to the current location even in deep space',()
  const run=game();run(`flight.pos=[23000,250,-31000];chart.zoom=2.4;chart.offset=chartShipOffset(1000,600);let position=chartWaypointPosition(500,300,1000,600)`);
  assert.ok(run('dist(position,flight.pos)')<1e-8);
 });
+
+
+test('local course guides enumerate lane entries exits and destination in travel order',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);let guides=localCourseGuides()`);
+ assert.equal(run('guides.map(g=>g.entity.id).join()'),run('[a.id,b.id,c.id,d.id,port.id].join()'));assert.equal(run('guides.map(g=>g.number).join()'),'1,2,3,4,5');
+});
+test('course guides advance to the exit on coupling and keep numbers after release',()=>{
+ const run=game();run(localCourseFixture+`plotLocalCourse(port);transitStart(a)`);assert.equal(run('localCourseGuides()[0].entity.id'),run('b.id'));assert.equal(run('localCourseGuides()[0].number'),2);
+ run('updateTransit(transit.duration)');assert.equal(run('localCourseGuides()[0].entity.id'),run('c.id'));assert.equal(run('localCourseGuides()[0].number'),3);run('manualFlight()');assert.equal(run('localCourseGuides().length'),0);
+});
+test('course guides discard a missing final destination and contain no stale replan nodes',()=>{
+ const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);damageLane(a,999);updateFlight(.01)`);assert.equal(run('localCourseGuides().some(g=>g.entity.id===a.id||g.entity.id===b.id)'),false);run('port.dead=true');assert.equal(run('localCourseGuides().length'),0);
+});

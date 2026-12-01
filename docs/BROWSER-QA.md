@@ -76,3 +76,9 @@ Lane travel now uses a distance-scaled cubic path with the actual incoming veloc
 Simulation tests cross the former 16 km teleport boundary without changing momentum or heading and complete a best-path journey to an 18 km player marker. Browser smoke checks click **Your ship** from a distant position and verify the local chart center maps back to that position. This does not establish original atlas scale or unlimited-coordinate rendering precision.
 
 ![Local chart centered on the ship beyond the former boundary](screenshots/deep-space-map.png)
+
+## Numbered route guides
+
+The local map now draws purple course lines with numbered lane-entry, lane-exit and destination diamonds. The flight HUD shows the next step with range and an offscreen direction indicator. Tests verify order, progression through coupling/release, cancellation and replanning around a broken lane. The map and offscreen flight guide were inspected in Chrome at 1440 × 900; these are UI observations, not a full mission playthrough.
+
+![Numbered local course](screenshots/numbered-course.png)
