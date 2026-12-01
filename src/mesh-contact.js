@@ -18,7 +18,7 @@ function contactTree(mesh){
    tri.lo=tri[0].map((a,k)=>Math.min(a,tri[1][k],tri[2][k]));tri.hi=tri[0].map((a,k)=>Math.max(a,tri[1][k],tri[2][k]));
    faces.push(tri);
   }
-  tree=partitionMeshFaces(faces);meshContactTrees.set(mesh,tree);
+  tree=partitionMeshFaces(faces);tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));meshContactTrees.set(mesh,tree);
  }
  return tree;
 }
@@ -56,7 +56,18 @@ function sweepShipAgainst(from,to,surface){
 }
 function resolveHullImpact(from,axis,closest){
  flight.pos=V.add(V.add(from,V.mul(axis,Math.max(0,closest.distance-.25))),V.mul(closest.normal,.25));
- const speed=V.dot(flight.vel,closest.normal);if(speed<0){flight.vel=V.sub(flight.vel,V.mul(closest.normal,1.2*speed));if(speed< -40&&simTime-flight.lastHit>1.4)takeHit(Math.min(18,-speed*.07))}
+ const speed=V.dot(flight.vel,closest.normal);
+ if(closest.fitting&&speed< -8&&simTime-(flight.lastFittingContact??-10)>.65){
+  flight.lastFittingContact=simTime;notify(closest.fitting+' contact',1400);
+  const shielded=p.shield>0;
+  for(let i=0;i<8;i++){
+   const scatter=[Math.random()-.5,Math.random()-.5,Math.random()-.5];
+   const vel=V.mul(V.add(scatter,closest.normal),Math.min(18,2-speed*.16));
+   debris.push({pos:closest.point.slice(),vel,age:0,ttl:.13+Math.random()*.23,col:shielded?'#97dfff':'#ffbf74',size:.13+Math.random()*.21,streak:true});
+  }
+  if(speed>=-40||simTime-flight.lastHit<=1.4)soundAt(shielded?'shield':'hit',closest.point);
+ }
+ if(speed<0){flight.vel=V.sub(flight.vel,V.mul(closest.normal,1.2*speed));if(speed< -40&&simTime-flight.lastHit>1.4)takeHit(Math.min(18,-speed*.07))}
 }
 
 // Continuous separating-axis test. Both triangles retain their orientation
@@ -101,40 +112,53 @@ function nearbyMeshFaces(tree,lo,hi,visit){
 function sweepHullMesh(hull,from,to,hullBasis,hullScale,fixed,pos,basis,scale){
  const travel=dist(from,to);if(travel<1e-7)return null;
  const body=contactTree(hull),target=contactTree(fixed);
- const radius=Math.hypot(...body.lo.map((v,i)=>Math.max(-v,body.hi[i])))*hullScale/scale;
+ const radius=body.radius*hullScale/scale;
  const fixedPoint=pt=>basis.map(v=>V.dot(V.sub(pt,pos),v)/scale);
  const start=fixedPoint(from),finish=fixedPoint(to);
+ const path=V.sub(finish,start);
  const lo=start.map((v,i)=>Math.min(v,finish[i])-radius),hi=start.map((v,i)=>Math.max(v,finish[i])+radius);
  const origin=hullBasis.map(v=>V.dot(V.sub(pos,from),v)/hullScale);
  const move=hullBasis.map(v=>V.dot(V.sub(to,from),v)/hullScale);
  const transform=hullBasis.map(v=>basis.map(b=>V.dot(b,v)*scale/hullScale));
- let time=1,normal=null;
+ let time=1,normal=null,movingFace=null;
  nearbyMeshFaces(target,lo,hi,face=>{
-  if(time<=0)return;
+  if(time<=0||!segmentNearBounds(start,path,face,radius,time))return;
   const tri=face.map(p=>origin.map((s,i)=>s+V.dot(transform[i],p)));
   const min=origin.map((_,i)=>Math.min(tri[0][i],tri[1][i],tri[2][i])-Math.max(0,move[i]*time));
   const max=origin.map((_,i)=>Math.max(tri[0][i],tri[1][i],tri[2][i])-Math.min(0,move[i]*time));
   nearbyMeshFaces(body,min,max,part=>{
    if(time<=0)return;
    const hit=sweptTriangleContact(part,tri,move,time);
-   if(hit){time=hit.time;normal=hit.normal;}
+   if(hit){time=hit.time;normal=hit.normal;movingFace=part;}
   });
  });
- return normal?{distance:time*travel,normal:mountToWorld(normal,[0,0,0],hullBasis,1)}:null;
+ if(!movingFace)return null;
+ const center=V.mul(V.add(movingFace[0],V.add(movingFace[1],movingFace[2])),1/3);
+ return {distance:time*travel,normal:mountToWorld(normal,[0,0,0],hullBasis,1),point:mountToWorld(center,V.mix(from,to,time),hullBasis,hullScale)};
 }
 
+function segmentNearBounds(origin,delta,node,r,time){
+  let near=0,far=time;
+  for(let k=0;k<3;k++){
+   const low=node.lo[k]-r-origin[k],high=node.hi[k]+r-origin[k];
+   if(Math.abs(delta[k])<1e-12){if(low>0||high<0)return false;continue;}
+   const a=low/delta[k],b=high/delta[k];near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+   if(near>far)return false;
+  }
+  return true;
+}
 // Sweep the spherical planet in ship-local space. The offset surface of a
 // triangle consists of two planes, three edge cylinders and three vertex caps.
 function sweepHullSphere(hull,from,to,basis,scale,center,radius){
  const travel=dist(from,to);if(travel<1e-7)return null;
  const origin=basis.map(v=>V.dot(V.sub(center,from),v)/scale),delta=basis.map(v=>V.dot(V.sub(from,to),v)/scale);
  const r=radius/scale,tree=contactTree(hull);
- let time=1,normal=null;
+ let time=1,normal=null,touch=null;
  function record(t,point){
   if(t<0||t>time)return;
   const toward=V.sub(point,V.add(origin,V.mul(delta,t)));
   if(V.dot(toward,delta)<=1e-8)return;
-  time=t;normal=V.unit(toward);
+  time=t;normal=V.unit(toward);touch=point;
  }
  // Stable smaller root for an approaching swept center.
  function root(q,d){
@@ -164,26 +188,75 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
   }
  }
  function visit(node){
-  let near=0,far=time;
-  for(let k=0;k<3;k++){
-   const low=node.lo[k]-r-origin[k],high=node.hi[k]+r-origin[k];
-   if(Math.abs(delta[k])<1e-12){if(low>0||high<0)return;continue;}
-   const a=low/delta[k],b=high/delta[k];near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
-   if(near>far)return;
-  }
+  if(!segmentNearBounds(origin,delta,node,r,time))return;
   if(node.faces){for(const tri of node.faces)face(tri);}
   else for(const child of node.children)visit(child);
  }
- visit(tree);return normal?{distance:time*travel,normal:mountToWorld(normal,[0,0,0],basis,1)}:null;
+ visit(tree);return touch?{distance:time*travel,normal:mountToWorld(normal,[0,0,0],basis,1),point:mountToWorld(touch,V.mix(from,to,time),basis,scale)}:null;
 }
 
 function asteroidMesh(e){return Models.rock((e.model??0)+11,e.ice);}
 function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.yaw*.5);}
-function sweepAsteroids(from){
- const travel=dist(from,flight.pos);if(travel<1e-6)return;
- for(const e of world){
-  if(e.kind!=='rock'||e.dead||dist(from,e.pos)>travel+e.scale*1.6+16)continue;
-  const hit=sweepHullMesh(shipMesh(ship().model),from,flight.pos,flight.direction,pilotHullScale,asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
-  if(hit)resolveHullImpact(from,V.unit(V.sub(flight.pos,from)),hit);
+// The renderer supplies the actual barrels, mounts, launcher and loaded rounds.
+// A physics step translates each fitted part with the pilot in its current pose.
+function fittedPilotSweep(from,to,craft=flight){
+ const delta=V.sub(to,from),parts=[];
+ let radius=0,fitting=null;
+ function part(mesh,end,scale,basis){
+  parts.push({mesh,start:V.sub(end,delta),end,scale,basis,fitting});
+  radius=Math.max(radius,dist(end,to)+contactTree(mesh).radius*scale);
  }
+ part(shipMesh(ship().model),to,pilotHullScale,craft.direction);
+ visitPlayerEquipment(craft,{fitting(name){fitting=name},mesh(key,build,pos,scale,basis){part(build(),pos,scale,basis)}});
+ function earliest(test){
+  let first=null;
+  for(const p of parts){
+   const hit=test(p);
+   if(hit&&(!first||hit.distance<first.distance)){hit.fitting=p.fitting;first=hit;}
+  }
+  return first;
+ }
+ return {radius,
+  mesh(fixed,pos,basis,scale){
+   const tree=contactTree(fixed);
+   const start=basis.map(v=>V.dot(V.sub(from,pos),v)/scale),motion=basis.map(v=>V.dot(delta,v)/scale);
+   if(!segmentNearBounds(start,motion,tree,radius/scale,1))return null;
+   return earliest(p=>sweepHullMesh(p.mesh,p.start,p.end,p.basis,p.scale,fixed,pos,basis,scale));
+  },
+  sphere(pos,surfaceRadius){
+   return earliest(p=>sweepHullSphere(p.mesh,p.start,p.end,p.basis,p.scale,pos,surfaceRadius));
+  }
+ };
+}
+
+const pilotModelRadii=new WeakMap();
+function pilotModelRadius(){
+ const mesh=shipMesh(ship().model);
+ if(!pilotModelRadii.has(mesh)){
+  let squared=0;
+  for(let i=0;i<mesh.p.length;i+=3)squared=Math.max(squared,mesh.p[i]**2+mesh.p[i+1]**2+mesh.p[i+2]**2);
+  pilotModelRadii.set(mesh,Math.sqrt(squared)*pilotHullScale);
+ }
+ return pilotModelRadii.get(mesh);
+}
+function sweepFlightSolids(from,to){
+ const travel=dist(from,to),moving=travel>1e-6;
+ const pilotBound=Math.max(16,pilotModelRadius()+4);
+ let sweep=null,first=null;
+ for(const e of world){
+  if(e.dead)continue;
+  const port=hasFixedBerth(e),ring=e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
+  if(!port&&!ring&&!rock&&!slip)continue;
+  const bound=port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
+  if(dist(from,e.pos)>bound+travel+pilotBound)continue;
+  if(!moving&&!port)continue;
+  if(moving)sweep??=fittedPilotSweep(from,to);
+  let hit;
+  if(port)hit=berthPilotContact(e,from,to,travel,sweep);
+  else if(ring)hit=transitPilotContact(e,sweep);
+  else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
+  else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);
+  if(hit&&(!first||hit.distance<first.distance))first=hit;
+ }
+ if(first)resolveHullImpact(from,V.unit(V.sub(to,from)),first);
 }

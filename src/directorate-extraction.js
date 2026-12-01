@@ -463,23 +463,16 @@ function kesselCasualty(e){
  buildKesselFlight();selectExpedition();notify(e.name+' lost · convoy checkpoint restored');save();return true;
 }
 
-function kesselFrameHit(from,axis,e,margin){
- let enter=0,leave=Infinity;
- for(let j=0;j<3;j++){
-  const delta=e.pos[j]-from[j],half=e.size[j]/2+margin;
-  if(Math.abs(axis[j])<1e-9){if(Math.abs(delta)>half)return null;continue}
-  const near=(delta-half)/axis[j],far=(delta+half)/axis[j];
-  enter=Math.max(enter,Math.min(near,far));leave=Math.min(leave,Math.max(near,far));
-  if(enter>leave)return null;
- }
- return enter;
+const slipFrameMeshes=new Map();
+function kesselFrameMesh(e){
+ const key=e.size.join('/')+'/'+e.r;
+ if(!slipFrameMeshes.has(key))slipFrameMeshes.set(key,Landmarks.slipFrame(e.size,e.r));
+ return slipFrameMeshes.get(key);
 }
-function collideKesselFrame(e){
- const d=V.sub(flight.pos,e.pos),depth=e.size.map((n,j)=>n*.5+3-Math.abs(d[j]));
- if(depth.some(n=>n<0))return;
- const axis=depth.indexOf(Math.min(...depth)),side=Math.sign(d[axis])||1;
- flight.pos[axis]+=side*(depth[axis]+.25);
- if(flight.vel[axis]*side<0){if(Math.abs(flight.vel[axis])>36&&simTime-flight.lastHit>1.4)takeHit(12);flight.vel[axis]*=-.35}
+function kesselFrameContact(e,from,axis,limit=Infinity){
+ const near=raySphere(from,axis,e.pos,e.r+3);
+ if(near===null||near>limit)return null;
+ return orientedMeshContact(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r,from,axis,limit);
 }
 function rememberKesselCalls(){
  const m=p.mission,calls=(m.expeditionCalls||[]).slice();

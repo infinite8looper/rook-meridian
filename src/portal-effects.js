@@ -71,17 +71,10 @@ function transitFrameContact(e,from,axis,limit=Infinity){
  const rotor=gateRotorBasis(e,gateFieldState(e,worldClock));
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
-function sweepTransitFrames(from,to){
- const travel=dist(from,to);if(travel<.00001)return;
- for(const e of world){
-  if(e.dead||(e.kind!=='gate'&&e.kind!=='lane')||dist(from,e.pos)>travel+e.scale*2.7+6)continue;
-  const hull=shipMesh(ship().model),lane=e.kind==='lane',basis=V.basis(e.yaw,e.pitch,e.roll);
-  const sweep=(mesh,axes)=>sweepHullMesh(hull,from,flight.pos,flight.direction,pilotHullScale,mesh,e.pos,axes,e.scale);
-  let hit=sweep(lane?Models.tradeLane():Models.gate(),basis);
-  if(!lane){
-   const rotor=sweep(Models.gateRotor(),gateRotorBasis(e,gateFieldState(e,worldClock)));
-   if(rotor&&(!hit||rotor.distance<hit.distance))hit=rotor;
-  }
-  if(hit)resolveHullImpact(from,V.unit(V.sub(flight.pos,from)),hit);
- }
+function transitPilotContact(e,sweep){
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.kind==='lane')return sweep.mesh(Models.tradeLane(),e.pos,basis,e.scale);
+ const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);
+ const rotor=sweep.mesh(Models.gateRotor(),e.pos,gateRotorBasis(e,gateFieldState(e,worldClock)),e.scale);
+ return rotor&&(!frame||rotor.distance<frame.distance)?rotor:frame;
 }

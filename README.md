@@ -285,6 +285,12 @@ The boarding party crosses the gangway in a sealed pressure car. Watch the bridg
 | --- | --- | --- |
 | ![Quiet Landing’s pressure car crossing the gangway, seen from the Waylark cockpit](docs/screenshots/quiet-landing-car.webp) | ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
 
+As Sumi’s crew boards Glass Heron, three hoists roll inboard. Each load block hangs on four ropes. A projecting gun or launcher can catch a rope where the hull itself clears. The cockpit identifies the fitting that struck it.
+
+| Hoists above the boarding bridge | A Waylark’s launcher catching a hoist rope |
+| --- | --- |
+| ![Three yellow load blocks beneath the Quiet Landing crane rails](docs/screenshots/quiet-landing-hoists.webp) | ![Shield discharge at the port launcher beneath a Waylark](docs/screenshots/waylark-launcher-contact.webp) |
+
 Visitors dock on the opposite side of Quiet Landing. If you request clearance between the cranes, the flight computer takes you out through the trusses before turning toward the receiving shed.
 
 ![A Bale freighter on final approach to the Quiet Landing visitor shed](docs/screenshots/quiet-landing-visitor.webp)
@@ -325,7 +331,7 @@ At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what
 | --- | --- |
 | ![Greta and Emil at the scales when Rook decides how to answer the reading](docs/screenshots/kessel-market.webp) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](docs/screenshots/kessel-print.webp) |
 
-Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
+Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. You can shoot through gaps between the truss members. A ship passing between them needs clearance for its wings and mounted equipment. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
 
 | The fitting slips | Night Ferry’s flight deck |
 | --- | --- |

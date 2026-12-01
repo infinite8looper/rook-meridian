@@ -1481,6 +1481,26 @@ test('Glass Heron waits for the boarding bridge to withdraw before leaving the c
  assert.equal(result.early,0);assert.deepEqual(Array.from(result.hits),[]);assert.ok(result.travel>365);
 });
 
+test('all three shipyard hoists roll inboard and hold their rail position until release',()=>{
+ const run=game();run(`p.system='Honshu';spawnLocal();const yard=laneRoutePort('Yukawa Shipyard');
+  const rot=V.basis(.7,-.18,.3);p.mission={expeditionState:{leg:'yardRaid'}};
+  function hardware(phase,age){
+   Object.assign(p.mission.expeditionState,{phase,age});const blocks=[],wheels=[];
+   visitYardHardware(yard,{mesh(key,build,pos,scale,basis){
+    if(key==='yard-travelling-hoist')blocks.push(pos);if(key==='yard-hoist-wheel')wheels.push({pos,basis});
+   }},rot);return {blocks,wheels};
+  }
+  const start=hardware('board',0),moving=hardware('board',9),end=hardware('board',yardBoardTime);
+  const wait=hardware('board',yardBoardTime+15),release=hardware('release',0),parked=hardware('release',yardBridgeTime);
+  const travel=V.dot(V.sub(start.blocks[1],moving.blocks[1]),rot[0]);
+  const angle=travel/(.027*yard.scale);
+  const railError=Math.max(...moving.wheels.map(w=>Math.abs(V.dot(V.sub(w.pos,yard.pos),rot[1])/yard.scale-.027-2.1035)));`);
+ assert.equal(run('moving.blocks.length'),3);assert.equal(run('moving.wheels.length'),12);
+ assert.ok(run('railError<1e-8&&Math.abs(V.dot(moving.wheels[0].basis[0],rot[1])-Math.sin(angle))<1e-8'));
+ assert.ok(run('dist(end.blocks[0],wait.blocks[0])<1e-7&&dist(wait.blocks[0],release.blocks[0])<1e-7'));
+ assert.ok(run('Math.abs(dist(start.blocks[0],parked.blocks[0])-.82*yard.scale)<1e-7'));
+});
+
 test('the boarding car rolls along the rotated shipyard gangway with all four wheels on deck',()=>{
  const run=game();
  const check=run(`(()=>{
@@ -2362,7 +2382,7 @@ test('both gate faces align to the bore and keep the arrival tunnel continuous',
 });
 test('gate metal stops a swept hull and projectiles while its energized opening remains flyable',()=>{
  const run=game();run(`world=[];const gate=add('gate','Bench gate',[0,0,100],{scale:25,yaw:0,r:55});
- const sweep=x=>{flight.pos=[x,0,145];flight.direction=V.basis();flight.vel=[0,0,150];sweepTransitFrames([x,0,50],flight.pos);return flight.pos[2]};`);
+ const sweep=x=>{flight.pos=[x,0,145];flight.direction=V.basis();flight.vel=[0,0,150];sweepFlightSolids([x,0,50],flight.pos);return flight.pos[2]};`);
  assert.equal(run('sweep(0)'),145);assert.ok(run('sweep(52)<100'));
  assert.equal(run("projectileImpact({who:'player'},[0,0,0],[0,0,180])"),null);
  assert.equal(run("projectileImpact({who:'player'},[52,0,0],[52,0,180]).entity===gate"),true);
@@ -2460,7 +2480,7 @@ test('civilian and player dock through the same fixed aperture from either side 
 test('the planetary ring catches swept wings but the center remains clear and opens toward the planet',()=>{
  const run=game();run(`const port=world.find(e=>e.kind==='planet'),b=berthFrame(port),ray=V.mul(b.axis,-1);
   const cast=x=>berthSurface(port,mountToWorld([x,0,24],b.mouth,b.basis,1),ray,45);
-  const from=mountToWorld([31,0,24],b.mouth,b.basis,1);flight.pos=V.add(from,V.mul(ray,48));flight.vel=V.mul(ray,160);flight.direction=lookAt(from,flight.pos).basis;sweepBerths(from);`);
+  const from=mountToWorld([31,0,24],b.mouth,b.basis,1);flight.pos=V.add(from,V.mul(ray,48));flight.vel=V.mul(ray,160);flight.direction=lookAt(from,flight.pos).basis;sweepFlightSolids(from,flight.pos);`);
  assert.equal(run('cast(0)'),null);assert.ok(run('cast(32).distance')<31);assert.ok(run('dist(from,flight.pos)')<24);
 });
 
@@ -2501,9 +2521,46 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
  const ray=[0,0,1],from=[0,0,0],depth=()=>entityRayHit(from,ray,rock);
  const initialDepth=depth(),outerGap=entityRayHit([29,0,0],ray,rock);
  worldClock+=5;const later=depth(),reference=orientedMeshContact(Models.rock(15,true),rock.pos,asteroidBasis(rock),20,from,ray).distance;
- flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepAsteroids(from);`);
+ flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepFlightSolids(from,flight.pos);`);
  assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
  assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
+});
+
+test('the Waylark launcher catches a crane cable on a pass where its hull clears',()=>{
+ const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
+  const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis();
+  const cable=mountToWorld([4.7604,1.57,2.506],yard.pos,V.basis(yard.yaw,yard.pitch,yard.roll),yard.scale);
+  const from=V.add(cable,[2.42,0,-12]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
+  const avoid=autopilotObstacle({pos:end},flight),sight=berthSurface(yard,from,[0,0,1],10);flight.pos=end;
+  const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
+   sweepHullMesh(part,V.sub(anchor,[0,0,10]),anchor,axes,size,fixed,pos,basis,scale));
+  const hull=contact(shipMesh(ship().model),end,flight.direction,pilotHullScale);
+  const launcher=contact(Items.launcherRack(U.secondaries[p.secondary]),missileRackPosition(),flight.direction,.36);
+  flight.vel=[0,0,120];const shield=p.shield;sweepFlightSolids(from,end);
+  const stop=dist(from,flight.pos),damaged=p.shield<shield;
+  const sparks=debris.filter(q=>q.streak),nearCable=sparks.every(q=>Math.hypot(q.pos[0]-cable[0],q.pos[2]-cable[2])<1.7);
+  flight.pos=V.add(end,[6,0,0]);const clear=flight.pos.slice();sweepFlightSolids(V.add(from,[6,0,0]),clear);`);
+ assert.equal(run('hull'),null);assert.equal(run('sight'),null);assert.ok(run('!!avoid'));assert.ok(run('launcher.distance>8&&launcher.distance<10'));
+ assert.ok(run('stop<=launcher.distance&&stop>launcher.distance-.6&&damaged'));
+ assert.ok(run('dist(clear,flight.pos)<.0001&&sparks.length>0&&nearCable'));
+ run(`const gunStart=V.add(cable,[2.8,0,-12]);flight.pos=V.add(gunStart,[0,0,12.5]);
+  const graze=()=>berthBodyContact(yard,fittedPilotSweep(gunStart,flight.pos).mesh);
+  flight.mountAim={0:{axis:[0,0,1]}};const barrel=graze();
+  flight.mountAim[0].axis=V.unit([.7,0,.714]);const slewed=graze();`);
+ assert.equal(run('barrel.fitting'),'Gun 1');assert.equal(run('slewed'),null);
+});
+
+test('weapon fire and a fitted ship distinguish Amber Rest slip crossbars from open bays',()=>{
+ const run=game();run(`world=[];const frame=add('kesselFrame','Fitting slip 1',[0,0,0],{size:[12,18,205],r:105});
+  const down=[0,-1,0],ray=z=>entityRayHit([0,30,z],down,frame);
+  const metal=ray(0),opening=ray(5.22);const pass=(z,roll=0)=>{
+   const start=[.1,30,z],end=[.1,-30,z];flight.pos=end;flight.direction=V.basis(0,0,roll);flight.vel=V.mul(down,110);
+   sweepFlightSolids(start,end);return dist(start,flight.pos);
+  };const stopped=pass(0),level=pass(5.22),through=pass(5.22,.4);
+  const far=add('kesselFrame','Far crossbar',[0,-15,0],{size:[12,18,205],r:105});
+  world=[far,frame];const reversed=pass(0);`);
+ assert.ok(run('metal>20&&metal<23&&opening===null'));assert.ok(run('stopped<metal&&level<60&&Math.abs(through-60)<.0001'));
+ assert.ok(run('Math.abs(reversed-stopped)<.0001'));
 });
 
 test('Quiet Landing cranes, boarding car and retracting bridge share flight and weapon collision surfaces',()=>{
@@ -2515,7 +2572,7 @@ test('Quiet Landing cranes, boarding car and retracting bridge share flight and 
   p.mission=null;p.heronSecured=true;const retracted=depth(2.505,.28);
   const cross=x=>{const start=local(x,3.2,x===3?1.25:2.6),end=V.add(start,V.mul(down,220));
    flight.pos=start;flight.speed=90;const avoid=autopilotObstacle({pos:end},flight);
-   flight.direction=rot;flight.vel=V.mul(down,200);flight.pos=end;sweepBerths(start);
+   flight.direction=rot;flight.vel=V.mul(down,200);flight.pos=end;sweepFlightSolids(start,flight.pos);
    return {avoid:!!avoid,travel:dist(start,flight.pos)};};
   const metal=cross(4.66),clear=cross(3);`);
  assert.ok(run('crane>0&&gap===null&&cabin<bridge&&bridge>0&&retracted===null'));

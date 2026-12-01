@@ -8,12 +8,12 @@ function playerMountAnchor(slot,turret=false,craft=flight){return mountToWorld(s
 function equipmentAimBasis(axis,hullBasis,ventral=false){
  const up=V.mul(hullBasis[1],ventral?-1:1);let right=V.cross(up,axis);if(V.len(right)<.001)right=hullBasis[0];right=V.unit(right);return [right,V.unit(V.cross(axis,right)),axis];
 }
-function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false){
+function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer){
  const up=V.mul(hullBasis[1],ventral?-1:1),planar=V.sub(axis,V.mul(up,V.dot(axis,up))),yawAxis=V.len(planar)>.001?V.unit(planar):hullBasis[2];
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
- renderer.mesh('equipment-base',Items.mountBase,anchor,.36,base);
- renderer.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
- renderer.mesh('mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
+ r.mesh('equipment-base',Items.mountBase,anchor,.36,base);
+ r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
+ r.mesh('mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
 }
 function markMountFired(owner,key){
  owner.mountFired=owner.mountFired||{};owner.mountShots=owner.mountShots||{};owner.mountFired[key]=simTime;owner.mountShots[key]=(owner.mountShots[key]||[]).filter(time=>simTime-time<.25);owner.mountShots[key].push(simTime);
@@ -57,12 +57,14 @@ function missileRackRounds(craft=flight){
  }
  return rounds;
 }
-function renderPlayerEquipment(craft=flight){
- const r=renderer;for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,craft.direction,turret&&slot%2===1);
- const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow(pose.muzzle,spec.color,1.4*(1-age/.09));
+function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
+function visitPlayerEquipment(craft,r){
+ for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
+ r.fitting?.(mount.label);
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,craft.direction,turret&&slot%2===1,r);
+ const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
- const spec=U.secondaries[p.secondary];if(spec){r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),missileRackPosition(craft),.36,craft.direction);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,craft.direction);}
+ const spec=U.secondaries[p.secondary];if(spec){r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),missileRackPosition(craft),.36,craft.direction);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,craft.direction);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function npcMountAnchor(e,mount,mounts){return mountToWorld(shipMountLocal(e.model,mount.slot,mount.turret),e.pos,V.basis(e.yaw,e.pitch||0,e.roll||0),e.scale||2.25)}

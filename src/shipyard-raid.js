@@ -312,7 +312,7 @@ function recoverYardPatient(e){
  w.state='aboard';tractorEffect(e);sound('tractor');e.dead=true;flight.auto=null;
  log('Quiet Landing · '+w.name+' recovered from the pressure bridge.');notify(w.name+' · safe aboard');save();return true;
 }
-const yardBridgeTime=4,yardReleaseShotTime=13;
+const yardBoardTime=18,yardBridgeTime=4,yardReleaseShotTime=13;
 function heronCameraActive(){
  const s=p?.mission?.expeditionState;
  return !!(s?.leg==='yardRaid'&&s.phase==='release'&&s.age<yardReleaseShotTime&&!s.manualCamera&&p.system==='Honshu'&&yardShip('heron'));
@@ -345,7 +345,7 @@ function updateYardFlight(dt){
    if(survivors.length===1)queueExpedition('one');
    if(!survivors.length){queueExpedition('bridge','escorts');yardCheckpoint('board')}
   }
-  if(phase==='board'&&s.age>=18&&!expeditionHostiles().length){queueExpedition('free');yardCheckpoint('release')}
+  if(phase==='board'&&s.age>=yardBoardTime&&!expeditionHostiles().length){queueExpedition('free');yardCheckpoint('release')}
   if(phase==='release'&&s.age>=yardReleaseShotTime&&heron&&dist(heron.pos,yardBerth())>365)leaveYardCradle();
  }else if(leg==='yardConvoy'){
   if(phase==='start'){queueExpedition('join');if(yardNear(heron,350))yardCheckpoint('escort')}
@@ -402,6 +402,20 @@ function visitYardHardware(e,r,rot){
  r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
  const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
  const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/yardBridgeTime,0,1)):s?.leg==='yardConvoy'?1:0;
+ // As the crew boards, operators roll the loaded blocks inboard along the rails.
+ const boardTravel=yardBoardTime-3;
+ const seconds=active&&s.phase==='board'?clamp(s.age-3,0,boardTravel):active&&s.phase==='release'?boardTravel+s.age:0;
+ const stowed=p.heronSecured||s?.leg==='yardConvoy';
+ const travel=.82*(stowed?1:smoothStep(clamp(seconds/(boardTravel+yardBridgeTime),0,1)));
+ const wheelAxes=V.basis(0,0,travel/.027).map(v=>mountToWorld(v,[0,0,0],rot,1));
+ for(const z of [-2.6,0,2.6]){
+  const trolley=mountToWorld([4.66-travel,0,z],e.pos,rot,e.scale);
+  r.mesh('yard-travelling-hoist',Landmarks.yardHoist,trolley,e.scale,rot);
+  for(const x of [-.156,.156])for(const side of [-1,1]){
+   const hub=mountToWorld([x,2.1305,side*.19],trolley,rot,e.scale);
+   r.mesh('yard-hoist-wheel',Landmarks.yardHoistWheel,hub,e.scale,wheelAxes);
+  }
+ }
  for(let i=0;i<4;i++){
   const overlap=i*.94*(1-retracted);
   r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);

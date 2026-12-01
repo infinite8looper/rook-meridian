@@ -22,7 +22,8 @@ try{
  for(let i=0;i<80;i++){if(await evaluate('document.readyState==="complete"&&typeof showHome==="function"'))break;await new Promise(r=>setTimeout(r,100));}
  const layout=await evaluate(`({rules:document.styleSheets[0].cssRules.length,width:document.querySelector('#game').getBoundingClientRect().width,height:document.querySelector('#game').getBoundingClientRect().height,overflow:getComputedStyle(document.body).overflow})`);
  assert.ok(layout.rules>100,'Game stylesheet did not parse');assert.equal(layout.width,1440);assert.equal(layout.height,900);assert.equal(layout.overflow,'hidden');
- await evaluate(`p=newPilot('free');spawnLocal();enterFlight();flight.throttle=0;flight.vel=[0,0,0]`);
+ await evaluate(`ui.querySelector('[data-action="slot:free"]').click();flight.throttle=0;flight.vel=[0,0,0]`);
+ assert.equal(await evaluate('mode'),'flight');
  assert.equal(await evaluate('flight.view'),'cockpit');
  await new Promise(r=>setTimeout(r,500));
  const pressMouse=(type,button,buttons,x,y)=>send('Input.dispatchMouseEvent',{type,button,buttons,x,y,pointerType:'mouse',clickCount:type==='mouseMoved'?0:1});

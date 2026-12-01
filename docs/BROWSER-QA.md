@@ -14,7 +14,7 @@ Then run:
 node scripts/browser-smoke.mjs
 ```
 
-`ROOK_CDP_URL` and `ROOK_PREVIEW_URL` override the localhost defaults. The script opens and closes its own tab, disables HTTP caching, checks parsed stylesheet rules and full-viewport dimensions, starts a free-flight fixture, checks WebGL and actual tractor recovery with a rendered-pixel difference assertion, runs a timed docking approach and opens the ship dealer. It fails on uncaught JavaScript exceptions. The fixture can write a free-flight save in this disposable browser profile.
+`ROOK_CDP_URL` and `ROOK_PREVIEW_URL` override the localhost defaults. The script opens and closes its own tab, disables HTTP caching, checks parsed stylesheet rules and full-viewport dimensions, enters Free Flight through the main menu, checks WebGL and actual tractor recovery with a rendered-pixel difference assertion, runs a timed docking approach and opens the ship dealer. It fails on uncaught JavaScript exceptions. The fixture can write a free-flight save in this disposable browser profile.
 
 This caught a stylesheet overwritten with JavaScript that the Node simulation tests missed. The build now also rejects that specific class of corruption. Passing these checks does not establish audio quality, smooth animation, beam visibility or full gameplay parity; inspect those separately.
 
@@ -198,3 +198,5 @@ A live Chrome loop with a fixed aim point produced successive mount-yaw samples 
 The player rack now uses separate rail and missile meshes. Tests cover four-rail cycling, the fired rail becoming empty, halfway/complete reload positions, remaining-ammunition limits, torpedo single-rail behavior and exact continuity between the loaded round and launch position. All 256 tests and the build passed; Canvas gameplay smoke passed. A controlled half-reload fixture was visually inspected, with the launched projectile removed from the frozen screenshot so its exhaust did not obscure the rack.
 
 ![Missile rack reloading](screenshots/missile-rack-reload.png)
+
+To exercise the Pages build locally, run `npm run build`, serve the repository, and use `ROOK_PREVIEW_URL=http://127.0.0.1:8080/dist/ node scripts/browser-smoke.mjs`. The published entry loads the gameplay scripts in one versioned request.

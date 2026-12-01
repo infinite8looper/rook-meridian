@@ -54,7 +54,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
   continue;
  }
  switch(e.kind){
- case 'kesselFrame':r.mesh('slip-frame-'+e.size.join('-'),()=>Landmarks.slipFrame(e.size,e.r),e.pos,e.r,V.basis(0));break;
+ case 'kesselFrame':r.mesh('slip-frame-'+e.size.join('-')+'-'+e.r,()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0);break;
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
@@ -118,7 +118,11 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
    r.beam(nozzle,end,ion?'#75bcff':heavy?'#f09761':'#ffcb83',(heavy?.83:.43)*burn);r.glow(nozzle,ion?'#c4eeff':'#fff0bd',(heavy?5:3)*burn)}
   continue;
  }for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
- for(let q of debris)r.glow(q.pos,q.col,q.size*(1-q.age/q.ttl)*2.2);
+ for(const q of debris){
+  const fade=1-q.age/q.ttl;
+  if(q.streak)r.beam(q.pos,V.sub(q.pos,V.mul(q.vel,.035)),q.col,q.size*fade*.25);
+  r.glow(q.pos,q.col,q.size*fade*2.2);
+ }
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
  const external=flight.view!=='cockpit'||keys.has('KeyV')||cinematic&&dist(camera.eye,flight.pos)>8;
  const jump=jumpPresentation();

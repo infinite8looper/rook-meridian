@@ -158,36 +158,26 @@ function berthSurface(port,from,axis,limit=Infinity){
  if(entry===null||entry>distance)return casing;
  return shutterContact(port,b,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,distance))||casing;
 }
-function sweepBerths(from){
- const travel=dist(from,flight.pos);
- for(const port of world){
-  if(port.dead||!hasFixedBerth(port))continue;
-  const planet=port.kind==='planet',radius=berthBodyRadius(port);
-  if(dist(from,port.pos)>travel+radius+140)continue;
-  const b=berthFrame(port),cycle=port.shutterCycle;
-  if(cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
-   const rel=V.sub(flight.pos,b.mouth),lab=isResearchBerth(port);
-   if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:isCustodyBerth(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
-  }
-  if(travel<1e-6)continue;
-  const hull=shipMesh(ship().model),axis=V.unit(V.sub(flight.pos,from));
-  const against=(mesh,pos,basis,scale)=>sweepHullMesh(hull,from,flight.pos,flight.direction,pilotHullScale,mesh,pos,basis,scale);
-  let solid=null;
-  if(planet)solid=sweepHullSphere(hull,from,flight.pos,flight.direction,pilotHullScale,port.pos,radius);
-  else solid=berthBodyContact(port,against);
-  const hardware=b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
-  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
-  if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(isResearchBerth(port)?.48:port.prisonWard?36:isCustodyBerth(port)?28:22)*b.scale){
-   const shutters=shutterContact(port,b,against);
-   if(shutters&&(!first||shutters.distance<first.distance))first=shutters;
-  }
-  if(first)resolveHullImpact(from,axis,first);
-
+function berthPilotContact(port,from,to,travel,sweep){
+ const b=berthFrame(port),cycle=port.shutterCycle;
+ if(cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
+  const rel=V.sub(to,b.mouth),lab=isResearchBerth(port);
+  if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:isCustodyBerth(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
  }
+ if(!sweep)return null;
+ const against=sweep.mesh;
+ const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against);
+ const hardware=b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
+ let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
+ if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(isResearchBerth(port)?.48:port.prisonWard?36:isCustodyBerth(port)?28:22)*b.scale){
+  const shutters=shutterContact(port,b,against);
+  if(shutters&&(!first||shutters.distance<first.distance))first=shutters;
+ }
+ return first;
 }
 function yardCraftClearance(craft){
- const hull=contactTree(shipMesh(craft.model??ship().model));
- return Math.hypot(...hull.lo.map((v,i)=>Math.max(-v,hull.hi[i])))*(craft.scale||pilotHullScale)+1.2;
+ if(craft===flight)return fittedPilotSweep(craft.pos,craft.pos).radius+1.2;
+ return contactTree(shipMesh(craft.model??ship().model)).radius*(craft.scale||pilotHullScale)+1.2;
 }
 function yardCorridorContact(port,frame,start,delta,clearance){
  const test=(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,size,start,clearance);

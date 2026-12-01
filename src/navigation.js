@@ -208,8 +208,18 @@ function autopilotObstacle(auto,f){
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
- let first=Infinity,waypoint=null;
- function skirt(center,radius,contact){
+ let first=Infinity,waypoint=null,nearSweep=null;
+ function fittedPath(){
+  if(!nearSweep){
+   const motion=V.mul(forward,Math.min(horizon,Math.max(140,f.speed*1.5)));
+   const radius=fittedPilotSweep(f.pos,f.pos,f).radius;
+   // Allow for the ship turning during the lookahead. Flight contact uses each
+   // individual part once the pilot actually moves.
+   nearSweep={mesh(mesh,pos,basis,scale){return sweepHullSphere(mesh,pos,V.sub(pos,motion),basis,scale,f.pos,radius)}};
+  }
+  return nearSweep;
+ }
+ function skirt(center,radius,contact,fitted){
   const fromCenter=V.sub(f.pos,center),distance=V.len(fromCenter),along=-V.dot(fromCenter,forward);
   if((along<=0&&!contact)||distance<.001)return;
   const safe=radius+padding,entry=raySphere(f.pos,forward,center,safe);
@@ -218,7 +228,7 @@ function autopilotObstacle(auto,f){
    const [right,up]=lookAt([0,0,0],forward).basis;
    const clearance=Math.min(9,padding*.45);
    const origins=[f.pos,...[right,up].flatMap(v=>[-1,1].map(sign=>V.add(f.pos,V.mul(v,sign*clearance))))];
-   if(!origins.some(origin=>contact(origin,forward,horizon)))return;
+   if(!origins.some(origin=>contact(origin,forward,horizon))&&!(fitted&&fitted(fittedPath())))return;
   }
   // Fly to the tangent on the near side. A waypoint abeam of a large
   // planet can be on its far side from the pilot's point of view.
@@ -231,13 +241,16 @@ function autopilotObstacle(auto,f){
  }
  for(const e of world){
   if(e===auto||e.dead)continue;
-  if(e.yardGantry){
-   skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
+  if(e.kind==='kesselFrame'){
+   skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
+    sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
+  }else if(e.yardGantry){
+   skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.kind==='gate'||e.kind==='lane'){
-   skirt(e.pos,e.scale*(e.kind==='lane'?1.7:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit));
+   skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
  return waypoint;

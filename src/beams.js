@@ -11,7 +11,7 @@ function entityRayHit(from,axis,e,margin=0){
   if(raySphere(from,axis,e.pos,e.scale*1.6)===null)return null;
   return orientedMeshContact(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale,from,axis)?.distance??null;
  }
- if(e.kind==='kesselFrame')return kesselFrameHit(from,axis,e,margin);
+ if(e.kind==='kesselFrame')return kesselFrameContact(e,from,axis)?.distance??null;
  if(e.special==='arch')return archSurfaceHit(from,axis,e);
  if(e.archCruiser){
   const b=V.basis(e.yaw,e.pitch||0);let best=null;
