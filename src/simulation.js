@@ -111,11 +111,14 @@ function interact(e=target()||obj(),auto=false){if(!e){notify('Select a contact 
 function collect(){let list=world.filter(e=>!e.dead&&e.kind==='salvage'&&dist(flight.pos,e.pos)<fieldRange(e));if(!list.length){let wreck=world.find(e=>e.kind==='wreck'&&dist(e.pos,flight.pos)<fieldRange(e));if(wreck){searchWreck(wreck);return}notify('No salvage in tractor range');return}for(let e of list){if(mode!=='flight'||!world.includes(e))break;interact(e)}}
 function launchBolt(pos,vel,opt){bolts.push(Object.assign({pos:pos.slice(),vel:vel.slice(),age:0,ttl:2,damage:12,col:'#8be9ff',radius:1.5,who:'player',track:0},opt))}
 function burst(pos,color,n=16,force=53){for(let i=0;i<n;i++){let v=V.unit([Math.random()-.5,Math.random()-.5,Math.random()-.5]);debris.push({pos:pos.slice(),vel:V.mul(v,force*(.2+Math.random())),age:0,ttl:.26+Math.random()*.58,col:color,size:2+Math.random()*5})}}
-function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;const mounts=p.mounts||[p.gun],timers=flight.gunTimers||(flight.gunTimers=[]);let fired=false,warm=false;
- for(let i=0;i<mounts.length;i++){let g=U.guns[mounts[i]];if(!g||flight.muted?.[i]||(timers[i]||0)>simTime||flight.energy<g.energy)continue;flight.energy-=g.energy;timers[i]=simTime+1/g.rate;
- let speed=g.projectileSpeed||600,side=mounts.length===1?(flight.alternate?-2:2):(i-(mounts.length-1)/2)*1.45;flight.alternate=!flight.alternate;
- const frame=fireFrame(),origin=muzzleWorld(frame,side),solution=aimAt(frame,g,origin),axis=V.unit(V.sub(solution.hit,origin)),distance=dist(solution.hit,origin);
- if(g.beam)fireBeam(origin,axis,g,i);else launchBolt(origin,V.mul(axis,speed),{ttl:distance/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:solution.hit});fired=true;warm=warm||g.kind==='plasma'}
+function weaponArcAllows(axis,turret,slot){return turret?V.dot(axis,flight.direction[1])*(slot%2?-1:1)>=-.06:V.dot(axis,flight.direction[2])>=.5}
+function firePrimary(){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame();let fired=false,warm=false;
+ const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
+ for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>ship().weaponClass||i>=(turret?ship().turrets:ship().mounts)||flight.muted?.[key]||(timers[key]||0)>simTime||flight.energy<g.energy)continue;
+ const origin=turret?V.add(flight.pos,V.add(V.mul(flight.direction[1],i%2?-3:3),V.mul(flight.direction[0],(Math.floor(i/2)%2?1:-1)*2))):muzzleWorld(frame,(i-(items.length-1)/2)*1.45);
+ const solution=aimAt(frame,g,origin),axis=V.unit(V.sub(solution.hit,origin));if(!weaponArcAllows(axis,turret,i))continue;
+ flight.energy-=g.energy;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600,distance=Math.min(g.range,dist(solution.hit,origin)),endpoint=V.add(origin,V.mul(axis,distance));
+ if(g.beam)fireBeam(origin,axis,g,key);else launchBolt(origin,V.mul(axis,speed),{ttl:distance/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint});fired=true;warm=warm||g.kind==='plasma'}}
  if(fired)sound(warm?'plasma':'laser')}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}let spec=U.secondaries[p.secondary],t=target();if(!t||t.kind!=='enemy'||!sensorVisible(t)){t=nearest(world.filter(e=>sensorVisible(e)&&e.kind==='enemy'))}if(!t){notify('No hostile missile lock');return}
  const d=V.sub(t.pos,flight.pos);if(V.len(d)>1150){notify('Target outside missile range');return}p.missiles--;flight.missileCD=1.4;let axis=V.unit(d),speed=spec.kind==='torpedo'?165:250;launchBolt(forwardPoint(9),V.mul(axis,speed),{ttl:6.5,col:'#ffa664',radius:3.6,damage:spec.damage,track:spec.tracking+1.7,lock:t.id,speed,disrupt:spec.kind==='disruptor'});sound('missile')}
@@ -139,7 +142,8 @@ function updateFlight(dt){
  if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cruise=true;f.charge=0}}
  let yawInput=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)+stick.x;
  let pitchInput=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0)-stick.y;
- if((f.mouseFlight||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
+ if(f.view==='turret'&&mouse.inside){f.turretYaw=(f.turretYaw||0)+mouse.x*dt*1.8;f.turretPitch=clamp((f.turretPitch||0)-mouse.y*dt*1.4,-1.3,1.3)}
+ if(f.view!=='turret'&&(f.mouseFlight||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
  if(prefs.invert)pitchInput=-pitchInput;
  const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
  f.throttle=clamp(f.throttle+throttleDelta*dt*.65,0,1);

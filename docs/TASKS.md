@@ -43,7 +43,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add hostile docking denial and paid reputation reconciliation.
 - [x] Fix hull damage leaking through exactly depleted shields.
 - [ ] Visually test hardware menus, cargo controls, seeker mines and faction services.
-- [ ] Add environmental hazards, trade-lane disruption, rank gates, turret behavior and reputation propagation (see parity audit).
+- [ ] Add rank gates and reputation propagation (see parity audit).
 
 ## Environment and navigation pass
 
@@ -52,3 +52,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add lane bracket damage, disruption, in-place release and thirty-second repair.
 - [x] Allow nearby raiders to target lane brackets.
 - [ ] Visually verify fog, gas, mines, local map annotations and lane disruption.
+
+## Turret combat pass
+
+- [x] Add twelve dedicated turrets with separate fitting and hull/class limits.
+- [x] Add rear-facing turret camera, mouse orbit, firing arcs, shared energy and independent cooldowns.
+- [x] Preserve turret ownership when changing to a hull without compatible mounts.
+- [ ] Visually test turret fitting, camera movement, beam/projectile visibility and hull clearance.
+- [ ] Replace provisional hemisphere arcs with authored per-hull hardpoints and obstruction geometry.

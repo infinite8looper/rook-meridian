@@ -55,3 +55,6 @@
  ].map(([name,system,lore],i)=>({id:'relic-'+i,name,system,lore,base:1800+i*430}));
  for(const a of U.artifacts)U.goods.push({name:a.name,base:a.base,supply:[],demand:['Bretonia','Kusari'],artifact:true,description:a.lore+' Unique expedition recovery; its discovery remains in your archive even after sale.'});
 })();
+
+/* Append-only turret catalog keeps all previous save indices stable. */
+(()=>{for(const [name,kind,color,beam] of [['Watchlight','laser','#ffc879',false],['Stormguard','pulse','#68e9ff',false],['Evening Lance','tachyon','#c99aff',true]])for(const tier of [1,3,6,9])Universe.guns.push({name:name+' Turret '+tier,registry:name+' Turret '+tier,kind,color,tier,turret:true,expansion:true,damage:8+tier*5,shieldDamage:(kind==='pulse'?3:1)*(8+tier*5),energy:3+tier*1.5,rate:beam?2:4,price:800+tier*tier*350,projectileSpeed:750,range:850+tier*25,beam,beamWidth:.22+tier*.025,beamLife:.18,description:'Independent defensive turret. Mounts only on turret hardpoints; U enters turret view.'});})();
