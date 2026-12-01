@@ -12,3 +12,36 @@ function blendCamera(a,b,t){if(t<=0)return {eye:a.eye.slice(),basis:a.basis.map(
  let q;if(dot>.9995)q=qa.map((v,i)=>v+(qb[i]-v)*t);else{const angle=Math.acos(clamp(dot,-1,1)),den=Math.sin(angle),wa=Math.sin((1-t)*angle)/den,wb=Math.sin(t*angle)/den;q=qa.map((v,i)=>v*wa+qb[i]*wb)}
  const n=Math.hypot(...q);return {eye:V.mix(a.eye,b.eye,t),basis:cameraBasis(q.map(v=>v/n)),fov:a.fov+(b.fov-a.fov)*t};
 }
+
+function custodyCameraActive(){
+ const s=p?.mission?.customs;
+ if(s?.phase!=='statement'||p.mission.system!==p.system||s.manualCamera||s.time>=16)return false;
+ const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
+}
+function flightBroadcastName(){
+ if(custodyCameraActive())return 'Customs watch · inspection camera';
+ return isarBroadcast()?'Waystation Nine · approach channel':'';
+}
+function leaveFlightBroadcast(){
+ if(isarBroadcast()){leaveIsarBroadcast();return}
+ if(!custodyCameraActive())return;
+ p.mission.customs.manualCamera=true;
+ flight.broadcastReturn={age:0,cam:renderer.cam};save();updateHUD();
+}
+function flightCamera(dt){
+ const chase=chaseCam(dt);
+ if(isarBroadcast())return isarExteriorCamera(chase);
+ if(custodyCameraActive()){
+   const ship=watchShip('survey'),s=p.mission.customs;if(!ship)return chase;
+   const basis=V.basis(ship.yaw,ship.pitch),sweep=clamp(s.time/16,0,1),side=s.cameraSide||1;
+   const offset=V.add(V.mul(basis[0],side*(16+7*sweep)),V.add(V.mul(basis[1],5+4*sweep),V.mul(basis[2],-22+20*sweep)));
+   const aft=V.sub(ship.pos,V.mul(basis[2],ship.scale*1.4));
+   const shot=lookAt(V.add(ship.pos,offset),aft,.91);
+   const mix=smoothStep(clamp(s.time/1.7,0,1))*smoothStep(clamp((16-s.time)/1.7,0,1));
+   return blendCamera(chase,shot,mix);
+ }
+ const back=flight.broadcastReturn;if(!back)return chase;
+ back.age+=dt;
+ if(back.age>=1.15){delete flight.broadcastReturn;return chase}
+ return blendCamera(back.cam,chase,smoothStep(back.age/1.15));
+}

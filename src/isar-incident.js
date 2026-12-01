@@ -181,7 +181,7 @@ function updateIsarIncident(dt){
     for(const [time,speaker,line] of isarTrafficCalls)if(last<time&&state.time>=time)say(line,speaker);
     const center=isarFormation(state);
     if(state.time<isarImpact)return;
-    if(!state.manual)flight.isarReturn={age:0,cam:renderer.cam};
+    if(!state.manual)flight.broadcastReturn={age:0,cam:renderer.cam};
     p.isarLost=true;p.isarWreckAge=0;restoreIsarWreck();
     effect3D('detonation',center,120);burst(center,'#ffa45b',64,75);sound('explosion');
     world=world.filter(e=>e.kind!=='isarContact');
@@ -272,18 +272,12 @@ function isarBroadcast(){
 function leaveIsarBroadcast(){
   if(!isarBroadcast())return;
   p.mission.isar.manual=true;
-  flight.isarReturn={age:0,cam:renderer.cam};
+  flight.broadcastReturn={age:0,cam:renderer.cam};
   save();updateHUD();
 }
 
-function isarFlightCamera(dt){
-  const chase=chaseCam(dt),state=p?.mission?.isar;
-  if(!isarBroadcast()){
-    if(!flight.isarReturn)return chase;
-    const handoff=flight.isarReturn;handoff.age+=dt;
-    if(handoff.age>=1.15){delete flight.isarReturn;return chase}
-    return blendCamera(handoff.cam,chase,smoothStep(handoff.age/1.15));
-  }
+function isarExteriorCamera(chase){
+  const state=p.mission.isar;
   const hull=world.find(e=>e.isarRole==='cruiser');
   if(!hull)return chase;
   const age=state.time,at=hull.pos;

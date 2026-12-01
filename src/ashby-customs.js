@@ -129,6 +129,8 @@ function moveWatchCivilian(e,dt){
   }
   if(e.watchRole==='survey'){
     if(e.driveOut){
+      const vent=Math.exp(-s.time/3);
+      e.yaw+=.06*vent*dt;e.roll-=.10*vent*dt;
       e.vel=V.mul(e.vel,Math.exp(-dt*.8));e.pos=V.add(e.pos,V.mul(e.vel,dt));return true;
     }
     if(s.phase==='order'||s.phase==='disable'){
@@ -162,8 +164,11 @@ function hitSurveyDrive(e,damage,axis,disrupt,player){
   const nozzle=V.sub(e.pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
   burst(nozzle,'#bde7f1',6,21);
   if(!s.drive){
-    e.driveOut=true;e.retaliating=false;e.aggressed=false;flight.auto=null;
-    setWatchPhase('statement');customsCall('surrender');
+    e.driveOut=true;e.retaliating=false;e.aggressed=false;flight.auto=null;flight.autoMode=null;
+    $('#toast').classList.remove('show');
+    setWatchPhase('statement');
+    const side=V.basis(e.yaw,e.pitch)[0];s.cameraSide=V.dot(side,V.sub(renderer.cam.eye,e.pos))<0?-1:1;
+    customsCall('surrender');
     log('Customs stop · civilian drive disabled. Pilot alive.');save();
   }
   return true;

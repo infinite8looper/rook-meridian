@@ -1140,3 +1140,28 @@ test('a customs disruptor may lock the detained drive only during the disable or
  assert.ok(run("mapped&&moved&&unavailable&&early&&lethal&&lock==='MISSILE READY'&&craft.driveOut&&p.mission.customs.phase==='statement'&&!canLockMissile(craft)"));
  assert.ok(run("radio.line===testimony&&radio.speaker==='Gray fighter'"));
 });
+
+test('the custody camera joins both player views continuously and can be dismissed during testimony',()=>{
+ for(const view of ['cockpit','chase']){
+  const run=game();run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;p.ashbyClearance=true;
+   p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:1};spawnLocal();enterFlight();flight.view='${view}';
+   flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);
+   const craft=watchShip('survey');moveWatchCivilian(craft,20);flight.yaw=craft.yaw;flight.pitch=craft.pitch;flight.direction=V.basis(flight.yaw,flight.pitch);
+   flight.pos=V.sub(craft.pos,V.mul(flight.direction[2],90));scanShip(craft);updateCustoms(16);
+   renderer.cam=chaseCam(0);const before=renderer.cam;
+   hitSurveyDrive(craft,100,flight.direction[2],false,true);const entry=flightCamera(0);
+   const joined=dist(entry.eye,before.eye)<.001;let previous=entry,largest=0;
+   for(let i=1;i<=16*60;i++){
+     p.mission.customs.time=i/60;const cam=flightCamera(1/60);
+     largest=Math.max(largest,dist(cam.eye,previous.eye));previous=cam;
+   }
+   const returned=dist(previous.eye,chaseCam(0).eye)<.001;
+   p.mission.customs.time=6;renderer.cam=flightCamera(0);const close=dist(renderer.cam.eye,craft.pos)<35;
+   const visible=flightBroadcastName();AudioDeck.unlock=()=>{};doAction('resumeflightview');const starting=flightCamera(0);
+   const continuous=dist(starting.eye,renderer.cam.eye)<.0001;
+   for(let i=0;i<80;i++)flightCamera(1/60);
+   const resumed=!flight.broadcastReturn&&p.mission.customs.manualCamera;
+   `);
+  assert.ok(run("joined&&returned&&largest<3&&visible&&close&&continuous&&resumed&&!flightBroadcastName()&&p.mission.customs.phase==='statement'"));
+ }
+});
