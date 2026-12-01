@@ -149,10 +149,8 @@
     return [point(.99,.7,.03), point(.72,.53,-.07)];
   }
   function gun(m,x,y,z,size=1) {
-    body(m,x,[[z-.45*size,.082*size,.072*size,y],[z-.20*size,.102*size,.079*size,y],[z+.24*size,.058*size,.054*size,y]],'steel','gun');
-    cylinderZ(m,x,y,z+.2*size,z+.61*size,.035*size,.025*size,'gun',7);
-    cylinderZ(m,x,y,z+.50*size,z+.62*size,.044*size,.043*size,'edge',7);
-    cylinderZ(m,x,y,z+.62*size,z+.625*size,.029*size,.026*size,'black',7);
+    m.hardpoints=m.hardpoints||[];m.hardpoints.push([x,y+.10,z]);
+    box(m,[x,y-.025,z-.15],[.18*size,.10*size,.36*size],'gun');
   }
   function fighter(family,level,faction) {
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];

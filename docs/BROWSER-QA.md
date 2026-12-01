@@ -168,3 +168,11 @@ Tests verify hull mount counts, separate muzzle positions, scanned/emitted weapo
 ## NPC defensive arcs
 
 Tests verify forward-cone rejection, forward fire, rear turret-only firing, disrupted-retreat defense and weapon suppression during cruise/charge. The full suite passed 243 tests; targeted NPC checks passed again after centering each bank's muzzle offsets. A Chrome fixture placed a damaged freighter facing directly away from the player (heading dot product −1), with cruise disrupted. Its defensive volley emitted exactly five shots labeled t0–t4, matching its five turret hardpoints and including no forward guns.
+
+## External equipment and cockpit instruments
+
+246 tests pass, including rendered loadout identity, cockpit equipment suppression, aim/recoil return, and missile launch position/model identity. The build passes. Cockpit and external fixtures were visually inspected; the first external inspection revealed detached generic gun positions, which were moved to authored wing sockets before recapture. Screenshots show a controlled three-gun equipment fixture and cockpit pitch instruments. Full-speed joint articulation, all-hull fit and performance review remain outstanding.
+
+![External fitted equipment](screenshots/external-equipment.png)
+
+![Cockpit instruments](screenshots/cockpit-instruments.png)

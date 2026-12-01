@@ -609,3 +609,13 @@ test('NPC turrets defend a disrupted retreat but stay silent during cruise charg
  const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.model=U.ships.findIndex(s=>s.turrets>=3);e.health=1;e.fleeing=true;e.cruiseDisabled=5;e.yaw=0;e.pitch=0;e.roll=0;e.fire=0;e.retaliating=true;updateNpcEscape(e,.01);defendNpcRetreat(e,.01);let count=bolts.length+beamShots.length`);assert.ok(run('count')>0);assert.equal(run('e.fire'),2.5);
  run('bolts=[];beamShots=[];e.fire=0;e.cruiseCharge=.5;defendNpcRetreat(e,.01)');assert.equal(run('bolts.length+beamShots.length'),0);run('e.cruiseCharge=0;e.cruise=true');assert.equal(run('fireNpcGuns(e,[0,0,-1],null)'),0);
 });
+
+test('visible player gun mount tracks aim and recoils back to its attachment',()=>{
+ const run=game();run(`flight.pos=[0,0,0];flight.direction=V.basis();aimAt=()=>({hit:[20,0,100]});let spec=gun(),rest=playerMountPose(0,false,spec);flight.mountFired={'0':simTime};simTime+=.125;let kick=playerMountPose(0,false,spec);simTime+=.2;let settled=playerMountPose(0,false,spec)`);assert.ok(run('rest.axis[0]')>0);assert.ok(run('dist(rest.center,kick.center)')>.2);assert.ok(run('dist(rest.center,settled.center)')<1e-10);assert.ok(run('dist(rest.muzzle,V.add(rest.center,V.mul(rest.axis,.72)))')<1e-10);
+});
+test('external equipment rendering uses installed weapon identities and is absent inside cockpit',()=>{
+ const run=game();run(`let rendered=[];renderer.mesh=(key)=>rendered.push(key);p.mounts=[0,1];flight.view='chase';renderWorld(chaseCam(0));let external=rendered.slice();rendered=[];flight.view='cockpit';renderWorld(chaseCam(0))`);assert.equal(run(`external.includes('mounted-gun-0')&&external.includes('mounted-gun-1')&&external.includes('mounted-launcher-'+p.secondary)`),true);assert.equal(run(`rendered.includes('mounted-launcher-'+p.secondary)`),false);
+});
+test('player missiles launch from the external rack and retain their projectile model',()=>{
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;let start=V.add(missileRackPosition(),V.mul(flight.direction[2],.8));secondary()`);assert.ok(run('dist(bolts[0].pos,start)')<1e-10);assert.equal(run('bolts[0].missileModel'),true);assert.equal(run('bolts[0].missileKind'),run('U.secondaries[p.secondary].kind'));
+});

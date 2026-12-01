@@ -12,7 +12,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
  let fired=0;
  const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0),weight=mounts.reduce((sum,m)=>sum+U.guns[m.index].damage,0)||1,budget=5.5+Math.min(p.chapter,9)*.35;
- for(const mount of mounts){if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],familyCount=mounts.filter(m=>m.turret===mount.turret).length,side=(mount.slot-(familyCount-1)/2)*Math.min(3,e.r/familyCount),origin=V.add(e.pos,V.add(V.mul(basis[0],side),V.mul(mount.turret?basis[1]:basis[2],e.r*.8))),damage=budget*spec.damage/weight;
+ for(const mount of mounts){if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],origin=V.add(npcMountAnchor(e,mount,mounts),V.mul(axis,.72)),damage=budget*spec.damage/weight;
+  e.mountFired=e.mountFired||{};e.mountAxes=e.mountAxes||{};e.mountFired[mount.key]=simTime;e.mountAxes[mount.key]=axis.slice();
   const shot={who:'enemy',ttl:2.9,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
   if(spec.beam){const end=V.add(origin,V.mul(axis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(axis,spec.projectileSpeed*.42),shot);

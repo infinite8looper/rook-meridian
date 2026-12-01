@@ -142,6 +142,7 @@
     }return normalize(m);
   }
   function bias(i){return i%2?1:-1;}
+  function projectile(item){const m=fresh(),heavy=item?.kind==='torpedo',r=heavy?.18:.11;ztube(m,0,0,-.8,.55,r,r,silver,10);ztube(m,0,0,.55,.95,r,.008,gold,10);ztube(m,0,0,-.86,-.8,r*.8,r*.8,dark,10);for(const a of [0,Math.PI/2])block(m,[0,0,-.5],[r*4,.035,.4],steel,0,a);return normalize(m);}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();
