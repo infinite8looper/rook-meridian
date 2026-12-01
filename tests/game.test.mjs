@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-function game(withSaving=false){
+function game(withSaving=false,preferences=null){
  const nodes=new Map(),noop=()=>{},pen=new Proxy({},{get:()=>noop,set:()=>true});
  function node(){return {style:{setProperty:noop},classList:{add:noop,remove:noop,contains:()=>false},innerHTML:'',textContent:'',clientWidth:1280,clientHeight:800,width:1280,height:800,isConnected:true,addEventListener:noop,setAttribute:noop,appendChild:noop,querySelector:()=>node(),querySelectorAll:()=>[],getContext:()=>pen,remove:noop};}
  const document={baseURI:'http://localhost/',querySelector:s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},querySelectorAll:()=>[],getElementById:s=>document.querySelector('#'+s),documentElement:node(),body:node(),createElement:()=>node(),addEventListener:noop,hidden:false};
- const context=vm.createContext({console,URL,document,localStorage:{getItem:()=>null,setItem:noop},navigator:{getGamepads:()=>[]},Image:class{complete=false},setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,addEventListener:noop,devicePixelRatio:1});
+ const context=vm.createContext({console,URL,document,localStorage:{getItem:key=>key==='sirius.prefs.3'&&preferences?JSON.stringify(preferences):null,setItem:noop},navigator:{getGamepads:()=>[]},Image:class{complete=false},setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,addEventListener:noop,devicePixelRatio:1});
  const html=fs.readFileSync('index.html','utf8');
  for(const [,path] of html.matchAll(/<script src="([^"]+)"/g)){
   let code=fs.readFileSync(path,'utf8');if(path.endsWith('/input.js'))code=code.slice(0,code.indexOf('try{renderer=new SpaceRenderer'));
@@ -2480,6 +2480,8 @@ test('Night Ferry and Pale Reach clear the equipped Bale, open their pressure sh
 
 test('a fresh pilot starts in the cockpit and an F5 choice is kept on the next flight',()=>{
  const run=game();assert.equal(run('flight.view'),'cockpit');
+ const legacy=game(false,{cockpit:false,volume:.27});assert.equal(legacy('flight.view'),'cockpit');assert.equal(legacy('prefs.volume'),.27);
+ assert.equal(game(false,{pilotView:'chase'})('flight.view'),'chase');
  run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'chase');
  run('keyFlight("F5",{});flight=newFlight()');assert.equal(run('flight.view'),'cockpit');
 });

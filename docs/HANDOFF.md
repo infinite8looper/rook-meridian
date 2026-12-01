@@ -55,6 +55,6 @@ Before resuming, compare the current commit with both remote refs and check the 
 
 ## Resumed flight controls and campaign berths
 
-A fresh pilot starts in the cockpit. F5 saves the chosen cockpit or chase view. Left-drag steering and right-button primary fire operate together in either press order and release independently. The browser regression drives actual mouse events and checks hull turning and mounted-weapon discharge.
+Fresh and returning installations start in the cockpit on this update. Earlier releases wrote a chase preference on every first visit. F5 now explicitly saves the chosen cockpit or chase view. Left-drag steering and right-button primary fire operate together in either press order and release independently. The browser regression drives actual mouse events and checks hull turning and mounted-weapon discharge.
 
 Night Ferry has a ventral flight deck beneath the stern engines. Pale Reach uses the modeled passage in the asteroid. Both pressure doors retract under clearance and use the same moving panels for rendering and collision. Departure waits for its turn while the pilot is aboard. The fitted Bale regression sweeps the hull, weapon mounts, launcher and ammunition down both approaches from three bearings. The two flight decks, room handoffs and launches have been exercised in Chrome WebGL and Canvas. Broader campaign ports, ship traffic, character animation and the continuous campaign pacing audit remain on the queue.
