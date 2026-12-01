@@ -1,0 +1,26 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 558934458,
+  "record": {
+    "key": "Ward\nPittsburgh has its supplies. That ore convoy might actually ship on time.",
+    "line": "Pittsburgh has its supplies. That ore convoy might actually ship on time.",
+    "speaker": "Ward",
+    "text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+  "runtime": {
+    "mlx-audio": "0.6.9",
+    "mlx": "0.32.5"
+  }
+}

@@ -47,3 +47,19 @@ The preview recorder preserves takes whose metadata identifies a production engi
 Browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 
 Suggested direction: Rook is thoughtful and understated; Kade is clear and decisive; Ward is measured and reassuring; the ship computer is neutral and brisk. Review pronunciation, line endings, clipping, and caption timing. Skip/Next/pause must cancel the previous line without leaving music ducked.
+
+## Qwen3 cast auditions on Apple Silicon
+
+The shipped system voices are placeholders. `scripts/audition-voices.py` generates four **candidate** voices locally with Qwen3-TTS VoiceDesign and builds an HTML comparison against the corresponding shipped preview recordings. It does not replace game assets or call a paid service.
+
+```sh
+uv venv --python 3.12 /tmp/rook-voice-env
+uv pip install --python /tmp/rook-voice-env/bin/python mlx-audio==0.6.9 soundfile==0.14.0
+HF_HOME=/tmp/rook-hf-cache /tmp/rook-voice-env/bin/python scripts/audition-voices.py
+```
+
+The first run downloads the [MLX Qwen3-TTS VoiceDesign model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit). Outputs go to the ignored `voice-production/qwen-audition/` directory: WAV masters, loudness-normalized MP3s, per-take text/direction/seed metadata and `index.html` for comparison. `--dry-run` prints the recording plan without loading the model.
+
+Audition acting, pronunciation and pacing before selecting references for the full cast. VoiceDesign auditions alone do not guarantee identity consistency across hundreds of lines; production should reuse chosen reference recordings with a compatible Base voice-cloning model. The model and inference environment remain outside the GitHub Pages build. Only finished audio files belong in the deployed game.
+
+Four generated auditions and their preview counterparts are checked in under [voice-auditions/index.html](voice-auditions/index.html). Candidate durations are 4.8–6.96 seconds at 24 kHz; samples are finite and the WAV masters do not clip. These checks establish valid audio files, not good acting or correct pronunciation. The game still uses its existing previews pending audition review and consistent-reference production.

@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Generate offline Qwen3 cast auditions without replacing game recordings."""
+import argparse
+import hashlib
+import html
+import json
+from pathlib import Path
+import subprocess
+import shutil
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = 'mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit'
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-audition')
+    parser.add_argument('--limit', type=int, default=4)
+    parser.add_argument('--dry-run', action='store_true')
+    args = parser.parse_args()
+    catalog = json.loads((ROOT/'assets/voice-catalog.json').read_text())
+    cast = ['Elias Rook', 'Nami Kade', 'Ellis Ward', 'Ship computer'][:args.limit]
+    records = [next(r for r in catalog if r['profile']['id']==speaker and len(r['text'])>=40) for speaker in cast]
+    if args.dry_run:
+        print(json.dumps(records, indent=2)); return
+    import mlx.core as mx
+    import numpy as np
+    import soundfile as sf
+    from mlx_audio.tts.utils import load_model
+    args.output.mkdir(parents=True, exist_ok=True)
+    model = load_model(MODEL)
+    cards = []
+    for record in records:
+        speaker = record['profile']['id']
+        slug = speaker.lower().replace(' ', '-')
+        seed = int(hashlib.sha256(speaker.encode()).hexdigest()[:8],16)
+        mx.random.seed(seed)
+        print('Recording '+speaker, flush=True)
+        results = list(model.generate_voice_design(text=record['text'], instruct=record['profile']['direction'], language='English', max_tokens=1800))
+        samples = np.concatenate([np.asarray(r.audio) for r in results])
+        if not np.isfinite(samples).all() or len(samples)<2400:
+            raise ValueError('Invalid generated audio for '+speaker)
+        wav = args.output/(slug+'.wav')
+        sf.write(str(wav), samples, results[0].sample_rate)
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(wav),'-af','loudnorm=I=-18:TP=-2:LRA=7','-b:a','128k',str(args.output/(slug+'.mp3'))],check=True)
+        (args.output/(slug+'.json')).write_text(json.dumps({'model':MODEL,'seed':seed,'record':record},indent=2)+'\n')
+        preview = ROOT/'assets'/'voices'/(hashlib.sha256(record['key'].encode()).hexdigest()[:20]+'.mp3')
+        baseline = ''
+        if preview.exists():
+            shutil.copyfile(preview, args.output/(slug+'-preview.mp3'))
+            baseline = '<p>Current preview</p><audio controls src="'+slug+'-preview.mp3"></audio>'
+        cards.append('<article><h2>'+html.escape(speaker)+'</h2><p>'+html.escape(record['text'])+'</p><p>Qwen3 candidate</p><audio controls src="'+slug+'.mp3"></audio>'+baseline+'</article>')
+    (args.output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Rook Meridian voice auditions</title><style>body{max-width:800px;margin:40px auto;background:#101923;color:#e4eef5;font:18px system-ui}article{padding:20px;border-bottom:1px solid #496}audio{width:100%}</style><h1>Cast auditions</h1><p>Qwen3 candidates; not installed in the game. Listen for acting, pronunciation, pacing and consistency.</p>'+''.join(cards))
+    print('Auditions ready: '+str(args.output/'index.html'),flush=True)
+
+if __name__ == '__main__':
+    main()

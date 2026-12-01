@@ -28,3 +28,7 @@ with tempfile.TemporaryDirectory() as directory:
 test('Breeze dry run produces a named cast plan without requiring an inference server',()=>{
  const result=spawnSync('python3',['scripts/record-breeze.py','--dry-run','--speaker','Elias Rook','--limit','2'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,2);assert.ok(rows.every(r=>r.speaker==='Elias Rook'&&r.text&&r.direction&&r.key.includes('\n')));
 });
+
+test('Qwen cast audition plan uses four distinct identities and complete dialogue lines',()=>{
+ const result=spawnSync('python3',['scripts/audition-voices.py','--dry-run'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,4);assert.equal(new Set(rows.map(r=>r.profile.id)).size,4);assert.ok(rows.every(r=>r.text.length>=40&&r.profile.direction&&r.key));
+});
