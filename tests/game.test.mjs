@@ -1458,6 +1458,33 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
 });
 
+test('bay three lines up with the parked ship and the transfer crew plant their boots and grip the moving trolley',()=>{
+ const run=game();run(`const battleship=receivingShip(),frame=berthFrame(battleship);
+ const roomAxes=[V.mul(frame.basis[0],-1),frame.basis[1],V.mul(frame.axis,-1)];
+ const roomPoint=point=>mountToWorld(V.sub(point,Landmarks.custodyMouth),frame.mouth,roomAxes,1);`);
+ assert.ok(run('dist(roomPoint(Landmarks.custodyPad),frame.inside)<1e-7'));
+ const motion=run(`(()=>{
+   let footSlip=0,minGround=1,endpointLift=0,gripError=0;
+   for(const offset of [0,.24,.46])for(let n=0;n<=1300;n++){
+    const walk=n*.01;
+    for(const side of [-1,1]){
+     const phase=offset+(side<0?.65:0),foot=custodyFoot(walk,phase);
+     const previous=custodyFoot(Math.max(0,walk-.01),phase);
+     if(n>0&&foot.lift===0&&previous.lift===0)footSlip=Math.max(footSlip,Math.abs(.01+foot.reach-previous.reach));
+     if(n===0||n===1300)endpointLift=Math.max(endpointLift,foot.lift);
+     minGround=Math.min(minGround,foot.lift);
+    }
+    const shoulder=1.32+.015*Math.cos((walk+offset)*Math.PI*4/1.3);
+    const [upper,lower]=deckJointAngles(shoulder-1.12,.52,.295,-1);
+    const elbow=mountToWorld([0,-.295,0],[0,shoulder,walk-1.88],V.basis(0,upper),1);
+    const hand=mountToWorld([0,-.295,0],elbow,V.basis(0,lower),1);
+    gripError=Math.max(gripError,dist(hand,[0,1.12,walk-1.36]));
+   }
+   return {footSlip,minGround,endpointLift,gripError};
+ })()`);
+ assert.ok(motion.footSlip<1e-7&&motion.minGround>=0&&motion.endpointLift<1e-7&&motion.gripError<1e-7,JSON.stringify(motion));
+});
+
 test('the Juniper rescue attempt remembers destroyed ships, damaged ships and the second patrol section',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=1;p.system='New York';
@@ -2436,10 +2463,10 @@ test('asteroid shots and moving hulls follow the same rotating rock surface as t
 });
 
 test('campaign berths clear the equipped Bale, open their pressure shutters and retain deck roll on departure',()=>{
- for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard']]){
+ for(const [name,scale,r,flag] of [['Battleship Night Ferry',43,88,'carrier'],['Willard Research Station',43,46,'special'],['Prison Station Mitchell',37,118,'prisonWard'],['Battleship Platte',74,162,'carrier']]){
   const run=game();const result=run(`(()=>{
    p.ship=U.ships.findIndex(h=>h.model===45);
-   const port=add('station',${JSON.stringify(name)},[400,64,-32],{scale:${scale},r:${r},${flag}:true,model:37,yaw:.62,pitch:.15,roll:-.28});
+   const port=add('station',${JSON.stringify(name)},[400,64,-32],{scale:${scale},r:${r},${flag}:true,model:${name==='Battleship Platte'?36:37},yaw:.62,pitch:.15,roll:-.28});
    const b=berthFrame(port),inward=V.mul(b.axis,-1),origin=mountToWorld([0,0,18],b.mouth,b.basis,1);
    const ray=()=>berthSurface(port,origin,inward,200)?.distance;
    const closed=ray(),saved=renderer.mesh,models=new Map(),parts=[];

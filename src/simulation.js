@@ -63,7 +63,7 @@ function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];even
  const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+(hash(e.name)%6283)/1000;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
- if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=18;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
+ if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
  spawnWrecks();
  if(s.name==='New York'){
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');

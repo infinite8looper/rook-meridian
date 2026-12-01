@@ -53,13 +53,15 @@
   }
   // A chamfered fuselage is lofted through authored cross sections [z,width,height,centerY].
   const section=[[-.63,1],[.63,1],[1,.36],[1,-.39],[.59,-1],[-.59,-1],[-1,-.39],[-1,.36]];
-  function body(m,x,rings,top,side,bottom=side) {
+  function body(m,x,rings,top,side,bottom=side,plated=false) {
     const vs=rings.map(([z,w,h,y])=>section.map(([sx,sy])=>[x+sx*w,(y||0)+sy*h,z]));
     for(let j=1;j<vs.length;j++){
       const [z,,,y]=rings[j], prev=rings[j-1], mid=[x,((y||0)+(prev[3]||0))/2,(z+prev[0])/2];
       for(let k=0;k<8;k++) {
         const l=(k+1)%8, col=k===0?top:k===1||k===7?mix(top,side,.35):k>=3&&k<=5?bottom:side;
         quad(m,vs[j-1][k],vs[j-1][l],vs[j][l],vs[j][k],col,0,mid);
+        if(plated)armorStrakes(m,vs[j-1][k],vs[j-1][l],vs[j][k],vs[j][l],col,mid,k);
+
       }
     }
     const c=[x,rings[0][3]||0,(rings[0][0]+rings[rings.length-1][0])/2];
@@ -380,12 +382,29 @@
     }
     return m;
   }
+  // Follow each tapered hull face in two directions. The narrow gaps expose
+  // the underlying steel and the light strips sit in the side armor itself.
+  function armorStrakes(m,a,b,c,d,color,inside,face){
+    const length=c[2]-a[2],count=Math.max(1,Math.ceil(length/.27)),bands=face===0||face===4?4:2;
+    let normal=unit(cross(sub(b,a),sub(c,a)));if(dot(normal,sub(a,inside))<0)normal=mul(normal,-1);
+    const at=(x,z,h)=>add(between(between(a,b,x),between(c,d,x),z),mul(normal,h));
+    const plate=(x0,x1,z0,z1,h,col,em=0)=>quad(m,at(x0,z0,h),at(x1,z0,h),at(x1,z1,h),at(x0,z1,h),col,em,inside);
+    for(let row=0;row<bands;row++)for(let i=0;i<count;i++){
+      const x0=(row+.035)/bands,x1=(row+.965)/bands,z0=(i+.025)/count,z1=(i+.975)/count;
+      const mark=(i*7+face*3+row*5+Math.round(a[2]*13))&7;
+      plate(x0,x1,z0,z1,.007,mix(color,mark===2?'edge':'gun',.08+.055*mark));
+      if((face===2||face===6)&&row===0){
+        plate(x0+.12,x0+.26,z0+.12/count,z1-.12/count,.010,'seam');
+        for(const n of [1,3,4])plate(x0+.155,x0+.205,z0+n*.135/count,z0+(n*.135+.075)/count,.012,mark%3?'ice':'amber',.65);
+      }
+    }
+  }
   function capital(variant,faction) {
     const m=mesh(),hull=variant===2?'#999baa':'#b4babd',stripe=faction||(variant===2?'#6a5887':'#657c91');
-    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun');
+    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun',variant===1);
     for(const s of [-1,1]) {
       const width=variant===0?.48:.65;
-      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun');
+      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',variant===1);
       for(let j=0;j<8;j++){
         const z=-1.36+j*.324;
         box(m,[s*width,.21,z],[.21,.062,.20],j%3? hull:stripe);
@@ -404,6 +423,20 @@
     }
     for(let j=-2;j<=2;j++)box(m,[j*.089,.645,-.622],[.06,.028,.018],'ice',.8);
     for(const x of [-.10,.16])tube(m,[x,.62,-.70],[x,.88+Math.abs(x),-.71],.024,.008,'edge',6);
+    if(variant===1){
+      for(const s of [-1,1]){
+        for(let j=0;j<10;j++){
+          const z=-1.34+j*.235;
+          box(m,[s*.65,.231,z],[.16,.038,.17],'gun');
+          for(let slat=0;slat<4;slat++)box(m,[s*(.59+slat*.04),.253,z],[.014,.012,.137],'edge');
+        }
+        tube(m,[s*.50,-.15,-1.48],[s*.52,-.19,.82],.022,.026,'gun',10);
+        for(let j=0;j<6;j++){
+          const z=-1.1+j*.30;
+          tube(m,[s*.46,-.16,z],[s*.6,-.12,z+.07],.034,.021,'steel',8);
+        }
+      }
+    }
     engine(m,0,-.045,-2.0,.167,hull,'ice');return m;
   }
   function nomad(large) {

@@ -11,6 +11,11 @@ function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index
 const pilotHullScale=2.25;
 function drawPilotHull(r){
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle);renderPlayerEquipment();
+  const approach=flight.sequence;
+  if(approach&&isCustodyBerth(approach.port)){
+    const pad=approach.berthRoute?.frame.inside||approach.start;
+    drawCustodyGear(flight.pos,flight.direction,smoothStep(clamp((49-dist(flight.pos,pad))/29,0,1)));
+  }
   if(p.cellCustody==='Rook'){
    const cradle=mountToWorld([0,-.78,-.35],flight.pos,flight.direction,2.25);
    r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);

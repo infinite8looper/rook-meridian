@@ -93,6 +93,12 @@ Night Ferry receives ships through a pressure door below its stern engines. At P
 | --- | --- |
 | ![Bale approaching the carrier flight deck beneath Night Ferry’s engines](docs/screenshots/night-ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](docs/screenshots/pale-reach-berth.webp) |
 
+Slate Reach Command receives Ashby in bay three under the battleship’s starboard hull. Request docking while control checks the prisoner’s identity. Once Ward is released, your ship lines up with the shutter, lowers its landing gear and enters the receiving deck. The medic and guards take the pod past your parked ship before Kade signs the receipt.
+
+| Bay three from the cockpit | Ashby on the receiving deck |
+| --- | --- |
+| ![Illuminated bay three through the Bale windshield](docs/screenshots/slate-bay-three.webp) | ![The medic wheeling Ashby’s pod past the parked freighter](docs/screenshots/slate-custody-transfer.webp) |
+
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
 ![Bale holding outside Juniper Harbor’s open pressure lock as Kade takes the first berth](docs/screenshots/frostline-prison-berth.webp)
