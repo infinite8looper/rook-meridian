@@ -28,3 +28,5 @@ a{color:#a5def0;text-decoration-thickness:1px;text-underline-offset:3px}a.smallB
 .maneuvers{bottom:15px;gap:5px}.maneuvers button{font-size:13px;padding:7px 9px}
 @media(max-width:900px){.tele{left:16px;bottom:52px;width:205px}.gear{right:16px;bottom:52px}.comms{right:16px;bottom:180px;max-width:38vw;font-size:13px}.maneuvers{bottom:8px;white-space:nowrap}.hudtop{padding:14px 16px}.obj{left:16px;top:90px;max-width:43vw}.obj small{display:none}}
 @media(max-width:580px){.comms{top:155px;bottom:auto;left:16px;right:16px;max-width:none}.tele{max-width:45vw}.gear{max-width:42vw}.obj{max-width:60vw}.targetpanel{top:85px;max-width:34vw}.gear small{font-size:10px}}
+
+.hazardStatus{display:block;color:#ffba79;font-size:10px;margin-top:6px;line-height:1.4}

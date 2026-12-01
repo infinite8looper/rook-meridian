@@ -34,7 +34,7 @@ class SpaceRenderer{
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC; attribute float aE; uniform mat3 orient; uniform vec3 pos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   void main(){vec3 w=pos+orient*(aP*scale);localN=aN;normal=normalize(orient*(aN/scale));col=aC;em=aE;loc=aP;fromEye=eye-w;gl_Position=project(w);}`,
-  `precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief;
+  `precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity;uniform vec3 fogColor;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(vec3(-.52,.68,-.49));float nd=dot(nn,light);vec3 result;
    if(mode==1){vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,texture2D(tex,uv).rgb,hasTex);float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
@@ -49,12 +49,12 @@ class SpaceRenderer{
     vec3 albedo=col*mix(vec3(1.),(.2+mat*1.55),hasTex);result=albedo*(vec3(.19,.22,.28)*ao+vec3(1.17,1.03,.84)*key+vec3(.17,.24,.32)*bounce)
     +mix(.55,.07,rock)*spec*vec3(1.,.84,.68)+env*(.16+1.35*fres)*(1.18-.55*rough)*(1.-rock*.8)+col*(em*1.7)+vec3(.08,.13,.18)*fres;
    }
-   gl_FragColor=vec4(result,1.);}`);
+   result=mix(result,fogColor,1.-exp(-fogDensity*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex;uniform vec3 tint;uniform float hasTex;
+  commonGL+`varying vec2 xy;uniform sampler2D tex;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
-  float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));gl_FragColor=vec4(sky,1.);}`);
+  float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));sky=mix(sky,fogColor,1.-exp(-fogDensity*1200.));gl_FragColor=vec4(sky,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
   this.rayBuf=gl.createBuffer();
@@ -69,7 +69,7 @@ class SpaceRenderer{
  const img=Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens)}
+ use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1){this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
   if(!gl){let c=this.ctx;c.fillStyle='#050b16';c.fillRect(0,0,this.canvas.width,this.canvas.height);if(tex){let w=this.canvas.width,h=this.canvas.height,heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5;const sw=tex.width*.36,sh=sw*h/w,cy=clamp(tex.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,tex.height-sh/2);for(let j=-1;j<2;j++)c.drawImage(tex,(j-heading)*tex.width*w/sw+w/2,(sh/2-cy)*h/sh,tex.width*w/sw,tex.height*h/sh)}this.faces=[];return}

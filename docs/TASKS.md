@@ -44,3 +44,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fix hull damage leaking through exactly depleted shields.
 - [ ] Visually test hardware menus, cargo controls, seeker mines and faction services.
 - [ ] Add environmental hazards, trade-lane disruption, rank gates, turret behavior and reputation propagation (see parity audit).
+
+## Environment and navigation pass
+
+- [x] Add fifteen authored hazard zones, chart boundaries, warnings and sensor interference.
+- [x] Add hull radiation exposure and destructible explosive mines/gas pockets.
+- [x] Add lane bracket damage, disruption, in-place release and thirty-second repair.
+- [x] Allow nearby raiders to target lane brackets.
+- [ ] Visually verify fog, gas, mines, local map annotations and lane disruption.

@@ -1,0 +1,44 @@
+'use strict';
+// Authored local zones in Rook Meridian coordinates; not original atlas copies.
+const EnvironmentZones={
+ 'New York':[['Morrow Badlands','nebula',[-1650,150,-1250],1050]],
+ 'California':[['Cinder Veil','gas',[-2250,0,-1650],900]],
+ 'Texas':[['Broken Crown','radiation',[-1850,140,-1450],1150]],
+ 'New London':[['Briar Cloud','nebula',[-1800,0,-1650],1000]],
+ 'Dublin':[['Pilgrim Mine Belt','minefield',[-2200,0,-1850],850]],
+ 'New Tokyo':[['Winter Debris','minefield',[-2100,120,-1750],950]],
+ 'Hokkaido':[['Pale Drift','nebula',[-1750,150,-1400],1250]],
+ 'New Berlin':[['Forge Exhaust','gas',[-2150,0,-1650],1000]],
+ 'Omega-5':[['Silent Front','minefield',[-1800,0,-1600],1300]],
+ 'Omega-11':[['Red Furnace','radiation',[-1200,60,-1250],1550]],
+ 'Omega-41':[['Stellar Grave','radiation',[-1500,0,-1300],1800]],
+ 'Sigma-13':[['Warship Shroud','gas',[-1100,0,-1300],1500]],
+ 'Sigma-19':[['Amber Reaches','gas',[-1900,0,-1700],1350]],
+ 'Omicron Alpha':[['Choir Mist','nebula',[-1200,0,-1300],1400]],
+ 'Omicron Theta':[['Last Dawn','radiation',[-1800,150,-1300],1300]]
+};
+let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
+function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ for(const z of hazardZones){if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
+  for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
+ }
+}
+function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='radiation')result.radiation+=depth*(p.system==='Omega-41'?5:2.5)}return result}
+function sensorVisible(e){if(!e||e.dead)return false;if(e.mission||['station','planet','gate','lane'].includes(e.kind))return true;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
+function explodeHazard(e){if(!e||e.dead)return;e.dead=true;effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);sound('explosion');const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&q.kind==='enemy'&&dist(q.pos,e.pos)<range))hurt(ship,e.damage,undefined,'explosive')}
+function updateEnvironment(dt){environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
+ // Radiation leaks through shields; stronger active shielding reduces exposure.
+ hullExposure(environment.radiation*dt*(1-.45*clamp(p.shield/maxShield(),0,1)));
+ if(mode!=='flight')return;
+ for(const e of world){if(e.kind!=='hazard'||e.dead)continue;if(dist(e.pos,flight.pos)<e.trigger||world.some(q=>q.kind==='enemy'&&!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
+ if(target()&&!sensorVisible(target()))focusId=null;
+}
+function laneOffline(e){return e?.kind==='lane'&&Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)>simTime}
+function damageLane(e,damage){if(!e||e.kind!=='lane'||laneOffline(e))return;e.laneHull=(e.laneHull??180)-damage;if(e.laneHull>0)return;e.disabledUntil=simTime+30;e.laneHull=0;notify('Trade lane disrupted · repair crews responding',4500);sound('alert')}
+function updateLaneRepairs(){for(const e of world){if(e.kind!=='lane'||!e.disabledUntil||e.disabledUntil>simTime)continue;e.disabledUntil=0;e.laneHull=180;notify('Trade lane repaired · coupling restored')}}
+function releaseDisruptedLane(){const t=transit;if(!t?.lane)return;transit=null;flight.boost=false;flight.cruise=false;flight.charge=0;flight.auto=null;flight.speed=60;flight.throttle=Math.min(1,60/ship().speed);flight.vel=V.mul(flight.direction[2],60);say('Trade lane disrupted. Emergency release. You have the controls.','Lane control')}
+function environmentHUD(){return environment.labels.length?'<small class="hazardStatus">'+esc(environment.labels.join(' / '))+(environment.radiation?' · RADIATION':environment.density?' · SENSOR INTERFERENCE':'')+'</small>':''}
+function laneBrackets(e){const basis=V.basis(e.yaw||0,e.pitch||0,e.roll||0);return Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return V.add(e.pos,V.add(V.mul(basis[0],Math.sin(a)*e.scale*1.36),V.mul(basis[1],Math.cos(a)*e.scale*1.36)))})}
+function laneSegmentHit(from,to,e){return laneBrackets(e).some(p=>segmentGap(from,to,p)<e.scale*.23)}
+function laneRayHit(from,axis,e){const hits=laneBrackets(e).map(p=>raySphere(from,axis,p,e.scale*.23)).filter(t=>t!==null);return hits.length?Math.min(...hits):null}
