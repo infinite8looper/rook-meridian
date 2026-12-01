@@ -321,3 +321,16 @@ test('ambient traffic traverses two selected lane pairs and reaches the final de
  const run=game();run(multiLaneFixture+`port.pos=[0,0,11000];add('station','Origin',[-1000,0,-1000],{r:50});trader.routeDestination=port.id;let entries=[];for(let i=0;i<120*90&&!trader.routeWait;i++){const prior=trader.npcLane;if(!updateNpcLane(trader,1/120))updateNpcRoute(trader,1/120);if(!prior&&trader.npcLane)entries.push(trader.npcLane.entry)}`);
  assert.equal(run('entries.join()'),run('[a.id,c.id].join()'));assert.ok(run('trader.routeWait')>0);assert.ok(run('dist(trader.pos,port.pos)')<200);
 });
+
+test('starter system instantiates all five authored lane connections with reciprocal mates',()=>{
+ const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),5);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
+});
+test('authored lane corridors clear solid ports and the surrounding asteroid field',()=>{
+ const run=game();assert.equal(run(`world.filter(e=>e.kind==='lane').every(entry=>{const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);return world.filter(e=>['station','planet','rock'].includes(e.kind)).every(body=>{const hit=raySphere(entry.pos,axis,body.pos,body.r+50);return hit===null||hit>=length})})`),true);
+});
+test('authored lane network and clearances reproduce across fresh system spawns',()=>{
+ const run=game();run(`let signature=()=>JSON.stringify(world.filter(e=>e.kind==='lane').map(e=>[e.name,e.pos,e.laneRoute]));let first=signature();spawnLocal()`);assert.equal(run('signature()'),run('first'));
+});
+test('starter-system network provides a multi-pair route from the capital to the California gate',()=>{
+ const run=game();run(`let capital=world.find(e=>e.name==='Manhattan'),gate=world.find(e=>e.kind==='gate'&&e.destination==='California');let plan=npcLanePlan({pos:capital.pos,routeLaneUsed:[]},gate)`);assert.ok(run('plan.entries.length')>=2);assert.ok(run('plan.cost')<run('dist(capital.pos,gate.pos)'));
+});

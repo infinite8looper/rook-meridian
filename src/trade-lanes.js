@@ -1,0 +1,41 @@
+'use strict';
+// Connections documented for the original starter system. Positions use the
+// current Rook Meridian layout; they are not a reconstruction of original INIs.
+const authoredLaneRoutes={
+ 'New York':[
+  ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
+  ['Manhattan','Detroit Munitions'],['Manhattan','West Point Military Academy'],
+  ['West Point Military Academy','gate:California']
+ ]
+};
+function laneRoutePort(name){return name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&['station','planet'].includes(e.kind))}
+function laneCorridor(from,to){
+ const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+140)),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
+ const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
+ for(let iteration=0;iteration<12;iteration++){
+  let changed=false;
+  for(let i=0;i<points.length-1;i++){
+   const delta=V.sub(points[i+1],points[i]),length=V.len(delta),direction=V.unit(delta);
+   const blocked=solids.find(e=>{const hit=raySphere(points[i],direction,e.pos,e.r+90);return hit!==null&&hit<length});
+   if(!blocked)continue;
+   // A high-clearance bypass keeps a connection from cutting through a port.
+   let side=V.cross(direction,[1,0,0]);if(V.len(side)<.1)side=V.cross(direction,[0,0,1]);side=V.unit(side);if(side[1]<0)side=V.mul(side,-1);
+   const radius=blocked.r+240,offset=V.add(blocked.pos,V.mul(side,radius));
+   points.splice(i+1,0,V.sub(offset,V.mul(direction,radius)),V.add(offset,V.mul(direction,radius)));changed=true;break;
+  }
+  if(!changed)return points;
+ }
+ return null;
+}
+function setupAuthoredLanes(){
+ const routes=authoredLaneRoutes[p.system];if(!routes)return;
+ world=world.filter(e=>e.kind!=='lane');
+ for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const path=laneCorridor(from,to);if(!path)continue;
+  for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
+   const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
+   const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
+   // Debris should not occupy the newly authored transport corridor.
+   for(const rock of world.filter(e=>e.kind==='rock')){const length=dist(entry.pos,exit.pos),along=clamp(V.dot(V.sub(rock.pos,entry.pos),axis),0,length),center=V.add(entry.pos,V.mul(axis,along));if(dist(rock.pos,center)<rock.r+70){let side=V.unit(V.sub(rock.pos,center));if(V.len(side)<.1)side=[0,1,0];rock.pos=V.add(center,V.mul(side,rock.r+100));}}
+  }
+ }
+}

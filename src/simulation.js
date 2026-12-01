@@ -46,8 +46,8 @@ function spawnLocal(restore=false){world=[];bolts=[];beamShots=[];debris=[];even
  for(let i=0;i<43;i++){const a=rand()*Math.PI*2;let rad=450+rand()*2300,r=7+rand()*28;add('rock','Asteroid '+(i+1),[Math.sin(a)*rad,(rand()-.48)*600,Math.cos(a)*rad],{r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.12,ore:1+(i%3)})}
  for(let i=0;i<5;i++){let a=rand()*6.28;const e=add('traffic',['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'][i],[Math.sin(a)*(350+i*190),(rand()-.5)*140,200+Math.cos(a)*660],{r:i===2?13:6,scale:i===2?4.6:2.7,model:[5,1,7,8,6][i],yaw:a+1.2,t0:a,pace:18+i*2});e.home=e.pos.slice()}
  // Keep solid bodies disjoint: small ports must not spawn inside a planet.
- const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+e.id;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
- regionalTraffic();spawnWrecks();spawnArtifacts();setupEnvironment();
+ const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+(hash(e.name)%6283)/1000;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
+ setupAuthoredLanes();regionalTraffic();spawnWrecks();spawnArtifacts();setupEnvironment();
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0}
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch);buildStage(false);if(!p.mission)focusId=routeTarget()?.id||world[0].id;
 }

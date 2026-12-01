@@ -357,3 +357,10 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Compare complete lane itineraries with direct flight using positive route costs and coupling overhead.
 - [x] Exclude disabled/completed pairs and verify traversal of a two-pair itinerary to its destination.
 - [ ] Author richer system lane networks and compare their placement with the original atlas.
+
+## Authored starter-system lanes
+
+- [x] Add five reference-backed starter-system connections and instantiate their reciprocal endpoints.
+- [x] Clear corridors and verify a real multi-pair route between existing destinations.
+- [x] Make overlap correction deterministic across fresh spawns.
+- [ ] Complete the starter network and other system networks, including original ring counts, positions and patrol paths.
