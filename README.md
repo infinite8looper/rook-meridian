@@ -94,3 +94,5 @@ Combat salvage can include the defeated ship’s weapon. Tractor it into the equ
 The sector chart now grows through exploration, accepted assignments and purchased surveys. Unvisited transit destinations remain unsurveyed until you visit or buy their information from a station bar’s survey broker.
 
 Wrecks, artifact signals and hidden jump holes must now be approached within sensor range before their locations are recorded. Nebula interference reduces discovery range. Recovered ordinary wrecks remain as empty landmarks.
+
+Mines now arm after launch and can harm any nearby ship, including yours. Seekers pursue the nearest ship, and deployed mines can be targeted and destroyed with weapons.

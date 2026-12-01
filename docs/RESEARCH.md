@@ -56,3 +56,7 @@ The [original pilot manual, player status and trading sections](https://download
 ## Missile guidance reference
 
 The [pilot manual combat section](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=13) distinguishes homing missiles suited to fast targets from torpedoes suited to stationary targets. It does not establish a player acquisition countdown. The implementation therefore removes its misleading HUD countdown instead of enforcing it. Tracking rates retain the catalog values; launch/seeker angles are provisional and require further source and footage comparison.
+
+## Mine behavior reference
+
+The [original pilot manual, combat section](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=14) describes mines as indiscriminate and varying in homing ability. This corrects the earlier hostile-only implementation. Coast, arming delays and damage falloff remain provisional rather than verified original equipment values.

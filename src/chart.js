@@ -1,7 +1,7 @@
 'use strict';
 const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',selected:null,query:'',listOpen:false,prepared:false};
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
-function localLabels(k){return ({gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
+function localLabels(k){return ({gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
 function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapChoice=p.system;let s=systemByName(mapChoice)||sys(),isSector=chart.level==='sector',p0=isSector?s:sys(),t=target(),local=(chartContactVisible(getE(chart.selected))?getE(chart.selected):null)||t||world[0],path=chartedPath(p.system,s.name),profile=Regions.profile(p0);
  function matches(n){return !chart.query||n.toLowerCase().includes(chart.query.toLowerCase())}
  let localList=world.filter(e=>chartContactVisible(e)&&['wreck','gate','hole','lane','planet','station','beacon','ring','traffic','escort','salvage','enemy'].includes(e.kind)&&(chart.filter==='all'||(chart.filter==='ports'?['planet','station'].includes(e.kind):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission))&&matches(e.name));

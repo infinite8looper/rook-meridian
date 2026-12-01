@@ -177,3 +177,12 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Keep required mission waypoints accessible.
 - [x] Preserve recovered ordinary wrecks as empty landmarks.
 - [ ] Visually verify discovery feedback, chart markers and empty-wreck readouts.
+
+## Mine fidelity pass
+
+- [x] Add launch coast and per-dropper arming delay.
+- [x] Make proximity and seeker mines indiscriminate, including player self-damage.
+- [x] Apply single-use radial blasts and friendly-fire reputation consequences.
+- [x] Allow beam/projectile interception and selectable mine contacts.
+- [ ] Visually test launch motion, target brackets and blast feedback.
+- [ ] Audit original arming, movement, damage and detonation-radius parameters.

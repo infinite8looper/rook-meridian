@@ -8,9 +8,9 @@ const Hardware={
   {id:'advanced',name:'Vector thruster',price:9400,tier:8,drain:14,recharge:16,speed:1.13,description:'Efficient high-output drive for advanced hulls.'}
  ],
  mine:[
-  {id:'standard',name:'Anchor proximity dropper',price:0,tier:1,damage:85,radius:64,lifetime:20,speed:0,description:'Stationary defensive mine.'},
-  {id:'seeker',name:'Hound seeker dropper',price:3400,tier:3,damage:65,radius:28,lifetime:25,speed:48,description:'Tracks the nearest hostile within 240 m.'},
-  {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,description:'Slower-arming heavy charge with concentrated damage.'}
+  {id:'standard',name:'Anchor proximity dropper',price:0,tier:1,damage:85,radius:64,lifetime:20,speed:0,arming:1.2,description:'Coasts clear of the launcher, then arms. Indiscriminate proximity blast.'},
+  {id:'seeker',name:'Hound seeker dropper',price:3400,tier:3,damage:65,radius:28,lifetime:25,speed:48,arming:1.2,description:'After arming, tracks the nearest ship within 240 m, including friendlies and your own ship.'},
+  {id:'heavy',name:'Bastion heavy dropper',price:6200,tier:6,damage:165,radius:45,lifetime:30,speed:0,arming:1.8,description:'Slower-arming heavy charge. Blast can damage any nearby ship.'}
  ],
  countermeasure:[
   {id:'standard',name:'Chaff dispenser',price:0,tier:1,radius:300,description:'Breaks nearby incoming missile guidance within 300 m.'},

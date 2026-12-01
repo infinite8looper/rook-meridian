@@ -1,7 +1,7 @@
 'use strict';
 // Sweep each travel segment and resolve the nearest surface, independent of world insertion order.
 function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
- for(const e of world){if(e.dead||e.id===b.source||(!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lane','hazard'].includes(e.kind)))continue;
+ for(const e of world){if(e.dead||e.id===b.source||(!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lane','hazard','mine'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const hit=e.kind==='lane'?laneRayHit(from,axis,e):raySphere(from,axis,e.pos,e.r+margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
  }
@@ -9,6 +9,7 @@ function projectileImpact(b,from,to){const delta=V.sub(to,from),length=V.len(del
  return nearest;
 }
 function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(hit.player){takeHit(b.damage,b.weaponKind);return}const e=hit.entity,player=b.who==='player';
+ if(e.kind==='mine'){detonateMine(e);return}
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}

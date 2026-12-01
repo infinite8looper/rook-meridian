@@ -88,3 +88,7 @@ New pilots see their home and its connected transit destinations rather than the
 ## Local discovery pass
 
 Wrecks, artifact signals and uncharted jump holes now require sensor proximity (provisional 900/1200 units, reduced by interference). Discoveries persist by stable system/location keys; the chart retains known static locations even when live sensors are obscured. Hole-only passages become routable after discovery or supplied route information. A public gate does not automatically disclose a parallel jump hole. Mission objectives remain visible. Ordinary salvaged wrecks stay as empty physical landmarks and are skipped by automatic tractor collection. Original scanner ranges, rumor specificity and exact atlas placement still need auditing; visual chart/sensor checks remain open.
+
+## Mine fidelity pass
+
+Mines now arm after a short launch coast and react to all nearby ships, including neutrals, allies and the player. Seekers choose the nearest ship after arming. Blasts affect nearby ships once and apply normal player-caused reputation consequences; expired mines vanish without detonating. Player beams and projectiles can intercept deployed mines, which are now selectable HUD contacts. Arming delays, launch velocity and radial falloff are provisional original tuning; animation, blast feedback and exact equipment parameters remain unverified.
