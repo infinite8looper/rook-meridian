@@ -46,3 +46,8 @@ A clean resume starts with the branch and checks under **Resume**. The next flig
 The player’s rendered hull now sweeps against the station body, bay, planetary ring, rotating jump-gate hardware, lane frames and ice or rock outcrops. A planet checks the hull faces, edges and vertices against its spherical surface. The autopilot anticipates surface intersections at cruise speed, aims along the near-side tangent of a planet and checks hardware on either side of its flight line. A 500 m/s Go To run around a 1,120 m radius planet reached its waypoint in 25.27 simulated seconds with a minimum surface clearance of 51.89 m. The browser smoke now samples the rendered image on all five planetary surface types.
 
 Each movement sweep uses the ship and obstacle attitudes for that physics tick. Fitted equipment, relative motion between two moving ships and rotating-in-place contact still need coverage. Autopilot planning for multiple overlapping obstacles and collision clearance throughout the bespoke campaign maneuvers remain open. The README includes a captured ice outcrop from Wayfarer in addition to the port and planet images.
+
+
+The hull and navigation checkpoint is `6a9be78`. The final texture pass adds a seamless 1024 × 1024 filament material to regional nebulae. Its scale is independent of the panorama. WebGL samples it by viewing direction and carries it into the light on fogged geometry. Canvas anchors it to the regional sky. The Wayfarer README capture shows the result from flight. The city keeps its own architectural material.
+
+Before resuming, compare the current commit with both remote refs and check the Pages deployment for that commit. The uncommitted README whitespace and the two local voice audition WAV masters predate these checkpoints.

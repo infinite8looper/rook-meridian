@@ -259,3 +259,5 @@ Bespoke facilities such as campaign carriers, the shipyard and the prison still 
 
 
 The pilot hull now has continuous mesh contact with the station and gate assemblies, trade-lane frames and ordinary rotating asteroids. Planets contact the actual moving hull against a sphere. The Go To planner accounts for surface distance and the ship’s speed when steering around a body. Remaining cases include attached equipment, ships moving against one another, rotation during a contact and crowded multi-obstacle routes.
+
+Regional nebulae now use a seamless second texture for thin dust and gas filaments. The large panorama supplies the location’s colors and cloud shapes. The city uses a separate architectural layer. Capture the surface at its closest playable distance when auditing additional environments.

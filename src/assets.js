@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/nebula-filaments.webp": "assets/art/nebula-filaments.webp",
   "art/orbital-land.webp": "assets/art/orbital-land.webp",
   "art/orbital-weather.webp": "assets/art/orbital-weather.webp",
   "art/orbital-ice.webp": "assets/art/orbital-ice.webp",
