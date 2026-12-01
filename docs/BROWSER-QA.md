@@ -66,3 +66,7 @@ Both WebGL and Canvas smoke runs use actual pointer input to place a marker, plo
 ## World continuity during transit
 
 The browser smoke check measures an uncoupled trader moving during half a second of player lane travel. Simulation tests also cover projectile and lure expiry, shield/cooldown recovery and a projectile striking a lane bracket and releasing the player in the same update. Normal flight and transit now share the NPC, combat and projectile update path. Jump arrival skips that path when it has replaced the source-system world. Full-speed traffic choreography and jump/docking traffic lifecycle remain separate work.
+
+## Player lane velocity continuity
+
+Lane travel now uses a distance-scaled cubic path with the actual incoming velocity and a 60 m/s release velocity. The speed display and velocity vector follow the path derivative throughout. Tests compare that derivative against finite-difference displacement, verify endpoint position/velocity and initial bank, and compare 30/60/144 Hz sampling. The previous stop-then-release jump and fixed 2.25-second travel duration are removed. This verifies mathematical continuity; original-game speed tuning and full-speed perceptual review remain open.

@@ -393,3 +393,17 @@ test('shield recovery and weapon cooldowns continue during lane coupling',()=>{
  const run=game();run(`let lane=world.find(e=>e.kind==='lane');p.shield=maxShield()/2;let before=p.shield;flight.missileCD=2;flight.fireCD=2;flight.energy=50;transitStart(lane);for(let i=0;i<60;i++)updateFlight(1/120)`);
  assert.ok(run('p.shield')>run('before'));assert.ok(run('flight.missileCD')<1.6);assert.ok(run('flight.fireCD')<1.6);assert.ok(run('flight.energy')>50);
 });
+
+test('player lane coupling preserves position velocity and bank at time zero',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=V.add(lane.pos,[12,8,-20]);flight.vel=[14,-3,75];flight.yaw=.6;flight.pitch=.2;flight.roll=.4;let before=flight.pos.slice();transitStart(lane);updateTransit(0)`);
+ assert.ok(run('dist(before,flight.pos)')<1e-9);assert.ok(run('dist(flight.vel,[14,-3,75])')<1e-9);assert.equal(run('flight.roll'),.4);assert.equal(run('flight.yaw'),.6);
+});
+test('lane pose velocity matches measured displacement and releases continuously at sixty',()=>{
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();flight.vel=[10,0,70];transitStart(lane);let path=transit;let errors=[.1,.5,.9].map(q=>{const age=path.duration*q,epsilon=1e-5;return dist(playerLanePose(path,age).vel,V.mul(V.sub(playerLanePose(path,age+epsilon).pos,playerLanePose(path,age-epsilon).pos),1/(2*epsilon))) });updateTransit(path.duration-1e-6);let nearEnd=flight.vel.slice();updateTransit(1e-6)`);
+ assert.ok(run('Math.max(...errors)')<1e-5);assert.equal(run('transit'),null);assert.ok(run('dist(nearEnd,flight.vel)')<.01);assert.ok(Math.abs(run('flight.speed')-60)<1e-8);assert.ok(run('dist(flight.pos,path.end)')<1e-9);
+});
+test('lane motion is frame-rate independent and longer corridors take longer',()=>{
+ const positions=[];for(const hz of [30,60,144]){const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();flight.vel=[0,0,60];transitStart(lane);for(let i=0;i<${hz};i++)updateTransit(1/${hz})`);positions.push(JSON.parse(run('JSON.stringify(flight.pos)')));}
+ for(const pos of positions)assert.ok(Math.hypot(...pos.map((v,i)=>v-positions[0][i]))<1e-8);
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);let shortDuration=transit.duration;transit=null;getE(lane.mate).pos=V.add(lane.pos,V.mul(V.unit(V.sub(getE(lane.mate).pos,lane.pos)),10000));transitStart(lane)`);assert.ok(run('transit.duration')>run('shortDuration'));
+});

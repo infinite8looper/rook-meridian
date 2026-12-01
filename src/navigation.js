@@ -19,14 +19,14 @@ function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade l
 function transitStart(e){if(transit||warp)return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify('Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:22));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
+ if(lane){transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':Voices.line(sys(),'port','clearance',standing(localProfile.faction),Math.floor(simTime)),lane?'Lane control':hole?'Ship computer':e.name);
  sound('jump');notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
-function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}t.age+=dt;let f=flight,d=t.axis;
+function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  if(t.age<t.align){const a=clamp(t.age/t.align,0,1),s=a*a*(3-2*a);f.pos=V.mix(t.from,t.pre,s);f.yaw+=normAngle(Math.atan2(d[0],d[2])-f.yaw)*Math.min(1,dt*5);f.pitch+=(Math.asin(clamp(d[1],-1,1))-f.pitch)*Math.min(1,dt*5);f.roll*=Math.exp(-dt*5);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.speed=40*(1-a);return true}
- const travelAxis=V.unit(V.sub(t.to,t.pre));if(t.lane){f.yaw=Math.atan2(travelAxis[0],travelAxis[2]);f.pitch=Math.asin(clamp(travelAxis[1],-1,1));f.direction=V.basis(f.yaw,f.pitch)}
- const phase=clamp((t.age-t.align)/t.duration,0,1),end=t.lane?V.add(t.to,V.mul(travelAxis,95)):V.add(t.e.pos,V.mul(d,195));f.pos=V.mix(t.pre,end,phase*phase*(3-2*phase));f.speed=dist(t.pre,end)*6*phase*(1-phase)/t.duration;f.boost=true;
- if(phase>=1){transit=null;f.boost=false;if(t.lane){f.pos=end;f.vel=V.mul(f.direction[2],60);f.speed=60;f.throttle=60/ship().speed;save();if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control')}else{const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}}return true}
+ const phase=clamp((t.age-t.align)/t.duration,0,1),end=V.add(t.e.pos,V.mul(d,195));f.pos=V.mix(t.pre,end,phase*phase*(3-2*phase));f.speed=dist(t.pre,end)*6*phase*(1-phase)/t.duration;f.boost=true;
+ if(phase>=1){transit=null;f.boost=false;const previous=p.system;arrive(t.e.destination);const reciprocal=world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const direction=V.unit(V.mul(reciprocal.pos,-1));flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;if(p.mission?.system===p.system)buildStage(false);save()}}return true}
 function portalVFX(w,h){const g=pen;g.save();
  for(const e of world){if(e.kind!=='hole'||e.dead)continue;const pp=renderer.project(e.pos);if(pp.z<5||Math.abs(pp.x-.5)>.65||Math.abs(pp.y-.5)>.65)continue;
  const radius=Math.min(h*.8,e.scale*h/(renderer.lens[1]*pp.z)*2.4);if(radius<3)continue;
@@ -169,4 +169,18 @@ function advanceLocalCourse(){
  if(!destination){flight.localCourse=null;flight.auto=null;flight.autoMode=null;notify('Local course ended · destination unavailable');return false;}
  const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},destination),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.nextLane=entry?.id||null;
  maneuver(entry?'dock':'goto',entry||destination,true);notify('Best path · '+destination.name+(entry?' · '+plan.entries.length+' lane '+(plan.entries.length===1?'leg':'legs'):''));return true;
+}
+
+// Cubic Hermite lane motion preserves velocity at coupling and normal-flight release.
+function playerLanePose(t,age){
+ const q=clamp(age/t.duration,0,1),q2=q*q,q3=q2*q,finishVelocity=V.mul(t.axis,60),delta=V.sub(t.end,t.from);
+ return {pos:V.add(V.mix(t.from,t.end,3*q2-2*q3),V.add(V.mul(t.startVelocity,t.duration*(q3-2*q2+q)),V.mul(finishVelocity,t.duration*(q3-q2)))),
+ vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,3*q2-4*q+1),V.mul(finishVelocity,3*q2-2*q)))};
+}
+function updatePlayerLane(dt){
+ const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
+ f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
+ f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
+ return true;
 }
