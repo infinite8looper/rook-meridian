@@ -20,7 +20,7 @@ document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.ma
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));
 let flightPointer=null,mousePointer=false;
-const flightPanel='button,.deck-glass,.deck-center,.tele,.gear,.obj,.targetpanel,.comms';
+const flightControl='button,a,input,select,textarea,summary,[role="button"]';
 function pointFlightMouse(e){
  const r=ui.getBoundingClientRect();mouse.x=clamp(2*(e.clientX-r.left)/r.width-1,-1,1);mouse.y=clamp(2*(e.clientY-r.top)/r.height-1,-1,1);mouse.inside=true;
 }
@@ -36,7 +36,8 @@ function resetFlightPointer(keepPress=false){
 }
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
- if(mode!=='flight'||flightPointer!==null||!(e.buttons&3)||e.target.closest(flightPanel))return;
+ if(mode!=='flight'||flightPointer!==null||!(e.buttons&3))return;
+ if(e.button!==2&&e.target.closest(flightControl))return;
  mousePointer=e.pointerType==='mouse';
  // Keep native mouse button transitions available during a captured drag.
  if(!mousePointer)e.preventDefault();
@@ -58,7 +59,6 @@ addEventListener('pointermove',e=>{
   readFlightButtons(e.buttons);
  }else{
   if(e.pointerType==='touch'||!ui.contains(e.target))return;
-  if(e.target.closest(flightPanel)){mouse.inside=false;return;}
   pointFlightMouse(e);
  }
  if(e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false;

@@ -44,6 +44,13 @@ function berthFrame(port){
  const axis=basis[2],at=radius=>V.add(origin,V.mul(axis,radius));
  return {planet,axis,basis,body,origin,mouthRadius,mouth:at(mouthRadius),inside:at(mouthRadius-depth),exit:at(mouthRadius+105),scale,mesh,key,bound};
 }
+function navigationPoint(e){
+ if(hasFixedBerth(e))return berthFrame(e).exit;
+ // Legacy campaign carriers receive ships above their advertised hull radius.
+ if(e.kind==='station')return mountToWorld([0,0,-e.r-145],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
+ return e.pos;
+}
+function nearBerthEntry(port,pos){return (port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
 function deckRoll(basis){
  const nose=basis[2],upright=V.basis(Math.atan2(nose[0],nose[2]),Math.asin(clamp(nose[1],-1,1)));
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));

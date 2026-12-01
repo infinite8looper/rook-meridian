@@ -20,7 +20,7 @@ Use a desktop browser with WebGL enabled. Audio starts after your first interact
 
 | Action | Controls |
 | --- | --- |
-| Steer | Hold left mouse and drag; Space toggles continuous mouse flight |
+| Steer | Left-drag anywhere on the flight display. Space toggles continuous mouse steering, including over the instrument panel. Hold pitch to fly a full loop. |
 | Aim / fire | Aim with the mouse. Tap the right button for one volley or hold it for sustained fire while left-dragging. J also fires. |
 | Throttle | W / S or mouse wheel |
 | Strafe / lift | A / D, I / K |
@@ -85,7 +85,11 @@ On **Go To**, the drive display switches to **YIELD** when another ship is cross
 
 ![Waylark cockpit showing YIELD as the Slate ferry crosses ahead of the selected Watch buoy](docs/screenshots/waylark-yield.webp)
 
-Select a station or planet and press **F3**. Wait for port control if another ship has the corridor. At an ordinary station the flight computer takes you around the hull, turns onto the marked centerline and flies into the bay. At a planet it lines up with the orbital landing ring. The flight computer retains your cockpit or chase view. On departure, you can see the same entrance from the opposite direction.
+The **Courier Circuit** clock starts as you cross the first ring. Fly through the other seven in order. The legs vary from 840 m to 1.38 km, with climbs, descents and changes of heading. The Pilot time limit is 79 seconds. The local chart and the cockpit identify your next gate, and a saved pilot keeps the course and time remaining.
+
+![The Waylark approaching the second courier gate with its brackets projected on the windshield](docs/screenshots/courier-circuit.webp)
+
+**Go To** and **Plot best path** take you to the docking approach of a station or planet. Press **F3** for clearance and final docking. Wait for port control if another ship has the corridor. At an ordinary station the flight computer takes you around the hull, turns onto the marked centerline and flies into the bay. At a planet it lines up with the orbital landing ring. The flight computer retains your cockpit or chase view. On departure, you can see the same entrance from the opposite direction.
 
 | Waystation Nine final approach | Hearth landing ring | Hearth from low orbit |
 | --- | --- | --- |

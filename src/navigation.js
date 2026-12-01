@@ -31,7 +31,7 @@ function gateRunIn(gate,axis,from){
  const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
  return clamp(depth*.68,clearance,gate.scale*2.9+18);
 }
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
  const d=e.kind==='gate'?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
@@ -75,11 +75,53 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  say(lane?'Lane coupling confirmed. Maintain formation.':hole?'Gravitational shear stable. Hold this heading.':'You are clear to jump. Line up on the blue lights.',hole?'Ship computer':'Lane control');
  sound('jump',{transit:lane?'lane':hole?'hole':'gate'});notify(lane?'Trade lane coupling':hole?'Jump hole synchronized':'Jump clearance granted')
 }
+// Keep the entire initial manual flight leg clear. Several reciprocal gates
+// have a trade-lane frame almost exactly at the old fixed release distance.
+function portalReleasePosition(port,axis){
+ const cruiseOut=180,margin=Math.max(12,pilotModelRadius()+5);
+ let distance=port.r+145;
+ const blocked=[];
+ function block(center,radius){
+  const offset=V.sub(center,port.pos),depth=V.dot(offset,axis);
+  const cross=V.len(V.sub(offset,V.mul(axis,depth))),safe=radius+margin;
+  if(cross>=safe)return;
+  const half=Math.sqrt(safe*safe-cross*cross);
+  blocked.push([depth-half-cruiseOut,depth+half]);
+ }
+ for(const e of world){
+  if(e===port||e.dead||e.docked)continue;
+  if(hasFixedBerth(e)){
+   const frame=berthFrame(e);block(e.pos,Math.max(e.r,frame.body));block(frame.mouth,frame.bound);
+  }else if(e.kind==='gate'||e.kind==='lane')block(e.pos,Math.max(e.r,e.scale*(e.kind==='lane'?2.22:2.7)));
+  else if(e.kind==='rock')block(e.pos,e.scale*1.65);
+  else if(e.kind==='station')block(e.pos,e.r);
+  else if(isFlightVessel(e))block(e.pos,vesselReach(e));
+ }
+ blocked.sort((a,b)=>a[0]-b[0]);
+ for(const [near,far] of blocked){if(distance<near)break;if(distance<=far)distance=far+1;}
+ return V.add(port.pos,V.mul(axis,distance));
+}
+function placeJumpArrival({e,previous,axis}){
+ const reciprocal=e.rescueMouth==='shortIn'?rescueMouth('shortOut'):e.rescueMouth==='shortOut'?rescueMouth('shortIn'):
+  world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
+ if(!reciprocal)return;
+ const inward=V.unit(V.mul(reciprocal.pos,-1));
+ const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
+ flight.pos=portalReleasePosition(reciprocal,direction);
+ flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);
+ flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
+}
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const withdraw=t.withdraw?.duration||0;
  const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
- if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination);jumpArrival={age:0,phase:t.duration,hole:t.hole};const reciprocal=t.e.rescueMouth==='shortIn'?rescueMouth('shortOut'):t.e.rescueMouth==='shortOut'?rescueMouth('shortIn'):world.find(e=>e.destination===previous&&e.portalIndex===t.e.portalIndex);if(reciprocal){const inward=V.unit(V.mul(reciprocal.pos,-1));const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,t.axis):inward;flight.pos=V.add(reciprocal.pos,V.mul(direction,reciprocal.r+145));flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);flight.direction=V.basis(flight.yaw,flight.pitch);flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);flight.cam=null;const ward=world.find(q=>q.caseWing);if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch}if(p.mission?.system===p.system)buildStage(false);save()}}return true}
+ if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
+  jumpArrival={age:0,phase:t.duration,hole:t.hole};
+  const ward=world.find(q=>q.caseWing);
+  if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=flight.vel.slice();ward.yaw=flight.yaw;ward.pitch=flight.pitch;}
+  save();
+ }
+ return true}
 function portalVFX(w,h){const g=pen;g.save();
  if(transit){const phase=clamp((transit.age-transit.align)/transit.duration,0,1),alpha=Math.sin(Math.PI*phase);g.translate(w*.5,h*.47);const rad=Math.hypot(w,h)*.65;for(let i=0;i<62;i++){const a=i*2.39996,c=(i*.317+phase*1.4)%1,r=rad*c*c;g.lineWidth=.5+3*c;g.strokeStyle='rgba('+(transit.lane?'99,212,235':'184,173,255')+','+alpha*(.15+.7*c)+')';g.beginPath();g.moveTo(Math.cos(a)*r*.75,Math.sin(a)*r*.75);g.lineTo(Math.cos(a)*(r+12),Math.sin(a)*(r+12));g.stroke()}}
  g.restore();
@@ -90,7 +132,7 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos){
  if(customsDriveTarget(e))return V.sub(intercept(e,speed,origin),V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
  return isHostile(e)?intercept(e,speed,origin):null;
 }
-function drawLead(w,h){let e=target(),pos=aimSolution(e);if(!pos)return;let pp=renderer.project(pos),pp0=renderer.project(e.pos);if(pp.z<0||pp.x<0||pp.y<0||pp.x>1||pp.y>1)return;let x=w*pp.x,y=h*pp.y,g=pen;g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);g.beginPath();g.moveTo(pp0.x*w,pp0.y*h);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();g.restore()}
+function drawLead(w,h,g=pen){let e=target(),pos=aimSolution(e);if(!pos)return;let pp=renderer.project(pos),pp0=renderer.project(e.pos);if(pp.z<0||pp.x<0||pp.y<0||pp.x>1||pp.y>1)return;let x=w*pp.x,y=h*pp.y;g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);g.beginPath();g.moveTo(pp0.x*w,pp0.y*h);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();g.restore()}
 function pickUnderPointer(){let u=(mouse.x+1)/2,v=(mouse.y+1)/2,best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e))continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
  if(best){focusId=best.id;flight.auto=null;sound('select');notify(best.name,1000)}}
@@ -146,7 +188,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
   }
   return;
  }
- clearPortRequest();
+ clearPortRequest();flight.controlBank=0;
  const f=flight,berth=hasFixedBerth(port)?berthFrame(port):null,axis=berth?berth.axis:V.len(V.sub(f.pos,port.pos))>1?V.unit(V.sub(f.pos,port.pos)):[0,0,-1],dock=kind==='dock';
  const route=dock&&berth?dockingRoute(port,f):null;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
@@ -199,13 +241,13 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
- if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
+ if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)||nearBerthEntry(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
-function autopilotObstacle(auto,f){
+function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;
- const delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta);
+ const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
@@ -242,7 +284,7 @@ function autopilotObstacle(auto,f){
   waypoint=V.add(center,V.mul(normal,safe+Math.min(55,12+radius*.12)));first=entry;
  }
  for(const e of world){
-  if(e===auto||e.dead)continue;
+  if(e.dead||e===auto&&goal===auto.pos)continue;
   if(isFlightVessel(e)&&plannedSpeed>1){
    const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
@@ -253,6 +295,8 @@ function autopilotObstacle(auto,f){
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
   }else if(e.yardGantry){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
+  }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
+   skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
@@ -260,7 +304,7 @@ function autopilotObstacle(auto,f){
    skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
- if(crossing){f.trafficHold=crossing.id;return waypoint||auto.pos;}
+ if(crossing){f.trafficHold=crossing.id;return waypoint||goal;}
  return waypoint;
 }
 const wreckRegistry={
@@ -310,7 +354,7 @@ function plotLocalCourse(destination){
 function advanceLocalCourse(){
  const course=flight.localCourse;if(!course)return false;const destination=getE(course.destination);
  if(!destination){flight.localCourse=null;flight.auto=null;flight.autoMode=null;notify('Local course ended · destination unavailable');return false;}
- const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},destination),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.nextLane=entry?.id||null;
+ const plan=npcLanePlan({pos:flight.pos,routeLaneUsed:course.used},{pos:navigationPoint(destination)}),entry=getE(plan.entries[0]);course.itinerary=plan.entries;course.nextLane=entry?.id||null;
  maneuver(entry?'dock':'goto',entry||destination,true);notify('Best path · '+destination.name+(entry?' · '+plan.entries.length+' lane '+(plan.entries.length===1?'leg':'legs'):''));return true;
 }
 

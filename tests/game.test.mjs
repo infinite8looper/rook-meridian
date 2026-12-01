@@ -661,7 +661,7 @@ test('starter-system network provides a multi-pair route from the capital to the
 const localCourseFixture=multiLaneFixture+`port.pos=[0,0,11000];world=world.filter(e=>e!==trader);flight.pos=[0,0,0];flight.vel=[0,0,0];flight.yaw=flight.pitch=flight.roll=0;flight.throttle=0;spawnClock=1e9;`;
 test('player best path traverses multiple lanes then stops near the final destination',()=>{
  const run=game();run(localCourseFixture+`plotLocalCourse(port);let course=flight.localCourse;for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)`);
- assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.equal(run('flight.auto'),null);assert.ok(run('course.used.length')>=4);assert.ok(run('dist(flight.pos,port.pos)')<run('port.r+80'));assert.equal(run('p.port'),null);
+ assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.equal(run('flight.auto'),null);assert.ok(run('course.used.length')>=4);assert.ok(run('dist(flight.pos,berthFrame(port).exit)')<25);assert.equal(run('p.port'),null);
 });
 test('manual cancellation and disruption clear a local best path without moving the player',()=>{
  for(const disrupt of [true,false]){const run=game();run(localCourseFixture+`plotLocalCourse(port);updateFlight(.1);let before=flight.pos.slice();`);run(disrupt?'damageLane(a,999);updateFlight(.01)':'manualFlight()');assert.equal(run('flight.localCourse'),null);assert.equal(run('transit'),null);assert.ok(run('dist(before,flight.pos)')<1e-9);}
@@ -770,7 +770,7 @@ test('flight preload includes each planetary texture and matching software-rende
 test('returning from the map preserves a plotted course autopilot and camera',()=>{
  const run=game();run(localCourseFixture+`flight.pos=[0,0,-500];plotLocalCourse(port);flight.cam=[1,2,3];let beforeAuto=flight.auto,beforeCourse=flight.localCourse;openPage('map');back()`);
  assert.equal(run('mode'),'flight');assert.equal(run('flight.auto'),run('beforeAuto'));assert.equal(run('flight.localCourse===beforeCourse'),true);assert.equal(run('flight.cam.join()'),'1,2,3');
- run('for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)');assert.equal(run('flight.localCourse'),null);assert.ok(run('dist(flight.pos,port.pos)')<run('port.r+80'));
+ run('for(let i=0;i<120*180&&flight.localCourse;i++)updateFlight(1/120)');assert.equal(run('flight.localCourse'),null);assert.ok(run('dist(flight.pos,berthFrame(port).exit)')<25);
 });
 test('nested pause and map preserve formation and release held input on resume',()=>{
  const run=game();run(`let leader=world.find(e=>e.kind==='traffic');maneuver('formation',leader);openPage('pause');openPage('map');back();keys.add('KeyJ');mouse.fire=true;back()`);
@@ -2537,6 +2537,85 @@ test('a moving fitted freighter strikes an idle pilot and clears the same pilot 
   assert.equal(run('p.shield<maxShield()'),height===0);
   assert.equal(run('flight.pos[0]>40&&flight.vel[0]>40'),height===0);
  }
+});
+
+test('pilots can fly repeated loops in either direction without a camera flip at the poles',()=>{
+ const run=game();run(`world=[add('waypoint','Far buoy',[0,0,20000])];spawnClock=1e7;`);
+ for(const view of ['cockpit','chase'])for(const sign of [-1,1]){
+  const result=run(`(()=>{flight=newFlight();flight.view='${view}';keys.clear();keys.add(${sign}===1?'ArrowUp':'ArrowDown');
+   let previous=flight.direction,camera=chaseCam(1/120),arc=0,minDot=1,high=0,low=0;
+   for(let i=0;i<3000&&arc<4*Math.PI;i++){updateFlight(1/120);const next=flight.direction,now=chaseCam(1/120);
+    arc+=Math.atan2(V.len(V.cross(previous[2],next[2])),V.dot(previous[2],next[2]));
+    minDot=Math.min(minDot,...now.basis.map((axis,k)=>V.dot(axis,camera.basis[k])));
+    high=Math.max(high,next[2][1]);low=Math.min(low,next[2][1]);previous=next;camera=now;
+   }return {arc,minDot,high,low,forward:previous[2][2]};})()`);
+  assert.ok(result.arc>=4*Math.PI&&result.minDot>.995&&result.high>.999&&result.low<-.999&&result.forward>.999);
+ }
+});
+
+test('an inverted pilot reloads with the same orientation and can yaw at the zenith',()=>{
+ const run=game(true);run(`flight.yaw=.37;flight.pitch=Math.PI/2;flight.roll=Math.PI;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  const right=flight.direction[0],nose=flight.direction[2];steerPilot(flight,.15,0,-.1,false,1/60);
+  const before=flight.direction;let stored;localStorage.setItem=(k,v)=>{if(k===slotKey('free'))stored=v};save();
+  localStorage.getItem=k=>k===slotKey('free')?stored:null;startPilot('free');`);
+ assert.ok(run('V.dot(before[2],right)>.14&&V.dot(before[2],nose)>.98'));
+ assert.ok(run('before.every((axis,k)=>V.dot(axis,flight.direction[k])>.999999)'));
+});
+
+test('the Leeds gate releases outside the Waterloo lane hardware with steering and throttle available',()=>{
+ const run=game();run(`p.system='Leeds';spawnLocal();enterFlight();const gate=world.find(e=>e.destination==='New London');
+  flight.pos=V.sub(gate.pos,[0,0,65]);flight.mouseFlight=true;keys.add('KeyW');
+  transitStart(gate);updateTransit(transit.align+transit.duration+.01);
+  const release=flight.pos.slice(),axis=flight.direction[2];mouse.inside=false;
+  for(let i=0;i<240;i++)updateFlight(1/120);`);
+ assert.ok(run("p.system==='New London'&&!transit&&flight.mouseFlight&&keys.has('KeyW')"));
+ assert.ok(run('flight.speed>70&&V.dot(V.sub(flight.pos,release),axis)>125&&flight.lastHit<0'));
+});
+
+test('system gate and jump hole release corridors clear nearby planets, stations, rocks and lane hardware',()=>{
+ const run=game();
+ assert.deepEqual(JSON.parse(run(`JSON.stringify((()=>{
+  let count=0;const blocked=[];
+  for(const system of systems){p.system=system.name;spawnLocal();
+   for(const gate of world.filter(e=>e.kind==='gate'||e.kind==='hole')){
+    const inward=V.unit(V.mul(gate.pos,-1)),axis=gate.kind==='gate'?gateTravelAxis(gate,inward,inward):inward;
+    const from=portalReleasePosition(gate,axis),to=V.add(from,V.mul(axis,180));count++;
+    for(const e of world)if(e!==gate&&['gate','lane','station','rock','planet'].includes(e.kind)){
+     const radius=hasFixedBerth(e)?berthBodyRadius(e):e.kind==='rock'?e.scale*1.4:e.r;
+     if(segmentGap(from,to,e.pos)<radius+10)blocked.push(system.name+' / '+e.name);
+    }
+   }
+  }
+  return {surveyed:count>200,blocked};
+ })())`)),{surveyed:true,blocked:[]});
+});
+
+test('Go To approaches the station berth and planetary ring from the far side',()=>{
+ for(const kind of ['station','planet']){
+  const run=game();run(`const port=world.find(e=>e.kind==='${kind}'),frame=berthFrame(port);
+   world=[port];spawnClock=1e6;flight.pos=V.sub(port.pos,V.mul(frame.axis,frame.body+1700));
+   maneuver('goto',port);for(let i=0;i<3600&&flight.auto;i++)updateFlight(1/30);
+   const gap=dist(flight.pos,frame.exit);maneuver('dock',port);`);
+  assert.ok(run("gap<25&&flight.lastHit<0&&mode==='approach'&&flight.sequence.port===port"));
+ }
+});
+
+test('courier trials retain their long turning legs and timer across reload and retry',()=>{
+ const run=game(true);run(`p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Courier circuit',
+  system:p.system,steps:[{kind:'race',count:8,system:p.system},{kind:'dock',targetName:world[0].name,system:p.system}]}};
+  buildStage(false);const c=p.mission.courierCourse,layout=JSON.stringify(c.gates);
+  const gaps=c.gates.slice(1).map((e,i)=>dist(e.pos,c.gates[i].pos));
+  const g=world.find(e=>e.courierGate),axis=V.basis(g.yaw,g.pitch)[2];const before=V.sub(g.pos,V.mul(axis,60)),after=V.add(g.pos,V.mul(axis,60));
+  flight.pos=after.slice();updateLocalWorld(.1,before);updateLocalWorld(2);
+  const remaining=c.remaining;flight.pos=[500,700,900];buildStage(false);`);
+ assert.ok(run('gaps.length===7&&Math.min(...gaps)>=830&&Math.max(...gaps)>1300&&dist(c.gates[0].pos,c.gates[7].pos)>4000'));
+ assert.ok(run('p.mission.n===1&&ringTime===remaining&&remaining<c.limit'));
+ assert.ok(run('!passedCourierGate(g,after,before)&&!passedCourierGate(g,V.add(before,[0,150,0]),V.add(after,[0,150,0]))'));
+ run(`let stored;localStorage.setItem=(k,v)=>{if(k===slotKey('free'))stored=v};save();localStorage.getItem=k=>k===slotKey('free')?stored:null;
+  startPilot('free');`);
+ assert.ok(run('p.mission.n===1&&JSON.stringify(p.mission.courierCourse.gates)===layout&&Math.abs(ringTime-remaining)<.001'));
+ run('ringTime=.1;updateLocalWorld(.2);updateLocalWorld(10)');
+ assert.ok(run('p.mission.n===0&&JSON.stringify(p.mission.courierCourse.gates)===layout&&ringTime===c.limit'));
 });
 
 test('Go To yields to crossing traffic then reaches the selected waypoint',()=>{

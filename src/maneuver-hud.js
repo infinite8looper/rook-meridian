@@ -64,15 +64,15 @@ function drawSteeringCue(g,w,h){
  g.moveTo(x+dx*7/len,y+dy*7/len);g.lineTo(x+dx*(1-14/len),y+dy*(1-14/len));g.stroke();g.restore();
 }
 
-function drawManeuverDirector(w,h){
+function drawManeuverDirector(w,h,g=pen){
  const e=transit?.e||(flight.auto!=null&&getE(flight.auto));if(!e||transit?.lane||jumpPresentation()?.opacity>.1)return;
  const active=currentManeuver();let point=e.pos;
  if(active==='wing'){
   const basis=V.basis(e.yaw,e.pitch);point=mountToWorld([-36,0,-54],e.pos,basis,1);
- }else if(active==='dock'&&hasFixedBerth(e))point=berthFrame(e).mouth;
- else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
+ }else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
+ else point=navigationPoint(e);
  const projection=renderer.project(point);if(projection.z<1||projection.x<.04||projection.x>.96||projection.y<.1||projection.y>.9)return;
- const x=projection.x*w,y=projection.y*h,g=pen;g.save();g.translate(x,y);g.lineWidth=1.7;
+ const x=projection.x*w,y=projection.y*h;g.save();g.translate(x,y);g.lineWidth=1.7;
  g.strokeStyle='#ffcd8b';g.shadowColor='#102028';g.shadowBlur=3;g.beginPath();
  for(const side of [-1,1]){
   g.moveTo(side*17,-7);g.lineTo(side*11,0);g.lineTo(side*17,7);

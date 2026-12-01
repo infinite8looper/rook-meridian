@@ -88,6 +88,14 @@ class SpaceRenderer{
      float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
      result=base*(.11+.99*max(0.,nd))+vec3(.25,.58,1.)*rim*(.25+.75*max(nd,0.));}
    else if(mode==2){result=tint;}
+   else if(mode==11){
+    // Diffuse fabric and skin under the receiving deck work lights.
+    float weave=sin(loc.y*420.)*sin((loc.x+loc.z)*350.);
+    float fiber=.018*weave*(1.-smoothstep(4.,13.,length(fromEye)));
+    float key=.55*max(nd,0.),fill=.18*max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
+    float edge=pow(1.-max(0.,dot(nn,view)),3.);
+    result=col*(vec3(.47,.54,.62)+vec3(1.22,1.02,.85)*key+fill+fiber)+vec3(.057,.075,.083)*edge;
+   }
    else if(mode==5){
     vec3 grain=detail(loc*.13,normalize(localN));
     float daylight=.56+.35*max(dot(nn,light),0.);

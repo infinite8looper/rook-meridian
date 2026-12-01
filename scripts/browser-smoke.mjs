@@ -55,6 +55,18 @@ try{
   assert.deepEqual(after.slice(0,2),[true,false]);assert.ok(after[2]>before,'tap fired during captured drag');
  }
  await pressMouse('mouseReleased','left',0,...switchPoint);
+ // Mouse Flight keeps steering over the opaque dash, including its switches.
+ const lower=await evaluate(`(()=>{const r=ui.deck.stage.querySelector('.deck-center').getBoundingClientRect();
+  return [r.left+r.width/2,r.top+r.height/2]})()`);
+ await evaluate("flight.mouseFlight=true;flight.pitch=0");
+ await pressMouse('mouseMoved','none',0,...lower);
+ assert.ok(await evaluate("const lowerPitch=flight.pitch;updateFlight(1/30);mouse.inside&&mouse.y>.15&&flight.pitch<lowerPitch"));
+ await pressMouse('mouseMoved','none',0,...switchPoint);
+ assert.ok(await evaluate('mouse.inside&&mouse.y>.15&&!mouse.steer'));
+ await evaluate('flight.mouseFlight=false');
+ await pressMouse('mousePressed','left',1,...lower);
+ assert.ok(await evaluate('mouse.steer&&mouse.inside'));
+ await pressMouse('mouseReleased','left',0,...lower);
  const deckCheck=await evaluate(`(async()=>{
   flight.view='cockpit';const img=Art.images.get(cockpitFit(ship()).path);await img.decode();overlayFlight();updateHUD();
   const deck=ui.deck,button=deck.rail.querySelector('[data-mode="mouse"]'),box=button.getBoundingClientRect();

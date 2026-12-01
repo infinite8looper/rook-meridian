@@ -1,6 +1,6 @@
 'use strict';
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
-function lookAt(eye,at,fov=1.02){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
+function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
 function skinFor(e){return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i)}
 function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
@@ -130,9 +130,9 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  r.finish();r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
  if(external&&r.jumpDrawn){r.beginJumpForeground();drawPilotHull(r);r.finish()}
 }
-function chaseCam(dt){const f=flight,base=V.basis(f.yaw,f.pitch,0),rear=keys.has('KeyV'),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08)}if(f.view==='cockpit'&&!rear){return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),basis:V.basis(f.yaw,f.pitch,f.roll*.5),fov:1.08}}
+function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=keys.has('KeyV'),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'&&!rear){return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),basis:V.basis(f.yaw,f.pitch,f.roll-bank*.5),fov:1.08}}
  const eye=V.add(f.pos,V.add(V.mul(forward,rear?17:-15.2),V.mul(base[1],4.7)));if(!f.cam||dist(eye,f.cam)>105)f.cam=eye;else f.cam=V.mix(f.cam,eye,1-Math.exp(-dt*14));
- f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov);if(transit?.e.kind==='gate'&&!rear){
+ f.fov=(f.fov||1.05)+((f.cruise?1.19:1.05)-(f.fov||1.05))*(1-Math.exp(-dt*3));let c=lookAt(f.cam,V.add(f.pos,V.add(V.mul(forward,rear?-32:40),V.mul(base[1],.5))),f.fov,base[1]);if(transit?.e.kind==='gate'&&!rear){
   const lock=smoothStep(clamp(transit.age/transit.align,0,1));
   const lockedEye=V.add(f.pos,V.add(V.mul(transit.axis,-16),V.mul(base[1],4.1)));
   c=blendCamera(c,{eye:lockedEye,basis:base,fov:f.fov},lock);f.cam=c.eye.slice();
@@ -171,7 +171,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#sensortarget').innerHTML=sensorReadout();$('#sensortarget').setAttribute('data-disposition',isHostile(target())?'hostile':isFriendly(target())?'friendly':'neutral');updateWeaponHUD();
  $('#missiles').textContent=U.secondaries[p.secondary].name+' × '+p.missiles+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
- let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.homeward?(p.mission.patrol?.wardDiverted?'Dock at Foundry · Kade has your private channel':flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward and press F4 to join formation'):st.kind==='sweep'?(p.mission.patrol?.met?'Fly the search with Ward · F4 holds formation':'Rendezvous with Ward · select his fighter and press F4'):st.kind==='search'?'Fly to the marked sweep point · Ward is following your lead':st.kind==='statement'?'Hold within 900 m of Kestrel Four to receive her recorder fix':st.kind==='relief'?'Hold within 900 m of Cinder while the crews coordinate repairs':st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?'Approach Ward’s fighter · F4 joins formation':st.kind==='incident'?({approach:'Approach the Isar at Waystation Nine',arrival:'Monitor the diplomatic arrival',combat:'Engage the Vigil interceptors',search:'Recovery cutters are searching the debris',lane:'Dock with the marked trade lane to reach Fort Bush'})[p.mission.isar?.phase]:st.kind==='assault'?depotHint():st.kind==='rescue'?(p.mission.rescueEngaged?'Protect '+st.targetName+' · hull '+Math.ceil(world.find(e=>e.rescue)?.health||0)+' · '+p.mission.n+'/'+st.count+' cleared':'Fly to the distress signal') :st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds':st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
+ let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.homeward?(p.mission.patrol?.wardDiverted?'Dock at Foundry · Kade has your private channel':flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward and press F4 to join formation'):st.kind==='sweep'?(p.mission.patrol?.met?'Fly the search with Ward · F4 holds formation':'Rendezvous with Ward · select his fighter and press F4'):st.kind==='search'?'Fly to the marked sweep point · Ward is following your lead':st.kind==='statement'?'Hold within 900 m of Kestrel Four to receive her recorder fix':st.kind==='relief'?'Hold within 900 m of Cinder while the crews coordinate repairs':st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?'Approach Ward’s fighter · F4 joins formation':st.kind==='incident'?({approach:'Approach the Isar at Waystation Nine',arrival:'Monitor the diplomatic arrival',combat:'Engage the Vigil interceptors',search:'Recovery cutters are searching the debris',lane:'Dock with the marked trade lane to reach Fort Bush'})[p.mission.isar?.phase]:st.kind==='assault'?depotHint():st.kind==='rescue'?(p.mission.rescueEngaged?'Protect '+st.targetName+' · hull '+Math.ceil(world.find(e=>e.rescue)?.health||0)+' · '+p.mission.n+'/'+st.count+' cleared':'Fly to the distress signal') :st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
  if(!p.mission&&p.departureCourse){text='Meet Kade on the Hearth landing apron.';hint='Independent flight · local contracts remain available.'}
  if(!p.mission&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
@@ -195,29 +195,68 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
  let cm=$('#comms');if(radio&&radio.time>0){cm.classList.remove('hidden');cm.innerHTML='<span class="minilabel">COMMS / '+esc(radio.speaker)+'</span>'+esc(radio.line)}else cm.classList.add('hidden')
 }
-function overlayFlight(){const [w,h]=resizeOverlay(),g=pen,cx=w/2,cy=h/2;screenEffects(w,h);portalVFX(w,h);drawFlightInstruments(w,h);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);if(!flight.cruise&&!flight.charge&&!transit)drawLead(w,h);drawSteeringCue(g,w,h);const label=(s,x,y,col,size=11,align='center')=>{g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;g.fillStyle=col;g.fillText(DisplayNames.text(s),x,y);g.shadowBlur=0};
+let canopyProjection=null;
+function windshieldInk(w,h){
+ if(!canopyProjection){
+  const layer=document.createElement('canvas'),ink=layer.getContext('2d');
+  const tile=document.createElement('canvas');tile.width=8;tile.height=6;
+  const grain=tile.getContext('2d');
+  grain.fillStyle='#fff';grain.fillRect(0,0,8,6);grain.clearRect(0,2,8,1);
+  grain.fillStyle='rgba(255,255,255,.66)';grain.fillRect(0,2,8,1);
+  grain.clearRect(5,5,1,1);grain.fillStyle='rgba(255,255,255,.72)';grain.fillRect(5,5,1,1);
+  canopyProjection={layer,ink,mask:ink.createPattern(tile,'repeat')};
+ }
+ const {layer,ink}=canopyProjection;
+ if(layer.width!==overlay.width||layer.height!==overlay.height){layer.width=overlay.width;layer.height=overlay.height;}
+ ink.setTransform(layer.width/w,0,0,layer.height/h,0,0);ink.clearRect(0,0,w,h);
+ return ink;
+}
+function exposeWindshield(w,h){
+ const {layer,ink,mask}=canopyProjection;
+ ink.save();ink.globalCompositeOperation='destination-in';ink.fillStyle=mask;ink.fillRect(0,0,w,h);ink.restore();
+ // The second, slightly displaced image is a reflection in the outer ply.
+ // The primary reticle stays registered to the weapon solution.
+ pen.save();pen.globalAlpha=.19;pen.drawImage(layer,1.7,1.15,w,h);
+ pen.globalAlpha=.96;pen.drawImage(layer,0,0,w,h);pen.restore();
+}
+function overlayFlight(){
+ const [w,h]=resizeOverlay(),cx=w/2,cy=h/2,canopy=flight.view==='cockpit'&&!keys.has('KeyV');
+ screenEffects(w,h);portalVFX(w,h);
+ const g=canopy?windshieldInk(w,h):pen;
+ drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
+ if(!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
+ drawSteeringCue(g,w,h);
+ const label=(s,x,y,col,size=11,align='center')=>{
+  g.save();g.translate(x,y);
+  if(canopy){const edge=clamp((x-cx)/cx,-1,1);g.transform(1-.045*edge*edge,.048*edge,0,1,0,0);}
+  g.font='600 '+size+'px ui-monospace,monospace';g.textAlign=align;g.shadowColor='#01050a';g.shadowBlur=4;
+  g.fillStyle=col;g.fillText(DisplayNames.text(s),0,0);g.restore();
+ };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
  const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';let pp=renderer.project(e.pos);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
  if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(e.pos,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;const s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();label(e.name,x,y+18,color,10);continue}
  const d=dist(flight.pos,e.pos);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp(e.r*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){label(e.name,x,y-rad-7,color,12);label(displayDistance(d),x,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
  else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
- drawCourseGuide(w,h);drawManeuverDirector(w,h);
+ drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
  const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}
  if(w>660&&(flight.view!=='cockpit'||keys.has('KeyV'))){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
- g.restore();paintPilot(w,h);g.save();
+ g.restore();if(canopy)exposeWindshield(w,h);paintPilot(w,h);drawFlightFlash(w,h);
+}
+function drawFlightFlash(w,h){
+ const g=pen,cx=w/2,cy=h/2;g.save();
  if(flash>0){g.fillStyle='rgba(73,152,243,'+flash+')';g.fillRect(0,0,w,h)}if(warp){const t=warp.age/warp.dur,rad=Math.max(w,h),grad=g.createRadialGradient(cx,cy,0,cx,cy,rad*.7);grad.addColorStop(0,'rgba(180,238,255,'+Math.sin(Math.PI*t)**2+')');grad.addColorStop(1,'rgba(43,91,169,.18)');g.fillStyle=grad;g.fillRect(0,0,w,h);g.strokeStyle='#cceeffa8';for(let i=0;i<65;i++){let a=i*2.3999,r=rad*((i*.071+t*1.7)%1);g.beginPath();g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.lineTo(cx+Math.cos(a)*(r+60),cy+Math.sin(a)*(r+60));g.stroke()}}
  g.restore();
 }
 
-function drawCourseGuide(w,h){
- const guide=localCourseGuides()[0];if(!guide)return;const g=pen,pp=renderer.project(guide.entity.pos),d=V.sub(guide.entity.pos,renderer.cam.eye);
+function drawCourseGuide(w,h,g=pen){
+ const guide=localCourseGuides()[0];if(!guide)return;const point=guide.point||guide.entity.pos,pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
  let x=pp.x*w,y=pp.y*h,off=pp.z<=0||x<40||x>w-40||y<90||y>h-110;
  g.save();g.strokeStyle='#c99aff';g.fillStyle='#e1caff';g.lineWidth=1.5;
  if(off){const angle=Math.atan2(-V.dot(d,renderer.cam.basis[1]),V.dot(d,renderer.cam.basis[0])),scale=Math.min(w*.37/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))));x=w/2+scale*Math.cos(angle);y=h/2+scale*Math.sin(angle);g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(20,0);g.lineTo(13,-4);g.lineTo(13,4);g.closePath();g.fill();g.restore();}
  g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.closePath();g.stroke();
  g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#01050a';g.shadowBlur=4;g.fillText(String(guide.number),x,y);
- const labelX=clamp(x,145,w-145);g.fillText(DisplayNames.text(guide.entity.name),labelX,y-26,270);g.fillText(guide.action+' · '+displayDistance(dist(flight.pos,guide.entity.pos)),labelX,y+32);g.restore();
+ const labelX=clamp(x,145,w-145);g.fillText(DisplayNames.text(guide.entity.name),labelX,y-26,270);g.fillText(guide.action+' · '+displayDistance(dist(flight.pos,point)),labelX,y+32);g.restore();
 }
 
 function flightDriveStatus(){

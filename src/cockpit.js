@@ -237,7 +237,7 @@ function paintPilot(w,h){
  const f=flight;if(f.view!=='cockpit'||keys.has('KeyV')){leaveDeck();return}
  const hull=ship(),fit=cockpitFit(hull),im=Art.image(fit.path);
  if(!im){leaveDeck();return}
- const g=pen,roll=f.roll*.023,width=w*fit.zoom,height=width/clamp(w/h,1.48,2.05);
+ const g=pen,roll=(f.controlBank||0)*.023,width=w*fit.zoom,height=width/clamp(w/h,1.48,2.05);
  const left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
  g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit);g.restore();

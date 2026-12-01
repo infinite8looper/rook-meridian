@@ -212,20 +212,29 @@ function deckJointAngles(height,reach,length,forward){
 }
 function renderDeckCrew(role,x,z,walk,offset,pushing){
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
-  const bob=.015*Math.cos(phase*2),shoulder=1.32+bob;
-  const limb=(part,at,angle)=>r.mesh('custody-'+part+'-'+role,()=>Landmarks.deckLimb(part,medic),at,1,V.basis(0,angle),4);
-  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),[x,bob,z],1,V.basis(),4);
+  const gait=Math.min(1,walk/.45,(13-walk)/.45),bob=.015*Math.cos(phase*2);
+  const body=V.basis(Math.sin(phase)*.055*gait,pushing?-.16:-.025,Math.cos(phase)*.018*gait);
+  const waist=[x+.015*Math.cos(phase)*gait,.905+bob,z];
+  const origin=V.sub(waist,V.mul(body[1],.88));
+  const meshLimb=(part,at,axes)=>r.mesh('custody-'+part+'-'+role,()=>Landmarks.deckLimb(part,medic),at,1,axes,11);
+  const limb=(part,at,angle)=>meshLimb(part,at,V.basis(0,angle));
+  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,11);
   for(const side of [-1,1]){
-    const foot=custodyFoot(walk,offset+(side<0?.65:0)),hip=[x+side*.108,.84+bob,z];
+    const foot=custodyFoot(walk,offset+(side<0?.65:0)),hip=[x+side*.108,.872+bob,z];
     const ankle=[hip[0],.13+foot.lift,z+foot.reach];
     const [thigh,shin]=deckJointAngles(hip[1]-ankle[1],foot.reach,.405,1);
     const knee=mountToWorld([0,-.405,0],hip,V.basis(0,thigh),1);
     limb('thigh',hip,thigh);limb('shin',knee,shin);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
-    const reach=pushing?.52:-foot.reach*.62+.08,drop=pushing?shoulder-1.12:.54;
-    const [upper,lower]=deckJointAngles(drop,reach,.295,-1),arm=[x+side*.229,shoulder,z];
-    const elbow=mountToWorld([0,-.295,0],arm,V.basis(0,upper),1);
-    limb('sleeve',arm,upper);limb('forearm',elbow,lower);
+    const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
+    const hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
+    const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
+    const back=[side*.16,0,-1],bend=V.unit(V.sub(back,V.mul(axis,V.dot(back,axis))));
+    const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
+    for(const [part,from,to] of [['sleeve',arm,elbow],['forearm',elbow,hand]]){
+      const up=V.unit(V.sub(from,to)),forward=V.unit(V.cross([1,0,0],up));
+      meshLimb(part,from,[V.cross(up,forward),up,forward]);
+    }
   }
 }
 function drawCustodyGear(pos,basis,extension){
@@ -243,8 +252,9 @@ function drawTransferCart(r,pos,basis,scale,travel){
 }
 function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
-  const eye=V.mix([4.9,2.95,-9],[6.2,2.45,4.1],smoothStep(clamp(t/16,0,1)));
-  const camera=lookAt(eye,[-.55,1.18,z+1],.88);
+  const follow=smoothStep(clamp((t-.65)/7.5,0,1));
+  const eye=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
+  const camera=lookAt(eye,[-.45,1.03,z-.25],.90);
   r.fog=null;r.begin(camera,'art/sky-liberty.webp','#677d91',prefs.quality);
   r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,z);
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
