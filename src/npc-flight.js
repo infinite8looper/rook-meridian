@@ -20,6 +20,7 @@ function updateNpcEscape(e,dt){
 }
 
 function updateNpcRoute(e,dt){
+ if(e.npcPort&&updateNpcPort(e,dt))return true;
  if(e.kind!=='traffic'||e.mission||e.dead||e.fleeing)return false;
  const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
  if(ports.length<2)return false;
@@ -30,7 +31,7 @@ function updateNpcRoute(e,dt){
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
  const waypoint=entry||destination,delta=V.sub(waypoint.pos,e.pos),distance=V.len(delta),clearance=distance-(entry?0:destination.r+90);
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta),obstacle=null,nearest=Infinity;
  for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];direction=V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}

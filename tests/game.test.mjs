@@ -250,7 +250,7 @@ test('civilian routes charge cruise, brake at destinations, and choose a differe
  const run=game();run(`world=[];let a=add('station','A',[0,0,3000],{r:50}),b=add('station','B',[1000,0,0],{r:50}),trader=add('traffic','Route trader',[0,0,0],{r:6,model:0,yaw:0,pitch:0,vel:[0,0,0]});trader.routeDestination=a.id;for(let i=0;i<240;i++)updateNpcRoute(trader,1/120)`);
  assert.equal(run('trader.cruise'),true);assert.ok(run('trader.pos[2]')>100);
  run('for(let i=0;i<120*50&&!trader.routeWait;i++)updateNpcRoute(trader,1/120)');assert.ok(run('trader.routeWait')>0);assert.equal(run('trader.cruise'),false);assert.ok(run('dist(trader.pos,a.pos)')>run('a.r'));
- run('updateNpcRoute(trader,6);updateNpcRoute(trader,.01)');assert.equal(run('trader.routeDestination'),run('b.id'));
+ run('for(let i=0;i<120*15&&trader.npcPort;i++)updateNpcRoute(trader,1/120);updateNpcRoute(trader,.01)');assert.equal(run('trader.routeDestination'),run('b.id'));
 });
 test('routed traffic obeys cruise disruption and avoids a solid obstruction',()=>{
  const run=game();run(`world=[];let a=add('station','A',[0,0,4000],{r:50}),b=add('station','B',[1000,0,0],{r:50}),trader=add('traffic','Route trader',[0,0,0],{r:6,model:0,yaw:0,pitch:0,vel:[0,0,565]});trader.routeDestination=a.id;trader.cruise=true;disruptNpcCruise(trader);for(let i=0;i<480;i++){updateNpcEscape(trader,1/120);updateNpcRoute(trader,1/120)}`);
@@ -514,4 +514,22 @@ test('invalid or unreadable named saves cannot replace an active pilot',()=>{
 test('failure to store a recovery checkpoint leaves the active slot untouched',()=>{
  const run=game();run(namedSaveFixture+`p.credits=1234;createNamedPilotSave('Old');let id=namedPilotSaves()[0].id;p.credits=5678;save();const write=localStorage.setItem;localStorage.setItem=(key,value)=>{if(key===recoverySaveKey)throw Error('quota');write(key,value)}`);
  assert.equal(run('loadNamedPilotSave(id)'),false);assert.equal(run('readStore(slotKey(p.slot),null).credits'),5678);assert.equal(run('p.credits'),5678);
+});
+
+
+const npcPortFixture=`world=[];let port=add('station','Dock',[0,0,0],{r:50}),other=add('station','Elsewhere',[0,0,4000],{r:50}),trader=add('traffic','Merchant',[0,0,-150],{r:6,model:0,yaw:0,pitch:0,roll:.2,vel:[0,0,30],cargo:{Water:7}});trader.routeDestination=port.id;startNpcPortVisit(trader,port);`;
+test('merchant docks inside a port then relaunches continuously with a new manifest',()=>{
+ const run=game();run(npcPortFixture+`let initial=trader.pos.slice();updateNpcPort(trader,0)`);assert.ok(run('dist(initial,trader.pos)')<1e-9);assert.equal(run('trader.vel[2]'),30);
+ run('updateNpcPort(trader,3.5)');assert.equal(run('trader.docked'),true);assert.equal(run('sensorVisible(trader)'),false);assert.equal(run('getE(trader.id)'),undefined);
+ run('updateNpcPort(trader,6)');assert.equal(run('trader.npcPort.phase'),'launch');assert.equal(run('trader.docked'),false);assert.equal(run('trader.routeLeg'),1);assert.equal(run('trader.cargo.Water===7'),false);
+ run('updateNpcPort(trader,3)');assert.equal(run('trader.npcPort'),null);assert.ok(Math.abs(run('V.len(trader.vel)')-35)<1e-8);assert.equal(run('trader.routePrevious'),run('port.id'));assert.ok(run('dist(trader.pos,port.pos)')>run('port.r'));
+});
+test('docked merchants cannot be targeted damaged or attract mines',()=>{
+ const run=game();run(npcPortFixture+`updateNpcPort(trader,3.5);trader.health=100;trader.maxHealth=100;hurt(trader,999)`);assert.equal(run('trader.health'),100);assert.equal(run('mineTargets().includes(trader)'),false);assert.equal(run('isHostile(trader)'),false);
+});
+test('attacks abort visible NPC approaches while patrols retain exterior holding patterns',()=>{
+ const run=game();run(npcPortFixture+`trader.retaliating=true;updateNpcPort(trader,.1)`);assert.equal(run('trader.npcPort'),null);assert.equal(run('trader.docked'),false);run('trader.patrol=true');assert.equal(run('startNpcPortVisit(trader,port)'),false);
+});
+test('formation releases before the leader begins its independent docking approach',()=>{
+ const run=game();run(npcPortFixture+`trader.npcPort=null;flight.auto=trader.id;flight.autoMode='formation';flight.throttle=1;startNpcPortVisit(trader,port)`);assert.equal(run('flight.auto'),null);assert.equal(run('flight.throttle'),0);
 });

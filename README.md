@@ -114,3 +114,5 @@ Perishable commodities now lose one unit at a time during flight, including lane
 Open **Saved pilots** from the home or pause menu. While docked, name and create a checkpoint; up to 20 are kept independently of the active autosave. Loading first retains the replaced active pilot as a recovery checkpoint, which can be loaded from the same screen. Saves remain local to this browser and site origin; use Export pilot for an external backup.
 
 ![Named pilot saves](docs/screenshots/named-saves.png)
+
+Civilian merchants now approach and dock at stations/planets, leave flight sensors while berthed, refresh their cargo manifest, and launch back into local traffic. Patrols retain exterior holding patterns. Formation following disengages before a civilian leader docks; request your own docking clearance. NPC routes remain local to a system.

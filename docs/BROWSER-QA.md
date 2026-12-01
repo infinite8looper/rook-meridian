@@ -118,3 +118,9 @@ Tests cover independent flat-rate losses, pause/dock behavior, saved freshness, 
 ## Named pilot checkpoints
 
 Tests verify snapshot independence, restore/recovery swapping, docking restrictions, the 20-record cap, unique IDs, deletion isolation, malformed records and storage failures before replacement. Browser smoke checks create a checkpoint through its input/button, change the active pilot, load the snapshot, verify recovery values, and delete the test checkpoint. Both renderer modes pass this flow. The save manager was visually inspected. Checkpoints rebuild the local world on load; they do not serialize every NPC or projectile.
+
+## Merchant port visits
+
+A timed Chrome run followed a real traffic entity through approach, six seconds berthed, launch and resumed route selection. Samples changed from visible approach (185 → 26 units from port center), to hidden docked state (22), to visible launch (47 → 221), then route flight (265). The ship retained finite coordinates and recorded the visited port. These are simulation observations, not proof of precise hangar alignment or completed full-speed visual QA.
+
+Tests cover approach position/velocity continuity, hidden berth state, new manifest on departure, 35 m/s launch release, next destination, immunity to exterior targeting/damage while docked, attack interruption and formation release. Ports currently use a radial approach into their existing mesh; authored berth geometry, docking queues, animated doors and NPC intersystem jumps remain unfinished.

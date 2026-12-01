@@ -3,7 +3,7 @@ function npcCargo(e){
  if(e.cargo)return e.cargo;
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);
- const seed=hash(p.system+'/'+e.name),good=pool[seed%pool.length],hull=U.ships[e.model],capacity=hull?.cargo||20;
+ const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=U.ships[e.model],capacity=hull?.cargo||20;
  if(good)e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);
  return e.cargo;
 }

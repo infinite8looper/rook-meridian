@@ -15,7 +15,7 @@ function updatePerishables(dt){
  if(mode!=='flight'||p.port||!Number.isFinite(dt)||dt<=0)return;
  p.cargoAge=p.cargoAge&&typeof p.cargoAge==='object'&&!Array.isArray(p.cargoAge)?p.cargoAge:{};
  const lost=decayCargo(p.cargo,p.cargoAge,dt);if(lost.length){notify('Cargo spoiled · '+lost.map(([good,n])=>n+' × '+good).join(' / '));log('Cargo spoiled · '+lost.map(([good,n])=>n+' × '+good).join(' / '));}
- for(const e of world){if(e.dead)continue;
+ for(const e of world){if(e.dead||e.docked)continue;
   if(['traffic','enemy'].includes(e.kind)){e.cargoAge=e.cargoAge||{};decayCargo(npcCargo(e),e.cargoAge,dt);}
   if(e.kind!=='salvage'||e.mission||!PERISHABLE_SECONDS[e.good])continue;
   const cargo={[e.good]:e.amount??1},ages={[e.good]:e.cargoAge};decayCargo(cargo,ages,dt);e.amount=cargo[e.good];e.cargoAge=ages[e.good]||0;if(!e.amount)e.dead=true;
