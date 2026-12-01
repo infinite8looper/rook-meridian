@@ -130,9 +130,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "89c3e0a4de83ae133171.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2311315620,
+    "speaker": "Silas Lonner",
     "text": "Look at the Freeport rescue list, Rook. Now try to find the people on it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3820081086700df80651737d17326a2c0d9dc2362446f0d30420b74ce36eb97c",
+    "reference_text": "Look at the Freeport rescue list, Rook. Now try to find the people on it."
   },
   "eb5bc8c7159de98a20ab.mp3": {
     "engine": "qwen3-tts",
@@ -245,14 +250,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d80837793fef3687d2ce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3624417145,
+    "speaker": "Strider",
     "text": "Sunward patrol to incoming convoy. I'll keep a channel open for you.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "d34479b2230d4d05a787.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3544480178,
+    "speaker": "Strider",
     "text": "My people saw cloaked ships. If the inquiry wants to hear something else, it'll have to find another captain.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "07d5dc655501781d6663.mp3": {
     "engine": "qwen3-tts",
@@ -285,9 +300,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c62e405b76a7ea03f4db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3324919899,
+    "speaker": "Strider",
     "text": "Break up their formation. Willard's civilian decks are still occupied.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "e79865c1c65515599e60.mp3": {
     "engine": "qwen3-tts",
@@ -300,9 +320,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "8b89cb121d5c5d742d41.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2341063442,
+    "speaker": "Freeport survivor",
     "text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
   },
   "2ce89e5e0aa67ba6d907.mp3": {
     "engine": "qwen3-tts",
@@ -345,9 +370,14 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "556bcdee3ebc39d695b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1433128430,
+    "speaker": "Tobin",
     "text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
   },
   "3bab4caf79d6a8d2c320.mp3": {
     "engine": "qwen3-tts",
@@ -370,9 +400,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c271b28ebbdd47d1e7ba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3262231182,
+    "speaker": "Van Esch",
     "text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
   },
   "32d70304eeedd344e67e.mp3": {
     "engine": "qwen3-tts",
@@ -385,9 +420,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "44e8e12395cda07e9290.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1156112675,
+    "speaker": "Mara Senet",
     "text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "6312e19d8c41fd7fe4b0.mp3": {
     "engine": "qwen3-tts",
@@ -400,9 +440,14 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "f0c7daf4554c8cdd7785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4039629556,
+    "speaker": "Mara Senet",
     "text": "I photographed that stone before it was stolen. The markings have changed since I last saw it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "2f8e80116f2dc39d20f1.mp3": {
     "engine": "qwen3-tts",
@@ -425,9 +470,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "4e08aa6823211009f8b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1309190760,
+    "speaker": "Mara Senet",
     "text": "My notes are aboard. Give me room to turn. She was built for digging equipment.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "680aa78033380be90a28.mp3": {
     "engine": "qwen3-tts",
@@ -440,9 +490,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "246f15016d7f643e4761.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 611259649,
+    "speaker": "Denny Hollis",
     "text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   },
   "1c56c8133ad825900f7f.mp3": {
     "engine": "qwen3-tts",
@@ -455,14 +510,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "6348657aa9ea3455bd51.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1665688954,
+    "speaker": "Denny Hollis",
     "text": "Now you're getting the hang of Greenwater.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   },
   "90e6a3653cd49e82e63d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2431034213,
+    "speaker": "Rowan Quill",
     "text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   },
   "7596318cd4d9d05398b5.mp3": {
     "engine": "qwen3-tts",
@@ -475,14 +540,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "cde615535ff68ea17e87.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3454408019,
+    "speaker": "Rowan Quill",
     "text": "For that we need a man called Krell.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   },
   "18b554ac45c02c4e113e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 414536876,
+    "speaker": "Denny Hollis",
     "text": "Fly clean through each marker. Miss a ring and the clock keeps running.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   },
   "f9a1b5c9d0d18a5bb8d0.mp3": {
     "engine": "qwen3-tts",
@@ -495,14 +570,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ef88b9219b0783b8c5e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4018714913,
+    "speaker": "Rowan Quill",
     "text": "If Mara's alive, she can explain why I've had to change my name twice this month.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   },
   "7a515fa65c4a45f11c9d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2052153254,
+    "speaker": "Tobin",
     "text": "I still have friends who'll launch on a night's notice. Don't look so surprised, Elias. You were never my only bad influence.",
-    "voice": "Samantha",
-    "rate": 180
+    "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
+    "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
   },
   "313be44561994edf2f43.mp3": {
     "engine": "qwen3-tts",
@@ -515,14 +600,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "de49e1a8940565bf2ed9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3729383848,
+    "speaker": "Rowan Quill",
     "text": "With my life. Which, I appreciate, includes yours at the moment.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   },
   "1ca1100d2c8eacc7a41a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 480317453,
+    "speaker": "Krell",
     "text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7bdebf88b5310c47fbbcac7331c376ac270c229842fab0b939f2ed26ad6ca084",
+    "reference_text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast."
   },
   "393a3e25484c0afb4b2f.mp3": {
     "engine": "qwen3-tts",
@@ -535,9 +630,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "2b095348fc0012b86f4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 722031432,
+    "speaker": "Hasumi",
     "text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "dab0545900428276d27f.mp3": {
     "engine": "qwen3-tts",
@@ -550,19 +650,34 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "aad54a88b8232ce7f9a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2866104968,
+    "speaker": "Shear One",
     "text": "Keep your wing close to our guide. The safe route through the gas is narrow.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
   },
   "cb6ec6e8398c79ef18e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3413034728,
+    "speaker": "Krell",
     "text": "You have my clearance. We'll keep the scientists and their work safe here.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7bdebf88b5310c47fbbcac7331c376ac270c229842fab0b939f2ed26ad6ca084",
+    "reference_text": "The Tome belongs to Jade Compact. I've asked Lord Hasumi to meet you on Azure Coast."
   },
   "1ab55ad46670b3704087.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 448092884,
+    "speaker": "Onda",
     "text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "60693e307407ec157bdc.mp3": {
     "engine": "qwen3-tts",
@@ -575,14 +690,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d6b5a2407e922c908f9d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3602227776,
+    "speaker": "Onda",
     "text": "Respectable people seldom look for us in a respectable place.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "5ccfe7463c223138862e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1557129030,
+    "speaker": "Onda",
     "text": "The governor's cases were aboard. The governor and the Tome were not.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "4742b9783b0d0394ee67.mp3": {
     "engine": "qwen3-tts",
@@ -595,14 +720,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "3b0f6aec061aaed6fc26.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 990866156,
+    "speaker": "Onda",
     "text": "Home. My men have found him at the Arch.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "ac5a2bc13ee9a64d4e86.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2891590593,
+    "speaker": "Onda",
     "text": "The transport needs to leave in one piece. Give our boarding party a corridor.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "0f61ccbe48092bd5c904.mp3": {
     "engine": "qwen3-tts",
@@ -615,14 +750,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "11f04f58d78a55da417d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 300961624,
+    "speaker": "Onda",
     "text": "We've taken the bridge. Set course for the Kyoto passage.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "44d486fbc066a0edfd1f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1154778875,
+    "speaker": "Onda",
     "text": "Four generators feed the entrance shield. If I draw the battleship's eye, will you open the door?",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "fced17c1a6a8c6ddca0b.mp3": {
     "engine": "qwen3-tts",
@@ -635,14 +780,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2b1a0d6f62a08427128e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 723127663,
+    "speaker": "Onda",
     "text": "It is.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "bc5a4f3e240b7b391500.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3160035134,
+    "speaker": "Hasumi",
     "text": "Onda gave you the Tome and stayed when Takase rose again. Remember him when you open it.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "93ff5b88869e3776a9ac.mp3": {
     "engine": "qwen3-tts",
@@ -655,34 +810,64 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "893666c20e7917cde977.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2302043842,
+    "speaker": "Hasumi",
     "text": "We call them The Choir. Someone in Iron Directorate knows how far they have reached.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "3e2c485d13cd85a2da17.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1043089501,
+    "speaker": "Onda",
     "text": "Ryuku's wing is in position. Take the scouts before they can box us in.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "7d3a5cf335a19a012ecd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2100976883,
+    "speaker": "Onda",
     "text": "The shield feeds are exposed around the entrance. Hit each one.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   },
   "8c58e6df97194e43c36c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2354636511,
+    "speaker": "Hasumi",
     "text": "The barrier is down. I can reach the governor's chambers from the docking bay.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "f8fc2d8fc733fdb197e3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4177276303,
+    "speaker": "Hasumi",
     "text": "We crossed a fleet in Veil-13 to reach this man. I hope you like his answer.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
   "bda47f77907c1333efa7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3181674359,
+    "speaker": "von Kessel",
     "text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
   },
   "d44e6d293b9c9878835c.mp3": {
     "engine": "qwen3-tts",
@@ -695,9 +880,14 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "30afb633169889d52ff2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 816821811,
+    "speaker": "Orrel",
     "text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "0f1e0f1e157bae0d86ff.mp3": {
     "engine": "qwen3-tts",
@@ -710,19 +900,34 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "e6d6d3658ef22126c367.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3872838501,
+    "speaker": "Orrel",
     "text": "Use it while you can. We need to go back for your president.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "e9d87b7607a290e9e686.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3923278710,
+    "speaker": "von Kessel",
     "text": "Juniper Rest's behind us. The Bruchsal pilots know the gap in the mines.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
   },
   "fdb12771a21667200451.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4256245617,
+    "speaker": "von Kessel",
     "text": "Those hulls in the yard. Get me a scan before they can move them.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
   },
   "c76a6371c31863433c6e.mp3": {
     "engine": "qwen3-tts",
@@ -735,9 +940,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "41918d036743cc610b78.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1100057859,
+    "speaker": "Orrel",
     "text": "You're looking at empty space because our ship is cloaked. Hold your course.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "4984ef1b096a594526d6.mp3": {
     "engine": "qwen3-tts",
@@ -750,9 +960,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "666dc55f3f7e582698c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1718469983,
+    "speaker": "Strider",
     "text": "They'd tear down their own flag to get at Ivers. Let's get her out before they do.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "af6181a84dfbfc9f3d96.mp3": {
     "engine": "qwen3-tts",
@@ -775,14 +990,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "0c8b82e8e85ed7fe6647.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 210469608,
+    "speaker": "President Ivers",
     "text": "He gave me his seat at the table. I intend to use it.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
   },
   "9f27ee09d454d01511ff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2670194185,
+    "speaker": "Orrel",
     "text": "We have the president. Now we find out what this artifact can do.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "9066faf83256d65209ce.mp3": {
     "engine": "qwen3-tts",
@@ -795,9 +1020,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "03232a20a20ac9aafd53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 52636192,
+    "speaker": "Strider",
     "text": "Kade's breaking the gate lock. Put yourself between her and those guns.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "667a25a6a6ec337208c5.mp3": {
     "engine": "qwen3-tts",
@@ -810,19 +1040,34 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "193fe5f0d32c80dd4554.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 423618032,
+    "speaker": "Strider",
     "text": "Keep going. My ship will clear the gate. See the president home.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   },
   "427bb0f6467a042377df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1115402486,
+    "speaker": "Mara Senet",
     "text": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "ad9818115293b6539361.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2912426001,
+    "speaker": "Orrel",
     "text": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "32cf041cbb2b57c22a8f.mp3": {
     "engine": "qwen3-tts",
@@ -835,14 +1080,24 @@
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
   "f229093625bff165c697.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4062775606,
+    "speaker": "Rowan Quill",
     "text": "The map extends beyond Meridian. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   },
   "f94895536d3947031f3f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4182283603,
+    "speaker": "Mara Senet",
     "text": "Changing the flow through the network could draw the The Choir away. We have to reach its control point.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "a21fccea963499ff1cda.mp3": {
     "engine": "qwen3-tts",
@@ -885,19 +1140,34 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "dd14e38e9cbee0c170e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3709133710,
+    "speaker": "von Kessel",
     "text": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
   },
   "a41e75e692af3fc93950.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2753459686,
+    "speaker": "Orrel",
     "text": "Order ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "0637cb163339680e50c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 104319766,
+    "speaker": "Mara Senet",
     "text": "When you get inside the sphere, don't look for the horizon. Look for the city and the shield feeds around it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "d4ee46c17ecc958fcbd7.mp3": {
     "engine": "qwen3-tts",
@@ -930,14 +1200,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "fd365b588d12e48f0e16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4248197976,
+    "speaker": "President Ivers",
     "text": "Concord awards Elias Rook the Lone Star. His record, along with the records of those who stood with him, is cleared.",
-    "voice": "Karen",
-    "rate": 180
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
   },
   "eed4f0c7bfd11aeb3937.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4006932679,
+    "speaker": "Orrel",
     "text": "I'll need someone in Concord who can tell me what the official reports leave out. You know where to find me.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "dfb0a93e8eab9d70217e.mp3": {
     "engine": "qwen3-tts",
@@ -950,9 +1230,14 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "5ed2ccf780ba679948d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1590873335,
+    "speaker": "Orrel",
     "text": "Form up on the battleship. We need time to get the last transport off the ground.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "7305dd1186efadfe6e93.mp3": {
     "engine": "qwen3-tts",
@@ -975,14 +1260,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "eab07a380ba29d61864c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3937434168,
+    "speaker": "Orrel",
     "text": "We have the fleet's attention. Open the city shield while they're looking our way.",
-    "voice": "Daniel",
-    "rate": 180
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
   },
   "74ee1888f77d1bb5fc86.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1961760904,
+    "speaker": "Mara Senet",
     "text": "The network is reading you. Take the ship close enough for the artifact to answer.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
   },
   "5aa5ed4ba1df1d3f7824.mp3": {
     "engine": "qwen3-tts",
@@ -1015,9 +1310,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "445a9c9b6b3a30bb0dfc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1146789019,
+    "speaker": "Kojo Vale",
     "text": "Hear the minute where the beacon goes quiet? That's where my ship used to be.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "327afe19ee0e42b5a9ae.mp3": {
     "engine": "qwen3-tts",
@@ -1030,9 +1330,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "1ac84a37f45eaa48f212.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 449333815,
+    "speaker": "Kojo Vale",
     "text": "Twenty-seven more. Nobody at the claims desk wants to hear that part.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "1645097f1d62f03ea234.mp3": {
     "engine": "qwen3-tts",
@@ -1055,14 +1360,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "95c1b4886b473eb1ea60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2512499848,
+    "speaker": "Kojo Vale",
     "text": "Ah, there you are. First round's on whoever declared me dead.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "88abd14073d083ff0cc2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2292961600,
+    "speaker": "Kojo Vale",
     "text": "She's forty-three years old. She rattles at eighty. If you see a blue flame, that's normal.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "1663897d07ca8c25d148.mp3": {
     "engine": "qwen3-tts",
@@ -1075,19 +1390,34 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "f01e8759709b3371c744.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4028532569,
+    "speaker": "Kojo Vale",
     "text": "Ada will tell you. Loudly.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "b8d2c140b867bdb37827.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3100819776,
+    "speaker": "Ada Linn",
     "text": "That's what he pays me for.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "ccebf47fe4c5426741c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3438015615,
+    "speaker": "Ada Linn",
     "text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "748f9c892ee4bc304da8.mp3": {
     "engine": "qwen3-tts",
@@ -1100,44 +1430,84 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "e6271ad866c897642faf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3861322456,
+    "speaker": "Ada Linn",
     "text": "Give me the pieces of the claim buoy. I used to mend those things.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "80d799fd8a482180306b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2161613309,
+    "speaker": "Kojo Vale",
     "text": "Hold close. At this speed you could walk alongside and sell us a paper.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "9fb509ec27539a79abb3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2679441900,
+    "speaker": "Ada Linn",
     "text": "Company on the port side. They've painted over their tail numbers.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "8c279ad49afdd23326c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2351405780,
+    "speaker": "Kojo Vale",
     "text": "All hands accounted for. I keep a pencil list now.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "9b9336bd306510e5fb53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2610116285,
+    "speaker": "Ada Linn",
     "text": "People think the orange paint means danger. It means the memory inside survives a furnace.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "671791951c6c6f1522f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1729597845,
+    "speaker": "Kojo Vale",
     "text": "You might have mentioned that before I spent my morning in a scrapyard with a teaspoon.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "f1a94c4bcabffef1a478.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4054404171,
+    "speaker": "Ada Linn",
     "text": "I enjoyed your photographs.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "1a291f3ca6a60fdf5444.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 438902588,
+    "speaker": "Ada Linn",
     "text": "Underwriter's stamp, Crownwell. Twenty-eight ships sold as one lot.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "aca56aa11b19f49570f7.mp3": {
     "engine": "qwen3-tts",
@@ -1150,19 +1520,34 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "7a9b9f86d377841dc9cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2057019270,
+    "speaker": "Ada Linn",
     "text": "Six hours before they left port.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "22f0c5568ea4fd41227d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 586204502,
+    "speaker": "Ada Linn",
     "text": "Look for a second pulse under the first. The casing's still spinning.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "cb6de3c7d367a64bd190.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3412976583,
+    "speaker": "Ada Linn",
     "text": "Bring me both halves. The stamp lives in one and its time of issue in the other.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "2cd5650df33309c472d4.mp3": {
     "engine": "qwen3-tts",
@@ -1175,9 +1560,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "d9db5552c856ee645a4f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3655030098,
+    "speaker": "Marta Yarrow",
     "text": "If you're here about the convoy, you've been quoted the wrong price.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "38d96d060e673db7c51a.mp3": {
     "engine": "qwen3-tts",
@@ -1190,24 +1580,44 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "80140794d593a4052076.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2148796308,
+    "speaker": "Marta Yarrow",
     "text": "Then you have the wrong building. We only count things you can insure.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "65e0b5aa4386658e85b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1709225386,
+    "speaker": "Kojo Vale",
     "text": "Lot number seven includes an infirmary launch. My niece was working the night it sailed.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "0e7c7ed6b612524413aa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 243039958,
+    "speaker": "Marta Yarrow",
     "text": "Ask him what route he filed for that launch.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "015abdcd64c74431ce66.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 22724045,
+    "speaker": "Kojo Vale",
     "text": "Greyhaven. I filed Greyhaven. And I wasn't the only one who lied that day.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "1b93fc6347fad3af851c.mp3": {
     "engine": "qwen3-tts",
@@ -1220,34 +1630,64 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "2b1bc012d48f434e0afc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 723238930,
+    "speaker": "Kojo Vale",
     "text": "Those cutters have the same blank tails as the ones in Red Mesa.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "e028d87c6eb7a1b691ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3760773244,
+    "speaker": "Ada Linn",
     "text": "The receipt survived in its courier case. Bring it aboard.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "8e76e49886088fb90f8e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2390156440,
+    "speaker": "Kojo Vale",
     "text": "The heat went out in a workers' block. Our insurer wouldn't cover an evacuation without an inspector.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "4174e6adbeb950f057db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1098180269,
+    "speaker": "Ada Linn",
     "text": "The inspector came on Tuesday. It froze on Friday.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "6d331f9ee01a026755bc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1832066974,
+    "speaker": "Kojo Vale",
     "text": "So we put the families down as spare pump assemblies. Half the freight rate.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "4d2642e84482f85da6f4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1294353128,
+    "speaker": "Ada Linn",
     "text": "All twenty-eight ships were carrying people off the books.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "0e9449c077cdd5d30a94.mp3": {
     "engine": "qwen3-tts",
@@ -1260,29 +1700,54 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "99341f5f2d8c42853081.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2570329951,
+    "speaker": "Kojo Vale",
     "text": "The night shift kept its own. Paper, pencil, thumbprints. Ask for Ena in Scholar\u2019s Reach.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "726370273cadb2feadde.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1919119399,
+    "speaker": "Kojo Vale",
     "text": "Follow the freighter. We haven't flown this run in daylight before.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "87c9a5a698ad4d904c4b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2278139302,
+    "speaker": "Ada Linn",
     "text": "I used to tap the housing twice for luck. You'll hear it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "40e35f9388bbff211975.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1088642963,
+    "speaker": "Kojo Vale",
     "text": "If I get called to answer for the paperwork, fair enough. First we bring them back.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "e006e5f1537003e9a6de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3758548465,
+    "speaker": "Ena Senda",
     "text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "a9105999999537e78324.mp3": {
     "engine": "qwen3-tts",
@@ -1295,44 +1760,84 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2bcfc442eb9846ac6818.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 735036482,
+    "speaker": "Ena Senda",
     "text": "No. But a loose plate on Vale's infirmary launch plays a perfectly awful B.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "a368329f8c8c3c4bc65a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2741514911,
+    "speaker": "Ena Senda",
     "text": "There. One bad note all the way through the gate to Jade Compact. They're under their own power.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "70ee01db37cae61dc37b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1894646235,
+    "speaker": "Kojo Vale",
     "text": "Play it once more.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "80fcb2b0d80b10f33f9a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2164044464,
+    "speaker": "Ena Senda",
     "text": "I've sent you the recording, Captain.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "8d64dfcb4add939cc122.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2372198347,
+    "speaker": "Ena Senda",
     "text": "Three recordings make a bearing. Two make a very convincing guess.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "4a8b079cab6ff274eed0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1250625436,
+    "speaker": "Ena Senda",
     "text": "Now give me a note whose source we actually know.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "1cfb94ace55a38c6e00a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 486249644,
+    "speaker": "Ena Senda",
     "text": "They're trying to make the whole observatory go quiet.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "a845bb1441c03d547b97.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2823142164,
+    "speaker": "Ena Senda",
     "text": "The tender's pilot is my brother. We haven't spoken in nine years.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "5cb09e189fbf2e9b0b5b.mp3": {
     "engine": "qwen3-tts",
@@ -1345,14 +1850,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "3806ff6e84b5c120fcd4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 939982702,
+    "speaker": "Ena Senda",
     "text": "I rang twice, waited, then rang again. We grew up with one bedroom door.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "d9f1099bed715f4cdfd4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3656452507,
+    "speaker": "Ena Senda",
     "text": "The infirmary launch flashed a quarantine code. Customs sent the whole convoy to Azure Coast.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "e60d09cb7e3d2bda1d0d.mp3": {
     "engine": "qwen3-tts",
@@ -1365,9 +1880,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "74f0734041113361fe6a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1961915200,
+    "speaker": "Ena Senda",
     "text": "They had the coordinates. Nobody ever ordered a medical team.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "87a3e45394e69bdc80e6.mp3": {
     "engine": "qwen3-tts",
@@ -1380,19 +1900,34 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "23f6b6920a3f866cc170.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 603371154,
+    "speaker": "Ena Senda",
     "text": "Easy on the throttle. My brother gets seasick in his own ship.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "25f7e6338200de4561de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 637003315,
+    "speaker": "Kojo Vale",
     "text": "The tender's in the clear. I've saved her a berth.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "413a03bded2bf2a6b034.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1094321085,
+    "speaker": "Kojo Vale",
     "text": "My niece's name is Nell. I don't think I've said it out loud to you.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "6faeffe8fb7962b06b37.mp3": {
     "engine": "qwen3-tts",
@@ -1405,14 +1940,24 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "0dcb7a66a719729c81fb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 231438950,
+    "speaker": "Kojo Vale",
     "text": "She writes a seven with two crossbars. Her mother does it too.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "b40a5c2e280f32939f9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3020577838,
+    "speaker": "Kojo Vale",
     "text": "Seventy-seven. Look at all four little crossbars.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "003d5c90df10c5c33180.mp3": {
     "engine": "qwen3-tts",
@@ -1425,29 +1970,54 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9936d34a39079b41d879.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2570507082,
+    "speaker": "Kojo Vale",
     "text": "Of course she did. Always was the first sensible one in the family.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "c8432b50614453b220d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3359845200,
+    "speaker": "Ada Linn",
     "text": "No pressure signatures. The berths are cold. Try the emergency recorder.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "cddf1f7dd6dacb88974c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3453951869,
+    "speaker": "Kojo Vale",
     "text": "Get the cases with the yellow handles. That's where crews keep written orders.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "4ba76c38ecf59aed36a1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1269263416,
+    "speaker": "Ena Senda",
     "text": "I can read the carbon impressions if the sheets got wet.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "affcd8c2f2a31bf27042.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2952583362,
+    "speaker": "Marta Yarrow",
     "text": "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "7df6c6a4dde3114d16cb.mp3": {
     "engine": "qwen3-tts",
@@ -1460,14 +2030,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ebc14ad5347b3b8c7c3a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3955313365,
+    "speaker": "Marta Yarrow",
     "text": "Take that to a hearing. See how long a hearing takes.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "d9ad6a461dbd47a75424.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3652020806,
+    "speaker": "Ena Senda",
     "text": "Yarrow guaranteed the freight personally. If the ships stayed missing, the auction covered her bond.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "18f315a6ab78691a0997.mp3": {
     "engine": "qwen3-tts",
@@ -1490,24 +2070,44 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "ed19af553a81ad491b1d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3977883477,
+    "speaker": "Ada Linn",
     "text": "The courier can open the archive for exactly one bearer. Stay with it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "77834aaef444dd7cef08.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2005093038,
+    "speaker": "Kojo Vale",
     "text": "Four armed arguments coming your way. The courier still needs a berth.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "5807d5d508ab4f5368bf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1476908501,
+    "speaker": "Ada Linn",
     "text": "The courier's dropped the seal for you. Get it before anybody bids on it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "18a22bcb0c3427e7fbbe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 413281227,
+    "speaker": "Ada Linn",
     "text": "We can send it to the authorities or we can send it to everyone.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "58eead050da4e50395cd.mp3": {
     "engine": "qwen3-tts",
@@ -1520,29 +2120,54 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "f536b11af2ee19cec5cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4114002202,
+    "speaker": "Ada Linn",
     "text": "Good. Saves us sending it twice.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "ea4f329df7ebe79b038d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3931058845,
+    "speaker": "Kojo Vale",
     "text": "Thirty-one replies. Then sixty. People asking if someone's seen a husband or a sister.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "3f7288f2b9121390ceab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1064470770,
+    "speaker": "Ena Senda",
     "text": "There's a reply from the launch itself. The ship can hear us. Can you hear her?",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "b20554fe9af43d8612b3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2986693886,
+    "speaker": "Kojo Vale",
     "text": "I can. Nell says their water plant is down.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "772e09efd8a55473ae48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1999505903,
+    "speaker": "Ena Senda",
     "text": "It'll ask for an owner. Give it the courier seal.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "3da8e0b977e1081c9b83.mp3": {
     "engine": "qwen3-tts",
@@ -1555,49 +2180,94 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "9d243cc1a452db165432.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2636397761,
+    "speaker": "Ada Linn",
     "text": "Get that transmission copy into a station log where a clerk can sign for it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "b40f4c797cc02f798e61.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3020901497,
+    "speaker": "Kojo Vale",
     "text": "Last time I came this far out, the locals bought our spare ice, then tried to sell it back as tea.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "7d97596ec7cb9ed48fb8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2107070830,
+    "speaker": "Ena Senda",
     "text": "They answered the distress call in four minutes. Crownwell is still asking which form we filed.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "8167f8dee99473709928.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2171074782,
+    "speaker": "Kojo Vale",
     "text": "I'll buy the tea.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "4e08bbe1eb10166fb987.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1309195233,
+    "speaker": "Ena Senda",
     "text": "Water plant's running. And I've finally got the refuge on a clear channel.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "586e9f84e155eb0d4300.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1483644804,
+    "speaker": "Kojo Vale",
     "text": "Tell them Second Shift is coming to tow them home.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "314823acf47889a02403.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 826811308,
+    "speaker": "Ena Senda",
     "text": "They've sent a reply. 'Bring cups.'",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "275f7a0681de428935ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 660568582,
+    "speaker": "Ada Linn",
     "text": "Look for the pressure cylinders. We can build the rest out of what we've got.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "2260291b1f0cf47be678.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 576727323,
+    "speaker": "Kojo Vale",
     "text": "Cargo secured. Keep pace with the tender until she clears the ice.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "716ab7efd9a7c21ae483.mp3": {
     "engine": "qwen3-tts",
@@ -1610,9 +2280,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "06af4a7ea1a0543716e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 112151166,
+    "speaker": "Marta Yarrow",
     "text": "I can pay to keep them fed. I can replace their ships. If they come back, every claim I've settled gets reopened.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "9152d9b999021e61df71.mp3": {
     "engine": "qwen3-tts",
@@ -1625,24 +2300,44 @@
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2e920b3ab5e9e8132173.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 781323066,
+    "speaker": "Marta Yarrow",
     "text": "It is. My husband is on one of those ships. Ask him who lent me the money.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "589afd1b9eb44a05b85c75ce8606d26a50ab459d3d936f2518e5dc9194814bf1",
+    "reference_text": "If you're here about the convoy, you've been quoted the wrong price."
   },
   "4df758bebbfafd9937a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1308055742,
+    "speaker": "Kojo Vale",
     "text": "We'll give him a seat at the hearing too.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "7b37eb89e69b8f90821b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2067262345,
+    "speaker": "Ada Linn",
     "text": "All twenty-eight through. They're coming into Frostline in two columns, like they practiced it.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "42425a9652c00aaeac38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1111644822,
+    "speaker": "Kojo Vale",
     "text": "They've had quite a lot of time to practice.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "94342c168da2afd7a75e.mp3": {
     "engine": "qwen3-tts",
@@ -1655,9 +2350,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "6072665cb75d6628a40b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1618110044,
+    "speaker": "Ena Senda",
     "text": "Nell's little B is in there. Put the scanner on the beacon.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "27d2a2a73ecd2a76d1c4.mp3": {
     "engine": "qwen3-tts",
@@ -1670,9 +2370,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "4b47b7b46df3b3e15d1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1262991284,
+    "speaker": "Kojo Vale",
     "text": "First ship's underway. Stay on her wing. The rest will follow.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "51e813b4f10a150dbb99.mp3": {
     "engine": "qwen3-tts",
@@ -1685,24 +2390,44 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "194fdab8f5d0a673956c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 424663736,
+    "speaker": "Kojo Vale",
     "text": "Tell him we'll unload the tea first. That'll give him time to think.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "028b2a04490d44a045f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 42674692,
+    "speaker": "Ena Senda",
     "text": "One more thing, pilot. Turn your receiver up. They want to hear their names when they're called.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "09bca44145e834faf500.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 163357761,
+    "speaker": "Ada Linn",
     "text": "Twenty-eight hulls. Six hundred and nineteen people. One passenger added during the crossing.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "f0042ac9fc53d2076883.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4026804937,
+    "speaker": "Ena Senda",
     "text": "The entry says 'Baby'. Is that enough for the register?",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "9790af127ab887218217eb0fdd153f3c83e3160e0f41c04aa5046adc3c58e045",
+    "reference_text": "Every jump gate sings a little flat. Scholar\u2019s Reach is a third of a tone low. My students hate it."
   },
   "749bd80b620bf8815047.mp3": {
     "engine": "qwen3-tts",
@@ -1715,9 +2440,14 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "790c56febb319c728db8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2030851838,
+    "speaker": "Kojo Vale",
     "text": "Rook. Hearth. Two drinks, whenever it's convenient.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "7badeda59624c63ad278.mp3": {
     "engine": "qwen3-tts",
@@ -1730,14 +2460,24 @@
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
   "c973833fbbccd4c12981.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3379790655,
+    "speaker": "Kojo Vale",
     "text": "Second Shift to all ships. Come across in your own time. We're all getting counted.",
-    "voice": "Rishi",
-    "rate": 180
+    "reference_sha256": "de686c67452ee85f2d54561fef310ef0b0a8b99097d959446ad4afd434279bbf",
+    "reference_text": "Hear the minute where the beacon goes quiet? That's where my ship used to be."
   },
   "56d229e63de0c7c82928.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1456613862,
+    "speaker": "Ada Linn",
     "text": "That's the new clock. Let's see if it'll keep an honest minute.",
-    "voice": "Moira",
-    "rate": 180
+    "reference_sha256": "7b65f48d0fe2ee4bdf43faed356e1ea43937169143e2728af598670a782498f6",
+    "reference_text": "Our cargo was marked abandoned before the first shot. Somebody bought the salvage rights in advance."
   },
   "f21f9081441a2b701756.mp3": {
     "engine": "qwen3-tts",
@@ -1760,14 +2500,24 @@
     "reference_text": "Incoming missile. Deploy countermeasures."
   },
   "a2512370e75e80d25809.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2723226480,
+    "speaker": "Lane control",
     "text": "Lane coupling confirmed. Maintain formation.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   },
   "352b205d2ea1802836ae.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 892018781,
+    "speaker": "Lane control",
     "text": "Lane release confirmed. You have the controls.",
-    "voice": "Tessa",
-    "rate": 180
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   },
   "71c50c8b83b13d55a1d2.mp3": {
     "engine": "qwen3-tts",

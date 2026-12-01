@@ -268,7 +268,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Default to prerecorded audio; leave missing lines captioned without synthetic fallback.
 - [x] Provide an explicit device-voice fallback option and test actual recorded audio from Options.
-- [ ] Review Qwen cast auditions, generate consistent production takes and replace the macOS previews.
+- [x] Generate reference-based Qwen takes for all 254 catalog lines and replace the macOS previews.
+- [ ] Review cast acting, pronunciation and consistency by listening.
 
 ## Qwen recorded cast
 
@@ -276,6 +277,6 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Validate speaker/text identity, playable durations and basic pacing before import.
 - [x] Add a listening page for installed recordings.
 - [ ] Listen to the installed cast in isolation and in game; correct acting/pronunciation issues.
-- [ ] Replace the remaining 150 system-voice previews.
+- [x] Replace the remaining 150 system-voice previews.
 - [x] Generate and back up distinct references for the remaining 20 character/radio identities.
-- [ ] Finish and validate the remaining 150-line recording batch, then install it for review.
+- [x] Finish and validate the remaining 150-line recording batch, then install it for review.

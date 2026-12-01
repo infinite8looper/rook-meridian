@@ -42,7 +42,7 @@ npm test
 npm run build
 ```
 
-The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the installed bank now contains 104 Qwen3 takes and 150 system-voice previews. Transport tests use mocked PCM and are not an inference-quality test.
+The preview recorder preserves takes whose metadata identifies a production engine. Keep the canonical key and hashed filename unchanged. Do not bundle the inference environment or checkpoint with the site: GitHub Pages serves the finished MP3 files without a runtime TTS server. No Breeze audio has yet been generated or auditioned; the installed bank now contains 254 Qwen3 takes across 24 identities, with no system-voice previews remaining. Transport tests use mocked PCM and are not an inference-quality test.
 
 When enabled, browser speech uses each character's preferred voice when available, otherwise a stable selection from the available English voices. Distinct voices depend on the device's installed voice inventory.
 
@@ -50,7 +50,7 @@ Suggested direction: Rook is thoughtful and understated; Kade is clear and decis
 
 ## Qwen3 cast auditions on Apple Silicon
 
-The shipped system voices are placeholders. `scripts/audition-voices.py` generates four **candidate** voices locally with Qwen3-TTS VoiceDesign and builds an HTML comparison against the corresponding shipped preview recordings. It does not replace game assets or call a paid service.
+The former system voices are retained only in audition comparisons. `scripts/audition-voices.py` generates four **candidate** voices locally with Qwen3-TTS VoiceDesign and builds an HTML comparison against the corresponding shipped preview recordings. It does not replace game assets or call a paid service.
 
 ```sh
 uv venv --python 3.12 /tmp/rook-voice-env
@@ -88,6 +88,6 @@ The first command validates the whole batch and prints its plan without changing
 
 The full four-character batch is installed on the expansion branch: 24 Rook, 61 Kade, 16 Ward and 3 ship-computer takes. [Review all installed takes](voice-review.html). Every imported file passed identity/text matching, playable-duration and basic pacing checks. Acting, pronunciation, consistency and in-game timing still require listening review; these recordings are provisional.
 
-Supporting cast references are available in [supporting-cast/index.html](voice-auditions/supporting-cast/index.html). Twenty additional identities have distinct voice directions, seeds and reusable synthetic recordings. Use `--references docs/voice-auditions/supporting-cast` when recording those roles. Their 150 catalog lines are being generated separately from the installed 104-line principal cast; generated reference voices alone do not establish listening approval or complete production coverage.
+Supporting cast references are available in [supporting-cast/index.html](voice-auditions/supporting-cast/index.html). Twenty additional identities have distinct voice directions, seeds and reusable synthetic recordings. Use `--references docs/voice-auditions/supporting-cast` when recording those roles. Their 150 catalog lines are now generated and installed alongside the 104 principal-cast recordings, completing all 254 current catalog entries. All imported recordings passed speaker/text matching, playable-duration and basic pacing checks. Listening approval remains pending; full catalog coverage does not establish performance quality.
 
-`node scripts/voice-review.cjs` rebuilds the installed-bank listening page and reports reference-based, preview and missing clip counts directly from catalog/provenance files.
+`node scripts/voice-review.cjs` rebuilds the installed-bank listening page and reports reference-based, preview and missing clip counts directly from catalog/provenance files. The page supports character/dialogue search and pauses the previous clip when another starts.

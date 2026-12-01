@@ -48,11 +48,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
-- Procedural engine, combat, and music audio; 254 recorded dialogue clips (104 Qwen3 takes and 150 system-voice previews); optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 254 prerecorded Qwen3 dialogue clips across 24 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-Rook, Kade, Ward and ship-computer dialogue now uses 104 prerecorded Qwen3 takes on the expansion branch. The other 150 recordings remain macOS previews; listening review is still pending. [Review installed voices](docs/voice-review.html). An offline Breeze TTS 2 recording tool prepares character-specific candidates using reusable reference voices; see [voice production](docs/VOICE-PRODUCTION.md) for setup, licensing and replacing preview takes. Playback is prerecorded-only by default. Optional browser fallback voices vary by device.
+All 254 catalog lines now use prerecorded, reference-based Qwen3 takes on the expansion branch. Each of the 24 identities has a reusable synthetic voice reference. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
