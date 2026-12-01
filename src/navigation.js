@@ -131,6 +131,7 @@ function maneuver(kind,e=target(),keepCourse=false){
 }
 function manualFlight(){flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f){let delta=V.sub(auto.pos,f.pos),d=V.len(delta),forward=V.unit(delta),best=null,bestAlong=Infinity;
+ const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  for(const e of world){if(e===auto||e.dead||!['rock','planet','station'].includes(e.kind))continue;let rel=V.sub(e.pos,f.pos),along=V.dot(rel,forward),margin=e.r+Math.min(60,16+f.speed*.13);if(along<0||along>Math.min(780,d)||along>bestAlong)continue;let offset=V.sub(rel,V.mul(forward,along)),l=V.len(offset);if(l>=margin)continue;let side=l>2?V.mul(offset,-1/l):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));best=V.add(e.pos,V.mul(side,margin+26));bestAlong=along}
  return best
 }

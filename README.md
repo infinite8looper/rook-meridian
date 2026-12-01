@@ -49,11 +49,11 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
-- Procedural engine, combat, and music audio; 1,182 prerecorded Qwen3 dialogue clips across 49 character/radio identities; optional device speech fallback for other lines.
+- Procedural engine, combat, and music audio; 1,238 prerecorded Qwen3 dialogue clips across 49 character/radio identities; optional device speech fallback for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
-The 1,182 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 49 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
+The 1,238 lines in the recording catalog have prerecorded Qwen3 takes. Switching tabs during a station conversation pauses the line. Returning resumes it at the same word. Each of the 49 identities has a reusable synthetic voice reference. The Hearth bar and equipment conversations use the newer conversational Rook and Kade references. No system-voice previews remain in the installed bank; acting, pronunciation and in-game timing still need listening review. [Search and listen to the installed voices](docs/voice-review.html). See [voice production](docs/VOICE-PRODUCTION.md) for offline recording and replacing individual takes. GitHub Pages serves finished MP3s; no inference model or server is needed during play. Playback is prerecorded-only by default, with device speech available as an explicit option.
 
 Beam weapons are sold by equipment dealers: **Sunline**, **Ionshear**, **Violet Lance**, and **Quarry** each have three classes. Greenwater dealers also carry the class 3 **Parting Saw**. Buy a weapon, then mount it from your equipment inventory. Use **B** near cargo or wrecks to tractor salvage; **Pilot log** retains artifact discoveries after sale.
 
@@ -61,7 +61,7 @@ In **The Hollow Choir**, start at the Hearth arrivals bar. Ask Kade about Lonner
 
 **Ashby** starts with an invitation to the Hearth arrivals bar. You can fly there from Foundry or take local contracts first. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Fly to the Red Mesa gate with Ward and take up the customs watch beside the trade lane. Select arriving ships and press **O** within 700 m to inspect cargo and papers. When Ward gives the order, follow the gray fighter and fire from behind to disable its drive. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the lane to Verdant Reach, cover its life-support sections against two flights of raiders, and listen for the tug crew’s tracker coordinates. Shadow the tagged Marram through the Brasswater field to a second freighter. Four pickets cover the transfer. When the border wing arrives and Ashby breaks away, follow his Lurcher to the jump hole or interrupt his cruise drive. Tractor his ejection pod from the spot where his ship goes down. A live prisoner pod occupies one cargo unit. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. At the border, wait for control to match Ashby’s beacon to your docket. Kade changes the rendezvous to Slate Reach Command. Take the first lane to Juniper Reach and fight alongside two patrol sections when Ashby’s old associates come for him. The next lane takes you to the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth.
 
-The original-inspired campaign has rebuilt encounters through Chapter Eleven. Chapters Twelve and Thirteen still use short prototype missions. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
+The original-inspired campaign has rebuilt encounters through Chapter Twelve. Chapter Thirteen still uses its prototype mission. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
 
 See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems that remain simplified or missing.
 
@@ -297,6 +297,18 @@ Follow the strobes through the exclusion mines and keep the three Morrowglass in
 
 On the way out, three evacuation boats make separate runs through the gate. Keep the convoy covered until the last boat is clear. Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
 
+### The Choir power cell · Chapter Twelve
+
+Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to leave before the aperture collapses. Destroy the three shield generators, climb above the open vent and fly down into the lair. Use **B** to tractor the cell from its collar. Climb back out through the vent and reach the folding passage before the countdown expires.
+
+| Approach to the Choir lair | Inside the northern vent |
+| --- | --- |
+| ![The pilot approaching the ribbed lair and its shield generators](docs/screenshots/choir-lair-approach.webp) | ![The ship descending toward the power cell](docs/screenshots/choir-lair-throat.webp) |
+
+On the far side, the carrier channel goes silent. Hold off the pursuit until von Kessel arrives, then bring the cell to Juniper Beacon. At the laboratory, choose which piece of evidence Rook puts beside the Folio and sound the glyphs to reveal the network.
+
+![Quill's laboratory with the Folio network illuminated](docs/screenshots/choir-folio-lab.webp)
+
 ### Earlier gameplay captures
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)
@@ -324,7 +336,7 @@ npm run build
 
 The build creates `dist/` with relative URLs, suitable for a GitHub Pages project URL. `.github/workflows/pages.yml` tests pull requests and builds/deploys `main`. The repository's Pages source is configured as **GitHub Actions**. Do not upload only `index.html`; it needs `src/` and `assets/`.
 
-Source files are separated by system in `src/`; image/font/audio assets are in `assets/`. Rendering and simulation regression checks are in `tests/`. The unchanged single-file prototype is excluded from the published build.
+Source files are separated by system in `src/`; image/font/audio assets are in `assets/`. Rendering and simulation regression checks are in `tests/`.
 
 ## Status and references
 

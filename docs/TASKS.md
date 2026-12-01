@@ -27,7 +27,7 @@
 ## Prototype cleanup checklist
 
 - [x] Preserve and push the untouched original (`9296e75` on `main`).
-- [x] Split the editable game into source, styles, and external assets; retain the original HTML.
+- [x] Split the editable game into source, styles, and external assets; archive the original HTML in GitHub history.
 - [x] Eliminate distance-triggered image/mesh swaps for ships and installations.
 - [x] Preserve ship position and mesh through docking and launch; fade into port interiors.
 - [x] Remove opaque-square jump/explosion effects and separate radio/status panels.

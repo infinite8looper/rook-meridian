@@ -166,3 +166,7 @@ Greta Vahl, Marta Seifert and Anja Reiss have distinct synthetic voices. The ext
 ## The presidential rescue
 
 Chapter Eleven has 80 prerecorded dialogue lines for the carrier, the Badlands, the prison visit and the return flight. Chancellor Vey has a [new reference take](voice-auditions/supporting-cast/chancellor-vey.mp3). The ship computer has a separate discovery reading for the Ward Transfer Spool. The installed catalog now contains 1,182 lines across 49 identities. A Chrome audio run played all 16 lines of the infirmary scene at native speed and checked each caption against the active line. [Review the installed recordings](voice-review.html)
+
+Chapter Twelve adds 66 prerecorded lines for the carrier conversation, the aperture countdown, the lair sortie, von Kessel’s arrival, the runway and the Folio laboratory. They replace ten prototype cues. The catalog contains 1,238 recordings across 49 identities. The lab has alternate recordings for the field print and the ward tape.
+
+In Chrome, the 16-line ward-tape branch of the laboratory scene played at native speed in 140 seconds. Every clip ended with the matching caption displayed and the final line unlocked the next chapter.

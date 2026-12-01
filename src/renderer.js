@@ -71,12 +71,13 @@ class SpaceRenderer{
      result*=1.-min(.72,shade);
     }
    }
-   else {float rock=mode==3?1.:0.;float density=mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3?1.:0.;float density=mode==6?.009:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
     vec2 tuv=abs(localN.y)>.55?loc.xz:abs(localN.x)>.55?loc.zy:loc.xy;vec2 uv=fract(tuv*density);
     vec3 surf=texture2D(relief,uv).rgb;float hx=texture2D(relief,fract(uv+vec2(.002,0.))).r-surf.r,hy=texture2D(relief,fract(uv+vec2(0.,.002))).r-surf.r;
     vec3 slope=abs(localN.y)>.55?vec3(hx,0.,hy):abs(localN.x)>.55?vec3(0.,hy,hx):vec3(hx,hy,0.);
     vec3 n2=normalize(nn-orient*slope*hasRelief*2.4);float rough=clamp(mix(.45,.23+surf.g*.59,hasRelief)+rock*.15,.18,.95),ao=mix(1.,.5+.5*surf.b,hasRelief);
     vec3 albedo=pow(max(col*mix(vec3(1.),.52+mat*.90,hasTex),vec3(.001)),vec3(2.2));
+    if(mode==6)albedo=pow(mix(col,col*(.16+1.9*mat),hasTex),vec3(2.2));
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     float nl=max(dot(n2,light),0.),nv=max(dot(n2,view),.001),nh=max(dot(n2,normalize(light+view)),0.),vh=max(dot(view,normalize(light+view)),0.);
     float metal=.18*(1.-rock),a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.,D=a2/(3.14159*den*den),k=(rough+1.)*(rough+1.)/8.;
@@ -85,6 +86,13 @@ class SpaceRenderer{
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
     vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*em*3.;
+    if(mode==6){
+     vec3 toCell=vec3(0.,-82.,0.)-loc;
+     float chamber=(1.-smoothstep(225.,300.,length(loc.xz)))*(1.-smoothstep(90.,217.,loc.y));
+     linear*=mix(1.,.075,chamber);
+     float lamp=max(0.,dot(n2,normalize(toCell)))/(1.+dot(toCell,toCell)*.00018);
+     linear+=albedo*vec3(.38,.65,.9)*lamp*.68;
+    }
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
    }
@@ -128,10 +136,13 @@ class SpaceRenderer{
   return result;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0,revealZ=null){
-  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos),rad=Math.max(...scale)*3;
-  if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
+  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
   const gl=this.gl;let obj=this.cache.get(key);
-  if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;obj={m,count:m.p.length/3};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}this.cache.set(key,obj)}
+  if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
+   for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
+   obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}this.cache.set(key,obj)}
+  const rad=obj.radius*Math.max(...scale);
+  if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
   if(!gl){this.faces.push({obj,proj,pos,scale,basis,mode,color,texture,revealZ});return}
   const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5?'art/material-hull.webp':mode===3?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);const rel=(mode===0||mode===3)?this.tex(mode===3?'art/material-rock-surface.webp':'art/material-hull-surface.webp'):null;gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);gl.uniform1f(this.loc(p,'hasRelief'),rel?1:0);gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLES,0,obj.count)
  }

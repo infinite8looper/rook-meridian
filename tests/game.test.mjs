@@ -110,12 +110,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&chapter===5)p.rank=11;
  if(p.slot==='classic'&&chapter===7)p.rank=14;
  if(p.slot==='classic'&&chapter===8)p.rank=16;
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
   if(mode==='cine'){if(p.mission?.transferDeck)completedSteps++;advanceScene(true);continue}if(mode==='approach'){finishApproach();continue}
-  if(mode==='station'){if(presidentialRoom()&&p.mission?.index===10){
+  if(mode==='station'){if(lairRoom()&&p.mission?.index===11){
+   const before=p.mission.step;showLairRoom();while(p.mission?.step===before)lairAction(({choose:'tape',sound:'sound'})[lairLine(lairRoom())]||'next');
+   completedSteps++;continue;
+  }if(presidentialRoom()&&p.mission?.index===10){
    const before=p.mission.step;showPresidentialRoom();while(p.mission?.step===before)presidentialAction(({choose:'ticket',alarm:'shutter'})[rescueLine(presidentialRoom())]||'next');
    completedSteps++;continue;
   }if(kesselRoom()&&p.mission?.index===9){
@@ -267,6 +270,19 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     flight.pos=V.add(objective.pos,[0,30,-35]);maneuver('formation',objective);
     for(let tick=0;tick<6000&&p.mission?.step===before;tick++)updateFlight(1/60);
    }
+  else if(stage.lair){
+   for(let i=0;i<320&&step()===stage;i++){
+    const s=lairState(),goal=lairObjective();if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
+    flight.pos=goal.pos.slice();
+    if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
+    if(goal===cellBerth()){dockAt(goal);continue}
+    if(goal.lairCell){interact(goal);continue}
+    if(s.phase==='feeds')for(const e of lairFoes('feed').slice())hurt(e,1e5);
+    if(s.phase==='relief')for(const e of expeditionHostiles().slice())hurt(e,1e5);
+    updateLairFlight(1);updateRadio(1);
+   }
+   if(step()===stage)throw Error('Lair stalled '+expeditionLeg()+'/'+lairState().phase);
+  }
   else if(stage.president){
    for(let i=0;i<320&&step()===stage;i++){
     const s=expeditionState(),goal=rescueObjective();if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
@@ -2133,4 +2149,38 @@ test('the gate prototypes fly the dealer hull and fire its externally mounted Ch
  assert.equal(run('emitter.name'),'Afterimage');assert.ok(run("emitter.beam&&emitter.kind==='nomad'&&shop.guns.includes(proto.gunIndex)&&shop.ships.includes(proto.hullIndex)"));
  run("proto.yaw=0;world=[proto];fireNpcGuns(proto,[0,0,1],null)");
  assert.ok(run("beamShots.some(beam=>beam.source===proto.id&&beam.color===emitter.color)"));
+});
+
+const enterLair=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1}});spawnLocal();enterFlight();`;
+test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
+ const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);
+ assert.equal(run('lairSurface(lairOffset([0,300,0]),down,100).distance'),86);
+ assert.equal(run('lairSurface(lairOffset([0,184,0]),up,100).distance'),30);
+ run("cellPhase('core')");assert.equal(run('lairSurface(lairOffset([0,300,0]),down,350)'),null);
+ run('const from=lairOffset([900,-30,0]),to=lairOffset([0,-30,0]);flight.pos=to;flight.vel=[-600,0,0];sweepLairHull(from,to)');
+ assert.ok(run('flight.pos[0]>lairCenter[0]+450 && flight.vel.every(Number.isFinite)'));
+});
+test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);
+ run("cellPhase('approach');updateLairFlight(.5);const pos=lairState().carrierPos.slice();save();startPilot('classic')");
+ assert.equal(run('lairState().timeLeft'),599.5);assert.equal(run('dist(pos,world.find(e=>e.cellCarrier).pos)'),0);
+ run("cellPhase('feeds');const first=lairObjective();flight.pos=lairFeedPosition(1);const stable=lairObjective()===first;hurt(first,1e5);const next=lairObjective();");
+ assert.ok(run('stable&&next!==first&&!!next.lairFeed'));
+ run("p.cellCustody='Rook';p.mission.cellTaken=true;lairState().timeLeft=.25;updateLairFlight(.5)");
+ assert.ok(run("lairState().timeLeft===600&&lairState().phase==='start'&&!p.cellCustody&&!p.mission.cellTaken&&world.filter(e=>e.cellCarrier&&!e.dead).length===1"));
+});
+test('prototype cell contracts preserve generators, escape progress, cargo and the original commission',()=>{
+ for(const [stage,count,phase] of [[0,2,'feeds'],[1,0,'core'],[2,2,'open'],[3,2,'relief']]){
+  const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{source:'story',index:11,step:${stage},n:${count},system:'Omicron Beta'}});const saved=JSON.stringify(p);localStorage.getItem=()=>saved;startPilot('classic')`);
+  assert.equal(run('lairState().phase'),phase);assert.equal(run('p.mission.legacyReward'),21400);
+  if(stage===0)assert.equal(run("lairFoes('feed').length"),1);
+  if(stage===2)assert.equal(run('dist(flight.pos,V.mix(lairOffset([0,414,0]),cellHole,.5))'),0);
+  if(stage>=2)assert.equal(run('p.cellCustody'),'Rook');
+  if(stage===3)assert.ok(run("p.system==='Omicron Minor'&&lairFoes('pursuer').length===3"));
+ }
+});
+test('a large mesh remains visible when its origin passes behind the camera',()=>{
+ const run=game();run(`const r=Object.create(SpaceRenderer.prototype);r.cache=new Map();r.faces=[];r.lens=[1,1];r.cam={eye:[0,0,0],basis:V.basis()};
+ const shape={p:[-40,0,45,40,0,45,0,20,45]};r.mesh('wall',shape,[0,0,-10]);r.mesh('wall',shape,[0,0,-100]);`);
+ assert.equal(run('r.faces.length'),1);assert.equal(run('r.faces[0].pos[2]'),-10);
 });

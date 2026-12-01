@@ -1107,175 +1107,6 @@
     }
   },
   {
-    "key": "Mara Senet\nThe artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
-    "line": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
-    "speaker": "Mara Senet",
-    "text": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
-    "profile": {
-      "names": [
-        "Moira",
-        "Tessa",
-        "Google UK English Female"
-      ],
-      "rate": 1,
-      "pitch": 1.03,
-      "id": "Mara Senet",
-      "slot": 6,
-      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
-    }
-  },
-  {
-    "key": "Orrel\nThere is a power cell in the lair. The hole that brought us here is already shrinking.",
-    "line": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
-    "speaker": "Orrel",
-    "text": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1.015,
-      "pitch": 1,
-      "id": "Orrel",
-      "slot": 76467126,
-      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
-    }
-  },
-  {
-    "key": "Ward\nJust once I'd like to steal something that fits in an envelope.",
-    "line": "Just once I'd like to steal something that fits in an envelope.",
-    "speaker": "Ward",
-    "text": "Just once I'd like to steal something that fits in an envelope.",
-    "profile": {
-      "names": [
-        "Daniel",
-        "Google UK English Male"
-      ],
-      "rate": 1.02,
-      "pitch": 0.93,
-      "id": "Ellis Ward",
-      "slot": 2,
-      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
-    }
-  },
-  {
-    "key": "Rowan Quill\nThe map extends beyond Sirius. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
-    "line": "The map extends beyond Sirius. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
-    "speaker": "Rowan Quill",
-    "text": "The map extends beyond Meridian. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
-    "profile": {
-      "names": [
-        "Moira"
-      ],
-      "rate": 1.06,
-      "pitch": 1.04,
-      "id": "Rowan Quill",
-      "slot": 7,
-      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
-    }
-  },
-  {
-    "key": "Mara Senet\nChanging the flow through the network could draw the Nomads away. We have to reach its control point.",
-    "line": "Changing the flow through the network could draw the Nomads away. We have to reach its control point.",
-    "speaker": "Mara Senet",
-    "text": "Changing the flow through the network could draw the The Choir away. We have to reach its control point.",
-    "profile": {
-      "names": [
-        "Moira",
-        "Tessa",
-        "Google UK English Female"
-      ],
-      "rate": 1,
-      "pitch": 1.03,
-      "id": "Mara Senet",
-      "slot": 6,
-      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
-    }
-  },
-  {
-    "key": "Kade\nTake a look outside. They know it too.",
-    "line": "Take a look outside. They know it too.",
-    "speaker": "Kade",
-    "text": "Take a look outside. They know it too.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Kade\nThree feeds on the rim. Take them down and the structure opens up.",
-    "line": "Three feeds on the rim. Take them down and the structure opens up.",
-    "speaker": "Kade",
-    "text": "Three feeds on the rim. Take them down and the structure opens up.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "Ward\nThat's the cell. Pull it aboard and get clear of its radiation.",
-    "line": "That's the cell. Pull it aboard and get clear of its radiation.",
-    "speaker": "Ward",
-    "text": "That's the cell. Pull it aboard and get clear of its radiation.",
-    "profile": {
-      "names": [
-        "Daniel",
-        "Google UK English Male"
-      ],
-      "rate": 1.02,
-      "pitch": 0.93,
-      "id": "Ellis Ward",
-      "slot": 2,
-      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
-    }
-  },
-  {
-    "key": "Kade\nFollow the marked escape corridor. The readings are falling by the second.",
-    "line": "Follow the marked escape corridor. The readings are falling by the second.",
-    "speaker": "Kade",
-    "text": "Follow the marked escape corridor. The readings are falling by the second.",
-    "profile": {
-      "names": [
-        "Samantha",
-        "Google US English"
-      ],
-      "rate": 1.04,
-      "pitch": 1.05,
-      "id": "Nami Kade",
-      "slot": 1,
-      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
-  },
-  {
-    "key": "von Kessel\nYou have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
-    "line": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
-    "speaker": "von Kessel",
-    "text": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
-    "profile": {
-      "names": [
-        "Daniel"
-      ],
-      "rate": 1,
-      "pitch": 0.94,
-      "id": "von Kessel",
-      "slot": 2832184620,
-      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
-    }
-  },
-  {
     "key": "Orrel\nOrder ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
     "line": "Order ships, cover the transports. Rook, the scientists are fitting the artifact to your ship.",
     "speaker": "Orrel",
@@ -5447,6 +5278,1137 @@
       "id": "Soren Ashby",
       "slot": 698383980,
       "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    }
+  },
+  {
+    "key": "President Ivers\nI have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.",
+    "line": "I have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.",
+    "speaker": "President Ivers",
+    "text": "I have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Kade\nA year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.",
+    "line": "A year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.",
+    "speaker": "Kade",
+    "text": "A year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nYou used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
+    "line": "You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
+    "speaker": "Ward",
+    "text": "You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nI was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.",
+    "line": "I was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.",
+    "speaker": "Rook",
+    "text": "I was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nThe brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.",
+    "line": "The brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.",
+    "speaker": "Mara Senet",
+    "text": "The brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Orrel\nOur survey found a power source across a hole near our home system. Nothing else in the cloud is giving a return. I can take the carrier in to drop you. I can’t hold the passage for you.",
+    "line": "Our survey found a power source across a hole near our home system. Nothing else in the cloud is giving a return. I can take the carrier in to drop you. I can’t hold the passage for you.",
+    "speaker": "Orrel",
+    "text": "Our survey found a power source across a hole near our home system. Nothing else in the cloud is giving a return. I can take the carrier in to drop you. I can’t hold the passage for you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nWard has a cradle that will hold the thing in your tractor well. Before he spends another hour under your ship, are you coming?",
+    "line": "Ward has a cradle that will hold the thing in your tractor well. Before he spends another hour under your ship, are you coming?",
+    "speaker": "Kade",
+    "text": "Ward has a cradle that will hold the thing in your tractor well. Before he spends another hour under your ship, are you coming?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nI’ll bring it back in one piece. Make the cradle wide enough to get it out again. Our scientists are going to want their hands on it.",
+    "line": "I’ll bring it back in one piece. Make the cradle wide enough to get it out again. Our scientists are going to want their hands on it.",
+    "speaker": "Rook",
+    "text": "I’ll bring it back in one piece. Make the cradle wide enough to get it out again. Our scientists are going to want their hands on it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nCome up on deck when you’re ready. I’d like both of my boots back from under your landing gear before you launch.",
+    "line": "Come up on deck when you’re ready. I’d like both of my boots back from under your landing gear before you launch.",
+    "speaker": "Ward",
+    "text": "Come up on deck when you’re ready. I’d like both of my boots back from under your landing gear before you launch.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nLong range puts the source at the centre of a large structure. The plasma screens out the rest. We have no signal from a ship or a gun. Sending you our last bearing.",
+    "line": "Long range puts the source at the centre of a large structure. The plasma screens out the rest. We have no signal from a ship or a gun. Sending you our last bearing.",
+    "speaker": "Orrel",
+    "text": "Long range puts the source at the centre of a large structure. The plasma screens out the rest. We have no signal from a ship or a gun. Sending you our last bearing.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nThe hole is getting narrower. Will she fit through again?",
+    "line": "The hole is getting narrower. Will she fit through again?",
+    "speaker": "Kade",
+    "text": "The hole is getting narrower. Will she fit through again?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nOnly if I take her through now. It will carry a fighter for about ten minutes longer. Get back through it and meet us at home.",
+    "line": "Only if I take her through now. It will carry a fighter for about ten minutes longer. Get back through it and meet us at home.",
+    "speaker": "Orrel",
+    "text": "Only if I take her through now. It will carry a fighter for about ten minutes longer. Get back through it and meet us at home.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ward\nYou’ve got the middle, Elias. I’ll take your port wing and Nami has the other side. I can see our wake in the cloud.",
+    "line": "You’ve got the middle, Elias. I’ll take your port wing and Nami has the other side. I can see our wake in the cloud.",
+    "speaker": "Ward",
+    "text": "You’ve got the middle, Elias. I’ll take your port wing and Nami has the other side. I can see our wake in the cloud.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.",
+    "line": "There’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.",
+    "speaker": "Kade",
+    "text": "There’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nDid you feel that through the seat? The whole surface moved. Those lights are turning towards us.",
+    "line": "Did you feel that through the seat? The whole surface moved. Those lights are turning towards us.",
+    "speaker": "Ward",
+    "text": "Did you feel that through the seat? The whole surface moved. Those lights are turning towards us.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nChoir fighters coming off the hull. It was never empty. Three feeds on the outer rim are holding a field across the north vent. I’m sending their positions.",
+    "line": "Choir fighters coming off the hull. It was never empty. Three feeds on the outer rim are holding a field across the north vent. I’m sending their positions.",
+    "speaker": "Kade",
+    "text": "Choir fighters coming off the hull. It was never empty. Three feeds on the outer rim are holding a field across the north vent. I’m sending their positions.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThe near feed is out. I can see the other two through the cloud.",
+    "line": "The near feed is out. I can see the other two through the cloud.",
+    "speaker": "Ward",
+    "text": "The near feed is out. I can see the other two through the cloud.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nOne live feed. The shield is still across the vent.",
+    "line": "One live feed. The shield is still across the vent.",
+    "speaker": "Kade",
+    "text": "One live feed. The shield is still across the vent.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThe roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.",
+    "line": "The roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.",
+    "speaker": "Ward",
+    "text": "The roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nThe ribs are lit on the inside. There’s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.",
+    "line": "The ribs are lit on the inside. There’s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.",
+    "speaker": "Rook",
+    "text": "The ribs are lit on the inside. There’s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nIf you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
+    "line": "If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
+    "speaker": "Mara Senet",
+    "text": "If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rook\nIt’s in the cradle. That sound hasn’t stopped. I can hear it behind my head now.",
+    "line": "It’s in the cradle. That sound hasn’t stopped. I can hear it behind my head now.",
+    "speaker": "Rook",
+    "text": "It’s in the cradle. That sound hasn’t stopped. I can hear it behind my head now.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nStraight back out of the vent. Get to the hole. The more we shoot down the more they send after us.",
+    "line": "Straight back out of the vent. Get to the hole. The more we shoot down the more they send after us.",
+    "speaker": "Kade",
+    "text": "Straight back out of the vent. Get to the hole. The more we shoot down the more they send after us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI see you! I’m taking the high side. Don’t wait for a clear shot. We need to cross while we can.",
+    "line": "I see you! I’m taking the high side. Don’t wait for a clear shot. We need to cross while we can.",
+    "speaker": "Ward",
+    "text": "I see you! I’m taking the high side. Don’t wait for a clear shot. We need to cross while we can.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nWe’ve lost the aperture on this approach. I have your last clear fix. Bring the fighters back to my flight line and we’ll make another run.",
+    "line": "We’ve lost the aperture on this approach. I have your last clear fix. Bring the fighters back to my flight line and we’ll make another run.",
+    "speaker": "Orrel",
+    "text": "We’ve lost the aperture on this approach. I have your last clear fix. Bring the fighters back to my flight line and we’ll make another run.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nNight Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?",
+    "line": "Night Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?",
+    "speaker": "Kade",
+    "text": "Night Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThe carrier isn’t answering. There’s a tone buried in every band. Nami, our six o’clock has just filled up.",
+    "line": "The carrier isn’t answering. There’s a tone buried in every band. Nami, our six o’clock has just filled up.",
+    "speaker": "Ward",
+    "text": "The carrier isn’t answering. There’s a tone buried in every band. Nami, our six o’clock has just filled up.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nMore inbound at twelve high. There’s a ship in among them with its running lights on.",
+    "line": "More inbound at twelve high. There’s a ship in among them with its running lights on.",
+    "speaker": "Kade",
+    "text": "More inbound at twelve high. There’s a ship in among them with its running lights on.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "von Kessel\nMiss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "line": "Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "speaker": "von Kessel",
+    "text": "Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Ward\nVon Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.",
+    "line": "Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.",
+    "speaker": "Ward",
+    "text": "Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThat was closer than I like. What made you come all the way out here?",
+    "line": "That was closer than I like. What made you come all the way out here?",
+    "speaker": "Kade",
+    "text": "That was closer than I like. What made you come all the way out here?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "von Kessel\nThe water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.",
+    "line": "The water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.",
+    "speaker": "von Kessel",
+    "text": "The water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Orrel\nWe’ve lost another listening post. The Choir are openly attacking in Crown space. I’m putting down at the colony. The scientists have a bench ready.",
+    "line": "We’ve lost another listening post. The Choir are openly attacking in Crown space. I’m putting down at the colony. The scientists have a bench ready.",
+    "speaker": "Orrel",
+    "text": "We’ve lost another listening post. The Choir are openly attacking in Crown space. I’m putting down at the colony. The scientists have a bench ready.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ward\nThere’s snow on the runway and heat coming up through it. Look for the dry strip. I think somebody wants us to land.",
+    "line": "There’s snow on the runway and heat coming up through it. Look for the dry strip. I think somebody wants us to land.",
+    "speaker": "Ward",
+    "text": "There’s snow on the runway and heat coming up through it. Look for the dry strip. I think somebody wants us to land.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nWho built all this? We were over the ridge before I saw a single roof.",
+    "line": "Who built all this? We were over the ridge before I saw a single roof.",
+    "speaker": "Rook",
+    "text": "Who built all this? We were over the ridge before I saw a single roof.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "von Kessel\nThose men and women did. Four months ago there was a weather box and a hole to keep the wind off a drill. There are children asleep under that runway now.",
+    "line": "Those men and women did. Four months ago there was a weather box and a hole to keep the wind off a drill. There are children asleep under that runway now.",
+    "speaker": "von Kessel",
+    "text": "Those men and women did. Four months ago there was a weather box and a hole to keep the wind off a drill. There are children asleep under that runway now.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Kade\nThe cradle’s under Rook’s ship. Keep the leads on the collar until Senet comes for it. It draws its own current if you give it the chance.",
+    "line": "The cradle’s under Rook’s ship. Keep the leads on the collar until Senet comes for it. It draws its own current if you give it the chance.",
+    "speaker": "Kade",
+    "text": "The cradle’s under Rook’s ship. Keep the leads on the collar until Senet comes for it. It draws its own current if you give it the chance.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nNext time they ask if you’re coming, give me a little warning before you say yes. I’ve lost the skin off three knuckles to that blasted cradle.",
+    "line": "Next time they ask if you’re coming, give me a little warning before you say yes. I’ve lost the skin off three knuckles to that blasted cradle.",
+    "speaker": "Ward",
+    "text": "Next time they ask if you’re coming, give me a little warning before you say yes. I’ve lost the skin off three knuckles to that blasted cradle.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nI have it, Ellis. You can let the sling down now. Rowan, make a space beside the Folio. I want everyone to see what happens when we do this.",
+    "line": "I have it, Ellis. You can let the sling down now. Rowan, make a space beside the Folio. I want everyone to see what happens when we do this.",
+    "speaker": "Mara Senet",
+    "text": "I have it, Ellis. You can let the sling down now. Rowan, make a space beside the Folio. I want everyone to see what happens when we do this.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThese are the field prints Mara carried out of the excavation. This is Lieutenant Onda’s Folio. Beside it is the ward recorder you brought the president. Each gives a different reading of the same interval.",
+    "line": "These are the field prints Mara carried out of the excavation. This is Lieutenant Onda’s Folio. Beside it is the ward recorder you brought the president. Each gives a different reading of the same interval.",
+    "speaker": "Rowan Quill",
+    "text": "These are the field prints Mara carried out of the excavation. This is Lieutenant Onda’s Folio. Beside it is the ward recorder you brought the president. Each gives a different reading of the same interval.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rook\nThe people who cut the stone at the dig built the prison machinery as well?",
+    "line": "The people who cut the stone at the dig built the prison machinery as well?",
+    "speaker": "Rook",
+    "text": "The people who cut the stone at the dig built the prison machinery as well?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nNo. The builders went away. The Choir learned to inhabit what they left behind. A pump, a signalling system, a living person. It was a kind of care once.",
+    "line": "No. The builders went away. The Choir learned to inhabit what they left behind. A pump, a signalling system, a living person. It was a kind of care once.",
+    "speaker": "Mara Senet",
+    "text": "No. The builders went away. The Choir learned to inhabit what they left behind. A pump, a signalling system, a living person. It was a kind of care once.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nIf an entire people can vanish, I should like to know what the evidence is before I have to tell anyone else.",
+    "line": "If an entire people can vanish, I should like to know what the evidence is before I have to tell anyone else.",
+    "speaker": "President Ivers",
+    "text": "If an entire people can vanish, I should like to know what the evidence is before I have to tell anyone else.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Rowan Quill\nWe looked for scorched cities, burials, even an interruption to ordinary work. We found a tally for the next day at every site. And the next day never came.",
+    "line": "We looked for scorched cities, burials, even an interruption to ordinary work. We found a tally for the next day at every site. And the next day never came.",
+    "speaker": "Rowan Quill",
+    "text": "We looked for scorched cities, burials, even an interruption to ordinary work. We found a tally for the next day at every site. And the next day never came.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nWhich would you like on the reader first, Elias? The photograph we carried in the rain or the sound from the hospital? They meet at the same place.",
+    "line": "Which would you like on the reader first, Elias? The photograph we carried in the rain or the sound from the hospital? They meet at the same place.",
+    "speaker": "Mara Senet",
+    "text": "Which would you like on the reader first, Elias? The photograph we carried in the rain or the sound from the hospital? They meet at the same place.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rook\nStart with the photograph. You had your thumb over that corner the first time you showed me. I wondered what you were hiding.",
+    "line": "Start with the photograph. You had your thumb over that corner the first time you showed me. I wondered what you were hiding.",
+    "speaker": "Rook",
+    "text": "Start with the photograph. You had your thumb over that corner the first time you showed me. I wondered what you were hiding.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nA figure I had read upside down. Rowan let me go on about it for three days before he turned the print over. There it is, the mark for a return path.",
+    "line": "A figure I had read upside down. Rowan let me go on about it for three days before he turned the print over. There it is, the mark for a return path.",
+    "speaker": "Mara Senet",
+    "text": "A figure I had read upside down. Rowan let me go on about it for three days before he turned the print over. There it is, the mark for a return path.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rook\nPlay the ward recording first. There are people in it. I’d like to hear a human voice in this room before we get the machine going.",
+    "line": "Play the ward recording first. There are people in it. I’d like to hear a human voice in this room before we get the machine going.",
+    "speaker": "Rook",
+    "text": "Play the ward recording first. There are people in it. I’d like to hear a human voice in this room before we get the machine going.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nThe woman reading those names is still waiting for someone to answer. Here, put my finger on the switch. Now she has an answer.",
+    "line": "The woman reading those names is still waiting for someone to answer. Here, put my finger on the switch. Now she has an answer.",
+    "speaker": "President Ivers",
+    "text": "The woman reading those names is still waiting for someone to answer. Here, put my finger on the switch. Now she has an answer.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe grooves are a score. When the reader sounds the intervals in order the crystal takes the last one up on its own. Mara, will you give us the first note?",
+    "line": "The grooves are a score. When the reader sounds the intervals in order the crystal takes the last one up on its own. Mara, will you give us the first note?",
+    "speaker": "Rowan Quill",
+    "text": "The grooves are a score. When the reader sounds the intervals in order the crystal takes the last one up on its own. Mara, will you give us the first note?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nLook at the little light beside my sleeve. That’s us. Move the cell on the table and the light stays exactly where it was. It knows where it is in space.",
+    "line": "Look at the little light beside my sleeve. That’s us. Move the cell on the table and the light stays exactly where it was. It knows where it is in space.",
+    "speaker": "Mara Senet",
+    "text": "Look at the little light beside my sleeve. That’s us. Move the cell on the table and the light stays exactly where it was. It knows where it is in space.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rook\nThose long lines go out beyond the glass. How far does it go?",
+    "line": "Those long lines go out beyond the glass. How far does it go?",
+    "speaker": "Rook",
+    "text": "Those long lines go out beyond the glass. How far does it go?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nBeyond anything we have surveyed. Ordinary gates would take a lifetime to cross it. This is a map of a much faster network. It is also the instrument that can call the network back into service.",
+    "line": "Beyond anything we have surveyed. Ordinary gates would take a lifetime to cross it. This is a map of a much faster network. It is also the instrument that can call the network back into service.",
+    "speaker": "Rowan Quill",
+    "text": "Beyond anything we have surveyed. Ordinary gates would take a lifetime to cross it. This is a map of a much faster network. It is also the instrument that can call the network back into service.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nAnd if we turned it on, the Choir would have to give up the power they’re drawing off the sleeping gates?",
+    "line": "And if we turned it on, the Choir would have to give up the power they’re drawing off the sleeping gates?",
+    "speaker": "Kade",
+    "text": "And if we turned it on, the Choir would have to give up the power they’re drawing off the sleeping gates?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nThat’s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.",
+    "line": "That’s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.",
+    "speaker": "Mara Senet",
+    "text": "That’s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "President Ivers\nA key needs a lock. Show us where this one goes.",
+    "line": "A key needs a lock. Show us where this one goes.",
+    "speaker": "President Ivers",
+    "text": "A key needs a lock. Show us where this one goes.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Orrel\nThere. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "line": "There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "speaker": "Orrel",
+    "text": "There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ship computer\nOne minute to aperture collapse.",
+    "line": "One minute to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "One minute to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nTwo minutes to aperture collapse.",
+    "line": "Two minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Two minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nThree minutes to aperture collapse.",
+    "line": "Three minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Three minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nFour minutes to aperture collapse.",
+    "line": "Four minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Four minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nFive minutes to aperture collapse.",
+    "line": "Five minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Five minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nSix minutes to aperture collapse.",
+    "line": "Six minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Six minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nSeven minutes to aperture collapse.",
+    "line": "Seven minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Seven minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nEight minutes to aperture collapse.",
+    "line": "Eight minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Eight minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nNine minutes to aperture collapse.",
+    "line": "Nine minutes to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Nine minutes to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
     }
   },
   {

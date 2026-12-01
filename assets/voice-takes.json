@@ -849,106 +849,6 @@
     "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
     "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   },
-  "427bb0f6467a042377df.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1115402486,
-    "speaker": "Mara Senet",
-    "text": "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.",
-    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
-    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
-  },
-  "ad9818115293b6539361.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2912426001,
-    "speaker": "Orrel",
-    "text": "There is a power cell in the lair. The hole that brought us here is already shrinking.",
-    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
-    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
-  },
-  "32cf041cbb2b57c22a8f.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 852427804,
-    "speaker": "Ellis Ward",
-    "text": "Just once I'd like to steal something that fits in an envelope.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
-  },
-  "f229093625bff165c697.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4062775606,
-    "speaker": "Rowan Quill",
-    "text": "The map extends beyond Meridian. Those lines are hypergates. What we thought was a relic is the key to the whole network.",
-    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
-    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
-  },
-  "f94895536d3947031f3f.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 4182283603,
-    "speaker": "Mara Senet",
-    "text": "Changing the flow through the network could draw the The Choir away. We have to reach its control point.",
-    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
-    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
-  },
-  "a21fccea963499ff1cda.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2719993066,
-    "speaker": "Nami Kade",
-    "text": "Take a look outside. They know it too.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "91804943fcfa024dd13d.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2441103683,
-    "speaker": "Nami Kade",
-    "text": "Three feeds on the rim. Take them down and the structure opens up.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "659513e408daabc28e17.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1704268772,
-    "speaker": "Ellis Ward",
-    "text": "That's the cell. Pull it aboard and get clear of its radiation.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
-  },
-  "ebbc42dc2b94ffb2ab2a.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3954983644,
-    "speaker": "Nami Kade",
-    "text": "Follow the marked escape corridor. The readings are falling by the second.",
-    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "dd14e38e9cbee0c170e2.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3709133710,
-    "speaker": "von Kessel",
-    "text": "You have allies out here, Rook. We'll take the gunboats. You handle the fighters.",
-    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
-    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
-  },
   "a41e75e692af3fc93950.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -12418,5 +12318,665 @@
     "text": "A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.",
     "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
     "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "6d7185fd9e7144b9c3b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1836156413,
+    "speaker": "Ship computer",
+    "text": "One minute to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "3655542dd08127a7e2b1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 911561773,
+    "speaker": "Ship computer",
+    "text": "Two minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "d7f81b7921248e8e4a67.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3623361401,
+    "speaker": "Ship computer",
+    "text": "Three minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "43a75d2c7084a1afccdd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1135041836,
+    "speaker": "Ship computer",
+    "text": "Four minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "b998764234014bfeccbc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3113776706,
+    "speaker": "Ship computer",
+    "text": "Five minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "e3f0ef2fe32d4b76fda3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3824217903,
+    "speaker": "Ship computer",
+    "text": "Six minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "14a0c2cf018f194ec468.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 346079951,
+    "speaker": "Ship computer",
+    "text": "Seven minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "8e5a13813efa3ee077f4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2388267905,
+    "speaker": "Ship computer",
+    "text": "Eight minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "18185f12f295a9983cb0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 404250386,
+    "speaker": "Ship computer",
+    "text": "Nine minutes to aperture collapse.",
+    "reference_sha256": "d3c3a1b37056ef85d90ae9b583f067ffe04e62ec9d55defeffc26720ce29cf2a",
+    "reference_text": "Incoming missile. Deploy countermeasures."
+  },
+  "6c76feabee8596caeba6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1819737771,
+    "speaker": "President Ivers",
+    "text": "I have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "9bc597b74b2a4021219e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2613417911,
+    "speaker": "President Ivers",
+    "text": "If an entire people can vanish, I should like to know what the evidence is before I have to tell anyone else.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "da7de8391e9df7455db1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3665684537,
+    "speaker": "President Ivers",
+    "text": "The woman reading those names is still waiting for someone to answer. Here, put my finger on the switch. Now she has an answer.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "b61d40fbc6a82517eec3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3055370491,
+    "speaker": "President Ivers",
+    "text": "A key needs a lock. Show us where this one goes.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "9a57071a84b84761b68a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2589394714,
+    "speaker": "Orrel",
+    "text": "Our survey found a power source across a hole near our home system. Nothing else in the cloud is giving a return. I can take the carrier in to drop you. I can\u2019t hold the passage for you.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "a9bc9fb31a7b45c8a84d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2847711155,
+    "speaker": "Orrel",
+    "text": "Long range puts the source at the centre of a large structure. The plasma screens out the rest. We have no signal from a ship or a gun. Sending you our last bearing.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "f34a5f432ffade7097ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4081737539,
+    "speaker": "Orrel",
+    "text": "Only if I take her through now. It will carry a fighter for about ten minutes longer. Get back through it and meet us at home.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "5a75f08c85fb3fe01dcd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1517678732,
+    "speaker": "Orrel",
+    "text": "We\u2019ve lost the aperture on this approach. I have your last clear fix. Bring the fighters back to my flight line and we\u2019ll make another run.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "5569a9c19c305296ba97.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1432988097,
+    "speaker": "Orrel",
+    "text": "We\u2019ve lost another listening post. The Choir are openly attacking in Crown space. I\u2019m putting down at the colony. The scientists have a bench ready.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "589cacfc8276c90c45f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1486662908,
+    "speaker": "Orrel",
+    "text": "There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we\u2019re ready. For tonight, keep the original in the lab with the people who learned to read it.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "99bb14d61038e52c36f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2579174614,
+    "speaker": "Ellis Ward",
+    "text": "You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "40859fd522e8697f2eb0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1082499029,
+    "speaker": "Ellis Ward",
+    "text": "Come up on deck when you\u2019re ready. I\u2019d like both of my boots back from under your landing gear before you launch.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "80f606999b8959645057.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2163607193,
+    "speaker": "Ellis Ward",
+    "text": "You\u2019ve got the middle, Elias. I\u2019ll take your port wing and Nami has the other side. I can see our wake in the cloud.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5266c2a659516677518e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1382466214,
+    "speaker": "Ellis Ward",
+    "text": "Did you feel that through the seat? The whole surface moved. Those lights are turning towards us.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "2af7cae94d8240fa0de5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 720882409,
+    "speaker": "Ellis Ward",
+    "text": "The near feed is out. I can see the other two through the cloud.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5c07c6b6166af5b7835f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1544013494,
+    "speaker": "Ellis Ward",
+    "text": "The roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "e1df73780b84dd311df3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3789517688,
+    "speaker": "Ellis Ward",
+    "text": "I see you! I\u2019m taking the high side. Don\u2019t wait for a clear shot. We need to cross while we can.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "557d0fd88a1de9d2cdc6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1434259416,
+    "speaker": "Ellis Ward",
+    "text": "The carrier isn\u2019t answering. There\u2019s a tone buried in every band. Nami, our six o\u2019clock has just filled up.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "66cc4143854e3ea4bf69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1724662083,
+    "speaker": "Ellis Ward",
+    "text": "Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5c45ef80a3bafa7fdbb5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1548087168,
+    "speaker": "Ellis Ward",
+    "text": "There\u2019s snow on the runway and heat coming up through it. Look for the dry strip. I think somebody wants us to land.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "95e222263fc5e3761e55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2514625062,
+    "speaker": "Ellis Ward",
+    "text": "Next time they ask if you\u2019re coming, give me a little warning before you say yes. I\u2019ve lost the skin off three knuckles to that blasted cradle.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "948ef50045e53b772633.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2492396800,
+    "speaker": "Rowan Quill",
+    "text": "These are the field prints Mara carried out of the excavation. This is Lieutenant Onda\u2019s Folio. Beside it is the ward recorder you brought the president. Each gives a different reading of the same interval.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "e7daf4c7aa57d6aeaa48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3889886407,
+    "speaker": "Rowan Quill",
+    "text": "We looked for scorched cities, burials, even an interruption to ordinary work. We found a tally for the next day at every site. And the next day never came.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "320e90cc2bf200c3b9f7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 839815372,
+    "speaker": "Rowan Quill",
+    "text": "The grooves are a score. When the reader sounds the intervals in order the crystal takes the last one up on its own. Mara, will you give us the first note?",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "487bb89c59a781466a1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1216067740,
+    "speaker": "Rowan Quill",
+    "text": "Beyond anything we have surveyed. Ordinary gates would take a lifetime to cross it. This is a map of a much faster network. It is also the instrument that can call the network back into service.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "f1e1c2f75de99d3a4f1e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4058104567,
+    "speaker": "Mara Senet",
+    "text": "The brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "a46211882d5437916218.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2757890440,
+    "speaker": "Mara Senet",
+    "text": "If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "2f4f7ce13583971ad55b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 793738465,
+    "speaker": "Mara Senet",
+    "text": "I have it, Ellis. You can let the sling down now. Rowan, make a space beside the Folio. I want everyone to see what happens when we do this.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "de34398ffc1df69b4242.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3727964559,
+    "speaker": "Mara Senet",
+    "text": "No. The builders went away. The Choir learned to inhabit what they left behind. A pump, a signalling system, a living person. It was a kind of care once.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "385c467d41410b062f1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 945571453,
+    "speaker": "Mara Senet",
+    "text": "Which would you like on the reader first, Elias? The photograph we carried in the rain or the sound from the hospital? They meet at the same place.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "2e6bbaa3c6616c96edfe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 778812067,
+    "speaker": "Mara Senet",
+    "text": "A figure I had read upside down. Rowan let me go on about it for three days before he turned the print over. There it is, the mark for a return path.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "09c2d5807e6584e13c4c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 163763584,
+    "speaker": "Mara Senet",
+    "text": "Look at the little light beside my sleeve. That\u2019s us. Move the cell on the table and the light stays exactly where it was. It knows where it is in space.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "4cec5b6dc34559c57cb4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1290558317,
+    "speaker": "Mara Senet",
+    "text": "That\u2019s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "9df881e3586da756af32.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2650309091,
+    "speaker": "von Kessel",
+    "text": "Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "7cfd337905a1cc6f7e9b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2096968569,
+    "speaker": "von Kessel",
+    "text": "The water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "f5e84db56614b65772ac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4125642165,
+    "speaker": "von Kessel",
+    "text": "Those men and women did. Four months ago there was a weather box and a hole to keep the wind off a drill. There are children asleep under that runway now.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "3ff5d90543ccec3bc842.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1073076485,
+    "speaker": "Elias Rook",
+    "text": "I was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8aa874fb4c4030c56ca8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2326295803,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ll bring it back in one piece. Make the cradle wide enough to get it out again. Our scientists are going to want their hands on it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "d33bc70843ca65c7e94a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3543910152,
+    "speaker": "Elias Rook",
+    "text": "The ribs are lit on the inside. There\u2019s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "76a932a7b7b78d8c875d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1990800039,
+    "speaker": "Elias Rook",
+    "text": "It\u2019s in the cradle. That sound hasn\u2019t stopped. I can hear it behind my head now.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "53d537ce308074ebb9c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1406482382,
+    "speaker": "Elias Rook",
+    "text": "Who built all this? We were over the ridge before I saw a single roof.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "aad9b814ab92d21013a5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2866395156,
+    "speaker": "Elias Rook",
+    "text": "The people who cut the stone at the dig built the prison machinery as well?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8320107c834c76c0da9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2199916668,
+    "speaker": "Elias Rook",
+    "text": "Start with the photograph. You had your thumb over that corner the first time you showed me. I wondered what you were hiding.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c2e5cd9551863b3d0edd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3269840277,
+    "speaker": "Elias Rook",
+    "text": "Play the ward recording first. There are people in it. I\u2019d like to hear a human voice in this room before we get the machine going.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9acea446a0d65175b39d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2597233734,
+    "speaker": "Elias Rook",
+    "text": "Those long lines go out beyond the glass. How far does it go?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "ae6b4aee90d41441c995.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2926267118,
+    "speaker": "Nami Kade",
+    "text": "A year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "73fb4ee8d6f343b2fd5d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1945849576,
+    "speaker": "Nami Kade",
+    "text": "Ward has a cradle that will hold the thing in your tractor well. Before he spends another hour under your ship, are you coming?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "3b3402752207f98dc923.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 993264245,
+    "speaker": "Nami Kade",
+    "text": "The hole is getting narrower. Will she fit through again?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5953560e1b5f8f52f9d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1498633742,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s a shadow beneath us. We\u2019ve been picking up the roof and reading it as the floor. That\u2019s how big it is.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "8b3e75fe666c762e967c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2336126462,
+    "speaker": "Nami Kade",
+    "text": "Choir fighters coming off the hull. It was never empty. Three feeds on the outer rim are holding a field across the north vent. I\u2019m sending their positions.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4edd36fa9096a2660d9e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1323120378,
+    "speaker": "Nami Kade",
+    "text": "One live feed. The shield is still across the vent.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0c8256bc54330dfae372.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 209868476,
+    "speaker": "Nami Kade",
+    "text": "Straight back out of the vent. Get to the hole. The more we shoot down the more they send after us.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "86800af47d61cfb53f60.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2256538356,
+    "speaker": "Nami Kade",
+    "text": "Night Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b539856b198262ccd5c3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3040445803,
+    "speaker": "Nami Kade",
+    "text": "More inbound at twelve high. There\u2019s a ship in among them with its running lights on.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1af090d9b7b11872203b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 451973337,
+    "speaker": "Nami Kade",
+    "text": "That was closer than I like. What made you come all the way out here?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "552fddc8cd8e19e909b7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1429200328,
+    "speaker": "Nami Kade",
+    "text": "The cradle\u2019s under Rook\u2019s ship. Keep the leads on the collar until Senet comes for it. It draws its own current if you give it the chance.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "eef4f0d41aedf24f7782.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4009029844,
+    "speaker": "Nami Kade",
+    "text": "And if we turned it on, the Choir would have to give up the power they\u2019re drawing off the sleeping gates?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

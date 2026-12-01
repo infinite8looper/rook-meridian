@@ -214,24 +214,14 @@
         action("expedition","Escape the pursuit and dock aboard Night Ferry.","",{system:"New York",expedition:"rescueHome",president:true}),
         action("dock","Meet President Ivers on the carrier.","",{system:"New York",targetName:"Battleship Night Ferry",carrier:true,rescueRoom:"report"})
       ], []),
-    mission(12, "The Nomad Power Cell", "Omicron Beta", "Nomad lair · unstable jump hole",
-      "Quill and Senet need a living Nomad power source. The Night Ferry has found a lair reachable through an unstable jump hole.", 21400,
-      [
-        say("Mara Senet", "The artifact has a socket that fits no human coupling. I think we've been trying to read a map with the lights out.", "signal"),
-        say("Orrel", "There is a power cell in the lair. The hole that brought us here is already shrinking.", "gate"),
-        say("Ward", "Just once I'd like to steal something that fits in an envelope.", "ship")
-      ],
-      [
-        action("kill", "Destroy the lair's three shield generators.", "Kade — Three feeds on the rim. Take them down and the structure opens up.", {count:3,targetType:"platform",enemyName:"Lair shield generator"}),
-        action("salvage", "Tractor in the Nomad power cell.", "Ward — That's the cell. Pull it aboard and get clear of its radiation.", {count:1,targetName:"Nomad power cell"}),
-        action("race", "Reach the jump hole before it collapses.", "Kade — Follow the marked escape corridor. The readings are falling by the second.", {count:4,targetName:"Escape marker"}),
-        action("kill", "Drive the Nomads from the Toledo approach.", "von Kessel — You have allies out here, Rook. We'll take the gunboats. You handle the fighters.", {count:4,enemyName:"Nomad interceptor"})
-      ],
-      [
-        say("Rowan Quill", "The map extends beyond Sirius. Those lines are hypergates. What we thought was a relic is the key to the whole network.", "signal"),
-        say("Mara Senet", "Changing the flow through the network could draw the Nomads away. We have to reach its control point.", "gate"),
-        say("Kade", "Take a look outside. They know it too.", "battle")
-      ]),
+    mission(12, "The Nomad Power Cell", "New York", "Night Ferry · the plasma lair · Toledo",
+      "Quill and Senet have found a socket in the Meridian Folio. Night Ferry can carry a recovery flight into the cloud where its power source lies.", 0, [], [
+        action("dock","Meet Kade and Ward aboard Night Ferry.","",{system:"New York",targetName:"Battleship Night Ferry",carrier:true,lairRoom:"offer",briefing:"lair"}),
+        action("expedition","Enter the lair and return through the collapsing hole.","",{system:"Omicron Beta",expedition:"cellRaid",lair:true}),
+        action("expedition","Break through to Toledo with the cell.","",{system:"Omicron Minor",expedition:"cellHome",lair:true}),
+        action("dock","Bring Senet the cell on the valley runway.","",{system:"Omicron Minor",targetName:"Toledo",lairRoom:"pad"}),
+        action("dock","Join Quill, Senet and the president in the laboratory.","",{system:"Omicron Minor",targetName:"Toledo",lairRoom:"lab"})
+      ], []),
     mission(13, "The Hypergate", "Omicron Major", "Toledo · Dyson sphere · Nomad city",
       "Toledo is under attack. The Order has one chance to evacuate the scientists and carry their key into the city beyond the Dyson sphere.", 30000,
       [

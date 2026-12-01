@@ -1,0 +1,363 @@
+'use strict';
+const lairTalk={
+ seal:['President Ivers','I have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.'],
+ glass:['Kade','A year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.'],
+ bunk:['Ward','You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.'],
+ pay:['Rook','I was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.'],
+ need:['Mara Senet','The brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.'],
+ source:['Orrel','Our survey found a power source across a hole near our home system. Nothing else in the cloud is giving a return. I can take the carrier in to drop you. I can’t hold the passage for you.'],
+ offer:['Kade','Ward has a cradle that will hold the thing in your tractor well. Before he spends another hour under your ship, are you coming?'],
+ signed:['Rook','I’ll bring it back in one piece. Make the cradle wide enough to get it out again. Our scientists are going to want their hands on it.'],
+ aboard:['Ward','Come up on deck when you’re ready. I’d like both of my boots back from under your landing gear before you launch.'],
+ coast:['Orrel','Long range puts the source at the centre of a large structure. The plasma screens out the rest. We have no signal from a ship or a gun. Sending you our last bearing.'],
+ weight:['Kade','The hole is getting narrower. Will she fit through again?'],
+ ferry:['Orrel','Only if I take her through now. It will carry a fighter for about ten minutes longer. Get back through it and meet us at home.'],
+ flank:['Ward','You’ve got the middle, Elias. I’ll take your port wing and Nami has the other side. I can see our wake in the cloud.'],
+ shadow:['Kade','There’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.'],
+ pulse:['Ward','Did you feel that through the seat? The whole surface moved. Those lights are turning towards us.'],
+ awake:['Kade','Choir fighters coming off the hull. It was never empty. Three feeds on the outer rim are holding a field across the north vent. I’m sending their positions.'],
+ two:['Ward','The near feed is out. I can see the other two through the cloud.'],
+ one:['Kade','One live feed. The shield is still across the vent.'],
+ vent:['Ward','The roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.'],
+ ribs:['Rook','The ribs are lit on the inside. There’s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.'],
+ coil:['Mara Senet','If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.'],
+ cradle:['Rook','It’s in the cradle. That sound hasn’t stopped. I can hear it behind my head now.'],
+ breakaway:['Kade','Straight back out of the vent. Get to the hole. The more we shoot down the more they send after us.'],
+ out:['Ward','I see you! I’m taking the high side. Don’t wait for a clear shot. We need to cross while we can.'],
+ failed:['Orrel','We’ve lost the aperture on this approach. I have your last clear fix. Bring the fighters back to my flight line and we’ll make another run.'],
+ crossing:['Kade','Night Ferry, this is recovery flight. We have the cell. Give us a bearing to the colony, please. Night Ferry, do you read?'],
+ jam:['Ward','The carrier isn’t answering. There’s a tone buried in every band. Nami, our six o’clock has just filled up.'],
+ sight:['Kade','More inbound at twelve high. There’s a ship in among them with its running lights on.'],
+ kessel:['von Kessel','Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.'],
+ gunships:['Ward','Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.'],
+ clear:['Kade','That was closer than I like. What made you come all the way out here?'],
+ owe:['von Kessel','The water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.'],
+ news:['Orrel','We’ve lost another listening post. The Choir are openly attacking in Crown space. I’m putting down at the colony. The scientists have a bench ready.'],
+ snow:['Ward','There’s snow on the runway and heat coming up through it. Look for the dry strip. I think somebody wants us to land.'],
+ place:['Rook','Who built all this? We were over the ridge before I saw a single roof.'],
+ shore:['von Kessel','Those men and women did. Four months ago there was a weather box and a hole to keep the wind off a drill. There are children asleep under that runway now.'],
+ unload:['Kade','The cradle’s under Rook’s ship. Keep the leads on the collar until Senet comes for it. It draws its own current if you give it the chance.'],
+ shift:['Ward','Next time they ask if you’re coming, give me a little warning before you say yes. I’ve lost the skin off three knuckles to that blasted cradle.'],
+ hand:['Mara Senet','I have it, Ellis. You can let the sling down now. Rowan, make a space beside the Folio. I want everyone to see what happens when we do this.'],
+ record:['Rowan Quill','These are the field prints Mara carried out of the excavation. This is Lieutenant Onda’s Folio. Beside it is the ward recorder you brought the president. Each gives a different reading of the same interval.'],
+ who:['Rook','The people who cut the stone at the dig built the prison machinery as well?'],
+ care:['Mara Senet','No. The builders went away. The Choir learned to inhabit what they left behind. A pump, a signalling system, a living person. It was a kind of care once.'],
+ gone:['President Ivers','If an entire people can vanish, I should like to know what the evidence is before I have to tell anyone else.'],
+ trace:['Rowan Quill','We looked for scorched cities, burials, even an interruption to ordinary work. We found a tally for the next day at every site. And the next day never came.'],
+ choose:['Mara Senet','Which would you like on the reader first, Elias? The photograph we carried in the rain or the sound from the hospital? They meet at the same place.'],
+ print:['Rook','Start with the photograph. You had your thumb over that corner the first time you showed me. I wondered what you were hiding.'],
+ corner:['Mara Senet','A figure I had read upside down. Rowan let me go on about it for three days before he turned the print over. There it is, the mark for a return path.'],
+ tape:['Rook','Play the ward recording first. There are people in it. I’d like to hear a human voice in this room before we get the machine going.'],
+ answer:['President Ivers','The woman reading those names is still waiting for someone to answer. Here, put my finger on the switch. Now she has an answer.'],
+ sound:['Rowan Quill','The grooves are a score. When the reader sounds the intervals in order the crystal takes the last one up on its own. Mara, will you give us the first note?'],
+ lit:['Mara Senet','Look at the little light beside my sleeve. That’s us. Move the cell on the table and the light stays exactly where it was. It knows where it is in space.'],
+ net:['Rook','Those long lines go out beyond the glass. How far does it go?'],
+ gates:['Rowan Quill','Beyond anything we have surveyed. Ordinary gates would take a lifetime to cross it. This is a map of a much faster network. It is also the instrument that can call the network back into service.'],
+ supply:['Kade','And if we turned it on, the Choir would have to give up the power they’re drawing off the sleeping gates?'],
+ risk:['Mara Senet','That’s the theory. We can measure what happens to the cell on this bench. What happens to everything living on the other end is a decision we have to make without measuring it first.'],
+ lock:['President Ivers','A key needs a lock. Show us where this one goes.'],
+ there:['Orrel','There. Beyond the far gate. Elias, Nami, I want you to lead the flight when we’re ready. For tonight, keep the original in the lab with the people who learned to read it.']
+};
+const collapseWarnings=Array.from({length:9},(_,i)=>['Ship computer',(i+1===1?'One minute':(['','Two','Three','Four','Five','Six','Seven','Eight','Nine'][i]+' minutes'))+' to aperture collapse.']);
+collapseWarnings.forEach((line,i)=>lairTalk['minute'+(i+1)]=line);
+const lairRooms={
+ offer:{title:'The borrowed carrier',place:'Night Ferry · command deck',art:'night-ferry-letter',button:'Join the recovery flight'},
+ pad:{title:'The dry strip',place:'Juniper Beacon · valley runway',art:'juniper-runway',button:'Oversee the unloading'},
+ lab:{title:'The next day',place:'Juniper Beacon · artifact laboratory',art:'folio-bench',button:'Join Senet at the reader'}
+};
+function lairRoom(){
+ if(p.slot!=='classic')return null;
+ if(!p.mission)return p.chapter===11&&p.port===ferryName&&p.system===lairCarrierSystem()?'offer':null;
+ const st=step();return st?.lairRoom&&p.port===st.targetName&&p.system===st.system?st.lairRoom:null;
+}
+function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
+function lairLines(room){
+ if(room==='offer')return ['seal','glass','bunk','pay','need','source','offer','signed','aboard'];
+ if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore','unload','shift','hand'];
+ return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','answer']:['print','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
+}
+function lairLine(room){return p.mission?.lairLine||p.lairBookmark||lairLines(room)[0]}
+function showLairRoom(){
+ const room=lairRoom();if(!room)return;
+ const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
+ let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
+ if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
+ if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
+ if(key==='sound')actions=act('Sound the glyphs','sound',true);
+ const scene=room==='lab'&&keys.indexOf(key)>keys.indexOf('sound')?{...lairRooms.lab,art:'folio-network'}:lairRooms[room];
+ showPortDialogue('lair',scene,lairTalk[key],actions);
+}
+function lairAction(action){
+ const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
+ const m=p.mission,key=lairLine(room);
+ if(key==='offer'){
+  if(action==='sign')startMission('story',11,{signed:true});
+  if(action==='later'){p.lairBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}return;
+ }
+ if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
+ else if(key==='sound'){if(action!=='sound')return}
+ else if(action!=='next')return;
+ const keys=lairLines(room),next=keys[keys.indexOf(key)+1];
+ if(next){if(m)m.lairLine=next;else p.lairBookmark=next;showLairRoom();return}
+ delete m.lairLine;AudioDeck.stopVoice();
+ if(room==='offer'){
+  // The carrier carries the docked pilot to the isolated lair pocket.
+  m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  if(!p.visited.includes(p.system))p.visited.push(p.system);
+  routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
+ }else{
+  if(room==='pad'){p.cellCustody='Senet';delete m.lairRecalled}
+  if(room==='lab'){p.folioAwake=true;p.rank=Math.max(20,p.rank||1);log('Juniper Beacon · the Meridian Folio projected a working hypergate map.')}
+  progressStage();
+ }
+ stationPage('concourse');save();
+}
+
+const lairCenter=[3800,-800,36400],cellHole=[-1800,620,1300],cellLaunch=[-1370,725,1800],cellExit=[-17900,490,-35200],cellColony=[16200,-1800,22800];
+const lairOffset=offset=>V.add(lairCenter,offset);
+function inLairPocket(){return p?.mission?.lairRevision&&p.system==='Omicron Beta'&&expeditionLeg()==='cellRaid'}
+function stationFerry(system){
+ const record={name:ferryName,system,type:'station',owner:'The Order',carrier:true};
+ p.campaignPorts=[...(p.campaignPorts||[]).filter(e=>e.name!==ferryName),record];
+}
+function setupLairSector(){
+ if(p.slot!=='classic')return;
+ if(!p.mission&&p.chapter===11&&p.system===lairCarrierSystem()&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
+ if(inLairPocket()){
+  world=[];hazardZones=[{name:'Silent plasma bank',kind:'mist',pos:lairCenter,r:18700}];
+  add('hole','Folding passage',cellHole.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});
+  const carrier=add('station',ferryName,(lairState().carrierPos||cellLaunch).slice(),{r:88,scale:43,model:37,carrier:true,owner:'The Order',cellCarrier:true});
+  if(p.mission.ferryClear){carrier.dead=true;world=world.filter(q=>q!==carrier)}
+  add('lairHull','Choir lair',lairCenter.slice(),{r:850,scale:1});
+  const rand=seeded('Cold hearth plasma scree');
+  for(let i=0;i<100;i++){
+   const mid=V.mix(cellLaunch,lairCenter,rand()),a=rand()*Math.PI*2,d=680+rand()*4200,r=14+80*rand()**2;
+   const pos=V.add(mid,[Math.cos(a)*d,(rand()-.5)*2100,Math.sin(a)*d]);
+   if(dist(pos,lairCenter)>1000)add('rock','Plasma scree',pos,{fieldRock:true,model:i%12,r,scale:r,yaw:rand()*6,spin:.01*rand(),ore:2});
+  }
+ }
+ if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake)){
+  const planet=laneRoutePort('Toledo');planet.pos=cellColony.slice();planet.texture='ice';
+  if(expeditionLeg()==='cellHome')add('hole','Failing recovery aperture',cellExit.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Beta',cellPortal:true});
+ }
+}
+function lairMark(label,offset){const e=expeditionMark(label,lairOffset(offset));e.lairFix=true;return e}
+function cellBerth(){return expeditionLeg()==='cellHome'&&expeditionState().phase==='berth'?laneRoutePort('Toledo'):null}
+function cellPortal(){return world.find(q=>q.cellPortal&&!q.dead)}
+function cellPhase(phase,...calls){rescuePhase(phase,...calls)}
+function lairState(){const s=expeditionState();s.timeLeft??=600;return s}
+function lairFoes(prefix){return expeditionHostiles().filter(e=>e.expeditionRole.startsWith(prefix))}
+function lairScreen(prefix,count,anchor){
+ rescueWing(prefix,'Choir pursuit wing',count,anchor,38,{hull:185,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
+}
+function lairFeedPosition(i){const a=i*Math.PI*2/3;return lairOffset([Math.sin(a)*791,12,Math.cos(a)*791])}
+function buildLairFlight(){
+ const s=lairState(),raid=s.leg==='cellRaid',phase=s.phase,home=s.checkpoint||(raid?cellLaunch:cellExit);
+ rescueActor('kade','Nami Kade',6,V.add(home,[95,40,150]),900);
+ rescueActor('ward','Ellis Ward',5,V.add(home,[-95,30,110]),830);
+ if(raid){
+  if(!['start','approach'].includes(phase)){
+   for(let i=0;i<3;i++)rescueActor('feed'+i,'Lair shield generator '+(i+1),0,lairFeedPosition(i),485,true,{structure:true,lairFeed:true,r:31,scale:1,faction:'Nomads'});
+   for(let i=0;i<=(s.wave||0);i++)lairScreen('sentinel'+i+'-',3,lairOffset([370,410,-490]));
+  }
+  if(phase==='core'&&!p.mission.cellTaken&&!world.some(e=>e.lairCell))add('salvage','Choir power cell',lairOffset([0,-82,0]),{mission:true,lairCell:true,r:7,scale:1});
+ }else{
+  if(['jam','fight','relief','berth'].includes(phase)){
+   lairScreen('pursuer',5,V.add(cellExit,[200,190,710]));
+   for(let i=0;i<2;i++)rescueActor('heavy'+i,'Choir siege gunship '+(i+1),39,V.add(cellExit,[(i-.5)*610,160,1040+i*320]),1460,true,{faction:'Nomads',capital:true,rescueCapital:true,blockadeFoe:true,gunIndex:reliefGunIndex(true),r:46,scale:27});
+  }
+  if(['relief','berth'].includes(phase)){
+   rescueActor('otto','Otto von Kessel',15,V.add(cellExit,[-650,320,1200]),1100);
+   for(let i=0;i<2;i++)rescueActor('relief'+i,'Amber Rest gunboat '+(i+1),35,V.add(cellExit,[i*530-240,280,850]),2800,false,{capital:true,cellGunboat:true,r:38,scale:19,gunIndex:reliefGunIndex(true)});
+  }
+ }
+ return lairObjective();
+}
+function lairObjective(){
+ const s=lairState(),phase=s.phase;
+ if(s.leg==='cellHome'){
+  if(phase==='berth')return cellBerth();
+  if(phase==='start')return expeditionShip('ward');
+  return lairFoes('pursuer')[0]||lairFoes('heavy')[0]||expeditionShip('otto');
+ }
+ if(phase==='start')return expeditionShip('kade');
+ if(phase==='approach')return lairMark('Plasma survey fix',[0,930,-1670]);
+ if(phase==='feeds'){
+  const feed=(s.feedTarget&&expeditionShip(s.feedTarget))||lairFoes('feed').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0];
+  if(feed){s.feedTarget=feed.expeditionRole;return feed}
+  return expeditionShip('kade');
+ }
+ if(phase==='climb')return expeditionMark('Climb clear of the rim',s.climb);
+ if(phase==='lip')return lairMark('Northern vent · approach light',[0,382,-12]);
+ if(phase==='throat')return lairMark('Northern vent · inner lip',[0,127,10]);
+ if(phase==='core')return world.find(q=>q.lairCell&&!q.dead);
+ if(phase==='rise')return lairMark('Return through the throat',[0,158,-6]);
+ if(phase==='clear')return lairMark('Clear of the lair',[0,390,20]);
+ return cellPortal();
+}
+function lairOrders(){
+ const s=lairState(),text={approach:'Fly to the survey bearing in the cloud.',feeds:'Destroy the three shield generators.',climb:'Climb clear of the outer rim.',lip:'Fly over the open northern vent.',throat:'Descend through the vent.',core:'Tractor the cell from its collar.',rise:'Climb back through the throat.',clear:'Clear the lip before turning for the hole.',open:'Reach the folding passage.',jam:'Stay with the flight. The carrier channel is jammed.',fight:'Hold off the Choir pursuit.',relief:'Clear the pursuit with von Kessel’s flight.',berth:'Land at Juniper Beacon with the cell.'};
+ const left=Math.max(0,Math.ceil(s.timeLeft)),time=s.leg==='cellRaid'&&s.phase!=='start'?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse · ':'';
+ return [text[s.phase]||step().text,time+(lairObjective()?.name||'')];
+}
+function recoverLairCell(e){
+ const s=lairState();if(s.phase!=='core'||e.dead||p.mission.cellTaken)return;
+ const q=V.sub(flight.pos,lairCenter);
+ const offset=V.sub(e.pos,flight.pos),range=V.len(offset);
+ if(Math.hypot(q[0],q[2])>135||range>fieldRange(e)||range>.01&&lairSurface(flight.pos,V.unit(offset),range)){notify('Enter the chamber and approach the cell');return}
+ tractorEffect(e);e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');cellPhase('rise','cradle','breakaway');
+}
+function restartLairRaid(){
+ const m=p.mission;flight.pos=V.add(cellLaunch,[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;
+ delete m.expeditionState;delete m.ferryClear;delete m.cellTaken;delete p.cellCustody;delete m.expeditionHull;m.expeditionCalls=[];
+ stationFerry('Omicron Beta');setupLairSector();buildLairFlight();selectExpedition();say(lairTalk.failed[1],lairTalk.failed[0],2);notify('Aperture lost · flight-line checkpoint restored');save();
+}
+function updateLairFlight(dt){
+ const s=lairState(),phase=s.phase;s.age+=dt;speakExpedition();
+ const near=(e,d)=>e&&dist(flight.pos,e.pos)<d;
+ if(s.leg==='cellHome'){
+  if(phase==='start'&&s.age>2)cellPhase('jam','crossing','jam');
+  if(phase==='jam'&&s.age>=12)cellPhase('fight','sight');
+  if(phase==='fight'&&(s.age>34||!lairFoes('pursuer').length))cellPhase('relief','kessel','gunships');
+  if(phase==='relief'&&!expeditionHostiles().length)cellPhase('berth','clear','owe','news','snow');
+  return;
+ }
+ if(phase==='start'){if(near(expeditionShip('kade'),900))cellPhase('approach','coast','weight','ferry','flank');return}
+ const prev=s.timeLeft;s.timeLeft-=dt;
+ for(let i=9;i>0;i--)if(prev>60*i&&s.timeLeft<=60*i)queueExpedition('minute'+i);
+ if(s.timeLeft<=0){restartLairRaid();return}
+ const carrier=world.find(q=>q.cellCarrier&&!q.dead);
+ if(carrier){
+  const cleared=steerPatrol(carrier,cellHole,53,dt);s.carrierPos=carrier.pos.slice();
+  if(cleared){effect3D('jump',carrier.pos,110);carrier.dead=true;p.mission.ferryClear=true;stationFerry('Omicron Minor');save()}
+ }
+ if(phase==='approach'&&near(lairObjective(),750))cellPhase('feeds','shadow','pulse','awake');
+ if(phase==='feeds'){
+  const left=lairFoes('feed').length;if(left<=2)queueExpedition('two');if(left<=1)queueExpedition('one');
+  if(!left){const q=V.sub(flight.pos,lairCenter),a=Math.atan2(q[0],q[2]);s.climb=lairOffset([Math.sin(a)*880,439,Math.cos(a)*880]);cellPhase('climb','vent')}
+ }
+ if(!['start','approach','open'].includes(phase)&&s.timeLeft>50){
+  s.reinforce=(s.reinforce||0)+dt;if(s.reinforce>42&&lairFoes('sentinel').length<3){
+   s.reinforce=0;s.wave=(s.wave||0)+1;lairScreen('sentinel'+s.wave+'-',3,lairOffset([330,420,-470]));save();
+  }
+ }
+ if(phase==='climb'&&near(lairObjective(),120))cellPhase('lip');
+ if(phase==='lip'&&near(lairObjective(),75))cellPhase('throat','ribs');
+ if(phase==='throat'&&near(lairObjective(),55))cellPhase('core','coil');
+ if(phase==='rise'&&near(lairObjective(),55))cellPhase('clear');
+ if(phase==='clear'&&near(lairObjective(),74))cellPhase('open','out');
+}
+function lairVictim(e){
+ const role=e.expeditionRole;
+ if(e.lairFeed)return null;
+ if(e.cellGunboat)return lairFoes('heavy')[0]||lairFoes('pursuer')[0];
+ if(role.startsWith('sentinel')&&['throat','core','rise','clear'].includes(expeditionState().phase))return expeditionShip(e.passSlot%2?'ward':'kade');
+ return rescueVictim(e);
+}
+function moveLairShip(e,dt){
+ const s=lairState(),phase=s.phase,role=e.expeditionRole;
+ if(e.lairFeed)return true;
+ if(e.cellGunboat||e.rescueCapital){
+  const victim=lairVictim(e)||flight;
+  if(e.cellGunboat&&dist(victim.pos,e.pos)>580)steerPatrol(e,victim.pos,100,dt);
+  updateDefenseBattery(e,victim,dt);return true;
+ }
+ if(e.expeditionFoe)return false;
+ if(['feeds','climb','lip','throat','core','rise','clear'].includes(phase)){
+  if(lairVictim(e))return false;
+  const at=lairOffset([role==='kade'?330:-330,330,-310]);steerPatrol(e,at,205,dt);return true;
+ }
+ if(['fight','jam','relief'].includes(phase)&&lairVictim(e))return false;
+ followWingSlot(e,dt,role==='kade'?[78,35,90]:role==='otto'?[155,40,-150]:[-80,35,120]);return true;
+}
+function lairCasualty(e){
+ const s=lairState(),role=e.expeditionRole;
+ if(e.cellGunboat){s.lost.push(role);delete s.ships[role];save();return true}
+ // Keep the countdown and destroyed objectives. Restore the escort at the last flight fix.
+ snapshotExpedition();delete s.ships[role];if(p.mission.expeditionHull)delete p.mission.expeditionHull[role];
+ flight.pos=(s.checkpoint||(s.leg==='cellRaid'?cellLaunch:cellExit)).slice();flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;bolts=[];
+ buildLairFlight();selectExpedition();notify(e.name+' lost · flight checkpoint restored');save();return true;
+}
+function migrateLairContract(){
+ const m=p.mission,old=m.step,n=m.n;m.legacyReward=21400;m.lairRevision=1;m.step=old===3?2:1;m.n=0;m.system=step().system;
+ if(p.system==='Omicron Beta'&&old===3){p.system='Omicron Minor';p.port=null;p.loc={pos:cellExit.slice()}}
+ if(p.system==='Omicron Beta'){p.port=null;p.loc={pos:old===1?lairOffset([0,161,0]):old===2?V.mix(lairOffset([0,414,0]),cellHole,clamp(n/4,0,1)):lairOffset([0,600,-1150])}}
+ const s=lairState();s.phase=['feeds','core','open','relief'][old]||'approach';
+ for(let i=0;i<(old>0?3:Math.min(n,3));i++)s.lost.push('feed'+i);
+ if(old>=2){m.cellTaken=true;p.cellCustody='Rook'}if(old===3)for(let i=0;i<n;i++)s.lost.push('pursuer'+i);
+ m.ferryClear=true;stationFerry('Omicron Minor');learnMissionRoutes();
+}
+
+// Intersect the same triangles that make the lair's shell, vent, ribs and pedestal.
+// Node bounds prune whole regions before testing individual faces.
+let lairCollisionTree=null;
+function buildLairTree(faces){
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ for(const tri of faces)for(const pt of tri)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],pt[k]);hi[k]=Math.max(hi[k],pt[k])}
+ if(faces.length<=14)return {lo,hi,faces};
+ const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes));
+ faces.sort((a,b)=>a[0][axis]+a[1][axis]+a[2][axis]-b[0][axis]-b[1][axis]-b[2][axis]);
+ const mid=Math.floor(faces.length/2);return {lo,hi,children:[buildLairTree(faces.slice(0,mid)),buildLairTree(faces.slice(mid))]};
+}
+function lairSurface(from,axis,limit=Infinity){
+ if(raySphere(from,axis,lairCenter,850)===null)return null;
+ if(!lairCollisionTree){
+  const pos=Landmarks.choirLair().p,tri=[];
+  for(let i=0;i<pos.length;i+=9)tri.push([pos.slice(i,i+3),pos.slice(i+3,i+6),pos.slice(i+6,i+9)]);
+  lairCollisionTree=buildLairTree(tri);
+ }
+ const origin=V.sub(from,lairCenter);let best=limit,normal=null;
+ function visit(node){
+  let near=0,far=best;for(let i=0;i<3;i++){
+   if(Math.abs(axis[i])<1e-9){if(origin[i]<node.lo[i]||origin[i]>node.hi[i])return;continue}
+   const a=(node.lo[i]-origin[i])/axis[i],b=(node.hi[i]-origin[i])/axis[i];
+   near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));if(near>far)return;
+  }
+  if(node.children){for(const child of node.children)visit(child);return}
+  for(const [a,b,c] of node.faces){
+   const ab=V.sub(b,a),ac=V.sub(c,a),h=V.cross(axis,ac),det=V.dot(ab,h);if(Math.abs(det)<1e-8)continue;
+   const q=V.sub(origin,a),u=V.dot(q,h)/det;if(u<0||u>1)continue;
+   const cross=V.cross(q,ab),v=V.dot(axis,cross)/det;if(v<0||v+u>1)continue;
+   const t=V.dot(ac,cross)/det;if(t<0||t>best)continue;best=t;normal=V.unit(V.cross(ab,ac));if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
+  }
+ }
+ visit(lairCollisionTree);
+ if(lairSealActive()&&Math.abs(axis[1])>1e-8){
+  const t=(214-origin[1])/axis[1];if(t>=0&&t<=best&&Math.hypot(origin[0]+axis[0]*t,origin[2]+axis[2]*t)<136){best=t;normal=[0,-Math.sign(axis[1]),0]}
+ }
+ return normal?{distance:best,normal}:null;
+}
+function lairSealActive(){return ['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start')}
+function lairFeedDetour(target,pos,axis,distance){
+ if(!target.lairFeed||!lairSurface(pos,axis,distance))return null;
+ const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
+ const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
+ const next=bearing+clamp(turn,-.52,.52);
+ return lairOffset([Math.sin(next)*965,Math.max(at[1],290),Math.cos(next)*965]);
+}
+function sweepLairHull(from,to){
+ if(!inLairPocket()||dist(from,lairCenter)>850+dist(from,to)+10)return;
+ const delta=V.sub(to,from),len=V.len(delta);if(len<1e-6)return;
+ const axis=V.mul(delta,1/len),b=flight.direction;
+ const probes=[[0,0,5],[0,0,-4],[4,0,-1],[-4,0,-1],[0,2,0],[0,-2,0],[0,0,0]];
+ let closest=null;
+ for(const pt of probes){const hit=lairSurface(mountToWorld(pt,from,b,1),axis,closest?.distance??len);if(hit)closest=hit}
+ if(!closest)return;
+ flight.pos=V.add(V.add(from,V.mul(axis,Math.max(0,closest.distance-.25))),V.mul(closest.normal,.25));
+ const speed=V.dot(flight.vel,closest.normal);if(speed<0){flight.vel=V.sub(flight.vel,V.mul(closest.normal,1.2*speed));if(speed< -40&&simTime-flight.lastHit>1.4)takeHit(Math.min(18,-speed*.07))}
+}
+function holdLairCourse(e){
+ if(!step()?.lair||!['station','planet','hole','gate','lane'].includes(e.kind))return false;
+ if(e===cellBerth()||expeditionCrossing(e))return false;
+ flight.auto=null;flight.cruise=false;flight.throttle=0;notify(lairOrders()[0]);return true;
+}
+function lairInvite(){
+ p.lairCourse=true;const dest=lairCarrierSystem(),path=systemPath(p.system,dest);
+ learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system===dest?null:dest;
+ const target=routeTarget()||laneRoutePort(ferryName);if(target)focusId=objectiveId=target.id;notify('Meet the recovery flight aboard Night Ferry.');save();
+}
+function landLairWing(){
+ const m=p.mission;m.lairRecalled=(m.expeditionCalls||[]).slice();
+ if(lairTalk[m.lairOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.lairRecalled.unshift(m.lairOnAir);
+ m.expeditionCalls=[];finishExpeditionLeg();
+}
