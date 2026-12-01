@@ -178,6 +178,7 @@ function updateFlight(dt){
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.dead);
  for(let e of [...world]){if(e.dead||mode!=='flight')continue;let delta=V.sub(f.pos,e.pos),range=V.len(delta);
   updateNpcCountermeasures(e,dt);
+  if(updateNpcEscape(e,dt))continue;
   const supportTarget=npcOpponent(e);
   if((e.kind==='enemy'||e.kind==='traffic')&&(isHostile(e)||supportTarget)){
    prepareNpc(e);e.fire-=dt;e.slow=Math.max(0,e.slow-dt);

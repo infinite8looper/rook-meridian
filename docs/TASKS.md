@@ -219,5 +219,6 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Use disruptor speeds that exceed cruise speed; show actual speeds in the dealer.
 - [x] Give NPC fighters finite disruptor launches against player cruise attempts.
 - [x] Verify countermeasure interception prevents the disruption.
-- [ ] Implement full NPC cruise, fleeing and pursuit states with symmetric disruption behavior.
+- [x] Add damaged ambient NPC fleeing/charging/cruise and symmetric disruption.
+- [ ] Extend coordinated NPC pursuit, ordinary cruise travel and authored mission escape behavior.
 - [ ] Verify interception and countdown feedback in browser combat.
