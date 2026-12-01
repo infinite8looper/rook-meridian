@@ -1,9 +1,9 @@
 'use strict';
-let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0,lockAge=0,lockIdent=null;
+let localProfile=null,portMotion=null,radioTimer=0,transit=null,customsTimer=0;
 function standing(faction){return factionStanding(faction)}
 function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival:role==='merchant'?'merchant':role==='port'?'port':localProfile.faction;
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
-function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39;lockAge=0;lockIdent=null}
+function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
 function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
  for(let e of world.filter(c=>c.kind==='traffic')){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
@@ -14,7 +14,6 @@ function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic
 function ambient(dt){if(!localProfile||mode!=='flight'||warp||transit)return;const l=localProfile;radioTimer-=dt;customsTimer-=dt;
  if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),e.patrol?e.faction:'merchant','hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
  if(customsTimer<0){customsTimer=55+Math.random()*27;if(!p.mission&&l.security>.65){let police=world.find(e=>e.kind==='traffic'&&e.patrol&&dist(e.pos,flight.pos)<400);if(police){let contraband=p.cargo.Cardamine||0;if(contraband>0){const fine=Math.min(p.credits,90+contraband*34);p.credits-=fine;p.cargo.Cardamine=0;changeReputation(l.faction,-6,'Customs seizure');log('Customs seized '+contraband+' Cardamine · '+num(fine)+' cr');say('Customs inspection. Cardamine seized. Fine of '+num(fine)+' credits entered against your transponder.',police.name);save()}else if(!radio||radio.time<=0)say(Voices.line(sys(),police.faction,'scan',standing(police.faction),Math.floor(simTime/9)),police.name)}}}
- if(lockIdent!==focusId){lockIdent=focusId;lockAge=0}lockAge=Math.min(4,lockAge+dt)
 }
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
 function transitStart(e){if(transit||warp)return;if(laneOffline(e)){flight.auto=null;notify('Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),d=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
@@ -39,12 +38,12 @@ function portalVFX(w,h){const g=pen;g.save();
  g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
- return '<span class="minilabel">'+esc(hostile?'Combat tracking':localLabels(e.kind))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(hostile?' · '+(d<1150&&lockAge>.5?'MISSILE LOCK':'ACQUIRING'):'')+'</small>'+(laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>SHIELD '+s+' &nbsp; HULL '+h+'%</small>')}
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':localLabels(e.kind))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(hostile?' · '+missileReadiness(e):'')+'</small>'+(laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>SHIELD '+s+' &nbsp; HULL '+h+'%</small>')}
 function aimSolution(e){if(!isHostile(e))return null;return intercept(e,gun().projectileSpeed||600,flight.pos)}
 function drawLead(w,h){let e=target(),pos=aimSolution(e);if(!pos)return;let pp=renderer.project(pos),pp0=renderer.project(e.pos);if(pp.z<0||pp.x<0||pp.y<0||pp.x>1||pp.y>1)return;let x=w*pp.x,y=h*pp.y,g=pen;g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);g.beginPath();g.moveTo(pp0.x*w,pp0.y*h);g.lineTo(x,y);g.stroke();g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();g.restore()}
 function pickUnderPointer(){let u=(mouse.x+1)/2,v=(mouse.y+1)/2,best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e)||e.kind==='mine')continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
- if(best){focusId=best.id;lockAge=0;flight.auto=null;sound('select');notify(best.name,1000)}}
+ if(best){focusId=best.id;flight.auto=null;sound('select');notify(best.name,1000)}}
 function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotion,canvas=c.el;if(!canvas.isConnected)return;c.t+=dt;let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.4);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=w*d;canvas.height=h*d}const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let t=c.t;const bar=lastPortTab==='bar';for(let i=0;i<(bar?2:4);i++){let period=18+i*8,ph=(t/period+c.seed+i*.239)%1,dir=i%2===0?1:-1,size=w*(bar?.024:.039)*(1+.37*(i%3)),x=dir===1?(-.08+ph*1.2)*w:(1.12-ph*1.2)*w,y=(bar?.25:.24)*h+(i%3)*.066*h+Math.sin(ph*6+i)*h*.016;let a=Art.image('art/traffic-'+(i%2?'tug':'shuttle')+'.webp');if(!a)continue;g.save();g.globalAlpha=.72;g.translate(x,y);g.scale(dir,1);g.drawImage(a,-size/2,-size*a.height/a.width/2,size,size*a.height/a.width);g.globalCompositeOperation='screen';const sz=5+size*.14;g.drawImage(Art.glow('#8fd5ff'),-size*.49-sz/2,-sz/2,sz,sz);g.restore()}
  const t0=t%6.4,beacon=Math.max(0,1-Math.abs(t0-.18)/.13)+Math.max(0,1-Math.abs(t0-.54)/.11);
  if(beacon>.02){g.globalAlpha=beacon*.78;let light=Art.glow('#ffb771');for(let i=0;i<3;i++){let x=w*(.65+i*.081),y=h*(.74-i*.018);g.drawImage(light,x-11,y-9,22,18)}g.globalAlpha=1}

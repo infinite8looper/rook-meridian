@@ -52,3 +52,7 @@ The [pilot manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Ma
 ## Progression reference
 
 The [original pilot manual, player status and trading sections](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) describes skill-level requirements for purchases and net-worth-based multiplayer levels, including ships, weapons and credits. This implementation adds net-worth rank and purchase clearance to its single-player freeflight economy. Thresholds, retention and class-to-rank mappings are original tuning pending a table-by-table parity audit; campaign rank gates remain unfinished.
+
+## Missile guidance reference
+
+The [pilot manual combat section](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=13) distinguishes homing missiles suited to fast targets from torpedoes suited to stationary targets. It does not establish a player acquisition countdown. The implementation therefore removes its misleading HUD countdown instead of enforcing it. Tracking rates retain the catalog values; launch/seeker angles are provisional and require further source and footage comparison.

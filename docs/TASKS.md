@@ -129,3 +129,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
 - [ ] Audit original drop tables, rank-dependent drops and equipment cargo volume.
+
+## Missile guidance pass
+
+- [x] Unify HUD readiness and missile launch eligibility.
+- [x] Reject backward, out-of-range and obstructed launches without consuming ammo.
+- [x] Launch forward and use per-weapon angular tracking without a universal boost.
+- [x] Stop homing after target loss or seeker-angle escape.
+- [x] Verify turning consistency at 30, 60 and 144 updates per second.
+- [ ] Visually compare missile launch, turn rates and evasions against reference footage.
+- [ ] Audit original missile velocity, lifetime, seeker-angle and countermeasure tables.
