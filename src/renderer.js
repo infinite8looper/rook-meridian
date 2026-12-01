@@ -120,15 +120,32 @@ class SpaceRenderer{
   void main(){vec2 a=uv*extent;vec2 turned=vec2(rotation.x*a.x-rotation.y*a.y,rotation.y*a.x+rotation.x*a.y);gl_Position=project(wp+vr*turned.x+vu*turned.y);tc=vec2((uv.x*flip+1.)*.5,(1.-uv.y)*.5);}`,
   `precision mediump float;uniform sampler2D tex;varying vec2 tc;uniform float intensity;void main(){vec4 c=texture2D(tex,tc);if(c.a<.035)discard;gl_FragColor=vec4(c.rgb*intensity,c.a);}`);
   this.tunnel=program(`attribute vec2 uv;varying vec2 point;void main(){point=uv;gl_Position=vec4(uv,1.,1.);}`,
-    `precision highp float;varying vec2 point;uniform float phase,opacity,hole,aspect;uniform sampler2D tex;
+    `precision highp float;varying vec2 point;uniform float phase,opacity,hole,aspect,materialMix;uniform sampler2D tex;
+    vec3 mist(vec2 uv){
+     vec2 tc=fract(uv)*.92;
+     vec3 a=texture2D(tex,tc).rgb;
+     if(tc.x<.08)a=mix(texture2D(tex,tc+vec2(.92,0.)).rgb,a,smoothstep(0.,.08,tc.x));
+     if(tc.y<.08){
+      vec3 b=texture2D(tex,tc+vec2(0.,.92)).rgb;
+      if(tc.x<.08)b=mix(texture2D(tex,tc+vec2(.92)).rgb,b,smoothstep(0.,.08,tc.x));
+      a=mix(b,a,smoothstep(0.,.08,tc.y));
+     }
+     return a;
+    }
     void main(){
      vec2 p=point*vec2(aspect,1.);
      p-=vec2(.045*sin(phase*.83),.035*cos(phase*.7));
      float radius=max(.015,length(p)),depth=1./(.12+radius),angle=atan(p.y,p.x)/6.283185+.5;
      vec2 uv=vec2(depth*.38-phase*.63,angle+depth*.044+.018*sin(depth*2.2-phase));
-     vec3 cloud=texture2D(tex,fract(uv)).rgb;
-     vec3 back=texture2D(tex,fract(uv*vec2(.61,2.)+vec2(-phase*.16,.24))).rgb;
+     vec3 cloud=mist(uv);
+     vec3 back=mist(uv*vec2(.61,2.)+vec2(-phase*.16,.24));
      vec3 field=(cloud*.81+back*.31)*(.55+.49*smoothstep(0.,.8,radius));
+     if(materialMix<1.){
+      float thread=.5+.5*cos(31.*uv.x+3.*sin(25.1327*uv.y+phase));
+      float veil=.5+.5*cos(25.1327*uv.y+4.*sin(6.2832*uv.x));
+      vec3 mistColor=vec3(.033,.062,.12)+vec3(.14,.24,.37)*(pow(thread,5.)*.65+pow(veil,8.)*.34);
+      field=mix(mistColor,field,materialMix);
+     }
      field=mix(field,field.brg*vec3(1.02,.77,1.13),hole*.67);
      float core=exp(-radius*10.5);vec3 light=mix(vec3(.64,.88,1.),vec3(.85,.70,1.),hole);
      gl_FragColor=vec4(field+light*core*(1.3+.12*cos(phase*4.)),opacity);
@@ -158,7 +175,7 @@ class SpaceRenderer{
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
- const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0&&(!path.includes('planet-')||this.planetGradients)){if(path.includes('planet-'))gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}this.images.set(path,t);return t}
+ const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0&&path!=='art/transit-filaments.webp'&&(!path.includes('planet-')||this.planetGradients)){if(path.includes('planet-'))gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
@@ -221,10 +238,10 @@ class SpaceRenderer{
  }
  drawJumpSpace(state){
   if(!state||state.opacity<=0||!this.gl)return false;
-  const gl=this.gl,p=this.tunnel,tex=this.tex('art/transit-filaments.webp');if(!tex)return false;
+  const gl=this.gl,p=this.tunnel,path='art/transit-filaments.webp',tex=this.tex(path);
   this.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(p,'uv',2,0,0);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
-  gl.uniform1f(this.loc(p,'phase'),state.phase);gl.uniform1f(this.loc(p,'opacity'),state.opacity);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);
+  gl.uniform1f(this.loc(p,'materialMix'),tex?Art.opacity(path):0);gl.uniform1f(this.loc(p,'phase'),state.phase);gl.uniform1f(this.loc(p,'opacity'),state.opacity);
   gl.uniform1f(this.loc(p,'hole'),state.hole?1:0);gl.uniform1f(this.loc(p,'aspect'),this.canvas.width/this.canvas.height);
   gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);return true;
@@ -239,7 +256,7 @@ class SpaceRenderer{
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   const material=this.fields.some(f=>f.kind==='hole'||f.kind==='hypergate')?this.tex('art/transit-filaments.webp'):null;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,material||this.white);
-  gl.uniform1f(this.loc(p,'hasFilaments'),material?1:0);
+  gl.uniform1f(this.loc(p,'hasFilaments'),material?Art.opacity('art/transit-filaments.webp'):0);
   for(const f of this.fields){
    gl.uniform3fv(this.loc(p,'center'),f.pos);gl.uniform3fv(this.loc(p,'axisX'),V.mul(f.basis[0],f.radius));
    gl.uniform3fv(this.loc(p,'axisY'),V.mul(f.basis[1],f.radius));gl.uniform1f(this.loc(p,'phase'),f.phase);

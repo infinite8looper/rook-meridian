@@ -105,6 +105,19 @@ try{
  await evaluate(`scanContact.pos=V.add(flight.pos,[0,0,2000]);contactsPage()`);assert.equal(await evaluate(`document.querySelector('[data-action="contactscan:'+scanContact.id+'"]').disabled`),true);
  const jump=await evaluate(`(()=>{p=newPilot('free');spawnLocal();enterFlight();const gate=world.find(e=>e.kind==='gate');flight.pos=V.add(gate.pos,[0,0,-90]);transitStart(gate);updateTransit(transit.align+transit.duration-1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const covered=()=>renderer.jumpDrawn?255*jumpPresentation().opacity:pen.getImageData(0,0,1,1).data[3];const before=covered();updateTransit(1e-6);mode='menu';renderWorld(chaseCam(0));overlayFlight();const after=covered();return {before,after,opacity:jumpPresentation().opacity,system:p.system,destination:gate.destination}})()`);
  assert.equal(jump.before,255);assert.equal(jump.after,255);assert.equal(jump.opacity,1);assert.equal(jump.system,jump.destination);
+ if(!canvasFallback){
+   assert.ok(await evaluate(`(async()=>{
+    const path='art/transit-filaments.webp';Art.cache(path);await Art.images.get(path).decode();
+    const gl=renderer.gl;gl.bindTexture(gl.TEXTURE_2D,renderer.tex(path));
+    return gl.getTexParameter(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER)===gl.LINEAR;
+   })()`),'Wrapped tunnel coordinates must not select a distant mip level at the seam');
+   const cold=await evaluate(`(()=>{const path='art/transit-filaments.webp',tex=renderer.tex;
+    renderer.tex=function(p){return p===path?null:tex.call(this,p)};
+    try{renderWorld(chaseCam(0));return {drawn:renderer.jumpDrawn,error:renderer.gl.getError()}}
+    finally{renderer.tex=tex}
+   })()`);
+   assert.equal(cold.drawn,true,'Waiting for tunnel material changed renderers');assert.equal(cold.error,0);
+ }
  const handover=await evaluate(`(async()=>{
    const read=readStore,write=save;
    try{
