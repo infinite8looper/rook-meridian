@@ -698,7 +698,7 @@ function updateLocalWorld(dt,playerFrom){
   for(const piece of world.filter(e=>e.kind==='isarWreck'))placeIsarFragment(piece,p.isarWreckAge);
  }
  let escort=world.find(e=>e.kind==='escort'&&e.mission&&!e.patrolRole&&!e.dead);
- for(let e of [...world]){if(e.dead||mode!=='flight')continue;let delta=V.sub(f.pos,e.pos),range=V.len(delta);
+ for(let e of [...world]){if(e.dead||mode!=='flight')continue;advanceNpcWeapons(e,dt);let delta=V.sub(f.pos,e.pos),range=V.len(delta);
   if(isFlightVessel(e)){
    traffic.push([e,e.pos.slice()]);
    if(e.trafficContact&&clearTrafficContact(e,dt))continue;
@@ -754,7 +754,7 @@ function updateLocalWorld(dt,playerFrom){
    else if(!e.structure){let desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));let angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
    const opponent=victim?.kind==='lane'||victim?.bellStation?{pos:dest}:victim||f;
    updateNpcEquipment(e,V.unit(vec),dt,opponent);
-   fireCombatSalvo(e,vec,victim);
+   fireCombatSalvo(e,opponent.pos,victim,dt);
   }else if(e.patrolRole){movePatrolActor(e,dt)}else if(e.isarKey==='ward'&&p.mission?.isar?.phase==='lane'){
    if(transit?.lane&&dist(e.pos,transit.e.pos)<230)startNpcLane(e,transit.e);
    else followWingSlot(e,dt);

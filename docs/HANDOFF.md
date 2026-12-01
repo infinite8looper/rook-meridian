@@ -4,6 +4,15 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 suspension checkpoint — NPC gunnery
+
+The last verified public release is `e3dd6ed` (turret placement and individual hardpoint triggers). Resume from the tip of `expansion/beams-and-discoveries`. It includes the next combat changes and the [browser scan screenshot](screenshots/raider-equipment-scan.webp). The overall Freelancer parity goal remains open.
+
+- Mixed NPC banks now use each weapon’s refire time, muzzle range and energy cost during a pilot’s burst. Port and starboard capital batteries acquire, reload, flash and recoil separately. The contact scan records gun ranges, rates and remaining weapon charge.
+- The syntax/asset check and build passed. Four new focused tests passed, including mixed gun rates at 30, 60 and 144 Hz. The updated Choir collision test passed. In Chrome a scan of a firing Briar Front interceptor showed 69% charge and five mounts with ranges from 590 to 1,080 m.
+- On resume, run `npm test` from the checkpoint. The final full-suite result was pending at suspension. A prior run overlapped a helper rename and reported the obsolete test name. Reflight Bellwether and the opening Isar engagement on the final changes, then update the README and feature audit, push the verified commit to main and verify the Pages deployment. Continue with destructible fittings and the existing work queue below.
+- Preserve the unrelated local README whitespace and two audition WAVs.
+
 ## December 1 checkpoint
 
 The public release immediately preceding this session was `c57cbc1`. The rebuilt campaign reaches the physical sphere assault, city hypergate, pardons and Hearth reunion. A pilot can launch again after the ending. The audio library contains 1,316 prerecorded lines. The project has 59 purchasable hull definitions.

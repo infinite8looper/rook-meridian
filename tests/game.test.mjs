@@ -925,7 +925,7 @@ test('NPC gun banks match hull mount count and scanned weapons match emitted pro
 });
 test('NPC beam mounts emit visible beams and respect nearest obstruction without hitting their source',()=>{
  const run=game();run(`world=[];flight.pos=[0,0,0];let e=makeEnemy([0,0,100]);e.structure=true;e.r=8;e.yaw=Math.PI;e.gunIndex=U.guns.findIndex(g=>g.beam);let cover=add('station','Cover',[0,0,50],{r:15,scale:7});let shield=p.shield;fireNpcGuns(e,[0,0,-1],null)`);
- assert.equal(run('beamShots.length'),1);assert.ok(run('beamShots[0].to[2]')>50);assert.equal(run('p.shield'),run('shield'));run('cover.dead=true;fireNpcGuns(e,[0,0,-1],null)');assert.ok(run('p.shield')<run('shield'));assert.equal(run('bolts.length'),0);
+ assert.equal(run('beamShots.length'),1);assert.ok(run('beamShots[0].to[2]')>50);assert.equal(run('p.shield'),run('shield'));run('cover.dead=true;advanceNpcWeapons(e,1/U.guns[e.gunIndex].rate);fireNpcGuns(e,[0,0,-1],null)');assert.ok(run('p.shield')<run('shield'));assert.equal(run('bolts.length'),0);
 });
 test('NPC equipment drops select an actual mounted weapon',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.model=0;localProfile.gunCatalog=[0,1];let mounts=npcWeaponMounts(e);let drops=[0,.08,.16,.249].map(roll=>dropShipEquipment(e,roll).equipmentIndex)`);assert.equal(run('drops.every(index=>mounts.some(m=>m.index===index))'),true);});
 
@@ -2397,9 +2397,9 @@ test('the Choir launch ship uses its shell and mounted guns for physical contact
  run(`const from=mountToWorld([0,3.2,0],e.pos,basis,e.scale);
   flight.pos=e.pos.slice();flight.direction=basis;const moving=movingVesselHit(e,from,flight.pos,[0,0,0]);`);
  assert.ok(run('moving?.time>0&&moving.time<1&&isFlightVessel(e)'));
- run(`const victim={pos:mountToWorld([2,2,3],e.pos,basis,e.scale),id:-18};e.fire=0;updateDefenseBattery(e,victim,1.2);const fired=evacBatteryPose(e,0);`);
+ run(`const victim={pos:mountToWorld([2,2,3],e.pos,basis,e.scale),id:-18};e.fire=0;updateDefenseBattery(e,victim,1.2);const fired=defenseBatteryPose(e,0);`);
  assert.ok(run('dist(fired.breech,fired.anchor)>1&&V.dot(fired.axis,V.unit(V.sub(victim.pos,fired.anchor)))>.98'));
- run('simTime+=.4');assert.ok(run('dist(evacBatteryPose(e,0).breech,fired.anchor)<.001'));
+ run('simTime+=.4');assert.ok(run('dist(defenseBatteryPose(e,0).breech,fired.anchor)<.001'));
 });
 test('the second capital ship can remain alive while the pilot breaks off and fits the core',()=>{
  const run=game();run(startEvacuationLeg(1)+`evacPhase('reinforcement');updateEvacuationFlight(11);const port=evacBerth();`);
@@ -3083,4 +3083,50 @@ test('a keel turret lowers its barrel past nearby cargo while traversing across 
  const clips=state=>turretHullMask(model,slot,pilotHullScale,worldWeaponAxis(state.axis,socket.basis),.76);
  const raised=clearTurretBarrel(initial,model,slot,pilotHullScale);`);
  assert.ok(run('clips(initial)&&!clips(raised)&&raised.pitch<0&&raised.yaw===yaw'));
+});
+
+test('NPC mixed hardpoints keep independent refire rates at 30, 60 and 144 Hz',()=>{
+ for(const hz of [30,60,144]){
+  const run=game();run(`world=[];flight.pos=[0,0,500];const e=makeEnemy([0,0,0]);
+   localProfile.gunCatalog=[2];Object.assign(e,{model:0,gunIndex:0,gunSlots:2,turretSlots:0,yaw:0,pitch:0});
+   const dt=1/${hz},axis=[0,0,1];for(let i=0;i<=${hz};i++){
+    if(i)advanceNpcWeapons(e,dt);fireNpcGuns(e,axis,null,false,flight.pos,dt);
+   }
+   const fast=bolts.filter(b=>b.weaponIndex===0),slow=bolts.filter(b=>b.weaponIndex===2);`);
+  assert.equal(run('fast.length'),9);assert.equal(run('slow.length'),3);
+  assert.ok(run('e.weaponBank.energy>0&&e.weaponBank.energy<100'));
+ }
+});
+
+test('a raider opens fire with its long-range secondary barrel and acquires its primary inside range',()=>{
+ const run=game();run(`world=[];bolts=[];const e=makeEnemy([0,0,0]),axis=[0,0,1];
+  const short=U.guns.findIndex(g=>g.name==='Parting Saw');localProfile.gunCatalog=[0];
+  Object.assign(e,{model:0,yaw:0,pitch:0,fire:0,gunIndex:short,gunSlots:2,turretSlots:0});
+  Math.random=()=>.8;flight.pos=[0,0,700];fireCombatSalvo(e,flight.pos,null,.025);
+  const longOnly=bolts.length===1&&bolts[0].mount==='1'&&!e.mountFired['0'];
+  flight.pos=[0,0,500];advanceNpcWeapons(e,.025);fireCombatSalvo(e,flight.pos,null,.025);`);
+ assert.equal(run("longOnly&&e.mountFired['0']===simTime&&e.weaponBank.ready['1']>e.weaponBank.time"),true);
+});
+
+test('an empty NPC capacitor holds fire and a cooling mount consumes no energy or recoil',()=>{
+ const run=game();run(`world=[];const e=makeEnemy([0,0,0]),axis=[0,0,1];flight.pos=[0,0,200];
+  Object.assign(e,{model:0,yaw:0,pitch:0,gunIndex:0,gunSlots:1,turretSlots:0});fireNpcGuns(e,axis,null);
+  const bank=e.weaponBank,energy=bank.energy;fireNpcGuns(e,axis,null);const cooling=energy===bank.energy&&bolts.length===1;
+  advanceNpcWeapons(e,1);bank.energy=0;fireNpcGuns(e,axis,null);const dry=bolts.length===1&&e.mountShots['0'].length===1;
+  advanceNpcWeapons(e,U.guns[0].energy/bank.recharge);fireNpcGuns(e,axis,null);
+  scanShip(e);const recorded=e.scanReport.capacitor;advanceNpcWeapons(e,12);`);
+ assert.ok(run("dry&&cooling&&bolts.length===2&&recorded===0&&e.scanReport.capacitor===0&&e.weaponBank.energy===100"));
+ run('scanShip(e)');assert.ok(run("e.scanReport.capacitor===100&&scanReportBody(e).includes('8.33/s')"));
+});
+
+test('twin batteries slew independently through an aft bearing and fire from the recoiling active tube',()=>{
+ const run=game();run(`world=[];const e=add('enemy','Gunboat',[0,0,0],{model:35,capital:true,gunboat:true,scale:12,gunIndex:0,yaw:0,fire:0});
+  const victim={pos:[0,0,-450]},aim=i=>V.unit(V.sub(victim.pos,defenseMount(e,i).anchor));
+  e.batteries=[aim(0),V.mul(aim(1),-1)];updateDefenseBattery(e,victim,.01);
+  const p0=defenseBatteryPose(e,0),p1=defenseBatteryPose(e,1),first=bolts[0];
+  const independent=bolts.length===1&&first.mount==='t0'&&dist(first.pos,p0.muzzle)<1e-8&&p1.age>1&&dist(p1.breech,p1.anchor)<1e-8;
+  for(let i=0;i<120&&bolts.length<2;i++){simTime+=1/60;updateDefenseBattery(e,victim,1/60)}
+  const second=bolts[1],barrel=e.batteryTube[0];
+  for(let i=0;i<180&&e.batteryTube[0]===barrel;i++){simTime+=1/60;updateDefenseBattery(e,victim,1/60)}`);
+ assert.ok(run("independent&&second?.mount==='t1'&&e.batteryTube[0]!==barrel"));
 });

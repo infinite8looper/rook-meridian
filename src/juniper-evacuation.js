@@ -246,7 +246,7 @@ function evacHeavyContact(e,from,axis,limit=Infinity){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
  let best=orientedMeshContact(Landmarks.choirLaunchVessel(),e.pos,b,e.scale,from,axis,limit);
  for(let i=0;i<2;i++){
-  const gun=evacBatteryPose(e,i);
+  const gun=defenseBatteryPose(e,i);
   if(raySphere(from,axis,gun.anchor,gun.size*2)===null)continue;
   best=orientedMeshContact(Landmarks.choirGunSocket(),gun.anchor,b,gun.size,from,axis,best?.distance??limit)||best;
   best=orientedMeshContact(Landmarks.choirGunEmitter(),gun.breech,gun.aim,gun.size,from,axis,best?.distance??limit)||best;
@@ -257,10 +257,4 @@ function landEvacuationFlight(){
  const m=p.mission;m.evacRecalled=(m.expeditionCalls||[]).slice();
  if(evacuationTalk[m.evacOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.evacRecalled.unshift(m.evacOnAir);
  m.expeditionCalls=[];finishExpeditionLeg();
-}
-
-function evacBatteryPose(e,i){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.scale*.27;
- const recoil=Math.max(0,1-(simTime-(e.batteryFlash??-10))/.36);
- return {anchor,axis,size,b,aim:equipmentAimBasis(axis,b),breech:V.add(anchor,V.mul(axis,-size*.23*recoil))};
 }

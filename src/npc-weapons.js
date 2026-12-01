@@ -39,12 +39,12 @@ function fitRegionalFighter(e,hull,difficulty,slot){
 }
 function npcSalvoDamage(e,weapon,count){
  // Different guns retain their individual yield. Multiple mounts add firepower
- // while sharing the power supply and recovery time of one ship.
+ // while sharing the power supply of one ship.
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
 function npcWeaponMounts(e){
- if(reliefBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
+ if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
  const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
  const seed=hash(e.name),indices=Array.from({length:count},(_,slot)=>slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]);
@@ -79,51 +79,73 @@ function npcMountPose(e,mount,mounts,fallback){
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
  return {anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
-function fireNpcGuns(e,axis,victim,turretsOnly=false){
+// Weapon timers use elapsed simulation time, including time spent out of arc,
+// in transit or away from combat. Idle ships need no weapon state.
+function advanceNpcWeapons(e,dt){
+ const bank=e.weaponBank;if(!bank)return;
+ bank.time+=dt;
+ bank.energy=Math.min(100,bank.energy+dt*bank.recharge);
+}
+function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
- let fired=0,firstWeapon;
+ const bank=e.weaponBank??={time:0,ready:{},energy:100,recharge:13+2*npcCombatTier(e),first:0};
  const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
- for(const mount of mounts){if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle,damage=npcSalvoDamage(e,spec,mounts.length);
+ let fired=0,firstWeapon,waiting=null;
+ for(let n=0;n<mounts.length;n++){
+  const slot=(bank.first+n)%mounts.length,mount=mounts[slot],spec=U.guns[mount.index],ready=bank.ready[mount.key];
+  if(ready>bank.time+1e-8)continue;
+  if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;
+  const pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle;
+  if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;
   if(mount.turret&&!e.capital){
    if(!weaponArcAllows(axis,true,mount.slot,pose.socketBasis)||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(shotAxis,basis))||turretHullMask(e.model,mount.slot,e.scale||pilotHullScale,localWeaponAxis(axis,basis)))continue;
   }
+  if(bank.energy+1e-8<spec.energy){waiting??=slot;continue}
+  // Keep a fractional tick of cadence during continuous fire. Never bank
+  // missed shots while a mount is masked, unpowered or out of range.
+  const lastDeadline=ready!==undefined&&ready>bank.time-dt-1e-8?ready:bank.time;
+  bank.ready[mount.key]=lastDeadline+1/spec.rate;
+  bank.energy=Math.max(0,bank.energy-spec.energy);
+  const damage=npcSalvoDamage(e,spec,mounts.length);
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
   if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(shotAxis,spec.projectileSpeed),shot);
   firstWeapon??=spec;fired++;
  }
+ if(waiting!==null)bank.first=waiting;
  if(fired&&dist(e.pos,flight.pos)<2000)soundAt('laser',e.pos,{kind:weaponSound(firstWeapon)});
  return fired;
 }
 
-function fireCombatSalvo(e,vec,victim){
- const primary=U.guns[e.gunIndex]||U.guns[0],range=V.len(vec);
- if(range>primary.range||e.fire>0)return;
- const axis=V.unit(vec),tier=npcCombatTier(e);
- const disrupt=!victim&&!e.structure&&!e.capital&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
- const missile=disrupt||!e.burstRemaining&&!e.structure&&victim?.kind!=='lane'&&range<560&&Math.random()<.10;
+function fireCombatSalvo(e,aimPoint,victim,dt){
+ if(e.fire>0)return;
+ const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
+ const pause=()=>(e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
+ if(bank?.triggerUntil!==undefined&&bank.time>=bank.triggerUntil){
+  delete bank.triggerUntil;e.fire=pause();return;
+ }
+ const starting=bank?.triggerUntil===undefined;
+ const disrupt=starting&&!victim&&!e.structure&&!e.capital&&range<=1200&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
+ const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&Math.random()<.10;
  if(missile){
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
   const speed=disrupt?700:190,damage=disrupt?2:12+tier*1.8;
   launchBolt(e.pos,V.mul(axis,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',track:disrupt?2.6:.8,speed,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
   if(!victim){say('Incoming missile. Deploy countermeasures.','Ship computer');sound('alert')}
- }else if(!fireNpcGuns(e,axis,victim)){
-  // Keep acquiring the target when a pass begins outside the forward gun arcs.
-  e.fire=.12;return;
+  e.fire=pause();return;
  }
- if(!missile&&!e.structure&&!e.capital){
-  e.burstRemaining=(e.burstRemaining??(tier>=5?3:2))-1;
-  if(e.burstRemaining>0){e.fire=Math.max(.23,1/primary.rate);return;}
- }
- delete e.burstRemaining;
- e.fire=(e.structure?2.3:2.25-.08*tier)+1/primary.rate+Math.random()*.65;
+ const fired=fireNpcGuns(e,axis,victim,false,aimPoint,dt);
+ if(!starting)return;
+ if(!fired){e.fire=.12;return}
+ if(e.structure||e.capital){e.fire=pause();return}
+ e.weaponBank.triggerUntil=e.weaponBank.time+(tier>=5?.55:.30);
 }
 function defendNpcRetreat(e,dt){
  updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);
  e.fire=Math.max(0,(e.fire??1)-dt);
  if(e.fire>0||e.cruise||e.cruiseCharge>0||!isHostile(e))return;
- const delta=V.sub(flight.pos,e.pos);if(V.len(delta)>680)return;
- if(fireNpcGuns(e,V.unit(delta),null,true))e.fire=2.5;
+ const delta=V.sub(flight.pos,e.pos);
+ if(fireNpcGuns(e,V.unit(delta),null,true,flight.pos,dt))e.fire=2.5;
 }
