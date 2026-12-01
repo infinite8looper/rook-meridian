@@ -1458,6 +1458,27 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
 });
 
+test('the boarding car rolls along the rotated shipyard gangway with all four wheels on deck',()=>{
+ const run=game();
+ const check=run(`(()=>{
+  p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',mission:{source:'story',index:7,system:'Honshu',step:2,n:0,yardRevision:1}});
+  spawnLocal();yardCheckpoint('board');
+  const port=laneRoutePort('Yukawa Shipyard'),basis=V.basis(.8,.24,-.26),s=expeditionState();
+  function car(age){
+   s.age=age;const wheels=[];let cabin;
+   drawYardGantry(port,{glow(){},mesh(key,build,pos,scale,axes){
+    if(key==='custody-wheel')wheels.push({pos,scale,axes});if(key==='yard-transfer-cabin')cabin={pos,axes};
+   }},basis,age);
+   return {wheels,cabin};
+  }
+  const a=car(0),mid=car(6.5),b=car(13),wheel=mid.wheels[0];
+  const contactError=Math.max(...mid.wheels.map(w=>Math.abs(V.dot(V.sub(w.pos,port.pos),basis[1])-.23*w.scale-.24*port.scale)));
+  return [mid.wheels.length,contactError,V.dot(mid.cabin.axes[2],basis[0]),V.dot(V.sub(b.cabin.pos,a.cabin.pos),basis[0]),dist(a.wheels[0].axes[1],wheel.axes[1])];
+ })()`);
+ assert.equal(check[0],4);assert.ok(check[1]<1e-8&&check[2]>.9999);
+ assert.ok(Math.abs(check[3]-126.45)<1e-8&&check[4]>.1);
+});
+
 test('bay three lines up with the parked ship and the transfer crew plant their boots and grip the moving trolley',()=>{
  const run=game();run(`const battleship=receivingShip(),frame=berthFrame(battleship);
  const roomAxes=[V.mul(frame.basis[0],-1),frame.basis[1],V.mul(frame.axis,-1)];

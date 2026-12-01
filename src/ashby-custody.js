@@ -233,6 +233,14 @@ function drawCustodyGear(pos,basis,extension){
   const height=.18+.82*extension,foot=V.sub(pos,V.mul(basis[1],Landmarks.custodyPad[1]*height));
   renderer.mesh('parked-gear',Landmarks.landingGear,foot,[.78+.22*extension,height,.83+.17*extension],basis);
 }
+function drawTransferCart(r,pos,basis,scale,travel){
+  r.mesh('custody-cart',Landmarks.custodyCart,pos,scale,basis);
+  const wheelAxes=V.basis(0,-travel/(.23*scale)).map(v=>mountToWorld(v,[0,0,0],basis,1));
+  for(const x of [-.89,.89])for(const z of [-1.08,1.08]){
+    const hub=mountToWorld([x,.23,z],pos,basis,scale);
+    r.mesh('custody-wheel',Landmarks.custodyWheel,hub,scale,wheelAxes);
+  }
+}
 function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
   const eye=V.mix([4.9,2.95,-9],[6.2,2.45,4.1],smoothStep(clamp(t/16,0,1)));
@@ -244,10 +252,7 @@ function renderCustodyDeck(){
   drawCustodyGear(parked,basis,1);
   drawShip(ship().model,parked,2.25,basis,ship().livery||null,0);
   renderPlayerEquipment({pos:parked,direction:basis});
-  r.mesh('custody-cart',Landmarks.custodyCart,[0,0,z],1,V.basis());
-  for(const x of [-.89,.89])for(const dz of [-1.08,1.08]){
-    r.mesh('custody-wheel',Landmarks.custodyWheel,[x,.23,z+dz],1,V.basis(0,-walk/.23));
-  }
+  drawTransferCart(r,[0,0,z],basis,1,walk);
   r.mesh('rescue-pod',Landmarks.rescuePod,[0,1.18,z],.91,V.basis());
   r.glow([0,1.94,z-.91],'#eca052',.14+.08*Math.sin(t*3));
   renderDeckCrew('medic',0,z-1.88,walk,0,true);

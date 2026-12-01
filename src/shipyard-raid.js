@@ -399,9 +399,11 @@ function drawYardGantry(e,r,rot,t){
   r.mesh('yard-pressure-bridge',Landmarks.yardGangway,mountToWorld([1.07+overlap,.13,.28],e.pos,rot,e.scale),e.scale,rot);
  }
  if(active&&['watch','assault','board'].includes(s.phase)){
-  const q=s.phase==='board'?clamp(s.age/13,0,1):0;
-  const cart=mountToWorld([1.1+q*2.81,.29,.28],e.pos,rot,e.scale);
-  r.mesh('yard-boarding-car',Landmarks.custodyCart,cart,2.8,rot);r.glow(V.add(cart,[.6,1.2,0]),'#ffae54',1.3);
+  const q=s.phase==='board'?smoothStep(clamp(s.age/13,0,1)):0;
+  const cart=mountToWorld([1.1+q*2.81,.24,.28],e.pos,rot,e.scale),axes=[V.mul(rot[2],-1),rot[1],rot[0]];
+  drawTransferCart(r,cart,axes,2.8,q*2.81*e.scale);
+  r.mesh('yard-transfer-cabin',Landmarks.yardTransferCabin,cart,2.8,axes);
+  r.glow(mountToWorld([0,2.32,-.35],cart,axes,2.8),'#ffae54',1.3);
   if(p.yardPromise==='warn'&&s.phase==='assault'&&s.age<12&&s.age%6<4)for(const z of [-2.6,0,2.6])r.glow(mountToWorld([4.66,1.12,z],e.pos,rot,e.scale),'#ffdc97',5.7);
  }
  for(let i=0;i<4;i++)r.glow(mountToWorld([-.4,.58,-2.7+i*1.8],e.pos,rot,e.scale),'#9ddcd4',1.6+.2*Math.sin(t+i));
