@@ -12,7 +12,7 @@ Use Python 3 to serve the repository:
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8080/**. The current game starts at `index.html`. `Rook-Meridian.html` is the unchanged original prototype, preserved as a backup at commit `9296e75`.
+Open **http://127.0.0.1:8080/** to play. The game starts at `index.html`. The original single-file prototype is available in [GitHub history](https://github.com/infinite8looper/rook-meridian/blob/9296e75/Rook-Meridian.html).
 
 Use a desktop browser with WebGL enabled. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
 
