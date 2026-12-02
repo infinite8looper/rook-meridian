@@ -10,7 +10,9 @@ When the attackers fall, a horn cadence plays over the approach to the repair an
 
 Chrome verified a reload during Kade’s approach and a second reload with the pilot awaiting a berth. The pilot reached the independent dispatch board in both WebGL and Canvas. Kade remained on the pad and Greyfin reached its repair position.
 
-Next give the Copper Reach canteen its missing character angles and staging, then fly the independent-work interval through Kade’s summons and the return to Hearth. Compare the timing of the call and the landing with the recording. The full backlog remains in [TASKS.md](TASKS.md).
+A starter Waylark continued through independent flight. The pilot recovered the Tidal Archive in Sunward, crossed to Meridian, and recovered the Flintlock cargo and Meridian Lens. Selling the archive left the pilot at rank six. Selling the eight units from the Flintlock took net worth from 13,406 to 15,838 against a target of 15,525. Kade called after launch. Landing on Hearth opened her casualty ledger and released the repair watch. [Independent-work accounting](CAMPAIGN-REBUILD.md#independent-work-between-story-assignments)
+
+Next give the Copper Reach canteen its missing character angles and staging. The reference opens on the pilot, introduces the captain in a three-shot, crosses behind the commander as the captain talks, and cuts back to the pilot’s reaction to the commission. The captain exits, leaving the pilot and commander together. Carry the chosen answer into the debrief and Hearth ledger when checking both branches. Then compare the actions on the apron and the escape flight under human steering. [Canteen meeting](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6010s) The full backlog remains in [TASKS.md](TASKS.md).
 
 ## December 2 Copper Reach shortcut
 

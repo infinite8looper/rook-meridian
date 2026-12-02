@@ -24,7 +24,8 @@
 - [x] Fly the surveyed cruiser assembly, the maintenance recall, the diversion through the ice, the station battle and both relief payments. Verify an independent pilot arriving ahead of the squadron and the slot astern of Greyfin.
 - [x] Restore Greyfin’s repair formation, Kade’s independent landing, the victory score, the three service standings and the post-payment rank-six interval.
 - [ ] Match the changing camera angles and blocking of the canteen meeting.
-- [ ] Fly an independent pilot through the 7,000-credit gain, Kade’s summons and the return to Hearth. Compare the call and landing to the reference footage.
+- [x] Fly an independent pilot through the 7,000-credit gain, hear Kade’s summons in space and land on Hearth for the casualty report.
+- [ ] Compare both apron dialogue branches and the escape flight under human steering to the recorded departure.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 
