@@ -301,8 +301,8 @@ function sweepFlightSolids(from,to,dt=0){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
   const receiver=e.surveySite||e.surveyRecorder;
-  if(!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&e.recoveryCase===undefined)continue;
-  const bound=e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:e.recoveryCase!==undefined?2*e.scale:receiver?e.scale*3.5:port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
+  if(!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isFreightCase(e))continue;
+  const bound=e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
   if(moving)sweep??=fittedPilotSweep(from,to);
@@ -310,7 +310,7 @@ function sweepFlightSolids(from,to,dt=0){
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
   if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);
   else if(ring)hit=transitPilotContact(e,sweep);
-  else if(e.recoveryLog||e.recoveryCase!==undefined)hit=sweep.mesh(e.recoveryLog?shipMesh(e.model):Landmarks.recoveryCase(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(e.recoveryLog||isFreightCase(e))hit=sweep.mesh(e.recoveryLog?shipMesh(e.model):Landmarks.recoveryCase(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(receiver)hit=surveyHardwareContact(e,sweep.mesh);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
   else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);

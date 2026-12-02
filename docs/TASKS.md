@@ -17,7 +17,8 @@
 - [x] Rebuild Salvage around a crew log, convoy intercept, scanned freight, surrender or destruction, individually tractored cases and a signed delivery. Verify both routes in a browser.
 - [x] Replace the sixteen-second board escort with destination-bound freighters, shared lane travel, an ambush, regrouping, crew radio and physical docking. Verify the clinic tender and the two-ship convoy in a browser.
 - [x] Make all 36 contract titles reachable on the job board. The card position previously prevented entire variants from appearing.
-- [ ] Audit the other seven job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
+- [x] Rebuild all three Courier offers around a physical loading cradle, a numbered bonded case, cross-system travel, a distinct field task and a signed receipt. Verify wrong-port, false-witness and missed-sailing outcomes.
+- [ ] Audit investigation, travel, encounter variety and consequences in the other six job templates. Start with Installation strike. Compare the duration of individual legs and decisions with the reference flights.
 
 ## Mobile flight
 
@@ -26,6 +27,7 @@
 - [x] Verify a complete survey contract with emulated touch, from accepting the job through docking and payment.
 - [x] Complete an armed bounty using the emulated phone HUD for target selection, pursuit, guns, missiles and shield recovery through field payment.
 - [ ] Fly a full mission on physical iOS and Android phones. Check motion permission and fallback, recenter after rotation, multi-touch and whether each switch can be reached and read under combat load.
+- [x] Put the courier release, relay, formation, witness and tractor commands on the target display in both views. Keep the switch under the pilot’s finger while range and health readings refresh.
 - [x] Connect the center radar, hull diagram and hull-specific readout to Contacts, ship controls and the matching instrument page.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep an action-by-action inventory for each hull and both camera views. Every pilot command, including situational mission actions, must be reachable by touch. Toggle switches must show their actual state. Warning lamps must acknowledge or inspect the underlying condition.
 

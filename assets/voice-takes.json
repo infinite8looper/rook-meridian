@@ -14168,5 +14168,165 @@
     "text": "Those are the seals on my register. The receiving port has cleared the shipment. You can proceed.",
     "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
     "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "4f7fba889a4ce43c973b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1333770888,
+    "speaker": "Lane control",
+    "text": "Your packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "108cfdf29f58a923c0c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 277675506,
+    "speaker": "Lane control",
+    "text": "The freight relay has the other half of the weighbill. Scan its register, and take the matching counterfoil to receiving.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "5a830ee2ae15b97d5157.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1518538466,
+    "speaker": "Lane control",
+    "text": "Two launches are waiting outside the port. Hail them separately. Compare their replies with the countersign on your cover sheet before you transmit.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "923de862d08577f1cd47.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2453530722,
+    "speaker": "Lane control",
+    "text": "The witness signature is on your seal. Keep the original aboard until the receiving clerk signs for it.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ae705d877fc419e66c77.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2926599559,
+    "speaker": "Merrit Fenn",
+    "text": "She stayed behind to give that statement. The witness launch knows the countersign inside your cover sheet. Nobody else gets your seal.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "4c35e0f511786ab09e4f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1278599413,
+    "speaker": "Merrit Fenn",
+    "text": "My answer is salt under the sill. I am standing by for the sealed transmission.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "25113630388520bc2930.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 621884976,
+    "speaker": "Merrit Fenn",
+    "text": "That is the tug I remember. With your counterfoil and his signature I can put the missing wages back on Friday.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "85931145169504b6a603.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2241007941,
+    "speaker": "Voss",
+    "text": "The night shift loaded forty tonnes. The weighbridge counted the same tug twice and took the difference out of their pay. That is my signature on the original.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "0d57e67e00ecdf5e5398.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 223864446,
+    "speaker": "Voss",
+    "text": "My answer is a lamp in the stairwell. Do you have the deposition?",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "de8371b2d4d5bf9063a6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3733156274,
+    "speaker": "Voss",
+    "text": "The seal on the cover matches the witness copy. I can read her words into the hearing without asking her to come back.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "37c5d4f8f63ea8c4d733.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 935711992,
+    "speaker": "Orla Pike",
+    "text": "Six people have been covering two wards since the fire. Those are their relief orders. Get the roster to the receiving desk before the medical launch sails.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "46da96ff71dfa6707848.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1188730623,
+    "speaker": "Orla Pike",
+    "text": "Take a formation slot on the medical launch. We need four seconds together to synchronise the roster with their sailing clock.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "c33bda573cca03f2aedf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3275479639,
+    "speaker": "Orla Pike",
+    "text": "That is the sailing clock. The launch will cast off on time. Take the roster straight to the hospital desk.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "864558fc45bc89814ee8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2252691708,
+    "speaker": "Orla Pike",
+    "text": "I have the names. Tell the night nurse she can take her coat off the peg and go home. Her relief made the launch.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "e089d3b278bc67994926.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3767129010,
+    "speaker": "Lane control",
+    "text": "That launch had no accreditation. I have to strike the deposition from the hearing and recall the pouch.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "a7e7c434ee797b0cf41b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2816984116,
+    "speaker": "Orla Pike",
+    "text": "The launch has cast off. I have to keep the night shift on until the next sailing.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
   }
 }

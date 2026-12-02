@@ -4,7 +4,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
- if(e.recoveryCase!==undefined)return orientedMeshContact(Landmarks.recoveryCase(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ if(isFreightCase(e))return orientedMeshContact(Landmarks.recoveryCase(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.recoveryLog)return orientedMeshContact(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
@@ -58,9 +58,10 @@ function entityRayHit(from,axis,e,margin=0){
  return closest;
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(e.recoveryCase===undefined&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
- if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
+ if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
+ else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);

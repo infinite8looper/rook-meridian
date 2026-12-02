@@ -19,6 +19,10 @@ On printed page 31, Trent describes a wrench appearing in the base maneuver menu
 
 The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
 
+## Cargo identification and the Willard approach
+
+At 1:33:54 the pilot flies beside the transports as the crews identify the cargo over the radio. Over the next minute the ice research base comes into view. The flight HUD and destination marker guide the approach before the camera moves outside for docking. Rook’s board couriers use those separate beats for identifying the shipment in space, flying to its destination and landing to do business. The unpaid shift, sailing roster and sealed deposition are original assignments. [Freelancer playthrough, 1:33:54](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5634s)
+
 ## Escort duty after lane disruption
 
 We sampled the original opening convoy flight every twelve seconds from 18:44 through 20:08. The freighters first appear near the ring with the pilot in formation. At disruption, the HUD changes from lane flight to a combat objective. The pilot turns away from the transports to engage individual ships. The later sequence returns the pilot to the transports and issues a second warning on the way to the dock. [Original convoy footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=1124s) · [Opening sortie event ledger](CAMPAIGN-REBUILD.md#opening-sortie-timing-in-the-original-game-recording)

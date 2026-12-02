@@ -18,7 +18,7 @@ function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
  return first?{fraction:first.distance/length,mount:firstMount}:null;
 }
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
- for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&e.recoveryCase===undefined&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
+ for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,point:V.add(from,V.mul(axis,best))}}
  }
@@ -26,6 +26,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
  return nearest;
 }
 function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage,hit);return}const e=hit.entity,player=b.who==='player';
+ if(e.courierPacket){damageCourierPacket(e,b.damage);return}
  if(e.recoveryCase!==undefined){damageRecoveryCase(e,b.damage);return}
  if(player&&(e.surveySite||e.surveyRecorder)){damageSurveyHardware(e,b.damage);return}
  if(e.depot){strikeDepot(e,b);return}

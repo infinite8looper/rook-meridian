@@ -198,3 +198,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-instruments button:is(:focus-visible,:active){outline:2px solid var(--deck-ink);outline-offset:-3px;background:#8edac118}
 .instrument-radar{grid-area:radar}.instrument-role{grid-area:role}.instrument-hull{grid-area:hull}
 .deck-center:has(.comms:not(.hidden),.flight-console[data-open=true]) .deck-instruments,#ui.approaching .deck-instruments,#ui[data-broadcast=true] .deck-instruments{display:none}
+
+.courier-waybill{box-sizing:border-box;max-width:42rem;margin:.75rem 0;padding:.9rem 1.05rem;border:1px solid #698a8d;border-left:.28rem double #a7c4b8;background:linear-gradient(110deg,#192c32f5,#102028f5);color:#d9e8e4}
+.courier-waybill header{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.courier-waybill header b{border:1px solid #beaa76;padding:.18em .45em;color:#e5ca8d;font:inherit;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.courier-waybill h3{margin:.55rem 0;font-size:1.22rem}
+.courier-waybill dl{display:grid;grid-template-columns:auto 1fr;gap:.3em .9em;margin:.6em 0;line-height:1.4}
+.courier-waybill dt{color:#a5bfbb}.courier-waybill dd{margin:0;overflow-wrap:anywhere}
+.courier-waybill p{border-top:1px dashed #63807e;padding-top:.55rem;margin:.65rem 0 0;color:#d6c799}
+
+.courier-clock{color:#dfc584;background:#152328;border:1px solid #817955;font:600 12px var(--mono);padding:.3em .55em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.courier-clock[data-urgent=true]{color:#ffd1b0;border-color:#d98254}
+.deck-stage .courier-clock{align-self:flex-start;font-size:11px;margin:.15em 0}
+.courier-clock[hidden]{display:none}

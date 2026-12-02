@@ -71,6 +71,11 @@ for(const line of surveyLines){
  add(line,'Lane control');
  lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='field-survey';
 }
+const courierLines=vm.runInNewContext(fs.readFileSync('src/board-courier.js','utf8')+'\nObject.values(courierTalk)');
+for(const [speaker,line] of courierLines){
+ add(line,speaker);
+ lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='board-courier';
+}
 const escortLines=vm.runInNewContext(fs.readFileSync('src/board-escort.js','utf8')+'\nObject.entries(escortCalls).map(([key,line])=>[escortSpeaker(key),line])');
 for(const [speaker,line] of escortLines){
  add(line,speaker);

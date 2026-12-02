@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 bonded couriers
+
+The three rank-one Courier offers now load a real case from the dispatch lighter’s articulated rack. The pilot hails for release, tractors the case, crosses a system boundary, completes the receiving field task and brings the original to the named desk. The target glass offers the relevant touch action. On the medical job the sailing lamp opens the cargo waybill.
+
+Chrome flew the three cases from Waystation Nine in Meridian to Amber Harbor Station in Cinder Reach. Merrit Fenn paid 2,850 credits for the matched weighbill, Orla Pike paid 2,750 for the stamped roster, and Voss paid 2,550 for the accredited deposition. The medical run used an 844 × 390 emulated phone. It took 32.45 simulated seconds from the formation stamp to the receiving approach against a 72-second sailing window. Separate flights missed the sailing, transmitted to a false witness, and returned to the issuer with the cargo still aboard. These flights used an accelerated clock. An atlas check found all 176 directed exits and checked loading clearance at all 199 fixed berths.
+
+Continue the independent-contract audit with **Installation strike**. Six of twelve templates still need this depth review. The uncompressed campaign comparison, original-scale route timing, physical iOS and Android flights, and the remaining switch-by-switch cockpit audit are open. [Courier flight guide and screenshots](../README.md#courier-contracts) · [Work tracker](TASKS.md)
+
 ## December 1 independent escorts
 
 The former board escort required sixteen seconds alongside the ship. Newly accepted contracts now send one or two freighters between real ports. The captain waits for formation, takes the trade lane with the pilot, calls the disruption, regroups after the ambush and docks through the receiving berth. A player can hail to hold after the battle and scan the named freight. The pilot receives the fee only after every transport docks under cover.
@@ -12,7 +20,7 @@ In WebGL a rank-qualified Waylark flew the two-ship mill shipment from Waystatio
 
 A route audit checked 597 port and variant combinations across 49 systems. For 393 combinations the ports are close enough to warrant an outer seal inspection. The calculated distance through the required stops ranges from 8.15 to 149.3 km, before lane routing and collision avoidance. In the WebGL kiln-brick flight the captain held on request, the player scanned 18 units at the beacon, and the convoy flew another 123 simulated seconds to the receiving approach. Each of the 36 board titles can now appear independently of the card slot.
 
-Continue the independent-contract audit with Courier, including the physical dispatch packet, cross-system journey and receiving character. Seven templates still need the depth audit. The uncompressed campaign comparison, cockpit control inventory, world scale, art and audio work are tracked separately. [Escort controls and screenshots](../README.md#escort-contracts) · [Work tracker](TASKS.md)
+The uncompressed campaign comparison, cockpit control inventory, world scale, art and audio work are tracked separately. [Escort controls and screenshots](../README.md#escort-contracts) · [Work tracker](TASKS.md)
 
 ## December 1 freight recovery
 

@@ -187,4 +187,6 @@ Bounty contracts add six Qwen3 takes from the Lane Control reference. The `bount
 
 The freight recovery assignments add fourteen prerecorded Qwen3 lines. Lane Control has eight flight and receiving calls. Merrit Fenn, Orla Pike and Voss each have a distress recording and a receiving-desk reply. Search the listening page for the scene `freight-recovery`. That release contained 1,346 recordings across 50 identities.
 
-Board escorts add eleven prerecorded Qwen3 lines under the catalog scene `board-escort`. Lane Control handles muster, recall, inspection and clearance. Merrit Fenn voices coupling, the ambush, regrouping, a requested hold, the clinic berth, the pursuit and receipt at the dock. The installed catalog contains 1,357 recordings across 50 identities.
+Board escorts add eleven prerecorded Qwen3 lines under the catalog scene `board-escort`. Lane Control handles muster, recall, inspection and clearance. Merrit Fenn voices coupling, the ambush, regrouping, a requested hold, the clinic berth, the pursuit and receipt at the dock. That release contained 1,357 recordings across 50 identities.
+
+The three courier jobs add sixteen prerecorded Qwen3 lines under `board-courier`. Voss explains the missing pay, Merrit Fenn gives the witness instructions and Orla Pike handles the medical sailing. Lane Control covers pickup and the field checks. The cast also recorded the two witness replies, three receiving conversations and both failures. The catalog now contains 1,373 recordings across 50 identities.

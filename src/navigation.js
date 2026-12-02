@@ -133,7 +133,41 @@ function portalVFX(w,h){const g=pen;g.save();
  g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||striderAlly(e)||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
- return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')+(['salvage','wreck'].includes(e.kind)?button('Tractor target','tractortarget','smallBtn','Shift+B · Recover only this target',d>fieldRange(e)||!!transit||!!warp||!!e.salvaged):'')}
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
+function sensorAction(e,d){
+ const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ if(['salvage','wreck'].includes(e.kind)){
+  const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
+  return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||d>fieldRange(e)||!!e.salvaged||clamped];
+ }
+ if(!s)return;
+ if(e.courierRole==='loader'&&!s.release)return ['sensorcmd:KeyP','Request case release',locked||d>700];
+ if(e.courierRelay&&s.variant===0)return ['sensorcmd:KeyO','Read counterfoil',locked||d>520];
+ if(e.courierRole==='medical')return ['sensorcmd:F4','Formation',!pilotControlState('wing',e,currentManeuver()).available];
+ if(e.courierRole?.startsWith('witness')){
+  if(!s.heard[Number(e.courierRole.slice(-1))])return ['sensorcmd:KeyP','Request countersign',locked||d>700];
+  return ['sensorcmd:seal','Transmit witness seal',!courierSealReady(e,s)];
+ }
+}
+function updateTargetPanel(){
+ const panel=$('#sensortarget'),e=target(),reading=sensorReadout();
+ if(!reading){if(panel.innerHTML)panel.innerHTML='';panel.contactKey=null;return}
+ const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'');
+ if(panel.contactKey!==key){
+  panel.contactKey=key;panel.contactId=e.id;
+  panel.innerHTML='<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn'):'');
+ }
+ const data=panel.querySelector('.sensor-reading');
+ if(data._reading!==reading){data._reading=reading;data.innerHTML=reading}
+ if(action){
+  const control=panel.querySelector('button');
+  if(control.textContent!==action[1])control.textContent=action[1];
+  control.disabled=!!action[2];
+  if(action[0]==='sensorcmd:F4')control.setAttribute('aria-pressed',String(flight.auto===e.id&&flight.autoMode==='formation'));
+ }
+ panel.setAttribute('data-disposition',isHostile(e)?'hostile':isFriendly(e)?'friendly':'neutral');
+}
+
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
  if(e?.trackedGun!=null){
   const mounts=npcWeaponMounts(e),mount=mounts.find(m=>m.key===e.trackedGun);
@@ -245,7 +279,7 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(!ui.classList.contains('flight'))showHUD();
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
-function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
+function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
  if(s.kind==='dock'){
   const cover=transitionCover(1);s.done();
   // Commit the covered frame before fading the berth in. A pending animation-frame
@@ -254,7 +288,7 @@ function finishApproach(){const s=flight.sequence;if(!s)return;approachPose(s,1)
  }
  else {transitionCover(0);s.done()}
 }
-function approachFrame(dt){const s=flight.sequence;if(!s)return;worldClock+=dt;simTime+=dt;updateRadio(dt);for(const e of world)if(!e.dead){if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
+function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);for(const e of world)if(!e.dead){if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
  if(s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/Math.min(1.5,s.duration*.45))));

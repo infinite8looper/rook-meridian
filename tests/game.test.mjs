@@ -3621,3 +3621,69 @@ test('each contract title can appear on the board regardless of its card positio
  })()`);
  assert.equal(counts.length,12);assert.ok(counts.every(count=>count===3));
 });
+
+function acceptCourier(run,variant){
+ run(`mountViewer=()=>{};AudioDeck.unlock=()=>{};const home=world.find(e=>e.kind==='station');p.port=home.name;mode='station';let offer;
+  for(boardSeed=0;!offer&&boardSeed<800;boardSeed++)offer=jobs().find(j=>j.kind==='Courier'&&j.steps[0].variant===${variant});
+  startMission('job',0,offer);finishApproach();
+  const state=()=>p.mission?.courier,packet=()=>world.find(e=>e.courierPacket&&!e.dead);
+  const near=e=>{flight.pos=V.add(e.pos,[0,0,-45]);focusId=e.id};
+  const cross=()=>{updateCourier(1);near(packet());collect(true);arrive(offer.system);enterFlight();};`);
+}
+
+test('a bonded weighbill ejects once, retains its damage and needs the correct receiving register',()=>{
+ const run=game(true);acceptCourier(run,0);
+ run(`const lighter=obj(),stowed=packet().pos.slice();near(packet());collect(true);const heldInRack=packet().stowed&&!load();near(lighter);hail();const launchPos=packet().pos.slice();near(packet());collect(true);const clamped=!!packet()&&!load();updateCourier(2);
+  const moved=dist(launchPos,packet().pos);damageCourierPacket(packet(),11);near(lighter);hail();
+  const held=JSON.stringify(p);p=JSON.parse(held);spawnLocal(true);enterFlight();`);
+ assert.ok(run('heldInRack&&clamped&&dist(launchPos,stowed)===0&&moved>10&&world.filter(e=>e.courierPacket).length===1&&packet().health===25'));
+ run(`p.cargo={grain:holdSize()};near(packet());collect(true);`);assert.ok(run('!!packet()&&!courierLoad()'));
+ run(`p.cargo={};cross();const old=JSON.stringify(p);p=JSON.parse(old);spawnLocal(true);enterFlight();
+  let port=escortOrigin(offer.steps[2].targetName);dockAt(port);doAction('courierdesk:sign');`);
+ assert.ok(run('courierLoad()===1&&load()===1&&p.mission.step===1&&!p.contracts'));
+ run(`launch();finishApproach();near(obj());scanTarget();const code=state().counterfoil,credits=p.credits;
+  dockAt(world.find(e=>e.kind==='planet'&&e.name!==port.name));doAction('courierdesk:call');doAction('courierdesk:'+code);`);
+ assert.ok(run('p.mission&&!state().called&&load()===1&&p.credits===credits'));
+ run(`launch();finishApproach();dockAt(escortOrigin(offer.steps[2].targetName));doAction('courierdesk:'+code);doAction('courierdesk:call');doAction('courierdesk:wrong');`);
+ assert.ok(run('state().called&&p.credits===credits&&courierDeskReady()'));
+ run("doAction('courierdesk:'+code);doAction('courierdesk:'+code)");
+ assert.ok(run('!p.mission&&p.contracts===1&&load()===0&&p.credits===credits+offer.reward'));
+});
+
+test('medical formation requires four continuous seconds and the sailing deadline includes a skipped landing',()=>{
+ const run=game(true);acceptCourier(run,1);
+ run(`near(obj());hail();cross();const tender=()=>world.find(e=>e.courierRole==='medical');
+ near(tender());updateCourier(.1);maneuver('formation',tender());updateCourier(2);
+ flight.pos=V.add(tender().pos,[400,0,0]);updateCourier(.2);`);
+ assert.equal(run('state().lock'),0);
+ run(`near(tender());maneuver('formation',tender());updateCourier(2);save();
+ const data=JSON.stringify(p);p=JSON.parse(data);spawnLocal(true);enterFlight();resumeCourierFormation();updateCourier(1.99);`);
+ assert.equal(run('p.mission.step'),1);
+ run('updateCourier(.02);const first=state().remaining;updateCourier(10);save();');
+ assert.ok(run('step().courierReceipt&&first>30&&state().remaining===first-10&&load()===1'));
+ run(`const port=escortOrigin(step().targetName);near(port);stationTransition('dock',port,()=>dockAt(port));state().remaining=.25;finishApproach();`);
+ assert.ok(run('!p.mission&&!p.contracts&&load()===0'));
+});
+
+test('the diplomatic signature requires the heard countersign, proximity and the accredited launch',()=>{
+ for(const legit of [false,true]){
+  const run=game(true);acceptCourier(run,2);
+  run(`near(obj());hail();cross();let i=${legit?'state().accredited':'1-state().accredited'};
+   let witness=world.find(e=>e.courierRole==='witness'+i);near(witness);doAction('courierseal');`);
+  assert.ok(run('p.mission.step===1&&!state().verified'));
+  run('hail();const reply=radio.line;flight.pos=V.add(witness.pos,[550,0,0]);doAction("courierseal");');
+  assert.equal(run('p.mission.step'),1);
+  run('near(witness);doAction("courierseal")');
+  if(legit)assert.ok(run("state().verified&&step().courierReceipt&&reply.toLowerCase().includes(courierCover(state()).split(' · ')[1].toLowerCase())"));
+  else assert.ok(run('!p.mission&&!p.contracts&&!load()'));
+ }
+});
+
+test('destroying a courier case fails the job and an older accepted dock-only courier still pays on landing',()=>{
+ const run=game();acceptCourier(run,0);
+ run(`near(obj());hail();updateCourier(5);const item=packet(),axis=state().ejectAxis;fireBeam(V.add(item.pos,V.mul(axis,12)),V.mul(axis,-1),{range:24,damage:120,shieldDamage:0,color:'#fff',beamWidth:1,beamLife:.2},'nose');`);
+ assert.ok(run('!p.mission&&!load()&&!p.contracts'));
+ run(`const old={kind:'dock',system:p.system,targetName:home.name,text:'Deliver a sealed packet.'};p.mission={source:'job',system:p.system,step:0,n:0,def:{kind:'Courier',title:'Priority courier',reward:1800,steps:[old]}};
+ const money=p.credits;buildStage(false);dockAt(escortOrigin(home.name))`);
+ assert.ok(run('!p.mission&&p.contracts===1&&p.credits===money+1800'));
+});

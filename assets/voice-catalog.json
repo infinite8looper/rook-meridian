@@ -22407,6 +22407,278 @@
     "scene": "field-survey"
   },
   {
+    "key": "Lane control\nYour packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
+    "line": "Your packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
+    "speaker": "Lane control",
+    "text": "Your packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Voss\nThe night shift loaded forty tonnes. The weighbridge counted the same tug twice and took the difference out of their pay. That is my signature on the original.",
+    "line": "The night shift loaded forty tonnes. The weighbridge counted the same tug twice and took the difference out of their pay. That is my signature on the original.",
+    "speaker": "Voss",
+    "text": "The night shift loaded forty tonnes. The weighbridge counted the same tug twice and took the difference out of their pay. That is my signature on the original.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Orla Pike\nSix people have been covering two wards since the fire. Those are their relief orders. Get the roster to the receiving desk before the medical launch sails.",
+    "line": "Six people have been covering two wards since the fire. Those are their relief orders. Get the roster to the receiving desk before the medical launch sails.",
+    "speaker": "Orla Pike",
+    "text": "Six people have been covering two wards since the fire. Those are their relief orders. Get the roster to the receiving desk before the medical launch sails.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Merrit Fenn\nShe stayed behind to give that statement. The witness launch knows the countersign inside your cover sheet. Nobody else gets your seal.",
+    "line": "She stayed behind to give that statement. The witness launch knows the countersign inside your cover sheet. Nobody else gets your seal.",
+    "speaker": "Merrit Fenn",
+    "text": "She stayed behind to give that statement. The witness launch knows the countersign inside your cover sheet. Nobody else gets your seal.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Lane control\nThe freight relay has the other half of the weighbill. Scan its register, and take the matching counterfoil to receiving.",
+    "line": "The freight relay has the other half of the weighbill. Scan its register, and take the matching counterfoil to receiving.",
+    "speaker": "Lane control",
+    "text": "The freight relay has the other half of the weighbill. Scan its register, and take the matching counterfoil to receiving.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Orla Pike\nTake a formation slot on the medical launch. We need four seconds together to synchronise the roster with their sailing clock.",
+    "line": "Take a formation slot on the medical launch. We need four seconds together to synchronise the roster with their sailing clock.",
+    "speaker": "Orla Pike",
+    "text": "Take a formation slot on the medical launch. We need four seconds together to synchronise the roster with their sailing clock.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Lane control\nTwo launches are waiting outside the port. Hail them separately. Compare their replies with the countersign on your cover sheet before you transmit.",
+    "line": "Two launches are waiting outside the port. Hail them separately. Compare their replies with the countersign on your cover sheet before you transmit.",
+    "speaker": "Lane control",
+    "text": "Two launches are waiting outside the port. Hail them separately. Compare their replies with the countersign on your cover sheet before you transmit.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Orla Pike\nThat is the sailing clock. The launch will cast off on time. Take the roster straight to the hospital desk.",
+    "line": "That is the sailing clock. The launch will cast off on time. Take the roster straight to the hospital desk.",
+    "speaker": "Orla Pike",
+    "text": "That is the sailing clock. The launch will cast off on time. Take the roster straight to the hospital desk.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Merrit Fenn\nMy answer is salt under the sill. I am standing by for the sealed transmission.",
+    "line": "My answer is salt under the sill. I am standing by for the sealed transmission.",
+    "speaker": "Merrit Fenn",
+    "text": "My answer is salt under the sill. I am standing by for the sealed transmission.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Voss\nMy answer is a lamp in the stairwell. Do you have the deposition?",
+    "line": "My answer is a lamp in the stairwell. Do you have the deposition?",
+    "speaker": "Voss",
+    "text": "My answer is a lamp in the stairwell. Do you have the deposition?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Lane control\nThe witness signature is on your seal. Keep the original aboard until the receiving clerk signs for it.",
+    "line": "The witness signature is on your seal. Keep the original aboard until the receiving clerk signs for it.",
+    "speaker": "Lane control",
+    "text": "The witness signature is on your seal. Keep the original aboard until the receiving clerk signs for it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Merrit Fenn\nThat is the tug I remember. With your counterfoil and his signature I can put the missing wages back on Friday.",
+    "line": "That is the tug I remember. With your counterfoil and his signature I can put the missing wages back on Friday.",
+    "speaker": "Merrit Fenn",
+    "text": "That is the tug I remember. With your counterfoil and his signature I can put the missing wages back on Friday.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Orla Pike\nI have the names. Tell the night nurse she can take her coat off the peg and go home. Her relief made the launch.",
+    "line": "I have the names. Tell the night nurse she can take her coat off the peg and go home. Her relief made the launch.",
+    "speaker": "Orla Pike",
+    "text": "I have the names. Tell the night nurse she can take her coat off the peg and go home. Her relief made the launch.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Orla Pike\nThe launch has cast off. I have to keep the night shift on until the next sailing.",
+    "line": "The launch has cast off. I have to keep the night shift on until the next sailing.",
+    "speaker": "Orla Pike",
+    "text": "The launch has cast off. I have to keep the night shift on until the next sailing.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Lane control\nThat launch had no accreditation. I have to strike the deposition from the hearing and recall the pouch.",
+    "line": "That launch had no accreditation. I have to strike the deposition from the hearing and recall the pouch.",
+    "speaker": "Lane control",
+    "text": "That launch had no accreditation. I have to strike the deposition from the hearing and recall the pouch.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-courier"
+  },
+  {
+    "key": "Voss\nThe seal on the cover matches the witness copy. I can read her words into the hearing without asking her to come back.",
+    "line": "The seal on the cover matches the witness copy. I can read her words into the hearing without asking her to come back.",
+    "speaker": "Voss",
+    "text": "The seal on the cover matches the witness copy. I can read her words into the hearing without asking her to come back.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-courier"
+  },
+  {
     "key": "Lane control\nThe freighter has cleared the berth. Take a formation slot when you are ready to leave.",
     "line": "The freighter has cleared the berth. Take a formation slot when you are ready to leave.",
     "speaker": "Lane control",

@@ -1,6 +1,6 @@
 # Rook Meridian
 
-A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard or a gamepad, dock at ports, trade cargo, refit your ship, and follow two campaigns or independent contracts.
+A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard, a gamepad, or touch and tilt. Dock at ports, trade cargo, refit your ship, and follow two campaigns or take independent contracts.
 
 [**Play Rook Meridian in your browser**](https://infinite8looper.github.io/rook-meridian/)
 
@@ -14,7 +14,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open **http://127.0.0.1:8080/** to play. The game starts at `index.html`. The original single-file prototype is available in [GitHub history](https://github.com/infinite8looper/rook-meridian/blob/9296e75/Rook-Meridian.html).
 
-Use a desktop browser with WebGL enabled. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
+For the highest rendering quality, use a WebGL-capable browser. Audio starts after your first interaction. Saves are stored locally in your browser; use **Flight menu → Export pilot** for a portable backup. Saves on localhost and GitHub Pages are separate, so export/import to move between them.
 
 ## Flight controls
 
@@ -97,6 +97,22 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Courier contracts
+
+Leave one unit free in your hold. At the issuing port, accept a courier job from **Dispatch**. Approach the marked lighter and tap **Request case release** on the target display. Watch the clamps open. Select the numbered case and tap **Tractor target** when it is in range. **Controls → Nav → Plot courier course** guides you to the border. Dock with the marked gate or jump hole, then plot the onward leg.
+
+![A signed weighbill floating clear of the dispatch lighter while Voss explains the missing wages](docs/screenshots/courier-release.webp)
+
+| Offer | What the recipient needs |
+| --- | --- |
+| Sealed manifest | Scan the freight relay. At the destination, call Merrit Fenn at Dispatch and file the counterfoil recorded on your waybill. The night shift’s pay depends on matching the two records. |
+| Priority courier | Join the relief tender in formation for four uninterrupted seconds to stamp Orla Pike’s roster. The sailing clock then runs through flight and docking. Tap **Sailing** to read the waybill. |
+| Diplomatic pouch | Hail the registry launches and compare their spoken replies with the cover sheet in **Ship → Cargo**. Approach the matching launch, transmit the seal, then deliver the deposition to Voss. Sending the seal to the wrong witness ends the contract. |
+
+![The medical waybill on a landscape phone, showing the consignor, recipient, seal and sailing window](docs/screenshots/courier-waybill.webp)
+
+Land at the named port and call the recipient at **Dispatch** to collect the fee. A stop elsewhere leaves the case aboard.
+
 ## Escort contracts
 
 At pilot rank 2, the bar board and Dispatch offer **Precious freight**, **Short-haul escort** and **Convoy watch**. Copper Finch carries kiln brick, Salt Ferry carries clinic supplies, and Nine Bells and Thread Count share a mill shipment. The board names the destination before you accept. In **Convoy watch**, both transports must survive.
@@ -146,7 +162,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,357 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,373 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
