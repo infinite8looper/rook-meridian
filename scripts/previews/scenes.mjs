@@ -13,6 +13,7 @@ export const scenes={
  'pale-reach-patrol':{kind:'palePatrol'},
  'sable-receipt':{kind:'passageReceipt'},
  'copper-unanswered-hail':{kind:'shortcutHail'},
+ 'strider-squadron':{kind:'cruiserMuster'},
  'strider-offer':{kind:'captainOffer'},
  'sable-passage-convoy':{kind:'sableConvoy'},
  'border-lane-briefing':{kind:'borderBrief'},

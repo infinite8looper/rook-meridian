@@ -465,10 +465,10 @@
   }
   function capital(variant,faction) {
     const m=mesh(),hull=variant===2?'#999baa':'#b4babd',stripe=faction||(variant===2?'#6a5887':'#657c91');
-    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun',variant===1);
+    body(m,0,[[-1.98,.25,.20,.02],[-1.68,.51,.26,.03],[-.79,.68,.28,.02],[.47,.57,.27,.02],[1.33,.40,.23,0],[1.99,.25,.15,.05]],hull,'steel','gun',variant!==2);
     for(const s of [-1,1]) {
       const width=variant===0?.48:.65;
-      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',variant===1);
+      body(m,s*width,[[-1.81,.16,.12,-.02],[-1.63,.26,.17,-.02],[-.55,.30,.20,0],[.70,.19,.15,.01],[1.33,.09,.10,0]],mix(hull,'steel',.15),'gun','gun',variant!==2);
       for(let j=0;j<8;j++){
         const z=-1.36+j*.324;
         box(m,[s*width,.21,z],[.21,.062,.20],j%3? hull:stripe);
@@ -487,6 +487,20 @@
     }
     for(let j=-2;j<=2;j++)box(m,[j*.089,.645,-.622],[.06,.028,.018],'ice',.8);
     for(const x of [-.10,.16])tube(m,[x,.62,-.70],[x,.88+Math.abs(x),-.71],.024,.008,'edge',6);
+    if(variant===0){
+      for(const s of [-1,1]){
+        // Signal yards and observation galleries are attached to the bridge wings.
+        tube(m,[s*.16,.585,-.73],[s*.42,.66,-.73],.021,.013,'gun',8);
+        tube(m,[s*.42,.66,-.73],[s*.42,.74,-.73],.016,.009,'edge',8);
+        (m.runningLights??=[]).push({pos:[s*.42,.75,-.73],side:s});
+        for(let i=0;i<7;i++)box(m,[s*.242,.44,-.89+i*.078],[.012,.027,.048],i===3?'amber':'ice',.74);
+        for(let i=0;i<4;i++){
+          const z=.26+i*.18;
+          box(m,[s*.23,.257-.022*i,z],[.14,.024,.11],'gun');
+          for(let j=0;j<3;j++)box(m,[s*(.19+j*.038),.274-.022*i,z],[.015,.011,.09],'edge');
+        }
+      }
+    }
     if(variant===1){
       for(const s of [-1,1]){
         for(let j=0;j<10;j++){

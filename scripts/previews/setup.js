@@ -19,6 +19,15 @@ async function preparePreview(scene){
   mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
   for(let i=0;i<captainSequence().indexOf('offer');i++)captainAction('next');
   if(!ui.innerText.includes('Take a berth'))throw Error('Missing cruiser commission');paint=()=>{};
+ }else if(scene.kind==='cruiserMuster'){
+  mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
+  spawnLocal();finishLaunch();const flag=returnShip('cruiser0'),basis=V.basis(flag.yaw,flag.pitch);
+  flight.pos=mountToWorld([114,51,155],flag.pos,basis,1);
+  const center=mountToWorld([-12,-12,-68],flag.pos,basis,1);
+  pointShip(V.unit(V.sub(center,flight.pos)));flight.view='cockpit';
+  focusId=objectiveId=flag.id;maneuver('formation',flag);
+  if(world.filter(e=>e.fleetScreen).length!==3)throw Error('Incomplete Greyfin screen');
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='shortcutHail'){
   mission(2,'kind','returnPatrol');Object.assign(p,{port:'Willard Research Station',borderSurvey:1,copperSurvey:1});p.mission.passage={stationOrders:true};
   spawnLocal();finishLaunch();const s=sunwardFlight(),{moon,port}=returnPorts(),axis=V.unit(V.sub(moon.landingRing,port.pos));

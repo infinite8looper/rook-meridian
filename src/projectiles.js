@@ -43,7 +43,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  if(e.contraband){damageContraband(e,b.damage);return}
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
- if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage)}
+ if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage,!!b.missileModel)}
  if(witnessMissileImpact(e,b))return;
  if(e.kind==='enemy'||e.kind==='traffic'){if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player),b.shieldDamage,b.weaponKind,player);return}
  if(e.kind==='escort'){damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind);return}

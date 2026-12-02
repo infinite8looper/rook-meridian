@@ -56,7 +56,7 @@ const captainLines={
 };
 
 function sunwardFlight(){return p.mission.sunwardFlight??={phase:'crossing',age:0,line:0,poses:{},lost:[],paid:[]}}
-function striderAlly(e){return !!(e?.returnRole==='kade'||e?.returnCruiser||e?.defenseRole==='guard')&&e.mission}
+function striderAlly(e){return !!(e?.returnRole==='kade'||e?.returnCruiser||e?.fleetScreen||e?.defenseRole==='guard')&&e.mission}
 function returnShip(role){return world.find(e=>e.returnRole===role&&!e.dead)}
 function returnPorts(){
  const moon=laneRoutePort('California Minor'),port=laneRoutePort('Willard Research Station');
@@ -66,6 +66,7 @@ function returnPorts(){
 function flightOfStrider(){return ['returnPatrol','cruiserRun'].includes(step()?.kind)||step()?.captainMeeting||step()?.stationDefense}
 function rememberReturnShips(){
  const s=p?.mission?.sunwardFlight;if(!s||p.system!=='California')return;
+ rememberStriderHelm(s);
  if(s.shortcut&&step()?.kind==='returnPatrol'&&!p.port&&mode==='flight'&&flight.shortcutHelm){
   s.onCourse=flight.auto===returnPorts().moon.id;s.dockRequested=!!flight.berthQueued;
  }
@@ -94,6 +95,7 @@ function buildSunwardFlight(){
  const s=sunwardFlight(),{moon,port,fix,muster,axis,side}=returnPorts(),st=step();
  if(p.mission.passage?.stationOrders&&st.kind==='returnPatrol'&&p.port===port.name&&!s.shortcut)return port;
  if(s.shortcut&&st.captainMeeting){
+  if(!p.port&&s.visitedCanteenPort)buildStriderSquadron();
   if(!p.port&&s.moonBerth&&!world.some(e=>e.returnToCanteen)){
    const {pose,visit}=s.moonBerth;
    const ship=add('traffic','Nami Kade',pose.pos,{...pose,model:6,r:7,scale:3.1,maxHealth:240,returnToCanteen:true,vesselClass:'Security escort',faction:'Liberty Navy',gunIndex:4,routeDestination:moon.id});
@@ -101,7 +103,7 @@ function buildSunwardFlight(){
   }
   return moon;
  }
- const launch=s.shortcut&&st.kind==='returnPatrol'?passagePoint(-9463,0,50189):V.add((st.kind==='returnPatrol'||st.stationDefense?port:moon).pos,[40,100,220]);
+ const launch=s.squadron?passagePoint(3575,0,37017):s.shortcut&&st.kind==='returnPatrol'?passagePoint(-9463,0,50189):V.add((st.kind==='returnPatrol'||st.stationDefense?port:moon).pos,[40,100,220]);
  const kade=returnActor('kade','Nami Kade',6,launch,240);
  if(st.kind==='returnPatrol'){
   if(['hails','combat'].includes(s.phase)){
@@ -117,6 +119,10 @@ function buildSunwardFlight(){
   return s.phase==='report'?moon:returnFix(fix);
  }
  if(st.captainMeeting)return moon;
+ if(s.squadron){
+  if(st.kind==='cruiserRun')positionPaleAttackers(true);
+  return buildStriderSquadron();
+ }
  for(let i=0;i<3;i++)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,V.add(muster,V.add(V.mul(side,(i===1?1:i===2?-1:0)*180),V.mul(axis,i?130:0))),i===0?1800:1250,
   {capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,passSlot:i+1,gunIndex:reliefGunIndex()});
  return returnShip('cruiser0');
@@ -145,6 +151,8 @@ function startReturnShortcut(s,receipt){
 }
 function resumeReturnShortcut(){
  const s=p?.mission?.sunwardFlight;
+ if(s?.squadron&&step()?.kind==='cruiserRun'){resumeStriderHelm(s);return}
+ if(s?.squadron&&step()?.stationDefense&&s.air){s.calls.unshift(s.air);s.air=null;s.wait=0}
  if(!s?.shortcut)return;
  if(step()?.captainMeeting&&s.moonDock){maneuver('dock',returnPorts().moon);return}
  if(step()?.kind!=='returnPatrol')return;
@@ -162,9 +170,13 @@ function shortcutRadio(s,dt){
  }
  delete s.air;
  if(!s.calls.length||radio?.priority>1&&radio.time>0)return;
- const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key];
- s.air=key;s.wait=shortcutSeconds[key]+.3;say(line,speaker,1);radio.time=s.wait;
+ const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key]||defenseCalls[key];
+ s.air=key;s.wait=(shortcutSeconds[key]??striderSeconds[key]??defenseSeconds[key])+.3;say(line,speaker,1);radio.time=s.wait;
  if(key==='filed'||key==='kept')p.heardFreightReceipt=true;
+ if((key==='transferFull'||key==='transferLoss')&&!p.mission.balancePaid){
+  const amount=key==='transferFull'?3000:2000;p.mission.balancePaid=amount;p.credits+=amount;
+  log('Pale Reach relief payment · '+num(amount)+' cr');notify('Relief payment · '+num(amount)+' credits');
+ }
  save();
 }
 function shortcutPatrolSlot(s,i){
@@ -172,6 +184,7 @@ function shortcutPatrolSlot(s,i){
 }
 function holdReturnPort(e){
  const s=p?.mission?.sunwardFlight;
+ if(s?.squadron&&step()?.kind==='cruiserRun'){notify('Flight clearance is restricted to the Pale Reach relief squadron');return true}
  if(!s?.shortcut)return false;
  if(step()?.captainMeeting){if(e===returnPorts().moon)return false;notify('Meet Kade at the Copper Reach terraforming canteen');return true}
  if(step()?.kind!=='returnPatrol')return false;
@@ -242,6 +255,7 @@ function returnOpponent(e){
 }
 function moveReturnActor(e,dt){
  const s=sunwardFlight(),st=step();
+ if(s.squadron&&st?.kind==='cruiserRun')return moveStriderShip(e,dt);
  if(st?.kind==='returnPatrol'&&s.phase==='combat'&&(e.returnPilot||returnOpponent(e)))return false;
  if(e.returnRole==='kade'){
   if(s.shortcut&&s.phase==='hails'&&s.repeated&&returnFighters().length){
@@ -275,6 +289,7 @@ function returnLoss(e,playerCredit){
  if(!e.returnRole||!flightOfStrider())return false;
  if(step().kind==='stationDefense'&&['kade','cruiser0'].includes(e.returnRole)){restartDefense(e.name+' lost');return true}
  const s=sunwardFlight();
+ if(s.squadron&&step().kind==='cruiserRun'&&['kade','cruiser0'].includes(e.returnRole)){retryStriderFlight();return true}
  if(e.returnRole==='kade'||e.returnRole==='cruiser0'){
   const ids=new Set(world.filter(q=>q.returnRole).map(q=>q.id));bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));
   delete s.poses[e.returnRole];
@@ -291,7 +306,11 @@ function returnLoss(e,playerCredit){
   }
   buildStage(false);save();notify('Escort lost · flight checkpoint restored');return true;
  }
- if(!s.lost.includes(e.returnRole))s.lost.push(e.returnRole);delete s.poses[e.returnRole];
+ if(!s.lost.includes(e.returnRole)){
+  s.lost.push(e.returnRole);
+  if(s.squadron&&step().kind==='stationDefense'&&e.returnCruiser)s.calls.push(s.lost.filter(role=>role.startsWith('cruiser')).length===1?'cruiserDown':'lastEscort');
+ }
+ delete s.poses[e.returnRole];
  if(e.returnPilot&&playerCredit&&!s.paid.includes(e.returnRole)){s.paid.push(e.returnRole);p.kills++;p.credits+=85;dropShipEquipment(e);dropRepairSupplies(e)}
  if(e.id===objectiveId||e.id===focusId)focusId=objectiveId=returnFighters()[0]?.id||returnShip('kade')?.id;
  save();return true;
@@ -300,6 +319,7 @@ function updateSunwardFlight(dt){
  const s=sunwardFlight(),{fix,moon}=returnPorts(),st=step();s.age+=dt;
  if(st.kind==='returnPatrol'&&s.shortcut){updateReturnShortcut(s,dt);return}
  if(st.kind==='cruiserRun'){
+  if(s.squadron){updateStriderSquadron(s,dt);return}
   if(!['assembly','recall','relief'].includes(s.phase)){setReturnPhase('assembly');return}
   const leader=returnShip('cruiser0');
   if(s.phase==='assembly'){
@@ -388,5 +408,5 @@ function captainAction(key){
  }else if(key!=='next')return;
  if(i<sequence.length-1){m.captainLine=i+1;showCaptainTable();return}
  AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
- rememberReturnShips();progressStage();stationPage('concourse');save();
+ rememberReturnShips();beginStriderFlight();progressStage();stationPage('concourse');save();
 }

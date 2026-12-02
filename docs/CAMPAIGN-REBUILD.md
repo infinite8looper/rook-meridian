@@ -195,6 +195,11 @@ The research station has an asteroid shell, a recessed dock and surface machiner
 
 The canteen illustration was generated from the existing Copper Reach briefing art. The reference fixed Rook and Kade’s appearance and the room. The new scene introduces an older cruiser captain offering a brass commissioning pin at dusk, with all three faces clear of the dialogue panel.
 
+### Copper Reach to the relief of Pale Reach
+
+The source flight leaves the moon on a course to three cruisers and their fighter escort. Ward speaks as the moon falls astern. Strider waits for the pilot to reach his ship before discussing the recall. The station breaks in, the cruisers turn for the ice and Rook can hold formation or fly ahead. The game uses the surveyed formation and both approaches. The station’s nine fighters and three gunboats are present from launch. Greyfin’s arrival starts the warning and bomber clocks. A surviving guard and both flanking cruisers earn the full relief balance. [Playthrough](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6085s) · [Formation layout](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/formations.ini#L876-L886) · [Distress diversion](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2640-L2754)
+
+
 ### Out of Concord, from independent flight to Beckford
 
 | Original gameplay | Rook Meridian implementation |

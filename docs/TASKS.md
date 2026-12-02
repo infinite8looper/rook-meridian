@@ -21,7 +21,8 @@
 - [x] Fly the surveyed research convoy from the passage entrance through the eight-raider mine engagement and three-ship relief wing. Verify distance triggers, checkpoint recovery, cockpit visibility and the delivery fee.
 - [x] Restore the Pale Reach patrol greeting, cargo identification, station guard, 1.5 km docking order and hull-dependent landing advice. Check early docking requests and reload during identification.
 - [x] Fly the first relaunch, Kade’s private report, the 6.5 km interception and both unanswered hails. Check the early-fire branch, a mid-hail reload, the moon approach and Strider’s testimony.
-- [ ] Compare the meeting in the terraforming canteen and the next launch with the playthrough. Restore the surveyed cruiser assembly, the maintenance recall, the diversion and the battle for Pale Reach.
+- [x] Fly the surveyed cruiser assembly, the maintenance recall, the diversion through the ice, the station battle and both relief payments. Verify an independent pilot arriving ahead of the squadron and the slot astern of Greyfin.
+- [ ] Match the changing camera angles and blocking of the canteen meeting. Review post-battle repair traffic, victory music, reputation and the independent-work interval against the original.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

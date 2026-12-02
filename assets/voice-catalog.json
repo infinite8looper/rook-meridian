@@ -21764,6 +21764,90 @@
     }
   },
   {
+    "key": "Strider\nBellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "line": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "speaker": "Strider",
+    "text": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nOne of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.",
+    "line": "One of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.",
+    "speaker": "Kade",
+    "text": "One of Strider’s cruisers just went dark. I see escape pods. Keep the firing lane clear of them.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nGreyfin is the last cruiser on my board. Rook, stay with her.",
+    "line": "Greyfin is the last cruiser on my board. Rook, stay with her.",
+    "speaker": "Kade",
+    "text": "Greyfin is the last cruiser on my board. Rook, stay with her.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order.",
+    "line": "Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order.",
+    "speaker": "Kade",
+    "text": "Rook, I’ve sent the remaining three thousand. Both cruisers and the guard ship checked in. That’s every hull on the relief order.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.",
+    "line": "The rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.",
+    "speaker": "Kade",
+    "text": "The rescue office kept a thousand for the missing crew. I’ve sent you the two thousand that cleared. I wish I had better news.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nWe got no identification. Rook fired before they answered the second hail. I want that on the record too.",
     "line": "We got no identification. Rook fired before they answered the second hail. I want that on the record too.",
     "speaker": "Kade",

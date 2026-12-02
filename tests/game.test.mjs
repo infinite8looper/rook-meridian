@@ -4944,3 +4944,59 @@ test('Juniper custody retains the five-ring junction, the ten-ring naval lane an
  assert.ok(Math.abs(length-30000)<20&&Math.abs(naval-67500)<20&&gap>2750&&gap<2850);
  for(const flag of ['noSkip','rejoined','!wrong','released','approach','waiting','challenge','clearance','five','restored','legacy'])assert.ok(run(flag),flag);
 });
+
+test('Greyfin waits for the private call and restores the distress checkpoint with its screen',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,port:'California Minor'});
+ p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,step:ClassicStory[2].steps.findIndex(st=>st.kind==='cruiserRun')};
+ spawnLocal();finishLaunch();var s=sunwardFlight(),flag=returnShip('cruiser0');
+ const tick=t=>{for(let i=0;i<t;i++){updateRadio(1);updateSunwardFlight(1)}};
+ flight.pos=V.add(flag.pos,[0,10001,0]);tick(80);`);
+ assert.equal(run('!!s.squadron.ward'),false);
+ assert.equal(run('world.filter(e=>e.fleetScreen&&isFriendly(e)).length'),3);
+ run(`flight.pos=V.add(flag.pos,[0,9999,0]);tick(70);flight.pos=V.add(flag.pos,[0,1001,0]);tick(2)`);
+ assert.equal(run('s.phase'),'assembly');
+ run(`flight.pos=V.add(flag.pos,[0,999,0]);tick(1)`);
+ assert.equal(run('s.air'),'privateChannel');
+ run(`hurt(returnShip('screen0'),1e5);maneuver('formation',flag);tick(65);
+ var checkpoint=s.squadron.diversionPilot.pos.slice(),at=returnShip('screen1').pos.slice(),shieldAt=returnShip('screen1').shield;
+ const stores=s.squadron.diversionPilot.stores.missiles;p.missiles=0;flight.pos=[0,0,0];
+ hurt(returnShip('screen1'),1e5);hurt(flag,1e5);s=sunwardFlight();flag=returnShip('cruiser0');`);
+ assert.equal(run("s.phase==='relief'&&dist(flight.pos,checkpoint)<.01&&p.missiles===stores"),true);
+ assert.equal(run("!returnShip('screen0')&&dist(returnShip('screen1').pos,at)<.01&&returnShip('screen1').shield===shieldAt"),true);
+ run(`maneuver('formation',flag);save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.equal(run("flight.autoMode==='formation'&&flight.auto===returnShip('cruiser0').id"),true);
+});
+
+test('Pale Reach launches the bomber wing sixty seconds after the flagship arrives',()=>{
+ const run=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,port:'California Minor'});
+ p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,step:ClassicStory[2].steps.findIndex(st=>st.kind==='cruiserRun')};
+ spawnLocal();finishLaunch();var s=sunwardFlight(),port=defenseStation();s.phase='relief';s.calls=[];s.air=null;s.wait=0;
+ flight.pos=V.add(port.pos,[0,2999,0]);updateSunwardFlight(.1);updateDefense(.1);
+ var d=defenseState(),flag=returnShip('cruiser0');updateDefense(90);`);
+ assert.equal(run("step().kind==='stationDefense'&&d.phase==='battle'&&defenseHostiles().length===12&&!d.bombers"),true);
+ run(`flag.pos=V.add(port.pos,[0,2900,0]);updateDefense(59.9);`);
+ assert.equal(run('!!d.bombers'),false);
+ run(`updateDefense(.2);const bomber=defenseVessel('bomber0');`);
+ assert.equal(run("defenseHostiles().filter(e=>e.bombRun).length===4&&dist(bomber.pos,passagePoint(-15637,0,51646))<.01"),true);
+ run(`const oldHull=d.hull;defenseImpact(port,100);defenseImpact(port,100,true);`);
+ assert.equal(run('oldHull-d.hull'),112);
+});
+
+test('Kade credits the spoken relief balance once, including across a saved transmission',()=>{
+ for(const [lost,amount] of [[false,3000],[true,2000]]){
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1});
+  p.mission={source:'story',index:2,n:0,willardRevision:6,system:p.system,advancePaid:3000,step:ClassicStory[2].steps.findIndex(st=>st.kind==='standDown')};
+  spawnLocal();enterFlight();beginStriderFlight();var s=sunwardFlight(),d=defenseState();s.calls=[];d.phase='secured';if(${lost})d.lost.push('guard');
+  buildStage(false);const initial=p.credits;
+  for(let i=0;i<90&&!p.mission.balancePaid;i++){updateRadio(1);updateDefense(1)}
+  const announced=s.air,atTransfer=p.credits;save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+  for(let i=0;i<100&&p.mission;i++){updateRadio(1);updateDefense(1)}`);
+  assert.equal(run('announced'),lost?'transferLoss':'transferFull');
+  assert.equal(run('atTransfer-initial'),amount);
+  assert.equal(run('p.credits-atTransfer'),0);
+  assert.equal(run('p.chapter'),3);
+ }
+});

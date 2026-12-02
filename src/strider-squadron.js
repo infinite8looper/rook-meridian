@@ -1,0 +1,101 @@
+'use strict';
+
+// The system survey uses the opposite nose and starboard axes to the flight meshes.
+const striderYaw=Math.atan2(-.99797,-.0632);
+const striderSlots=[[0,0,0],[-100,0,-300],[100,0,-300],[55,50,-188],[-55,50,-189],[110,60,-225],[-110,60,-225]];
+const striderPilots=['Tern','Plover','Kite'];
+const striderSeconds={muster:4.64,wardOpen:4.4,wardReply:1.84,confirm:9.28,crossBorder:5.76,wardAlarm:3.68,callBack:3.36,wardClose:4.16,privateChannel:4.64,recall:8.48,query:3.68,yard:8.24,mayday:5.84,rescue:9.04,guardLost:8,divert:9.6,status:6.64,ice:5.6,impact:5.12,rally:4.08};
+
+function beginStriderFlight(){
+ const s=sunwardFlight();
+ if(s.squadron||!p.copperSurvey)return;
+ // An old save at the canteen may already have built the former, nearby formation.
+ world=world.filter(e=>!e.returnRole&&!e.returnToCanteen);
+ Object.assign(s,{phase:'assembly',poses:{},air:null,calls:['muster'],wait:0,age:0,squadron:{leg:0}});
+}
+function buildStriderSquadron(){
+ const muster=passagePoint(5924,0,48057),basis=V.basis(striderYaw,0);
+ for(let i=0;i<6;i++){
+  const pos=mountToWorld(striderSlots[i],muster,basis,1);
+  if(i<3)returnActor('cruiser'+i,'CNS '+cruiserNames[i],35,pos,i===0?1800:1250,{capital:true,returnCruiser:i+1,vesselClass:'Concord cruiser',scale:18,r:43,gunIndex:reliefGunIndex(),yaw:striderYaw,passSlot:i+1});
+  else returnActor('screen'+(i-3),'Greyfin escort · '+striderPilots[i-3],6,pos,180,{fleetScreen:true,vesselClass:'Naval patrol fighter',yaw:striderYaw,passSlot:i-3});
+ }
+ return returnShip('cruiser0');
+}
+function rememberStriderHelm(s){
+ if(!s.squadron||!flight.striderHelm||p.port||mode!=='flight'||step()?.kind!=='cruiserRun')return;
+ const e=getE(flight.auto),name=e?.returnRole||(e===defenseStation()?'station':null);
+ s.squadron.helm=name?{name,mode:flight.autoMode}:null;
+}
+function resumeStriderHelm(s){
+ flight.striderHelm=true;
+ if(s.air){s.calls.unshift(s.air);s.air=null;s.wait=0}
+ const helm=s.squadron.helm;
+ if(helm){const e=helm.name==='station'?defenseStation():returnShip(helm.name);if(e)maneuver(helm.mode,e)}
+}
+function striderResponse(s){
+ const calls=s.lost.some(role=>role.startsWith('cruiser'))?[]:['status'];
+ calls.push(defenseState().lost.includes('guard')?'guardLost':'rescue','rally');return calls;
+}
+function retryStriderFlight(){
+ const s=sunwardFlight(),fleet=s.squadron,diverted=!!fleet.diversionPilot;
+ const ids=new Set(world.filter(e=>e.returnRole).map(e=>e.id));
+ world=world.filter(e=>!e.returnRole);bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));
+ s.poses=diverted?JSON.parse(JSON.stringify(fleet.diversionShips)):{};
+ s.lost=diverted?fleet.diversionLoss.slice():s.lost.filter(role=>role.startsWith('pilot'));
+ Object.assign(fleet,{leg:0,ward:diverted,ice:false,pilotAhead:false,helm:null});
+ Object.assign(s,{phase:diverted?'relief':'assembly',air:null,wait:0,calls:diverted?striderResponse(s):['muster']});
+ AudioDeck.stopVoice();radio=null;restoreShortcutPilot(fleet.diversionPilot||fleet.launchPilot);enterFlight();flight.striderHelm=true;
+ buildStage(false);save();notify(diverted?'Distress call checkpoint restored':'Cruiser rendezvous checkpoint restored');
+}
+function striderIceCall(s,lead){
+ if(!s.squadron.ice&&lead&&dist(lead.pos,passagePoint(-4644,0,47394))<=1500){
+  s.squadron.ice=true;s.calls.push('ice','impact');save();
+ }
+}
+function updateStriderSquadron(s,dt){
+ const fleet=s.squadron,lead=returnShip('cruiser0');
+ if(!lead)return;
+ shortcutRadio(s,dt);
+ if(s.air==='mayday'||s.phase==='relief')defenseStation().reachDamage=.25;
+ const speaking=s.air||s.calls.length,range=dist(flight.pos,lead.pos);
+ if(s.phase==='assembly'&&!speaking){
+  if(!fleet.ward&&range<=10000){
+   fleet.ward=true;s.calls.push('wardOpen','wardReply','confirm','crossBorder','wardAlarm','callBack','wardClose');
+  }else if(fleet.ward&&range<=1000){
+   s.phase='recall';s.calls.push('privateChannel','recall','query','yard','mayday','divert');
+  }else return;
+  shortcutRadio(s,0);save();
+ }else if(s.phase==='recall'&&!speaking){
+  s.phase='relief';s.calls.push(...striderResponse(s));
+  rememberReturnShips();fleet.diversionPilot=shortcutCheckpoint();fleet.diversionShips=JSON.parse(JSON.stringify(s.poses));fleet.diversionLoss=s.lost.slice();
+  shortcutRadio(s,0);save();
+ }else if(s.phase==='relief'){
+  striderIceCall(s,lead);
+  if(dist(flight.pos,defenseStation().pos)<=5000)fleet.pilotAhead=true;
+  if(dist(flight.pos,defenseStation().pos)<=3000||dist(lead.pos,defenseStation().pos)<=3000){
+   rememberReturnShips();const helm=fleet.helm;
+   progressStage();
+   if(helm?.mode==='formation'){
+    const ship=returnShip(helm.name);if(ship)maneuver('formation',ship);
+   }
+  }
+ }
+}
+function moveStriderShip(e,dt){
+ const s=sunwardFlight(),fleet=s.squadron,lead=returnShip('cruiser0');
+ if(!lead)return true;
+ if(e===lead){
+  if(s.phase!=='relief'||fleet.leg===2){e.vel=[0,0,0];e.cruise=false;return true}
+  const point=fleet.leg===0?passagePoint(-4644,0,47394):passagePoint(-8908,0,48340);
+  const gap=dist(flight.pos,e.pos);
+  // The column waits for a straggler. A pilot who reaches the lab first releases it.
+  if(!fleet.pilotAhead&&gap>1400){e.vel=[0,0,0];e.cruise=false;return true}
+  const speed=fleet.pilotAhead||gap<=600?300:clamp(300*(1400-gap)/800,45,300);
+  if(steerPatrol(e,point,speed,dt))fleet.leg++;
+  e.cruise=V.len(e.vel)>170;return true;
+ }
+ if(e.returnRole==='kade'&&s.phase==='assembly'){followWingSlot(e,dt,[42,14,65]);return true}
+ const i=e.returnRole==='kade'?6:e.returnCruiser?e.returnCruiser-1:3+e.passSlot;
+ followWingSlot(e,dt,striderSlots[i],lead);e.cruise=lead.cruise;return true;
+}
