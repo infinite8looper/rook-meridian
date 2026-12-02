@@ -124,5 +124,5 @@ try{
  for(const name of names)await rename(path.join(drafts,name+'.webp'),path.join(values.output,name+'.webp'));
 }finally{
  if(chrome&&chrome.exitCode===null&&chrome.pid){const closed=new Promise(r=>chrome.once('exit',r));chrome.kill();await closed}
- server.close();server.closeAllConnections();await rm(profile,{recursive:true,force:true});await rm(drafts,{recursive:true,force:true});
+ server.close();server.closeAllConnections();await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:200});await rm(drafts,{recursive:true,force:true});
 }
