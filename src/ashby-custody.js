@@ -198,7 +198,10 @@ function updateCustodyEscort(dt){
   }
   if(s.phase==='outbound'){
     if(survey){
-      if(s.boarded&&dist(flight.pos,escortLaneExit(1).pos)<12000)queueJuniperCalls(s,'jurisdiction');
+      if(s.boarded){
+        queueJuniperCalls(s,'range','family','copy');
+        if(dist(flight.pos,escortLaneExit(1).pos)<12000)queueJuniperCalls(s,'jurisdiction');
+      }
       return;
     }
     transmitNext([[10,'aftermath'],[19,'jurisdiction']],s,'heard',s.time);
@@ -207,19 +210,14 @@ function updateCustodyEscort(dt){
   }
   if(s.phase==='identify'){
     if(survey){
-      queueJuniperCalls(s,'identify','custody','berth','range','family','copy','leave');
+      queueJuniperCalls(s,'identify','custody','berth','credit','dispatch','leave');
       if(!s.reports.includes('berth'))return;
     }else{
       transmitNext(custodyBerthCalls,s,'heard',s.time);
       if(s.heard<4)return;
     }
-    const ward=world.find(e=>e.caseWing&&!e.dead);
-    if(ward){
-      ward.mission=false;delete ward.caseWing;ward.faction='Liberty Police, Inc.';
-      ward.routeDestination=world.find(e=>e.name==='Pittsburgh').id;
-    }
-    p.mission.wardRelieved=true;
-    log('Slate Reach Command · bay three assigned. Ward diverted to the Foundry convoy.');
+    if(survey)p.mission.slateDispatch=true;else relieveSlateEscort();
+    log('Slate Reach Command · bay three assigned for prisoner transfer.');
     const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
     if(queued)resumeCustodyDocking();
   }
@@ -334,8 +332,21 @@ function renderCustodyDeck(){
   r.finish();
 }
 function beginCustodyHandoff(){
-  const m=p.mission,d=currentDef(),deck=m.transferDeck??={index:0,age:0,deckAge:0};
+  const m=p.mission,d=currentDef();
+  const deck=m.transferDeck??={index:0,age:0,deckAge:0,expanded:m.ashbyRevision>=9,
+    pendingCalls:m.slateDispatch?['credit','dispatch','leave'].filter(key=>!m.transport.reports.includes(key)):[]};
   const frames=d.outro.map(frame=>({...frame,shot:frame.shot==='deck'?'deck':'receipt'}));
+  const take=(key,shot='receipt')=>{
+    const [speaker,line]=slateHandoffTalk[key]||custodyRadio[key];
+    return {speaker,line,shot};
+  };
+  if(deck.expanded){
+    const [medic,receive,security,sign,ward,buyers,classified]=frames;
+    frames.splice(0,frames.length,...(deck.pendingCalls||[]).map(key=>take(key,'deck')),
+      medic,receive,security,take('guard'),sign,take('bonus'),take('earned'),ward,
+      take('witness'),take('interview'),buyers,classified);
+  }
+  if(deck.expanded)frames.push(take('posting'),take('orders'),take('goodbye'));
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
   Art.cache('art/slate-receiving-deck.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{

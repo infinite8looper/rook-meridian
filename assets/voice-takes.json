@@ -15758,5 +15758,105 @@
     "text": "When they take Ashby through that door, who tells his family where he is?",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4cf0f4d153e0b88a2bb1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1290859729,
+    "speaker": "Lane control",
+    "text": "Gamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "a1de21983d068b3af9b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2715689368,
+    "speaker": "Nami Kade",
+    "text": "Two of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "c2e1a0bdc44bbd8c49ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3269566653,
+    "speaker": "Nami Kade",
+    "text": "That part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "26b169abb69774fd5a00.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 649161131,
+    "speaker": "Nami Kade",
+    "text": "A magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e15f8d00459ef6ac1c14.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3781135616,
+    "speaker": "Nami Kade",
+    "text": "They doubled the watch while we were out. My relief is on her way up from Hearth.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e2f942e38e65ebadc92e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3807986403,
+    "speaker": "Nami Kade",
+    "text": "I get my envelope when I turn in this badge. If you hear my call sign again, answer it.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "74a25ae435b2e3d4c815.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1956797156,
+    "speaker": "Elias Rook",
+    "text": "Eight hundred over the warrant. Did your accounts clerk count the pod twice?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "d24f5f8df76a558379ab.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3528417165,
+    "speaker": "Elias Rook",
+    "text": "Where does he go after sickbay? I told him he would get to talk.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "faae46e92efbfe65af4d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4205725417,
+    "speaker": "Elias Rook",
+    "text": "And where are they sending you, Nami?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e45977ec61f7f5722511.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3831068652,
+    "speaker": "Ellis Ward",
+    "text": "Stay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

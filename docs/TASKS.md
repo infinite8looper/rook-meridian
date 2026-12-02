@@ -9,7 +9,9 @@
 - [x] Rebuild the pursuit after Ashby appears at 55:29. Verify the original escape vector, the four ships near the disturbance, Ward’s missed disruptor, Ashby’s 50% hull call and 35% ejection, the 60/120/180-second recovery warnings and failure, and the release of the patrol after tractor pickup.
 - [x] Rebuild the flight from recovery to the Meridian crossing. Compare the recorded return dialogue, the 15 km check-in, the 2 km docking order, Ward’s formation slot and gate release, including early and late arrivals.
 - [x] Fly the five-ring return to Juniper, the four-ship retrieval attempt, the five responding patrol pilots and the ten-ring route to Slate Reach. Verify a saved ride under pilot control and in formation.
-- [ ] Compare the receiving officer’s berth clearance, Ward’s onward departure, the signature, reward and gate codes to the original handoff. Review combat balance under human steering.
+- [x] Compare the receiving officer’s clearance, 3 km flight limit, victory music, Ward’s convoy call, signed payment, gate codes and Kade’s departure with the original handoff.
+- [ ] Survey the onward Juniper–Foundry corridor for Ward’s return flight and observe him dock at Foundry. Review the retrieval fight under human steering.
+- [ ] Compare the post-Ashby intermission and the next summons from Kade with the original footage, including its earnings gate and news changes.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

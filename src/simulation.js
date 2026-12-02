@@ -182,6 +182,7 @@ function buildStage(announce=true){
  const convoy=st.convoy?buildFoundryConvoy(st):null;
  if(convoy&&st.kind!=='kill')e=convoy;
  if(st.patrol)e=buildPatrol(st)||e;
+ if(st.ashbyHandoff&&m.wardRelieved)restoreSlateDeparture();
  if(m.ashbyRevision&&!st.briefing&&!m.wardRelieved&&!(p.port&&outboundAshby()))buildAshbyWing();
  if(st.escapeFlight&&!p.port)e=buildEscape();
  if(st.wayfarer&&!p.port)e=buildOutlawGroup();
@@ -495,6 +496,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(stored&&slot==='classic'&&p.mission?.source==='story'&&p.mission.index===11&&!p.mission.lairRevision)migrateLairContract();
  routeEnd=p.route;spawnLocal(!!stored);if(!stored&&slot==='classic'){beginHearthRecruitment();return}if(!stored&&slot!=='free'){startMission('story',0);return}
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
+ if(p.mission?.slateDiverted){slateDiversionPage();return}
  if(p.port){if(atBeckford()){showBeckford();return}if(step()?.ashbyHandoff&&p.mission.transferDeck&&p.port===step().targetName){beginCustodyHandoff();return}stationPage('concourse');return}enterFlight();if(stored){resumeFieldFlight();resumeAshbyRide();resumeHomebound();resumeWatchReceiver();resumePatrolFormation();resumeBorderTrail();resumeCourierFormation();resumeBoardEscort();resumeFoundryFormation();resumeEscapeLane();resumeExpeditionLane();restoreArchRoute();resumeBellLane();restoreWagerMotion()}if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}
@@ -828,7 +830,7 @@ function updateLocalWorld(dt,playerFrom){
  if(step()?.bondedManifest&&p.system===p.mission.system)updateCustoms(dt);
  if(step()?.kind==='crossing')updateAshbyGate(dt);
  if(step()?.kind==='custody'&&p.mission.system===p.system)updateCustodyEscort(dt);
- else if(step()?.ashbyHandoff&&p.mission.transport?.channel?.length)playJuniperChannel(p.mission.transport);
+ else if(step()?.ashbyHandoff&&p.system===p.mission.system)updateSlateHandoff();
  if(step()?.kind==='witness'&&p.mission.system===p.system)updateWitness(dt);
  if(step()?.barrera&&p.mission.system===p.system)updatePassage(dt);
  if(['returnPatrol','cruiserRun'].includes(step()?.kind)&&p.mission.system===p.system)updateSunwardFlight(dt);

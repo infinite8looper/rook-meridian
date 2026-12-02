@@ -3870,6 +3870,188 @@
     "scene": "juniper-escort"
   },
   {
+    "key": "Ward\nStay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.",
+    "line": "Stay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.",
+    "speaker": "Ward",
+    "text": "Stay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Lane control\nGamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?",
+    "line": "Gamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?",
+    "speaker": "Lane control",
+    "text": "Gamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Kade\nTwo of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.",
+    "line": "Two of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.",
+    "speaker": "Kade",
+    "text": "Two of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Elias Rook\nEight hundred over the warrant. Did your accounts clerk count the pod twice?",
+    "line": "Eight hundred over the warrant. Did your accounts clerk count the pod twice?",
+    "speaker": "Elias Rook",
+    "text": "Eight hundred over the warrant. Did your accounts clerk count the pod twice?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Kade\nThat part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.",
+    "line": "That part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.",
+    "speaker": "Kade",
+    "text": "That part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Elias Rook\nWhere does he go after sickbay? I told him he would get to talk.",
+    "line": "Where does he go after sickbay? I told him he would get to talk.",
+    "speaker": "Elias Rook",
+    "text": "Where does he go after sickbay? I told him he would get to talk.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Kade\nA magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.",
+    "line": "A magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.",
+    "speaker": "Kade",
+    "text": "A magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Kade\nThey doubled the watch while we were out. My relief is on her way up from Hearth.",
+    "line": "They doubled the watch while we were out. My relief is on her way up from Hearth.",
+    "speaker": "Kade",
+    "text": "They doubled the watch while we were out. My relief is on her way up from Hearth.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Elias Rook\nAnd where are they sending you, Nami?",
+    "line": "And where are they sending you, Nami?",
+    "speaker": "Elias Rook",
+    "text": "And where are they sending you, Nami?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "slate-handoff"
+  },
+  {
+    "key": "Kade\nI get my envelope when I turn in this badge. If you hear my call sign again, answer it.",
+    "line": "I get my envelope when I turn in this badge. If you hear my call sign again, answer it.",
+    "speaker": "Kade",
+    "text": "I get my envelope when I turn in this badge. If you hear my call sign again, answer it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "slate-handoff"
+  },
+  {
     "key": "Ward\nHe’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "line": "He’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "speaker": "Ward",

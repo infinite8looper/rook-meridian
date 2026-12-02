@@ -1,12 +1,18 @@
 # Rook Meridian handoff
 
+## December 2 Slate Reach clearance and custody receipt
+
+After the ten-ring ride the carrier exchanges identification and clears bay three. Ward calls out the 3 km limit and the escort bonus. Foundry dispatch then diverts him to a convoy with a disabled tug. Pilots can land on clearance or watch him leave on the reverse naval lane. Unfinished calls follow an early-arriving pilot onto the receiving deck. The officer’s route, lane entry, lane time and onward berth survive a flight save. Crossing the 3 km limit after Ward finishes the warning fails the assignment. The flight recorder restores the pilot, cargo and equipment at the lane exit.
+
+Kade explains the guard detail, the extra 800 credits, Ashby’s interview and her reassignment. The receipt releases Concord gate codes and deducts the advance from the outstanding payment. A handoff already in progress when the update ships keeps its saved lines and camera. The receipt gallery captures Kade signing the docket. The carrier approach has its own horn, strings and harp cadence.
+
+Next compare the intermission after Ashby with the reference through Kade’s summons to the research convoy. The final leg of Ward’s background route to Foundry still needs a survey of the second corridor and a witnessed docking. Track that flight and remaining campaign work in the [work tracker](TASKS.md). [Original handoff footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3826s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M02/m02.ini#L2330-L2430)
+
 ## December 2 Juniper retrieval and Slate Reach escort
 
 Fresh Ashby assignments use five rings over 30 km into Juniper and ten over 67.5 km to Slate Reach. Patrols emerge from the junction berth. Four retrieval fighters approach from the surveyed formation position after Ward exits the first lane. Juniper Lead launches first. The four other patrol pilots launch one second after their acknowledgement starts. Carry Ashby through the last relay for deck clearance. The original has the receiving ship about 2.8 km from that exit. New pilots retain the new lane layout in free flight. Existing pilot files take on the new geography when starting a fresh Ashby investigation.
 
 Chrome flights checked the independent pilot in WebGL and Ward-led formation in Canvas, including reloads on both rides. An interrupted ride also restored its marked relay and ran through the signed receipt and gate-code award after another reload on the receiving deck. A formation run exposed Ward treating incidental friendly fire as a reason to deny the next coupling. The player can damage Ward and he can still be lost. Four new prerecorded lines cover the patrol response and the conversation about Ashby’s family near the closed range. [Juniper reference footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3640s)
-
-Resume at the receiving ship. Compare clearance, Ward’s physical departure toward the next assignment and the signed handoff with the last minutes of the original mission. The broader campaign and presentation work remains in the [tracker](TASKS.md).
 
 ## December 2 Meridian return and Wager artwork
 

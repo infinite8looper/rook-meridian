@@ -1649,6 +1649,63 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
 });
 
+test('Slate Reach carries unfinished dispatch calls onto the deck and preserves signed and legacy receipts',()=>{
+ for(const reports of [[],['dispatch'],['dispatch','leave']]){
+  const run=game(true);
+  const result=run(`(()=>{
+   mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='New York';p.port=null;
+   p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,ashbyRevision:9,
+     advancePaid:1000,prisoner:true,slateDispatch:true,transport:{reports:${JSON.stringify(reports)}}};
+   const initial=p.credits;spawnLocal();enterFlight();dockAt(receivingShip());
+   const dialogue=()=>cinema.frames.map(f=>f.line),lines=dialogue();
+   const pending=p.mission.transferDeck.pendingCalls.slice();
+   while(!cinema.frames[cinema.index].signsCustody)advanceScene();
+   const paid=p.credits-initial;let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+   const resumed=cinema.frames[cinema.index].signsCustody&&dialogue().join()===lines.join();
+   const answers=['guard','bonus','earned','witness','interview','posting','orders','goodbye'].every(key=>lines.includes(slateHandoffTalk[key][1]));
+   advanceScene(true);
+   const done=p.chapter===2&&p.concordClearance&&p.credits-initial===paid;
+   const old=JSON.parse(stored);old.mission.transferDeck={index:4,age:2,deckAge:19};stored=JSON.stringify(old);
+   startPilot('classic');const legacy=cinema.frames[4].line===ClassicStory[1].outro[4].line&&cinema.deckAge===19;
+   return {pending,paid,resumed,answers,done,legacy};
+  })()`);
+  assert.deepEqual(Array.from(result.pending),['credit','dispatch','leave'].filter(k=>!reports.includes(k)));
+  assert.equal(result.paid,5600);assert.ok(result.resumed&&result.answers&&result.done&&result.legacy);
+ }
+});
+
+test('Ward answers the convoy and resumes his return lane after a pilot save',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=1;p.system='New York';p.port=null;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,
+   ashbyRevision:9,prisoner:true,slateDispatch:true,transport:{channel:['dispatch','leave'],reports:[]}};
+ spawnLocal();enterFlight();var s=p.mission.transport,w=homeboundWing(),ring=escortLaneExit(1);
+ w.pos=V.add(ring.pos,V.mul(V.unit(V.sub(ring.pos,getE(ring.mate).pos)),15));
+ playJuniperChannel(s);var waiting=!!w.caseWing;radio.time=0;playJuniperChannel(s);playJuniperChannel(s);
+ var leaving=!w.caseWing&&w.slateConvoy&&w.routeLane===ring.id&&getE(w.routeDestination).name==='Pittsburgh';
+ updateNpcRoute(w,.05);updateNpcLane(w,3);var age=w.npcLane.age,point=w.pos.slice();
+ save();var stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ var restored=world.find(e=>e.slateConvoy);`);
+ assert.ok(run('waiting&&leaving&&restored.npcLane.age===age&&dist(restored.pos,point)<.001&&!homeboundWing()'));
+ assert.ok(run('getE(restored.npcLane.exit)===custodyLane(1,0)&&getE(restored.routeDestination).name==="Pittsburgh"'));
+});
+
+test('leaving the carrier clearance sphere fails the handoff and reloads the lane-exit checkpoint',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=1;p.system='New York';p.port=null;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(st=>st.kind==='custody'),system:p.system,n:0,ashbyRevision:9,prisoner:true};
+ startHomebound();spawnLocal();enterFlight();var s=custodyState();s.phase='outbound';s.leg=0;
+ flight.pos=escortLaneExit(1).pos.slice();var exit=flight.pos.slice(),funds=p.credits;
+ completeCustodyLane(custodyLane(1,0),s,1);s.channel=[];s.reports=['identify','custody','berth'];
+ updateCustodyEscort(.05);flight.pos=V.add(receivingShip().pos,[0,3001,0]);updateSlateHandoff();
+ var before=mode==='flight';s.reports.push('credit');flight.pos[1]-=2;updateSlateHandoff();var within=mode==='flight';
+ flight.pos[1]+=2;updateSlateHandoff();var failed=page==='slateDiversion';save();
+ var copy=JSON.stringify(p);readStore=()=>JSON.parse(copy);startPilot('classic');var persisted=page==='slateDiversion';
+ retrySlateApproach();`);
+ assert.ok(run("before&&within&&failed&&persisted&&mode==='flight'&&custodyState().phase==='identify'&&dist(flight.pos,exit)<.01"));
+ assert.ok(run("p.credits===funds&&p.mission.prisoner&&!p.mission.slateDiverted&&!p.concordClearance&&!!p.mission.slateCheckpoint"));
+});
+
 test('Glass Heron waits for the boarding bridge to withdraw before leaving the cradle',()=>{
  const run=game();
  const result=run(`(()=>{

@@ -220,6 +220,7 @@ function buildAshbyWing(){
 }
 
 function saveAshbyWing(){
+  rememberSlateDeparture();
   const ward=world.find(e=>e.caseWing&&!e.dead);
   if(ward)rememberAshbyRide(ward);
   if(ward&&p.mission?.ashbyRevision)p.mission.ashbyWing={system:p.system,pos:ward.pos.slice(),

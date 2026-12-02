@@ -7,6 +7,56 @@ const juniperRadio={
  copy:['Ward','Put the bay number on his copy of the docket. I know a clerk on the night watch who still forwards the mail.']
 };
 
+const slateHandoffTalk={
+ credit:['Ward','Stay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.'],
+ dispatch:['Lane control','Gamma Six, Foundry convoy on channel nine. Their lead tug lost steering. Can you take the tail until they reach the yard?'],
+ guard:['Kade','Two of those guards took statements from his last crew. The other two are here to keep him alive long enough to give his.'],
+ bonus:['Elias Rook','Eight hundred over the warrant. Did your accounts clerk count the pod twice?'],
+ earned:['Kade','That part came from my escort budget. You held formation when there was money to be made by opening the hatch. Keep it.'],
+ witness:['Elias Rook','Where does he go after sickbay? I told him he would get to talk.'],
+ interview:['Kade','A magistrate comes aboard at six bells. Ashby knows which holds those stones travelled in. His testimony might get the crews home.'],
+ posting:['Kade','They doubled the watch while we were out. My relief is on her way up from Hearth.'],
+ orders:['Elias Rook','And where are they sending you, Nami?'],
+ goodbye:['Kade','I get my envelope when I turn in this badge. If you hear my call sign again, answer it.']
+};
+
+function relieveSlateEscort(){
+ const ward=homeboundWing();
+ if(ward){
+  ward.mission=false;delete ward.caseWing;ward.faction='Liberty Police, Inc.';
+  ward.routeDestination=world.find(e=>e.name==='Pittsburgh').id;
+  if(p.mission.slateDispatch){
+   if(flight.autoMode==='formation'&&flight.auto===ward.id)manualFlight();
+   ward.routeLane=escortLaneExit(1).id;ward.slateConvoy=true;
+  }
+ }
+ p.mission.wardRelieved=true;
+}
+// Entity IDs change on load. Keep the departing officer's lane and berth by name.
+function rememberSlateDeparture(){
+ const m=p.mission;
+ if(!m?.slateDispatch||!m.wardRelieved||p.port)return;
+ const w=world.find(e=>e.slateConvoy),port=getE(w?.routeDestination);
+ if(!w)return;
+ if(w.dead||w.docked||port?.name!=='Pittsburgh'){delete m.slateWing;delete w.slateConvoy;return}
+ const {pos,vel,yaw,pitch,roll,health,shield,cruise,cruiseCharge}=w,lane=w.npcLane;
+ m.slateWing={pose:{pos,vel,yaw,pitch,roll,health,shield,cruise,cruiseCharge},
+  next:escortLaneKey(getE(w.routeLane)),used:(w.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
+  lane:lane&&{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))},
+  berth:w.npcPort&&{...w.npcPort,port:port.name}};
+}
+function restoreSlateDeparture(){
+ const s=p.mission?.slateWing,port=world.find(e=>e.name==='Pittsburgh');
+ if(!s||!port||p.port||world.some(e=>e.slateConvoy))return;
+ const w=add('traffic','Ellis Ward · Gamma Six',s.pose.pos.slice(),{...s.pose,slateConvoy:true,model:6,r:7,
+  scale:3,maxHealth:120,vesselClass:'Search patrol',faction:'Liberty Police, Inc.',routeDestination:port.id,
+  routeLane:escortRing(s.next)?.id,routeLaneUsed:s.used.map(escortRing).filter(Boolean).map(e=>e.id)});
+ if(s.lane){
+  const entry=escortRing(s.lane.entry),exit=escortRing(s.lane.exit);
+  if(entry&&exit)w.npcLane={...s.lane,entry:entry.id,exit:exit.id};
+ }
+ if(s.berth)w.npcPort={...s.berth,port:port.id,ticket:++portQueueTicket};
+}
 function surveyedCustody(){
  return step()?.kind==='custody'&&p.mission.ashbyRevision>=9&&!!homeboundState()&&p.system==='New York';
 }
@@ -65,9 +115,33 @@ function completeCustodyLane(entry,s,index){
  if(index===1){
   s.phase='identify';s.time=0;s.heard=0;
   const pending=(s.channel||[]).slice(),playing=radio?.juniper===pending[0]?pending.shift():null;
-  s.channel=playing?[playing]:[];queueJuniperCalls(s,'identify','custody','berth',...pending,'range','family','copy','leave');
+  s.channel=playing?[playing]:[];queueJuniperCalls(s,'identify','custody','berth','credit','dispatch','leave',...pending);
  }
- markReturnTarget(index===0?homeboundWing():receivingShip());save();return true;
+ markReturnTarget(index===0?homeboundWing():receivingShip());
+ if(index===1&&!p.mission.slateCheckpoint){
+  saveAshbyWing();
+  const loc={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};
+  p.mission.slateCheckpoint=JSON.parse(JSON.stringify({...p,port:null,loc}));
+ }
+ save();return true;
+}
+function slateDiversionPage(){
+ mode='menu';page='slateDiversion';flight.auto=null;releaseInputs();
+ shell('Mission failed','Prisoner transfer interrupted','<article class="leftcard"><h2>The receiving ship has recalled your clearance.</h2><p>Keep the prisoner within 3 km of Slate Reach Command and dock at bay three.</p>'+
+  button('Retry carrier approach','retryslatedock','act primary')+'</article>');
+}
+function retrySlateApproach(){
+ const record=p.mission?.slateCheckpoint;if(!record)return;
+ p=Registry.pilot(JSON.parse(JSON.stringify(record)));p.mission.slateCheckpoint=record;
+ radio=null;AudioDeck.stopVoice();transit=null;warp=null;stack.length=0;routeEnd=p.route;
+ spawnLocal(true);enterFlight();resumeAshbyRide();save();
+}
+function updateSlateHandoff(){
+ const m=p.mission,s=m.transport;if(!s)return;
+ if(s.channel?.length)playJuniperChannel(s);
+ if(m.slateCheckpoint&&s.reports?.includes('credit')&&dist(flight.pos,receivingShip().pos)>3000){
+  m.slateDiverted=true;slateDiversionPage();save();
+ }
 }
 function juniperRetrievalSlot(i){
  const center=slateSurveyPoint(5412,152,-49640),exit=escortLaneExit(0);
@@ -101,8 +175,9 @@ function playJuniperChannel(s){
   keys.shift();s.reports.push(key);save();return;
  }
  if(radio?.priority>=2&&radio.time>0)return;
- const [speaker,line]=juniperRadio[key]||homewardTake(key);
+ const [speaker,line]=slateHandoffTalk[key]||juniperRadio[key]||homewardTake(key);
  say(line,speaker,2);radio.juniper=key;
+ if(key==='leave'&&p.mission.slateDispatch&&!p.mission.wardRelieved)relieveSlateEscort();
  if(key==='launch'&&s.scrambleAt==null)s.scrambleAt=s.time+1;
  save();
 }

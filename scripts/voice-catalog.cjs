@@ -12,6 +12,8 @@ const homeward=vm.runInNewContext(fs.readFileSync('src/meridian-return.js','utf8
 for(const [speaker,line] of homeward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='meridian-homebound'}
 const junction=vm.runInNewContext(fs.readFileSync('src/juniper-escort.js','utf8')+'\nObject.values(juniperRadio)');
 for(const [speaker,line] of junction){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='juniper-escort'}
+const receiving=vm.runInNewContext(fs.readFileSync('src/juniper-escort.js','utf8')+'\nObject.values(slateHandoffTalk)');
+for(const [speaker,line] of receiving){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='slate-handoff'}
 const pod=vm.runInNewContext(fs.readFileSync('src/ashby-recovery.js','utf8')+'\nObject.values(ashbyPodRadio)');
 for(const [speaker,line] of pod){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='ashby-recovery'}
 const transfer=vm.runInNewContext(fs.readFileSync('src/brasswater-transfer.js','utf8')+'\nObject.values(brasswaterRadio)');

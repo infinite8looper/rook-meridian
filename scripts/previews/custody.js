@@ -17,7 +17,7 @@ function custodyPreview(shot,mission,pointShip){
   dockAt(port);
   if(!cinema||!p.mission.transferDeck)throw Error('Receiving deck unavailable');
   if(shot==='receipt'){
-   while(cinema.frames[cinema.index].shot!=='receipt')advanceScene();
+   while(!cinema.frames[cinema.index].signsCustody)advanceScene();
    return ()=>{showCustodyReceipt();resizeOverlay()};
   }
   cinema.deckAge=shot==='trolley'?6:3.7;
