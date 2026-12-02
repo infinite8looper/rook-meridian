@@ -10,6 +10,11 @@
 - [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
 - [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
 
+## Independent contracts
+
+- [x] Rebuild Survey and Recon sweep with multi-kilometre flight legs, persistent field readings, a pilot decision or computed navigation fix, and a voiced handoff at the issuing port.
+- [ ] Audit the other ten job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
+
 ## Mobile flight
 
 - [x] Support drag steering, opt-in accelerometer steering with neutral calibration, windshield tap-to-shoot and firing with a second finger.

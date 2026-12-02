@@ -4,6 +4,12 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 field investigations
+
+New Survey and Recon sweep jobs have fixed sector coordinates, a physical receiver page, ten prerecorded Lane Control lines, and a dispatch handoff. Survey pilots compare repeater frequencies, isolate the faulty unit and deliver a sealed recorder. Recon pilots take three rounded bearings, follow their intersection and retrieve a weather archive. Accepted jobs from earlier saves retain their original objectives.
+
+In the Newark flights the time standard took 30–36 simulated seconds to reach. Three five-second samples, the repeater visits and roughly 50 seconds of return flight brought the job to about two and a half simulated minutes before dockside conversation. Reloading the browser after the first repeater preserved the coordinates and readings. The Recon sweep’s fix was 1.8 m from the carrier in the tested layout. These timings count flight simulation and exclude time spent reading, choosing controls or talking to dispatch. Keep independent job depth, pacing and the campaign footage audit open. [Receiver and controls](../README.md#survey-and-reconnaissance-contracts)
+
 ## December 1 mobile flight console
 
 Open **Controls** on the cockpit’s center glass or in chase view. Helm, Combat, Nav, Ship and Mounts expose flight commands to touch. Opening the cockpit console moves the seat and sight together. In portrait the side instruments extend beyond the windshield edges, and the center console includes tilt and recentering.

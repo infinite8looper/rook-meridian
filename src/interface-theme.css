@@ -178,3 +178,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(orientation:portrait){
  .deck-center .flight-console[data-open=false]{right:50%;transform:translateX(50%)}
 }
+
+.console-grid .field-receiver{grid-column:1/-1;display:grid;gap:3px;align-content:start}
+.receiver-heading,.receiver-row,.receiver-action{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
+.receiver-heading{font-size:13px;color:#d6bf90;text-transform:uppercase;padding:2px 0}
+.receiver-row{border-top:1px solid #375151;min-height:23px}
+.receiver-row .receiver-site,.receiver-action button{padding:3px 5px;min-height:23px;text-align:left}
+.receiver-row span,.receiver-action output{font-size:13px}
+.receiver-action{border-top:1px solid #68796d;padding-top:3px}

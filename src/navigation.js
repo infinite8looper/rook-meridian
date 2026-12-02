@@ -329,7 +329,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.kind==='kesselFrame'){
+  if(e.surveySite||e.surveyRecorder){
+   skirt(e.pos,e.scale*3.5,(from,axis,limit)=>surveyRayContact(e,from,axis,limit),sweep=>surveyHardwareContact(e,sweep.mesh));
+  }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
   }else if(e.yardGantry){

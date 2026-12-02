@@ -22235,5 +22235,175 @@
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     },
     "scene": "hearth"
+  },
+  {
+    "key": "Lane control\nTwo transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
+    "line": "Two transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
+    "speaker": "Lane control",
+    "text": "Two transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nRead both repeaters. They stamp the same arrivals, so their clocks should agree within five hundredths of a hertz.",
+    "line": "Read both repeaters. They stamp the same arrivals, so their clocks should agree within five hundredths of a hertz.",
+    "speaker": "Lane control",
+    "text": "Read both repeaters. They stamp the same arrivals, so their clocks should agree within five hundredths of a hertz.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nBoth traces are in your field receiver. Isolate the clock outside tolerance. The other one is still clearing traffic.",
+    "line": "Both traces are in your field receiver. Isolate the clock outside tolerance. The other one is still clearing traffic.",
+    "speaker": "Lane control",
+    "text": "Both traces are in your field receiver. Isolate the clock outside tolerance. The other one is still clearing traffic.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nThe spare has the circuit. Bring me the sealed recorder and I can put those landings back in order.",
+    "line": "The spare has the circuit. Bring me the sealed recorder and I can put those landings back in order.",
+    "speaker": "Lane control",
+    "text": "The spare has the circuit. Bring me the sealed recorder and I can put those landings back in order.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nA mailboat is holding for a weather report. Our buoy went off the chart, but the listening posts can still hear its carrier.",
+    "line": "A mailboat is holding for a weather report. Our buoy went off the chart, but the listening posts can still hear its carrier.",
+    "speaker": "Lane control",
+    "text": "A mailboat is holding for a weather report. Our buoy went off the chart, but the listening posts can still hear its carrier.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nThree lines cross at that fix. Take your ship in and pull the weather archive. The mailboat is still waiting.",
+    "line": "Three lines cross at that fix. Take your ship in and pull the weather archive. The mailboat is still waiting.",
+    "speaker": "Lane control",
+    "text": "Three lines cross at that fix. Take your ship in and pull the weather archive. The mailboat is still waiting.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nI signed both clearances. One pilot was still coming down when the log put him on the ground. He should not lose his ticket over my equipment.",
+    "line": "I signed both clearances. One pilot was still coming down when the log put him on the ground. He should not lose his ticket over my equipment.",
+    "speaker": "Lane control",
+    "text": "I signed both clearances. One pilot was still coming down when the log put him on the ground. He should not lose his ticket over my equipment.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nThere it is. The second transport was still in the approach lane. I have corrected the record and cleared the pilot.",
+    "line": "There it is. The second transport was still in the approach lane. I have corrected the record and cleared the pilot.",
+    "speaker": "Lane control",
+    "text": "There it is. The second transport was still in the approach lane. I have corrected the record and cleared the pilot.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nMy sister sorts the mail at the far post. Last time the boat turned back, they waited another week. I promised her a proper forecast this time.",
+    "line": "My sister sorts the mail at the far post. Last time the boat turned back, they waited another week. I promised her a proper forecast this time.",
+    "speaker": "Lane control",
+    "text": "My sister sorts the mail at the far post. Last time the boat turned back, they waited another week. I promised her a proper forecast this time.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nThe wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.",
+    "line": "The wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.",
+    "speaker": "Lane control",
+    "text": "The wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "field-survey"
   }
 ]

@@ -3348,3 +3348,85 @@ test('the instrument view places the forward gun line inside the upper windshiel
  y=.5-.5*V.dot(nose,cam.basis[1])/(V.dot(nose,cam.basis[2])*Math.tan(cam.fov/2));`);
  assert.ok(run('y>.15&&y<.23&&Math.abs(V.dot(cam.basis[1],cam.basis[2]))<1e-10'));
 });
+
+test('field survey readings, coordinates and the sealed recorder survive a pilot round trip',()=>{
+ const run=game();
+ run(`const home=world.find(e=>e.kind==='station');p.port=home.name;
+ let contract;for(boardSeed=0;!contract&&boardSeed<150;boardSeed++)contract=jobs().find(j=>j.kind==='Survey');
+ startMission('job',0,contract);finishApproach();const original=JSON.stringify(p.mission.fieldSurvey.sites);
+ const sample=key=>{const e=world.find(q=>q.surveySite===key);focusId=e.id;flight.pos=e.pos.slice();scanTarget();updateFieldSurvey(5)};
+ const selectRelay=key=>{const e=world.find(q=>q.surveySite===key);focusId=e.id;flight.pos=e.pos.slice();return e};
+ const reference=obj();scanTarget();`);
+ assert.ok(run('dist(reference.pos,home.pos)>10000&&!flight.surveySample'));
+ run(`flight.pos=reference.pos.slice();scanTarget();updateFieldSurvey(3);flight.pos[1]+=600;updateFieldSurvey(.1)`);
+ assert.ok(run("step().phase==='reference'&&!flight.surveySample&&!p.mission.fieldSurvey.readings.standard"));
+ run(`sample('standard');sample('east');const east=p.mission.fieldSurvey.readings.east;
+ p=JSON.parse(JSON.stringify(p));flight.yaw+=1;flight.pos=[-22000,10000,-600];buildStage(false);`);
+ assert.ok(run("JSON.stringify(p.mission.fieldSurvey.sites)===original&&obj().surveySite==='west'&&p.mission.fieldSurvey.readings.east===east"));
+ run(`sample('east');sample('west');const faulty=p.mission.fieldSurvey.faulty,healthy=faulty==='east'?'west':'east';
+ interact(selectRelay(healthy));`);
+ assert.ok(run("step().phase==='isolate'&&world.every(e=>!e.surveyRecorder)"));
+ run(`interact(selectRelay(faulty));const cartridge=obj(),g=U.goods[0].name;p.cargo={[g]:holdSize()};
+ flight.pos=cartridge.pos.slice();collect(true);`);
+ assert.ok(run("step().phase==='recover'&&!cartridge.dead&&!p.mission.fieldSurvey.recorder"));
+ run(`p.cargo[g]--;collect(true);p=JSON.parse(JSON.stringify(p));buildStage(false)`);
+ assert.ok(run("step().kind==='dock'&&p.mission.fieldSurvey.recorder&&load()===holdSize()&&obj().name===home.name"));
+ run(`const before=p.credits;mountViewer=()=>{};dockAt(obj())`);
+ assert.ok(run("surveyDeskReady()&&p.credits===before&&load()===holdSize()"));
+ run("surveyHandoff('ask');p=JSON.parse(JSON.stringify(p));surveyHandoff('deliver');surveyHandoff('deliver')");
+ assert.ok(run("!p.mission&&load()===holdSize()-1&&p.credits===before+contract.reward&&p.lastFieldReport.port===home.name"));
+});
+
+test('three independent rounded bearings produce a searchable fix and a local weather contact',()=>{
+ const run=game();
+ run(`const home=world.find(e=>e.kind==='station');p.port=home.name;p.rank=4;p.credits=90000;
+ let contract;for(boardSeed=0;!contract&&boardSeed<150;boardSeed++)contract=jobs().find(j=>j.kind==='Recon sweep');
+ startMission('job',0,contract);finishApproach();
+ const read=e=>{focusId=e.id;flight.pos=e.pos.slice();scanTarget();updateFieldSurvey(5)};
+ const geometry=p.mission.fieldSurvey.sites;
+ read(world.find(e=>e.surveySite==='deep'));read(world.find(e=>e.surveySite==='north'));`);
+ assert.ok(run("step().phase==='bearings'&&obj().surveySite==='rim'&&!p.mission.fieldSurvey.fix"));
+ run(`read(obj());const s=p.mission.fieldSurvey,fix=obj();
+ const error=dist(fix.pos,geometry.source);const source=geometry.source;delete geometry.source;
+ const independent=surveyFix(s);geometry.source=source;`);
+ assert.ok(run("error>0&&error<50&&dist(fix.pos,independent)<.001&&fix.surveyFix&&world.every(e=>e.surveySite!=='source')"));
+ run('flight.pos=V.add(fix.pos,[0,0,-1150]);updateFieldSurvey(.1)');
+ assert.ok(run("obj()===fix&&fix.surveySite==='source'&&dist(fix.pos,source)<.001"));
+ run(`buildStage(false);read(obj())`);
+ assert.ok(run("step().kind==='dock'&&p.mission.fieldSurvey.readings.source.includes('checksum')"));
+});
+
+test('dispatch survey arrays stay clear of fixed bodies and separate the flight legs in every system',()=>{
+ const run=game();
+ const coverage=run(`(()=>{let issuers=0,minClear=Infinity,minLeg=Infinity;
+  for(const region of systems){
+   p.system=region.name;spawnLocal();
+   const ports=world.filter(e=>e.kind==='station'||e.kind==='planet');
+   const bodies=world.filter(e=>['station','planet','gate','lane','rock'].includes(e.kind));
+   for(const port of ports)for(const kind of ['Survey','Recon sweep']){
+    const def={kind,fieldSeed:[region.name,port.name,kind].join('/'),steps:[{targetName:port.name}]};
+    const sites=Object.values(fieldSurveyLayout({def}).sites);issuers++;
+    for(let i=0;i<sites.length;i++){
+     minLeg=Math.min(minLeg,dist(port.pos,sites[i]));
+     for(const other of sites.slice(i+1))minLeg=Math.min(minLeg,dist(other,sites[i]));
+     for(const body of bodies)minClear=Math.min(minClear,dist(body.pos,sites[i])-(hasFixedBerth(body)?berthBodyRadius(body):Math.max(body.r,body.scale*2)));
+    }
+   }
+  }
+  return {issuers,minClear,minLeg};
+ })()`);
+ assert.ok(coverage.issuers>100&&coverage.minClear>1000&&coverage.minLeg>3000,JSON.stringify(coverage));
+});
+
+test('the listening post intercepts a shot at its panel and leaves the space above its wing open',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,-120];const e=add('beacon','North listening post',[0,0,0],{surveySite:'north',scale:6,r:14,mission:true});
+ const hit=weaponRayContact([7,4,0],[0,-1,0],e,10),clear=weaponRayContact([7,3,-12],[0,0,1],e,24);
+ flight.direction=V.basis();flight.throttle=0;flight.speed=110;flight.vel=[0,0,110];
+ const start=[0,0,-50],end=[0,0,50],destination=add('waypoint','Beyond the post',[0,0,190]);
+ flight.pos=start;const detour=autopilotObstacle(destination,flight);flight.pos=end;sweepFlightSolids(start,end,.2);
+ const stopped=flight.pos[2]<0;
+ const cartridge=add('salvage','Sealed timing recorder',[29,0,0],{surveyRecorder:true,scale:6,mission:true});
+ p.mission={source:'job',employer:'Ageira Technologies',fieldSurvey:{},system:p.system,step:0,def:{steps:[{kind:'fieldSurvey',phase:'recover'}]}};
+ const bolt=projectileImpact({who:'player'},[29,0,-15],[29,0,15]);applyProjectileImpact({who:'player',damage:40,ttl:1,vel:[0,0,500]},bolt);`);
+ assert.ok(run('hit?.distance>0&&!clear&&stopped&&detour&&bolt.entity===cartridge&&!p.mission&&!p.contracts'));
+});

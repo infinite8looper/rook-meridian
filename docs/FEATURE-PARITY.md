@@ -19,10 +19,10 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | Economy | Regional quotes, perishable cargo and loose-canister spoilage, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery, retained net-worth rank, purchase/mission rank and faction clearance | Original rank thresholds, campaign progression gates, market-specific restrictions and broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
 | Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display, neutral ceasefire, friendly support fire and hostile patrol response | Coordinated faction combat and reinforcements, full original faction relationship matrix |
-| Missions | Twelve procedural contract types, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
+| Missions | Twelve procedural contract types, calibrated relay diagnosis, three-bearing weather searches, dockside survey handoffs, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
 | Campaign | Two thirteen-chapter scripts. The reference-led rebuild reaches the surface assault, the city power crystals and core delivery, the pardons and the Hearth reunion. The pilot can resume free flight after the final conversation | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
-| Voices | 1,316 prerecorded lines across 50 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
+| Voices | 1,326 prerecorded lines across 50 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
 ## Mobile flight and interactive cockpit controls
@@ -51,6 +51,12 @@ Remaining mobile checks follow.
 - Exercise the full HUD on physical touch screens, including simultaneous steering and firing, without stray shots from operating instruments.
 - Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
 - Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
+
+## Survey and reconnaissance contracts
+
+These expansion contracts now have separate travel, investigation, recovery and delivery objectives. Receiver arrays have fixed positions for each accepted contract. Measurements remain available on the cockpit glass, chase HUD and pilot log. Mesh contact covers the deployed panels, turning dish and recorder. The recorder leaves its bracket and occupies one cargo unit until dispatch accepts it. Destroying survey equipment fails the job. Recon uses the measured, rounded azimuth and elevation at each post to compute a search fix. The missing weather buoy becomes a contact on arrival in the search area.
+
+The opening Freelancer convoy recording shows flight, changing orders, a return to formation, a landing and an on-foot exchange. This sequence informed the decision to keep flight, field work and dispatch handoff playable as distinct parts of each assignment. The surveys are original expansion missions. Comparative timing across the wider job board is still open. [Reference footage and timing ledger](CAMPAIGN-REBUILD.md#opening-sortie-timing-in-the-original-game-recording)
 
 ## Current expansion
 

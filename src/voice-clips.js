@@ -1315,5 +1315,15 @@ Object.assign(VoiceBank.clips,{
   "Kade\nRemember the pencil I left by Lonner\u2019s bed? The nurse found a list in his handwriting. All names. Rook, when you see him, ask him where he got them.": "assets/voices/d6efe33bd1feb350dde2.mp3",
   "Kade\nI did my first six months on loaners. I still remember sitting in the dispatch hall with my helmet on my lap, hoping the next name off the board was mine. Come see me at Equipment.": "assets/voices/5407f16dce1292f05d54.mp3",
   "Kade\nI signed for the engine myself. When you bring her back you can sign the log under my name.": "assets/voices/814bce7bb60be27e7e12.mp3",
-  "Kade\nThe mechanic brought me the Waylark\u2019s log. Saw your name under mine. He\u2019s stopped calling her my loaner.": "assets/voices/79afaab2fa87de0f1060.mp3"
+  "Kade\nThe mechanic brought me the Waylark\u2019s log. Saw your name under mine. He\u2019s stopped calling her my loaner.": "assets/voices/79afaab2fa87de0f1060.mp3",
+  "Lane control\nTwo transports logged the same berth at the same second. Start at our time standard. I need a clock I can trust.": "assets/voices/df3a2bdc245638a5daed.mp3",
+  "Lane control\nRead both repeaters. They stamp the same arrivals, so their clocks should agree within five hundredths of a hertz.": "assets/voices/f60a9e90d481475900ae.mp3",
+  "Lane control\nBoth traces are in your field receiver. Isolate the clock outside tolerance. The other one is still clearing traffic.": "assets/voices/b9f45797272cfcde08e2.mp3",
+  "Lane control\nThe spare has the circuit. Bring me the sealed recorder and I can put those landings back in order.": "assets/voices/5293c58e31111eba309c.mp3",
+  "Lane control\nA mailboat is holding for a weather report. Our buoy went off the chart, but the listening posts can still hear its carrier.": "assets/voices/9e7b2404f3edcbf839a2.mp3",
+  "Lane control\nThree lines cross at that fix. Take your ship in and pull the weather archive. The mailboat is still waiting.": "assets/voices/eae431fd35302868e93a.mp3",
+  "Lane control\nI signed both clearances. One pilot was still coming down when the log put him on the ground. He should not lose his ticket over my equipment.": "assets/voices/c968e410eab41b69bbb3.mp3",
+  "Lane control\nThere it is. The second transport was still in the approach lane. I have corrected the record and cleared the pilot.": "assets/voices/34e0ee10b5bf6059f4db.mp3",
+  "Lane control\nMy sister sorts the mail at the far post. Last time the boat turned back, they waited another week. I promised her a proper forecast this time.": "assets/voices/45be6f561dbd3ab971c3.mp3",
+  "Lane control\nThe wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.": "assets/voices/55e9d84b8ad91729ac44.mp3"
 });

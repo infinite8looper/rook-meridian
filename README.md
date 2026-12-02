@@ -81,6 +81,14 @@ Scan a contact to see its gun bank. Incoming fire can strip your shields and str
 
 ![The Waylark cockpit reports shield failure while tracking the interdiction gunboat at Bellwether](docs/screenshots/bellwether-under-fire.webp)
 
+## Survey and reconnaissance contracts
+
+Open **Controls → Nav → Field receiver** after accepting either assignment at dispatch. Select a site on the receiver to fly there. Get within 420 m, select **Scan selected site**, and hold receiver lock for five seconds. The instrument keeps completed measurements when you leave the area or reload your pilot.
+
+On a **Survey**, measure the time standard and both repeaters. Compare their frequencies with the posted tolerance, return to the faulty repeater, and release its recorder. Tractor it into one free cargo unit. The recorder and antenna panels can take a hit. Destroying survey equipment costs you the contract. On a **Recon sweep**, three listening posts give you bearings to a missing weather buoy. Fly to their intersection, acquire the carrier and download the weather archive. Return to the issuing port, speak with the dispatcher, and hand in the evidence to collect payment.
+
+![The cockpit field receiver showing the standard and both repeater readings, with the selected repeater visible through the windshield](docs/screenshots/survey-field-receiver.webp)
+
 ## Current content
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
@@ -94,7 +102,7 @@ Scan a contact to see its gun bank. Incoming fire can strip your shields and str
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,316 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,326 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

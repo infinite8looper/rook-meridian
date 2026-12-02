@@ -179,3 +179,6 @@ A real-time Chrome pass played each of the six runway recordings on the ward-rec
 The sphere assault and Hearth reunion add 49 prerecorded lines and retire eight prototype cues. Petra Ilan introduces the civilian delegation in the closing scene. Both responses to Orrel’s offer have recorded replies. A Chrome playback check followed the deferred-offer branch through all 17 reunion lines at native speed in 146 seconds. The installed bank contains 1,314 lines across 50 identities. [Petra’s reference take](voice-auditions/supporting-cast/petra-ilan.mp3)
 
 Lane Control now clears the player onto the blue approach lights at system gates. The ship computer calls the shear condition at natural jump holes. Both use their existing Qwen3 cast references, bringing the installed catalog to 1,316 recordings.
+
+
+The Survey and Recon sweep assignments add ten prerecorded Lane Control takes. They cover the six flight stages, two optional dispatcher replies and two delivery receipts. The catalog scene is `field-survey`; the reference lives in `docs/voice-auditions/supporting-cast`. The release bank contains 1,326 recordings across 50 identities.

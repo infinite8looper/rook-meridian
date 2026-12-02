@@ -66,5 +66,10 @@ for(const [speaker,line] of opening){
   lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='hearth';
 }
 for(const record of lines)if(/\b(Silverton|Pueblo)\b/.test(record.line))record.scene='brasswater';
+const surveyLines=vm.runInNewContext(fs.readFileSync('src/field-survey.js','utf8')+'\nObject.values(surveyRadio)');
+for(const line of surveyLines){
+ add(line,'Lane control');
+ lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='field-survey';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

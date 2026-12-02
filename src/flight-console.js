@@ -23,18 +23,20 @@ function consoleControl(label,code,hold=false){
 }
 function consoleMarkup(page){
  if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
- const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name)+'">'+name+'</button>').join('');
+ const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||page==='Receiver'&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
- if(page==='Mounts'){
+ if(page==='Receiver')controls=surveyReceiverHTML();
+ else if(page==='Mounts'){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
+ if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
 }
 function setConsolePage(page){
- if(mode!=='flight'||page!=='close'&&!Object.hasOwn(consolePages,page))return;
+ if(mode!=='flight'||page!=='close'&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
 }
@@ -69,11 +71,20 @@ function fireConsoleTriggers(){
 }
 function updateFlightConsole(){
  const host=ui.querySelector('.flight-console');if(!host||!host.isConnected)return;
- const page=flight.consolePage||'',signature=page==='Mounts'?page+weaponMounts().map(m=>m.key+'/'+m.index).join(','):page;
+ if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
+ const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
+ let signature=page;
+ if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
+ if(page==='Nav')signature+=!!survey;
+ if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,Object.keys(survey.readings)].join('/');
+
  if(host._page!==signature){
   host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page);if(page==='Helm')updateTouchControls();
  }
  if(!page)return;
+ if(page==='Receiver'){
+  updateSurveyReceiver(host);return;
+ }
  const throttle=host.querySelector('[data-helm-throttle]');
  if(throttle){const percent=Math.round(flight.throttle*100);if(throttle.valueAsNumber!==percent)throttle.value=percent;throttle.nextElementSibling.textContent=percent+'%';throttle.disabled=!!(transit||warp||flight.sequence)}
  const stocks={KeyQ:p.missiles,KeyH:p.mines,KeyY:p.cm,KeyF:p.bats,KeyG:p.bots};
