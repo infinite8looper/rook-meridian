@@ -144,7 +144,7 @@ function collectCourier(e){
  if(e.stowed||!s.release){notify('Loading clamps engaged · hail the dispatch lighter');return}
  if(s.releaseAge<.7){notify('Loading clamps opening');return}
  if(load()>=holdSize()){notify('Make room for one bonded cargo unit');return}
- tractorEffect(e);e.dead=true;s.aboard=true;s.release=null;s.elapsed=0;sound('tractor');log(courierJobs[s.variant].item+' · seal '+s.seal+' loaded');progressStage();
+ observeContact(e,'Tractor recovery');tractorEffect(e);e.dead=true;s.aboard=true;s.release=null;s.elapsed=0;sound('tractor');log(courierJobs[s.variant].item+' · seal '+s.seal+' loaded');progressStage();
 }
 function damageCourierPacket(e,damage){
  const s=p.mission?.courier;if(!s||e.dead)return;
@@ -180,6 +180,7 @@ function resumeCourierFormation(){
 }
 function updateCourierClock(){
  const button=ui.querySelector('.courier-clock');if(!button)return;
+ if(button.dataset?.action==='console:Timing'){updateTrialClock(button);return}
  const time=p.mission?.courier?.remaining;
  button.hidden=!Number.isFinite(time);if(button.hidden)return;
  const sec=Math.ceil(time);

@@ -240,7 +240,7 @@ function strikeImpact(e,damage,bolt){
 function takeStrikeBook(e){
  const s=p.mission?.strike;if(!s||e.dead||!s.released||s.book)return;
  if(load()>=holdSize()){notify('Free one cargo unit for the flight recorder');return}
- s.book=true;e.dead=true;tractorEffect(e);sound('tractor');log('Tally flight recorder secured');selectStrikeObjective();save();
+ observeContact(e,'Tractor recovery');s.book=true;e.dead=true;tractorEffect(e);sound('tractor');log('Tally flight recorder secured');selectStrikeObjective();save();
 }
 function finishStrike(s){
  settleStrikeSite(s);

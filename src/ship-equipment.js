@@ -30,13 +30,47 @@ function turretSocket(model,slot){
  const right=V.unit(V.cross(up,reference));
  return sockets[slot]={surface:best.surface,normal:best.normal,basis:[right,up,V.cross(right,up)]};
 }
-function shipMountLocal(model,slot){
- const socket=Models.ship(model).hardpoints?.[slot];return socket?socket.slice():[(slot%2?1:-1)*.30*Math.floor((slot+1)/2),.28,1.1-Math.floor(slot/2)*.35];
+const fixedSockets=new WeakMap();
+function fixedSocket(model,slot,launcher=false){
+ const mesh=shipMesh(model),id=launcher?'launcher':slot;
+ let sockets=fixedSockets.get(mesh);if(!sockets){sockets=new Map();fixedSockets.set(mesh,sockets)}
+ if(sockets.has(id))return sockets.get(id);
+ const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
+ const preferred=mesh.hardpoints?.[slot];
+ const x=launcher?lo[0]+width*.17:preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
+ const z=launcher?lo[2]+depth*.66:preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
+ const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
+ const previous=launcher?[]:Array.from({length:slot},(_,i)=>fixedSocket(model,i).surface);
+ function probe(px,pz){
+  const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
+  if(!hit)return;
+  const surface=V.add(start,V.mul(down,hit.distance)),normal=hit.normal;
+  if(meshContact(mesh,V.add(surface,V.mul(normal,.001)),normal,.24))return;
+  const seat=meshContact(mesh,V.add(surface,V.mul(normal,.1)),V.mul(normal,-1),.102);
+  if(!seat||Math.abs(seat.distance-.1)>.002)return;
+  const gap=previous.reduce((near,other)=>Math.min(near,dist(surface,other)),Infinity);
+  const score=Math.hypot(px-x,pz-z)+.28*(1-normal[1]*sign)+Math.max(0,.25-gap)*12;
+  if(!best||score<best.score)best={surface,normal,score};
+ }
+ for(const dx of [0,-.06,.06,-.15,.15])for(const dz of [0,-.05,.05,-.12,.12])probe(x+width*dx,z+depth*dz);
+ // Imported ships can have disconnected bodies. A vertical ray through a triangle centroid
+ // still finds an exterior face if all nominal mounting stations are empty.
+ if(!best)for(let i=0;i<mesh.p.length;i+=9)probe((mesh.p[i]+mesh.p[i+3]+mesh.p[i+6])/3,(mesh.p[i+2]+mesh.p[i+5]+mesh.p[i+8])/3);
+ if(!best){
+  for(let i=0;i<mesh.p.length;i+=9){
+   const a=mesh.p.slice(i,i+3),b=mesh.p.slice(i+3,i+6),c=mesh.p.slice(i+6,i+9);
+   let normal=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));if(V.len(normal)<.99)continue;
+   if(normal[1]*sign<0)normal=V.mul(normal,-1);
+   const surface=V.mul(V.add(a,V.add(b,c)),1/3),score=Math.hypot(surface[0]-x,surface[2]-z);
+   if(!best||score<best.score)best={surface,normal,score};
+  }
+ }
+ const up=best.normal,right=V.unit(V.cross(up,Math.abs(up[2])>.98?[0,1,0]:[0,0,1]));
+ const socket={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};sockets.set(id,socket);return socket;
 }
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
 function weaponSocketFrame(model,slot,turret,pos,basis,scale){
- if(!turret)return {anchor:mountToWorld(shipMountLocal(model,slot),pos,basis,scale),basis};
- const socket=turretSocket(model,slot),deck=mountToWorld(socket.surface,pos,basis,scale);
+ const socket=turret?turretSocket(model,slot):fixedSocket(model,slot),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19)),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }
@@ -105,10 +139,17 @@ function playerMountPose(slot,turret,spec,craft=flight){
  const key=turret?'t'+slot:String(slot),recoil=mountRecoil(craft,key);
  const center=V.sub(anchor,V.mul(axis,recoil));return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
-function missileRackPosition(craft=flight){return V.add(craft.pos,V.add(V.mul(craft.direction[0],-2.4),V.add(V.mul(craft.direction[1],-.7),V.mul(craft.direction[2],1.6))))}
+function missileRackFrame(craft=flight){
+ const socket=fixedSocket(ship().model,0,true),surface=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+ // The mounting shoe follows the keel. The feed rails stay parallel to the thrust axis.
+ const right=worldWeaponAxis(socket.basis[0],craft.direction),forward=craft.direction[2];
+ const up=V.unit(V.cross(forward,right)),basis=[right,up,forward];
+ return {pos:V.add(surface,V.mul(up,.20)),basis};
+}
+function missileRackPosition(craft=flight){return missileRackFrame(craft).pos}
 function missileRackCapacity(){return U.secondaries[p.secondary].kind==='torpedo'?1:4}
 function missileSlotOffset(slot){return missileRackCapacity()===1?[0,0,0]:[slot%2?.115:-.115,slot<2?0:.19,0]}
-function missileSlotPosition(slot,feed=1,craft=flight){const local=missileSlotOffset(slot);local[2]-=(1-feed)*.85;return mountToWorld(local,missileRackPosition(craft),craft.direction,1)}
+function missileSlotPosition(slot,feed=1,craft=flight){const local=missileSlotOffset(slot);local[2]-=(1-feed)*.85;const rack=missileRackFrame(craft);return mountToWorld(local,rack.pos,rack.basis,1)}
 function missileLaunchPosition(){return missileSlotPosition((flight.rackNext||0)%missileRackCapacity())}
 function missileRackRounds(craft=flight){
  const capacity=missileRackCapacity(),next=(craft.rackNext||0)%capacity,rounds=[];
@@ -125,7 +166,7 @@ function visitPlayerEquipment(craft,r){
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
- const spec=U.secondaries[p.secondary];if(spec){r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),missileRackPosition(craft),.36,craft.direction);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,craft.direction);}
+ const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}

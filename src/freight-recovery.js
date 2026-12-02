@@ -35,6 +35,7 @@ function recoveryStep(i,units){
 function recoveryCall(key){say(recoveryRadio[key],'Lane control',2)}
 function contractCourseTarget(){
  const e=obj();if(!e)return null;
+ if(p.mission?.trial&&(e.trialGrid||step()?.trialDesk&&hasFixedBerth(e)))return e;
  if(p.mission?.strike&&(e.strikeBearing||e.strikeRole==='approach'||step()?.kind==='dock'&&hasFixedBerth(e)))return e;
  if(p.mission?.courier&&(e.courierRelay||e.destination||step()?.courierReceipt&&hasFixedBerth(e)))return e;
  if(e.bountyFix||e.recoveryLog||e.recoveryFix)return e;
@@ -135,7 +136,7 @@ function collectRecovery(e){
  const m=p.mission,s=m?.recovery,i=e.recoveryCase;
  if(!s||s.phase!=='pickup'||e.dead||s.aboard.includes(i))return;
  if(load()>=holdSize()){notify('Cargo hold full · make room for one sealed case');return}
- s.aboard.push(i);tractorEffect(e);e.dead=true;sound('tractor');
+ observeContact(e,'Tractor recovery');s.aboard.push(i);tractorEffect(e);e.dead=true;sound('tractor');
  if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
  if(s.aboard.length===s.units){
   for(const ship of world)if(ship.recoveryRole&&!ship.dead){ship.mission=false;ship.fleeing=true;delete ship.recoveryRole}

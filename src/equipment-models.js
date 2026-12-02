@@ -68,8 +68,41 @@
       for(let j=0;j<3;j++){const a=(j-1)*.64;const A=[Math.sin(a-.32)*.91,.12,Math.cos(a-.32)*.91],B=[Math.sin(a+.32)*.91,.12,Math.cos(a+.32)*.91];frustum(m,A,B,.18,.18,silver,6);const c=avg([A,B]);block(m,c,[.25,.41,.34],dark,0,a);block(m,add(c,[0,.22,0]),[.18,.038,.19],ice,.70,a);}
     }
   }
+  function fieldArtifact(m,name){
+    const k=seed(name),metal=['#997958','#a5a399','#73878a'][k%3],signal=['#8cdbdd','#d5a4f1','#edbd7c'][k%3];
+    if(/lens|prism|horizon|seed/i.test(name)){
+      for(let i=0;i<3+(k%3);i++){const a=TAU*i/(3+k%3);crystal(m,[.37*Math.cos(a),-.25,.37*Math.sin(a)],[-.14*Math.cos(a),.74+.1*(i%2),-.14*Math.sin(a)],.13,[metal,signal,'#8a929c'],5,.17)}
+      ring(m,[0,-.19,0],.4,.055,metal);
+    }else if(/archive|tablet|cipher|plate|punch/i.test(name)){
+      for(let i=0;i<4;i++){block(m,[i*.032,i*.09,0],[.96,.074,.62],i%2?metal:dark,0,i*.034);
+        for(let j=0;j<6;j++)block(m,[(j-2.5)*.12,i*.09+.04,(j%2)*.1],[.018,.009,.19+.08*(j%3)],signal,.25);}
+    }else{
+      ytube(m,0,0,-.32,.10,.35,.43,metal,24);ytube(m,0,0,.10,.13,.40,.38,dark,24);
+      ring(m,[0,.16,0],.36,.033,metal);for(let i=0;i<12;i++){const a=TAU*i/12;block(m,[Math.sin(a)*.3,.152,Math.cos(a)*.3],[.018,.02,i%3?.04:.08],signal,.28,a)}
+      frustum(m,[-.2,.18,.1],[.23,.19,-.14],.045,.012,signal,6);
+    }
+  }
+  function hardwareModel(item,type){
+    const m=fresh(),tier=item.tier||1;
+    if(type==='thruster'){
+      ztube(m,0,0,-.7,.45,.38,.29,steel,24);ztube(m,0,0,-.77,-.69,.42,.36,dark,24);
+      ztube(m,0,0,-.78,-.77,.27,.27,ice,24,.6);
+      for(let i=0;i<12;i++){const a=TAU*i/12;ztube(m,.34*Math.cos(a),.34*Math.sin(a),-.48,.15,.025,.022,gold,6)}
+    }else if(type==='shield'){
+      block(m,[0,-.32,0],[1.15,.17,.8],dark);for(const x of [-.32,0,.32]){
+        ztube(m,x,0,-.37,.37,.15,.15,steel,16);
+        for(let j=0;j<4+tier%3;j++)ring(m,[x,0,-.28+j*.10],.16,.025,item.technology==='positron'?gold:ice,'z',16,.17);
+      }
+    }else{
+      block(m,[0,-.22,0],[1.04,.28,1.12],steel);
+      const n=type==='mine'?2:4;for(let i=0;i<n;i++){const x=(i%2-.5)*.43,y=.02+Math.floor(i/2)*.26;
+        ztube(m,x,y,-.5,.5,.21,.18,dark,12);ztube(m,x,y,.50,.54,.15,.15,gold,12);}
+    }
+    return normalize(m);
+  }
   function commodity(good){const name=typeof good==='string'?good:good?.name||'Consumer Goods',m=fresh(),metals={'Niobium':['#9b94ab',1],Gold:['#e5aa45',0],Silver:['#c7cfd3',0],Copper:['#c87b4f',1],Cobalt:['#718193',0],Beryllium:['#a6a69e',2],'Basic Alloy':['#88969c',2],'Super Alloy':['#a3a6b1',1],'High-Temperature Alloy':['#9c7d71',2]};
-    if(metals[name])stackBars(m,...metals[name]);
+    if(good?.artifact)fieldArtifact(m,name);
+    else if(metals[name])stackBars(m,...metals[name]);
     else if(name==='Diamonds'||name==='Boron')mineral(m,name);
     else if(['Optronics','Engine Components','Mining Machinery','Construction Machinery','Polymers','Superconductors','Optical Chips','Gate/Lane Parts'].includes(name))machine(m,name);
     else if(['Oxygen','Water','H-Fuel','Hydrocarbons','Terraforming Gases','Toxic Waste','MOX'].includes(name)){
@@ -154,5 +187,5 @@
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

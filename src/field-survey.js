@@ -155,7 +155,7 @@ function recoverSurveyRecorder(e){
  const m=p.mission;
  if(step()?.phase!=='recover'||!m?.fieldSurvey||e.dead||!world.includes(e))return;
  if(load()>=holdSize()){notify('Cargo hold full · free one unit for the sealed timing recorder.');return}
- m.fieldSurvey.recorder=true;e.dead=true;tractorEffect(e);sound('tractor');log('Timing recorder secured in the cargo hold.');progressStage();
+ observeContact(e,'Tractor recovery');m.fieldSurvey.recorder=true;e.dead=true;tractorEffect(e);sound('tractor');log('Timing recorder secured in the cargo hold.');progressStage();
 }
 function recorderPosition(relay,age){
  const b=V.basis(relay.yaw,relay.pitch),distance=relay.scale*.78+age*9;

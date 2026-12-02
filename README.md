@@ -2,6 +2,8 @@
 
 A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard, a gamepad, or touch and tilt. Dock at ports, trade cargo, refit your ship, and follow two campaigns or take independent contracts.
 
+Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook Meridian is open source under the [MIT license](LICENSE). The [contributing guide](CONTRIBUTING.md) includes example prompts for designing materials, ships, missions, and locations.
+
 [**Play Rook Meridian in your browser**](https://infinite8looper.github.io/rook-meridian/)
 
 ## Play locally
@@ -98,6 +100,24 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 ![Waystation Nine job board with the route and sectors for the Broken formation bounty](docs/screenshots/bounty-board.webp)
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
+
+## Rook’s notebook
+
+Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
+
+![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](docs/screenshots/pilot-notebook.webp)
+
+Waystation Nine runs a passenger car between platforms on its outer gallery. The lit compartments, access hatches, wing lights and engine lines are part of the live flight models.
+
+| Approaching Waystation Nine | Detail of the operating gallery car |
+| --- | --- |
+| ![Waylark in chase view above the station’s passenger gallery](docs/screenshots/gallery-car-approach.webp) | ![Window frames, roof vents and rail bogies on a moving passenger car](docs/screenshots/gallery-car.webp) |
+
+## Board races
+
+At Dispatch, **Courier circuit** puts you on a sixteen-gate postal circuit against Nell Sayer. **Thread the needle** scores fourteen slalom frames of varying width. **Against the clock** has three six-gate sectors with independent cutoffs. Plot the timing grid from **Controls → Nav**, slow below 45 m/s, and wait for the recorded start call. Fly through the lit frames in order. Tap the race clock to inspect your splits. File the timing card back at the issuing port to collect the fee and record your best time for that course and difficulty.
+
+![Race timing card on the Waylark’s center glass during the postal circuit](docs/screenshots/postal-circuit-timing.webp)
 
 ## Installation strikes
 

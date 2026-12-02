@@ -173,16 +173,18 @@ function buildWagerRace(){
  return wagerObjective()||mark;
 }
 function saveWagerMotion(){
- if(mode!=='flight'||!wagerIsRunning()||!wagerRival())return;
- const s=wagerState();s.motion={vel:flight.vel.slice(),speed:flight.speed,throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge,roll:flight.roll};
+ if(mode!=='flight')return;
+ const s=wagerIsRunning()&&wagerRival()?wagerState():step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial:null;
+ if(!s)return;
+ s.motion={vel:flight.vel.slice(),speed:flight.speed,throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge,roll:flight.roll};
 }
 function restoreWagerMotion(){
- const motion=p.mission?.wagerRace?.motion;if(wagerIsRunning()&&motion){Object.assign(flight,motion,{vel:motion.vel.slice()});flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll)}
+ const motion=wagerIsRunning()?p.mission.wagerRace.motion:step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial?.motion:null;if(motion){Object.assign(flight,motion,{vel:motion.vel.slice()});flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll)}
 }
 function wagerCrossing(from,to,gate){
  const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
  const at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch);
- const x=V.dot(at,basis[0]),y=V.dot(at,basis[1]),edge=wagerAperture*(1.082*Math.cos(Math.PI/8)-.018);
+ const x=V.dot(at,basis[0]),y=V.dot(at,basis[1]),edge=gate.scale*(1.082*Math.cos(Math.PI/8)-.018);
  for(let i=0;i<8;i++){const angle=(i+.5)*Math.PI/4;if(x*Math.sin(angle)+y*Math.cos(angle)>edge)return null}
  return fraction;
 }
@@ -194,7 +196,7 @@ function stageWagerGrid(){
  h.pos=V.add(grid,[36,0,0]);h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
  wagerClaim(s.attempt===1?'atGrid':'again');save();
 }
-function wagerWeaponDischarge(){if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true)}
+function wagerWeaponDischarge(){interruptBoardTrial('Weapons discharge');if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true)}
 function wagerLose(foul=false){
  const s=wagerState();if(s.phase!=='lap')return;
  s.phase='retry';s.time=0;s.attempt++;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;

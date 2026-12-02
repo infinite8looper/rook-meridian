@@ -1,0 +1,164 @@
+'use strict';
+
+const boardTrials=[
+ {name:'Courier circuit',gates:16,pace:365,brief:'Meet Nell Sayer on the grid. Beat her through sixteen gates without firing or making contact. Bring the timing card back to Dispatch.',fee:1700},
+ {name:'Thread the needle',gates:14,pace:380,brief:'Qualify on the shipwrights’ slalom. Fourteen frames narrow and widen along the run. A clean crossing is required at each one.',fee:1950},
+ {name:'Against the clock',gates:18,pace:405,brief:'Fly the relay test. Each six-gate sector has its own cutoff. Early arrival at one relay buys no time at the next.',fee:2150}
+];
+function trialSteps(variant,issuer,system){
+ const trial=boardTrials[variant];
+ return [{kind:'boardTrial',variant,issuer,system,text:trial.brief,allowance:trial.fee},
+  {kind:'dock',trialDesk:true,targetName:issuer,system,text:'File the signed timing card at '+issuer+' Dispatch.'}];
+}
+function trialOffset(variant,index,count){
+ const u=(index+1)/count,a=2*Math.PI*u;
+ if(variant===0)return [4800*(1-Math.cos(a)),620*Math.sin(2*a),5350*Math.sin(a)];
+ if(variant===1)return [680*Math.sin((index+1)*1.35),420*Math.sin((index+1)*.94),1750*(index+1)];
+ return [2500*Math.sin(a*1.75),1100*Math.sin(a*1.5),2300*(index+1)];
+}
+function layBoardTrial(st){
+ const spec=boardTrials[st.variant],port=world.find(e=>e.name===st.issuer&&hasFixedBerth(e));
+ const origin=port?navigationPoint(port):flight.pos,seed=hash([p.system,st.issuer,st.variant].join('/'));
+ const solids=world.filter(e=>hasFixedBerth(e)||['gate','lane','rock'].includes(e.kind));
+ const difficulty=prefs.difficulty,pace=spec.pace*({Cadet:.80,Pilot:1,Ace:1.24}[difficulty]||1);
+ const offsets=Array.from({length:spec.gates},(_,i)=>trialOffset(st.variant,i,spec.gates));
+ let best=null,bestGap=-Infinity;
+ for(let attempt=0;attempt<32;attempt++){
+  const yaw=(seed%360)*Math.PI/180+attempt*2.39996,basis=V.basis(yaw,0),out=basis[2];
+  const grid=V.add(origin,V.add(V.mul(out,5000+(attempt%4)*1200),[0,1700+Math.floor(attempt/8)*1700,0]));
+  const points=[grid,...offsets.map(([x,y,z])=>V.add(grid,V.add(V.mul(basis[0],x),V.add([0,y,0],V.mul(out,z)))))];
+  // The finish line sits beyond the grid, leaving two separate physical objects.
+  if(st.variant===0)points[points.length-1]=V.add(grid,V.mul(out,-180));
+  let gap=Infinity;
+  for(let i=1;i<points.length;i++)for(const e of solids){
+   const size=hasFixedBerth(e)?berthBodyRadius(e)+150:Math.max(e.r,e.scale*2.7);
+   gap=Math.min(gap,segmentGap(points[i-1],points[i],e.pos)-size);
+  }
+  if(gap>bestGap){best=points;bestGap=gap}
+  if(gap>550)break;
+ }
+ const gates=[],limits=[],points=best;let length=0,sector=0;
+ for(let i=1;i<points.length;i++){
+  const leg=dist(points[i-1],points[i]),axis=V.unit(V.sub(points[Math.min(i+1,points.length-1)],points[i-1]));
+  const radius=st.variant===1?[75,60,46,65,54,40,55][(i-1)%7]:st.variant===0?92:80;
+  length+=leg;sector+=leg;
+  gates.push({pos:points[i],axis,radius,length});
+  if(i%6===0&&st.variant===2){limits.push(sector/pace+5);sector=0}
+ }
+ return {variant:st.variant,difficulty,grid:points[0],gates,length,pace,limits,limit:length/pace+8,
+  phase:'grid',attempt:1,elapsed:0,passed:0,splits:[],sectorStart:0};
+}
+function trialMark(s){
+ return s.phase==='lap'?world.find(e=>e.trialGate===s.passed):world.find(e=>e.trialGrid);
+}
+function buildBoardTrial(st){
+ const s=p.mission.trial??=layBoardTrial(st);
+ add('waypoint','Timing grid',s.grid.slice(),{mission:true,trialGrid:true,r:3});
+ for(const [i,g] of s.gates.entries())add('ring','Timing gate '+(i+1)+' / '+s.gates.length,g.pos.slice(),{
+  mission:true,trialGate:i,r:g.radius,scale:g.radius,gateAxis:g.axis,yaw:Math.atan2(g.axis[0],g.axis[2]),pitch:Math.asin(g.axis[1])});
+ if(s.variant===0){
+  const rival=add('racer','Nell Sayer · postal flight',s.grid.slice(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,health:240,shield:100});
+  flyPostalRival(s,rival);
+ }
+ return trialMark(s);
+}
+function flyPostalRival(s,rival){
+ const gates=s.gates,travel=s.phase==='lap'?s.elapsed*s.pace:0;
+ let i=gates.findIndex(g=>g.length>=travel);if(i<0)i=gates.length-1;
+ const from=i?gates[i-1].pos:s.grid,to=gates[i].pos;
+ const previous=i?gates[i-1].length:0,delta=V.sub(to,from),axis=V.unit(delta);
+ const fraction=clamp((travel-previous)/(gates[i].length-previous),0,1);
+ // Bend between timing planes and cross each one in the starboard half of the frame.
+ const before=i?gates[i-1].axis:axis,after=gates[i].axis;
+ const side=dir=>V.unit(V.cross([0,1,0],dir));
+ const start=V.add(from,V.mul(side(before),32)),end=V.add(to,V.mul(side(after),32));
+ const leg=dist(start,end),t=fraction,t2=t*t,t3=t2*t;
+ rival.pos=V.add(V.add(V.mul(start,2*t3-3*t2+1),V.mul(end,3*t2-2*t3)),V.add(V.mul(before,leg*(t3-2*t2+t)),V.mul(after,leg*(t3-t2))));
+ const tangent=V.unit(V.add(V.mul(V.sub(end,start),6*t-6*t2),V.add(V.mul(before,leg*(3*t2-4*t+1)),V.mul(after,leg*(3*t2-2*t)))));
+ rival.yaw=Math.atan2(tangent[0],tangent[2]);rival.pitch=Math.asin(clamp(tangent[1],-1,1));
+ rival.vel=V.mul(tangent,s.phase==='lap'?s.pace:0);
+}
+function resetBoardTrial(s,reason){
+ Object.assign(s,{phase:'grid',attempt:s.attempt+1,reason,elapsed:0,passed:0,splits:[],sectorStart:0});
+ delete s.missed;delete s.motion;
+ const mark=trialMark(s);if(mark)objectiveId=focusId=mark.id;
+ const rival=world.find(e=>e.trialRival);if(rival)flyPostalRival(s,rival);
+ notify(reason+' · return to the timing grid.',4000);save();
+}
+function trialDeadline(s){
+ return s.variant===0?s.length/s.pace:s.variant===1?s.limit:s.sectorStart+s.limits[Math.floor(s.passed/6)];
+}
+function trialOrders(s){
+ if(s.phase==='grid')return ['Meet at the timing grid',s.reason?s.reason+' · return for attempt '+s.attempt:'Approach the grid and slow below 45 m/s.'];
+ if(s.phase==='countdown')return ['Hold at the timing grid','Start in '+Math.ceil(s.countdown)+' · keep within 110 m'];
+ const gate=s.gates[s.passed],left=Math.max(0,trialDeadline(s)-s.elapsed);
+ const split=s.variant===2?'Sector '+(1+Math.floor(s.passed/6)):s.variant===0?'Sayer to finish':'Time left';
+ return ['Gate '+(s.passed+1)+' / '+s.gates.length+' · '+split+' '+left.toFixed(1)+' s',
+  s.missed===s.passed?'Missed frame · return to the approach side.':s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
+}
+function updateBoardTrial(dt,from){
+ const s=p.mission.trial;
+ if(s.phase==='grid'){
+  if(dist(flight.pos,s.grid)<100&&flight.speed<45){
+   s.phase='countdown';s.countdown=3;delete s.reason;wagerSay('three');save();
+  }
+  return;
+ }
+ if(s.phase==='countdown'){
+  if(dist(flight.pos,s.grid)>110){resetBoardTrial(s,'False start');return}
+  const prior=Math.ceil(s.countdown);s.countdown=Math.max(0,s.countdown-dt);
+  if(!s.countdown){
+   s.phase='lap';const gate=trialMark(s);objectiveId=focusId=gate.id;wagerSay('go');save();
+  }else if(Math.ceil(s.countdown)!==prior)wagerSay(s.countdown>1?'two':'one');
+  return;
+ }
+ const start=s.elapsed,deadline=trialDeadline(s);s.elapsed+=dt;
+ const rival=world.find(e=>e.trialRival);if(rival)flyPostalRival(s,rival);
+ const mark=trialMark(s),fraction=from&&mark?wagerCrossing(from,flight.pos,mark):null;
+ if(fraction!=null&&start+dt*fraction<=deadline){
+  const time=start+dt*fraction;s.passed++;delete s.missed;sound('scan');
+  if(s.passed%({0:4,1:7,2:6}[s.variant])===0){s.splits.push(time);s.sectorStart=time}
+  if(s.passed===s.gates.length){
+   s.phase='finished';s.finish=time;progressStage();return;
+  }
+  const next=trialMark(s);objectiveId=focusId=next.id;save();return;
+ }
+ if(s.elapsed>deadline){resetBoardTrial(s,s.variant===0?'Sayer took the flag':s.variant===1?'Qualification time expired':'Relay cutoff missed');return}
+ if(from&&mark&&s.missed!==s.passed&&gateCrossingFraction(from,flight.pos,mark)!==null){
+  s.missed=s.passed;notify('Outside the timing frame · turn back and cross in the marked direction.');
+ }
+}
+function trialDeskReady(){return !!step()?.trialDesk&&p.mission?.trial?.phase==='finished'&&p.port===step().targetName&&p.system===p.mission.system}
+function trialRecordKey(s){return [p.system,p.port,s.variant,s.difficulty].join('/')}
+function trialDeskBody(){
+ const s=p.mission.trial,previous=p.trialRecords?.[trialRecordKey(s)];
+ return '<article class="leftcard"><div class="courier-waybill"><header>Dispatch timing office</header><h2>'+esc(boardTrials[s.variant].name)+'</h2><dl>'+
+ s.splits.map((time,i)=>'<dt>Split '+(i+1)+'</dt><dd>'+time.toFixed(2)+' s</dd>').join('')+'<dt>Finish</dt><dd>'+s.finish.toFixed(2)+' s</dd><dt>Attempts</dt><dd>'+s.attempt+
+ '</dd><dt>Previous personal best</dt><dd>'+(previous?previous.toFixed(2)+' s':'First classified finish')+'</dd></dl></div>'+button('File timing card','trialreceipt','act primary')+'</article>';
+}
+function fileTrialReceipt(){
+ if(mode!=='station'||!trialDeskReady())return;
+ const s=p.mission.trial,key=trialRecordKey(s);p.trialRecords??={};p.trialRecords[key]=Math.min(p.trialRecords[key]??Infinity,s.finish);
+ log(boardTrials[s.variant].name+' · '+s.finish.toFixed(2)+' s · '+s.difficulty+' · '+p.port);progressStage();
+}
+function interruptBoardTrial(reason){
+ const s=step()?.kind==='boardTrial'&&p.mission.system===p.system&&p.mission.trial;
+ if(s&&(s.phase==='lap'||s.phase==='countdown'))resetBoardTrial(s,reason);
+}
+function trialInstrumentHTML(){
+ return '<div class="field-receiver"><div class="receiver-heading"><b>Timing card</b><output data-trial-clock></output></div><output data-trial-gate></output><output data-trial-split></output>'+
+ consoleControl('Select objective','KeyN')+'</div>';
+}
+function updateTrialInstrument(host){
+ const s=p.mission.trial;
+ const fields={'clock':(s.finish??s.elapsed).toFixed(1)+' s','gate':s.phase==='finished'?'Classified · file at Dispatch':trialOrders(s).join(' · '),
+  'split':s.splits.length?'Recorded splits · '+s.splits.map(t=>t.toFixed(1)).join(' / ')+' s':'Awaiting first split'};
+ for(const [name,text] of Object.entries(fields)){const el=host.querySelector('[data-trial-'+name+']');if(el&&el.textContent!==text)el.textContent=text}
+}
+function updateTrialClock(button){
+ const s=p.mission?.trial;button.hidden=!s||p.system!==p.mission.system;
+ if(button.hidden)return;
+ let text=s.phase==='finished'?'Finish '+s.finish.toFixed(1):s.phase==='grid'?'Timing grid':s.phase==='countdown'?'Start '+Math.ceil(s.countdown):'G'+(s.passed+1)+' · '+Math.max(0,trialDeadline(s)-s.elapsed).toFixed(1)+' s';
+ if(button.textContent!==text)button.textContent=text;
+ button.dataset.urgent=String(s.phase==='countdown'||s.phase==='lap'&&trialDeadline(s)-s.elapsed<10);
+}

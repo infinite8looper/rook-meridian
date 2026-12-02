@@ -215,3 +215,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 /* In portrait the pilot sees the center instrument while the port panel is out of frame. */
 .deck-center>.courier-clock{position:absolute;z-index:1;left:50%;bottom:3px;margin:0 0 0 4px;padding:6px 10px;font-size:19px;touch-action:manipulation}
 .deck-center:has(>.courier-clock:not([hidden])) .flight-console[data-open=false]{right:50%;transform:none;margin-right:4px}
+
+.notebook-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.notebook-tabs button.active{border-color:var(--signal);color:#fff1bc}
+.notebook-layout .modelbox{height:clamp(215px,42vh,540px)}
+@media(max-height:480px){.notebook-layout .modelbox{height:195px}}
+.studio-credit{color:inherit;text-decoration:none}
+.studio-credit:hover,.studio-credit:focus-visible{text-decoration:underline;color:var(--signal)}

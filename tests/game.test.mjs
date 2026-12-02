@@ -978,7 +978,7 @@ test('NPC turret tracking advances between volleys and its muzzle matches emitte
  assert.ok(run('V.dot(initial.axis,[0,0,-1])')<run('V.dot(later.axis,[0,0,-1])'));assert.ok(run('dist(shot?shot.pos:beam.from,later.muzzle)')<1e-10);assert.ok(run('shot?dist(V.unit(shot.vel),later.axis):dist(V.unit(V.sub(beam.to,beam.from)),later.axis)')<1e-8);
 });
 test('idle NPC mounts return smoothly to rest and rotate with a banking hull',()=>{
- const run=game();run(`let e=makeEnemy([0,0,100]);e.model=7;e.yaw=0;e.pitch=0;e.roll=0;updateNpcEquipment(e,[1,0,0],.3);let mounts=npcWeaponMounts(e),m=mounts[0],before=e.mountAim[m.key].yaw;updateNpcEquipment(e,null,.01);let after=e.mountAim[m.key].yaw;e.roll=.8;let pose=npcMountPose(e,m,mounts),local=localWeaponAxis(pose.axis,V.basis(e.yaw,e.pitch,e.roll))`);assert.ok(run('after')>0&&run('after')<run('before'));assert.ok(run('dist(local,e.mountAim[m.key].axis)')<1e-10);
+ const run=game();run(`let e=makeEnemy([0,0,100]);e.model=7;e.yaw=0;e.pitch=0;e.roll=0;updateNpcEquipment(e,[1,0,0],.3);let mounts=npcWeaponMounts(e),m=mounts[0],before=e.mountAim[m.key].yaw;updateNpcEquipment(e,null,.01);let after=e.mountAim[m.key].yaw;e.roll=.8;let pose=npcMountPose(e,m,mounts),local=localWeaponAxis(pose.axis,npcSocket(e,m,V.basis(e.yaw,e.pitch,e.roll)).basis)`);assert.ok(run('after')>0&&run('after')<run('before'));assert.ok(run('dist(local,e.mountAim[m.key].axis)')<1e-10);
 });
 
 test('external missile rack empties its fired rail and feeds a replacement during cooldown',()=>{
@@ -2797,20 +2797,21 @@ test('the Waylark launcher catches a crane cable on a pass where its hull clears
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
   const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis();
   const cable=mountToWorld([4.7604,1.57,2.506],yard.pos,V.basis(yard.yaw,yard.pitch,yard.roll),yard.scale);
-  const from=V.add(cable,[2.42,0,-12]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
+  const from=V.add(cable,[1,-2,-11.5]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
   const avoid=autopilotObstacle({pos:end},flight),sight=berthSurface(yard,from,[0,0,1],10);flight.pos=end;
   const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
    sweepHullMesh(part,V.sub(anchor,[0,0,10]),anchor,axes,size,fixed,pos,basis,scale));
   const hull=contact(shipMesh(ship().model),end,flight.direction,pilotHullScale);
-  const launcher=contact(Items.launcherRack(U.secondaries[p.secondary]),missileRackPosition(),flight.direction,.36);
+  const launcher=contact(Items.launcherRack(U.secondaries[p.secondary]),missileRackPosition(),missileRackFrame().basis,.36);
+  const fitted=berthBodyContact(yard,fittedPilotSweep(from,end).mesh);
   flight.vel=[0,0,120];const shield=p.shield;sweepFlightSolids(from,end);
   const stop=dist(from,flight.pos),damaged=p.shield<shield;
   const sparks=debris.filter(q=>q.streak),nearCable=sparks.every(q=>Math.hypot(q.pos[0]-cable[0],q.pos[2]-cable[2])<1.7);
   flight.pos=V.add(end,[6,0,0]);const clear=flight.pos.slice();sweepFlightSolids(V.add(from,[6,0,0]),clear);`);
  assert.equal(run('hull'),null);assert.equal(run('sight'),null);assert.ok(run('!!avoid'));assert.ok(run('launcher.distance>8&&launcher.distance<10'));
- assert.ok(run('stop<=launcher.distance&&stop>launcher.distance-.6&&damaged'));
+ assert.ok(run("fitted.fitting==='Launcher'&&stop<=fitted.distance&&stop>fitted.distance-.6&&damaged"));
  assert.ok(run('dist(clear,flight.pos)<.0001&&sparks.length>0&&nearCable'));
- run(`const gunStart=V.add(cable,[2.8,0,-12]);flight.pos=V.add(gunStart,[0,0,12.5]);
+ run(`const gunStart=V.add(cable,[2.68,-.35,-9.5]);flight.pos=V.add(gunStart,[0,0,10]);
   const graze=()=>berthBodyContact(yard,fittedPilotSweep(gunStart,flight.pos).mesh);
   flight.mountAim={0:{axis:[0,0,1]}};const barrel=graze();
   flight.mountAim[0].axis=V.unit([.7,0,.714]);const slewed=graze();`);
@@ -3746,4 +3747,71 @@ test('occupied infrastructure, a lost relief ship, and withdrawing from an activ
   const run=game();acceptStrike(run,variant);run('atSite();'+action);
   assert.ok(run("!p.mission&&!p.contracts&&!load()&&p.log.some(s=>s.includes('Contract failed'))"));
  }
+});
+
+test('forward weapons and launcher feet meet the rendered skin of every registered hull',()=>{
+ const run=game();assert.ok(run(`U.ships.every(hull=>{
+  const points=[];
+  for(let i=0;i<=hull.mounts;i++){
+   const rack=i===hull.mounts,s=fixedSocket(hull.model,rack?0:i,rack);
+   const seat=meshContact(shipMesh(hull.model),V.add(s.surface,V.mul(s.normal,.1)),V.mul(s.normal,-1),.102);
+   if(!seat||Math.abs(seat.distance-.1)>.002||points.some(other=>dist(s.surface,other)<.12))return false;
+   points.push(s.surface);
+  }
+  return true;
+ })`));
+});
+
+test('notebook records encountered objects and scanned fittings and retains sold cargo in a pilot backup',()=>{
+ const run=game(true);run(`const disk=new Map();localStorage.setItem=(k,v)=>disk.set(k,v);localStorage.getItem=k=>disk.get(k)??null;
+  const remote=world.find(e=>e.kind==='planet');flight.pos=V.add(remote.pos,[remote.r+70,0,0]);
+  worldClock+=3;updateDiscoveries();const merchant=add('traffic','Test freighter',V.add(flight.pos,[40,0,0]),{model:7,cargo:{Water:4}});
+  prepareNpc(merchant);scanShip(merchant);p.cargo.Water=2;save();delete p.cargo.Water;save();startPilot('free');notebookReconcile();
+  const entries=Object.values(p.notebook),has=(type,name)=>entries.some(e=>e.type===type&&e.name===name);`);
+ assert.ok(run("has('planet',remote.name)&&has('goods','Water')&&has('ship',U.ships[7].name)&&entries.some(e=>e.type==='gun'&&e.source==='Ship scan')"));
+ assert.ok(run("entries.every(e=>e.system===p.system)&&!entries.some(e=>e.type==='artifact')&&!(p.cargo.Water>0)"));
+});
+
+test('board timing grid, rival, aperture, deadlines, receipt and splits survive a race weekend',()=>{
+ for(const variant of [0,1,2]){
+  const run=game(true);run(`const disk=new Map();localStorage.setItem=(k,v)=>disk.set(k,v);localStorage.getItem=k=>disk.get(k)??null;
+   const issuer=world.find(hasFixedBerth),variant=${variant};const def={title:boardTrials[variant].name,reward:4100,steps:trialSteps(variant,issuer.name,p.system)};
+   p.mission={source:'job',system:p.system,step:0,n:0,def};buildStage(false);let s=p.mission.trial;
+   const grid=()=>{flight.pos=s.grid.slice();flight.speed=0;updateBoardTrial(.1);updateBoardTrial(3)};
+   grid();const initial=world.find(e=>e.trialRival)?.pos.slice();updateBoardTrial(1);const competitor=world.find(e=>e.trialRival);
+   const first=trialMark(s),off=V.basis(first.yaw,first.pitch)[0],axis=first.gateAxis;
+   const outside=V.add(first.pos,V.mul(off,first.r*1.2));flight.pos=V.add(outside,axis);updateBoardTrial(.05,V.sub(outside,axis));
+   const missed=s.missed===0&&!s.passed;updateBoardTrial(trialDeadline(s)+1);const lost=s.phase==='grid'&&s.attempt===2;
+   grid();function cross(){const gate=trialMark(s),d=gate.gateAxis,from=V.sub(gate.pos,d);flight.pos=V.add(gate.pos,d);updateBoardTrial(.1,from)}
+   cross();flight.vel=[3,7,10];flight.throttle=.8;const time=s.elapsed,shape=JSON.stringify(s.gates);save();startPilot('free');s=p.mission.trial;
+   const resumed=s.passed===1&&s.elapsed===time&&JSON.stringify(s.gates)===shape&&flight.vel[2]===10;
+   while(s.phase==='lap')cross();
+   const got=s.splits.slice(),duration=s.finish,original=p.credits;mode='station';p.port='Wrong port';fileTrialReceipt();const refused=!!p.mission;
+   p.port=issuer.name;stationPage=()=>{};fileTrialReceipt();fileTrialReceipt();
+  `);
+  assert.ok(run("missed&&lost&&resumed&&refused&&!p.mission&&p.contracts===1&&p.credits===original+4100&&Object.values(p.trialRecords)[0]===duration"));
+  assert.equal(run('got.length'),[4,2,3][variant]);if(!variant)assert.ok(run('dist(initial,competitor.pos)>1'));
+ }
+});
+
+test('station gallery cars coast between fixed platforms on the same rail used in hull contact',()=>{
+ const run=game();run(`const station={name:'Test ring',kind:'station',model:2,pos:[15,5,-18],scale:30,yaw:.6,pitch:.2,roll:-.1};
+  const start=32-hash(station.name)%27,first=galleryCarPose(station,start+1),second=galleryCarPose(station,start+17);
+  worldClock=start+11;const car=galleryCarPose(station,worldClock),parts=[];
+  berthBodyContact(station,(mesh,pos,basis,scale)=>{parts.push({mesh,pos,basis,scale});return null});
+  const actual=parts.find(part=>part.mesh===Models.galleryCar());`);
+ assert.ok(run("dist(first.pos,second.pos)>20&&dist(car.pos,actual.pos)===0&&car.scale===actual.scale&&dist(galleryCarPose(station,start+20).pos,second.pos)<1e-8"));
+ assert.ok(run("!galleryCarPose({...station,model:1},3)&&!galleryCarPose({...station,carrier:true},3)"));
+});
+
+test('recovered contract cargo, orbital hardware and optional artifacts get interactive notebook meshes',()=>{
+ const run=game();assert.ok(run(`(()=>{
+   const objects=[{kind:'salvage',name:'Clinic roster · seal 211',courierPacket:true,variant:1},{kind:'installation',name:'Pump',strikeCore:true,variant:0},
+    {kind:'station',name:'Ore Works',bellStation:true},{kind:'enemy',name:'Gunboat',gunboat:true}];
+   for(const e of objects)observeContact(e,'Survey log');
+   const relic=U.artifacts[0];p.artifacts={[relic.id]:{system:p.system}};recordPilotInventory();
+   const preview={...renderer,sphere:sphereMesh(),mesh(){},field(){},glow(){}};
+   return Object.values(p.notebook).every(entry=>{const view=notebookModel(entry,preview);view.extra?.();return !!view.mesh.p.length&&view.size>0})&&
+    Object.values(p.notebook).filter(e=>e.type==='artifact').length===1;
+ })()`));
 });

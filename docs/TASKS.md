@@ -10,6 +10,14 @@
 - [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
 - [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
 
+## Field notebook and live model detail
+
+- [x] Record ship sightings, cargo scans, outfitting, planetary approaches, landings, salvage and recovered artifacts in the pilot’s notebook. Let the pilot rotate and zoom observed models from the cockpit or pilot log. Carry entries across sales, saves and pilot exports.
+- [x] Fit forward guns and launcher shoes to exterior hull surfaces across the flyable roster. Recheck the same mounting coordinates during collision, projectile launch and inspection.
+- [x] Add working station gallery cars, compartment glazing, hull access panels, engine coolant lines and navigation strobes. Replace the About references with game information, studio credit and source links. Add a contributor guide and sample briefs.
+- [ ] Review occupied-port windows, close and distant silhouettes, moving people, special campaign hulls, individual ruin reconstructions and equipment articulation in motion. Continue working toward the cinematic artwork across environments.
+- [ ] Expand Rook’s field observations as the campaign introduces new people and places. Review entries on physical phones.
+
 ## Independent contracts
 
 - [x] Rebuild Survey and Recon sweep with multi-kilometre flight legs, persistent field readings, a pilot decision or computed navigation fix, and a voiced handoff at the issuing port.
@@ -19,7 +27,8 @@
 - [x] Make all 36 contract titles reachable on the job board. The card position previously prevented entire variants from appearing.
 - [x] Rebuild all three Courier offers around a physical loading cradle, a numbered bonded case, cross-system travel, a distinct field task and a signed receipt. Verify wrong-port, false-witness and missed-sailing outcomes.
 - [x] Rebuild Installation strike around a listening buoy, two articulated gun platforms, an incoming fighter pair and three distinct outcomes. Verify the civilian evacuation, bomber pass and archive delivery in Chrome. Preserve the cleared site across saves.
-- [ ] Audit investigation, travel, encounter variety and consequences in the other five job templates. Start with Time trial. Compare the duration of individual legs and decisions with the reference flights.
+- [x] Replace the three identical Time trial offers with a postal rival on a closed circuit, a narrowing slalom and a sector relay. Keep the original campaign race separate. Provide a working cockpit timing card, false starts, re-entry, recorded splits and race-office settlement.
+- [ ] Audit investigation, travel, encounter variety and consequences in the four remaining board templates. Start with Assassination, then Prisoner recovery, Contraband destruction and Border interdiction. Compare native-speed pacing with reference flights.
 
 ## Mobile flight
 

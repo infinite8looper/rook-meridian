@@ -1,0 +1,38 @@
+# Contributing to Rook Meridian
+
+Rook Meridian is an open-source browser game by [infinite8looper studios](https://infinite8looper.github.io/). Start with a flight from an existing save or a new pilot. A screenshot, the system and port, hull and fittings, camera view, and steps to reproduce a problem make a useful issue. For a rendering bug, include whether it appears in WebGL, Canvas, or both.
+
+## Run the game
+
+Use Node.js 22 or newer for validation. Serve the checkout with Python and open [the local game](http://127.0.0.1:8080/).
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Edit the source under `src/` and the files under `assets/`. Run the checks below before submitting a pull request. The build produces the static Pages site in `dist/`. The game also runs directly from the repository root.
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+## Starting points for a contribution
+
+| Change | Where to start |
+| --- | --- |
+| A hull, fitting, or cargo model | Inspect the builders in `src/ship-models.js` and `src/equipment-models.js`. The transforms in `src/ship-equipment.js` position the fitted gun, muzzle, and launcher in flight. |
+| A material or planet surface | Follow a material from `src/renderer.js` to its image under `assets/art/`. Inspect the same surface at grazing angles, in sunlight and shadow, and in Canvas. |
+| An independent mission | Trace an existing offer through `jobs()` in `src/interface.js`, its mission module, and `src/simulation.js`. Check acceptance, flight, failure, reload, touch controls, and settlement. |
+| A discovery | Follow an existing entry through `src/notebook.js`. Record when the pilot could first identify it, its in-world model, and what Rook would actually know at that point. |
+| A campaign chapter | Read the route and scene ledger in [the campaign audit](docs/CAMPAIGN-REBUILD.md). Preserve the travel, encounters, and character exchanges around any new material. |
+
+These prompts can serve as briefs for a human contributor or a coding assistant.
+
+- **Material.** “Add glazed thermal tiles to the underside of a courier. Use a few chipped edges and discolored seams near the exhaust. Keep their scale consistent in chase view and in the notebook. Capture the same panel in direct and raking light.”
+- **Ship.** “Build a salvage launch around two winches and a ventral cargo cradle. Give the pilot a clear view of the working end. Fit the weapons to actual hull surfaces, check the muzzle during traverse, and show the launch in a dealer inspection and a recovery flight.”
+- **Mission.** “Write a salvage contract for a flood-damaged seed bank. Let Rook speak with the keeper, read the original freight tally, and choose which refrigerated pod to tow first. Make elapsed time change what can be delivered. Save and reload midway through the tow and finish the job through the phone HUD.”
+- **New location.** “Add a refinery moon with an inhabited docking gallery. Give its inbound ring a clear approach, show local traffic through the windows, and add a notebook entry when the pilot actually finds it. Test arrival and departure from both camera views.”
+
+In the pull request, describe what a pilot can do, how another person can reach it, and what you verified. Include before-and-after captures for visible changes. Keep asset source or generation details with new media. The repository includes its [MIT license](LICENSE) and separate [font notices](assets/FONT-LICENSES.txt).

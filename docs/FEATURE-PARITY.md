@@ -54,6 +54,12 @@ Remaining mobile checks follow.
 - Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
 - Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
 
+## Independent races and pilot notebook
+
+The postal race, precision slalom and sector relay retain their directional timing planes through retries and saves. Race control uses the recorded countdown. The physical clock opens a touch-operated split sheet. Dispatch keeps the pilot’s personal best for each course and difficulty. The original story race still has its own grid, characters and firing platforms. [Racing guide](../README.md#board-races)
+
+Rook’s notebook records actual first sightings and recovered articles. It also retains what a freighter scan revealed after the target leaves the system. The model inspector uses the live hull, fitted weapons for the current ship, station and passage hardware, planet material, or cargo mesh. Special narrative objects and personal field notes will continue to expand with the campaign. [Notebook and station captures](../README.md#rooks-notebook)
+
 ## Installation strikes
 
 The board charts the listening buoy. Scanning it reveals the installation and two independently tracking gun platforms. Fighters patrol beyond the site before responding to the attack. The commissioning port, both flight fixes, defender and support-ship damage, a torpedo in flight, recorder custody and mission progress survive a save. Civilian releases require the pilot to cover the outbound launch. Voss pays for an archive recovery after signing at the issuing port. The local map retains the cleared site or fractured depot.

@@ -113,6 +113,7 @@ function cockpitConsole(g,hull,fit){
   value=beam?'HAULING':recoverable?displayDistance(dist(e.pos,f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
  }else if(fit.role==='race'){
   value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
+  if(p.mission?.trial){const s=p.mission.trial;value=(s.finish??s.elapsed).toFixed(1)+' s';detail='GATES '+s.passed+' / '+s.gates.length;fraction=s.passed/s.gates.length}
  }else if(fit.role==='gate'){
   const gate=transit?.e||target();
   const selected=gate?.kind==='gate',normal=selected&&V.basis(gate.yaw,gate.pitch,gate.roll)[2];
@@ -205,6 +206,7 @@ const deckRoleActions={
  survey:['contacts','Inspect scanner contacts']
 };
 function deckRoleAction(role){
+ if(role==='race'&&p.mission?.trial)return ['Timing','Open circuit timing card'];
  if(role==='survey'&&p.mission?.fieldSurvey)return ['Receiver','Open field receiver'];
  return deckRoleActions[role];
 }

@@ -6,7 +6,7 @@ const consolePages={
  Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
  Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Turret view','KeyU']],
  Nav:[['Sight contact','sight'],['Next contact','KeyT'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Tractor target','tractorone'],['Tractor all','KeyB']],
- Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Mouse flight','Space'],['Pilot log','log'],['Flight manual','Slash'],['Pause','F1']],
+ Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
  Mounts:[]
 };
 const consoleHolds=new Map(),consoleShots=new Map();
@@ -21,25 +21,27 @@ function consoleControl(label,code,hold=false){
  const kind=hold?'hold':'cmd';
  return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';
 }
-function contractCourseLabel(){return p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
+function contractCourseLabel(){return p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
 function consoleMarkup(page){
  if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
- const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||page==='Receiver'&&name==='Nav')+'">'+name+'</button>').join('');
+ const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
- if(page==='Receiver')controls=surveyReceiverHTML();
+ if(page==='Timing')controls=trialInstrumentHTML();
+ else if(page==='Receiver')controls=surveyReceiverHTML();
  else if(page==='Mounts'){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
  if(page==='Nav'&&contractCourseTarget())controls+=button(contractCourseLabel(),'flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');
+ if(page==='Nav'&&p.mission?.trial)controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
 }
 function setConsolePage(page){
- if(mode!=='flight'||page!=='close'&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
+ if(mode!=='flight'||page!=='close'&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
 }
@@ -52,7 +54,7 @@ function consoleCommand(code){
   else plotLocalCourse(obj());
  }
  else if(code==='manual')pilotCommand('manual');
- else if(code==='log'||code==='cargo')openPage(code);
+ else if(code==='log'||code==='cargo'||code==='notebook')openPage(code);
  else if(code==='tractorone')collect(true);
  else if(code.startsWith('bank/'))toggleWeapon(code.slice(5));
  else if(Object.values(consolePages).some(rows=>rows.some(row=>row[1]===code&&!row[2])))keyFlight(code,{shiftKey:false});
@@ -79,16 +81,18 @@ function fireConsoleTriggers(){
 function updateFlightConsole(){
  const host=ui.querySelector('.flight-console');if(!host||!host.isConnected)return;
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
+ if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page;
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
- if(page==='Nav')signature+=[!!survey,!!contractCourseTarget(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
+ if(page==='Nav')signature+=[!!survey,!!p.mission?.trial,!!contractCourseTarget(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
  if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){
   host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page);if(page==='Helm')updateTouchControls();
  }
  if(!page)return;
+ if(page==='Timing'){updateTrialInstrument(host);return}
  if(page==='Receiver'){
   updateSurveyReceiver(host);return;
  }

@@ -4,6 +4,16 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 notebook, fitted equipment, ports and racing
+
+Rook’s notebook is reachable through Pilot log or the Ship page of the flight console. A visual encounter records the hull or local landmark. A close scan can add weapons and cargo, and a recovery can add an original mission case or artifact. Discovery records stay with one pilot. Old saves contribute their surviving inventory, artifact and survey records. The showroom and notebook share one orbit viewer. About and the README credit infinite8looper studios and link to the source. See [the contributor guide](../CONTRIBUTING.md) for material and mission briefs.
+
+Forward guns now seat against the rendered mesh. The launcher follows the keel on each hull. Its feed rails retain the ship’s firing direction. A surface check covered 294 forward-gun and launcher seats on 54 flyable hulls. Regression coverage includes a Waylark rack striking a crane cable while the hull clears. Access hatches and louvers follow tapered faces, coolant lines follow the nozzles, and roof cars roll between platforms on ring stations. The car uses the same pose in the renderer and collision geometry.
+
+All three new board races paid at Waystation Nine after a mid-race save and reload. On Pilot difficulty a Waylark flew the 32.0 km postal circuit in about 74 seconds, the 26.2 km slalom in 49 seconds and the 46.1 km relay in 84 seconds. A route audit at 199 berths across 49 systems generated 597 courses. The shortest leg was 1.78 km and every timing leg cleared the sampled fixed bodies by at least 557 m beyond the route planner’s own safety margins. A portrait flight operated the active timing switch. The flights used scripted steering and accelerated simulation. Physical phone comfort, human-played race balance, remaining mobile switches and native-speed playthrough comparisons are open.
+
+Next independent job audit is **Assassination**. Four of twelve job families remain on the audit. The full campaign ledger, art pass, voice listening, space scale and live cockpit review remain active. [Work tracker](TASKS.md)
+
 ## December 1 independent installation strikes
 
 The former board job spawned a single platform ahead of the ship. All three rank-five offers now begin with a buoy, a second flight to a defended installation, and a different job beyond the gunfight. Fenn’s shift launch must leave the pump under cover. Kiln carries a physical torpedo against the armored depot. Voss receives the original archive recorder at the issuing port. The depot breaks into two moving pressure galleries. Each gallery has its own collision mesh. Cleared sites survive on the pilot’s local chart. Older accepted single-platform offers retain their terms.

@@ -142,6 +142,16 @@ function berthHardwareContact(port,b,from,axis,limit){
  if(near===null||near>limit)return null;
  return orientedMeshContact(b.mesh(),b.mouth,b.basis,b.scale,from,axis,limit);
 }
+function galleryCarPose(port,t){
+ if(port.kind!=='station'||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||isResearchBerth(port))return null;
+ const kind=Math.abs(Math.floor(port.model)||0)%3;if(kind===1)return null;
+ const span=Math.PI*2/(kind===2?6:8),phase=(t+hash(port.name)%27)%32;
+ // Six seconds at each platform and ten seconds under way, with gentle braking.
+ const progress=phase<6?0:phase<16?smoothStep((phase-6)/10):phase<22?1:1-smoothStep((phase-22)/10);
+ const a=.16+(span-.32)*progress,basis=V.basis(port.yaw,port.pitch,port.roll);
+ return {pos:mountToWorld([1.92*Math.cos(a),.183,1.92*Math.sin(a)],port.pos,basis,port.scale),
+  basis:V.basis(-a).map(axis=>worldWeaponAxis(axis,basis)),scale:port.scale};
+}
 // Share the visible station surfaces between weapon rays and moving hulls.
 function berthBodyContact(port,against,includeHoists=true){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
@@ -160,7 +170,10 @@ function berthBodyContact(port,against,includeHoists=true){
   const stone=hit(true),lab=hit(false);
   return lab&&(!stone||lab.distance<stone.distance)?lab:stone;
  }
- const body=against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ let body=against(port.carrier?shipMesh(port.model):Models.station(port.model),port.pos,basis,port.scale);
+ const car=galleryCarPose(port,worldClock);if(car){
+  const hit=against(Models.galleryCar(),car.pos,car.basis,car.scale);if(hit&&(!body||hit.distance<body.distance))body=hit;
+ }
  if(!port.wagerShip)return body;
  const gallery=against(Landmarks.wagerGallery(),port.pos,basis,port.scale);
  return gallery&&(!body||gallery.distance<body.distance)?gallery:body;

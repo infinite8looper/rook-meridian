@@ -1,0 +1,169 @@
+'use strict';
+
+const notebookGroups={ship:'Ships',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
+let notebookGroup='all',notebookChoice='',notebookRows=[];
+
+function recordObservation(type,id,name,source,details={},system=p.system){
+ const book=p.notebook??={},key=JSON.stringify([type,id]);
+ if(Object.hasOwn(book,key)){
+  const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  return false;
+ }
+ book[key]={type,id,name,system,source,...(source==='Landing clearance'?{landed:true}:{}),...details};return true;
+}
+function observeWare(type,index,source,system=p.system){
+ const item=wares(type)?.[index];if(!item)return false;
+ if(type==='goods'&&item.artifact){
+  const relic=U.artifacts.find(a=>a.name===item.name);if(!relic||!p.artifacts?.[relic.id])return false;
+  return recordObservation('artifact',relic.id,item.name,source,{},system);
+ }
+ return recordObservation(type,index,item.name,source,{},system);
+}
+function observeCargo(name,source){
+ const index=U.goods.findIndex(g=>g.name===name);if(index>=0)return observeWare('goods',index,source);
+ return false;
+}
+function observeHardware(type,spec){
+ if(spec)recordObservation('hardware',type+'/'+spec.id,spec.name,'Equipment locker',{hardwareType:type});
+}
+function recordPilotInventory(){
+ observeWare('ship',p.ship,'Pilot registry');
+ for(const i of new Set([p.gun,...(p.gunOwned||[]),...mountedGuns()]))if(Number.isInteger(i))observeWare('gun',i,'Equipment locker');
+ for(const i of new Set([p.secondary,...(p.launcherOwned||[])]))observeWare('launcher',i,'Equipment locker');
+ for(const [name,n] of Object.entries(p.cargo||{}))if(n>0)observeCargo(name,'Cargo hold');
+ for(const [kind,items] of Object.entries(Hardware)){
+  observeHardware(kind,hardwareSpec(kind));
+  for(const spec of items)if(p.hardwareOwned?.[kind]?.includes(spec.id))observeHardware(kind,spec);
+ }
+ for(const a of U.artifacts)if(p.artifacts?.[a.id])recordObservation('artifact',a.id,a.name,'Recovered artifact',{},p.artifacts[a.id].system||a.system);
+}
+function observeContact(e,source,system=p.system){
+ if(!e||e.dead||e.docked)return false;
+ if(e.strikeCore){
+  return recordObservation('installation',[system,e.name],e.name,source,{variant:e.variant,result:e.resultText},system);
+ }
+ if(e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.rescuePod||e.prisoner){
+  const name=e.name.split(' · seal ')[0],shape=e.surveyRecorder?'timing':e.rescuePod||e.prisoner?'pod':'case';
+  return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
+ }
+ if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
+  const design=e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
+  return recordObservation('capital',[design,e.model??0,e.vesselClass||''],e.vesselClass||e.name,source,{design,model:e.model??0},system);
+ }
+ if(['traffic','racer','escort','enemy'].includes(e.kind)){
+  if(e.structure||e.capital&&!Number.isInteger(e.hullIndex))return false;
+  const index=e.hullIndex??U.ships.findIndex(s=>s.model===e.model),added=observeWare('ship',index,source,system);
+  const entry=p.notebook?.[JSON.stringify(['ship',index])];
+  if(entry&&e.scanReport&&!entry.scan){
+   entry.scan={name:e.name,system,faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
+  }
+  return added;
+ }
+ if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
+ const details={model:e.model||0};
+ for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
+}
+function updateNotebookSightings(){
+ if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
+ flight.notebookCheck=worldClock+1;
+ for(const e of world){
+  if(e.dead||e.docked||!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  const range=e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
+  if(dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange)&&sensorVisible(e))observeContact(e,'Visual identification');
+ }
+}
+function notebookReconcile(){
+ recordPilotInventory();
+ if(p.port)observeContact(world.find(e=>e.name===p.port),'Landing clearance');
+ for(const e of Object.values(p.localDiscoveries||{}))if(e.kind==='hole'||e.kind==='wreck'){
+  const live=e.system===p.system&&world.find(q=>q.kind===e.kind&&q.name===e.name);
+  if(!live?.artifact&&!e.name.startsWith('Uncharted signal'))observeContact(live||{...e,model:27},'Survey log',e.system);
+ }
+}
+function notebookNote(e){
+ if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
+ if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
+ if(e.type==='consignment')return e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
+ const item=wares(e.type)?.[e.id];
+ if(e.type==='ship'){
+  if(e.scan)return 'I got a clean read on '+e.scan.name+' in '+e.scan.system+'. The scanner picked out '+e.scan.weapon+'. I copied the manifest before the contact slipped astern: '+e.scan.cargo+'.';
+  if(e.id===0)return 'I know the Waylark by the view over her nose. She only carries twenty units. I leave one space empty when I take a recovery job. I once had the right case on the tractor and nowhere to put it.';
+  if(item.role.toLowerCase().includes('freighter'))return 'The hold takes '+item.cargo+' units. I counted '+item.mounts+' forward mounts. Coming up astern, I look for the turret before I close on a freighter like this.';
+  return 'I sketched the '+item.role.toLowerCase()+' profile beside the cargo figures. '+item.cargo+' units in the hold, '+item.mounts+' forward mounts. That is the combination I want to remember at the dealer.';
+ }
+ if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+item.range+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
+ if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
+ if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
+ if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
+ if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
+ if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
+ if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
+ if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
+ if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
+ if(e.type==='wreck')return 'I kept the silhouette and the system fix. The empty hull will still be here after someone takes the cargo.';
+ if(e.type==='lane')return 'I traced this stretch of freight rings. The far end stays on the chart if I have to break out halfway.';
+ return e.type==='hole'?'There is no traffic control on this crossing. I recorded the exit toward '+(e.destination||'the far side')+'.':'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
+}
+function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
+function validNotebookEntry(e){
+ if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
+ const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
+}
+function notebookPage(){
+ notebookReconcile();const entries=Object.entries(p.notebook).filter(([,r])=>validNotebookEntry(r));
+ if(!entries.some(([,r])=>r.type===notebookGroup))notebookGroup='all';
+ notebookRows=entries.filter(([,r])=>notebookGroup==='all'||r.type===notebookGroup).sort((a,b)=>DisplayNames.text(a[1].name).localeCompare(DisplayNames.text(b[1].name)));
+ const selected=notebookRows.find(([k])=>k===notebookChoice)||notebookRows.find(([,r])=>r.type==='ship'&&r.id===p.ship)||notebookRows[0];
+ if(!selected)return;
+ const [key,e]=selected;notebookChoice=key;
+ const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
+ const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>'+
+ (wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ shell('Pilot log','Rook’s notebook',body);mountViewer(e);
+}
+function notebookModel(e,r){
+ const item=wares(e.type)?.[e.id];let mesh,mode=0,texture=null;
+ if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
+ else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
+ else if(e.type==='goods')mesh=Items.commodity(item);
+ else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
+ else if(e.type==='consignment')mesh=e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
+ else if(e.type==='installation')mesh=e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
+ else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
+ else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
+ else if(e.type==='planet'){mesh=r.sphere;mode=1;texture='art/planet-'+(e.texture==='dyson'?'volcanic':e.texture||'terran')+'.webp'}
+ else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
+ else if(e.type==='wreck')mesh=e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='lane')mesh=Models.tradeLane();
+ else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
+ else mesh=Models.gate();
+ const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
+ const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.type==='ship'&&e.id===p.ship){
+  const craft={pos:view.position,direction:V.basis()};
+  const ratio=scale/pilotHullScale;
+  view.extra=()=>{
+   visitPlayerEquipment({pos:[0,0,0],direction:craft.direction},{
+    mesh:(key,build,pos,size,basis)=>r.mesh(key,build,V.add(craft.pos,V.mul(pos,ratio)),size*ratio,basis)
+   });
+  };
+ }
+ if(['gate','lane','hole'].includes(e.type)){
+  const passage={kind:e.type,id:1,pos:[0,0,0],scale:e.type==='hole'?.65:scale};
+  view.fieldOnly=e.type==='hole';view.extra=()=>renderGateField(passage,r,gameClock);
+ }
+ if(e.type==='installation'&&e.variant===3){
+  view.fieldOnly=true;view.extra=()=>visitStrikeCore({variant:3,pos:[0,0,0],scale:scale*.63,siteKey:e.name},(key,part,pos,basis)=>r.mesh(key,part,pos,scale*.63,basis));
+ }
+ if(e.type==='station'&&!e.carrier&&!e.yardGantry&&!e.bellStation&&!e.wick&&!e.beckford){
+  const port={...e,kind:'station',pos:view.position,scale};
+  view.extra=()=>{const car=galleryCarPose(port,gameClock);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis)};
+ }
+ if(e.type==='station'&&(e.yardGantry||e.bellStation||e.wagerShip||isResearchBerth(e))){
+  const port={...e,kind:'station',pos:[0,0,0],scale:1,r:1/.68,yaw:0,pitch:0,roll:0};
+  const parts=[];berthBodyContact(port,(part,pos,basis,size)=>{parts.push({part,pos,basis,size});return null});
+  view.fieldOnly=true;view.extra=()=>parts.forEach(({part,pos,basis,size},i)=>r.mesh(view.key+i,part,V.add(view.position,V.mul(pos,scale)),size*scale,basis));
+ }
+ return view;
+}
