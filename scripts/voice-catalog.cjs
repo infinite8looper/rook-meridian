@@ -68,7 +68,7 @@ for(const [speaker,line] of rescueFlight)add(line,speaker);
 const returningFlight=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\n[...Object.values(returnCalls),...Object.values(captainLines)]');
 for(const [speaker,line] of returningFlight)add(line,speaker);
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
-for(const [speaker,line] of barrera)add(line,speaker);
+for(const [speaker,line] of barrera){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sable-passage'}
 const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');
 for(const [speaker,line] of sunward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sunward-interception'}
 const copper=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\nObject.values(copperRoadRadio)');

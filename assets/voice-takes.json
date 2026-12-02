@@ -15998,5 +15998,125 @@
     "text": "I\u2019ll take the escort. Give me the flight numbers. I want to know who\u2019s on the other end when I call.",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9681e3a26105dddd4ce9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2525094818,
+    "speaker": "Nami Kade",
+    "text": "I have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "65bb0bb03cc4869afed1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1706757040,
+    "speaker": "Nami Kade",
+    "text": "See the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "57cfc9f2cedcd32f05a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1473235442,
+    "speaker": "Nami Kade",
+    "text": "Control is holding this lane for us. I need you inside the ring, Rook.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "07862f0464daa21e064d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 126234372,
+    "speaker": "Nami Kade",
+    "text": "Control gave our slot away. I\u2019ll file another departure from Copper Reach.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2acc84201eb812041179.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 718046240,
+    "speaker": "Nami Kade",
+    "text": "One ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7bbc130099a002f91b1a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2075923200,
+    "speaker": "Nami Kade",
+    "text": "Once we leave the border lights, we\u2019re on our own frequency. Let the captains do the talking.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "807b12b5e5d6689b2c3b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2155549365,
+    "speaker": "Nami Kade",
+    "text": "Border control, this is the research escort. Two fighters, both transponders on your board.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "100d2a0415a0d78b3f4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 269298180,
+    "speaker": "Nami Kade",
+    "text": "I have both of them. Pick up Alder, the lead ship. I\u2019ll cover the other bridge.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "9e230fbbdcbabf692e34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2653097915,
+    "speaker": "Lane control",
+    "text": "Your two transports are holding beyond the last ring. Their running lights are white.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "061971c5b77777e0d766.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 102330821,
+    "speaker": "Nami Kade",
+    "text": "Alder is on your scanner. Head for the white light on the lead transport.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "3c2f57c36eb0fe37090d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1009735619,
+    "speaker": "Nami Kade",
+    "text": "The freight captains can\u2019t hold here much longer. Close up on Alder, Rook.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "62afd997ab1a40ae648e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1655691671,
+    "speaker": "Nami Kade",
+    "text": "Alder has been ordered back to port. We\u2019ll have to book a fresh escort slot.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

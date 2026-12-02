@@ -26,7 +26,7 @@ const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focu
 function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
 function updateRadio(dt){if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt)}
 function say(line,speaker='Flight control',priority=0){if(!line||(radio?.priority||0)>priority&&radio.time>0)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
-function newPilot(slot){return {slot,...(slot==='free'?{foundryReturnSurvey:1,copperSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
+function newPilot(slot){return {slot,...(slot==='free'?{foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
 function save(){if(!p||mode==='dead')return;recordPilotInventory();holdPatrolFormation();saveCustodyDeck();rememberCopperRide();saveFoundryFlight();savePatrol();rememberDepotRally();saveAshbyWing();rememberCourierFormation();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();snapshotHunt();rememberWatchReceiver();snapshotCustoms();snapshotCustody();rememberHomebound();saveWitness();saveWitnessDeparture();savePassage();rememberReturnShips();saveDefense();snapshotEscape();snapshotOutlaws();snapshotExpedition();snapshotBell();saveWagerMotion();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank||0};try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
@@ -327,8 +327,9 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   save();return;
  }
  if(d.steps[0]?.briefing==='willard'){
-  p.mission.willardRevision=p.willardBookmark?(p.willardBookmark.revision||(p.copperSurvey?4:3)):5;p.willardInvited=true;
-  if(p.mission.willardRevision>=4&&!p.copperSurvey){p.copperSurvey=1;spawnLocal()}
+  p.mission.willardRevision=p.willardBookmark?(p.willardBookmark.revision||(p.copperSurvey?4:3)):6;p.willardInvited=true;
+  if(p.mission.willardRevision>=6&&!p.borderSurvey){p.borderSurvey=1;p.copperSurvey=1;spawnLocal()}
+  else if(p.mission.willardRevision>=4&&!p.copperSurvey){p.copperSurvey=1;spawnLocal()}
   delete p.willardCourse;
   if(p.willardBookmark){p.mission.step=p.willardBookmark.step;p.mission.warningLine=p.willardBookmark.line;p.mission.canteenPhase=p.willardBookmark.phase;p.mission.system=step().system;delete p.willardBookmark}
   routeEnd=p.system===p.mission.system?null:p.mission.system;
@@ -568,7 +569,8 @@ function dockAt(e){observeContact(e,'Landing clearance');interruptBoardTrial('Le
  }
  if(ashbyAtHearth()){stationPage('concourse');save();return}
  if(p.mission?.system===p.system&&step()?.kind==='dock'&&(step().targetName?e.name===step().targetName:e.id===objectiveId)){if(step().ashbyHandoff){beginCustodyHandoff();return}if(borderDeskReady()||arrestDeskReady()||warrantReceiptReady()||trialDeskReady()||strikeReceiptReady()||courierDeskReady()||step().fieldHandoff||atFreightDesk()){stationPage('dispatch');save();return}progressStage();if(mode==='cine'||mode==='station')return}stationPage('concourse');save()}
-function launch(){
+function launch(borderCleared=false){
+ if(borderBriefingAvailable()&&borderCleared!==true){stationPage('borderBrief');return}
  if(p.copperWork&&!p.mission)resumeCopperAssignment();
  if(step()?.evacRoom&&evacuationRoom()){showEvacuationRoom();return}
  if(step()?.lairRoom&&lairRoom()){showLairRoom();return}
@@ -595,6 +597,9 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  enterFlight(true);buildStage(announce||departingPatrol||departingHearth);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;
+ }
+ if(surveyedBorder()&&passageState().phase==='border'){
+  const s=passageState();if(!s.launched){s.launched=true;s.age=0;say(barreraRadio.launch[1],'Kade',2);focusId=objectiveId=borderEntry().id}
  }
  if(freightCallback){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}

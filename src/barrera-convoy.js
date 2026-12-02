@@ -1,6 +1,18 @@
 'use strict';
 
 const barreraRadio={
+ launch:['Kade','I have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.'],
+ remind:['Kade','See the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.'],
+ hurry:['Kade','Control is holding this lane for us. I need you inside the ring, Rook.'],
+ expired:['Kade','Control gave our slot away. I’ll file another departure from Copper Reach.'],
+ cargo:['Kade','One ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.'],
+ silence:['Kade','Once we leave the border lights, we’re on our own frequency. Let the captains do the talking.'],
+ hail:['Kade','Border control, this is the research escort. Two fighters, both transponders on your board.'],
+ locate:['Lane control','Your two transports are holding beyond the last ring. Their running lights are white.'],
+ find:['Kade','Alder is on your scanner. Head for the white light on the lead transport.'],
+ waiting:['Kade','The freight captains can’t hold here much longer. Close up on Alder, Rook.'],
+ missed:['Kade','Alder has been ordered back to port. We’ll have to book a fresh escort slot.'],
+ pickup:['Kade','I have both of them. Pick up Alder, the lead ship. I’ll cover the other bridge.'],
  border:['Lane control','Escort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.'],
  meet:['Alder','There you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.'],
  wing:['Iona','I got my own boat, Captain. If you forget and call me down to the engine room, it’s a long walk.'],
@@ -28,23 +40,70 @@ const passageMarks=[
  ['Second buoy',-2850,710,14600],['Third buoy',250,490,14120],
  ['Outer lamp',3750,680,15300],['Last lamp',7600,810,15900]
 ];
+// Original system survey in metres, before accounting for Copper Reach's map origin.
+const borderRings=[[2180,37775],[-4740,40253],[-11785,42826],[-18830,45399],[-25875,47971],[-32920,50544],[-39965,53117],[-47010,55689],[-54055,58262],[-60881,60741]];
+const passageSurvey=[[-58875,-35,63567],[-49523,-150,69520],[-44513,-150,67197],[-39078,-150,64701],[-29654,-150,59680],[-22314,-150,55901]];
+function passagePoint(x,y,z){return V.add(copperSurveyPoint(x,z),[0,y,0])}
+function surveyedBorder(){return p?.borderSurvey&&step()?.barrera&&p.system==='California'}
 function setupPassage(){
  if(p.system!=='California')return;
- laneRoutePort('San Diego Border Station').pos=[-18000,1200,12000];
- laneRoutePort('Willard Research Station').pos=[11200,800,15000];
- passageMarks.forEach(([name,x,y,z],i)=>add('beacon','Sable Passage · '+name,[x,y,z],{passageMark:i,r:9,scale:4}));
- add('wreck','Harrow supply depot · abandoned loading arm',[20,340,14560],{supplyArm:true,model:34,scale:22,r:65,entry:'California/Harrow depot',loot:'Optical Chips',amount:4});
+ const surveyed=p.borderSurvey;
+ laneRoutePort('San Diego Border Station').pos=surveyed?copperSurveyPoint(-63749,60979):[-18000,1200,12000];
+ laneRoutePort('Willard Research Station').pos=surveyed?copperSurveyPoint(-9921,49526):[11200,800,15000];
+ const marks=passageMarks.map(([name,x,y,z],i)=>{
+  const pos=surveyed?passagePoint(...passageSurvey[i]):[x,y,z];
+  return add('beacon','Sable Passage · '+name,pos,{passageMark:i,r:9,scale:4});
+ });
+ const depot=surveyed?V.add(marks[3].pos,[-230,-150,440]):[20,340,14560];
+ add('wreck','Harrow supply depot · abandoned loading arm',depot,{supplyArm:true,model:34,scale:22,r:65,entry:'California/Harrow depot',loot:'Optical Chips',amount:4});
  const rand=seeded('Harrow depot');for(let i=0;i<46;i++){
-  const x=-6400+rand()*14700,side=i%2?1:-1;
-  add('rock','Sable Passage debris '+(i+1),[x,720+(rand()-.5)*1200,14400+side*(950+rand()*1400)],{model:i%12,r:14+rand()*23,scale:23,spin:rand()*.055,yaw:rand()*6});
+  const u=rand(),side=i%2?1:-1;
+  const pos=surveyed?V.mix(marks[2].pos,marks[4].pos,u):[-6400+u*14700,720,14400];
+  pos[1]+=(rand()-.5)*1200;pos[2]+=side*(950+rand()*1400);
+  add('rock','Sable Passage debris '+(i+1),pos,{model:i%12,r:14+rand()*23,scale:23,spin:rand()*.055,yaw:rand()*6});
  }
+}
+function borderEntry(){return gridRing([passageRoute,0])}
+function borderBriefingAvailable(){return surveyedBorder()&&p.port==='California Minor'&&passageState().phase==='border'}
+function borderBriefingBody(){
+ const moon=laneRoutePort('California Minor'),border=laneRoutePort('San Diego Border Station'),lab=laneRoutePort('Willard Research Station');
+ const rings=borderEntry().gridRings.map(getE),convoy=passageMark(0);
+ const xy=e=>[64+(e.pos[0]-border.pos[0])*.0059,48+(e.pos[2]-moon.pos[2])*.0059];
+ const poly=es=>es.map(e=>xy(e).join(',')).join(' ');
+ const dot=(e,r=3)=>{const [x,y]=xy(e);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>'};
+ const label=(e,text,dx,dy,anchor='start')=>{const [x,y]=xy(e);return '<text x="'+(x+dx)+'" y="'+(y+dy)+'" text-anchor="'+anchor+'">'+esc(text)+'</text>'};
+ const line='<polyline fill="none" stroke="#8fe1d6" stroke-width="2" points="'+poly([moon,...rings,border])+'"/>';
+ const freight='<polyline fill="none" stroke="#d9ac72" stroke-dasharray="5 4" points="'+poly([border,convoy,...passageSurvey.slice(1).map((_,i)=>passageMark(i+1)),lab])+'"/>';
+ return '<article class="leftcard section border-brief"><span class="eyebrow">Concord Security · Mission briefing</span><h2>Research convoy</h2><svg viewBox="0 0 520 260" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach"><g fill="#b8eade">'+line+freight+rings.map(e=>dot(e)).join('')+[moon,border,convoy,lab].map(e=>dot(e,5)).join('')+'</g><g fill="#eef8f5" font-size="12">'+label(moon,DisplayNames.text(moon.name),0,-12,'end')+label(border,DisplayNames.text(border.name),-15,-27)+label(lab,DisplayNames.text(lab.name),12,4)+label(convoy,'Carrier rendezvous',0,39)+'</g></svg><p>Join Kade above Copper Reach. Couple to ring 42 and ride all ten rings to border control. Pick up Alder and Iona beyond ring 51, then escort their artifact shipments to Pale Reach.</p><div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
+}
+function borderLaneHold(e){
+ if(!surveyedBorder()||!['border','clearance'].includes(passageState().phase))return false;
+ const s=passageState();if(s.phase==='clearance'){notify('Border control is clearing the convoy');return true}
+ if(e===borderEntry()||s.boarded&&e.laneRoute===passageRoute&&e.throughRelay&&coupledExit(e,V.sub(e.pos,flight.pos))===getE(borderEntry().mate))return false;
+ flight.auto=null;flight.autoMode=null;flight.localCourse=null;notify('Escort clearance · use the marked border lane');return true;
+}
+function enterBorderLane(entry){
+ if(!surveyedBorder()||passageState().phase!=='border'||entry!==borderEntry())return;
+ const s=passageState();if(!s.boarded)passageCall('cargo','silence');
+ s.boarded=true;save();
+}
+function exitBorderLane(entry){
+ if(!surveyedBorder()||passageState().phase!=='border'||!passageState().boarded||entry.laneRoute!==passageRoute)return false;
+ if(dist(flight.pos,getE(borderEntry().mate).pos)>350)return false;
+ flight.localCourse=null;passageCall('locate','hail','border','pickup');passagePhase('clearance');return true;
 }
 function passageState(){return p.mission.passage??={phase:'border',mark:1,age:0,poses:{},lost:[],calls:[],delay:0,wave:0}}
 function passageShip(role){return world.find(e=>e.passageRole===role&&!e.dead)}
 function passageMark(i){return world.find(e=>e.passageMark===i)}
 function passageTarget(){
  const s=passageState(),lead=passageShip('lead');
+ if(surveyedBorder()&&s.phase==='clearance')return laneRoutePort('San Diego Border Station');
  if(s.phase==='border'){
+  if(surveyedBorder()){
+   const first=borderEntry();if(!s.boarded||transit)return first;
+   const rings=first.gridRings.map(getE),last=rings.at(-1);
+   return rings.slice(0,-1).find(e=>dist(e.pos,last.pos)<=dist(flight.pos,last.pos)+90)||rings.at(-2);
+  }
   const border=laneRoutePort('San Diego Border Station'),entry=world.filter(e=>e.laneRoute===passageRoute&&e.laneForward).sort((a,b)=>a.laneLeg-b.laneLeg);
   return entry.find(e=>dist(e.pos,border.pos)<dist(flight.pos,border.pos)+350&&dist(e.pos,border.pos)>650)||border;
  }
@@ -53,8 +112,10 @@ function passageTarget(){
 }
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
+ if(surveyedBorder()&&s.phase==='border')return ['Take the lane from Copper Reach to border control.',s.boarded?'Ride to ring 51.':'Dock with ring 42 · '+Math.max(0,Math.ceil(290-s.age))+' s clearance'];
+ if(s.phase==='clearance')return ['Monitor the border-control channel.','Await the convoy transponders.'];
  if(s.phase==='border')return ['Fly with Kade to the border station.','F3 couples to the marked trade lane.'];
- if(s.phase==='meet')return ['Rendezvous with the two research carriers.','Engage Go To on the transport leader.'];
+ if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Close to 2.5 km of Alder · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
  if(s.phase==='fight'&&lead)return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · R selects a hostile'];
  if(s.phase==='hold')return ['Hold outside the research station.','Wait for the freight collars to reopen.'];
  return ['Escort Alder through Sable Passage.',(s.mark<6?passageMarks[s.mark][0]:'Research station approach')+' · select Alder and press F4 to follow'];
@@ -72,9 +133,15 @@ function passageActor(role,name,model,pos,hull,options={}){
 }
 function buildPassage(){
  const s=passageState(),start=passageMark(0).pos,moon=laneRoutePort('California Minor');
+ if(!surveyedBorder()||!['border','clearance'].includes(s.phase)){
  passageActor('lead','USV Alder · transport leader',33,start.slice(),460,{yardTug:true,cargo:{Artifacts:14,'Optical Chips':12}});
  passageActor('wing','USV Larch · Iona',32,V.add(start,[55,20,-90]),340,{cargo:{Artifacts:9,'Optical Chips':18}});
- passageActor('kade','Nami Kade · convoy escort',6,V.add(moon.pos,[moon.r+110,40,0]),250,{gunIndex:4,passSlot:2});
+ }
+ const kade=passageActor('kade','Nami Kade · convoy escort',6,surveyedBorder()?copperSurveyPoint(2962,36910):V.add(moon.pos,[moon.r+110,40,0]),250,{gunIndex:4,passSlot:2});
+ if(kade&&s.kadeRide&&!kade.npcLane){
+  const entry=gridRing(s.kadeRide.entry),exit=gridRing(s.kadeRide.exit);
+  if(entry&&exit)kade.npcLane={...s.kadeRide,entry:entry.id,exit:exit.id};
+ }
  if(s.phase==='fight'){
   const center=passageMark(3).pos;
   for(let i=0;i<(s.wave===2?7:4);i++)passageActor('raider'+i,'Passage raider '+(i+1),i%2?27:28,V.add(center,[(i%2?1:-1)*(270+57*i),-40+33*i,i%2?-285:315]),65,{passSlot:i});
@@ -85,7 +152,11 @@ function buildPassage(){
 }
 function savePassage(){
  if(!step()?.barrera||p.system!=='California'||!p.mission.passage)return;
- const s=passageState();for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield,scanned:e.scanned,scanReport:e.scanReport};
+ const s=passageState(),kade=passageShip('kade');
+ if(surveyedBorder()&&kade){const lane=kade.npcLane;
+  if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
+ }
+ for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield,scanned:e.scanned,scanReport:e.scanReport};
 }
 function passageOpponent(e){
  const s=passageState();if(s.phase!=='fight')return null;
@@ -99,18 +170,21 @@ function passageOpponent(e){
 function movePassageShip(e,dt){
  const s=passageState(),lead=passageShip('lead');
  if(e.passageFoe||s.phase==='fight'&&passageOpponent(e))return false;
- if(e.passageRole==='kade'&&['border','meet'].includes(s.phase)){
+ if(e.passageRole==='kade'&&['border','clearance','meet'].includes(s.phase)){
   if(updateNpcLane(e,dt))return true;
-  if(transit?.lane&&dist(e.pos,transit.e.pos)<370)startNpcLane(e,transit.e);else followWingSlot(e,dt,[45,14,-58]);return true;
+  if(transit?.lane&&!e.routeLaneUsed?.includes(transit.e.id)&&dist(e.pos,transit.to||transit.e.pos)>370){
+   if(dist(e.pos,transit.e.pos)<370)startNpcLane(e,transit.e);
+   else steerPatrol(e,transit.e.pos,300,dt);
+  }else followWingSlot(e,dt,[45,14,-58]);return true;
  }
  if(!lead)return true;
  if(e===lead){
   if(s.phase!=='travel'||dist(flight.pos,lead.pos)>980){e.vel=[0,0,0];return true}
   const station=laneRoutePort('Willard Research Station'),finish=V.add(station.pos,V.mul(V.unit(V.sub(passageMark(5).pos,station.pos)),station.r+185));
-  if(steerPatrol(e,passageMark(s.mark)?.pos||finish,78,dt))s.arrived=true;
+  if(steerPatrol(e,passageMark(s.mark)?.pos||finish,surveyedBorder()?300:78,dt))s.arrived=true;
  }else{
   const offset=e.passageRole==='wing'?[55,20,-90]:e.passageRole==='kade'?[36,35,100]:[-110,60,-100];
-  steerPatrol(e,V.add(lead.pos,offset),e.passageRole==='wing'?98:175,dt);
+  steerPatrol(e,V.add(lead.pos,offset),surveyedBorder()?330:e.passageRole==='wing'?98:175,dt);
  }
  return true;
 }
@@ -136,17 +210,39 @@ function queuePassageBerth(port){
  flight.berthQueued=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
  notify('Berth request queued · carriers have first clearance');return true;
 }
+function missedPassageSlot(meeting){
+ delete p.mission.passage;p.port='California Minor';p.loc=null;transit=null;
+ spawnLocal();stationPage('concourse');
+ log(meeting?'Missed the carrier rendezvous. The escort returned to Copper Reach.':'Border clearance expired. Kade filed for another departure.');
+ say(barreraRadio[meeting?'missed':'expired'][1],'Kade',3);notify('Escort slot expired · retry from the Copper Reach launch pad',5500);save();
+}
+function passageReminders(s,meeting){
+ if(s.age>=290){missedPassageSlot(meeting);return}
+ if(s.age>=30&&!s.reminded){s.reminded=true;passageCall(meeting?'find':'remind')}
+ if(s.age>=60*(1+(s.hurryCount||0))){s.hurryCount=(s.hurryCount||0)+1;passageCall(meeting?'waiting':'hurry')}
+}
 function updatePassage(dt){
- const s=passageState(),lead=passageShip('lead');if(!lead)return;
+ const s=passageState(),lead=passageShip('lead');
  s.age+=dt;s.delay=Math.max(0,s.delay-dt);
- if(s.calls.length&&!s.delay){const [speaker,line]=barreraRadio[s.calls.shift()];say(line,speaker,1);s.delay=Math.max(8.5,line.length*.066+2)}
- const close=dist(flight.pos,lead.pos)<740;
+ if(s.calls.length&&!s.delay&&(!(radio?.time>0)||(radio?.priority||0)<=1)){const [speaker,line]=barreraRadio[s.calls.shift()];say(line,speaker,1);s.delay=Math.max(8.5,line.length*.066+2)}
+ if(surveyedBorder()&&s.phase==='border'){
+  if(s.boarded&&!transit){objectiveId=passageTarget().id}
+  if(!s.boarded)passageReminders(s,false);
+  return;
+ }
+ if(s.phase==='clearance'){
+  if(!s.calls.length&&!s.delay){s.phase='meet';delete s.reminded;delete s.hurryCount;buildPassage();passagePhase('meet')}
+  return;
+ }
+ if(!lead)return;
+ const separation=dist(flight.pos,lead.pos),close=separation<740;
+ if(surveyedBorder()&&s.phase==='meet'&&separation>=2500){passageReminders(s,true);return}
  if(s.mineSet&&!s.mineGone&&!world.some(e=>e.passageMine&&!e.dead))s.mineGone=true;
  if(s.phase==='border'){
   const border=laneRoutePort('San Diego Border Station');
   if(dist(flight.pos,border.pos)<1050&&!transit){passageCall('border');passagePhase('meet')}
   else objectiveId=passageTarget().id;
- }else if(s.phase==='meet'&&close){
+ }else if(s.phase==='meet'&&(surveyedBorder()||close)){
   passageCall('meet');
   if(p.wardReply==='crew')passageCall('watch');
   if(passageShip('wing'))passageCall(p.wardReply==='iona'?'bulbs':'wing');

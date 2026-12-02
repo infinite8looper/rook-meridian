@@ -1,4 +1,4 @@
-/* Generated preview takes; replace with approved production recordings. */
+/* Recorded dialogue; provenance in assets/voice-takes.json. */
 Object.assign(VoiceBank.clips,{
   "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.": "assets/voices/f6cbfcc627191f0d169f.mp3",
   "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.": "assets/voices/a0951ad4eddb7240d1bf.mp3",
@@ -1313,6 +1313,18 @@ Object.assign(VoiceBank.clips,{
   "Strider\nCivilian frequency it is. My sister wrote her own number inside the shoes. I think you and she would get along.": "assets/voices/cca59b3a8b87e2d6776b.mp3",
   "Strider\nFair enough. I still read an order all the way down to the signature. Some mornings that\u2019s the longest part of my day.": "assets/voices/bfbf35afdb649b350a94.mp3",
   "Strider\nMy cruisers are on the far side of this moon. Meet me aboard the Greyfin\u2019s wing. We\u2019ll take your record back to the station together.": "assets/voices/3512674202e779da7ffc.mp3",
+  "Kade\nI have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.": "assets/voices/9681e3a26105dddd4ce9.mp3",
+  "Kade\nSee the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.": "assets/voices/65bb0bb03cc4869afed1.mp3",
+  "Kade\nControl is holding this lane for us. I need you inside the ring, Rook.": "assets/voices/57cfc9f2cedcd32f05a4.mp3",
+  "Kade\nControl gave our slot away. I\u2019ll file another departure from Copper Reach.": "assets/voices/07862f0464daa21e064d.mp3",
+  "Kade\nOne ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.": "assets/voices/2acc84201eb812041179.mp3",
+  "Kade\nOnce we leave the border lights, we\u2019re on our own frequency. Let the captains do the talking.": "assets/voices/7bbc130099a002f91b1a.mp3",
+  "Kade\nBorder control, this is the research escort. Two fighters, both transponders on your board.": "assets/voices/807b12b5e5d6689b2c3b.mp3",
+  "Lane control\nYour two transports are holding beyond the last ring. Their running lights are white.": "assets/voices/9e230fbbdcbabf692e34.mp3",
+  "Kade\nAlder is on your scanner. Head for the white light on the lead transport.": "assets/voices/061971c5b77777e0d766.mp3",
+  "Kade\nThe freight captains can\u2019t hold here much longer. Close up on Alder, Rook.": "assets/voices/3c2f57c36eb0fe37090d.mp3",
+  "Kade\nAlder has been ordered back to port. We\u2019ll have to book a fresh escort slot.": "assets/voices/62afd997ab1a40ae648e.mp3",
+  "Kade\nI have both of them. Pick up Alder, the lead ship. I\u2019ll cover the other bridge.": "assets/voices/100d2a0415a0d78b3f4a.mp3",
   "Lane control\nEscort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.": "assets/voices/e1c51cb205491fffab55.mp3",
   "Alder\nThere you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.": "assets/voices/e5bcd69188d05ac8eda1.mp3",
   "Iona\nI got my own boat, Captain. If you forget and call me down to the engine room, it\u2019s a long walk.": "assets/voices/5e11a7c62150e85a925b.mp3",

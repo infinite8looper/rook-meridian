@@ -54,10 +54,10 @@ function juniperLanePath(route){
  if(route===juniperRoutes[1])return [meridianPoint(22107,-45430),meridianPoint(36898,-19330)];
  return null;
 }
-function addLaneRelays(entry,exit,count){
+function addLaneRelays(entry,exit,count,positions){
  const ids=[entry.id];entry.gridIndex=0;exit.gridIndex=count-1;
  for(let i=1;i<count-1;i++){
-  const relay=add('lane',entry.name.split(' · ')[0]+' · relay '+(i+1),V.mix(entry.pos,exit.pos,i/(count-1)),{
+  const relay=add('lane',entry.name.split(' · ')[0]+' · relay '+(i+1),positions?.[i]||V.mix(entry.pos,exit.pos,i/(count-1)),{
    r:entry.r,scale:entry.scale,yaw:entry.yaw,pitch:entry.pitch,laneRoute:entry.laneRoute,
    gridIndex:i,throughRelay:true,mate:exit.id
   });
@@ -184,8 +184,15 @@ function gridLaneRide(entry,from,velocity,end,axis,releaseSpeed){
  const line=V.add(entry.pos,V.mul(axis,76)),captureTime=Math.max(.85,dist(from,line)/150);
  const capture={from:from.slice(),end:line,startVelocity:velocity.slice(),finishVelocity:V.mul(axis,160),axis,duration:captureTime,brakeTime:.14};
  const cruise=2500,up=1.6,down=1.8,upDistance=(160+cruise)*up/2,downDistance=(cruise+releaseSpeed)*down/2;
- const coast=(dist(line,end)-upDistance-downDistance)/cruise;
- return {capture,line,axis,cruise,up,down,coast,releaseSpeed,duration:captureTime+up+coast+down};
+ let legs,total=dist(line,end);
+ if(p.borderSurvey&&entry.laneRoute===passageRoute){
+  const ids=entry.gridRings,index=entry.gridIndex,forward=V.dot(axis,V.sub(getE(ids.at(-1)).pos,getE(ids[0]).pos))>0;
+  const remaining=forward?ids.slice(index+1):ids.slice(0,index).reverse();
+  const points=[line,...remaining.map(id=>getE(id).pos),end];total=0;
+  legs=points.slice(1).map((point,i)=>{const start=points[i],length=dist(start,point),dir=V.unit(V.sub(point,start));total+=length;return {start,length,dir}});
+ }
+ const coast=(total-upDistance-downDistance)/cruise;
+ return {capture,line,axis,cruise,up,down,coast,legs,releaseSpeed,duration:captureTime+up+coast+down};
 }
 function gridLanePose(ride,age){
  const {capture,line,axis,cruise,up,down,coast,releaseSpeed}=ride;
@@ -196,6 +203,10 @@ function gridLanePose(ride,age){
   length+=(speed+v)*elapsed/2;speed=v;t-=elapsed;
   if(t<=0)break;
  }
+ if(ride.legs){for(const leg of ride.legs){
+  if(length<=leg.length||leg===ride.legs.at(-1))return {pos:V.add(leg.start,V.mul(leg.dir,Math.min(length,leg.length))),vel:V.mul(leg.dir,speed)};
+  length-=leg.length;
+ }}
  return {pos:V.add(line,V.mul(axis,length)),vel:V.mul(axis,speed)};
 }
 function gridKey(e){return e&&[e.laneRoute,e.gridIndex]}

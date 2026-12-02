@@ -1,8 +1,10 @@
 # Rook Meridian handoff
 
-## Suspension checkpoint
+## December 2 border lane and research convoy rendezvous
 
-The Sunward interception and Copper Reach offer are committed. On resume, check the full test run and GitHub Pages deployment, then play the published offer through decline, reoffer and acceptance. Local Chrome and Canvas flights passed. Continue with the prelaunch map briefing and border-control flight below. The remaining parity backlog is in [TASKS.md](TASKS.md).
+The Copper Reach offer checkpoint passed 522 tests and its GitHub Pages build passed the browser flight through decline, reoffer and acceptance. The next launch now opens the mission chart. Kade accompanies Rook through rings 42–51 to Glass Reach. The convoy is 2.5 km away when it takes Rook on escort. Lane entry and carrier pickup have separate clearance clocks. Each has a 30-second call, repeating 60-second reminders and a retry at 290 seconds. New independent pilots use the same surveyed ports and passage geography. In-progress older campaign saves keep their routes.
+
+Local Chrome and Canvas flights reached both carriers after a mid-lane reload of both ships. The screenshot recipe is `border-lane-briefing`. Next compare the checkpoint within 700 m of the passage entrance, 600 m and 300 m buoy calls, the mine, eight raiders, three Linden pilots and the leader’s damage reports against the playthrough. The remaining backlog is in [TASKS.md](TASKS.md). [Launch through rendezvous](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5188s) · [Original flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1436-L1570)
 
 ## December 2 Copper Reach contract and canteen television
 
@@ -10,7 +12,7 @@ The playthrough shows a written offer with a high-risk assessment and a 3,000-cr
 
 New contracts pay 3,000 credits upon delivery to Pale Reach. The relief engagement pays a further 3,000 when the protected ships survive or 2,000 when one is lost. Existing third-chapter assignments and older bookmarks retain their prior terms. Check credits across a save between the two payments. The repository and live gallery contain the offer and bulletin. [First landing payment](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2191-L2199) · [Relief payments](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L3000-L3023)
 
-Next restore the prelaunch map briefing and the flight with Kade to border control. Original rings 42 through 51 run from (2180, 37775) to (−60881, 60741) in the system survey. Read each ring’s position as the spacing varies near the endpoints. The launch radio names the permitted lane. The mission orders trigger reminders at 30 and 60 seconds and a final deadline at 290 seconds. [Launch and lane orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1412-L1518)
+The subsequent prelaunch briefing and flight are recorded above. Original rings 42 through 51 run from (2180, 37775) to (−60881, 60741) in the system survey. Read each ring’s position as the spacing varies near the endpoints. The launch radio names the permitted lane. The mission orders trigger reminders at 30 and 60 seconds and a final deadline at 290 seconds. [Launch and lane orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1412-L1518)
 
 ## December 2 Sunward patrol interception
 

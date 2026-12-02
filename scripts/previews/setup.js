@@ -15,7 +15,10 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='witness'){
+ if(scene.kind==='borderBrief'){
+  mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:'California Minor'});p.mission.willardRevision=6;spawnLocal();stationPage('concourse');launch();
+  if(!ui.querySelector('.border-brief svg'))throw Error('Missing launch chart');paint=()=>{};
+ }else if(scene.kind==='witness'){
   mission(2,'kind','witness');p.mission.willardRevision=4;p.copperSurvey=1;p.port=null;
   spawnLocal();enterFlight();placeWitnessArrival('New York');
   for(let i=0;i<3000&&!bolts.some(b=>b.witnessVolley&&b.age>.17);i++)updateFlight(1/30);

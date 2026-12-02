@@ -22271,6 +22271,221 @@
     }
   },
   {
+    "key": "Kade\nI have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
+    "line": "I have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
+    "speaker": "Kade",
+    "text": "I have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nSee the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.",
+    "line": "See the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.",
+    "speaker": "Kade",
+    "text": "See the green lights on forty-two? Dock with that ring. The carriers are waiting at the far end.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nControl is holding this lane for us. I need you inside the ring, Rook.",
+    "line": "Control is holding this lane for us. I need you inside the ring, Rook.",
+    "speaker": "Kade",
+    "text": "Control is holding this lane for us. I need you inside the ring, Rook.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nControl gave our slot away. I’ll file another departure from Copper Reach.",
+    "line": "Control gave our slot away. I’ll file another departure from Copper Reach.",
+    "speaker": "Kade",
+    "text": "Control gave our slot away. I’ll file another departure from Copper Reach.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nOne ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.",
+    "line": "One ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.",
+    "speaker": "Kade",
+    "text": "One ship has the sample cases. The other has the instruments to read them. If the manifest gets out, both become targets.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nOnce we leave the border lights, we’re on our own frequency. Let the captains do the talking.",
+    "line": "Once we leave the border lights, we’re on our own frequency. Let the captains do the talking.",
+    "speaker": "Kade",
+    "text": "Once we leave the border lights, we’re on our own frequency. Let the captains do the talking.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nBorder control, this is the research escort. Two fighters, both transponders on your board.",
+    "line": "Border control, this is the research escort. Two fighters, both transponders on your board.",
+    "speaker": "Kade",
+    "text": "Border control, this is the research escort. Two fighters, both transponders on your board.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Lane control\nYour two transports are holding beyond the last ring. Their running lights are white.",
+    "line": "Your two transports are holding beyond the last ring. Their running lights are white.",
+    "speaker": "Lane control",
+    "text": "Your two transports are holding beyond the last ring. Their running lights are white.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nAlder is on your scanner. Head for the white light on the lead transport.",
+    "line": "Alder is on your scanner. Head for the white light on the lead transport.",
+    "speaker": "Kade",
+    "text": "Alder is on your scanner. Head for the white light on the lead transport.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nThe freight captains can’t hold here much longer. Close up on Alder, Rook.",
+    "line": "The freight captains can’t hold here much longer. Close up on Alder, Rook.",
+    "speaker": "Kade",
+    "text": "The freight captains can’t hold here much longer. Close up on Alder, Rook.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nAlder has been ordered back to port. We’ll have to book a fresh escort slot.",
+    "line": "Alder has been ordered back to port. We’ll have to book a fresh escort slot.",
+    "speaker": "Kade",
+    "text": "Alder has been ordered back to port. We’ll have to book a fresh escort slot.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nI have both of them. Pick up Alder, the lead ship. I’ll cover the other bridge.",
+    "line": "I have both of them. Pick up Alder, the lead ship. I’ll cover the other bridge.",
+    "speaker": "Kade",
+    "text": "I have both of them. Pick up Alder, the lead ship. I’ll cover the other bridge.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
     "key": "Lane control\nEscort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
     "line": "Escort flight, the carriers have cleared inspection. Pick them up at the white light beyond our border station.",
     "speaker": "Lane control",
@@ -22284,7 +22499,8 @@
       "id": "Lane control",
       "slot": 1590704969,
       "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nThere you are. Rook, see the little red tug under my bridge? My daughter painted it there after you got us into Foundry.",
@@ -22300,7 +22516,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nI got my own boat, Captain. If you forget and call me down to the engine room, it’s a long walk.",
@@ -22316,7 +22533,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nRook, did those green bulbs ever get to you? My brother sent another pair for this bridge. He still checks both ends of a tow before he lets go.",
@@ -22332,7 +22550,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nWard’s daughter has the second watch again. We let the deckhands hear this contract before we signed. She said you’d ask.",
@@ -22348,7 +22567,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nTake us in, Captain. Rook, try your cargo scanner on the second ship. Read what the dock put on the manifest.",
@@ -22365,7 +22585,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nFirst buoy. Both bridges can still see the border lights. My orders say keep the port side of the next lamp.",
@@ -22381,7 +22602,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nThe dock called those boxes instruments. I had to sign for the weight twice. The first clerk wouldn’t put her name on it.",
@@ -22397,7 +22619,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nSecond buoy. That skeletal thing on the right used to be a supply depot. The beacon on its roof went dark years ago.",
@@ -22414,7 +22637,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nI have a return under the third lamp. It’s moving against the drift. Mine!",
@@ -22430,7 +22654,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nContacts on both flanks. Border control, two loaded civilian ships under fire at the old depot. Send whoever you have.",
@@ -22447,7 +22672,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Linden Lead\nI hear you. Coming through the gap above the depot. Keep the middle clear for my wing.",
@@ -22463,7 +22689,8 @@
       "id": "Linden Lead",
       "slot": 1272129824,
       "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nThat was the last one on my board. Resetting the route. Please stay where I can see you.",
@@ -22479,7 +22706,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nIona? Switch to the old yard frequency if you can hear me. I’ll keep it open all the way in.",
@@ -22495,7 +22723,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nLast lamp. Station control, I have your research shipment. Where do you want these people?",
@@ -22512,7 +22741,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Lane control\nHold off the collars. We lost power to the inner doors. The green lamps are on the emergency circuit.",
@@ -22528,7 +22758,8 @@
       "id": "Lane control",
       "slot": 1590704969,
       "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Lane control\nInner doors cycling. Carriers first, escort follows. Welcome in.",
@@ -22544,7 +22775,8 @@
       "id": "Lane control",
       "slot": 1590704969,
       "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nTwo hulls on the arrivals board. Captain, next time you come aboard you can sign my bulkhead, too.",
@@ -22560,7 +22792,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nOne berth will do. I’m leaving that frequency open.",
@@ -22576,7 +22809,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nThey gave me a desk copy of the receipt. See where my thumb went through the paper? My first command and I spent half of it gripping a pencil.",
@@ -22592,7 +22826,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nThe board says cargo short, nine units. Her sister is going to call here. Somebody ought to tell her before she reads it off a freight board.",
@@ -22608,7 +22843,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Elias Rook\nI took a scan. Those cases held artifacts. I can give you the original reading, with my name and the time on it.",
@@ -22626,7 +22862,8 @@
       "id": "Elias Rook",
       "slot": 0,
       "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Elias Rook\nThere’s room on the back of my flight record. Tell me what happened in your own words. I’ll keep a copy for you.",
@@ -22644,7 +22881,8 @@
       "id": "Elias Rook",
       "slot": 0,
       "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nGood. The clerk wanted me to sign for optical chips and nothing else. I’ll keep that reading with my license.",
@@ -22660,7 +22898,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Iona\nWhen that mine came up, Alder called me captain. First time in eleven years at that yard he’s ever called me that. Put that in.",
@@ -22676,7 +22915,8 @@
       "id": "Iona",
       "slot": 2284921,
       "direction": "A young adult woman, soft Scottish English, warm low register, lightly husky. Quiet, matter-of-fact delivery, as if concentrating on a job while talking to a friend."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nGive the reading to her sister. She’d like something in Iona’s hand. That signature at the bottom is hers.",
@@ -22692,7 +22932,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Alder\nI hired her to count washers. She could tell by the sound when a crate was one short. Nobody left in my yard can do it. Write that down.",
@@ -22708,7 +22949,8 @@
       "id": "Alder",
       "slot": 63345638,
       "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nI got your scan and the signed receipt. Somebody changed the freight listing after those ships left port. Now we can show when.",
@@ -22725,7 +22967,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Kade\nI heard the bridge recording. I’ve sent the crew a copy on the yard frequency. You did right by them.",
@@ -22742,7 +22985,8 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
-    }
+    },
+    "scene": "sable-passage"
   },
   {
     "key": "Milo Rell\nRook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn’t stop shaking.",

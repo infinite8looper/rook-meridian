@@ -111,7 +111,7 @@ ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear,.de
 function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}});
-addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
+addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{fitCanteenScreen();if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});
 function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pads&&Array.from(pads).find(x=>x?.connected);if(!gp){if(lastPadId){lastPadId='';lastPad=[];Object.assign(stick,{x:0,y:0,strafe:0,lift:0,fire:false,boost:false,throttle:0,active:false});padActive=false;if(mode==='flight'){openPage('pause');notify('Controller disconnected · flight paused')}}return}
  const buttons=gp.buttons.map(b=>typeof b==='number'?b>.45:b.pressed||b.value>.48),down=i=>buttons[i]&&!lastPad[i],dz=v=>Math.abs(v||0)<.15?0:Math.sign(v)*(Math.abs(v)-.15)/.85;
  if(lastPadId!==gp.id){lastPadId=gp.id;lastPad=buttons.map(()=>false);padActive=true;let e=$('#inputstatus');if(e)e.textContent='CONTROLLER CONNECTED';notify('Controller connected · '+gp.id.replace(/\s*\(.*/,'').slice(0,52));ensurePadFocus()}

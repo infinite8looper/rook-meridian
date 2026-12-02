@@ -8,6 +8,7 @@ export const scenes={
  'lonner-warning':{kind:'copper',shot:'apron'},
  'copper-orbital-approach':{kind:'copper',shot:'flight'},
  'sunward-interception':{kind:'witness'},
+ 'border-lane-briefing':{kind:'borderBrief'},
  'copper-escort-offer':{kind:'copper',shot:'offer'},
  'sunward-broadcast':{kind:'copper',shot:'news'},
  'juniper-retrieval':{kind:'custody',shot:'intercept'},

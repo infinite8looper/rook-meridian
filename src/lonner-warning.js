@@ -79,7 +79,6 @@ function fitCanteenScreen(){
   const corners=[[730,43],[862,18],[862,100],[730,113]].map(([x,y])=>[x*scale,y*scale]);
   screen.style.transform='matrix3d('+deckProjection(corners,480,280).join(',')+')';
 }
-addEventListener('resize',fitCanteenScreen);
 function openWarningRoom(){
   if(!atWillardMeeting())return;
   const m=p.mission;
@@ -195,6 +194,7 @@ function placeCopperRoad(){
 }
 function copperRoadPath(from,to){
  if(!p.copperSurvey||!['California','New York'].includes(p.system))return null;
+ if(p.borderSurvey&&from==='California Minor'&&to==='San Diego Border Station')return [borderRings[0],borderRings.at(-1)].map(([x,z])=>copperSurveyPoint(x,z));
  const road=copperRoads.find(([a,b])=>a===from&&b===to);
  return road&&road.slice(2).map(([x,z])=>copperSurveyPoint(x,z));
 }
@@ -228,7 +228,7 @@ function copperComms(m){
  const [speaker,line]=copperRoadRadio[key];say(line,speaker,2);radio.copper=key;
 }
 function rememberCopperRide(){
- const m=copperJourney();if(!m||p.port)return;
+ const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m||p.port)return;
  const t=transit,c=flight.localCourse,dest=c&&getE(c.destination);
  if(dest)m.copperCourse={system:p.system,name:dest.name,used:c.used.map(id=>escortLaneKey(getE(id))).filter(Boolean)};
  else delete m.copperCourse;
@@ -239,7 +239,7 @@ function rememberCopperRide(){
  else delete m.copperRide;
 }
 function resumeCopperRide(){
- const m=copperJourney();if(!m)return;
+ const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m)return;
  const r=m.copperRide,c=m.copperCourse;
  const dest=c?.system===p.system&&world.find(e=>e.name===c.name);
  const entry=r?.system===p.system&&(r.gate?laneRoutePort('gate:'+r.gate):gridRing(r.ring));

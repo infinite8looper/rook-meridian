@@ -105,7 +105,7 @@ test('every refreshed board includes a rank-one assignment',()=>{const run=game(
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
  // This walkthrough fast-forwards world and dialogue handlers without flying or
  // servicing the pilot. Separate flight tests exercise incoming fire and death.
- run(`takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
+ run(`takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
@@ -183,7 +183,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    ashbyAction(({bar:'accept',pad:'faces',after:'follow',witness:'leave'})[room]);
    if(!ashbyAtHearth())completedSteps++;
    continue;
-  }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch();continue}
+  }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   // Clear unrelated hostile traffic before fast-forwarding an authored encounter.
@@ -442,12 +442,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
   }
   else if(stage.barrera){
-   flight.pos=laneRoutePort('San Diego Border Station').pos.slice();updatePassage(.1);
+   const entry=borderEntry();flight.pos=V.sub(entry.pos,[0,0,50]);transitStart(entry);updatePlayerLane(transit.duration);
+   for(let i=0;i<90&&passageState().phase==='clearance';i++){updateRadio(1);updatePassage(1)}
+   if(passageState().phase!=='meet')throw Error('Missing border-control clearance');
    for(let i=0;i<1500&&step()?.barrera;i++){
     const lead=passageShip('lead');flight.pos=V.add(lead.pos,[0,24,0]);
     for(const foe of world.filter(e=>e.passageFoe&&!e.dead))hurt(foe,1e5);
     for(const e of world.filter(e=>e.passageRole&&!e.dead))movePassageShip(e,.4);
-    updatePassage(.4);
+    updateRadio(.4);updatePassage(.4);
    }
    if(step()?.barrera)throw Error('Convoy stalled '+passageState().phase);
   }
@@ -2060,6 +2062,53 @@ test('the civilian view blends in, tracks the last known position and yields to 
  assert.ok(run('joined&&close&&restored&&holds&&exits'));
 });
 
+test('border clearance requires the assigned lane, expires on flight time and resumes at the launch pad',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:'California Minor',copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};spawnLocal();stationPage('concourse');launch();
+ const charted=lastPortTab==='borderBrief'&&ui.innerHTML.includes('borderlaunch');
+ enterFlight();const first=borderEntry(),rings=first.gridRings.map(getE);
+ const surveyed=rings.length===10&&rings.every((e,i)=>dist(e.pos,copperSurveyPoint(...borderRings[i]))<.01);
+ flight.pos=laneRoutePort('San Diego Border Station').pos.slice();updatePassage(29.9);
+ const held=passageState().phase==='border'&&!passageShip('lead')&&borderLaneHold(rings[1]);
+ updatePassage(.11);const reminder=passageState().calls.includes('remind');
+ updatePassage(30);updatePassage(60);const repeated=passageState().hurryCount===2;
+ save();const backup=JSON.stringify(p);readStore=()=>JSON.parse(backup);startPilot('classic');
+ const restored=passageState().age>119&&passageState().age<121;
+ updatePassage(171);const reset=mode==='station'&&p.port==='California Minor'&&passageState().age===0&&p.mission.step===3;
+ launch();const retry=lastPortTab==='borderBrief';
+ `);
+ for(const check of ['charted','surveyed','held','reminder','repeated','restored','reset','retry'])assert.equal(run(check),true,check);
+});
+test('border control releases two convoy transponders and starts a fresh rendezvous clock',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};spawnLocal();enterFlight();
+ const first=borderEntry();flight.pos=V.sub(first.pos,[0,0,40]);transitStart(first);const ride=transit;
+ const boarded=passageState().boarded&&ride.lane;manualFlight();const locked=transit===ride;
+ passageState().age=288;updatePlayerLane(ride.duration);
+ const crossing=passageState().phase==='clearance'&&!passageShip('lead');
+ for(let i=0;i<85;i++){updateRadio(1);updatePassage(1);if(passageState().phase==='meet')break}
+ const lead=passageShip('lead'),identified=!!lead&&!!passageShip('wing')&&!passageState().age;
+ flight.pos=V.add(lead.pos,[2501,0,0]);updatePassage(30.1);const warned=passageState().calls.includes('find');
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);
+ updatePassage(260);const missed=p.port==='California Minor'&&passageState().phase==='border'&&!passageShip('lead');
+ startPilot('classic');flight.pos=V.add(passageShip('lead').pos,[2499,0,0]);updatePassage(.1);
+ const met=passageState().phase==='travel';
+ `);
+ for(const check of ['boarded','locked','crossing','identified','warned','missed','met'])assert.equal(run(check),true,check);
+});
+test('the Copper Reach lane carries the pilot through each surveyed aperture in both directions',()=>{
+ const run=game();run(`p.system='California';spawnLocal();const first=borderEntry(),rings=first.gridRings.map(getE);
+ function offsets(reverse){
+  const path=reverse?rings.slice().reverse():rings,entry=path[0],exit=path.at(-1),axis=V.unit(V.sub(exit.pos,entry.pos));
+  const ride=gridLaneRide(entry,V.sub(entry.pos,V.mul(axis,50)),[0,0,0],V.add(exit.pos,V.mul(axis,95)),axis,60);
+  return path.slice(1).map(r=>{let lo=0,hi=ride.duration;for(let i=0;i<38;i++){const mid=(lo+hi)/2;
+   if(V.dot(V.sub(gridLanePose(ride,mid).pos,r.pos),axis)<0)lo=mid;else hi=mid}
+   return dist(r.pos,gridLanePose(ride,hi).pos)});
+ }`);
+ assert.ok(run('Math.max(...offsets(false),...offsets(true))<.01'));
+});
 test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:2};
