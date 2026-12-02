@@ -16518,5 +16518,25 @@
     "text": "Bellwether, answer Greyfin. Nothing. Mark her last position for the rescue crews. Watch the gunboat turning back toward the station.",
     "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
     "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "e1f0b75fd37978fbbf22.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3790649183,
+    "speaker": "Nami Kade",
+    "text": "Rook. Back here by the window. I kept a chair for you.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "719a8af527587ce37785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1905953525,
+    "speaker": "Nami Kade",
+    "text": "There. Follow that ridge until you clear the moon. I\u2019ll meet you at the ring.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

@@ -23,7 +23,8 @@
 - [x] Fly the first relaunch, Kade’s private report, the 6.5 km interception and both unanswered hails. Check the early-fire branch, a mid-hail reload, the moon approach and Strider’s testimony.
 - [x] Fly the surveyed cruiser assembly, the maintenance recall, the diversion through the ice, the station battle and both relief payments. Verify an independent pilot arriving ahead of the squadron and the slot astern of Greyfin.
 - [x] Restore Greyfin’s repair formation, Kade’s independent landing, the victory score, the three service standings and the post-payment rank-six interval.
-- [ ] Match the changing camera angles and blocking of the canteen meeting.
+- [x] Stage the Copper Reach introduction, reverse shots, commissioning offer, captain’s exit and route chart on desktop and portrait screens.
+- [ ] Animate character movement and speech between the canteen’s dialogue poses.
 - [x] Fly an independent pilot through the 7,000-credit gain, hear Kade’s summons in space and land on Hearth for the casualty report.
 - [ ] Compare both apron dialogue branches and the escape flight under human steering to the recorded departure.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

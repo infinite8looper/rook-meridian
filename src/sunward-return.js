@@ -42,6 +42,8 @@ const returnCalls={
  rally:['Kade','Rook, stay with the cruisers. They’ll need a fighter out in front when we reach the station.']
 };
 const captainLines={
+ arrival:['Kade','Rook. Back here by the window. I kept a chair for you.'],
+ chart:['Kade','There. Follow that ridge until you clear the moon. I’ll meet you at the ring.'],
  intro:['Kade','Rook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.'],
  correction:['Strider','The table was fine. Our clock was eleven minutes slow. You were the only one who thought to look up through the glass.'],
  haven:['Strider','I heard you were on the Haven boat. My sister met it at Hearth. She took people’s shoes off while the medics worked. She still has a pair nobody came back for.'],
@@ -386,27 +388,49 @@ function captainInvitation(){
 }
 function captainSequence(){
  const answer=p.striderReply||'freedom';
- return ['intro','correction','haven','teeth','brief','offer',answer,answer==='freedom'?'open':'watch','depart'];
+ return ['intro','correction','haven','teeth','brief','offer',answer,answer==='freedom'?'open':'watch','depart','chart'];
+}
+const captainShots={
+ arrival:'rook',intro:'introduction',correction:'captain',haven:'captain',teeth:'rook',
+ brief:'kade',offer:'canteen',freedom:'rook',duty:'rook',open:'captain',watch:'captain',
+ depart:'exit',chart:'chart'
+};
+const captainShotDescriptions={
+ rook:'Rook listens from across the table.',introduction:'Kade introduces Rook to Strider by the canteen window.',
+ captain:'Strider looks across Kade’s shoulder at Rook.',kade:'Kade gives Strider her report.',
+ canteen:'Strider holds out his brass commissioning pin.',exit:'Strider rises and looks back from the aisle.',
+ chart:'Beside Strider’s empty chair, Kade points out the route across the moon.'
+};
+const captainPortraitShots=new Set(['introduction','canteen','exit','chart']);
+function captainArt(shot,portrait=false){
+ return 'art/strider-'+shot+(portrait&&captainPortraitShots.has(shot)?'-portrait':'')+'.webp';
 }
 function showCaptainTable(){
  if(!atCaptainTable())return;
- const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=keys[i],[speaker,line]=key==='brief'&&p.mission.firstShot?defenseCalls.firstFire:captainLines[key];
- mode='station';page='station';lastPortTab='captain';setBackdrop('bar');
- backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/strider-canteen.webp')+'")';
- ui.className='hearth-meeting';
+ const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i],[speaker,line]=key==='brief'&&p.mission.firstShot?defenseCalls.firstFire:captainLines[key];
+ const shot=captainShots[key],art='strider-'+shot,portrait=globalThis.matchMedia?.('(orientation: portrait)').matches;
+ const source=captainPortraitShots.has(shot)?'<source media="(orientation: portrait)" srcset="'+Art.url(captainArt(shot,true))+'">':'';
+ const frame='<picture class="captain-picture">'+source+'<img class="captain-frame" data-shot="'+shot+'" src="'+Art.url(captainArt(shot))+'" alt="'+esc(captainShotDescriptions[shot])+'"></picture>';
+ mode='station';page='station';lastPortTab='captain';m.captainSeated=true;
+ if(storyBackdrop!==art){
+  setBackdrop('bar');storyBackdrop=art;
+  Art.cache(captainArt(shot,portrait));
+ }
+ for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
+ ui.className='hearth-meeting captain-table';
  const actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function captainAction(key){
  if(mode!=='station'||!atCaptainTable())return;
- if(key==='open'){showCaptainTable();return}
+ if(key==='open'){p.mission.captainLine??=-1;showCaptainTable();return}
  if(lastPortTab!=='captain')return;
  const m=p.mission,sequence=captainSequence(),i=m.captainLine||0;
  if(sequence[i]==='offer'&&!p.striderReply){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;
  }else if(key!=='next')return;
  if(i<sequence.length-1){m.captainLine=i+1;showCaptainTable();return}
- AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
+ delete m.captainSeated;AudioDeck.stopVoice();log(p.striderReply==='duty'?'Copper Reach · I asked Strider who signs his orders. I agreed to fly beside him.':'Copper Reach · Strider agreed to keep me on a civilian frequency.');
  rememberReturnShips();beginStriderFlight();progressStage();stationPage('concourse');save();
 }

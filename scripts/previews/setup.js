@@ -17,8 +17,12 @@ async function preparePreview(scene){
  let paint;
  if(scene.kind==='captainOffer'){
   mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
-  for(let i=0;i<captainSequence().indexOf('offer');i++)captainAction('next');
-  if(!ui.innerText.includes('Take a berth'))throw Error('Missing cruiser commission');paint=()=>{};
+  const cue=scene.cue||'offer';
+  while(p.mission.captainLine<captainSequence().indexOf(cue)){
+   captainAction(captainSequence()[p.mission.captainLine]==='offer'?'freedom':'next');
+  }
+  if(captainSequence()[p.mission.captainLine]!==cue)throw Error('Missing captain dialogue '+cue);
+  await ui.querySelector('.captain-frame').decode();paint=()=>{};
  }else if(scene.kind==='cruiserMuster'){
   mission(2,'kind','cruiserRun');Object.assign(p,{port:'California Minor',copperSurvey:1,borderSurvey:1});
   spawnLocal();finishLaunch();const flag=returnShip('cruiser0'),basis=V.basis(flag.yaw,flag.pitch);

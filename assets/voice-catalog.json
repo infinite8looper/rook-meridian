@@ -22470,6 +22470,40 @@
     }
   },
   {
+    "key": "Kade\nRook. Back here by the window. I kept a chair for you.",
+    "line": "Rook. Back here by the window. I kept a chair for you.",
+    "speaker": "Kade",
+    "text": "Rook. Back here by the window. I kept a chair for you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere. Follow that ridge until you clear the moon. I’ll meet you at the ring.",
+    "line": "There. Follow that ridge until you clear the moon. I’ll meet you at the ring.",
+    "speaker": "Kade",
+    "text": "There. Follow that ridge until you clear the moon. I’ll meet you at the ring.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nRook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.",
     "line": "Rook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.",
     "speaker": "Kade",

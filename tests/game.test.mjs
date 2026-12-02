@@ -2280,6 +2280,23 @@ test('opening fire during the hails changes Kade’s testimony at the canteen',(
  const response=ui.innerHTML;`);assert.ok(run("early&&blocked&&testimony.includes('Rook fired')&&p.striderReply==='freedom'&&response.includes('Civilian frequency')"));
 });
 
+test('the captain’s offer survives a reload and returning to the concourse preserves the response',()=>{
+ for(const reply of ['duty','freedom']){
+  const run=game(true);
+  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=2;p.system='California';p.port='California Minor';
+  p.mission={source:'story',index:2,step:ClassicStory[2].steps.findIndex(st=>st.captainMeeting),n:0,system:p.system,willardRevision:6};
+  spawnLocal();stationPage('bar');captainAction('open');const greeting=p.mission.captainLine===-1&&storyBackdrop==='strider-rook';
+  while(captainSequence()[p.mission.captainLine]!=='offer')captainAction('next');
+  var snap=JSON.stringify(p);readStore=()=>JSON.parse(snap);startPilot('classic');
+  var offered=lastPortTab==='captain'&&storyBackdrop==='strider-canteen';captainAction('${reply}');
+  stationPage('concourse');snap=JSON.stringify(p);startPilot('classic');const left=lastPortTab==='concourse';
+  captainAction('open');const returned=captainSequence()[p.mission.captainLine]===p.striderReply&&storyBackdrop==='strider-rook';
+  captainAction('next');captainAction('next');const rising=storyBackdrop==='strider-exit';captainAction('next');`);
+  assert.equal(run("greeting&&offered&&left&&returned&&rising&&storyBackdrop==='strider-chart'"),true);
+  run("captainAction('next')");assert.equal(run("step().kind==='cruiserRun'&&!p.mission.captainSeated"),true);
+ }
+});
+
 test('heavy torpedoes can be intercepted, survive save/load, hit their assigned hull and end the battle only after impact',()=>{
  const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:8,n:0,system:p.system,willardRevision:3};
  spawnLocal();enterFlight();flight.pos=V.add(defenseStation().pos,[300,0,0]);updateDefense(.1);defenseState().age=48;updateDefense(.1);

@@ -1325,6 +1325,8 @@ Object.assign(VoiceBank.clips,{
   "Strider\nGreyfin to Pale Reach. We\u2019re entering the ice field. Give me a bearing on your attackers.": "assets/voices/38f134699da5d6fe8f40.mp3",
   "Lane control\nTwo more torpedoes just hit the berth. Look for the flashes off the ice. That\u2019s us.": "assets/voices/0f779bd891b868e67cf8.mp3",
   "Kade\nRook, stay with the cruisers. They\u2019ll need a fighter out in front when we reach the station.": "assets/voices/96fc5ef0372dfd0f330f.mp3",
+  "Kade\nRook. Back here by the window. I kept a chair for you.": "assets/voices/e1f0b75fd37978fbbf22.mp3",
+  "Kade\nThere. Follow that ridge until you clear the moon. I\u2019ll meet you at the ring.": "assets/voices/719a8af527587ce37785.mp3",
   "Kade\nRook, Captain Strider. The first time we met I was a junior navigator with a bad tide table and he had a ship full of evacuees.": "assets/voices/c02d274d9ebb0ddc2230.mp3",
   "Strider\nThe table was fine. Our clock was eleven minutes slow. You were the only one who thought to look up through the glass.": "assets/voices/572a7930e1a5f2d64136.mp3",
   "Strider\nI heard you were on the Haven boat. My sister met it at Hearth. She took people\u2019s shoes off while the medics worked. She still has a pair nobody came back for.": "assets/voices/04d6c738d9d51b1ca1c2.mp3",

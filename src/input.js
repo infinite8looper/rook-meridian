@@ -131,6 +131,7 @@ function pollPad(t){let pads;try{pads=navigator.getGamepads?.()}catch{}let gp=pa
 function portMusicRoom(){
  if(mode!=='station')return null;
  const place=storyBackdrop||lastPortTab||'',location=place.toLowerCase();
+ if(lastPortTab==='captain')return 'bar';
  if(/bar|booth|afterwatch|private-number|noodle|pub|lounge|supper|canteen/.test(location))return 'bar';
  if(/market|trader/.test(location))return 'market';
  if(/hang[ae]r|ships|outfit|shop|dealer|apron|handover|flight.deck/.test(location))return 'hangar';
