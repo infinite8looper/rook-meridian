@@ -35,6 +35,7 @@ function recoveryStep(i,units){
 function recoveryCall(key){say(recoveryRadio[key],'Lane control',2)}
 function contractCourseTarget(){
  const e=obj();if(!e)return null;
+ if(p.mission?.strike&&(e.strikeBearing||e.strikeRole==='approach'||step()?.kind==='dock'&&hasFixedBerth(e)))return e;
  if(p.mission?.courier&&(e.courierRelay||e.destination||step()?.courierReceipt&&hasFixedBerth(e)))return e;
  if(e.bountyFix||e.recoveryLog||e.recoveryFix)return e;
  return p.mission?.recovery?.phase==='return'&&p.mission.system===p.system&&hasFixedBerth(e)?e:null;

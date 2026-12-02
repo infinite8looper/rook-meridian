@@ -22407,6 +22407,295 @@
     "scene": "field-survey"
   },
   {
+    "key": "Lane control\nThe last crew left a listening buoy outside the freight lane. Read its bearing before you go looking for the guns.",
+    "line": "The last crew left a listening buoy outside the freight lane. Read its bearing before you go looking for the guns.",
+    "speaker": "Lane control",
+    "text": "The last crew left a listening buoy outside the freight lane. Read its bearing before you go looking for the guns.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Merrit Fenn\nThat pump still has a night shift. My launch is tied up under the loading deck. Take those guns off us and I can bring everybody home.",
+    "line": "That pump still has a night shift. My launch is tied up under the loading deck. Take those guns off us and I can bring everybody home.",
+    "speaker": "Merrit Fenn",
+    "text": "That pump still has a night shift. My launch is tied up under the loading deck. Take those guns off us and I can bring everybody home.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nThere are two gun platforms around the depot. The demolition pilot has one heavy rack. Clear him a run and watch for the depot fighters.",
+    "line": "There are two gun platforms around the depot. The demolition pilot has one heavy rack. Clear him a run and watch for the depot fighters.",
+    "speaker": "Lane control",
+    "text": "There are two gun platforms around the depot. The demolition pilot has one heavy rack. Clear him a run and watch for the depot fighters.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Voss\nI signed the first order that sent freight down this route. If those warnings reached our office, the families deserve to know. Bring back the original recorder.",
+    "line": "I signed the first order that sent freight down this route. If those warnings reached our office, the families deserve to know. Bring back the original recorder.",
+    "speaker": "Voss",
+    "text": "I signed the first order that sent freight down this route. If those warnings reached our office, the families deserve to know. Bring back the original recorder.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Merrit Fenn\nThe port battery is silent. I can undog the launch when you are alongside. Call me on the crew channel.",
+    "line": "The port battery is silent. I can undog the launch when you are alongside. Call me on the crew channel.",
+    "speaker": "Merrit Fenn",
+    "text": "The port battery is silent. I can undog the launch when you are alongside. Call me on the crew channel.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Merrit Fenn\nI have the shift on the benches. Come within hailing distance before we leave cover.",
+    "line": "I have the shift on the benches. Come within hailing distance before we leave cover.",
+    "speaker": "Merrit Fenn",
+    "text": "I have the shift on the benches. Come within hailing distance before we leave cover.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nKiln has the depot in sight. Scan the armored spine to send them the final aim point. We do not want that torpedo hitting the pump lines.",
+    "line": "Kiln has the depot in sight. Scan the armored spine to send them the final aim point. We do not want that torpedo hitting the pump lines.",
+    "speaker": "Lane control",
+    "text": "Kiln has the depot in sight. Scan the armored spine to send them the final aim point. We do not want that torpedo hitting the pump lines.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Voss\nThere is the acknowledgment. We had their distress call eleven minutes before the raid. I will give the families a copy with my signature on it.",
+    "line": "There is the acknowledgment. We had their distress call eleven minutes before the raid. I will give the families a copy with my signature on it.",
+    "speaker": "Voss",
+    "text": "There is the acknowledgment. We had their distress call eleven minutes before the raid. I will give the families a copy with my signature on it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nA fighter pair has come off the far side of the installation. They are crossing the battery line now.",
+    "line": "A fighter pair has come off the far side of the installation. They are crossing the battery line now.",
+    "speaker": "Lane control",
+    "text": "A fighter pair has come off the far side of the installation. They are crossing the battery line now.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Merrit Fenn\nLast hand is in. I have cut the moorings. Stay with us until we are clear of the pump.",
+    "line": "Last hand is in. I have cut the moorings. Stay with us until we are clear of the pump.",
+    "speaker": "Merrit Fenn",
+    "text": "Last hand is in. I have cut the moorings. Stay with us until we are clear of the pump.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nThe batteries are dark. Demolition flight, take your approach. Everyone else clear the line.",
+    "line": "The batteries are dark. Demolition flight, take your approach. Everyone else clear the line.",
+    "speaker": "Lane control",
+    "text": "The batteries are dark. Demolition flight, take your approach. Everyone else clear the line.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Voss\nThe transmitter is quiet. You can read the archive now. Scan its register to release the recorder.",
+    "line": "The transmitter is quiet. You can read the archive now. Scan its register to release the recorder.",
+    "speaker": "Voss",
+    "text": "The transmitter is quiet. You can read the archive now. Scan its register to release the recorder.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nThe depot has broken apart. I still have fighter returns. Check the approaches.",
+    "line": "The depot has broken apart. I still have fighter returns. Check the approaches.",
+    "speaker": "Lane control",
+    "text": "The depot has broken apart. I still have fighter returns. Check the approaches.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nThe tanks have split from the gallery. No other drives moving. Hold while I check the scope.",
+    "line": "The tanks have split from the gallery. No other drives moving. Hold while I check the scope.",
+    "speaker": "Lane control",
+    "text": "The tanks have split from the gallery. No other drives moving. Hold while I check the scope.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Lane control\nAll contacts accounted for. I have released the route and authorised your fee.",
+    "line": "All contacts accounted for. I have released the route and authorised your fee.",
+    "speaker": "Lane control",
+    "text": "All contacts accounted for. I have released the route and authorised your fee.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Merrit Fenn\nEvery seat is filled. Even got the yard cat into a tool bag. We have your ship in sight. Thank you.",
+    "line": "Every seat is filled. Even got the yard cat into a tool bag. We have your ship in sight. Thank you.",
+    "speaker": "Merrit Fenn",
+    "text": "Every seat is filled. Even got the yard cat into a tool bag. We have your ship in sight. Thank you.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-strike"
+  },
+  {
+    "key": "Voss\nThat is the original flight book. Bring it back to the port that issued your commission. I will enter it under my own name.",
+    "line": "That is the original flight book. Bring it back to the port that issued your commission. I will enter it under my own name.",
+    "speaker": "Voss",
+    "text": "That is the original flight book. Bring it back to the port that issued your commission. I will enter it under my own name.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-strike"
+  },
+  {
     "key": "Lane control\nYour packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
     "line": "Your packet is on the loading tender. Hail the crew for release and tractor the sealed case aboard.",
     "speaker": "Lane control",

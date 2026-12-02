@@ -4,13 +4,21 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 independent installation strikes
+
+The former board job spawned a single platform ahead of the ship. All three rank-five offers now begin with a buoy, a second flight to a defended installation, and a different job beyond the gunfight. Fenn’s shift launch must leave the pump under cover. Kiln carries a physical torpedo against the armored depot. Voss receives the original archive recorder at the issuing port. The depot breaks into two moving pressure galleries. Each gallery has its own collision mesh. Cleared sites survive on the pilot’s local chart. Older accepted single-platform offers retain their terms.
+
+Three Chrome flights from Waystation Nine earned fees of 6,450 credits for the evacuation, 7,000 for the depot and 7,400 for the archive, plus separate combat awards. In the touch-only rescue a Waylark engaged four targets, spent a shield battery, hailed Fenn and joined formation. The recorder flew home through two lane legs. The WebGL siege reloaded after the opening shots. These tests used an accelerated clock. The footage and the three Rook flights establish the encounter sequence. Native-speed balance, normal-speed cinematic review and physical handset play remain open.
+
+Next audit **Time trial**. All three board titles currently share the Courier Circuit gate course. Compare their route, flight decisions and consequences with the original races and keep the campaign race separate. Five of twelve board templates remain on this audit. The full campaign event ledger, mobile cockpit control inventory, world scale, voice listening and visual fidelity work remain active. [Installation flight guide](../README.md#installation-strikes) · [Work tracker](TASKS.md)
+
 ## December 1 bonded couriers
 
 The three rank-one Courier offers now load a real case from the dispatch lighter’s articulated rack. The pilot hails for release, tractors the case, crosses a system boundary, completes the receiving field task and brings the original to the named desk. The target glass offers the relevant touch action. On the medical job the sailing lamp opens the cargo waybill.
 
 Chrome flew the three cases from Waystation Nine in Meridian to Amber Harbor Station in Cinder Reach. Merrit Fenn paid 2,850 credits for the matched weighbill, Orla Pike paid 2,750 for the stamped roster, and Voss paid 2,550 for the accredited deposition. The medical run used an 844 × 390 emulated phone. It took 32.45 simulated seconds from the formation stamp to the receiving approach against a 72-second sailing window. Separate flights missed the sailing, transmitted to a false witness, and returned to the issuer with the cargo still aboard. A separate 390 × 844 run found the sailing clock 197 CSS pixels beyond the left edge. The switch now moves from the port panel onto the center glass in portrait. The pilot touched it after rotating twice and returning from chase view, read the waybill and delivered the roster. These flights used an accelerated clock. An atlas check found all 176 directed exits and checked loading clearance at all 199 fixed berths.
 
-Continue the independent-contract audit with **Installation strike**. Six of twelve templates still need this depth review. The uncompressed campaign comparison, original-scale route timing, physical iOS and Android flights, and the remaining switch-by-switch cockpit audit are open. [Courier flight guide and screenshots](../README.md#courier-contracts) · [Work tracker](TASKS.md)
+The uncompressed campaign comparison, original-scale route timing, physical iOS and Android flights, and the remaining switch-by-switch cockpit audit are open. [Courier flight guide and screenshots](../README.md#courier-contracts) · [Work tracker](TASKS.md)
 
 ## December 1 independent escorts
 

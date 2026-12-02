@@ -18,7 +18,8 @@
 - [x] Replace the sixteen-second board escort with destination-bound freighters, shared lane travel, an ambush, regrouping, crew radio and physical docking. Verify the clinic tender and the two-ship convoy in a browser.
 - [x] Make all 36 contract titles reachable on the job board. The card position previously prevented entire variants from appearing.
 - [x] Rebuild all three Courier offers around a physical loading cradle, a numbered bonded case, cross-system travel, a distinct field task and a signed receipt. Verify wrong-port, false-witness and missed-sailing outcomes.
-- [ ] Audit investigation, travel, encounter variety and consequences in the other six job templates. Start with Installation strike. Compare the duration of individual legs and decisions with the reference flights.
+- [x] Rebuild Installation strike around a listening buoy, two articulated gun platforms, an incoming fighter pair and three distinct outcomes. Verify the civilian evacuation, bomber pass and archive delivery in Chrome. Preserve the cleared site across saves.
+- [ ] Audit investigation, travel, encounter variety and consequences in the other five job templates. Start with Time trial. Compare the duration of individual legs and decisions with the reference flights.
 
 ## Mobile flight
 

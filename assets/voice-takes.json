@@ -14328,5 +14328,175 @@
     "text": "The launch has cast off. I have to keep the night shift on until the next sailing.",
     "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
     "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "d26286b3809b8544fa23.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3529672371,
+    "speaker": "Lane control",
+    "text": "The last crew left a listening buoy outside the freight lane. Read its bearing before you go looking for the guns.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "7579e1131fff4a119249.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1970921747,
+    "speaker": "Lane control",
+    "text": "There are two gun platforms around the depot. The demolition pilot has one heavy rack. Clear him a run and watch for the depot fighters.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "8ebde6854d22bcedd230.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2394809989,
+    "speaker": "Lane control",
+    "text": "A fighter pair has come off the far side of the installation. They are crossing the battery line now.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "f4a31b47467184c384a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4104330055,
+    "speaker": "Lane control",
+    "text": "The batteries are dark. Demolition flight, take your approach. Everyone else clear the line.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "7e141eaf8e255928266b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2115247791,
+    "speaker": "Lane control",
+    "text": "The depot has broken apart. I still have fighter returns. Check the approaches.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "9a34be1f8aa57c6fc959.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2587147807,
+    "speaker": "Lane control",
+    "text": "All contacts accounted for. I have released the route and authorised your fee.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "47f6ddbec8f54d9a6fe7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1207360958,
+    "speaker": "Merrit Fenn",
+    "text": "That pump still has a night shift. My launch is tied up under the loading deck. Take those guns off us and I can bring everybody home.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "85fb2f849812b1fb35aa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2247831428,
+    "speaker": "Merrit Fenn",
+    "text": "Last hand is in. I have cut the moorings. Stay with us until we are clear of the pump.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "fc150d7197fbe35e8053.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4229238129,
+    "speaker": "Merrit Fenn",
+    "text": "Every seat is filled. Even got the yard cat into a tool bag. We have your ship in sight. Thank you.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "d4d89d82b638e1246151.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3570965890,
+    "speaker": "Voss",
+    "text": "I signed the first order that sent freight down this route. If those warnings reached our office, the families deserve to know. Bring back the original recorder.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "3fe969ae6409ed48c2f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1072261550,
+    "speaker": "Voss",
+    "text": "The transmitter is quiet. You can read the archive now. Scan its register to release the recorder.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "495d320a3d598f73af3f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1230844426,
+    "speaker": "Voss",
+    "text": "That is the original flight book. Bring it back to the port that issued your commission. I will enter it under my own name.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "3b5d00510762a2282a93.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 995950673,
+    "speaker": "Lane control",
+    "text": "Kiln has the depot in sight. Scan the armored spine to send them the final aim point. We do not want that torpedo hitting the pump lines.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "8c92f0ab84f01b751adf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2358440107,
+    "speaker": "Merrit Fenn",
+    "text": "The port battery is silent. I can undog the launch when you are alongside. Call me on the crew channel.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "aa5eef64fbe4cd468f1e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2858348388,
+    "speaker": "Merrit Fenn",
+    "text": "I have the shift on the benches. Come within hailing distance before we leave cover.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "a36d80b7fa2391d3621e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2741862583,
+    "speaker": "Voss",
+    "text": "There is the acknowledgment. We had their distress call eleven minutes before the raid. I will give the families a copy with my signature on it.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "4432ccf6d90c4538d887.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1144179958,
+    "speaker": "Lane control",
+    "text": "The tanks have split from the gallery. No other drives moving. Hold while I check the scope.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   }
 }

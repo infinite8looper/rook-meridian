@@ -52,6 +52,10 @@ function berthFrame(port){
 }
 function navigationPoint(e){
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
+ if(e.strikeCore){
+  const outward=V.sub(flight.pos,e.pos),axis=V.len(outward)>.001?V.unit(outward):[0,1,0];
+  return V.add(e.pos,V.mul(axis,strikeRadius(e)+90));
+ }
  if(e.channelLamp)return V.add(e.pos,[0,70,0]);
  if(hasFixedBerth(e))return berthFrame(e).exit;
  // Legacy campaign carriers receive ships above their advertised hull radius.

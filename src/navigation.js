@@ -136,6 +136,9 @@ function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const
  return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
+ if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];
+ if(e.strikeBearing||e.strikeCore)return ['sensorcmd:KeyO',e.strikeBearing?'Read bearing':'Scan installation',locked||d>550];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
   return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||d>fieldRange(e)||!!e.salvaged||clamped];
@@ -363,7 +366,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.surveySite||e.surveyRecorder){
+  if(e.strikeCore||e.strikeRole&&e.yardBattery){
+   skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));
+  }else if(e.surveySite||e.surveyRecorder){
    skirt(e.pos,e.scale*3.5,(from,axis,limit)=>surveyRayContact(e,from,axis,limit),sweep=>surveyHardwareContact(e,sweep.mesh));
   }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
@@ -430,7 +435,7 @@ function updateFormationLane(dt){
 
 
 function plotLocalCourse(destination){
- if(mode!=='flight'||transit||warp||!destination||destination.dead||!['station','planet','gate','hole','beacon','wreck','waypoint'].includes(destination.kind)||!chartContactVisible(destination))return false;
+ if(mode!=='flight'||transit||warp||!destination||destination.dead||!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)||!chartContactVisible(destination))return false;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[]};return advanceLocalCourse();
 }
 function advanceLocalCourse(){

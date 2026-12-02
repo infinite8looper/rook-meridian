@@ -99,6 +99,22 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Installation strikes
+
+At pilot rank 5, look for **Installation strike** at Dispatch. The board charts a route to the listening buoy. Use **Controls → Nav → Plot strike course**, scan the buoy within 550 m, then plot the bearing it gives you. Two gun platforms cover the installation. The fighter pair on the far side can break patrol and attack your support ship.
+
+| Offer | What to do after silencing the platforms |
+| --- | --- |
+| Silence the battery | Keep the occupied pump intact. Hail Merrit Fenn’s launch within 700 m to release the moorings, then cover its departure. Formation helps you stay with the crew. |
+| Clear the siege | Approach within 550 m and use **Designate depot** on the target display. Kiln flight carries the torpedo. Protect the bomber through its run and clear the remaining fighters. **Return to flight** leaves the demolition camera. |
+| Gun platform | Scan the surviving signal archive to release its recorder. Tractor it into one free hold unit and return to the commissioning port. At Dispatch, compare the distress call, office acknowledgment and first impact, then file the original with Voss. |
+
+![Kiln flight’s exterior camera watching the armored depot break apart after the torpedo lands](docs/screenshots/strike-demolition.webp)
+
+The fee reflects the assignment and distance. After the job, the surviving installation or depot wreckage remains on the local chart. You can plot a return course and scan it again.
+
+![Waylark cockpit in formation with Merrit Fenn’s shift launch as it leaves the pumping station](docs/screenshots/strike-crew.webp)
+
 ## Courier contracts
 
 Leave one unit free in your hold. At the issuing port, accept a courier job from **Dispatch**. Approach the marked lighter and tap **Request case release** on the target display. Watch the clamps open. Select the numbered case and tap **Tractor target** when it is in range. **Controls → Nav → Plot courier course** guides you to the border. Dock with the marked gate or jump hole, then plot the onward leg.
@@ -164,7 +180,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,373 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,390 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

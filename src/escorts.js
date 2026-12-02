@@ -1,8 +1,9 @@
 'use strict';
 function escortState(){const m=p.mission;if(!m)return {health:150,progress:0};const key=m.step+':'+m.n;if(m.escortState?.key!==key)m.escortState={key,health:150,progress:0};return m.escortState}
 function rememberEscort(e){if(!e.mission||step()?.kind!=='escort')return;Object.assign(escortState(),{health:e.health,progress:e.progress})}
-function damageEscort(e,damage){if(!e||e.dead||e.docked||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
+function damageEscort(e,damage){if(!e||e.dead||e.docked||!world.includes(e))return false;e.health=Math.max(0,e.health-damage);if(e.strikeRole==='support'){(p.mission.strike.ships.support??={}).health=e.health}else if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);soundAt('explosion',e.pos,{size:45});
+ if(e.strikeRole==='support'){failContract(e.name+' was lost before clearance.');return true}
  if(e.courierRole){failContract('The courier service lost a ship assigned to the transfer.');return true}
  if(e.boardHauler||e.boardTender){failContract('The escorted freighter was destroyed.');return true}
  if(e.patrolRole){patrolLoss(e);return true}

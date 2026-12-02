@@ -3687,3 +3687,63 @@ test('destroying a courier case fails the job and an older accepted dock-only co
  const money=p.credits;buildStage(false);dockAt(escortOrigin(home.name))`);
  assert.ok(run('!p.mission&&p.contracts===1&&p.credits===money+1800'));
 });
+
+function acceptStrike(run,variant){
+ run(`mountViewer=()=>{};AudioDeck.unlock=()=>{};const home=world.find(e=>e.kind==='station');p.port=home.name;mode='station';p.credits=70000;
+ let offer;for(boardSeed=0;!offer&&boardSeed<900;boardSeed++)offer=jobs().find(j=>j.kind==='Installation strike'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();
+ const state=()=>p.mission?.strike,near=e=>{flight.pos=V.add(e.pos,[0,0,-100]);focusId=e.id};
+ const atSite=()=>{near(obj());scanTarget();near(obj());updateStrike(.05)};
+ const destroy=role=>{const e=strikeActor(role);hurt(e,10000,10000,'laser')};
+ const restore=()=>{save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight()};`);
+}
+
+test('strike route requires a bearing, both batteries and safe passage of the occupied shift launch',()=>{
+ const run=game(true);acceptStrike(run,0);
+ run('const credit=p.credits;scanTarget();');assert.ok(run("state().phase==='bearing'&&!strikeActor('west')&&dist(obj().pos,flight.pos)>5000"));
+ run("atSite();const hp=strikeActor('east').health;hurt(strikeActor('east'),19,80,'laser');damageEscort(strikeActor('support'),22);const after=strikeActor('east').health;destroy('west');restore()");
+ assert.ok(run("state().screen&&after<hp&&strikeActor('east').health===after&&!strikeActor('west')&&strikeActor('support').health===223&&world.filter(e=>e.strikeRole==='lead').length===1"));
+ run("destroy('east');destroy('lead');destroy('wing');near(strikeActor('support'));hail();updateStrike(34);");
+ assert.ok(run("!!p.mission&&strikeActor('support').pos[2]>state().sites[1][2]+2000"));
+ run("near(strikeActor('support'));for(let i=0;i<121;i++){near(strikeActor('support'));updateStrike(.1)}");
+ assert.ok(run("!p.mission&&p.contracts===1&&p.credits>=credit+offer.reward&&world.some(e=>e.kind==='traffic'&&e.name==='Keel shift launch'&&!e.mission)"));
+});
+
+test('an armored depot requires the demolition flight and retains a launched torpedo across reload',()=>{
+ const run=game(true);acceptStrike(run,1);
+ run("atSite();const core=strikeActor('core');strikeImpact(core,9999);destroy('west');destroy('east');destroy('lead');destroy('wing');");
+ assert.ok(run("!core.dead&&!state().destroyed&&!!p.mission"));
+ run("near(strikeActor('core'));scanTarget();for(let i=0;i<1200&&!bolts.some(b=>b.strikeTorpedo);i++)updateStrike(.05);const shot=bolts.find(b=>b.strikeTorpedo);updateProjectile(shot,.15);const before=shot.pos.slice();restore();");
+ assert.ok(run("bolts.filter(b=>b.strikeTorpedo).length===1&&dist(bolts.find(b=>b.strikeTorpedo).pos,before)<.001"));
+ run("const inbound=bolts.find(b=>b.strikeTorpedo);for(let i=0;i<200&&!state().destroyed;i++)updateProjectile(inbound,.05);");
+ assert.ok(run("state().destroyed&&p.mission&&!strikeActor('core')&&strikeCameraActive()"));
+ run(`const remnant=world.find(e=>e.strikeResult);
+ const fragments=()=>{const pieces=[];visitStrikeCore(remnant,(key,mesh,pos,basis)=>pieces.push({mesh,pos,basis}));return pieces};
+ const initial=fragments();updateStrike(2);const later=fragments();
+ const damaged=weaponRayContact(V.add(later[0].pos,[0,140,0]),[0,-1,0],remnant,300);
+ const opening=weaponRayContact(V.add(remnant.pos,[0,140,0]),[0,-1,0],remnant,300);`);
+ assert.ok(run('dist(initial[0].pos,later[0].pos)>5&&dist(later[1].pos,later[0].pos)>dist(initial[1].pos,initial[0].pos)&&!!damaged&&!opening'));
+ run('leaveFlightBroadcast()');assert.ok(run('!strikeCameraActive()&&state().manualCamera'));
+ run('updateStrike(6.1);restore()');assert.ok(run('!p.mission&&p.contracts===1&&p.strikeSites.length===1&&world.filter(e=>e.strikeResult&&e.variant===3).length===1'));
+ run("const wreck=world.find(e=>e.strikeResult);near(wreck);scanTarget()");
+ assert.ok(run("chartContactVisible(wreck)&&plotLocalCourse(wreck)&&dist(navigationPoint(wreck),wreck.pos)>strikeRadius(wreck)"));
+});
+
+test('the archive releases a single destructible recorder and only the commissioning port pays for it',()=>{
+ const run=game(true);acceptStrike(run,2);
+ run("atSite();near(strikeActor('core'));scanTarget();");assert.ok(run("!state().released&&!strikeActor('book')"));
+ run("destroy('west');destroy('east');near(strikeActor('core'));scanTarget();scanTarget();strikeImpact(strikeActor('book'),13);restore()");
+ assert.ok(run("world.filter(e=>e.strikeEvidence).length===1&&strikeActor('book').health===29"));
+ run("near(strikeActor('book'));p.cargo={grain:holdSize()};collect(true);");
+ assert.ok(run("!state().book&&!!strikeActor('book')"));
+ run("p.cargo={};collect(true);destroy('lead');destroy('wing');updateStrike(.05);restore();const fee=p.credits;const other=world.find(e=>e.kind==='planet'&&e.name!==home.name);dockAt(other)");
+ assert.ok(run("step().kind==='dock'&&state().book&&load()===1&&!p.contracts&&p.credits===fee"));
+ run("launch();finishApproach();dockAt(escortOrigin(home.name))");assert.ok(run('strikeReceiptReady()&&load()===1&&p.credits===fee'));run("doAction('strikereceipt');doAction('strikereceipt')");assert.ok(run('!load()&&!p.mission&&p.contracts===1&&p.credits===fee+offer.reward'));
+});
+
+test('occupied infrastructure, a lost relief ship, and withdrawing from an active strike have consequences',()=>{
+ for(const [variant,action] of [[0,"strikeImpact(strikeActor('core'),999)"],[1,"damageEscort(strikeActor('support'),999)"],[2,"arrive(sys().links[0])"]]){
+  const run=game();acceptStrike(run,variant);run('atSite();'+action);
+  assert.ok(run("!p.mission&&!p.contracts&&!load()&&p.log.some(s=>s.includes('Contract failed'))"));
+ }
+});

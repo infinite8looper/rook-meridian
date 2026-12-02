@@ -26,7 +26,7 @@ function contractFlightSites(issuer,seed,count){
   .sort((a,b)=>dist(origin.pos,b.pos)-dist(origin.pos,a.pos));
  const exit=exits[Math.floor(rand()*Math.min(exits.length,3))];
  let heading=exit?Math.atan2(exit.pos[0]-origin.pos[0],exit.pos[2]-origin.pos[2]):rand()*Math.PI*2;
- const solids=world.filter(e=>['planet','station','gate','rock','lane'].includes(e.kind));
+ const solids=world.filter(e=>['planet','station','gate','rock','lane','installation'].includes(e.kind));
  const sites=[];let start=exit?.pos||origin.pos;
  for(let i=0;i<count;i++){
   const range=(sites.length?8500:exit?11500:18500)+rand()*4500,pitch=(rand()-.5)*.4;
@@ -45,13 +45,17 @@ function contractFlightSites(issuer,seed,count){
 
 function bountyBrief(def){
  const sites=bountyLayout(def);if(!sites)return '';
- const home=world.find(e=>e.name===def.issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
+ const detail=def.employer+' · '+def.targetFaction+' · '+sites.length+' contact '+(sites.length===1?'sector':'sectors');
+ return contractRouteBrief(def.issuer,sites,def.steps.at(-1).site,detail);
+}
+function contractRouteBrief(issuer,sites,destination,detail){
+ const home=world.find(e=>e.name===issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
  const route=[home.pos,...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
  const km=route.slice(1).reduce((meters,pos,i)=>meters+dist(route[i],pos),0)/1000;
- return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound intercept route" data-bounty-route="'+
+ return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound contract route" data-bounty-route="'+
   JSON.stringify(route.map(pos=>[pos[0],pos[2]]))+'" data-sites="'+sites.length+'"></canvas><figcaption>'+
-  esc(home.name)+' → '+esc(def.steps.at(-1).site)+' · '+km.toFixed(1)+' km · '+(entries.length?entries.length+' lane '+(entries.length===1?'leg':'legs'):'open space')+
-  '</figcaption></figure><p class="small">'+esc(def.employer)+' · '+esc(def.targetFaction)+' · '+sites.length+' contact '+(sites.length===1?'sector':'sectors')+'</p>';
+  esc(home.name)+' → '+esc(destination)+' · '+km.toFixed(1)+' km · '+(entries.length?entries.length+' lane '+(entries.length===1?'leg':'legs'):'open space')+
+  '</figcaption></figure><p class="small">'+esc(detail)+'</p>';
 }
 
 function paintBountyCharts(){
