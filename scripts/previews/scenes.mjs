@@ -4,6 +4,7 @@ const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ 'foundry-orbital-approach':{kind:'custody',shot:'foundry'},
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},
  'slate-bay-three':{kind:'custody',shot:'berth'},

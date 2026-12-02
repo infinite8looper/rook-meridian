@@ -1,4 +1,14 @@
 function custodyPreview(shot,mission,pointShip){
+ if(shot==='foundry'){
+  p=newPilot('free');spawnLocal();enterFlight();
+  const entry=world.find(e=>e.laneRoute==='Fort Bush → Pittsburgh'&&e.laneForward);
+  const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos));
+  flight.view='cockpit';flight.pos=V.sub(entry.pos,V.mul(axis,65));pointShip(axis);
+  focusId=laneRoutePort('Pittsburgh').id;transitStart(entry);
+  for(let i=0;i<4500&&transit&&dist(flight.pos,exit.pos)>230;i++)updateFlight(1/120);
+  if(!transit||entry.gridRings.length!==7)throw Error('Foundry landing corridor missing');
+  return ()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }
  const handoff=['berth','trolley','unload','receipt'].includes(shot);
  mission(1,handoff?'ashbyHandoff':'kind',handoff?true:'custody');
  Object.assign(p.mission,{ashbyRevision:9,prisoner:true,wardRelieved:handoff});

@@ -86,7 +86,12 @@ class SpaceRenderer{
    if(mode==1){vec3 l=normalize(loc);vec2 uv=vec2(atan(l.x,l.z)/6.283185+.5,.5-asin(clamp(l.y,-1.,1.))/3.14159);vec3 base=mix(tint,planetSample(uv),hasTex);float nearSurface=1.-smoothstep(.18,1.9,length(fromEye)/max(surfaceRadius,1.));
      if(nearSurface>0.&&hasRelief>0.)base=lowOrbit(base,l,nearSurface);
      float rim=pow(1.-clamp(dot(nn,view),0.,1.),3.0);
-     result=base*(.11+.99*max(0.,nd))+vec3(.25,.58,1.)*rim*(.25+.75*max(nd,0.));}
+     vec3 haze=vec3(.25,.58,1.);
+     if(surfaceType==1)haze=vec3(.47,.72,.88);
+     if(surfaceType==2)haze=vec3(.91,.54,.29);
+     if(surfaceType==3)haze=vec3(.52,.23,.12);
+     if(surfaceType==4)haze=mix(vec3(.6,.58,.52),base,.38);
+     result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));}
    else if(mode==2){result=tint;}
    else if(mode==11){
     // Diffuse fabric and skin under the receiving deck work lights.

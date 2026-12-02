@@ -22,8 +22,8 @@ function berthFrame(port){
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
  if(planet){
-  const axis=V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
-  basis=lookAt([0,0,0],axis).basis;mouthRadius=body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
+  const axis=port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
+  basis=lookAt([0,0,0],axis).basis;mouthRadius=port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
  }else if(port.yardGantry){
   basis=[rotation[2],rotation[1],V.mul(rotation[0],-1)];
   origin=mountToWorld([0,.18,.98],port.pos,rotation,port.scale);

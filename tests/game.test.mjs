@@ -1690,6 +1690,23 @@ test('Ward answers the convoy and resumes his return lane after a pilot save',()
  assert.ok(run('getE(restored.npcLane.exit)===custodyLane(1,0)&&getE(restored.routeDestination).name==="Pittsburgh"'));
 });
 
+test('Foundry has a continuous seven-ring return and its surveyed landing ring after the opening convoy',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();
+ const old=laneRoutePort('Pittsburgh').pos.slice(),route='Fort Bush → Pittsburgh',entries=()=>world.filter(e=>e.laneRoute===route&&e.laneForward);
+ const ambush=entries().length===2&&!entries()[0].gridRings;
+ p.chapter=1;p.rank=3;p.port='Manhattan';startMission('story',1);
+ const planet=laneRoutePort('Pittsburgh'),entry=entries()[0],rings=entry.gridRings.map(getE),b=berthFrame(planet);
+ const exact=dist(b.mouth,slateSurveyPoint(50655,0,-77595))<.01&&dist(planet.pos,old)>50000&&planet.r===1500;
+ const intervals=rings.slice(1).map((e,i)=>dist(e.pos,rings[i].pos));
+ const reverse=coupledExit(rings[6],V.unit(V.sub(rings[0].pos,rings[6].pos)))===entry;
+ const a=escortLaneExit(1),atJuniper=custodyLane(1,0);
+ const pilot={pos:a.pos.slice(),name:'Ellis Ward',routeLaneUsed:[a.id,atJuniper.id]};
+ pilot.pos=atJuniper.pos.slice();const onward=npcRouteLane(pilot,planet)===entry;
+ p=newPilot('free');spawnLocal();const independent=entries()[0]?.gridRings?.length===7;`);
+ assert.ok(run('ambush&&exact&&reverse&&onward&&independent&&intervals.length===6&&intervals.every(d=>Math.abs(7500-d)<2)'));
+});
+
 test('leaving the carrier clearance sphere fails the handoff and reloads the lane-exit checkpoint',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=1;p.system='New York';p.port=null;

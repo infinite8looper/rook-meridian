@@ -29,6 +29,11 @@ function placeJuniperPorts(){
  if(p.system!=='New York'||!p.juniperGrid)return;
  laneRoutePort('Fort Bush').pos=meridianPoint(39443,-17476);
  if(p.slateSurvey)receivingShip().pos=slateSurveyPoint(48523,50,6690);
+ if(p.foundryReturnSurvey){
+  const planet=laneRoutePort('Pittsburgh');
+  planet.pos=slateSurveyPoint(52238,0,-78213);planet.r=planet.scale=1500;planet.texture='desert';
+  planet.landingRing=slateSurveyPoint(50655,0,-77595);
+ }
  const gate=laneRoutePort('gate:Colorado');gate.pos=meridianPoint(20439,-48472);
  if(p.slot!=='classic'||p.chapter>0)placedVigilant();
 }
@@ -43,6 +48,7 @@ function placedVigilant(){
 }
 function juniperLanePath(route){
  if(!p.juniperGrid||p.system!=='New York')return null;
+ if(p.foundryReturnSurvey&&route==='Fort Bush → Pittsburgh')return [slateSurveyPoint(8145,0,-53071),slateSurveyPoint(47207,0,-75413)];
  if(p.slateSurvey&&route===prisonerLanes[1])return [slateSurveyPoint(5929,0,-49085),slateSurveyPoint(46237,0,5058)];
  if(route===juniperRoutes[0])return [meridianPoint(5003,2935),meridianPoint(36804,-16939)];
  if(route===juniperRoutes[1])return [meridianPoint(22107,-45430),meridianPoint(36898,-19330)];
