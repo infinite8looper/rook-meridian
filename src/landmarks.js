@@ -449,60 +449,88 @@
     return m;
   }
 
+  // Local origin is the middle of one three-bay section. The very same section
+  // survives the blast, so its bridge, furnace and pipes stay on the right half.
+  function depotSection(side,broken=false){
+    const m=mesh(),iron='#3c4a50',rail='#788481',copper='#a46a50',lamp=broken?iron:ice;
+    const glow=broken?0:.62;
+    function rib(x,w,h){
+      return [[-w+.09,-h],[-w,-h+.08],[-w,h-.08],[-w+.09,h],[w-.09,h],[w,h-.08],[w,-h+.08],[w-.09,-h]].map(([z,y])=>[x,y,z]);
+    }
+    const shell=rib(-.84,.53,.23),end=rib(.84,.53,.23);
+    join(m,shell,end,iron);cap(m,shell,steel,0,[0,0,0]);cap(m,end,steel,0,[0,0,0]);
+    for(const x of [-.56,0,.56]){
+      join(m,rib(x-.22,.54,.24),rib(x+.22,.54,.24),steel);
+      box(m,[x,.255,0],[.47,.05,1.04],rail);
+      tube(m,[x,-.18,0],[x,-.64,0],.285,.206,charcoal,16);
+      tube(m,[x,-.64,0],[x,-.83,0],.206,.095,iron,16);
+      tube(m,[x,-.56,0],[x,-.59,0],.225,.22,rail,16);
+      for(const sign of [-1,1]){
+        const z=sign*.545;
+        box(m,[x,.015,z],[.41,.244,.027],dark);
+        for(let k=0;k<4;k++)box(m,[x,-.073+.044*k,z+sign*.019],[.35,.027,.018],shade(rail,.69+.07*k));
+        box(m,[x+.135,.149,z],[.07,.026,.035],lamp,glow);
+        tube(m,[x-.20,-.16,sign*.49],[x+.045,-.65,sign*.17],.023,.017,rail,6);
+      }
+    }
+    for(const sign of [-1,1]){
+      const z=sign*.32,body=side<0?copper:'#746357',x0=-.68,x1=side<0?.69:.07;
+      tube(m,[x0,.52,z],[x1,.52,z],.205,.205,body,24);
+      for(const [x,d] of [[x0,-1],[x1,1]]){
+        tube(m,[x,.52,z],[x+.095*d,.52,z],.205,.164,body,24);
+        tube(m,[x+.095*d,.52,z],[x+.14*d,.52,z],.164,.071,rail,24);
+        tube(m,[x+.14*d,.52,z],[x+.18*d,.52,z],.071,.055,iron,12);
+      }
+      for(let x=x0+.08;x<x1;x+=.33){
+        tube(m,[x,.52,z],[x+.029,.52,z],.214,.214,iron,24);
+        box(m,[x+.014,.322,z],[.065,.12,.35],rail);
+      }
+      tube(m,[-.83,-.17,sign*.56],[.83,-.17,sign*.56],.025,.025,copper,8);
+    }
+    if(side>0){
+      tube(m,[.48,.22,0],[.48,.98,0],.34,.22,iron,8);
+      tube(m,[.48,.88,0],[.48,.99,0],.29,.45,rail,8);
+      tube(m,[.48,.99,0],[.48,1.105,0],.449,.449,'#263e49',8,glow*.44);
+      tube(m,[.48,1.105,0],[.48,1.19,0],.465,.40,rail,8);
+      for(let i=0;i<8;i++){
+        const a=i*TAU/8,x=.48+.448*Math.cos(a),z=.448*Math.sin(a);
+        tube(m,[x,.982,z],[x,1.113,z],.017,.017,iron,6);
+      }
+      tube(m,[.48,1.18,0],[.48,1.72,0],.034,.012,steel,8);
+      for(const d of [-1,1])tube(m,[.48+d*.23,1.18,0],[.48,1.51,0],.014,.009,iron,5);
+      box(m,[.48,1.725,0],[.043,.038,.043],broken?iron:amber,glow);
+    }else{
+      // Loading derrick with two triangulated booms and a suspended grapple.
+      for(const z of [-.29,.29]){
+        tube(m,[-.63,.24,z],[-.98,1.02,z],.047,.034,iron,8);
+        tube(m,[-.11,.25,z],[-.98,1.02,z],.035,.024,rail,8);
+        tube(m,[-.98,1.02,z],[-1.38,.77,z],.036,.026,rail,8);
+        tube(m,[-.77,.60,z],[-1.38,.77,z],.022,.021,copper,6);
+      }
+      tube(m,[-1.38,.77,-.32],[-1.38,.77,.32],.043,.043,iron,10);
+      tube(m,[-1.38,.77,0],[-1.38,.15,0],.009,.009,rail,6);
+      box(m,[-1.38,.11,0],[.18,.09,.27],copper);
+    }
+    if(broken){
+      const random=grow(side<0?671:422),x=-side*.84;
+      for(let i=0;i<8;i++){
+        const z=-.43+i*.12,tip=[x-side*(.1+.19*random()),.05+.22*random(),z+.07*random()];
+        tri(m,[x,.14,z],[x,.14,z+.10],tip,rail);tri(m,tip,[x,.14,z+.10],[x,.14,z],iron);
+        tube(m,tip,[tip[0]-.07*side,tip[1]-.22,z+.1],.014,.008,i%2?copper:rail,6);
+      }
+    }
+    return m;
+  }
   function freightDepot(){
     const m=mesh();
-    // The ore hoppers hang beneath the loading gallery and pressure tanks.
-    box(m,[0,0,0],[3.6,.46,.96],steel);
-    for(let i=0;i<6;i++){
-      const x=(i-2.5)*.56;
-      box(m,[x,.27,0],[.48,.13,1.08],titanium);
-      box(m,[x,0,-.51],[.41,.23,.06],dark);
-      box(m,[x,.10,-.55],[.31,.028,.025],amber,.9);
-      tube(m,[x,-.20,0],[x,-.65,0],.30,.21,charcoal,8);
-      tube(m,[x,-.65,0],[x,-.83,0],.21,.09,steel,8);
-      tube(m,[x,-.26,.46],[x+.22,-.62,.36],.025,.025,titanium);
-    }
-    for(const z of [.32,-.32]){
-      tube(m,[-1.42,.57,z],[.68,.57,z],.22,.22,'#b16f48',14);
-      for(let i=0;i<5;i++){
-        const x=-1.31+i*.45;
-        tube(m,[x,.57,z],[x+.045,.57,z],.23,.23,dark,14);
-      }
-    }
-    box(m,[1.22,.65,.04],[.75,.73,.78],charcoal);
-    box(m,[1.18,1.06,.03],[1.02,.20,1.03],titanium);
-    box(m,[1.19,.98,-.39],[.67,.09,.03],ice,.8);
-    tube(m,[1.47,1.14,.2],[1.47,1.66,.2],.045,.016,steel);
-    box(m,[1.47,1.67,.2],[.06,.05,.06],amber,1);
-    return m;
-  }
-  function brokenDepot(side){
-    const m=mesh(),random=grow(side<0?671:422);
-    // Each pressure gallery turns around its own center of mass after the spine fractures.
-    box(m,[0,-.06,0],[1.24,.35,.92],steel);
-    for(let i=0;i<3;i++){
-      const x=(i-1)*.39,foot=[x+side*.08,-.81,.08];
-      tube(m,[x,-.21,0],foot,.23,.14,charcoal,16);
-      tube(m,foot,[foot[0]+.02,-.94,foot[2]],.14,.09,steel,14);
-      box(m,[x,.15,0],[.35,.07,.86],shade(titanium,.61+i*.06));
-      for(const z of [-.36,.36])box(m,[x,.197,z],[.06,.016,.05],charcoal);
-      for(const z of [-.465,.465]){
-        box(m,[x,0,z],[.28,.095,.015],charcoal);
-        tube(m,[x-.14,-.14,z],[x+.14,.064,z],.014,.014,titanium,5);
-      }
-    }
-    tube(m,[-.54,.38,.11],[.51,.38,.11],.16,.16,'#795644',18);
-    for(const x of [-.41,-.05,.38])tube(m,[x,.38,.11],[x+.026,.38,.11],.173,.173,dark,18);
-    for(let i=0;i<8;i++){
-      const z=-.42+i*.12,x=-side*.61,joint=[x,.08,z],tip=[x-side*(.13+.24*random()),.1+.2*random(),z+.09*random()];
-      tri(m,joint,[x,.08,z+.10],tip,shade(steel,.6+.3*random()));
-      tri(m,joint,tip,[x,.08,z+.10],charcoal);
-      const wire=[tip[0]-.12*side,tip[1]-.14-random()*.2,tip[2]+.13];
-      tube(m,tip,wire,.013,.011,i%2?'#856149':titanium,5);
-      tube(m,wire,[wire[0]-.08*side,wire[1]+.04,wire[2]+.06],.011,.008,dark,5);
+    for(const side of [-1,1]){
+      const section=depotSection(side);
+      for(let i=0;i<section.p.length;i++)m.p.push(section.p[i]+(i%3===0?side*.84:0));
+      for(const key of ['n','c','e'])for(const value of section[key])m[key].push(value);
     }
     return m;
   }
+  function brokenDepot(side){return depotSection(side,true)}
   function platform(fixedGuns=true){
     const m=mesh(),plate='#909c9f',stripe='#cf6f3d';
     // Fixed armored base and rotating weapon cradle; the turret points along +Z.

@@ -34,7 +34,9 @@
 - [x] Rebuild Border interdiction with a moving inspection queue, partial permit matches, a sealed fuel seizure, serial-verified repeaters and a two-ship surveillance exchange.
 - [ ] Compare human-played engagement times, difficulty and escape opportunities for all twelve rebuilt board families with original footage.
 - [x] Restore double-click Target Status, five contact filters and an in-flight formation list. Generate the schematic from live exterior geometry and connect scanned gun and turret positions to tracking and fitting damage.
-- [ ] Revisit Chapter One’s search between prison-ship relief and the depot. Compare the supporting-wing rendezvous, order of calls, approach distances and pilot-controlled travel with the reference flight.
+- [x] Rebuild the leg from Kestrel’s statement to the depot with a flyable recorder fix, two converging wings, an armed scout intercept, a second route into the cloud, platform clearance, a physical torpedo and persistent wreckage. [Reference and comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
+- [ ] Continue Chapter One’s outbound patrol comparison from 26:44 through Kestrel’s rescue. Measure flight distances, interruption timing, prisoner-transport attacks, Linden’s guard duty and the rescue in the starter Waylark.
+- [ ] Play the complete second sortie at normal speed with human controls to evaluate difficulty, the radio mix and the length of the return.
 
 ## Mobile flight
 

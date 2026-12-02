@@ -300,7 +300,7 @@ function sweepFlightSolids(from,to,dt=0){
  for(const e of world){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
-  const strike=e.strikeCore||e.strikeRole&&e.yardBattery,receiver=e.surveySite||e.surveyRecorder;
+  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder;
   const trial=e.trialGate!==undefined;
   if(!trial&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;

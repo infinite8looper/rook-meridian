@@ -4,7 +4,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
- if(e.strikeCore||e.strikeRole&&e.yardBattery){
+ if(hasStrikeGeometry(e)){
   const entry=raySphere(from,axis,e.pos,strikeRadius(e));if(entry===null||entry>limit)return null;
   return strikeContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
  }

@@ -49,7 +49,7 @@ function answerWard(id) {
 
 function patrolAnchor(stage) {
   const port = world.find(e => e.name === 'Pittsburgh');
-  return V.add(port.pos, stage.offset);
+  return V.add(port.pos,stage.kind==='assault'&&p.mission?.assault?.rally?depotFieldOffset:stage.offset);
 }
 
 function buildRescue(stage) {

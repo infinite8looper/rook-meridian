@@ -19,6 +19,7 @@ function custodyCameraActive(){
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
 function flightBroadcastName(){
+ if(depotCameraActive())return 'Kiln wing · torpedo camera';
  if(strikeCameraActive())return 'Kiln flight · demolition camera';
  if(sphereCameraActive())return 'Alpha flight · hypergate coupling';
  if(wagerGridCameraActive())return 'Wager race control · starting grid';
@@ -35,7 +36,8 @@ function flightBroadcastName(){
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(strikeCameraActive())p.mission.strike.manualCamera=true;
+ if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
+ else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
  else if(sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
@@ -47,6 +49,7 @@ function leaveFlightBroadcast(){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt);
+ if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);
  if(wagerGridCameraActive())return wagerGridCamera(chase);

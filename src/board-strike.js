@@ -94,15 +94,18 @@ function strikeCoreMesh(variant){
 function visitStrikeCore(e,visit){
  if(e.variant!==3){visit('strike-core-'+e.variant,strikeCoreMesh(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll));return}
  const s=p.mission?.strike;
- const age=s?.ruinKey===e.siteKey?clamp(s.time-s.blastTime,0,6):6;
+ const rally=e.siteKey===depotWreckKey&&p.mission?.assault?.rally;
+ const age=rally?clamp(rally.age-rally.blastAt,0,6):s?.ruinKey===e.siteKey?clamp(s.time-s.blastTime,0,6):6;
  const drift=(1-Math.exp(-age/2.5))/(1-Math.exp(-6/2.5));
  for(const side of [-1,1]){
-  const pos=V.add(e.pos,[side*(1.04+drift*.79)*e.scale,side*drift*.37*e.scale,side*drift*.46*e.scale]);
+  const pos=V.add(e.pos,[side*(.84+drift*.79)*e.scale,side*drift*.37*e.scale,side*drift*.46*e.scale]);
   visit('depot-fragment-'+side,Landmarks.brokenDepot(side),pos,V.basis(side*.48*drift,-side*.36*drift,side*.42*drift));
  }
 }
+function hasStrikeGeometry(e){return e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined)}
 function strikeContact(e,against){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.depot)return against(Landmarks.freightDepot(),e.pos,basis,e.scale);
  if(e.strikeCore){
   let first=null;
   visitStrikeCore(e,(_key,mesh,pos,axes)=>{
@@ -119,11 +122,17 @@ function strikeContact(e,against){
  }
  return first;
 }
-function strikeRadius(e){if(e.variant===3&&e.strikeCore)return e.scale*3.7;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
+function strikeRadius(e){if(e.depot)return contactTree(Landmarks.freightDepot()).radius*e.scale;if(e.variant===3&&e.strikeCore)return e.scale*4.3;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
 const strikeOutcomes=['Shift evacuated · civilian pump in service','Demolished · depot spine fractured','Recorder recovered · archive offline'];
 function restoreStrikeSite(record){
  return add('installation',record.name,record.pos.slice(),{strikeCore:true,strikeResult:true,siteKey:record.key,
-  variant:record.variant===1?3:record.variant,resultText:strikeOutcomes[record.variant],scale:record.variant===2?29:32,r:70});
+  variant:record.variant===1?3:record.variant,resultText:strikeOutcomes[record.variant],scale:record.scale??(record.variant===2?29:32),r:70});
+}
+function updateDepotBreakup(center,age,state){
+ const n=state.breakups||0,fractures=[[-29,-6,1],[31,9,-9],[12,-20,18]];
+ if(n>=fractures.length||age<=1+n*.85)return;
+ const at=V.add(center,fractures[n]);
+ effect3D('detonation',at,42+n*12);soundAt('explosion',at,{size:48});state.breakups=n+1;
 }
 function settleStrikeSite(s){
  const st=step(),key=st.seed+'@'+s.sites[1].map(Math.round).join(','),record={key,system:p.system,name:st.site+(s.variant===1?' wreckage':''),pos:s.sites[1].slice(),variant:s.variant};
@@ -278,13 +287,7 @@ function updateStrike(dt){
    s.nextRun=s.time+10;s.launchedAt=s.time;soundAt('missile',support.pos);
   }
  }
- if(s.destroyed){
-  const age=s.time-s.blastTime,n=s.breakups||0;
-  const fracture=[[-29,-6,1],[31,9,-9],[12,-20,18]];
-  if(n<fracture.length&&age>1+n*.85){
-   const at=V.add(s.sites[1],fracture[n]);effect3D('detonation',at,42+n*12);soundAt('explosion',at,{size:48});s.breakups=n+1;
-  }
- }
+ if(s.destroyed)updateDepotBreakup(s.sites[1],s.time-s.blastTime,s);
  if(strikeActor('lead')||strikeActor('wing'))return;
  if(s.variant===0&&s.time>=33&&s.cover>=12&&support&&dist(support.pos,flight.pos)<1300||
     s.variant===1&&s.destroyed&&s.time-s.blastTime>=6||s.variant===2&&s.book)finishStrike(s);

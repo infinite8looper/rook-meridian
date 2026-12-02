@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1164793613,
+  "record": {
+    "key": "Kiln Lead\nWe\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "line": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "speaker": "Kiln Lead",
+    "text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous",
+    "audition_seed": 1164793613
+  }
+}

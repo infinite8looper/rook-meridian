@@ -208,9 +208,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
    if(step()?.kind==='incident')throw Error('Isar operation stalled');
   }else if(stage.kind==='assault'){
-   const center=patrolAnchor(stage);flight.pos=world.find(e=>e.searchFix).pos.slice();updateLocalWorld(.1);
+   const center=patrolAnchor(stage);flight.pos=world.find(e=>e.searchFix).pos.slice();
+   for(let i=0;i<650&&p.mission.assault.approach==='signal';i++)updateLocalWorld(.1);
    flight.pos=V.add(center,[0,300,-250]);
-   for(let i=0;i<2400&&step()?.kind==='assault';i++){
+   for(let i=0;i<14400&&step()?.kind==='assault';i++){
     for(const e of world.filter(e=>Number.isInteger(e.depotSlot)&&!e.dead))hurt(e,10000);
     updateLocalWorld(1/60);
    }
@@ -1053,10 +1054,77 @@ test('Foundry requires both batteries, a surviving torpedo run, an impact and fi
  assert.equal(run('step().kind'),'dock');assert.equal(run('p.chapter'),0);
 });
 
-test('depot search remembers a lost scout and reaches the depot if both scouts are destroyed',()=>{
+test('the Foundry wings fly from their own sectors, recover a lost bearing and preserve a launched torpedo',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='assault'),n:0,system:p.system,foundryRevision:3};
+ buildStage(false);const center=patrolAnchor(step()),mark=obj().pos.slice();
+ const firstKiln=depotRallyShip(2).pos.slice();
+ flight.pos=mark.slice();
+ for(let i=0;i<340;i++)updateDepotAssault(.1);
+ const scout=world.find(e=>e.scout);hurt(scout,1e5);
+ damageEscort(depotRallyShip(2),200);damageEscort(depotRallyShip(3),32);
+ const before=depotRallyShip(3).pos.slice();
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.ok(run('dist(center,mark)>9000&&dist(firstKiln,before)>1000'));
+ assert.ok(run('depotRallyShip(3).health===108&&dist(depotRallyShip(3).pos,before)===0&&!depotRallyShip(2)'));
+ assert.equal(run('world.filter(e=>e.scout&&!e.dead).length'),1);
+ run(`hurt(world.find(e=>e.scout&&!e.dead),1e5);updateDepotAssault(.1);
+ const bearing=obj();flight.pos=V.add(center,[0,200,-400]);updateDepotAssault(.1);
+ let core=world.find(e=>e.depot);hurt(core,1e5);hurt(world.find(e=>e.depotSlot===1),1e5);updateDepotAssault(.05);`);
+ assert.ok(run('bearing.searchFix&&dist(bearing.pos,center)===0&&!core.dead&&p.mission.assault.rally.relief&&!p.mission.assault.inbound'));
+ run(`hurt(world.find(e=>e.depotSlot===0),1e5);updateDepotAssault(.05);
+ const bomber=depotRallyShip(3),startRun=bomber.pos.slice();
+ for(let i=0;i<2500&&!bolts.some(b=>b.depotTorpedo);i++)updateDepotAssault(.1);
+ const fish=bolts.find(b=>b.depotTorpedo),gunner=fish.source,firstPosition=fish.pos.slice();
+ save();stored=JSON.stringify(p);startPilot('classic');core=world.find(e=>e.depot);
+ let shot=bolts.find(b=>b.depotTorpedo);`);
+ assert.ok(run('gunner===bomber.id&&dist(startRun,bomber.pos)>1000&&shot.source===depotRallyShip(3).id&&shot.victim===core.id&&shot.missileKind==="torpedo"'));
+ assert.ok(run('dist(firstPosition,shot.pos)===0&&depotCameraActive()'));
+ run(`leaveFlightBroadcast();for(let i=0;i<1000&&shot.age<shot.ttl;i++)updateProjectile(shot,.01);
+ for(const e of world.filter(e=>Number.isInteger(e.depotSlot)&&!e.dead))hurt(e,1e5);
+ const wreck=world.find(e=>e.siteKey===depotWreckKey),axis=[];
+ visitStrikeCore(wreck,(_key,_mesh,pos)=>axis.push(pos));updateDepotAssault(2);
+ const after=[];visitStrikeCore(wreck,(_key,_mesh,pos)=>after.push(pos));
+ for(let i=0;i<1000&&step().kind==='assault';i++)updateDepotAssault(.1);
+ save();stored=JSON.stringify(p);startPilot('classic');`);
+ assert.ok(run('dist(axis[0],after[0])>2&&step().homeward&&!depotCameraActive()'));
+ assert.ok(run('!patrolActor("kiln0")&&patrolActor("kiln1").health===108&&world.filter(q=>q.siteKey===depotWreckKey).length===1'));
+});
+
+test('depot gun crews slew their turrets and fire from the rendered fittings',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();const stage=allStory()[0].steps.findIndex(s=>s.kind==='assault');
+ p.mission={source:'story',index:0,step:stage,n:0,system:p.system,foundryRevision:3};
+ buildStage(false);const center=patrolAnchor(step());const s=p.mission.assault;s.approach='base';s.engaged=true;buildStage(false);
+ const core=world.find(e=>e.depot),west=world.find(e=>e.depotSlot===0);
+ flight.pos=V.add(west.pos,[-120,45,-155]);west.fire=0;
+ for(let i=0;i<180&&!bolts.some(b=>b.source===west.id);i++)updateDefenseBattery(west,flight,.05);
+ const shot=bolts.find(b=>b.source===west.id);const pose=defenseBatteryPose(west,+shot.mount.slice(1));rememberDepotRally();
+ const hit=weaponRayContact(V.add(center,[0,0,-250]),[0,0,1],core,500);
+ const miss=weaponRayContact(V.add(center,[52,42,-250]),[0,0,1],core,500);`);
+ assert.ok(run('west.yardBattery&&shot.who==="enemy"&&dist(shot.pos,pose.muzzle)<1e-8&&hit&&!miss'));
+ assert.ok(run('s.rally.ships.foe0.batteries.length===2&&s.rally.ships.foe0.batteryReload.some(t=>t>0)'));
+});
+
+test('losing both Foundry bombers restarts their approach without duplicating guns or scouts',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='assault'),n:0,system:p.system,foundryRevision:3};
+ buildStage(false);flight.pos=obj().pos.slice();
+ for(let i=0;i<500;i++)updateDepotAssault(.1);
+ flight.pos=patrolAnchor(step());updateDepotAssault(.1);
+ for(const e of world.filter(e=>e.depotSlot<2))hurt(e,1e5);
+ updateDepotAssault(.1);
+ damageEscort(depotRallyShip(2),1e5);damageEscort(depotRallyShip(3),1e5);updateDepotAssault(.1);`);
+ assert.ok(run('world.filter(e=>e.depot&&!e.dead).length===1&&world.filter(e=>e.depotFlight!==undefined&&!e.dead).length===4'));
+ assert.ok(run('p.mission.assault.inbound&&!p.mission.assault.rally.runJoined&&dist(depotRallyShip(2).pos,flight.pos)>15000'));
+ assert.ok(run('world.filter(e=>e.depotSlot>=2&&!e.dead).length===4&&p.mission.assault.down.length===2'));
+});
+
+test('previously saved depot search remembers a lost scout and reaches the depot if both scouts are destroyed',()=>{
  const run=game();
  run(`p=newPilot('classic');spawnLocal();enterFlight();
- p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='assault'),system:p.system,n:0};
+ p.mission={source:'story',index:0,step:allStory()[0].steps.findIndex(s=>s.kind==='assault'),system:p.system,n:0,assault:{down:[],approach:'signal',scoutTravel:0,wingLost:false,engaged:false,inbound:false,destroyed:false,bomberHull:[140,140],runTime:0,nextVolley:[0,0]}};
  buildStage(false);let fix=obj();let center=patrolAnchor(step());flight.pos=fix.pos.slice();
  updateDepotAssault(.1);let first=obj();hurt(first,10000);
  let checkpoint=JSON.stringify(p);p=JSON.parse(checkpoint);spawnLocal(true);

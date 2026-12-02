@@ -3655,6 +3655,234 @@
     }
   },
   {
+    "key": "Ward\nKestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.",
+    "line": "Kestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.",
+    "speaker": "Ward",
+    "text": "Kestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Slate Lead\nI have her mark. We’re leaving the east cut. If you see two lights crossing from starboard, they’re ours.",
+    "line": "I have her mark. We’re leaving the east cut. If you see two lights crossing from starboard, they’re ours.",
+    "speaker": "Slate Lead",
+    "text": "I have her mark. We’re leaving the east cut. If you see two lights crossing from starboard, they’re ours.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nWe’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "line": "We’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "speaker": "Kiln Lead",
+    "text": "We’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nTwo drives coming out of the cloud toward us. Rook, stay with them if they turn back.",
+    "line": "Two drives coming out of the cloud toward us. Rook, stay with them if they turn back.",
+    "speaker": "Ward",
+    "text": "Two drives coming out of the cloud toward us. Rook, stay with them if they turn back.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Slate Lead\nThey’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
+    "line": "They’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
+    "speaker": "Slate Lead",
+    "text": "They’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nBoth contacts are gone. Keep the bearing from Kestrel’s recorder. Whatever they were guarding is still in there.",
+    "line": "Both contacts are gone. Keep the bearing from Kestrel’s recorder. Whatever they were guarding is still in there.",
+    "speaker": "Ward",
+    "text": "Both contacts are gone. Keep the bearing from Kestrel’s recorder. Whatever they were guarding is still in there.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nThat’s a freight depot. Two gun batteries. Kiln, I’m sending the firing coordinates. Rook, take the guns.",
+    "line": "That’s a freight depot. Two gun batteries. Kiln, I’m sending the firing coordinates. Rook, take the guns.",
+    "speaker": "Ward",
+    "text": "That’s a freight depot. Two gun batteries. Kiln, I’m sending the firing coordinates. Rook, take the guns.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nCoordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.",
+    "line": "Coordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.",
+    "speaker": "Kiln Lead",
+    "text": "Coordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nOne battery dark. I can still see the other one traversing. Watch the incoming fighters.",
+    "line": "One battery dark. I can still see the other one traversing. Watch the incoming fighters.",
+    "speaker": "Ward",
+    "text": "One battery dark. I can still see the other one traversing. Watch the incoming fighters.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nSecond battery is down. Kiln, the approach is yours.",
+    "line": "Second battery is down. Kiln, the approach is yours.",
+    "speaker": "Ward",
+    "text": "Second battery is down. Kiln, the approach is yours.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nI have the freight spine in my sights. Starting the run. Keep clear below us.",
+    "line": "I have the freight spine in my sights. Starting the run. Keep clear below us.",
+    "speaker": "Kiln Lead",
+    "text": "I have the freight spine in my sights. Starting the run. Keep clear below us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Kiln Lead\nTorpedoes away. Breaking high.",
+    "line": "Torpedoes away. Breaking high.",
+    "speaker": "Kiln Lead",
+    "text": "Torpedoes away. Breaking high.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Kiln Lead",
+      "slot": 438633500,
+      "direction": "A woman in her early forties with a low, warm American alto. A deliberate torpedo pilot who waits for the sight to settle. Dry, precise radio delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
+    "key": "Ward\nThe freight spine just folded. Check your scopes for fighters.",
+    "line": "The freight spine just folded. Check your scopes for fighters.",
+    "speaker": "Ward",
+    "text": "The freight spine just folded. Check your scopes for fighters.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "depot-rendezvous"
+  },
+  {
     "key": "Cinder 19\nFire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us.",
     "line": "Fire on the lower deck. We’ve brought the prisoners up to the bridge. Please keep those fighters off us.",
     "speaker": "Cinder 19",

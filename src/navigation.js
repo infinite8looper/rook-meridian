@@ -387,7 +387,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.strikeCore||e.strikeRole&&e.yardBattery){
+  if(hasStrikeGeometry(e)){
    skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));
   }else if(e.surveySite||e.surveyRecorder){
    skirt(e.pos,e.scale*3.5,(from,axis,limit)=>surveyRayContact(e,from,axis,limit),sweep=>surveyHardwareContact(e,sweep.mesh));

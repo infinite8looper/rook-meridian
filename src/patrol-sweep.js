@@ -117,6 +117,11 @@ function buildPatrol(stage){
     delete mission.relievedCinder;
   }
   const start=patrolStart();
+  if(stage.homeward&&state.wreckWatch){
+    for(const [i,[name,model]] of depotPatrols.slice(2).entries()){
+      if(state.ships['kiln'+i])patrolShip('kiln'+i,name,model,state.wreckWatch,{vesselClass:'Torpedo flight',maxHealth:140,scale:3.6,r:9});
+    }
+  }
   if(stage.kind==='statement'&&state.survivor){
     const spec=allStory()[0].steps.find(s=>s.survivor);
     patrolShip('kestrel',spec.targetName,spec.model,state.survivor.pos.slice(),{
@@ -164,10 +169,16 @@ function steerPatrol(e,point,speed,dt){
 function movePatrolActor(e,dt){
   const state=p.mission.patrol,st=step(),ward=patrolActor('ward'),craft=patrolActor('cinder');
   if(e.patrolRole==='cinder'||e.patrolRole==='kestrel')return;
+  if(st.homeward&&state.wreckWatch&&e.patrolRole.startsWith('kiln')){
+    const angle=(state.homeTime||0)*.062+(e.patrolRole==='kiln0'?0:Math.PI);
+    steerPatrol(e,V.add(state.wreckWatch,[380*Math.cos(angle),150,380*Math.sin(angle)]),85,dt);
+    return;
+  }
   if(st.homeward&&e===ward){
     const port=world.find(q=>q.name===(state.wardDiverted?'Newark Station':'Pittsburgh'));
     const approach=V.add(port.pos,V.mul(V.unit(V.sub(e.pos,port.pos)),port.r+110));
-    if(steerPatrol(e,approach,state.wardDiverted?150:45,dt)&&state.wardDiverted){
+    const arrived=state.wreckWatch?depotCourse(e,approach,330,dt):steerPatrol(e,approach,state.wardDiverted?150:45,dt);
+    if(arrived&&state.wardDiverted){
       delete e.patrolRole;e.mission=false;
       startNpcPortVisit(e,port);
       state.wardArrived=true;save();
@@ -204,6 +215,9 @@ function movePatrolActor(e,dt){
   }else if(st.kind==='relief'&&craft){
     steerPatrol(e,V.add(craft.pos,[-120,32,-70]),90,dt);
   }else if(e===ward){
+    if(p.mission.assault?.rally&&dist(e.pos,flight.pos)>470){
+      depotCourse(e,mountToWorld([-65,0,-75],flight.pos,flight.direction,1),Math.max(320,flight.speed+55),dt);return;
+    }
     followWingSlot(e,dt);
   }
 }

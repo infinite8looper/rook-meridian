@@ -9,6 +9,8 @@ add('Gravitational shear stable. Hold this heading.','Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
 const convoy=vm.runInNewContext(fs.readFileSync('src/foundry-convoy.js','utf8')+'\nObject.values(foundryDialogue)');
+const depot=vm.runInNewContext(fs.readFileSync('src/depot-assault.js','utf8')+'\nObject.values(depotCalls)');
+for(const [speaker,line] of depot){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='depot-rendezvous'}
 const patrol=vm.runInNewContext(fs.readFileSync('src/patrol-sweep.js','utf8')+'\nObject.values(patrolRadio)');
 const returning=vm.runInNewContext(fs.readFileSync('src/patrol-sweep.js','utf8')+'\nhomewardCalls.map(([,speaker,line])=>[speaker,line])');
 for(const st of ClassicStory[0].steps){add(st.distress);add(st.reinforcement)}

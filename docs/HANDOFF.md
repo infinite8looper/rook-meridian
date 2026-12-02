@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 2 Foundry support flight
+
+Chapter One now sends Rook 11.7 km from Kestrel to the convergence point, then 9.4 km into the particle cloud. The Slate fighters and Kiln bombers travel from their respective sectors. The scouts can fight, flee or be destroyed before reaching the depot. Two live gun platforms track the pilot. The first lost platform calls in relief, and the second clears Kiln to approach. The loading crane, pressure tanks and bridge belong to the two sections of the depot that drift apart. A surviving bomber keeps wreck watch while Ward heads home. An assault already in progress from the previous build keeps its saved route. [Flight instructions and screenshots](../README.md#screenshots) · [Campaign comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
+
+A scripted Chrome run flew the first 50 seconds at wall-clock speed in a starter Waylark. All four supporting ships retained their exact positions on reload. In this run the strike ended at 198 simulated seconds, shields fell from 90 to 59, and the pilot landed about 69 seconds after Ward called for the return. The 3,000-credit balance cleared once. Regression tests also exercise one or both bombers lost, a torpedo restored in flight, a skipped camera, a damaged escort on wreck watch and a return visit to the two-part ruin.
+
+Next, compare the outbound sweep, Cinder’s distress and Kestrel’s rescue with the footage from 26:44 onwards. Check the full sortie under human steering and listen to the cast in context. The larger source-game parity and presentation goals remain open. [Task list](TASKS.md)
+
 ## December 2 target status
 
 **L → Contacts** opens the ship computer. Double-click a return or activate **Target status** to see the same geometry submitted for flight. Scan an eligible vessel to track a gun or turret from a numbered point or an equipment row. A shield-down fitting hit updates the live plot and releases a destroyed mount. The cockpit’s starboard terminal, the chase HUD and the mobile center console all offer the schematic. The center terminal has a live, filterable contact list, a formation roster and commands for the selected contact. [Instructions and screenshots](../README.md#surviving-a-firefight) · [Original pilot manual, printed pages 28–29](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=16)

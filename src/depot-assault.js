@@ -2,6 +2,40 @@
 
 // Mission one uses one encounter throughout the strike. Platform and fighter
 // losses survive a reload, including kills made before the bombers arrive.
+const depotCalls={
+ net:['Ward','Kestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.'],
+ slate:['Slate Lead','I have her mark. We’re leaving the east cut. If you see two lights crossing from starboard, they’re ours.'],
+ kiln:['Kiln Lead','We’re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.'],
+ inbound:['Ward','Two drives coming out of the cloud toward us. Rook, stay with them if they turn back.'],
+ trail:['Slate Lead','They’ve turned. I can see the wash from here. Follow it in. I’ll take the outside ship.'],
+ empty:['Ward','Both contacts are gone. Keep the bearing from Kestrel’s recorder. Whatever they were guarding is still in there.'],
+ bearing:['Ward','That’s a freight depot. Two gun batteries. Kiln, I’m sending the firing coordinates. Rook, take the guns.'],
+ hold:['Kiln Lead','Coordinates received. Those guns can reach us on the run in. We’ll hold outside their arc until you clear it.'],
+ one:['Ward','One battery dark. I can still see the other one traversing. Watch the incoming fighters.'],
+ clear:['Ward','Second battery is down. Kiln, the approach is yours.'],
+ run:['Kiln Lead','I have the freight spine in my sights. Starting the run. Keep clear below us.'],
+ release:['Kiln Lead','Torpedoes away. Breaking high.'],
+ collapse:['Ward','The freight spine just folded. Check your scopes for fighters.']
+};
+// The live radio has one channel. Let the recorded actor finish a sentence.
+const depotCallSeconds={net:8.72,slate:6.32,kiln:7.92,inbound:5.36,trail:5.12,empty:6.64,bearing:7.76,hold:7.92,one:6.8,clear:4.96,run:5.92,release:2.32,collapse:4.08};
+function depotCall(key){
+ const s=p.mission.assault,r=s.rally;
+ if(!r){say(depotCalls[key][1],depotCalls[key][0],2);return}
+ (r.calls??=[]).push(key);transmitDepotCall(s);
+}
+function transmitDepotCall(s){
+ const r=s.rally;
+ if(r.age<(r.voiceUntil||0))return;
+ while(r.calls?.length){
+  const key=r.calls.shift(),[speaker,line]=depotCalls[key];
+  if(speaker==='Slate Lead'&&!depotRallyShip(0)||speaker==='Kiln Lead'&&!depotRallyShip(2))continue;
+  if(key==='hold'&&s.inbound||key==='one'&&s.down.includes(0)&&s.down.includes(1)||key==='run'&&s.destroyed)continue;
+  say(line,speaker,2);
+  r.voiceUntil=r.age+depotCallSeconds[key]+.25;
+  break;
+ }
+}
 const depotDefenders = [
   ['West battery', [-190, 55, -85], 'platform'],
   ['East battery', [170, 35, 90], 'platform'],
@@ -15,6 +49,10 @@ function depotDefender(center, index) {
   const [enemyName, offset, targetType] = depotDefenders[index];
   const ship = makeEnemy(V.add(center, offset), true, index, {enemyName, targetType});
   ship.depotSlot = index;
+  if(targetType==='platform'&&p.mission.assault?.rally){
+    ship.yardBattery=true;ship.scale=15;ship.r=30;ship.gunIndex=reliefGunIndex(true);
+  }
+  const snapshot=p.mission.assault?.rally?.ships['foe'+index];if(snapshot)Object.assign(ship,snapshot);
   return ship;
 }
 
@@ -48,9 +86,11 @@ function buildDepotAssault(stage) {
   if (!m.assault) {
     m.assault = {down:m.n ? [0] : [], approach:m.n ? 'base' : 'signal', scoutTravel:0, wingLost:false, engaged:false, inbound:false, destroyed:false,
       bomberHull:[140,140], runTime:0, nextVolley:[0,0]};
+    if(!m.n)m.assault.rally={age:0,heard:0,ships:{}};
     m.n = 0;
   }
   const s = m.assault, center = patrolAnchor(stage);
+  if(s.rally)return buildDepotRally(s,center);
   if (s.approach !== 'base') return buildDepotSearch(center,s);
   if (!s.wingLost) addSearchWing(V.add(center,[-510,140,-290]));
   return populateDepot(center,s);
@@ -63,11 +103,11 @@ function populateDepot(center,s) {
       model:1,scale:28,r:54,health:700,maxHealth:700,shield:0});
   }
   for(let i=0;i<depotDefenders.length;i++) {
-    if(s.down.includes(i) || (i>=2&&!s.engaged) || (i>=4&&!s.inbound))continue;
+    if(s.down.includes(i) || (i>=2&&!s.engaged) || (i>=4&&!s.inbound&&!s.rally?.relief))continue;
     if(world.some(e=>!e.dead&&e.depotSlot===i))continue;
     depotDefender(center,i);
   }
-  if (s.inbound) startDepotBombers(center);
+  if (s.inbound&&!s.rally) startDepotBombers(center);
   return depotObjective() || depot;
 }
 
@@ -79,6 +119,9 @@ function depotObjective() {
 
 function depotHint() {
   const s = p.mission.assault;
+  if(s?.rally&&s.approach==='signal')return s.rally.contact?'Intercept the contacts approaching Kestrel’s fix':'Lead Ward to the recorder coordinates · patrols converging';
+  if(s?.rally&&s.approach==='trail'&&s.down.includes(2)&&s.down.includes(3))return 'Follow the recorder bearing into the cloud';
+  if(s?.rally&&s.inbound&&!s.rally.runJoined)return 'Cover Kiln wing on its approach';
   if (s?.approach==='signal')return 'Investigate Kestrel Four’s last fix';
   if (s?.approach==='trail')return 'Follow the fleeing scouts into the field';
   if (!s?.engaged) return 'Follow the last fix into the debris field';
@@ -91,6 +134,11 @@ function recordDepotLoss(e) {
   const s = p.mission?.assault;
   if (!s || step()?.kind!=='assault' || !Number.isInteger(e.depotSlot)) return;
   if (!s.down.includes(e.depotSlot)) s.down.push(e.depotSlot);
+  if(s.rally&&e.depotSlot<2){
+   if(!s.down.includes(1-e.depotSlot))depotCall('one');
+   // The second battery is the launch clearance. The guards can arrive sooner.
+   if(!s.rally.relief){s.rally.relief=true;const center=patrolAnchor(step());for(const i of [4,5])depotDefender(center,i)}
+  }
   objectiveId = (s.approach==='base'?depotObjective():world.find(q=>q.scout&&!q.dead)||world.find(q=>q.searchFix))?.id;
   if (focusId===e.id) focusId=objectiveId;
   save();
@@ -102,10 +150,11 @@ function strikeDepot(depot, bolt) {
   if (!s.inbound || !bolt.depotTorpedo || bolt.victim!==depot.id) return;
   s.destroyed = true;
   depot.dead = true;
+  if(s.rally)settleFoundryDepot(depot,s.rally);
   burst(depot.pos,'#ffc276',75,90);
   effect3D('detonation',depot.pos,175);
   soundAt('explosion',depot.pos,{size:175});
-  say('The freight spine just folded. Check your scopes for fighters.','Ward');
+  depotCall('collapse');
   objectiveId=depotObjective()?.id;
   if(focusId===depot.id)focusId=objectiveId;
   save();
@@ -113,6 +162,11 @@ function strikeDepot(depot, bolt) {
 
 function updateDepotAssault(dt) {
   const s = p.mission.assault, center=patrolAnchor(step());
+  if(s.rally){
+    const searching=s.approach!=='base';updateDepotRally(s,center,dt);
+    if(searching)return;
+    if(!s.rally.holdCall&&!s.inbound&&s.rally.age-s.rally.baseAt>=8){s.rally.holdCall=true;depotCall('hold')}
+  }
   if (s.approach!=='base') {
     updateDepotSearch(s,center,dt);
     return;
@@ -128,24 +182,41 @@ function updateDepotAssault(dt) {
   if (!s.inbound) {
     if (!(s.down.includes(0)&&s.down.includes(1)))return;
     s.inbound=true;
-    startDepotBombers(center);
-    depotDefender(center,4);depotDefender(center,5);
-    say('Found your smoke, Ward. Coming in low with two loaded racks.','Kiln Lead');
+    if(s.rally)depotCall('clear');
+    else{
+      startDepotBombers(center);
+      depotDefender(center,4);depotDefender(center,5);
+      say('Found your smoke, Ward. Coming in low with two loaded racks.','Kiln Lead');
+    }
     focusId=objectiveId=depotObjective()?.id;
     save();
   }
-  if (s.destroyed && s.down.length===depotDefenders.length) {
-    for(const e of world.filter(e=>e.bomber!==undefined&&!e.dead))releasePatrolShip(e,{});
+  if(s.rally&&s.destroyed)updateDepotBreakup(center,s.rally.age-s.rally.blastAt,s.rally);
+  if (s.destroyed && s.down.length===depotDefenders.length&&(!s.rally||s.rally.age-s.rally.blastAt>=6&&!s.rally.calls?.length&&s.rally.age>=s.rally.voiceUntil)) {
+    for(const e of world.filter(e=>(e.bomber!==undefined||e.depotFlight!==undefined)&&!e.dead)){
+      if(s.rally&&e.bomber!==undefined){
+        e.patrolRole='kiln'+e.bomber;e.mission=true;e.kind='traffic';delete e.bomber;delete e.depotFlight;
+        continue;
+      }
+      delete e.depotFlight;delete e.searchWing;releasePatrolShip(e,{});
+    }
+    if(s.rally){
+      p.mission.patrol.wreckWatch=center.slice();savePatrol();
+      if(radio?.line===depotCalls.collapse[1])radio.time=0;
+    }
     delete p.mission.assault;
     progressStage();return;
   }
-  s.runTime+=dt;
+
   if (!s.destroyed && s.bomberHull.every(h=>h<=0) && !bolts.some(b=>b.depotTorpedo&&b.age<b.ttl)) {
     s.bomberHull=[140,140];delete s.lastCall;s.runTime=0;s.nextVolley=[0,0];
-    startDepotBombers(center);
+    if(s.rally){delete s.rally.ships.wing2;delete s.rally.ships.wing3;s.rally.runJoined=false;restoreDepotFlights(s)}
+    else startDepotBombers(center);
     say('Strike wing lost. Torpedo approach checkpoint restored.','Flight control');
     save();
   }
+  if(s.rally&&!s.rally.runJoined)return;
+  s.runTime+=dt;
   const bombers=world.filter(e=>e.bomber!==undefined&&!e.dead);
   let caller=null;
   for(const ship of bombers) {
@@ -153,15 +224,16 @@ function updateDepotAssault(dt) {
     if (!depot || s.runTime<s.nextVolley[ship.bomber] || ship.vel[2]<0 || dist(ship.pos,center)>480)continue;
     const axis=V.unit(V.sub(center,ship.pos));
     launchBolt(V.add(ship.pos,V.mul(axis,ship.r+3)),V.mul(axis,125),{
-      who:'ally',source:ship.id,victim:depot.id,missileModel:true,missileKind:'torpedo',
+      who:'ally',source:ship.id,bomberSlot:ship.bomber,victim:depot.id,missileModel:true,missileKind:'torpedo',
       radius:2.4,col:'#ffce80',ttl:8,damage:90,weaponKind:'explosive',depotTorpedo:true
     });
     s.nextVolley[ship.bomber]=s.runTime+12;
     caller??=ship.name;
   }
   if (caller) {
+    if(s.rally&&(s.rally.salvoAt==null||s.rally.age-s.rally.salvoAt>8))s.rally.salvoAt=s.rally.age;
     if (s.runTime>=(s.lastCall??-10)+3){
-      say('Fish away. Crossing above your nose.',caller);
+      if(s.rally)depotCall('release');else say('Fish away. Crossing above your nose.',caller);
       s.lastCall=s.runTime;
     }
     sound('missile');

@@ -49,6 +49,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-width:750px){.panel:before{inset:7px}.viewhead{padding-bottom:12px}.wealth{padding:5px}.maneuvers button:before{display:none}#ui.flight .targetpanel{min-width:0;padding:6px 9px}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 .flight-broadcast{display:none}
+#ui.flight[data-broadcast="true"] + #toast{opacity:0}
 .flight[data-broadcast="true"] > :not(.flight-broadcast):not(.comms){visibility:hidden}
 .flight[data-broadcast="true"] .flight-broadcast{display:flex;position:absolute;inset:1rem 1.5rem auto;align-items:center;justify-content:space-between;color:#e4eff4;font:600 .8rem var(--mono,monospace);text-shadow:0 1px 3px #000;pointer-events:auto}
 .flight[data-broadcast="true"] .comms{bottom:5%;left:50%;right:auto;width:min(650px,84vw);transform:translateX(-50%)}

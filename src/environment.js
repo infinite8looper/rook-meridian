@@ -27,6 +27,15 @@ const EnvironmentZones={
 };
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='New York'&&world.some(e=>e.name==='Pittsburgh')){
+  const center=patrolPoint(depotFieldOffset);
+  hazardZones.push({name:'Foundry particle cloud',kind:'haze',pos:center,r:6850});
+  const rand=seeded('Foundry outer debris');
+  for(let i=0;i<42;i++){
+   const a=rand()*Math.PI*2,d=1350+rand()*5320,r=10+rand()*52;
+   add('rock','Foundry debris '+(i+1),V.add(center,[Math.sin(a)*d,(rand()-.5)*1300,Math.cos(a)*d]),{fieldRock:true,scale:r,r,model:i%12,spin:rand()*.06,ore:2});
+  }
+ }
  if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:rescueSites.buffalo,r:16600});
  if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:kesselYard,r:3600,dose:.095});

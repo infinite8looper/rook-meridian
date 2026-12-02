@@ -14868,5 +14868,135 @@
     "text": "Bring the record back to the desk that issued your clearance. I will put the receiving time against your name.",
     "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
     "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "b3e5f21fa98e563caa0e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3018191391,
+    "speaker": "Kiln Lead",
+    "text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target.",
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
+  },
+  "f2238380739c5217f095.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4062413696,
+    "speaker": "Kiln Lead",
+    "text": "Coordinates received. Those guns can reach us on the run in. We\u2019ll hold outside their arc until you clear it.",
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
+  },
+  "a50e19fc436b34efca2f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2769164796,
+    "speaker": "Kiln Lead",
+    "text": "I have the freight spine in my sights. Starting the run. Keep clear below us.",
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
+  },
+  "28811b17ba8117391f65.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 679549719,
+    "speaker": "Kiln Lead",
+    "text": "Torpedoes away. Breaking high.",
+    "reference_sha256": "26b63b0d3077a4bed4528be6da72fdd9cdc00d1adb8a8a049a41ba91f63b776e",
+    "reference_text": "We\u2019re on the far side of Foundry. Two ships, torpedoes aboard. Give me a clear bearing when you can see the target."
+  },
+  "6be2559c95be370d8ba0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1809995164,
+    "speaker": "Ellis Ward",
+    "text": "Kestrel\u2019s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I\u2019m sending. Rook has the lead.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "df7de1cd5565b60af40c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3749568973,
+    "speaker": "Ellis Ward",
+    "text": "Two drives coming out of the cloud toward us. Rook, stay with them if they turn back.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f12fa6182f001742d02b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4046431768,
+    "speaker": "Ellis Ward",
+    "text": "Both contacts are gone. Keep the bearing from Kestrel\u2019s recorder. Whatever they were guarding is still in there.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "16c83662273975ef5f85.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 382219874,
+    "speaker": "Ellis Ward",
+    "text": "That\u2019s a freight depot. Two gun batteries. Kiln, I\u2019m sending the firing coordinates. Rook, take the guns.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "dfcf79cbb4b3a93f14ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3754916299,
+    "speaker": "Ellis Ward",
+    "text": "One battery dark. I can still see the other one traversing. Watch the incoming fighters.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3d71534a14845a418136.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1030837066,
+    "speaker": "Ellis Ward",
+    "text": "Second battery is down. Kiln, the approach is yours.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b727f4f1d0ebbce8133a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3072849137,
+    "speaker": "Ellis Ward",
+    "text": "The freight spine just folded. Check your scopes for fighters.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3f6d0c9b6b3d1ec03374.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1064111259,
+    "speaker": "Slate Lead",
+    "text": "I have her mark. We\u2019re leaving the east cut. If you see two lights crossing from starboard, they\u2019re ours.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "9474546efe4e1e715c69.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2490651758,
+    "speaker": "Slate Lead",
+    "text": "They\u2019ve turned. I can see the wash from here. Follow it in. I\u2019ll take the outside ship.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
   }
 }
