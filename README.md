@@ -53,17 +53,17 @@ Tap a point on the windshield to shoot there. Drag to steer and tap with a secon
 
 When the center glass shows instruments, tap the radar for **Contacts**, the hull diagram for **Ship**, or the middle readout for that hull’s specialty. On the Waylark it opens **Helm**. On an armed fighter it opens **Mounts**. A survey ship opens its field receiver during a survey assignment.
 
-![Waylark center glass with interactive hull diagram, drive controls and radar contacts](docs/screenshots/waylark-center-glass.webp)
+![Waylark center glass with interactive hull diagram, drive controls and radar contacts](https://infinite8looper.github.io/rook-meridian/previews/waylark-center-glass.webp)
 
 The other console pages stay within reach in both views. **Helm** has throttle, boost, reverse and maneuvering thrusters. **Nav** has targeting, scanning, hailing, tractor beams, formation and docking. **Ship** opens the map, contacts, cargo and log, and switches camera views. **Close** returns the center display to its instruments.
 
-![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](docs/screenshots/mobile-combat-console.webp)
+![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp)
 
 Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. The medical courier also paid out in portrait. Its sailing clock moves onto the center glass next to **Controls**, where a tap opens the waybill. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
-<img src="docs/screenshots/mobile-courier-clock.webp" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
+<img src="https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
 
-![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
+![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp)
 
 ## Surviving a firefight
 
@@ -77,11 +77,11 @@ Select a ship within 700 m and press **O** to scan its equipment. The report lis
 
 **L** opens Contacts. Double-click a return, or select it and choose **Target status**. Switch between oblique, plan and profile views to see the shape of a ship, station or other contact. After scanning a fighter or freighter, click a numbered mount or its equipment row to track that gun in flight. The number identifies the same fitting in all three views. A destroyed fitting is marked **Lost**.
 
-![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](docs/screenshots/target-status.webp)
+![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp)
 
 For a live display, tap **Schematic** on the cockpit’s target terminal or the chase HUD. On a phone, open **Controls → Ship → Sensor returns** on the center display. Filter the list by **Important**, **Ships**, **Solars**, **Loot** or **All**. **Formation** lists your active leader and ships following the formation. Select a return and tap **Schematic** to inspect it while flying. The center display can scan a ship, hail it, or tractor selected loot.
 
-![Waylark cockpit showing the scanned freighter on the starboard display and Turret 3 identified on the windshield](docs/screenshots/cockpit-schematic.webp)
+![Waylark cockpit showing the scanned freighter on the starboard display and Turret 3 identified on the windshield](https://infinite8looper.github.io/rook-meridian/previews/cockpit-schematic.webp)
 
 To disarm a fighter or freighter, select a gun or turret in its scan report. The cockpit and chase sights label that fitting and lead it for projectile fire. Bring down the shields and get a clear angle on the mount. Hull plating can block a shot from the far side. A destroyed fitting disappears from the ship and stops firing. Select **Target only** in Contacts to aim at the ship again.
 
@@ -290,7 +290,7 @@ The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0
 
 Captured in Chrome at 1440 × 900.
 
-![Dock mode active as the Waylark approaches the rotating Frostline gate](docs/screenshots/frostline-gate.webp)
+![Dock mode active as the Waylark approaches the rotating Frostline gate](https://infinite8looper.github.io/rook-meridian/previews/frostline-gate.webp)
 
 On **Go To**, the drive display switches to **YIELD** when another ship is crossing ahead. Here the Slate ferry is passing from port to starboard. The Waylark brakes, then continues to the selected buoy once the ferry clears its course. An oncoming ship prompts a turn to pass.
 
@@ -330,13 +330,13 @@ Go To steers around intervening planets, asteroids and port hardware. The ship�
 
 ![The Waylark flying beside a fractured ice outcrop in the Wayfarer system](docs/screenshots/wayfarer-ice.webp)
 
-![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](docs/screenshots/cockpit-approach.webp)
+![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp)
 
 Flight starts in the cockpit unless you have a saved camera preference. **F5** switches between cockpit and chase view and remembers your choice. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.
 
 | Capstan salvage tug | Mainspring circuit racer | Lintel strike fighter |
 | --- | --- | --- |
-| ![Capstan with its green wheelhouse and hold display](docs/screenshots/cockpit-capstan.webp) | ![Mainspring with its swept canopy and circuit telemetry](docs/screenshots/cockpit-mainspring.webp) | ![Lintel with its armored canopy and fire-control display](docs/screenshots/cockpit-lintel.webp) |
+| ![Capstan with its green wheelhouse and hold display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-capstan.webp) | ![Mainspring with its swept canopy and circuit telemetry](https://infinite8looper.github.io/rook-meridian/previews/cockpit-mainspring.webp) | ![Lintel with its armored canopy and fire-control display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-lintel.webp) |
 
 ![The natural Red Mesa jump hole seen from the chase camera](docs/screenshots/red-mesa-jump-hole.webp)
 
@@ -660,7 +660,7 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 
 ![Interactive ship dealer](docs/screenshots/dealer.png)
 
-![Jump tunnel covering the system transition](docs/screenshots/jump-tunnel.png)
+![Jump tunnel covering the system transition](https://infinite8looper.github.io/rook-meridian/previews/jump-tunnel.webp)
 
 ## Development and GitHub Pages
 

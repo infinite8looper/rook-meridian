@@ -45,7 +45,7 @@ Use Node 22, Chrome and FFmpeg. Build the game, then capture any registered scen
 npm run build
 npm run previews -- --list
 npm run previews -- --only wager-circuit,wager-announcement
-npm run previews -- --video --output dist/assets/previews
+npm run previews -- --video --output dist/assets/previews --stills dist/previews
 ```
 
 Running `npm run previews` captures the full registered gallery into `dist/previews`. The Pages workflow renders these scenes and the crossing video before uploading the site. For a new screenshot, add a reproducible pilot, mission cue or camera position in `scripts/previews/`, check the actual frame, and link the published picture in the README. The capture command uses a temporary Chrome profile. Set `CHROME_BIN` for a custom installation or `ROOK_CDP_URL` to use a dedicated running capture browser.

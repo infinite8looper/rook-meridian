@@ -24,7 +24,7 @@ jobs:
       - name: Render gallery from the tested browser build
         run: npm run previews
       - name: Record the Frostline cockpit crossing with game audio
-        run: npm run previews -- --video --output dist/assets/previews
+        run: npm run previews -- --video --output dist/assets/previews --stills dist/previews
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

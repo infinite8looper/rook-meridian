@@ -9,7 +9,9 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
 import {scenes} from './previews/scenes.mjs';
 
-const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
+const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
+if(values.stills&&!values.video)throw Error('--stills requires --video');
+const filmStills=new Map([[25,'frostline-gate'],[138,'jump-tunnel']]);
 const names=values.video?[]:values.only?.split(',')??Object.keys(scenes);
 for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown preview '+name);
 if(values.list){console.log(names.join('\n'));process.exit(0)}
@@ -51,6 +53,7 @@ async function capture(name,url,take){
   };
   await send('Page.enable');await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false,...scenes[name]?.viewport});
+  if(scenes[name]?.viewport?.mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.requestAnimationFrame=()=>0;
    Object.defineProperty(window,'localStorage',{value:sessionStorage});let seed=2026;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);`});
@@ -70,16 +73,23 @@ async function capture(name,url,take){
      await evaluate('previewFlight.step(true)');
      const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:95});
      await writeFile(path.join(drafts,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
+     if(values.stills&&filmStills.has(i)){
+      const still=await send('Page.captureScreenshot',{format:'webp',quality:90});
+      await writeFile(path.join(drafts,filmStills.get(i)+'.webp'),Buffer.from(still.data,'base64'));
+     }
     }
     const state=await evaluate('previewFlight.result()');
     if(!state.entered||!state.tunnel||!state.exited)throw Error('Incomplete crossing '+JSON.stringify(state));
    }
    if(errors.length)throw Error(errors.join('\n'));return;
   }
+  if(scenes[name].kind==='cockpit')await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
-  const shot=await send('Page.captureScreenshot',{format:'webp',quality:90});
+  const selector=scenes[name].clip;
+  const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
+  const shot=await send('Page.captureScreenshot',{format:'webp',quality:90,...(clip?{clip}:{})});
   await writeFile(path.join(drafts,name+'.webp'),Buffer.from(shot.data,'base64'));console.log('Captured '+name);
  }finally{for(const job of jobs.values())clearTimeout(job.timer);ws.close();await fetch(endpoint+'/json/close/'+page.id)}
 }
@@ -101,6 +111,10 @@ try{
  if(values.video){
   await capture('frostline-crossing',url,'frames');await capture('frostline-crossing',url,'sound');
   execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.webm','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t','6','-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
+  if(values.stills){
+   await mkdir(values.stills,{recursive:true});
+   for(const name of filmStills.values())await rename(path.join(drafts,name+'.webp'),path.join(values.stills,name+'.webp'));
+  }
   await mkdir(values.output,{recursive:true});
   await rename(path.join(drafts,'frostline-crossing.mp4'),path.join(values.output,'frostline-crossing.mp4'));
   console.log('Recorded six seconds of cockpit flight and game audio');

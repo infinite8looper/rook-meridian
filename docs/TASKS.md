@@ -26,7 +26,8 @@
 
 - [x] Add browser recipes for the Wager course, the race announcement, ship dealers and selected campaign dialogue. Render them in Pages before deployment.
 - [x] Record the entire Frostline crossing from the current cockpit with game audio and regenerate it on deployment.
-- [ ] Migrate the remaining README stills to named browser scenes, including mobile HUDs, combat and transfers. Preserve each caption’s gameplay state and viewport.
+- [x] Add the handset sailing clock, tilt helm, combat controls, instrument close-up, four cockpit variants and target schematics to the capture workflow.
+- [ ] Migrate the remaining README stills to named browser scenes, including weapon fire, contracts, transfers and the remaining campaign encounters. Preserve each caption’s gameplay state and viewport.
 - [ ] Review the remaining live hulls, gates, plumes and lighting against the Wager artwork in motion.
 
 ## Field notebook and live model detail

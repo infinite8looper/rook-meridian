@@ -1,0 +1,44 @@
+async function cockpitPreview({ship:hull='Waylark',panel}){
+ p=newPilot('free');p.ship=U.ships.findIndex(s=>s.name===hull);
+ if(p.ship<0)throw Error('Missing flight deck '+hull);
+ spawnLocal();enterFlight();flight.view='cockpit';flight.cam=null;flight.throttle=0;radio=null;
+ const frame=()=>{renderWorld(flightCamera(1/60));overlayFlight();updateHUD()};
+ const point=(origin,axis)=>{
+  flight.pos=origin;flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
+  flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch);
+ };
+ Art.cache(cockpitFit(ship()).path);await Art.images.get(cockpitFit(ship()).path).decode();frame();
+ if(!panel){
+  const gate=laneRoutePort('gate:Alaska'),b=V.basis(gate.yaw,gate.pitch,gate.roll);
+  point(mountToWorld([12,4,-240],gate.pos,b,1),b[2]);focusId=gate.id;flight.throttle=.65;flight.speed=60;
+ }else if(panel==='center'){
+  focusId=world.find(e=>e.kind==='station').id;flight.throttle=.2;
+ }else if(panel==='tilt'||panel==='combat'){
+  const at=flight.pos,range=panel==='tilt'?62:130;
+  point(at,[0,0,1]);const bogey=makeEnemy(V.add(at,[0,1,range]));focusId=bogey.id;bogey.yaw=Math.PI;frame();
+  if(panel==='tilt'){
+   await toggleMotionHelm();dispatchEvent(new DeviceMotionEvent('devicemotion',{accelerationIncludingGravity:{x:0,y:0,z:9.81}}));
+   if(motionHelm.mode!=='on')throw Error('Tilt helm failed to calibrate');
+   flight.deckNotice=null;
+  }else{
+   ui.querySelector('[data-action="console:Helm"]').click();
+   ui.querySelector('[data-action="console:Combat"]').click();flight.consoleLean=1;
+   if(flight.consolePage!=='Combat')throw Error('Combat console closed');
+  }
+ }else if(panel==='clock'){
+  const issuer='Newark Station';
+  p.mission={source:'job',step:2,n:0,system:p.system,def:{title:'Priority courier',reward:2750,steps:courierSteps(1,p.system,issuer,p.system,issuer,'sailing-clock')}};
+  Object.assign(courierState(),{remaining:72,aboard:true});buildStage();showHUD();courierCall('stamped');frame();
+  if(!ui.querySelector('.deck-center .courier-clock'))throw Error('Missing cockpit sailing clock');
+ }else{
+  const subject=world.find(e=>e.kind==='traffic'&&e.model===7);if(!subject)throw Error('Missing Broadback');
+  const pos=V.add(subject.pos,[25,10,-130]);point(pos,V.unit(V.sub(subject.pos,pos)));focusId=subject.id;
+  openTargetStatus(subject.id);ui.querySelector('[data-action="contactscan:'+subject.id+'"]').click();
+  if(!subject.scanReport||!ui.querySelector('.status-pin'))throw Error('Ship scan failed');
+  if(panel==='status')return ()=>{};
+  ui.querySelector('.status-pin:not(:disabled)').click();frame();
+  ui.querySelector('[data-action="hudschematic"]').click();
+  if(!flight.showSchematic)throw Error('Cockpit schematic unavailable');
+ }
+ return frame;
+}

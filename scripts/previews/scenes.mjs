@@ -1,7 +1,19 @@
 // Each recipe names a real port, ship, mission step or dialogue cue in the game.
 const room=(chapter,field,location,cue)=>({kind:'room',chapter,field,location,cue});
 const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
+const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
+const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ 'mobile-flight-helm':{kind:'cockpit',panel:'tilt',viewport:landscape},
+ 'mobile-combat-console':{kind:'cockpit',panel:'combat',viewport:landscape},
+ 'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:portrait},
+ 'waylark-center-glass':{kind:'cockpit',panel:'center',clip:'.deck-center',viewport:{width:1440,height:900,deviceScaleFactor:2}},
+ 'cockpit-approach':{kind:'cockpit',ship:'Waylark'},
+ 'cockpit-capstan':{kind:'cockpit',ship:'Capstan'},
+ 'cockpit-mainspring':{kind:'cockpit',ship:'Mainspring'},
+ 'cockpit-lintel':{kind:'cockpit',ship:'Lintel'},
+ 'target-status':{kind:'cockpit',panel:'status'},
+ 'cockpit-schematic':{kind:'cockpit',panel:'schematic'},
  'wager-announcement':room(5,'wager','offer','announce'),
  'wager-circuit':{kind:'race'},
  'wager-starboard':{kind:'approach'},
