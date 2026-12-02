@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,569 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
+- 1,573 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -438,11 +438,13 @@ Pale Reach sends a three-ship patrol to meet Kade. When the lead transport close
 
 ![Iona discussing the altered freight receipt at Pale Reach Station](https://infinite8looper.github.io/rook-meridian/previews/sable-receipt.webp)
 
-On the return flight, Kade tries to reach the commander who sent her to the lab. Three Directorate fighters cross your course. You can monitor both challenges, take the controls during the exterior view, or open fire early. Kade gives Strider an account of who fired first.
+The return flight begins with clearance from Pale Reach. Take the shortcut to Copper Reach’s landing ring while Kade tells you why her commander is in custody. At 6.5 km from the station, three Directorate fighters cross your course. You can scan them, listen through both unanswered hails or return to flight and open fire. Kade tells Strider who fired first. If the contact interrupts your private conversation, she picks it up again on the way to the moon.
+
+![Kade hailing three unidentified Directorate fighters on the Copper Reach shortcut](https://infinite8looper.github.io/rook-meridian/previews/copper-unanswered-hail.webp)
 
 At the Copper Reach canteen, Strider remembers the Haven evacuation through a pair of shoes his sister kept. He offers Rook a berth aboard his cruiser. Your answer comes back over the radio after the rescue.
 
-![Strider offering Rook a commission at the Copper Reach canteen](docs/screenshots/strider-offer.webp)
+![Strider offering Rook a commission at the Copper Reach canteen](https://infinite8looper.github.io/rook-meridian/previews/strider-offer.webp)
 
 Meet **Greyfin**, **Downriver** and **Mercer** beyond the moon. When Pale Reach calls for help, select Greyfin and press **F4** to fly with the squadron. Gunboats and fighters are already engaging the station guard. Their twin Kiln plasma batteries turn and fire from the deck. Four fitting classes of the Kiln are available from equipment dealers. A second flight of four bombers approaches from roughly seven kilometres out. You can intercept the bombers or shoot down their torpedoes. Keeping the guard ship and all three cruisers afloat earns the full contract payment. The rescue crews give their report in space.
 

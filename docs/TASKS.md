@@ -20,7 +20,8 @@
 - [x] Restore the launch map, the ten surveyed border rings, flight with Kade, separate clearance and pickup timers, and the 2.5 km transport rendezvous. Test the missed slots and a mid-lane reload.
 - [x] Fly the surveyed research convoy from the passage entrance through the eight-raider mine engagement and three-ship relief wing. Verify distance triggers, checkpoint recovery, cockpit visibility and the delivery fee.
 - [x] Restore the Pale Reach patrol greeting, cargo identification, station guard, 1.5 km docking order and hull-dependent landing advice. Check early docking requests and reload during identification.
-- [ ] Restore the shortcut after the first Pale Reach landing, Kade’s private report of the arrests, the two unanswered patrol hails and the diversion to the cruiser force. Fly the full return and relief against the original.
+- [x] Fly the first relaunch, Kade’s private report, the 6.5 km interception and both unanswered hails. Check the early-fire branch, a mid-hail reload, the moon approach and Strider’s testimony.
+- [ ] Compare the meeting in the terraforming canteen and the next launch with the playthrough. Restore the surveyed cruiser assembly, the maintenance recall, the diversion and the battle for Pale Reach.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

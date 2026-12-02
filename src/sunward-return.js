@@ -1,6 +1,10 @@
 'use strict';
 
 const returnCalls={
+ departure:['Lane control','Independent escort, Pale Reach Control. You’re clear to launch. Kade is waiting off the outer collar.'],
+ charge:['Kade','The custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.'],
+ range:['Kade','Rook, they’ve got me bracketed. Come back inside three kilometres. I need your guns here.'],
+ stones:['Elias Rook','A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.'],
  launch:['Kade','I’ll take you back by the short crossing. I have the moon on my scope. Come up on my private frequency.'],
  commander:['Kade','I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.'],
  missing:['Kade','I called the three people who sat beside me in training. Two numbers are disconnected. On the third, a man answered and asked where I was calling from.'],
@@ -48,7 +52,15 @@ function returnPorts(){
 function flightOfStrider(){return ['returnPatrol','cruiserRun'].includes(step()?.kind)||step()?.captainMeeting||step()?.stationDefense}
 function rememberReturnShips(){
  const s=p?.mission?.sunwardFlight;if(!s||p.system!=='California')return;
- for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass};
+ if(s.shortcut&&step()?.kind==='returnPatrol'&&!p.port&&mode==='flight'&&flight.shortcutHelm){
+  s.onCourse=flight.auto===returnPorts().moon.id;s.dockRequested=!!flight.berthQueued;
+ }
+ if(s.shortcut&&step()?.captainMeeting&&!p.port){
+  const kade=world.find(e=>e.returnToCanteen&&!e.dead),moon=returnPorts().moon;
+  if(kade){s.moonBerth=kade.npcPort?{pose:escortShipPose(kade),visit:escortPortVisit(kade)}:null;
+   s.moonDock=flight.auto===moon.id&&flight.autoMode==='dock'||flight.portRequest?.port===moon.id&&flight.portRequest.kind==='dock'}
+ }
+ for(const e of world)if(e.returnRole&&!e.dead)s.poses[e.returnRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,scanned:e.scanned,scanReport:e.scanReport};
 }
 const crossingPilots=['Oriel','Brant','Merle'];
 const cruiserNames=['Greyfin','Downriver','Mercer'];
@@ -56,6 +68,7 @@ function returnActor(role,name,model,pos,hull,opts={}){
  const s=sunwardFlight();if(s.lost.includes(role))return;
  let e=returnShip(role);if(e)return e;
  if(role==='kade')e=world.find(q=>q.name==='Nami Kade · convoy escort'&&!q.dead&&!q.mission);
+ if(e?.paleArrivalRole&&s.shortcut){e.pos=pos.slice();e.vel=[0,0,0];e.docked=false;e.npcPort=null;delete e.paleArrivalRole;delete e.routeDestination}
  e??=add('traffic',name,pos);
  Object.assign(e,{name,mission:true,returnRole:role,model,scale:3.1,r:7,t0:1,fire:1,slow:0,passSlot:0,health:hull,maxHealth:hull,shield:65,
   faction:'Liberty Navy',vesselClass:'Security escort',gunIndex:4,yaw:.4,...opts,...s.poses[role]});
@@ -65,16 +78,28 @@ function returnFighters(){return world.filter(e=>e.returnPilot&&!e.dead)}
 function returnFix(pos){return world.find(e=>e.returnFix)||add('waypoint','Copper Reach · short crossing',pos,{mission:true,returnFix:true,r:8,scale:3})}
 function buildSunwardFlight(){
  const s=sunwardFlight(),{moon,port,fix,muster,axis,side}=returnPorts(),st=step();
- const kade=returnActor('kade','Nami Kade',6,V.add((st.kind==='returnPatrol'||st.stationDefense?port:moon).pos,[40,100,220]),240);
+ if(p.mission.passage?.stationOrders&&st.kind==='returnPatrol'&&p.port===port.name&&!s.shortcut)return port;
+ if(s.shortcut&&st.captainMeeting){
+  if(!p.port&&s.moonBerth&&!world.some(e=>e.returnToCanteen)){
+   const {pose,visit}=s.moonBerth;
+   const ship=add('traffic','Nami Kade',pose.pos,{...pose,model:6,r:7,scale:3.1,maxHealth:240,returnToCanteen:true,vesselClass:'Security escort',faction:'Liberty Navy',gunIndex:4,routeDestination:moon.id});
+   ship.npcPort={...visit,port:moon.id,ticket:++portQueueTicket};
+  }
+  return moon;
+ }
+ const launch=s.shortcut&&st.kind==='returnPatrol'?passagePoint(-9463,0,50189):V.add((st.kind==='returnPatrol'||st.stationDefense?port:moon).pos,[40,100,220]);
+ const kade=returnActor('kade','Nami Kade',6,launch,240);
  if(st.kind==='returnPatrol'){
   if(['hails','combat'].includes(s.phase)){
+   if(s.shortcut&&!s.patrolAnchor)return kade;
    for(let i=0;i<3;i++){
-    const pos=V.add(s.hailOrigin||fix,V.add(V.mul(side,340+i*46),V.add(V.mul(axis,-70+i*58),[0,44+i*14,0])));
+    const pos=s.shortcut?shortcutPatrolSlot(s,i):V.add(s.hailOrigin||fix,V.add(V.mul(side,340+i*46),V.add(V.mul(axis,-70+i*58),[0,44+i*14,0])));
     const e=returnActor('pilot'+i,'Directorate flight · '+crossingPilots[i],15,pos,120,{returnPilot:true,vesselClass:'Unidentified heavy fighter',passSlot:i,gunIndex:U.guns.findIndex(g=>g.kind==='tachyon'),faction:'Rheinland Military'});
-    if(e){e.kind=s.phase==='combat'?'enemy':'traffic';if(s.phase==='combat')e.vesselClass='Directorate heavy fighter';e.yaw=s.poses[e.returnRole]?.yaw??Math.atan2(-side[0],-side[2]);}
+    if(e){e.kind=s.phase==='combat'?'enemy':'traffic';if(s.phase==='combat')e.vesselClass='Directorate heavy fighter';e.yaw=s.poses[e.returnRole]?.yaw??(s.shortcut?s.patrolYaw:Math.atan2(-side[0],-side[2]));}
    }
    return returnFighters()[0]||kade;
   }
+  if(s.shortcut)return s.routeGiven?moon:kade;
   return s.phase==='report'?moon:returnFix(fix);
  }
  if(st.captainMeeting)return moon;
@@ -84,9 +109,114 @@ function buildSunwardFlight(){
 }
 function setReturnPhase(phase){
  const s=sunwardFlight();s.phase=phase;s.age=0;s.line=0;
+ if(s.shortcut&&phase==='combat'){s.calls=[];delete s.air;s.wait=0}
  const target=buildSunwardFlight();objectiveId=focusId=target?.id;save();
 }
 function returnCall(key){const [speaker,line]=returnCalls[key];say(line,speaker,1)}
+// Pace the muted radio track to the same takes used by the voiced flight.
+const shortcutSeconds={departure:7.28,launch:5.68,commander:7.6,charge:7.12,missing:7.28,ward:6.16,answer:5.6,contact:5.36,hail:6.88,repeat:5.84,clear:4.4,manifest:7.44,link:5.76,stones:6.72,captain:8.48,land:3.84,kept:5.04,filed:6.64};
+function shortcutCheckpoint(){
+ const stores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
+ return {pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,stores};
+}
+function restoreShortcutPilot(point){
+ if(!point)return;
+ Object.assign(flight,{pos:point.pos.slice(),yaw:point.yaw,pitch:point.pitch,roll:point.roll,vel:[0,0,0],speed:0,throttle:0,auto:null,autoMode:null,cruise:false,charge:0,cam:null});
+ flight.direction=V.basis(point.yaw,point.pitch,point.roll);Object.assign(p,point.stores);
+}
+function startReturnShortcut(s,receipt){
+ Object.assign(s,{shortcut:true,phase:'crossing',age:0,line:0,poses:{},calls:['departure','launch'],air:null,wait:0,routeGiven:false});
+ s.calls.push('commander','charge','missing','ward','answer');
+ if(receipt)s.calls.push(p.passageStatement==='read'?'filed':'kept');
+}
+function resumeReturnShortcut(){
+ const s=p?.mission?.sunwardFlight;
+ if(!s?.shortcut)return;
+ if(step()?.captainMeeting&&s.moonDock){maneuver('dock',returnPorts().moon);return}
+ if(step()?.kind!=='returnPatrol')return;
+ flight.shortcutHelm=true;
+ if(s.air){s.calls.unshift(s.air);delete s.air;s.wait=0}
+ if(s.onCourse&&['report','crossing'].includes(s.phase))maneuver('goto',returnPorts().moon);
+ if(s.dockRequested)flight.berthQueued=true;
+}
+function shortcutRadio(s,dt){
+ s.wait=Math.max(0,s.wait-dt);
+ if(s.wait||s.air&&AudioDeck.isSpeaking()&&radio?.priority===1)return;
+ if(s.air==='launch'){
+  s.routeGiven=true;const moon=returnPorts().moon;objectiveId=moon.id;
+  if(!focusId||focusId===returnShip('kade')?.id)focusId=moon.id;
+ }
+ delete s.air;
+ if(!s.calls.length||radio?.priority>1&&radio.time>0)return;
+ const key=s.calls.shift(),[speaker,line]=returnCalls[key]||passageDeskLines[key];
+ s.air=key;s.wait=shortcutSeconds[key]+.3;say(line,speaker,1);radio.time=s.wait;
+ if(key==='filed'||key==='kept')p.heardFreightReceipt=true;
+ save();
+}
+function shortcutPatrolSlot(s,i){
+ return mountToWorld([[0,0,0],[-45,0,14],[45,0,14]][i],s.patrolAnchor,V.basis(s.patrolYaw,s.patrolPitch),1);
+}
+function holdReturnPort(e){
+ const s=p?.mission?.sunwardFlight;
+ if(!s?.shortcut)return false;
+ if(step()?.captainMeeting){if(e===returnPorts().moon)return false;notify('Meet Kade at the Copper Reach terraforming canteen');return true}
+ if(step()?.kind!=='returnPatrol')return false;
+ if(e===returnPorts().moon&&['crossing','report'].includes(s.phase)){
+  maneuver('goto',e);flight.berthQueued=true;notify('Following the shortcut · moon berth requested');save();
+ }else notify('Remain on Kade’s private flight until Copper Reach clears you');
+ return true;
+}
+function updateReturnShortcut(s,dt){
+ const {port,moon}=returnPorts(),kade=returnShip('kade');
+ shortcutRadio(s,dt);
+ if(s.phase==='crossing'){
+  if(!s.routeGiven||dist(flight.pos,port.pos)<6500||transit)return;
+  s.deferred=[...(s.air?[s.air]:[]),...s.calls];s.calls=['contact'];delete s.air;s.wait=0;
+  s.interruptedAtContact=s.deferred.slice();
+  s.interceptPilot=shortcutCheckpoint();
+  s.kadeAtContact=kade&&{pos:kade.pos.slice(),health:kade.health,shield:kade.shield};
+  setReturnPhase('hails');shortcutRadio(s,0);return;
+ }
+ if(s.phase==='hails'){
+  if(!s.patrolAnchor&&s.age>=4){
+   const ahead=flight.direction||V.basis(flight.yaw,flight.pitch);s.hailOrigin=flight.pos.slice();
+   s.patrolAnchor=mountToWorld([400,0,0],s.hailOrigin,ahead,1);
+   const toward=V.unit(V.sub(s.hailOrigin,s.patrolAnchor));s.patrolYaw=Math.atan2(toward[0],toward[2]);s.patrolPitch=Math.asin(toward[1]);
+   flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;flight.engineKill=false;flight.throttle=0;
+   buildSunwardFlight();objectiveId=focusId=returnFighters()[0].id;save();
+  }
+  if(!s.patrolAnchor||s.calls.length||s.air)return;
+  if(!s.hailed){s.hailed=true;s.calls.push('hail');shortcutRadio(s,0);save();return}
+  if(!s.repeated){
+   if(s.silence==null){s.silence=s.age;save();return}
+   if(s.age-s.silence<2)return;
+   s.repeated=true;s.calls.push('repeat');shortcutRadio(s,0);save();return;
+  }
+  setReturnPhase('combat');returnCall('weapons');return;
+ }
+ if(s.phase==='combat'){
+  if(returnFighters().length){
+   const gap=kade?dist(flight.pos,kade.pos):0;
+   if(gap>3000&&!s.outside){s.outside=true;returnCall('range');save()}
+   if(s.outside&&gap<2800)s.outside=false;
+   return;
+  }
+  log(p.mission.firstShot?'Copper Reach · I opened fire during Kade’s challenge.':'Copper Reach · Three Directorate pilots ignored both calls and opened fire.');
+  s.calls=['clear',...(s.deferred||[])];delete s.deferred;setReturnPhase('report');
+  if(s.dockRequested){maneuver('goto',moon);flight.berthQueued=true}
+  return;
+ }
+ if(s.phase==='report'){
+  if(!s.inner&&dist(flight.pos,moon.pos)<=8000){
+   s.inner=true;s.calls.push(p.passageStatement==='read'?'manifest':'stones','link','captain');save();
+  }
+  if(s.inner&&!s.air&&!s.calls.length&&kade&&dist(kade.pos,moon.pos)<=5000){
+   if(!s.landing){s.landing=true;s.calls.push('land');shortcutRadio(s,0);save();return}
+   const queued=flight.berthQueued;delete kade.returnRole;kade.mission=false;kade.returnToCanteen=true;kade.routeDestination=moon.id;startNpcPortVisit(kade,moon);
+   progressStage();if(queued)maneuver('dock',moon);save();
+  }
+ }
+}
 function updateReturnCues(cues){
  const s=sunwardFlight(),cue=cues[s.line];if(!cue||s.age<cue[0])return;
  returnCall(cue[1]);s.line++;save();
@@ -100,12 +230,20 @@ function moveReturnActor(e,dt){
  const s=sunwardFlight(),st=step();
  if(st?.kind==='returnPatrol'&&s.phase==='combat'&&(e.returnPilot||returnOpponent(e)))return false;
  if(e.returnRole==='kade'){
+  if(s.shortcut&&s.phase==='hails'&&s.repeated&&returnFighters().length){
+   const ship=returnFighters()[0],axis=V.unit(V.sub(e.pos,ship.pos));
+   steerPatrol(e,V.add(ship.pos,V.mul(axis,100)),50,dt);return true;
+  }
   if(st?.kind==='cruiserRun'&&s.phase==='relief'){
    const leader=returnShip('cruiser0');steerPatrol(e,V.add(leader.pos,[65,65,130]),300,dt);
   }else followWingSlot(e,dt,[42,14,65]);
   return true;
  }
  if(e.returnPilot){
+  if(s.shortcut){
+   const pos=shortcutPatrolSlot(s,e.passSlot);
+   steerPatrol(e,pos,90,dt);return true;
+  }
   const {side,axis}=returnPorts(),i=e.passSlot;
   const point=V.add(s.hailOrigin,V.add(V.mul(side,Math.max(-235,340-s.age*22)+i*46),V.add(V.mul(axis,-70+i*58),[0,44+i*14,0])));
   steerPatrol(e,point,88,dt);return true;
@@ -126,7 +264,17 @@ function returnLoss(e,playerCredit){
  if(e.returnRole==='kade'||e.returnRole==='cruiser0'){
   const ids=new Set(world.filter(q=>q.returnRole).map(q=>q.id));bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));
   delete s.poses[e.returnRole];
-  if(step().kind==='returnPatrol'){s.phase='crossing';s.age=0;s.line=0;s.lost=[];s.poses={};delete s.hailOrigin;delete p.mission.firstShot;world=world.filter(q=>!q.returnRole)}
+  if(step().kind==='returnPatrol'){
+   s.phase='crossing';s.age=0;s.line=0;s.lost=[];s.poses={};delete s.hailOrigin;delete p.mission.firstShot;world=world.filter(q=>!q.returnRole);
+   if(s.shortcut&&s.interceptPilot){
+    restoreShortcutPilot(s.interceptPilot);
+    Object.assign(s,{phase:'hails',calls:['contact'],wait:0,air:null,hailed:false,repeated:false,silence:null,patrolAnchor:null,manualCamera:false,outside:false,inner:false,landing:false,deferred:(s.interruptedAtContact||[]).slice()});
+    if(s.kadeAtContact)s.poses.kade={...s.kadeAtContact,pos:s.kadeAtContact.pos.slice()};
+   }else if(s.shortcut){
+    restoreShortcutPilot(s.departurePilot);
+    startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);
+   }
+  }
   buildStage(false);save();notify('Escort lost · flight checkpoint restored');return true;
  }
  if(!s.lost.includes(e.returnRole))s.lost.push(e.returnRole);delete s.poses[e.returnRole];
@@ -136,6 +284,7 @@ function returnLoss(e,playerCredit){
 }
 function updateSunwardFlight(dt){
  const s=sunwardFlight(),{fix,moon}=returnPorts(),st=step();s.age+=dt;
+ if(st.kind==='returnPatrol'&&s.shortcut){updateReturnShortcut(s,dt);return}
  if(st.kind==='cruiserRun'){
   if(!['assembly','recall','relief'].includes(s.phase)){setReturnPhase('assembly');return}
   const leader=returnShip('cruiser0');
@@ -177,13 +326,22 @@ function returnOrders(){
  if(s.phase==='hails')return ['Identify the flight on intercept course.','Kade is transmitting on the naval channel.'];
  if(s.phase==='combat')return ['Defend yourself and Kade.','Directorate fighters remaining · '+returnFighters().length];
  if(s.phase==='report')return ['Return to Copper Reach.','Stay on Kade’s private frequency.'];
- return ['Take the short crossing to Copper Reach.','Fly to the navigation fix and monitor Kade’s channel.'];
+ if(s.shortcut&&!s.routeGiven)return ['Meet Kade outside Pale Reach.','Monitor the departure frequency for the shortcut coordinates.'];
+ return ['Take the short crossing to Copper Reach.',s.shortcut?'Go to the moon’s landing ring and monitor Kade’s channel.':'Fly to the navigation fix and monitor Kade’s channel.'];
 }
 function returnCameraActive(){
  const s=p?.mission?.sunwardFlight;return step()?.kind==='returnPatrol'&&p.system==='California'&&s?.phase==='hails'&&!s.manualCamera&&!!returnFighters()[0];
 }
 function returnCamera(chase){
  const s=sunwardFlight(),e=returnFighters()[0],{axis,side}=returnPorts();
+ if(s.shortcut){
+  const kade=returnShip('kade'),basis=V.basis(s.patrolYaw,s.patrolPitch),response=s.hailed&&!s.repeated&&s.age>=8;
+  const eye=response?mountToWorld([-9,5,-34],e.pos,basis,1):mountToWorld([-7,4,-15],flight.pos,flight.direction,1);
+  const point=response?V.mix(e.pos,V.mix(kade?.pos||flight.pos,flight.pos,.35),.22):e.pos;
+  const destination=lookAt(eye,point,response ? .76 : .65);
+  const ending=s.air==='repeat'?smoothStep(clamp(s.wait/1.2,0,1)):1;
+  return blendCamera(chase,destination,smoothStep(clamp((s.age-4)/1.4,0,1))*ending);
+ }
  const eye=V.add(e.pos,V.add(V.mul(axis,20),V.add(V.mul(side,23-s.age*.36),[0,6,0])));
  return blendCamera(chase,lookAt(eye,e.pos,.86),smoothStep(clamp(s.age/2,0,1))*smoothStep(clamp((26-s.age)/2,0,1)));
 }

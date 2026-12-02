@@ -1,10 +1,16 @@
 # Rook Meridian handoff
 
+## December 2 Copper Reach shortcut
+
+The first Pale Reach landing leads into the station’s launch clearance, Kade’s private report and the flight back to Copper Reach. Take Go To on the moon’s landing ring for the 300 m/s escort cruise. The interception triggers on a 6.5 km sphere around the station. The three ships enter four seconds later at 400 m to starboard. Their positions, scans and Kade’s unfinished dialogue survive a reload. Taking control and hitting one before the second hail finishes changes her canteen testimony. When all three are gone, Kade resumes any interrupted private conversation. Fly within 8 km of the moon and bring Kade within 5 km for her landing order. The patrol film and Strider’s commission are live gallery recipes. [Return footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2214-L2399)
+
+Next compare the full canteen meeting, Strider’s cruiser formation on the next launch, the maintenance recall, the station distress call and the relief battle. Start at the first Copper Reach landing after the fighter interception. [Canteen and cruiser flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6010s)
+
 ## December 2 Pale Reach arrival
 
 The three station patrol fighters and guard battleship appear when the passage raiders fall. The guard’s damage or loss carries into the relief fight. Follow Alder or request a berth after his 3.5 km transmission to stay with the convoy. Rook’s 1.5 km crossing and the flight identification must both finish before Kade breaks off. Control then opens the collars. The freight crews and Kade use the station traffic queue, and a saved player berth request resumes during the approach. Reloading after clearance restores their place in the corridor and Rook’s docking order. The new patrol and freight-desk gallery images render on deployment. [Playthrough arrival](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5632s) · [Station orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2074-L2199)
 
-Next follow the first relaunch, Kade’s private call, the two hails and the cruiser diversion. In the recording the launch clearance starts at 1:36:01, Kade switches channels at 1:36:15 and the two unanswered challenges run from 1:36:53 to 1:37:05. Fly both a peaceful hail and an early player shot. [Original return flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s)
+The subsequent relaunch and patrol encounter are recorded above.
 
 ## December 2 Sable Passage convoy
 

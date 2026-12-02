@@ -12,6 +12,8 @@ export const scenes={
  'pale-reach-berth':{kind:'approach',system:'California',port:'Willard Research Station',progress:.87},
  'pale-reach-patrol':{kind:'palePatrol'},
  'sable-receipt':{kind:'passageReceipt'},
+ 'copper-unanswered-hail':{kind:'shortcutHail'},
+ 'strider-offer':{kind:'captainOffer'},
  'sable-passage-convoy':{kind:'sableConvoy'},
  'border-lane-briefing':{kind:'borderBrief'},
  'copper-escort-offer':{kind:'copper',shot:'offer'},

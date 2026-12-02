@@ -21781,6 +21781,74 @@
     }
   },
   {
+    "key": "Lane control\nIndependent escort, Pale Reach Control. You’re clear to launch. Kade is waiting off the outer collar.",
+    "line": "Independent escort, Pale Reach Control. You’re clear to launch. Kade is waiting off the outer collar.",
+    "speaker": "Lane control",
+    "text": "Independent escort, Pale Reach Control. You’re clear to launch. Kade is waiting off the outer collar.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nThe custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.",
+    "line": "The custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.",
+    "speaker": "Kade",
+    "text": "The custody entry says treason. He signed my flight papers last week. My name is in every file they took from his desk.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, they’ve got me bracketed. Come back inside three kilometres. I need your guns here.",
+    "line": "Rook, they’ve got me bracketed. Come back inside three kilometres. I need your guns here.",
+    "speaker": "Kade",
+    "text": "Rook, they’ve got me bracketed. Come back inside three kilometres. I need your guns here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nA border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
+    "line": "A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
+    "speaker": "Elias Rook",
+    "text": "A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Kade\nI tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.",
     "line": "I tried to give my commander the convoy report. His desk says he was recalled to Hearth. The woman who drove him to the port says his hands were cuffed.",
     "speaker": "Kade",

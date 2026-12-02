@@ -6,6 +6,7 @@ const cinderDistressOffset=[-8950,1150,7250];
 
 const patrolCruiseSpeed=300;
 function flyingPatrolCourse(target){
+ if(p.mission?.sunwardFlight?.shortcut&&step()?.kind==='returnPatrol'&&target?.name==='California Minor'&&flight.autoMode==='goto')return true;
  return p.mission?.patrol?.outerSweep&&flight.autoMode==='goto'&&(target?.patrolFix||target?.rescue&&!p.mission.rescueEngaged);
 }
 

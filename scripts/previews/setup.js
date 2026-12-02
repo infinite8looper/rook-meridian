@@ -15,7 +15,21 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='passageReceipt'){
+ if(scene.kind==='captainOffer'){
+  mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
+  for(let i=0;i<captainSequence().indexOf('offer');i++)captainAction('next');
+  if(!ui.innerText.includes('Take a berth'))throw Error('Missing cruiser commission');paint=()=>{};
+ }else if(scene.kind==='shortcutHail'){
+  mission(2,'kind','returnPatrol');Object.assign(p,{port:'Willard Research Station',borderSurvey:1,copperSurvey:1});p.mission.passage={stationOrders:true};
+  spawnLocal();finishLaunch();const s=sunwardFlight(),{moon,port}=returnPorts(),axis=V.unit(V.sub(moon.landingRing,port.pos));
+  pointShip(axis);flight.view='chase';flight.pos=V.add(port.pos,V.mul(axis,6501));flight.vel=[0,0,0];s.routeGiven=true;s.calls=[];s.air=null;s.wait=0;
+  const kade=returnShip('kade');kade.pos=mountToWorld([42,14,65],flight.pos,flight.direction,1);kade.yaw=flight.yaw;kade.pitch=flight.pitch;
+  for(let i=0;i<400&&!(s.air==='hail'&&s.age>=8.4);i++){
+   for(const e of world.filter(q=>q.returnRole))moveReturnActor(e,.04);updateRadio(.04);updateSunwardFlight(.04);
+  }
+  if(!returnCameraActive()||s.air!=='hail')throw Error('Missing first naval hail');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
+ }else if(scene.kind==='passageReceipt'){
   mission(2,'kind','returnPatrol');Object.assign(p,{port:'Willard Research Station',passageArrival:'both',passageScanned:true,borderSurvey:1,copperSurvey:1});
   spawnLocal();stationPage('bar');passageDeskAction('read');passageDeskAction('continue');
   if(passageDeskKey()!=='proof'||!ui.innerText.includes('optical chips'))throw Error('Missing countersigned freight receipt');

@@ -444,9 +444,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.kind==='returnPatrol'){
    flight.pos=returnPorts().fix;
-   for(let i=0;i<180&&step()===stage;i++){
+   for(let i=0;i<260&&step()===stage;i++){
+    if(sunwardFlight().shortcut&&sunwardFlight().phase==='report'){
+     const moon=returnPorts().moon;flight.pos=V.add(moon.pos,[0,sunwardFlight().inner?4800:7900,0]);returnShip('kade').pos=flight.pos.slice();
+    }
     if(sunwardFlight().phase==='combat')for(const e of returnFighters())hurt(e,1e5);
-    updateSunwardFlight(1);
+    updateRadio(1);updateSunwardFlight(1);
    }
   }else if(stage.kind==='cruiserRun'){
    for(let i=0;i<450&&step()===stage;i++){
@@ -2217,6 +2220,37 @@ test('freight receipt requires a scan for physical evidence and remembers the su
  assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
 });
 
+test('the first Pale Reach relaunch intercepts any course at 6.5 km and sends Kade to the moon after the 8 km and 5 km calls',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,port:'Willard Research Station',copperSurvey:1,borderSurvey:1,passageStatement:'listen'});
+ p.mission={source:'story',index:2,step:5,system:p.system,n:0,willardRevision:6,passage:{stationOrders:true}};
+ spawnLocal();finishLaunch();let s=sunwardFlight(),lab=defenseStation(),moon=returnPorts().moon;
+ const birth=dist(returnShip('kade').pos,passagePoint(-9463,0,50189))<.01&&s.air==='departure';
+ const point=(body,n)=>V.add(body.pos,[0,n,0]);flight.pos=point(lab,6499);
+ const tick=()=>{updateRadio(.1);updateSunwardFlight(.1)};
+ for(let i=0;i<800;i++)tick();const held=s.routeGiven&&s.phase==='crossing'&&p.heardFreightReceipt;
+ flight.pos=point(lab,6501);tick();const detected=s.phase==='hails'&&!returnFighters().length;
+ for(let i=0;i<39;i++)tick();const unseen=!returnFighters().length;for(let i=0;i<3;i++)tick();
+ const neutral=returnFighters().length===3&&returnFighters().every(e=>!isHostile(e))&&Math.abs(dist(s.patrolAnchor,s.hailOrigin)-400)<.01;
+ for(let i=0;i<160&&s.air!=='hail';i++)tick();
+ const actor=returnFighters()[1];actor.scanned=true;leaveFlightBroadcast();save();const cached=JSON.stringify(p);readStore=()=>JSON.parse(cached);radio=null;startPilot('classic');
+ s=sunwardFlight();lab=defenseStation();moon=returnPorts().moon;
+ const recalled=s.calls[0]==='hail'&&returnFighters()[1].scanned&&!returnCameraActive();let silent;
+ for(let i=0;i<400&&s.phase==='hails';i++){tick();if(s.air==='repeat'&&silent===undefined)silent=s.age-s.silence}
+ const hostile=returnFighters().every(e=>e.kind==='enemy')&&silent>=2&&!p.mission.firstShot;
+ const original=p.missiles;p.missiles=0;hurt(returnShip('kade'),1e6,1e6,'kinetic',false);const retry=s.phase==='hails'&&!returnFighters().length&&p.missiles===original&&dist(flight.pos,s.interceptPilot.pos)<.01;
+ for(let i=0;i<300&&!s.patrolAnchor;i++)tick();hurt(returnFighters()[0],2,2,'laser',true);
+ const early=p.mission.firstShot&&s.phase==='combat';
+ for(const e of returnFighters())hurt(e,1e5,1e5,'kinetic',false);tick();
+ flight.pos=point(moon,8001);for(let i=0;i<80;i++)tick();const outer=!s.inner;
+ flight.pos=point(moon,7999);returnShip('kade').pos=point(moon,5001);for(let i=0;i<500;i++)tick();
+ const away=s.inner&&!s.landing&&step().kind==='returnPatrol';returnShip('kade').pos=point(moon,4999);tick();
+ const dockingCall=s.air==='land';for(let i=0;i<80&&step().kind==='returnPatrol';i++)tick();
+ const onward=step().captainMeeting&&world.some(e=>e.name==='Nami Kade'&&e.npcPort?.port===moon.id);
+  maneuver('dock',moon);save();const home=JSON.stringify(p);readStore=()=>JSON.parse(home);startPilot('classic');
+  const restoredBerth=flight.auto===returnPorts().moon.id&&world.some(e=>e.returnToCanteen&&e.npcPort?.port===returnPorts().moon.id);`);
+ for(const key of ['birth','held','detected','unseen','neutral','recalled','hostile','retry','early','outer','away','dockingCall','onward','restoredBerth'])assert.ok(run(key),key);
+});
 test('Copper Reach challenges the same three physical ships twice and restores their poses before combat',()=>{
  const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.mission={source:'story',index:2,step:5,n:0,system:p.system,willardRevision:3};
  spawnLocal();enterFlight();flight.pos=returnPorts().fix;for(let i=0;i<52;i++)updateSunwardFlight(1);
