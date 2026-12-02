@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Ashby pursuit and pod recovery
+
+Fresh Ashby assignments use the surveyed 25.61 km route. Four additional outriders wait 5.41 km from the old Meridian hole. Ward and Slate fly after the fugitive. The cockpit target readout shows the pod’s remaining air and has a tractor button. A full hold leaves the pod outside and the clock running. A missed pickup or a lost ship during the interception offers a retry with the pilot’s saved equipment, credits and escort. Older assignments retain their saved rules. [Flight instructions and screenshots](../README.md#screenshots)
+
+Scripted Chrome flights with a starter Waylark exercised both WebGL and Canvas, pickup and expiry. The WebGL chase took about 88 simulated seconds. A 32-second wall-clock sample rendered 1,524 frames and exercised the recorded dialogue. The timeout run reloaded partway through the countdown, lost the beacon at 180 seconds, reloaded the failure screen and retried the duel. Focused tests cover the 50% and 35% thresholds, a late pilot finding Ashby at the destination, a full cargo hold and restoration of Ward’s missile and its lure. Human steering, combat difficulty and voice performance still need review.
+
+Resume with the prisoner aboard. Compare the return flight to the Meridian gate, particularly the two-second start of the conversation, the 15 km Kade check-in and the 2 km docking order. The current gate sequence still depends on elapsed radio time and a 1.25 km arrival threshold. Continue from there through the original Juniper diversion, retrieval attempt and battleship arrival. The rest of the campaign, model detail and system audits remain in the tracker. [Return flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M02/m02.ini#L2003-L2074) · [Work tracker](TASKS.md)
+
 ## December 2 Brasswater freighter transfer
 
 Start a fresh Ashby assignment to fly the new encounter. At 5 km from Verdant Reach, Kade calls for a report and Slate answers with four ships. The patrol identifies Marram on approach. Entering a 2 km radius around the escort brings the four Slate fighters toward the pickets. The two cargo crews transfer actual manifest units with articulated hull-mounted projectors. Point the scanner at either freighter to read its share. Slate orders the captains to hold, and the case in flight finishes its crossing. Ashby appears at his surveyed position after the last of the four pickets falls. Look for the pale stripe below the cockpit. [Pilot instructions and screenshots](../README.md#screenshots) · [Original and rebuilt encounters](CAMPAIGN-REBUILD.md#the-second-assignment-from-the-border-to-prisoner-transfer)

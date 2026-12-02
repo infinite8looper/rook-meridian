@@ -4433,3 +4433,46 @@ test('Brasswater restores the selected hull, flight controls and unfinished radi
  const paint=Models.cabinStripe(shipMesh(28)),pair=paint.p.some((x,i)=>i%3===0&&x>.1)&&paint.p.some((x,i)=>i%3===0&&x<-.1);`);
  assert.ok(run("resumed&&uninterrupted&&radio.fieldKey==='answer'&&s.channel.length===0&&pair&&paint.p.every(Number.isFinite)"));
 });
+
+test('Ashby holds at the surveyed intercept and the live pod survives reload with its remaining air',()=>{
+ const run=game(true);
+ run(`const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k);
+ p=newPilot('classic');p.chapter=1;p.system='Colorado';p.redMesaSurvey=1;p.brasswaterSurvey=1;
+ p.mission={source:'story',index:1,step:3,n:0,system:'Colorado',ashbyRevision:7,
+ hunt:{phase:'chase',time:0,chaseTime:0,leg:0,navy:true,ships:{},down:['guard0','guard1','guard2','guard3']}};
+ spawnLocal();enterFlight();let s=p.mission.hunt,ash=huntShip('ashby');const exit=recoverySite();
+ const hole=world.find(e=>e.kind==='hole'&&e.destination==='New York');
+ const first=dist(huntDrop(),exit),second=dist(exit,hole.pos),count=world.filter(e=>e.pursuitReserve).length;
+ flight.pos=huntDrop();for(let i=0;i<140;i++)flyAshby(ash,1);
+ const held=s.phase==='chase'&&dist(ash.pos,exit)<1;
+ flight.pos=V.add(exit,[600,0,0]);flyAshby(ash,.05);
+ ash.shield=0;hurt(ash,ash.maxHealth*.501);const warned=radio.fieldKey==='half'&&!ash.dead;
+ hurt(ash,ash.maxHealth*.151);const ejected=step().livePod&&Math.abs(dist(ash.pos,obj().pos)-50)<.01;
+ maneuver('goto',obj());updatePodRecovery(60);save();startPilot('classic');s=p.mission.hunt;
+ const podCourse=flight.auto===obj().id&&target()===obj();
+ flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ const full=step().livePod&&!p.mission.prisoner&&s.recoveryTime===60&&s.fieldCalls.minute&&sensorReadout().includes('AIR 2:00');
+ updatePodRecovery(60);const warning=s.fieldCalls.reserve&&holdRecoveryDeparture(hole);updatePodRecovery(60);
+ const lost=mode==='menu'&&page==='podLoss'&&s.recoveryTime===180&&!p.mission.prisoner;
+ startPilot('classic');const persisted=page==='podLoss'&&!world.some(e=>e.rescuePod&&!e.dead);
+ retryAshbyRecovery();ash=huntShip('ashby');s=p.mission.hunt;const retry=s.phase==='duel'&&ash&&!p.cargo.Water&&mode==='flight';
+ ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;collect(true);
+ const recovered=p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
+ `);
+ assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);
+ for(const check of ['held','warned','ejected','podCourse','full','warning','lost','persisted','retry','recovered'])assert.ok(run(check),check);
+});
+
+test('a saved Ward disruptor follows the same physical lure after the encounter is rebuilt',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.redMesaSurvey=1;
+ p.mission={source:'story',index:1,step:3,n:0,system:p.system,ashbyRevision:7,hunt:{phase:'chase',time:0,chaseTime:10.99,wardFireAt:11,fieldCalls:{charge:true},leg:0,ships:{},down:['guard0','guard1','guard2','guard3']}};
+ spawnLocal();enterFlight();let s=p.mission.hunt,ash=huntShip('ashby'),ward=world.find(e=>e.caseWing);
+ ward.pos=V.add(ash.pos,[0,0,-110]);const rail=wardMissileRail(ward),loaded=[];drawWardRail({mesh:k=>loaded.push(k)},ward);flyAshby(ash,.05);const first=bolts.find(b=>b.ashbyDisruptor);
+ const empty=[];drawWardRail({mesh:k=>empty.push(k)},ward);const leftRail=dist(first.pos,rail.pos)<.001&&loaded.length===2&&empty.length===1;
+ const flare=getE(first.decoy);snapshotHunt();saveAshbyWing();p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight();resumeFieldFlight();
+ const second=bolts.find(b=>b.ashbyDisruptor),lure=getE(second.decoy);
+ const restored=dist(second.pos,first.pos)===0&&second.age===first.age&&dist(flare.pos,lure.pos)===0&&lure.ownerEntity===huntShip('ashby');
+ second.ttl=second.age+.001;updateProjectile(second,.01);const missed=p.mission.hunt.calledMiss&&p.mission.hunt.fieldCalls.missed;`);
+ assert.ok(run('leftRail&&restored&&missed'));
+});

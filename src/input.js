@@ -153,7 +153,7 @@ function nearbyEngine(){
 }
 function tickSoundtrack(dt){
  const airborne=mode==='flight',room=portMusicRoom(),heading=airborne&&flightBroadcastName();
- const engaged=airborne&&(simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
+ const engaged=airborne&&(surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
     (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
  AudioDeck.tick(dt,{mode:airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',
   room,passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot:mode==='cine'?cinema?.frames[cinema.index]?.shot:null,port:p?.port,combat:engaged,flyby:mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),

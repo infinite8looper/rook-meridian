@@ -54,6 +54,10 @@ function watchSurveyPoint(x,z){
   return V.add(port.pos,V.add(V.mul(forward,(dx*43546+dz*59638)/r),V.mul(right,(dx*59638-dz*43546)/r)));
 }
 function placeRedMesaGate(){
+  if(p.system==='Colorado'&&(p.brasswaterSurvey||surveyedPursuit())){
+    const hole=world.find(e=>e.kind==='hole'&&e.destination==='New York');
+    if(hole)hole.pos=watchSurveyPoint(-26292,72476);
+  }
   if(surveyedRedMesa())laneRoutePort('gate:New York').pos=watchSurveyPoint(6728,86000);
 }
 function redMesaLanePath(route){

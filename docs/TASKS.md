@@ -6,7 +6,8 @@
 - [x] Compare the Red Mesa holding point, convoy approach, scan controls, pursuit and surrender to the footage and mission orders. Verify player and wingmate identification, an in-lane reload and an armed pursuit at wall-clock speed.
 - [x] Compare the Verdant Reach approach, transports, six station attackers and tracker handoff with the recorded 49:52–52:53 segment. Fly both the marked lane and Ward’s formation through the battle and on to the live freighter.
 - [x] Restore the 2 km Brasswater picket contact, four-ship Slate formation, live freight transfer and four-loss escape trigger. Fly both renderers through the engagement, reload and tractor pickup.
-- [ ] Rebuild the pursuit after Ashby appears at 55:29. Verify the original escape vector, the four ships near the disturbance, Ward’s missed disruptor, Ashby’s 50% hull call and 35% ejection, the 60/120/180-second recovery warnings and failure, and the release of the patrol after tractor pickup.
+- [x] Rebuild the pursuit after Ashby appears at 55:29. Verify the original escape vector, the four ships near the disturbance, Ward’s missed disruptor, Ashby’s 50% hull call and 35% ejection, the 60/120/180-second recovery warnings and failure, and the release of the patrol after tractor pickup.
+- [ ] Rebuild the flight from recovery to the Meridian crossing. Compare the recorded return dialogue, the 15 km check-in, the 2 km docking order, Ward’s formation slot and gate release, including early and late arrivals.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

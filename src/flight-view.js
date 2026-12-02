@@ -121,14 +121,14 @@ function drawContact(e,r,camera,t){
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1,r);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1,r);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.caseWing&&surveyedPursuit()&&range<1200)drawWardRail(r,e);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
   if(e.warrantDrum)drawWarrantTow(r,e,t);
   r.mesh(e.borderSample?'bonded-assay':e.disposalCase!==undefined?'disposal-load-'+e.variant:e.warrantDrum?'warrant-drum':'recovery-case-'+e.variant,()=>freightCaseMesh(e),e.pos,e.scale,rot);
   const lamp=mountToWorld(e.warrantDrum?[-.06,.09,.78]:[.7,.53,.62],e.pos,rot,e.scale);
   r.glow(lamp,e.warrantDrum||e.variant===1?'#96e2ff':'#ffc47e',e.scale*(.38+.19*Math.cos(t*4+(e.recoveryCase||0))));break;
- }if(e.surveySite||e.surveyRecorder){drawSurveyReceiver(e,r,t,range);break}if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
+ }if(e.surveySite||e.surveyRecorder){drawSurveyReceiver(e,r,t,range);break}if(e.rescuePod||e.prisoner){const axes=e.rescuePod&&recoveringAshby()&&p.mission.hunt.ejectAxes,age=axes?p.mission.hunt.recoveryTime:0;const basis=axes?V.basis(axes[0]+age*.05,axes[1]+age*.023,axes[2]):V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,age>=120?'#ff5743':'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
@@ -230,6 +230,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
+ if(recoveringAshby())hint='Pod air '+podAirClock()+' · tractor Ashby aboard';
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
@@ -278,15 +279,33 @@ function overlayFlight(){
   g.fillStyle=col;g.fillText(DisplayNames.text(s),0,0);g.restore();
  };
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
+ const edgeContacts=[];
  const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';let pp=renderer.project(e.pos);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
- if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(e.pos,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;const s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();label(e.name,x,y+18,color,10);continue}
+ if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(e.pos,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;const s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?2:important?1:0});continue}
  const d=dist(flight.pos,e.pos);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp(e.r*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){label(e.name,x,y-rad-7,color,12);label(displayDistance(d),x,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}
  else if(d<2400&&e.kind!=='planet'&&e.kind!=='station'){g.strokeStyle=color+'94';g.strokeRect(x-2,y-2,4,4)}
  }
+ drawEdgeContactLabels(edgeContacts,w,label);
  drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
  const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}
  if(w>660&&(flight.view!=='cockpit'||lookingBack())){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h);paintPilot(w,h);drawFlightFlash(w,h);
+}
+// Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.
+function drawEdgeContactLabels(contacts,width,label){
+ const rows=[];
+ for(const contact of contacts.sort((a,b)=>b.priority-a.priority)){
+  const half=Math.min(width/2-4,(contact.name.length+5)*3.3);
+  const x=clamp(contact.x,half+3,width-half-3);
+  let y=contact.y;
+  for(;;){
+   const occupied=rows.find(row=>Math.abs(row.y-y)<14&&Math.abs(row.x-x)<row.half+half+4);
+   if(!occupied){rows.push({...contact,x,y,half,others:0});break}
+   if(!contact.priority&&occupied.color===contact.color){occupied.others++;break}
+   y+=15;
+  }
+ }
+ for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color,10);
 }
 function drawFlightFlash(w,h){
  const g=pen,cx=w/2,cy=h/2;g.save();

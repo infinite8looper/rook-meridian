@@ -32,12 +32,12 @@ function turretSocket(model,slot){
 }
 const fixedSockets=new WeakMap();
 function fixedSocket(model,slot,launcher=false){
- const mesh=shipMesh(model),id=launcher?'launcher':slot;
+ const mesh=shipMesh(model),id=launcher||slot;
  let sockets=fixedSockets.get(mesh);if(!sockets){sockets=new Map();fixedSockets.set(mesh,sockets)}
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const x=launcher?lo[0]+width*.17:preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
+ const x=launcher?lo[0]+width*(launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
  const z=launcher?lo[2]+depth*.66:preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  const previous=launcher?[]:Array.from({length:slot},(_,i)=>fixedSocket(model,i).surface);
@@ -140,9 +140,12 @@ function playerMountPose(slot,turret,spec,craft=flight){
  const center=V.sub(anchor,V.mul(axis,recoil));return {anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
 function missileRackFrame(craft=flight){
- const socket=fixedSocket(ship().model,0,true),surface=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+ return hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,true);
+}
+function hullMissileRack(model,pos,direction,scale,side){
+ const socket=fixedSocket(model,0,side),surface=mountToWorld(socket.surface,pos,direction,scale);
  // The mounting shoe follows the keel. The feed rails stay parallel to the thrust axis.
- const right=worldWeaponAxis(socket.basis[0],craft.direction),forward=craft.direction[2];
+ const right=worldWeaponAxis(socket.basis[0],direction),forward=direction[2];
  const up=V.unit(V.cross(forward,right)),basis=[right,up,forward];
  return {pos:V.add(surface,V.mul(up,.20)),basis};
 }

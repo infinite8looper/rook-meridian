@@ -46,8 +46,16 @@ function updateCustodyCrossing(dt){
   const s=custodyState(),gate=obj();
   if(!ashbyCrossing(gate)||transit)return;
   s.time+=dt;
-  transmitNext(custodyOutbound,s,'heard',s.time);
-  if(s.heard<custodyOutbound.length||s.time<103||dist(gate.pos,flight.pos)>1250)return;
+  const delay=p.mission.slateReleased?18:0;
+  if(delay&&s.time<delay){
+    const index=s.releaseHeard||0;
+    if(index<2&&s.time>=index*9){
+      const [speaker,line]=ashbyPodRadio[index?'copy':'relieve'];say(line,speaker,1);s.releaseHeard=index+1;save();
+    }
+    return;
+  }
+  transmitNext(custodyOutbound,s,'heard',s.time-delay);
+  if(s.heard<custodyOutbound.length||s.time-delay<103||dist(gate.pos,flight.pos)>1250)return;
   s.gateTime+=dt;
   transmitNext(custodyGateCalls,s,'gateHeard',s.gateTime);
   if(s.gateTime>=28&&flight.gateQueued&&dist(gate.pos,flight.pos)<=fieldRange(gate)){

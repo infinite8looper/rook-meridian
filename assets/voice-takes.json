@@ -15518,5 +15518,125 @@
     "text": "Ellis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2569992b1d218ea703c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 627677483,
+    "speaker": "Ellis Ward",
+    "text": "He\u2019s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "ed6ca3d41a534945520c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3983320020,
+    "speaker": "Ellis Ward",
+    "text": "There\u2019s a shear line off our left. The old Meridian hole. He knows this part of the field better than I do.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "d503cc9e610147722bdf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3573795998,
+    "speaker": "Ellis Ward",
+    "text": "Give me your ship and I\u2019ll put your offer on the record. The cargo crews are already under protection.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "a23d707e88f7c673cc2f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2721935486,
+    "speaker": "Ellis Ward",
+    "text": "Rook, his beacon\u2019s been out there a minute. Select the pod and get your tractor on it. I\u2019ll take the ships behind you.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "7255b8027ffe32a163b3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1918220290,
+    "speaker": "Ellis Ward",
+    "text": "His beacon stopped. Slate, mark the last fix. I have to call Kade.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "9f91f8216e95cf5f20de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2677143585,
+    "speaker": "Ellis Ward",
+    "text": "Slate, Ashby\u2019s aboard. I\u2019m taking him back to Meridian. Will you stay with the freight crews until the relief cutter gets here?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "024de3b5081d29705eb9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 38658997,
+    "speaker": "Slate Lead",
+    "text": "Four more returns ahead. They were sitting on cold engines. I can see the exhausts lighting now.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "46d5100ea6d0a2227cb0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1188368398,
+    "speaker": "Slate Lead",
+    "text": "We\u2019ll stay. Tell the kid at Verdant Reach we followed that little light all the way home.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "cb36863f5b03ea3ac0dd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3409348159,
+    "speaker": "Elias Rook",
+    "text": "The tag\u2019s steady. I have his bearing across the rocks. I\u2019m engaging cruise.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8738e37b5ec890b7abf0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2268652411,
+    "speaker": "Soren Ashby",
+    "text": "I can give you the name on the freight receipt. You let my crew turn for home and I\u2019ll say it where your recorder can hear.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "e2b68610f0157c154ebf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3803612688,
+    "speaker": "Soren Ashby",
+    "text": "My canopy rail just buckled. There\u2019s a hand release under the seat. Give me a second to find it.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "e438b1d45139a70c0487.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3828920788,
+    "speaker": "Soren Ashby",
+    "text": "The air bottle\u2019s empty. I\u2019ve opened the little one under the couch. That gives us one more minute.",
+    "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
+    "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
   }
 }

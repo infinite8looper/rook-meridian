@@ -26,6 +26,7 @@ function huntDrop(){
 function trackerFix(){if(reachPatrol())return watchSurveyPoint(-29078,48376);return V.add(huntDrop(),[-2250,285,1920])}
 
 function huntCourse(){
+  if(surveyedPursuit())return [recoverySite()];
   const drop=huntDrop(),hole=world.find(e=>e.kind==='hole'&&e.destination==='Kepler');
   const exit=V.add(hole.pos,V.mul(V.unit(V.sub(drop,hole.pos)),hole.r+220));
   return [V.add(drop,[4400,350,-3200]),V.add(drop,[8100,550,1250]),V.add(drop,[7300,-260,6500]),exit];
@@ -37,8 +38,9 @@ function populateSilvertonField(){
   for(let leg=1;leg<points.length;leg++){
     const start=points[leg-1],end=points[leg];
     const forward=V.unit(V.sub(end,start)),right=V.unit(V.cross([0,1,0],forward)),up=V.cross(forward,right);
-    for(let i=0;i<10;i++){
-      const along=(i+random())/10,angle=random()*Math.PI*2,offset=175+random()*290;
+    const count=surveyedPursuit()?Math.max(10,Math.ceil(dist(start,end)/260)):10;
+    for(let i=0;i<count;i++){
+      const along=(i+random())/count,angle=random()*Math.PI*2,offset=175+random()*290;
       const pos=V.add(V.mix(start,end,along),V.add(V.mul(right,Math.cos(angle)*offset),V.mul(up,Math.sin(angle)*offset)));
       const radius=18+random()*38;
       if(world.some(e=>['planet','station','gate','hole','rock'].includes(e.kind)&&dist(pos,e.pos)<e.r+radius+45))continue;
@@ -51,7 +53,7 @@ function huntShip(role){return world.find(e=>e.huntRole===role&&!e.dead)}
 
 function snapshotHunt(){
   const s=p.mission?.hunt;if(!s||p.system!=='Colorado')return;
-  if(brasswaterPatrol()&&step()?.kind==='hunt'&&world.some(e=>e.huntRole))rememberFieldFlight(s);
+  if(brasswaterPatrol()&&(step()?.kind==='hunt'||recoveringAshby())&&world.some(e=>e.huntRole)){rememberFieldFlight(s);rememberWardMissile(s)}
   for(const e of world)if(e.huntRole&&!e.dead){
     s.ships[e.huntRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
       health:e.health,shield:e.shield,pass:e.pass,fire:e.fire,cruiseDisabled:e.cruiseDisabled||0,
@@ -119,6 +121,7 @@ function launchAshby(){
   const tender=huntShip('freight0');
   const pos=p.mission.hunt.launch||(brasswaterPatrol()?huntDrop():V.add(tender?.pos||huntDrop(),[45,28,-20]));
   p.mission.hunt.launch=pos.slice();
+  if(surveyedPursuit())buildAshbyReserves();
   return addHuntShip('ashby','Soren Ashby · Lurcher',28,pos,{huntFoe:true,passSlot:2});
 }
 
@@ -131,33 +134,40 @@ function huntSupportTarget(ship){
 function startHuntDuel(caught){
   const s=p.mission.hunt,ashby=huntShip('ashby');
   if(!ashby||s.phase!=='chase')return;
+  if(surveyedPursuit()&&s.channel)s.channel=s.channel.filter(key=>!['charge','bearing','run','missed'].includes(key));
   s.phase='duel';ashby.cruise=false;ashby.cruiseCharge=0;
   focusId=objectiveId=ashby.id;
-  huntCall(caught?'stopped':'caught');save();
+  huntCall(caught?'stopped':'caught');
+  if(surveyedPursuit()){fieldTransmission(s,'terms');saveRecoveryCheckpoint()}
+  save();
 }
 
 function flyAshby(e,dt){
   const s=p.mission.hunt;
   if(s.phase==='reacquire')return;
-  if(e.cruiseDisabled>0||e.health<e.maxHealth*.65){startHuntDuel(true);return}
+  if(e.cruiseDisabled>0||!surveyedPursuit()&&e.health<e.maxHealth*.65){startHuntDuel(true);return}
   s.chaseTime+=dt;
+  if(surveyedPursuit())pursuitCall(s,e);
   if(s.chaseTime>=6&&!s.calledRun){s.calledRun=true;huntCall('run')}
-  if(s.chaseTime>=11&&!s.fired){
+  if(!s.fired&&(surveyedPursuit()?s.chaseTime>=s.wardFireAt:s.chaseTime>=11)){
     const ward=world.find(q=>q.caseWing&&!q.dead);
-    if(ward){
+    if(ward&&(!surveyedPursuit()||dist(ward.pos,e.pos)<2900)){
       const axis=V.unit(V.sub(e.pos,ward.pos));
-      const muzzle=V.add(ward.pos,V.mul(axis,ward.r+3));
+      const muzzle=surveyedPursuit()?wardMissileRail(ward).pos:V.add(ward.pos,V.mul(axis,ward.r+3));
+      if(surveyedPursuit())soundAt('missile',muzzle,{kind:'disruptor'});
       launchBolt(muzzle,V.mul(axis,710),{who:'enemy',victim:e.id,source:ward.id,track:2,speed:710,
-        disrupt:true,missileModel:true,missileKind:'disruptor',damage:2,col:'#8adfff',ttl:4.5});
+        ashbyDisruptor:surveyedPursuit(),disrupt:true,missileModel:true,missileKind:'disruptor',damage:2,col:'#8adfff',ttl:4.5});
       s.fired=true;
+      if(surveyedPursuit())p.mission.wardDisruptorSpent=true;
     }
   }
   updateNpcCountermeasures(e,dt);
-  if(s.chaseTime>=17&&s.fired&&!s.calledMiss){s.calledMiss=true;huntCall('missed')}
-  const course=huntCourse(),destination=course[s.leg],speed=Math.min(405,75+s.chaseTime*32);
+  if(!surveyedPursuit()&&s.chaseTime>=17&&s.fired&&!s.calledMiss){s.calledMiss=true;huntCall('missed')}
+  const course=huntCourse(),destination=course[s.leg],speed=Math.min(surveyedPursuit()?300:405,75+s.chaseTime*32);
   e.cruise=s.chaseTime>=7;
   if(!steerPatrol(e,destination,speed,dt))return;
   if(s.leg<course.length-1){s.leg++;save();return}
+  if(surveyedPursuit()){e.cruise=false;if(dist(e.pos,flight.pos)<=1000)startHuntDuel(false);return}
   if(dist(e.pos,flight.pos)<1200){startHuntDuel(false);return}
   s.exitWait=(s.exitWait||0)+dt;
   if(s.exitWait<16)return;
@@ -169,6 +179,7 @@ function flyAshby(e,dt){
 
 function moveHuntTraffic(e,dt){
   if(brasswaterPatrol()){
+    if(e.pursuitReserve)return holdAshbyReserve(e,dt);
     if(e.huntNavy)return moveFieldPatrol(e,dt);
     if(e.huntFreight||e.huntFoe&&p.mission.hunt.phase==='trail'){
       steerPatrol(e,reachConvoyBerth(e.huntRole),e.huntFreight?310:325,dt);
@@ -249,10 +260,11 @@ function retryTaggedFreight(e){
 function huntLoss(e){
   if(!e.huntRole)return false;
   if(reachWingAtStation()&&e.huntFoe){const down=p.mission.hunt.down;if(!down.includes(e.huntRole))down.push(e.huntRole);save();return true}
-  if(step()?.kind!=='hunt')return false;
+  if(step()?.kind!=='hunt'&&!recoveringAshby())return false;
   const m=p.mission,s=m.hunt;
   if(!s.down.includes(e.huntRole))s.down.push(e.huntRole);
   if(e.huntRole==='ashby'){
+    if(surveyedPursuit()){ashbyEjection(e);return true}
     m.casePod=e.pos.slice();huntCall('ejected');
     // The border wing has the transfer site; the surviving ships keep flying.
     for(const ship of world.filter(q=>q.huntRole&&!q.dead)){

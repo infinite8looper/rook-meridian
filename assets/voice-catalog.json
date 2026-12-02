@@ -3655,6 +3655,218 @@
     }
   },
   {
+    "key": "Ward\nHe’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
+    "line": "He’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
+    "speaker": "Ward",
+    "text": "He’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Elias Rook\nThe tag’s steady. I have his bearing across the rocks. I’m engaging cruise.",
+    "line": "The tag’s steady. I have his bearing across the rocks. I’m engaging cruise.",
+    "speaker": "Elias Rook",
+    "text": "The tag’s steady. I have his bearing across the rocks. I’m engaging cruise.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Ward\nThere’s a shear line off our left. The old Meridian hole. He knows this part of the field better than I do.",
+    "line": "There’s a shear line off our left. The old Meridian hole. He knows this part of the field better than I do.",
+    "speaker": "Ward",
+    "text": "There’s a shear line off our left. The old Meridian hole. He knows this part of the field better than I do.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Slate Lead\nFour more returns ahead. They were sitting on cold engines. I can see the exhausts lighting now.",
+    "line": "Four more returns ahead. They were sitting on cold engines. I can see the exhausts lighting now.",
+    "speaker": "Slate Lead",
+    "text": "Four more returns ahead. They were sitting on cold engines. I can see the exhausts lighting now.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Soren Ashby\nI can give you the name on the freight receipt. You let my crew turn for home and I’ll say it where your recorder can hear.",
+    "line": "I can give you the name on the freight receipt. You let my crew turn for home and I’ll say it where your recorder can hear.",
+    "speaker": "Soren Ashby",
+    "text": "I can give you the name on the freight receipt. You let my crew turn for home and I’ll say it where your recorder can hear.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Ward\nGive me your ship and I’ll put your offer on the record. The cargo crews are already under protection.",
+    "line": "Give me your ship and I’ll put your offer on the record. The cargo crews are already under protection.",
+    "speaker": "Ward",
+    "text": "Give me your ship and I’ll put your offer on the record. The cargo crews are already under protection.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Soren Ashby\nMy canopy rail just buckled. There’s a hand release under the seat. Give me a second to find it.",
+    "line": "My canopy rail just buckled. There’s a hand release under the seat. Give me a second to find it.",
+    "speaker": "Soren Ashby",
+    "text": "My canopy rail just buckled. There’s a hand release under the seat. Give me a second to find it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Ward\nRook, his beacon’s been out there a minute. Select the pod and get your tractor on it. I’ll take the ships behind you.",
+    "line": "Rook, his beacon’s been out there a minute. Select the pod and get your tractor on it. I’ll take the ships behind you.",
+    "speaker": "Ward",
+    "text": "Rook, his beacon’s been out there a minute. Select the pod and get your tractor on it. I’ll take the ships behind you.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Soren Ashby\nThe air bottle’s empty. I’ve opened the little one under the couch. That gives us one more minute.",
+    "line": "The air bottle’s empty. I’ve opened the little one under the couch. That gives us one more minute.",
+    "speaker": "Soren Ashby",
+    "text": "The air bottle’s empty. I’ve opened the little one under the couch. That gives us one more minute.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Soren Ashby",
+      "slot": 698383980,
+      "direction": "A man in his forties with a soft rough baritone. Speaks conversational American English with dry humor. In danger he goes quiet and sounds more precise."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Ward\nHis beacon stopped. Slate, mark the last fix. I have to call Kade.",
+    "line": "His beacon stopped. Slate, mark the last fix. I have to call Kade.",
+    "speaker": "Ward",
+    "text": "His beacon stopped. Slate, mark the last fix. I have to call Kade.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Ward\nSlate, Ashby’s aboard. I’m taking him back to Meridian. Will you stay with the freight crews until the relief cutter gets here?",
+    "line": "Slate, Ashby’s aboard. I’m taking him back to Meridian. Will you stay with the freight crews until the relief cutter gets here?",
+    "speaker": "Ward",
+    "text": "Slate, Ashby’s aboard. I’m taking him back to Meridian. Will you stay with the freight crews until the relief cutter gets here?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
+    "key": "Slate Lead\nWe’ll stay. Tell the kid at Verdant Reach we followed that little light all the way home.",
+    "line": "We’ll stay. Tell the kid at Verdant Reach we followed that little light all the way home.",
+    "speaker": "Slate Lead",
+    "text": "We’ll stay. Tell the kid at Verdant Reach we followed that little light all the way home.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "ashby-recovery"
+  },
+  {
     "key": "Kade\nEllis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
     "line": "Ellis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
     "speaker": "Kade",

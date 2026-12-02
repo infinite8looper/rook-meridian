@@ -25,19 +25,20 @@ function fieldTransmission(s,key){
 }
 function playFieldChannel(s){
   if(!s.channel?.length||radio?.priority>=1&&radio.time>0)return;
-  const key=s.channel.shift(),[speaker,line]=brasswaterRadio[key]||huntRadio[key];
+  const key=s.channel.shift(),[speaker,line]=brasswaterRadio[key]||huntRadio[key]||ashbyPodRadio[key];
   say(line,speaker,1);radio.fieldKey=key;
+  if(key==='charge')s.wardFireAt=s.chaseTime+4;
 }
 function rememberFieldFlight(s){
-  const role=e=>e?.caseWing?'ward':e?.huntRole;
+  const role=e=>e?.caseWing?'ward':e?.rescuePod?'pod':e?.huntRole;
   const {speed,throttle,cruise,charge,energy,vel}=flight;
   s.helm={speed,throttle,cruise,charge,energy,vel:vel.slice(),mode:flight.autoMode,leader:role(getE(flight.auto)),selected:role(target())};
   s.broadcast=radio?.time>0?radio.fieldKey:null;
 }
 function resumeFieldFlight(){
   const s=p.mission?.hunt;
-  if(!brasswaterPatrol()||step()?.kind!=='hunt'||!s)return;
-  const contact=role=>role==='ward'?world.find(e=>e.caseWing&&!e.dead):role&&huntShip(role);
+  if(!brasswaterPatrol()||(step()?.kind!=='hunt'&&!recoveringAshby())||!s)return;
+  const contact=role=>role==='ward'?world.find(e=>e.caseWing&&!e.dead):role==='pod'?world.find(e=>e.rescuePod&&!e.dead):role&&huntShip(role);
   const h=s.helm;
   if(h&&h.vel?.length===3&&h.vel.every(Number.isFinite)){
     const leader=contact(h.leader),selected=contact(h.selected);
@@ -46,7 +47,8 @@ function resumeFieldFlight(){
     for(const key of ['speed','throttle','charge','energy'])if(Number.isFinite(h[key]))flight[key]=h[key];
     flight.vel=h.vel.slice();flight.cruise=!!h.cruise;
   }
-  const take=brasswaterRadio[s.broadcast]||huntRadio[s.broadcast];
+  restoreWardMissile(s);
+  const take=brasswaterRadio[s.broadcast]||huntRadio[s.broadcast]||ashbyPodRadio[s.broadcast];
   if(take){say(take[1],take[0],1);if(radio?.line===take[1])radio.fieldKey=s.broadcast}
 }
 
@@ -72,6 +74,11 @@ function moveFieldPatrol(e,dt){
     if(s.time>=11&&foe)return false;
     const guards=fieldGuards(),assigned=huntShip('guard'+slot)||guards[0];
     if(assigned){steerPatrol(e,assigned.pos,135,dt);return true}
+  }
+  if(surveyedPursuit()&&['chase','duel','pod'].includes(s.phase)){
+    if(huntSupportTarget(e))return false;
+    const leader=huntShip('ashby')||(recoveringAshby()&&obj());
+    if(leader){followAshby(e,leader,slot,dt);return true}
   }
   const quarry=slot===0&&huntShip('ashby'),freight=huntShip('freight'+(slot%2));
   const leader=quarry||freight;
