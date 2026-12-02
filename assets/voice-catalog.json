@@ -23393,6 +23393,176 @@
     "scene": "board-warrant"
   },
   {
+    "key": "Lane control\nYour watch bulletin is on the outer post. Read it before you stop a ship. Some of these crews make this crossing every day.",
+    "line": "Your watch bulletin is on the outer post. Read it before you stop a ship. Some of these crews make this crossing every day.",
+    "speaker": "Lane control",
+    "text": "Your watch bulletin is on the outer post. Read it before you stop a ship. Some of these crews make this crossing every day.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Lane control\nThree ships are on the approach. Read their cargo and permit numbers. I can only hold a ship that matches our record.",
+    "line": "Three ships are on the approach. Read their cargo and permit numbers. I can only hold a ship that matches our record.",
+    "speaker": "Lane control",
+    "text": "Three ships are on the approach. Read their cargo and permit numbers. I can only hold a ship that matches our record.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Denny Hollis\nYou can call the depot. My number is on the original, and so is the night clerk’s. I would like to get my crew home.",
+    "line": "You can call the depot. My number is on the original, and so is the night clerk’s. I would like to get my crew home.",
+    "speaker": "Denny Hollis",
+    "text": "You can call the depot. My number is on the original, and so is the night clerk’s. I would like to get my crew home.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Denny Hollis\nMy brother sold me the tanks. I never asked who gave him the permit. I have cut the clamps on the aft sample. You can have it.",
+    "line": "My brother sold me the tanks. I never asked who gave him the permit. I have cut the clamps on the aft sample. You can have it.",
+    "speaker": "Denny Hollis",
+    "text": "My brother sold me the tanks. I never asked who gave him the permit. I have cut the clamps on the aft sample. You can have it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Voss\nI serviced the distress repeater. My receiver knows the serial that signed those false clearances. I am sending it to your scanner.",
+    "line": "I serviced the distress repeater. My receiver knows the serial that signed those false clearances. I am sending it to your scanner.",
+    "speaker": "Voss",
+    "text": "I serviced the distress repeater. My receiver knows the serial that signed those false clearances. I am sending it to your scanner.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Lane control\nThat is the transmitter we heard. You are clear to take it offline. Keep the distress channel open.",
+    "line": "That is the transmitter we heard. You are clear to take it offline. Keep the distress channel open.",
+    "speaker": "Lane control",
+    "text": "That is the transmitter we heard. You are clear to take it offline. Keep the distress channel open.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Lane control\nThat is our courier. Stay far enough back to look like through traffic. We need to hear who buys the schedules.",
+    "line": "That is our courier. Stay far enough back to look like through traffic. We need to hear who buys the schedules.",
+    "speaker": "Lane control",
+    "text": "That is our courier. Stay far enough back to look like through traffic. We need to hear who buys the schedules.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Lane control\nTwo sets are transmitting. Hold your distance until we have both ends of the call.",
+    "line": "Two sets are transmitting. Hold your distance until we have both ends of the call.",
+    "speaker": "Lane control",
+    "text": "Two sets are transmitting. Hold your distance until we have both ends of the call.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Lane control\nBoth callers are on record. Get a close scan of the receiving ship before it leaves with the invoice.",
+    "line": "Both callers are on record. Get a close scan of the receiving ship before it leaves with the invoice.",
+    "speaker": "Lane control",
+    "text": "Both callers are on record. Get a close scan of the receiving ship before it leaves with the invoice.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-border"
+  },
+  {
+    "key": "Voss\nBring the record back to the desk that issued your clearance. I will put the receiving time against your name.",
+    "line": "Bring the record back to the desk that issued your clearance. I will put the receiving time against your name.",
+    "speaker": "Voss",
+    "text": "Bring the record back to the desk that issued your clearance. I will put the receiving time against your name.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-border"
+  },
+  {
     "key": "Lane control\nThe departure record is yours. I have marked the last place the flight broke radio silence.",
     "line": "The departure record is yours. I have marked the last place the flight broke radio silence.",
     "speaker": "Lane control",

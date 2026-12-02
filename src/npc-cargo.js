@@ -30,6 +30,7 @@ function scanShip(e){
  observeContact(e,'Ship scan');
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
+ if(scanBorderShip(e))return true;
  if(scanWarrantShip(e))return true;
  if(e.recoveryRole==='carrier'){
   const st=step();
@@ -44,6 +45,7 @@ function scanReportBody(e){
  const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
  if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within 700 m to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];
+ if(report.borderPermit)rows.push(['Border permit',report.borderPermit]);
  for(const m of report.weapons||[{label:'Weapon',name:report.weapon,tier:report.weaponClass}]){
   const details=[m.name];
   if(m.tier)details.push('class '+m.tier);

@@ -63,8 +63,8 @@ function addCourierVessel(name,role,pos,model){
  const health=p.mission.courier.hulls?.[role]??240;
  return add('escort',name,pos,{courierRole:role,mission:true,model,scale:4,r:12,maxHealth:240,health});
 }
-function freightCaseMesh(e){return e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
-function isFreightCase(e){return e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
+function freightCaseMesh(e){return e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
+function isFreightCase(e){return e.borderSample||e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
 function positionCourierPacket(e,s){
  const age=Math.max(0,s.releaseAge-.7),travel=38*(1-Math.exp(-age/3.6));
  e.pos=V.add(s.release,V.mul(s.ejectAxis,travel));
@@ -72,7 +72,7 @@ function positionCourierPacket(e,s){
  e.roll=.38*(1-Math.exp(-age*.7));e.yaw=s.releaseYaw+age*.09;e.pitch=s.releasePitch;
 }
 function fitCourierRack(loader){
- const basis=V.basis(loader.yaw,loader.pitch),local=[5,-.06,-.45],mesh=shipMesh(loader.model);
+ const basis=V.basis(loader.yaw,loader.pitch,loader.roll),local=[5,-.06,-.45],mesh=shipMesh(loader.model);
  const hit=meshContact(mesh,local,[-1,0,0],10);
  local[0]=hit?local[0]-hit.distance:.85;
  loader.rack=mountToWorld(local,loader.pos,basis,loader.scale);

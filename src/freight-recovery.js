@@ -35,6 +35,7 @@ function recoveryStep(i,units){
 function recoveryCall(key){say(recoveryRadio[key],'Lane control',2)}
 function contractCourseTarget(){
  const e=obj();if(!e)return null;
+ if(borderJob()&&(e.borderPost||e.borderFix||e.destination||step()?.borderReceipt&&hasFixedBerth(e)))return e;
  if(e.arrestRole==='subject'&&arrestJob()?.variant===2&&p.mission.arrest.phase==='contact')return world.find(q=>q.name===p.mission.arrest.exit);
  if(arrestJob()&&(e.arrestFix||e.arrestLead||e.arrestRole==='watch'||e.destination||step()?.arrestReceipt&&hasFixedBerth(e)))return e;
  if(step()?.kind==='boardDisposal'&&(e.disposalFix||e.destination))return e;

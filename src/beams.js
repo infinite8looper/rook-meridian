@@ -8,6 +8,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
   const entry=raySphere(from,axis,e.pos,strikeRadius(e));if(entry===null||entry>limit)return null;
   return strikeContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
  }
+ if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.recoveryLog)return orientedMeshContact(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
@@ -62,10 +63,11 @@ function entityRayHit(from,axis,e,margin=0){
  return closest;
 }
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,fitting=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
+ for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&strikeImpact(hit,spec.damage))return;
- if(hit?.arrestPod)damageArrestPod(hit,spec.damage);
+ if(isBorderHardware(hit)||hit?.borderSample)damageBorderHardware(hit,spec.damage);
+ else if(hit?.arrestPod)damageArrestPod(hit,spec.damage);
  else if(hit?.disposalCase!==undefined)damageDisposalCase(hit,spec.damage,true);
  else if(hit?.warrantDrum)damageWarrantDrum(hit,spec.damage);
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);

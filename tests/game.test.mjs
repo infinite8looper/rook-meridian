@@ -3998,3 +3998,66 @@ test('payroll courier can escape through its passage, be disrupted, or eject a v
   assert.ok(run('!p.mission&&p.contracts===0'));
  }
 });
+
+function openBorder(run,variant){
+ run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Border interdiction'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();arrive(offer.system);
+ const post=obj(),st=step(),s=p.mission.border,first=dist(post.pos,flight.pos);
+ function approach(e,offset=70){focusId=e.id;flight.pos=V.add(e.pos,[0,0,-offset])}
+ function scan(e){approach(e);scanTarget()}
+ function reload(){save();p=JSON.parse(JSON.stringify(p));buildStage(false)}
+ scanTarget();if(s.phase!=='post')throw Error('Remote bulletin');
+ scan(post);const fix=obj();approach(fix,1900);updateBorder(.1);let hauler=borderSuspect(s),civil=world.find(e=>e.borderSlot!==undefined&&e!==hauler);
+ scan(civil);hail();if(s.phase!=='inspect'||!civil.scanReport.borderPermit)throw Error('Cleared manifest');
+ function verify(){scan(hauler);if(st.variant!==2)hail()}
+ `);
+}
+test('board customs compares real cargo and permits, protects civilians and signs a physical seizure',()=>{
+ const run=game(true);openBorder(run,0);
+ assert.ok(run('first>8000&&dist(...s.sites.slice(0,2))>8000&&(civil.permit!==st.permit||!npcCargo(civil)[st.goods])'));
+ run(`const units=npcCargo(hauler)[st.goods];verify();let c=obj();if(!c.borderSample||npcCargo(hauler)[st.goods]!==units-1)throw Error('Clamps still loaded');
+ approach(c);p.cargo.Water=holdSize();collect(true);if(s.aboard)throw Error('Full hold');
+ damageBorderHardware(c,9);updateBorder(1);const pos=c.pos.slice();reload();c=obj();if(c.health!==31||dist(c.pos,pos)>1e-6)throw Error('Sample reset');
+ p.cargo.Water=0;approach(c);collect(true);const survivor=borderActor('traffic0');buildStage(false);if(survivor!==borderActor('traffic0'))throw Error('Patrol reset on receipt');
+ arrive(origin);mountViewer=()=>{};dockAt(obj());const credits=p.credits;fileBorderInspection();fileBorderInspection()`);
+ assert.ok(run('!p.mission&&p.credits===credits+offer.reward&&load()===0&&p.contracts===1'));
+ const fail=game();openBorder(fail,0);fail('hurt(civil,9,9,"laser",true)');assert.ok(fail('!p.mission&&p.contracts===0&&world.includes(civil)&&civil.retaliating'));
+});
+test('border technician identifies the transmitter by serial and the licensed distress channel survives',()=>{
+ for(const wrong of [true,false]){
+  const run=game();openBorder(run,1);run(`verify();const fixes=obj();approach(fixes,1900);updateBorder(.1);
+  const wrongNode=world.find(e=>e.borderRelay===1-s.rogue),badNode=world.find(e=>e.borderRelay===s.rogue);
+  function shot(e){const from=V.add(e.pos,[0,12,0]);fireBeam(from,[0,-1,0],{range:24,damage:100,color:'#fff',beamWidth:.1,beamLife:.3},0)}
+  scan(wrongNode);if(s.authorized)throw Error('Wrong authorization');`);
+  if(wrong){run('shot(wrongNode)');assert.ok(run('!p.mission&&p.contracts===0'));continue}
+  run('scan(badNode);damageBorderHardware(badNode,12);reload();const unit=obj();if(unit.health!==58||unit.serial!==s.channel)throw Error("Serial lost");shot(unit);reload()');
+  assert.ok(run('step().borderReceipt&&world.filter(e=>e.borderRelay!==undefined&&!e.dead).length===1&&world.some(e=>e.borderRelay===1-s.rogue&&!e.dead)'));
+ }
+});
+test('foreign pursuit follows a moving courier and needs both ends of the recorded exchange',()=>{
+ for(const result of ['lost','seen','hail','invoice']){
+  const run=game();openBorder(run,2);run('verify();');
+  if(result==='hail'){run('hail()');assert.ok(run('!p.mission'));continue}
+  if(result!=='invoice'){run(`approach(hauler,${result==='lost'?2200:200});updateBorder(12)`);assert.ok(run('!p.mission'));continue}
+  run(`trailBorder();if(flight.autoMode!=='trail'||flight.auto!==hauler.id)throw Error('Trail control');
+   for(let i=0;i<5000&&s.phase==='shadow';i++){moveBorderShip(hauler,.1);flight.pos=borderTrailPoint(hauler);updateBorder(.1)}
+   if(s.phase!=='listen')throw Error('Rendezvous missed');updateBorder(4);reload();resumeBorderTrail();
+   if(flight.auto!==borderSuspect(p.mission.border).id||flight.autoMode!=='trail')throw Error('Saved tail lost');
+   const state=p.mission.border,buyer=borderActor('buyer');scan(buyer);if(state.result)throw Error('Incomplete exchange');
+   flight.pos=borderTrailPoint(borderSuspect(state));updateBorder(6);if(obj()!==buyer||state.phase!=='copy')throw Error('Missing invoice');
+   moveBorderShip(buyer,1);scan(buyer);reload();`);
+  assert.ok(run('step().borderReceipt&&p.mission.border.receiver==="Moth tender"&&borderActor("buyer")'));
+ }
+});
+
+test('outbound inspection respects both manifest fields and a moving suspect can clear the frontier',()=>{
+ const run=game();openBorder(run,0);
+ run(`const mast=world.find(e=>e.borderPylon===0);approach(mast);interact(mast);scanTarget();if(mast.dead||s.phase!=='inspect')throw Error('Mast lost');
+ const twins=world.filter(e=>e.borderSlot!==undefined&&e!==hauler);
+ if(!twins.some(e=>e.permit===st.permit)||!twins.some(e=>npcCargo(e)[st.goods]))throw Error('Missing partial matches');
+ for(const e of twins){scan(e);hail();if(s.phase!=='inspect')throw Error('Wrong ship flagged')}
+ const firstPos=hauler.pos.slice();for(let i=0;i<2400&&p.mission;i++)moveBorderShip(hauler,.1);
+ if(dist(firstPos,hauler.pos)<4200)throw Error('Target did not cross the line')`);
+ assert.ok(run('!p.mission&&p.contracts===0'));
+});

@@ -96,6 +96,11 @@ for(const [speaker,line] of warrantLines){
  add(line,speaker);
  lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='board-warrant';
 }
+const borderLines=vm.runInNewContext(fs.readFileSync('src/board-border.js','utf8')+'\nObject.values(borderTalk)');
+for(const [speaker,line] of borderLines){
+ add(line,speaker);
+ lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='board-border';
+}
 const arrestLines=vm.runInNewContext(fs.readFileSync('src/board-prisoner.js','utf8')+'\nObject.values(arrestTalk)');
 for(const [speaker,line] of arrestLines){
  add(line,speaker);

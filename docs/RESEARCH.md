@@ -19,6 +19,12 @@ On printed page 31, Trent describes a wrench appearing in the base maneuver menu
 
 The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
 
+## Reading freight at a border
+
+In the recorded campaign flight, King orders the pilot into position beside the lane after crossing into Colorado. Ships arrive, the player opens the contact list and reads manifests, and one ship runs. Its pilot disputes the identification after surrender. Juni then reports that the real convoy has broken through elsewhere. [Watch the inspection and pursuit, 46:44–49:52](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=2804s)
+
+A Chrome flight on Rook's earlier *Relay interdiction* found a scan beacon 410 m from the jump exit, followed by three unnamed threats roughly 230–350 m away. The three board variants shared that sequence. The rebuilt board borrows the campaign encounter's passing traffic and uncertain identification. Its duplicate permits, sealed H-Fuel exhibit, distress-channel serials and two-ended invoice recording are original Rook commissions. The original campaign inspection has its own [chapter ledger](CAMPAIGN-REBUILD.md).
+
 ## The defended installation
 
 The radio and flight footage at 33:50 identify two gun platforms and an armored depot. The pilot engages a platform and a fighter call interrupts the attack. The second platform falls before the bomber crew announces its run. An exterior camera follows the destruction, then the flight HUD returns and the pilot deals with remaining ships. In Rook’s siege job the pilot clears the gun positions and designates the armored spine, a separate ship delivers a physical torpedo, and the pilot can skip the exterior camera. The inhabited pump and signal archive are new board assignments with different consequences for destroying their infrastructure. [Freelancer playthrough, 33:50–35:54](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=2030s)

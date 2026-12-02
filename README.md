@@ -101,6 +101,20 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Border interdiction
+
+At rank five, the bar board can issue a border watch. Cross into the assigned system, plot a course to the outer customs post and scan the bulletin. Three freighters pass between the customs masts. Scan within 700 m and compare **both the permit and the cargo** with the bulletin. A ship can carry the right goods under a different permit, or use the listed number for another load. The marked ship can leave the sector while you investigate.
+
+| Contract | What to do after identifying the ship |
+| --- | --- |
+| Across the border | Hail the carrier and watch for a sealed H-Fuel sample to leave its rack. Tractor the sample and keep one unit of hold space for it. |
+| Relay interdiction | Hail the service technician for a transmitter serial. Fly to the two repeaters, scan their serials and silence the one issuing false clearances. The licensed repeater carries distress calls. |
+| Foreign pursuit | Follow the courier quietly. **Helm → Nav → Trail at 900 m** holds an aft position. During the exchange, stay 340–1,600 m away until both callers are recorded. Close on the fleeing buyer and scan for its invoice. |
+
+Return to the issuing port and select **File border inspection** to receive payment. The pilot log keeps the scanned manifests, permit and finding during the job.
+
+![A sealed H-Fuel sample drifting clear of Silvertail’s cargo rack, with its permit and the pilot’s radio call visible in the cockpit.](docs/screenshots/border-seizure.webp)
+
 ## Prisoner recovery
 
 Rank-six custody jobs pay for a living passenger at the station that issued the warrant. Reserve one cargo unit. Cross the border, then open **Controls → Nav → Plot custody course**. The flight record or watch officer gives you a second fix.
@@ -232,7 +246,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,417 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,427 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
