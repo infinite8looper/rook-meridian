@@ -45,7 +45,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),211);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i))))`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),212);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -1901,6 +1901,39 @@ test('Kade’s summons marks the return across systems while keeping independent
  `);
  assert.ok(run('summoned&&restored&&afterAbandon&&afterFail&&afterPay&&marker&&independent&&atWillardMeeting()&&!p.willardCourse'));
  assert.ok(run("ui.innerHTML.includes(warningRooms.apron[0][1])"));
+});
+
+test('the Sunward patrol leader drops one recoverable turret that survives a save, fits and fires',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;
+ p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:4,witness:{age:30,heard:3,ships:{},lost:[],volley:0}};
+ spawnLocal();enterFlight();const leader=witnessShip('navy0');leader.shield=0;
+ hurt(leader,leader.maxHealth*.01,0,'laser');const intact=!leader.dead&&!p.rellTurret;
+ hurt(leader,leader.maxHealth*.02,0,'laser');const crate=()=>world.find(e=>e.rellTurret&&!e.dead);
+ var at=crate().pos.slice(),index=crate().equipmentIndex,gunSpec=U.guns[index];
+ const dropped=leader.dead&&Math.abs(dist(at,leader.pos)-50)<.001;
+ save();var stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ p.system='New York';spawnLocal();const absentAway=!crate();p.system='California';spawnLocal();restoreRellTurret();
+ const restored=absentAway&&dist(crate().pos,at)<.001&&world.filter(e=>e.rellTurret&&!e.dead).length===1;
+ flight.pos=V.add(crate().pos,[0,0,10]);interact(crate());
+ const collected=p.rellTurret.recovered&&inventoryCounts()[index]===1;
+ save();stored=JSON.stringify(p);startPilot('classic');restoreRellTurret();
+ const stillRecovered=!crate()&&p.notebook[JSON.stringify(['gun',index])].source==='Tractor recovery';
+ p.ship=7;p.turretMounts=[];
+ const fits=refitTurret(index)&&!refitBank(index);const inBank=weaponMounts().some(m=>m.key==='t0'&&m.index===index);
+ flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);mouse.inside=false;
+ world=[];bolts=[];flight.mountAim={};updatePlayerEquipment(.5);
+ const partialTurn=Math.abs(flight.mountAim.t0.yaw);
+ for(let i=0;i<90;i++)updatePlayerEquipment(1/30);
+ firePrimary();
+ const shots=()=>bolts.filter(b=>b.who==='player'&&b.damage===37.4&&Math.abs(V.len(b.vel)-700)<.001).length;
+ const first=shots();simTime+=.119;firePrimary();const cooling=shots();simTime+=.002;firePrimary();
+ const shot=first===1&&cooling===1&&shots()===2;
+ p.turretMounts=[];const jettisoned=jettisonEquipment(index)&&!inventoryCounts()[index];
+ const loose=world.find(e=>!e.dead&&e.equipmentIndex===index);interact(loose);restoreRellTurret();
+ const recaptured=inventoryCounts()[index]===1&&!crate();
+ `);
+ for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
 });
 
 test('Sunward interception restores surviving ships and resolves through tracking missiles',()=>{

@@ -17,6 +17,8 @@ function recoverEquipment(e){
  if(e.weaponWear>0){
   p.gunWear??={};(p.gunWear[index]??=[])[inventoryCounts()[index]-1]=e.weaponWear;
  }
+ observeWare('gun',index,'Tractor recovery');
+ if(e.rellTurret)p.rellTurret.recovered=true;
  e.dead=true;tractorEffect(e);flight.auto=null;sound('tractor');notify('Recovered '+U.guns[index].name+' · equipment locker');save();return true;
 }
 function jettisonEquipment(index){

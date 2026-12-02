@@ -101,9 +101,12 @@ function constrainedMountAxis(axis,turret,slot,forwardCos=.5){
  if(!turret){if(axis[2]>=forwardCos)return axis;const lateral=Math.hypot(axis[0],axis[1]);return lateral>1e-8?[axis[0]/lateral*Math.sqrt(1-forwardCos*forwardCos),axis[1]/lateral*Math.sqrt(1-forwardCos*forwardCos),forwardCos]:[0,0,1];}
  const y=slot%2?Math.min(.06,axis[1]):Math.max(-.06,axis[1]),xz=Math.hypot(axis[0],axis[2]);if(Math.abs(y-axis[1])<1e-10)return axis;return xz>1e-8?[axis[0]/xz*Math.sqrt(1-y*y),y,axis[2]/xz*Math.sqrt(1-y*y)]:[0,y,Math.sqrt(1-y*y)];
 }
-function dampMountAim(state,desired,dt,turret,slot,forwardCos=.5){
+function dampMountAim(state,desired,dt,turret,slot,forwardCos=.5,turnRate=Infinity){
  const axis=constrainedMountAxis(desired,turret,slot,forwardCos),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),blend=1-Math.exp(-14*Math.max(0,dt));
- const nextYaw=state.yaw+normAngle(yaw-state.yaw)*blend,nextPitch=state.pitch+(pitch-state.pitch)*blend;
+ const yawDelta=normAngle(yaw-state.yaw),pitchDelta=pitch-state.pitch;
+ const distance=Math.hypot(yawDelta,pitchDelta);
+ const step=Number.isFinite(turnRate)&&distance>0?Math.min(blend,turnRate*Math.max(0,dt)/distance):blend;
+ const nextYaw=state.yaw+yawDelta*step,nextPitch=state.pitch+pitchDelta*step;
  const limited=constrainedMountAxis([Math.sin(nextYaw)*Math.cos(nextPitch),Math.sin(nextPitch),Math.cos(nextYaw)*Math.cos(nextPitch)],turret,slot,forwardCos);
  return {yaw:Math.atan2(limited[0],limited[2]),pitch:Math.asin(clamp(limited[1],-1,1)),axis:limited};
 }
@@ -125,7 +128,7 @@ function updatePlayerEquipment(dt){
  for(const mount of weaponMounts()){
   const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,socket=playerSocket(slot,turret);
   const solution=aimAt(frame,U.guns[mount.index],socket.anchor),desired=V.unit(V.sub(solution.hit,socket.anchor));
-  let state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},localWeaponAxis(desired,socket.basis),dt,turret,slot);
+  let state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},localWeaponAxis(desired,socket.basis),dt,turret,slot,.5,U.guns[mount.index].turnRate);
   if(turret){
    state=clearTurretBarrel(state,ship().model,slot,pilotHullScale);
    if(!weaponArcAllows(desired,true,slot,socket.basis))state.limit='OUT OF ARC';

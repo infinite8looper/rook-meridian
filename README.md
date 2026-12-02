@@ -245,7 +245,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 59 ship configurations (including regional refits using existing hull geometry), 193 forward weapons, 18 dedicated turrets, and 13 secondary launchers.
+- 59 ship configurations (including regional refits using existing hull geometry), 193 forward weapons, 19 dedicated turrets, and 13 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
@@ -410,7 +410,7 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 
 ![Three interceptors releasing missiles on Rell’s Broadback after he cuts the engines](docs/screenshots/sunward-interception.webp)
 
-At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception.
+At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception. Disabling the patrol leader’s hull releases **Rell’s Rebuttal**, a class-three laser turret. Tractor the canister into your locker and fit it at an equipment dealer.
 
 ![The orbital ring above Copper Reach as Kade calls from the canteen](https://infinite8looper.github.io/rook-meridian/previews/copper-orbital-approach.webp)
 

@@ -61,6 +61,7 @@ function witnessLoss(e,playerCredit){
     world=world.filter(q=>!q.witnessRole);bolts=bolts.filter(b=>!b.witnessVolley);
     buildStage(false);save();notify('Civilian lighter lost to your fire. Interception checkpoint restored.');return true;
   }
+  if(e.witnessRole==='navy0')dropRellTurret(e);
   const s=witnessState();s.lost.push(e.witnessRole);delete s.ships[e.witnessRole];
   if(e.witnessRole==='lighter'){s.ending='silence';s.lastPosition=e.pos.slice();s.endAge=0}
   else if(s.lost.filter(role=>role.startsWith('navy')).length===3&&!s.ending){s.ending='saved';s.endAge=0}
@@ -109,4 +110,16 @@ function witnessCamera(chase){
   const shot=lookAt(eye,V.add(position,V.mul(axis,22)),.90);
   const enter=smoothStep(clamp((s.age-28)/2.4,0,1)),leave=s.ending?smoothStep(clamp((9-s.endAge)/2.4,0,1)):1;
   return blendCamera(chase,shot,enter*leave);
+}
+
+function dropRellTurret(leader){
+ if(p.rellTurret)return;
+ p.rellTurret={pos:mountToWorld([50,0,0],leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1)};
+ restoreRellTurret();
+}
+function restoreRellTurret(){
+ const record=p.rellTurret;
+ if(!record||record.recovered||p.system!=='California'||world.some(e=>e.rellTurret&&!e.dead))return;
+ const index=U.guns.findIndex(g=>g.name==='Rell’s Rebuttal');
+ equipmentCanister(index,record.pos).rellTurret=true;
 }

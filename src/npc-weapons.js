@@ -50,7 +50,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]);
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
- if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&g.tier<=limit?[i]:[]));
+ if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&!g.missionLoot&&g.tier<=limit?[i]:[]));
  const turrets=cache.get(limit);
  if(!e.structure&&!e.capital&&turrets.length)for(let slot=0;slot<Math.min(e.turretSlots??Infinity,hull?.turrets||0);slot++)mounts.push({index:e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
  return includeDestroyed||!e.fittingHealth?mounts:mounts.filter(m=>e.fittingHealth[m.key]!==0);
@@ -87,7 +87,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    const phase=simTime*2.1+e.id+mount.slot*.37;
    track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
-  const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5));
+  const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
   states[mount.key]=mount.turret?clearTurretBarrel(state,e.model,mount.slot,e.scale||pilotHullScale):state;
  }
 }

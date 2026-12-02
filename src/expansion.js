@@ -146,3 +146,7 @@ const wardSpool={id:'frostline-ward-spool',name:'Ward Transfer Spool',system:'Al
  lore:'A courier left this recording in a launch with a burned-out drive. Six beds were cleared before the president arrived. A nurse read each name aloud, then waited for a second voice to repeat it.'};
 Universe.artifacts.push(wardSpool);
 Universe.goods.push({name:wardSpool.name,base:wardSpool.base,supply:[],demand:['Liberty','Kusari'],artifact:true,description:wardSpool.lore});
+
+Universe.guns.push({name:'Rell’s Rebuttal',registry:'Rell’s Rebuttal',yards:[],missionLoot:true,kind:'laser',turret:true,tier:3,price:1830,turnRate:Math.PI/2,
+ damage:37.4,shieldDamage:18.7,energy:7.78,rate:1/.12,range:700,projectileSpeed:700,color:'#ef7350',expansion:true,
+ description:'A Concord patrol laser in a low revolving cupola. Its maker left a second set of index marks beneath the bearing cover. Milo used those marks to set tracking by hand on the night lighter.'});

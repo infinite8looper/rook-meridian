@@ -14,7 +14,8 @@
 - [ ] Review the four-fighter retrieval encounter under human steering.
 - [x] Compare rank four after the handoff, independent earnings, rank five and the in-flight summons to the original. Show the rank on the receipt and mark the meeting planet on the HUD.
 - [x] Restore the four surveyed trade lanes from Hearth to Copper Reach, the bartender interaction, the launch exchange for pilots on or off a contract and the 26 km and 4 km approach calls. Verify that the bulletin starts in the canteen.
-- [ ] Rebuild the survivor interception from the original position and formation orders. Check the 500 m trigger, the patrol leader’s salvage, the pilot’s follow order and an independent job still active on crossing.
+- [x] Restore the patrol leader’s class-three laser turret as persistent salvage. Check tractor recovery, fitting and firing.
+- [ ] Rebuild the survivor interception from the original position and formation orders. Check the 500 m trigger, the pilot’s follow order and an independent job still active on crossing.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 
