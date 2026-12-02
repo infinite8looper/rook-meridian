@@ -57,7 +57,9 @@ The other console pages stay within reach in both views. **Helm** has throttle, 
 
 ![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](docs/screenshots/mobile-combat-console.webp)
 
-Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. The medical courier also paid out in portrait. Its sailing clock moves onto the center glass next to **Controls**, where a tap opens the waybill. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+
+<img src="docs/screenshots/mobile-courier-clock.webp" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
 

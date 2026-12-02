@@ -240,11 +240,20 @@ function installDeck(){
   (host.querySelector('.deck-scroll')||host).appendChild(node);
  }
  const blank=document.createElement('span');blank.className='deck-no-target';blank.textContent='No contact selected';starboard.querySelector('.deck-scroll').appendChild(blank);
+ const clock=stage.querySelector('.courier-clock');
+ if(clock){
+  deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
+  deck.clockPortrait=false;
+ }
  ui.deck=deck;return deck;
 }
 function leaveDeck(){
  const deck=ui.deck;if(!deck)return;
- if(deck.stage.isConnected){for(const [node,mark] of deck.moves)mark.replaceWith(node);deck.stage.remove()}
+ if(deck.stage.isConnected){
+  if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
+  for(const [node,mark] of deck.moves)mark.replaceWith(node);
+  deck.stage.remove();
+ }
  delete ui.deck;
 }
 function deckPage(key){
@@ -255,6 +264,11 @@ function deckPage(key){
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
+ if(deck.clock&&deck.clockPortrait!==(w<h)){
+  deck.clockPortrait=w<h;
+  if(deck.clockPortrait)deck.center.appendChild(deck.clock);
+  else deck.clockHome.insertBefore(deck.clock,deck.clockNext);
+ }
  if(deck.fit!==fit){
   const corners=deckCorners(fit);
   for(const [key,quad] of Object.entries(corners)){

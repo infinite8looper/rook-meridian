@@ -27,6 +27,7 @@
 - [x] Verify a complete survey contract with emulated touch, from accepting the job through docking and payment.
 - [x] Complete an armed bounty using the emulated phone HUD for target selection, pursuit, guns, missiles and shield recovery through field payment.
 - [ ] Fly a full mission on physical iOS and Android phones. Check motion permission and fallback, recenter after rotation, multi-touch and whether each switch can be reached and read under combat load.
+- [x] Fly and settle the medical courier in a portrait phone viewport. Keep the waybill switch reachable after rotating the phone and switching between cockpit and chase cameras.
 - [x] Put the courier release, relay, formation, witness and tractor commands on the target display in both views. Keep the switch under the pilot’s finger while range and health readings refresh.
 - [x] Connect the center radar, hull diagram and hull-specific readout to Contacts, ship controls and the matching instrument page.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep an action-by-action inventory for each hull and both camera views. Every pilot command, including situational mission actions, must be reachable by touch. Toggle switches must show their actual state. Warning lamps must acknowledge or inspect the underlying condition.

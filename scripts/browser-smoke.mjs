@@ -266,6 +266,16 @@ try{
  assert.ok(await evaluate(`for(let i=0;i<30;i++){simTime+=1/60;updateFlight(1/60)};flight.mountFired?.['0']!=null`));
  await tapConsole('console:Ship');await tapConsole('flightcmd:F5');
  assert.ok(await evaluate("overlayFlight();flight.view==='chase'&&!!ui.querySelector(':scope>.flight-console')"));
+ // Portrait crops the port instrument, so the sailing clock belongs on center glass.
+ await evaluate(`p.mission={source:'job',step:2,n:0,system:p.system,def:{title:'Priority courier',reward:2750,steps:courierSteps(1,p.system,'Newark Station',p.system,'Newark Station','portrait')}};
+  Object.assign(courierState(),{remaining:45,aboard:true});flight.view='cockpit';flight.consolePage=null;flight.consoleLean=0;radio=null;showHUD();overlayFlight();updateHUD();`);
+ const clockPoint=await evaluate(`(()=>{
+  const button=ui.querySelector('.deck-center>.courier-clock'),box=button.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2;
+  if(document.elementFromPoint(x,y)!==button)throw Error('Sailing switch outside the visible cockpit');
+  return {x,y};
+ })()`);
+ await touch('touchStart',[clockPoint]);await touch('touchEnd');
+ assert.ok(await evaluate("!!ui.querySelector('.courier-waybill')&&!mouse.fire&&!mouse.steer"));
  assert.deepEqual(exceptions,[]);
  console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, mobile multi-touch, portrait mount triggers and chase controls, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

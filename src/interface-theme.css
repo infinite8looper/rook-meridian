@@ -211,3 +211,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .courier-clock[data-urgent=true]{color:#ffd1b0;border-color:#d98254}
 .deck-stage .courier-clock{align-self:flex-start;font-size:11px;margin:.15em 0}
 .courier-clock[hidden]{display:none}
+
+/* In portrait the pilot sees the center instrument while the port panel is out of frame. */
+.deck-center>.courier-clock{position:absolute;z-index:1;left:50%;bottom:3px;margin:0 0 0 4px;padding:6px 10px;font-size:19px;touch-action:manipulation}
+.deck-center:has(>.courier-clock:not([hidden])) .flight-console[data-open=false]{right:50%;transform:none;margin-right:4px}
