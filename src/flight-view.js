@@ -3,7 +3,7 @@ const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRend
 function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
 function skinFor(e){return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i)}
-function drawShip(index,pos,scale,basis,tint,plume=1){let r=renderer,k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
@@ -29,54 +29,53 @@ function drawPilotHull(r){
   }
 }
 function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Alaska'?'frostline':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
-function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
- const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
- for(let e of world){if(e.dead||e.docked)continue;const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
+function drawContact(e,r,camera,t){
+ if(e.dead||e.docked)return;
+ const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.scanStarted!==undefined&&range<1600)drawHullScan(e,r,rot,simTime);
  if(hasFixedBerth(e))renderBerth(e,r,t);
  if(e.channelLamp){
   const lamp=V.add(e.pos,[0,.81*e.scale,0]),pulse=Math.max(0,Math.cos(t*3.4))**5;
   if(range<13000){r.mesh('bell-channel-beacon',Landmarks.channelBeacon,e.pos,e.scale,rot);r.glow(lamp,'#8ee9ff',4+pulse*(6+Math.min(46,range*.005)));}
-  continue;
+  return;
  }
  if(e.oreFrame!==undefined){
   if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,2.4,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
-  continue;
+  return;
  }
  if(e.bellCharge){
-  if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}continue;
+  if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}return;
  }
- if(e.bellStation){visitBellHardware(e,r,rot);continue}
+ if(e.bellStation){visitBellHardware(e,r,rot);return}
  if(e.wagerGate!==undefined||e.trialGate!==undefined){
   const active=e.trialGate!==undefined?e.id===objectiveId:wagerIsRunning()&&wagerState().passed===e.wagerGate;
   if(range<8500||active){
    r.mesh('wager-race-frame',Landmarks.wagerFrame,e.pos,e.scale,rot);
    for(let i=0;i<8;i++){const a=i*Math.PI/4,pt=mountToWorld([Math.sin(a)*1.082,Math.cos(a)*1.082,0],e.pos,rot,e.scale);r.glow(pt,active?'#ffc466':'#ab9e70',active?5.5:2.2)}
-  }continue;
+  }return;
  }
- if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);continue}
- if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);continue}
- if(e.expeditionRole&&e.cloak>0){drawPhasingShip(e,r,rot);continue}
- if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);continue}
- if(e.lairFeed){r.mesh('lair-emitter',Landmarks.lairEmitter,e.pos,1,rot);r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);continue}
- if(e.spherePart){drawSpherePart(e,r,t);continue}
+ if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
+ if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);return}
+ if(e.expeditionRole&&e.cloak>0){drawPhasingShip(e,r,rot);return}
+ if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
+ if(e.lairFeed){r.mesh('lair-emitter',Landmarks.lairEmitter,e.pos,1,rot);r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);return}
+ if(e.spherePart){drawSpherePart(e,r,t);return}
  if(e.kind==='lairHull'){
   r.mesh('living-lair',Landmarks.choirLair,e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
   if(lairSealActive())r.mesh('lair-membrane',Landmarks.lairSeal,V.add(e.pos,[0,214,0]),1,V.basis(t*.045));
-  continue;
+  return;
  }
  switch(e.kind){
  case 'kesselFrame':r.mesh('slip-frame-'+e.size.join('-')+'-'+e.r,()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
- case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0);break;
+ case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{let texture=e.texture==='dyson'?'volcanic':e.texture;r.mesh('sphere',r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e','art/planet-'+texture+'.webp');break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
  case 'beckfordDebris':r.mesh('beckford-fragment-'+e.part,()=>Landmarks.collectionStation(e.part),e.pos,e.scale,rot);break;
- case 'station':if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'){
+ case 'station':if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0,r);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'){
    const age=expeditionState().age,progress=smoothStep(clamp(age/7,0,1));
    r.mesh('h37#617975',()=>imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),e.pos,e.scale,rot,0,'#ffffff',null,0,2.8-5.6*progress);if(progress>.88)drawDefenseBattery(e,r,t);break;
-  }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
+  }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);
  const car=galleryCarPose(e,t);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis);
@@ -85,15 +84,15 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  case 'gate':case 'ring':case 'lane':{
  renderGateField(e,r,t);const lane=e.kind==='lane';r.mesh(lane?'trade-lane':'gate',lane?Models.tradeLane:Models.gate,e.pos,e.scale,rot);
  for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=e.scale*(lane?1.46:1.90);const pt=V.add(e.pos,V.add(V.mul(rot[0],Math.sin(a)*rr),V.mul(rot[1],Math.cos(a)*rr)));r.glow(pt,laneOffline(e)?'#ed684f':e.kind==='ring'?'#ffb575':'#80e8ff',e.scale*.13)}break}
- case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8);break;
+ case 'isarContact':drawShip(e.model,e.pos,e.scale,rot,null,.8,r);break;
  case 'isarWreck':r.mesh('isar-fracture-'+e.half,()=>isarHalfMesh(e.half),e.pos,e.scale,rot);break;
  case 'rock':if(e.fieldRock&&range>(fallback?2800:8500))break;r.mesh((e.ice?'ice':'r')+e.model,()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),e.ice?10:3,'#ffffff',e.ice?'art/orbital-ice.webp':null);break;
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
- case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0);break;
+ case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.archFeed!==undefined){r.mesh('arch-feed',Landmarks.yardBattery,e.pos,e.scale,rot);r.mesh('arch-field-emitter',Landmarks.archCoil,V.add(e.pos,[0,6,0]),1,rot);r.glow(V.add(e.pos,[0,17,0]),'#91c7ff',4);break}
  if(e.rescueDish){r.mesh('wake-tracker',Landmarks.trackingDish,e.pos,e.scale,V.basis(e.yaw+t*.06,.46));break}
  if(e.kesselHull){
-  drawShip(39,e.pos,e.scale,rot,null,0);
+  drawShip(39,e.pos,e.scale,rot,null,0,r);
   for(const z of [-1.2,-.6,0,.6,1.2])r.glow(mountToWorld([.13,.24,z],e.pos,rot,e.scale),'#a7a1fd',e.scale*(.08+.024*Math.sin(t*2+z)));
   break;
  }
@@ -102,7 +101,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
    const pulse=.5+.5*Math.cos(t*2.8-i*.55);r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,-1.52+i*.36],e.pos,rot,e.scale),'#76d5fc',e.scale*(.028+.022*pulse));
   }
   if(e.health<e.maxHealth*.5)r.glow(mountToWorld([-.57,.29,-1.14],e.pos,rot,e.scale),'#f28853',e.scale*(.16+.06*Math.sin(t*7)));break}
- if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25);drawDefenseBattery(e,r,t);break}
+ if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag&&e.health<e.maxHealth*.8){
@@ -122,7 +121,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  let kind=e.capital&&/nomad/i.test(e.name)?'nomad':e.kind==='enemy'?'raider':e.kind==='escort'||[7,32,33,34].includes(e.model)?'hauler':'patrol';
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.thrust??1,r);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
   if(e.warrantDrum)drawWarrantTow(r,e,t);
@@ -131,6 +130,10 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
   r.glow(lamp,e.warrantDrum||e.variant===1?'#96e2ff':'#ffc47e',e.scale*(.38+.19*Math.cos(t*4+(e.recoveryCase||0))));break;
  }if(e.surveySite||e.surveyRecorder){drawSurveyReceiver(e,r,t,range);break}if(e.rescuePod||e.prisoner){const basis=V.basis(t*.16,.35,.22);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
+function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
+ const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
+ for(const e of world)drawContact(e,r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);
@@ -192,7 +195,7 @@ function cutPicture(){
 }
 function resizeOverlay(){let d=Math.min(devicePixelRatio||1,1.5),w=overlay.clientWidth,h=overlay.clientHeight;if(overlay.width!==Math.round(w*d)||overlay.height!==Math.round(h*d)){overlay.width=Math.round(w*d);overlay.height=Math.round(h*d)}pen.setTransform(d,0,0,d,0,0);pen.clearRect(0,0,w,h);return [w,h]}
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML='<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<section class="flight-console" aria-label="Flight controls"></section><div class="targetpanel" id="sensortarget"></div><div class="gear"><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function showHUD(){setBackdrop('');ui.className='flight';ui.innerHTML='<div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip approach','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><div id="objectivebox"></div><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel" id="sensortarget"></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
 function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;}const st=step(),off=p.mission&&p.mission.system!==p.system;
  for(let [k,v] of [['shield',100*p.shield/maxShield()],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  $('#speedline').innerHTML=num(flight.speed)+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();

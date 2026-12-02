@@ -148,12 +148,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .wager-windows{display:flex;flex-wrap:wrap;gap:.5rem;align-self:center;padding:.6rem;background:#09141ddd;border-top:1px solid #aa986b}
 
 /* One multifunction panel moves into the cockpit's center glass when seated. */
-#ui.flight>.flight-console{pointer-events:auto;position:absolute;right:max(15px,env(safe-area-inset-right));top:20%;z-index:3}
+#ui.flight>.external-instruments{position:absolute;right:max(15px,env(safe-area-inset-right));top:79px;z-index:3;display:grid;justify-items:end;gap:5px;pointer-events:none}
+#ui.flight .external-instruments>.targetpanel{position:static;pointer-events:auto;max-height:40vh;overflow-y:auto}
+.external-instruments:has(.flight-console[data-open=true])>.targetpanel{display:none}
 .flight-console{pointer-events:auto;touch-action:manipulation;color:#c3d6d1;font:600 15px var(--mono)}
 .flight-console button{min-width:0;min-height:0;white-space:normal;font:inherit;color:inherit;background:#112526;border:1px solid #3f5b58;border-radius:2px;padding:4px 5px;line-height:1.12;touch-action:manipulation}
 .flight-console button:is(:active,[aria-pressed=true]){color:#f8ddaa;background:#354039;border-color:#bf9c60}
 .flight-console .console-open{letter-spacing:.04em;text-transform:uppercase}
-#ui.flight>.flight-console[data-open=true]{width:min(460px,94vw);max-height:68vh;background:#07191cef;border:1px solid #50716d;padding:5px;box-shadow:0 5px 20px #0008}
+#ui.flight .external-instruments>.flight-console[data-open=true]{width:min(460px,94vw);max-height:68vh;background:#07191cef;border:1px solid #50716d;padding:5px;box-shadow:0 5px 20px #0008}
 .deck-center .flight-console{position:absolute;right:4px;bottom:3px;z-index:2}
 .deck-center .flight-console[data-open=true]{inset:0;padding:5px;background:linear-gradient(150deg,#11292b,#071719);display:flex;flex-direction:column}
 .flight-console nav{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:4px}
@@ -222,3 +224,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-height:480px){.notebook-layout .modelbox{height:195px}}
 .studio-credit{color:inherit;text-decoration:none}
 .studio-credit:hover,.studio-credit:focus-visible{text-decoration:underline;color:var(--signal)}
+
+.contact-bands{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.contact-bands button,.status-equipment .status-part{font-family:inherit}
+.contact-bands button{font-size:.84rem;padding:6px 10px;border:1px solid #6ba29969;background:#102026;color:#c7dfd9}
+.contact-bands [aria-pressed=true],.contact-returns [aria-pressed=true]{color:#e6fff5;background:#1f403f;border-color:#8ad5bf}
+.status-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);align-items:start;gap:clamp(15px,2vw,28px)}
+.status-instrument,.status-equipment{min-width:0;border:1px solid #65988d65;background:linear-gradient(130deg,#11272bf2,#09161cf5);padding:clamp(12px,2vw,24px)}
+.status-instrument>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.status-instrument>header>span{color:#d4eee5;font-weight:650}.status-instrument .contact-bands{margin:0}
+.status-plot{position:relative;width:100%;aspect-ratio:2;overflow:hidden;border:1px solid #64968f88;background-color:#0b1d22;background-image:linear-gradient(#8dd8c614 1px,transparent 1px),linear-gradient(90deg,#8dd8c614 1px,transparent 1px),radial-gradient(ellipse at center,#25555380,transparent 68%);background-size:5% 10%,5% 10%,100% 100%}
+.status-plot canvas{width:100%;height:100%;display:block}
+.status-pins{position:absolute;inset:0;pointer-events:none}
+.status-plot .status-pin{position:absolute;display:grid;place-items:center;text-align:center;pointer-events:auto;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0;border:1px solid #83cbb4;border-radius:50%;background:#112c2c;color:#d5fff0;font:600 13px/1 monospace}
+.status-pin[aria-pressed=true]{color:#ffd499;border-color:#f2b663}.status-plot .status-pin:disabled{color:#ffb39e;border-color:#af7566}
+.status-plot.compact{margin:4px 0;max-width:260px}.status-plot.compact .status-pin{min-width:16px;height:16px;font:10px/1 monospace}
+.status-readings{display:flex;gap:12px 24px;flex-wrap:wrap;margin:15px 0 0}
+.status-readings dt,.status-readings dd{margin:0}.status-readings dt{font-size:.72rem;text-transform:uppercase;color:#9abeb4;letter-spacing:.1em}.status-readings dd{font-variant-numeric:tabular-nums}
+.status-equipment h2{margin-top:0}.status-equipment .status-part{display:grid;grid-template-columns:27px minmax(0,1fr) auto;align-items:center;gap:1px 10px;width:100%;padding:7px 3px;text-align:left;background:transparent;color:#bce0d2;border:0;border-bottom:1px solid #5d877747}
+.status-part>span{grid-row:1/3;text-align:center;border:1px solid #6caa99;font-size:12px;border-radius:3px}.status-part small{grid-column:2;color:#a6c0b8}.status-part strong{grid-column:3;grid-row:1/3;color:#9ce1bc;font-variant-numeric:tabular-nums}.status-part:disabled strong{color:#f09884}
+@media(max-width:720px){.status-layout{grid-template-columns:minmax(0,1fr)}.status-instrument>header{flex-wrap:wrap}.status-plot .status-pin{min-width:23px;height:23px}.status-layout .contact-bands button{padding:5px 7px}}
+
+.console-target{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(90px,1fr);align-items:start;gap:8px}
+.console-target>.status-plot{max-width:none}.console-target>div:last-child{display:flex;align-items:start;align-content:start;gap:4px;flex-wrap:wrap}
+.console-target b,.console-target small{flex:1 0 100%}.console-target>div:last-child>button{min-height:28px}
+.console-returns{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;min-height:0}
+.console-grid:has(.console-returns){grid-template-rows:minmax(0,1fr);height:240px}
+.console-returns nav{display:flex;gap:4px;margin:0}.console-returns nav button{flex:1}
+.live-returns{overflow:auto;touch-action:pan-y;min-height:0;flex:1;border-block:1px solid #49776b}
+.live-returns button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid #41655d;text-align:left}
+.live-returns button[data-disposition=hostile] span{color:#efaf9c}.live-returns small{white-space:nowrap}
+.live-returns[data-empty=true]::after{content:"No matching returns";display:block;padding:.5em;color:#a6c0b8}
+.return-tools{display:flex;gap:5px}.return-tools button{flex:1}

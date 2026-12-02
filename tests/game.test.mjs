@@ -4061,3 +4061,31 @@ test('outbound inspection respects both manifest fields and a moving suspect can
  if(dist(firstPos,hauler.pos)<4200)throw Error('Target did not cross the line')`);
  assert.ok(run('!p.mission&&p.contracts===0'));
 });
+
+test('target status shares contact geometry and mount positions with flight, and a destroyed gun loses its lock',()=>{
+ const run=game();
+ run(`AudioDeck.unlock=()=>{};renderer.sphere=sphereMesh();const hull=makeEnemy(forwardPoint(90),false,0,{model:7});focusId=hull.id;
+ const cold=schematicMounts(hull);scanShip(hull);const fitted=schematicMounts(hull),mark=fitted[0];
+ if(cold.length||!mark||dist(mark.anchor,npcMountPose(hull,mark,fitted).anchor)>1e-8)throw Error('Unverified fitting position');
+ const views=['Plan','Profile','Oblique'].map(view=>statusGeometry(hull,view));
+ if(views.some(v=>!v.faces.length||v.minX>=v.maxX||v.minY>=v.maxY))throw Error('Missing projection');
+ const before=views[0].project(mark.anchor);hull.yaw+=1.2;hull.roll=.76;hull.pos=V.add(hull.pos,[900,310,450]);
+ const after=statusGeometry(hull,'Plan').project(schematicMounts(hull)[0].anchor);if(dist(before,after)>1e-7)throw Error('Ship-relative marker drift');
+ doAction('trackgun:'+hull.id+':'+mark.key);if(hull.trackedGun!==mark.key)throw Error('No lock');
+ hull.shield=0;hitNpcFitting(hull,mark,fittingStrength(mark.index)+2,hull.pos,true);
+ if(hull.trackedGun!=null||schematicMounts(hull).find(m=>m.key===mark.key).integrity!==0)throw Error('Lost fitting still active');
+ doAction('trackgun:'+hull.id+':'+mark.key)`);
+ assert.ok(run('hull.trackedGun==null'));
+});
+test('contact bands respect sensor visibility and schematics distinguish physical structures from navigation signals',()=>{
+ const run=game();run(`renderer.sphere=sphereMesh();const port=world.find(e=>e.kind==='station'),cargo=add('salvage','Sample',forwardPoint(50),{scale:2,r:3});
+ const ghost=add('salvage','Collected',forwardPoint(60),{scale:2,r:3,dead:true}),rock=world.find(e=>e.kind==='rock');rock.pos=forwardPoint(100);
+ const marker=add('waypoint','Course',forwardPoint(200),{mission:true,r:5});focusId=port.id;objectiveId=marker.id;
+ const leader=world.find(q=>q.kind==='traffic'),wing=world.find(q=>q.kind==='traffic'&&q!==leader);flight.auto=leader.id;flight.autoMode='formation';wing.pos=V.add(leader.pos,[0,4,0]);followWingSlot(wing,.1,[-60,4,-80],leader);
+ if(!bandContacts('Formation').includes(leader)||!bandContacts('Formation').includes(wing))throw Error('Formation member missing');
+ flight.auto=null;flight.autoMode=null;if(bandContacts('Formation').includes(wing))throw Error('Departed formation');
+ for(const band of contactBands)if(bandContacts(band).includes(ghost))throw Error('Dead contact shown');
+ if(!bandContacts('Solars').includes(port)||bandContacts('Ships').includes(port)||!bandContacts('Loot').includes(cargo)||!bandContacts('Important').includes(marker)||!bandContacts('All').includes(rock))throw Error('Wrong band');
+ for(const e of [port,rock,cargo,world.find(e=>e.kind==='gate'),world.find(e=>e.kind==='planet')])if(!statusGeometry(e,'Oblique').faces.length)throw Error(e.kind);
+ if(statusGeometry(marker,'Plan').faces.length)throw Error('Navigation fix given a hull')`);
+});

@@ -1,0 +1,153 @@
+'use strict';
+
+const contactBands=['Important','Ships','Solars','Loot','All'];
+let contactBand='All',statusProjection='Oblique';
+function bandContacts(band){
+ const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
+ return world.filter(e=>{
+  if(!sensorVisible(e))return false;
+  if(band==='Formation')return e.id===leader||(simTime-e.slotTime<.6&&(e.slotLeader==='pilot'||leader!=null&&e.slotLeader===leader));
+  if(band==='Important')return e.id===selected||e.id===objectiveId||e.mission||isHostile(e)||e.kind==='waypoint';
+  if(band==='Ships')return isFlightVessel(e)||e.carrier;
+  if(band==='Solars')return ['station','planet','gate','hole','lane'].includes(e.kind);
+  if(band==='Loot')return e.kind==='salvage';
+  return true;
+ }).sort((a,b)=>Number(!!b.mission)-Number(!!a.mission)||dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
+}
+function selectContact(id){
+ const e=getE(+id);if(!e||!sensorVisible(e))return;
+ navChoice=e.id;
+ const box=$('.contact-summary');if(!box)return;
+ box.innerHTML=contactSummary(e);
+ for(const row of ui.querySelectorAll('.contact-returns button'))row.setAttribute('aria-pressed',String(row.dataset.action==='contact:'+id));
+}
+function contactSummary(e){
+ return '<span class="eyebrow">'+esc(localLabels(e.kind))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+
+ button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
+ (e.destination||['lane','planet','station'].includes(e.kind)?button(e.destination?'Use passage':'Dock','contactdock:'+e.id,'smallBtn'):'')+
+ (['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
+}
+function contactsPage(){
+ const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
+ const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
+ const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(localLabels(c.kind))+' · '+displayDistance(dist(c.pos,flight.pos))+(objectiveId===c.id?' · objective':'')+'</span></button>').join('');
+ shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
+}
+function openTargetStatus(id){
+ const e=getE(+id);if(!e||!sensorVisible(e))return;
+ navChoice=e.id;openPage('targetstatus');
+}
+function schematicMounts(e){
+ if(!hasTargetableFittings(e)||!e.scanReport?.weapons)return [];
+ const mounts=npcWeaponMounts(e,true);
+ return mounts.filter(m=>e.scanReport.weapons.some(row=>row.key===m.key)).map((m,i)=>{
+  const hp=e.fittingHealth?.[m.key]??fittingStrength(m.index);
+  return {...m,number:i+1,integrity:Math.ceil(100*hp/fittingStrength(m.index)),anchor:npcMountPose(e,m,mounts).anchor};
+ });
+}
+function statusFrame(compact=false){
+ return '<div class="status-plot'+(compact?' compact':'')+'"><canvas width="'+(compact?288:820)+'" height="'+(compact?144:410)+'" aria-label="Contact schematic"></canvas><div class="status-pins"></div></div>';
+}
+function targetStatusPage(){
+ const e=getE(navChoice);if(!e||!sensorVisible(e)){shell('Target status','Signal lost','<p>This contact has dropped off sensors.</p>');return}
+ const mounts=schematicMounts(e);
+ const headings=['Oblique','Plan','Profile'].map(name=>'<button data-action="statusview:'+name+'" aria-pressed="'+(name===statusProjection)+'">'+name+'</button>').join('');
+ const parts=mounts.map(m=>'<button class="status-part" data-action="trackgun:'+e.id+':'+m.key+'" '+(m.integrity===0?'disabled':'')+'><span>'+m.number+'</span><b>'+esc(m.label)+'</b><small>'+esc(U.guns[m.index].name)+'</small><strong>'+(m.integrity?m.integrity+'%':'Lost')+'</strong></button>').join('');
+ const report=e.scanReport;
+ const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',isHostile(e)?'Hostile':isFriendly(e)?'Friendly':'Neutral']];
+ if(report?.faction)readings.push(['Faction',report.faction]);
+ if(report)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)],['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
+ if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
+ const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
+ const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within 700 m',!canScanShip(e)):'');
+ const details=report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
+ shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||localLabels(e.kind))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within 700 m to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
+}
+
+// Use the flight renderer’s mesh submissions, including articulated fittings,
+// but project them into a fixed reference frame aligned with the target hull.
+function statusGeometry(e,projection){
+ const axes=V.basis(e.yaw,e.pitch,e.roll);
+ const view=projection==='Plan'?[[1,0,0],[0,0,1],[0,-1,0]]:projection==='Profile'?[[0,0,1],[0,1,0],[-1,0,0]]:lookAt([.96,1.22,-1.38],[0,0,0]).basis;
+ const camera={eye:V.add(e.pos,[1,2,-3]),basis:view};
+ const project=point=>{
+  const rel=V.sub(point,e.pos),local=axes.map(axis=>V.dot(axis,rel));
+  return view.map(axis=>V.dot(axis,local));
+ };
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,field=false;
+ const faces=[];
+ const collector={cam:camera,cache:new Map(),sphere:renderer.sphere,glow(){},beam(){},field(){field=true},
+  mesh(key,build,at,size=1,basis=V.basis()){
+   const mesh=renderer.cache.get(key)?.m||(typeof build==='function'?build():build);if(!mesh?.p?.length)return;
+   const origin=project(at),vectors=(basis||V.basis()).map(axis=>view.map(v=>size*V.dot(v,axes.map(a=>V.dot(a,axis)))));
+   const points=mesh.p;
+   for(let j=0;j<points.length;j+=9){
+    const tri=[];
+    for(let k=j;k<j+9;k+=3){
+     const pt=origin.map((value,i)=>value+points[k]*vectors[0][i]+points[k+1]*vectors[1][i]+points[k+2]*vectors[2][i]);
+     minX=Math.min(minX,pt[0]);maxX=Math.max(maxX,pt[0]);minY=Math.min(minY,pt[1]);maxY=Math.max(maxY,pt[1]);tri.push(pt);
+    }
+    const normal=V.unit(V.cross(V.sub(tri[1],tri[0]),V.sub(tri[2],tri[0])));
+    const light=.25+.66*Math.abs(V.dot(normal,[-.34,.56,-.75]));
+    faces.push({tri,depth:(tri[0][2]+tri[1][2]+tri[2][2])/3,light});
+   }
+  }};
+ drawContact(e,collector,camera,worldClock);
+ faces.sort((a,b)=>b.depth-a.depth);
+ return {faces,project,minX,maxX,minY,maxY,field};
+}
+function paintTargetStatus(host,e,projection,mounts){
+ const canvas=host.querySelector('canvas'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const frame=statusGeometry(e,projection),compact=host.classList.contains('compact');
+ g.clearRect(0,0,w,h);const pins=host.querySelector('.status-pins');pins.innerHTML='';
+ if(!frame.faces.length){
+  g.strokeStyle='#80cec2';g.lineWidth=2;
+  for(const r of [h*.10,h*.19]){g.beginPath();g.arc(w/2,h*.43,r,0,Math.PI*2);g.stroke()}
+  g.fillStyle='#abdbce';g.font='14px monospace';g.textAlign='center';g.fillText(frame.field?'Passage field':'Signal position',w/2,h*.78);return;
+ }
+ const scale=Math.min(.67*w/Math.max(.001,frame.maxX-frame.minX),.83*h/Math.max(.001,frame.maxY-frame.minY));
+ const x=v=>w/2+(v-(frame.minX+frame.maxX)/2)*scale,y=v=>h/2-(v-(frame.minY+frame.maxY)/2)*scale;
+ g.lineWidth=compact?.35:.58;
+ for(const {tri,light} of frame.faces){
+  const shade=Math.round(light*100);
+  g.fillStyle='rgb('+Math.round(shade*.70)+','+(shade+36)+','+(shade+37)+')';g.strokeStyle='rgba(140,219,201,.32)';
+  g.beginPath();g.moveTo(x(tri[0][0]),y(tri[0][1]));g.lineTo(x(tri[1][0]),y(tri[1][1]));g.lineTo(x(tri[2][0]),y(tri[2][1]));g.closePath();g.fill();g.stroke();
+ }
+ const labels=mounts.map(m=>{const [mx,my]=frame.project(m.anchor);return {m,x:x(mx),y:y(my)}});
+ for(const left of [true,false]){
+  const side=labels.filter(label=>(label.x<w/2)===left).sort((a,b)=>a.y-b.y);
+  side.forEach(({m,x:px,y:py},i)=>{
+   const endX=w*(left?.085:.915),endY=h*(i+1)/(side.length+1);
+   g.strokeStyle=m.integrity===0?'#ed8a76':e.trackedGun===m.key?'#ffc979':'#73d7bd';g.fillStyle=g.strokeStyle;g.lineWidth=compact?.95:1.65;g.beginPath();g.moveTo(px,py);g.lineTo(endX+(left?1:-1)*w*.04,endY);g.lineTo(endX,endY);g.stroke();g.beginPath();g.arc(px,py,compact?1.8:3.5,0,Math.PI*2);g.fill();
+   const pin=document.createElement('button');pin.className='status-pin';pin.textContent=m.number;pin.title=m.label+' · '+U.guns[m.index].name+' · '+m.integrity+'%';pin.setAttribute('aria-label','Track '+pin.title);pin.dataset.action='trackgun:'+e.id+':'+m.key;pin.setAttribute('aria-pressed',String(e.trackedGun===m.key));pin.disabled=!m.integrity;pin.style.left=endX/w*100+'%';pin.style.top=endY/h*100+'%';pins.appendChild(pin);
+  });
+ }
+}
+
+function updateLiveSchematic(host,e){
+  const plot=host.querySelector('.status-plot');
+  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
+  if(plot.dataset.stamp!==stamp){paintTargetStatus(plot,e,'Oblique',schematicMounts(e));plot.dataset.stamp=stamp}
+}
+
+function updateLiveReturns(host){
+ const list=host.querySelector('.live-returns'),band=flight.sensorBand||'Important';
+ const selected=target()?.id;
+ if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;
+ list.lastUpdate=worldClock;list.band=band;list.selected=selected;
+ for(const tab of host.querySelectorAll('[data-action^="liveband:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.action==='liveband:'+band));
+ const visible=bandContacts(band),prior=new Map(Array.from(list.children,row=>[row.dataset.action,row]));
+ // Retain button nodes while the pilot taps or double-clicks a moving contact.
+ visible.forEach((e,i)=>{
+  const action='livereturn:'+e.id;
+  let row=prior.get(action);
+  if(!row){row=document.createElement('button');row.dataset.action=action;const name=document.createElement('span');name.textContent=DisplayNames.text(e.name);row.appendChild(name);row.appendChild(document.createElement('small'))}
+  prior.delete(action);
+  if(list.children[i]!==row)list.insertBefore(row,list.children[i]||null);
+  row.setAttribute('aria-pressed',String(e.id===selected));row.dataset.disposition=isHostile(e)?'hostile':'clear';
+  const distance=displayDistance(dist(e.pos,flight.pos));if(row.lastChild.textContent!==distance)row.lastChild.textContent=distance;
+ });
+ for(const row of prior.values())row.remove();
+ list.dataset.empty=String(!visible.length);
+}

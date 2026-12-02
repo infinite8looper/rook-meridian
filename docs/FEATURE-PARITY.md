@@ -275,6 +275,8 @@ Automated tests cover a two-pair journey to arrival, replanning, cancellation an
 
 ## Contact scan reports
 
+The live flight terminal offers the original five contact filters, formation members, closest enemy, hail, scan and individual tractor selection. A double-click opens the selected object’s schematic. The detailed computer view supports oblique, plan and profile projections. On scanned fighters and freighters, numbered mounts feed the same tracking key used by the flight sight and damage system. Navigation fixes have signal positions, and jump holes have fields. Reference and screenshots are in the [pilot guide](../README.md#surviving-a-firefight).
+
 Contacts now offers an in-range cargo/equipment scan and refresh button, complementing the O hotkey. The report records the actual NPC cargo, simulated weapon, hull identity/condition and shield strength/type. Unknown shield technology is identified as such; the report does not invent equipment the NPC simulation lacks. Reports are snapshots, so cargo turnover or combat damage at a distance does not silently update old intelligence. Dead, docked, out-of-range and player-transit scans cannot refresh them.
 
 The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) includes the cargo scanner in the target controls. This adds inspectable results to that interaction; internal components, scanner upgrades and the original report layout remain unfinished.

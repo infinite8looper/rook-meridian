@@ -175,19 +175,20 @@ function sensorAction(e,d){
 function updateTargetPanel(){
  const panel=$('#sensortarget'),e=target(),reading=sensorReadout();
  if(!reading){if(panel.innerHTML)panel.innerHTML='';panel.contactKey=null;return}
- const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'');
+ const action=sensorAction(e,dist(e.pos,flight.pos)),key=e.id+'/'+(action?.[0]||'')+'/'+!!flight.showSchematic;
  if(panel.contactKey!==key){
   panel.contactKey=key;panel.contactId=e.id;
-  panel.innerHTML='<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn'):'');
+  panel.innerHTML=(flight.showSchematic?statusFrame(true):'')+'<div class="sensor-reading"></div>'+(action?button(action[1],action[0],'smallBtn sensor-primary'):'')+button(flight.showSchematic?'Readout':'Schematic','hudschematic','smallBtn')+(flight.showSchematic?button('Target status','status:'+e.id,'smallBtn'):'');
  }
  const data=panel.querySelector('.sensor-reading');
  if(data._reading!==reading){data._reading=reading;data.innerHTML=reading}
  if(action){
-  const control=panel.querySelector('button');
+  const control=panel.querySelector('.sensor-primary');
   if(control.textContent!==action[1])control.textContent=action[1];
   control.disabled=!!action[2];
   if(action[0]==='sensorcmd:F4')control.setAttribute('aria-pressed',String(flight.auto===e.id&&flight.autoMode==='formation'));
  }
+ if(flight.showSchematic)updateLiveSchematic(panel,e);
  panel.setAttribute('data-disposition',isHostile(e)?'hostile':isFriendly(e)?'friendly':'neutral');
 }
 

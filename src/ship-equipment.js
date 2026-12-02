@@ -170,9 +170,9 @@ function visitPlayerEquipment(craft,r){
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}
-function renderNpcEquipment(e){
- if(dist(renderer.cam.eye,e.pos)>650||e.structure||e.capital)return;
- visitNpcEquipment(e,renderer);
+function renderNpcEquipment(e,r=renderer){
+ if(dist(r.cam.eye,e.pos)>650||e.structure||e.capital)return;
+ visitNpcEquipment(e,r);
 }
 function visitNpcEquipment(e,r){
  const mounts=npcWeaponMounts(e);

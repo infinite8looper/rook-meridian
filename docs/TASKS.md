@@ -33,7 +33,8 @@
 - [x] Rebuild rank-six Prisoner recovery with a live surrender, guarded moving transfer collar, pursuit to a real passage, physical pod recovery and a signed return to the issuer. Keep the passenger, oxygen and flight state through saves.
 - [x] Rebuild Border interdiction with a moving inspection queue, partial permit matches, a sealed fuel seizure, serial-verified repeaters and a two-ship surveillance exchange.
 - [ ] Compare human-played engagement times, difficulty and escape opportunities for all twelve rebuilt board families with original footage.
-- [ ] Compare the original double-click Target Status schematic with the live scanner. Implement a selectable ship schematic tied to the rendered fittings, tracked component and damage state.
+- [x] Restore double-click Target Status, five contact filters and an in-flight formation list. Generate the schematic from live exterior geometry and connect scanned gun and turret positions to tracking and fitting damage.
+- [ ] Revisit Chapter One’s search between prison-ship relief and the depot. Compare the supporting-wing rendezvous, order of calls, approach distances and pilot-controlled travel with the reference flight.
 
 ## Mobile flight
 

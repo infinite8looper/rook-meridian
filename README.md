@@ -75,6 +75,14 @@ Select a ship within 700 m and press **O** to scan its equipment. The report lis
 
 ![Cockpit contact scanner showing the five fitted weapons and remaining charge on a Briar Front interceptor](docs/screenshots/raider-equipment-scan.webp)
 
+**L** opens Contacts. Double-click a return, or select it and choose **Target status**. Switch between oblique, plan and profile views to see the shape of a ship, station or other contact. After scanning a fighter or freighter, click a numbered mount or its equipment row to track that gun in flight. The number identifies the same fitting in all three views. A destroyed fitting is marked **Lost**.
+
+![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](docs/screenshots/target-status.webp)
+
+For a live display, tap **Schematic** on the cockpit’s target terminal or the chase HUD. On a phone, open **Controls → Ship → Sensor returns** on the center display. Filter the list by **Important**, **Ships**, **Solars**, **Loot** or **All**. **Formation** lists your active leader and ships following the formation. Select a return and tap **Schematic** to inspect it while flying. The center display can scan a ship, hail it, or tractor selected loot.
+
+![Waylark cockpit showing the scanned freighter on the starboard display and Turret 3 identified on the windshield](docs/screenshots/cockpit-schematic.webp)
+
 To disarm a fighter or freighter, select a gun or turret in its scan report. The cockpit and chase sights label that fitting and lead it for projectile fire. Bring down the shields and get a clear angle on the mount. Hull plating can block a shot from the far side. A destroyed fitting disappears from the ship and stops firing. Select **Target only** in Contacts to aim at the ship again.
 
 ![Waylark cockpit tracking Gun 1 on a Briar Front interceptor at 46 metres](docs/screenshots/tracked-interceptor-gun.webp)

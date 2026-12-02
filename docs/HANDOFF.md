@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 2 target status
+
+**L → Contacts** opens the ship computer. Double-click a return or activate **Target status** to see the same geometry submitted for flight. Scan an eligible vessel to track a gun or turret from a numbered point or an equipment row. A shield-down fitting hit updates the live plot and releases a destroyed mount. The cockpit’s starboard terminal, the chase HUD and the mobile center console all offer the schematic. The center terminal has a live, filterable contact list, a formation roster and commands for the selected contact. [Instructions and screenshots](../README.md#surviving-a-firefight) · [Original pilot manual, printed pages 28–29](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=16)
+
+Chrome mouse input opened a Broadback by double-click, scanned it and tracked one of eight weapons across the three diagram views. Touch emulation at 390 × 844 repeated the scan in the Canvas renderer, used the center terminal’s filters and switched to chase view. QA applied a shield-down hit directly to the selected fitting to check destruction and release. A separate geometry sweep projected 59 ship specifications, 325 fitting markers and 147 station instances in 49 systems. Physical phone ergonomics, original hardpoint durability and secondary or capital fitting damage remain open.
+
+Return to Chapter One’s second search. Use the [campaign ledger](CAMPAIGN-REBUILD.md) to check the support wing’s arrival and the pilot-led journey from prison-ship relief to the cloud and depot. Continue the full campaign, pacing and presentation audit. [Work tracker](TASKS.md)
+
 ## December 2 border inspections
 
 Rank-five border contracts now use a moving three-ship inspection line. A matching permit can belong to the wrong cargo. The pilot can recover a sealed H-Fuel exhibit, identify a false repeater while protecting the distress channel, or quietly follow a courier to a second ship and copy the buyer’s invoice. Ten prerecorded calls cover dispatch, the civilian challenge, the technician and the exchange. The signed report is payable once at the issuing port. [Flight instructions and screenshot](../README.md#border-interdiction) · [Timecoded original encounter](RESEARCH.md#reading-freight-at-a-border)

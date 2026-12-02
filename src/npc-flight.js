@@ -107,6 +107,7 @@ function npcLanePose(lane,age){
 }
 
 function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight) {
+  ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
   const basis=leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
