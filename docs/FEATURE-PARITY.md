@@ -19,10 +19,10 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | Economy | Regional quotes, perishable cargo and loose-canister spoilage, commodity holds, purchase/sale, ship trade-in, cargo jettison/recovery, retained net-worth rank, purchase/mission rank and faction clearance | Original rank thresholds, campaign progression gates, market-specific restrictions and broader smuggling consequences |
 | Exploration | Mining, fixed wrecks, system travel, unique artifact archive, radiation, nebula interference, minefields and volatile gas | Original atlas-level hazard placement, equipment radiation damage, discovery persistence and more authored discoveries |
 | Factions | Standing, patrol chatter, customs, hostile responses, docking denial, paid reconciliation, one-hop ally/rival reputation propagation, recorded mission employers, abandonment penalties, relationship display, neutral ceasefire, friendly support fire and hostile patrol response | Coordinated faction combat and reinforcements, full original faction relationship matrix |
-| Missions | Twelve procedural contract types, lane-routed bounty sectors and incoming relief flights, calibrated relay diagnosis, three-bearing weather searches, dockside survey handoffs, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
+| Missions | Twelve procedural contract types, lane-routed bounty sectors and incoming relief flights, calibrated relay diagnosis, three-bearing weather searches, dockside survey handoffs, cargo recovery by surrender or destruction and signed delivery, marked assassination targets, prisoner escape pods and reserved cargo, persistent warrant timers, contraband destruction, cross-system scan/combat/return chains | Broader failure/checkpoint rules, richer mission variation and original encounter staging |
 | Campaign | Two thirteen-chapter scripts. The reference-led rebuild reaches the surface assault, the city power crystals and core delivery, the pardons and the Hearth reunion. The pilot can resume free flight after the final conversation | Uncompressed original mission/event sequences, travel, interactions, character histories/relationships, reveals, progression and consequences; complete playthrough validation |
 | Presentation | Mesh flight/approach/launch, station artwork, dealer model viewer, radio/captions | Consistent animated interiors and people, original-scale environmental composition, full-speed visual QA |
-| Voices | 1,332 prerecorded lines across 50 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
+| Voices | 1,346 prerecorded lines across 50 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
 ## Mobile flight and interactive cockpit controls
@@ -41,7 +41,7 @@ The center display and chase HUD both provide these flight controls.
 | --- | --- |
 | Helm | Set throttle, boost, reverse, cut engines, strafe, ascend, descend, engage cruise or return to manual flight. Touch devices also offer tilt and recentering. |
 | Combat | Fire the armed bank, launch a secondary weapon, release a mine or decoy, deploy a battery or nanobots, select the nearest hostile, and operate the turret camera on equipped hulls. |
-| Nav | Select the contact under the nose, cycle contacts, select the mission objective, approach, dock, form up, interact, scan, hail or tractor one or all items. Plot or cancel an outbound bounty course and operate the field receiver on survey jobs. |
+| Nav | Select the contact under the nose, cycle contacts, select the mission objective, approach, dock, form up, interact, scan, hail or tractor one or all items. Plot or cancel a bounty intercept or a freight recovery course and operate the field receiver on survey jobs. |
 | Ship | Open contacts, map, cargo, pilot log, manual or pause. Change cockpit or chase view, look aft or toggle mouse flight. |
 | Mounts | Arm or place individual guns on standby. Tap a mount to fire once, or hold it for repeated fire. |
 
@@ -53,6 +53,12 @@ Remaining mobile checks follow.
 - Exercise the full HUD on physical touch screens, including simultaneous steering and firing, without stray shots from operating instruments.
 - Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
 - Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
+
+## Freight recovery
+
+Three board offers connect a crew’s recorded distress log to a second encounter and a named recipient at the issuing port. The carrier’s manifest identifies the freight. Surrender and destruction both release physical cases at the carrier’s position. Cases occupy hold space, retain their serials across a pilot save and can be destroyed before pickup. Clinic cargo also has a cooling deadline. The receiving register records how the pilot obtained the cases.
+
+A WebGL flight recovered both black boxes from wreckage. A landscape touch flight on Canvas defeated the escort, hailed the carrier and recovered both chilled cases. Each pilot returned through trade lanes and received payment at Waystation Nine. [Cockpit and register](../README.md#salvage-contracts)
 
 ## Bounty contracts
 

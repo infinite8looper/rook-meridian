@@ -31,7 +31,7 @@ function consoleMarkup(page){
   controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
- if(page==='Nav'&&obj()?.bountyFix)controls+=button('Plot intercept','flightcmd:intercept','receiver-open');
+ if(page==='Nav'&&contractCourseTarget())controls+=button(obj().bountyFix?'Plot intercept':'Plot recovery course','flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
  return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
@@ -45,7 +45,7 @@ function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='rear')flight.rearLook=!flight.rearLook;
  else if(code==='sight'){const q=fireFrame().project(forwardPoint(gun().range||800));if(q.z>0)pickUnderPointer(q.x,q.y)}
- else if(code==='intercept'&&obj()?.bountyFix){
+ else if(code==='intercept'&&contractCourseTarget()){
   if(flight.localCourse?.destination===obj().id)pilotCommand('manual');
   else plotLocalCourse(obj());
  }
@@ -80,7 +80,7 @@ function updateFlightConsole(){
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page;
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
- if(page==='Nav')signature+=[!!survey,!!obj()?.bountyFix].join('/');
+ if(page==='Nav')signature+=[!!survey,!!contractCourseTarget()].join('/');
  if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){
@@ -104,7 +104,7 @@ function updateFlightConsole(){
   }else if(key==='intercept'){
    const engaged=flight.localCourse?.destination===obj()?.id&&!!obj();
    control.setAttribute('aria-pressed',String(engaged));
-   control.textContent=engaged?'Cancel intercept':'Plot intercept';
+   control.textContent=engaged?'Cancel course':obj()?.bountyFix?'Plot intercept':'Plot recovery course';
    control.disabled=!!(warp||flight.sequence||transit&&(!engaged||!transit.lane));
   }else if(Object.hasOwn(maneuvers,key)){
    const state=pilotControlState(maneuvers[key],selection,active);

@@ -16,7 +16,10 @@ function bountySteps(strength){
 }
 
 function bountyLayout(def){
- const origin=world.find(e=>e.name===def.issuer),rand=seeded(def.bountySeed);
+ return contractFlightSites(def.issuer,def.bountySeed,def.steps.length);
+}
+function contractFlightSites(issuer,seed,count){
+ const origin=world.find(e=>e.name===issuer),rand=seeded(seed);
  if(!origin)return null;
  const lanes=world.filter(e=>e.kind==='lane'&&getE(e.mate));
  const exits=lanes.filter(e=>dist(origin.pos,e.pos)>dist(origin.pos,getE(e.mate).pos)+600)
@@ -25,7 +28,7 @@ function bountyLayout(def){
  let heading=exit?Math.atan2(exit.pos[0]-origin.pos[0],exit.pos[2]-origin.pos[2]):rand()*Math.PI*2;
  const solids=world.filter(e=>['planet','station','gate','rock','lane'].includes(e.kind));
  const sites=[];let start=exit?.pos||origin.pos;
- for(let i=0;i<def.steps.length;i++){
+ for(let i=0;i<count;i++){
   const range=(sites.length?8500:exit?11500:18500)+rand()*4500,pitch=(rand()-.5)*.4;
   let best,clearance=-Infinity;
   for(let n=0;n<16;n++){
@@ -92,12 +95,15 @@ function snapshotBounty(){
  if(!s?.active||m.system!==p.system)return;
  for(const e of world){
   if(e.bountyLeg!==s.leg||e.dead)continue;
-  const data={};
-  for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','weaponBank','fittingHealth','cruiseDisabled']){
-   if(e[key]!==undefined)data[key]=e[key];
-  }
-  s.ships[e.bountySlot]=JSON.parse(JSON.stringify(data));
+  s.ships[e.bountySlot]=combatShipSnapshot(e);
  }
+}
+function combatShipSnapshot(e){
+ const data={};
+ for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','weaponBank','fittingHealth','cruiseDisabled','scanned','scanReport']){
+  if(e[key]!==undefined)data[key]=e[key];
+ }
+ return JSON.parse(JSON.stringify(data));
 }
 
 function spawnBountyWing(st,s){

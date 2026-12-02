@@ -57,7 +57,7 @@ The other console pages stay within reach in both views. **Helm** has throttle, 
 
 ![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](docs/screenshots/mobile-combat-console.webp)
 
-Chrome phone emulation covered survey work and a four-ship bounty, including pursuit, gunfire, shield recovery and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
 
@@ -97,6 +97,18 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Salvage contracts
+
+At the bar job board or Dispatch, look for **Black-box recovery**, **Cold cargo** or **Lost consignment**. Leave room in your hold for every numbered case. After launch, choose **Controls → Nav → Plot recovery course** to reach the disabled freighter. Approach within 520 m, listen to the crew’s log, and scan the ship for the departing convoy’s course.
+
+At the intercept, scan the carrier within 700 m to match its manifest. You can destroy it, or take down its escort or shields and hail it within 900 m to demand the freight. A surviving escort can still fire while you collect the cases. Select each seal and tap **Tractor target**, or use **Tractor all** when the cases are in range. The clinic’s graft cases have three minutes of cooling from ejection until pickup.
+
+![A flight recorder with its seal and distance visible through the Waylark windshield, and Tractor target on the starboard display](docs/screenshots/sealed-recorder.webp)
+
+Plot the return course to the issuing port, dock, and open **Dispatch**. You can call the person named on the register before tapping **Sign delivery** to unload the cases and collect your fee.
+
+![The Waystation Nine receiving register shows both recovered seals, Merrit Fenn’s reply and the delivery payment](docs/screenshots/freight-receiving.webp)
+
 ## Survey and reconnaissance contracts
 
 Open **Controls → Nav → Field receiver** after accepting either assignment at dispatch. Select a site on the receiver to fly there. Get within 420 m, select **Scan selected site**, and hold receiver lock for five seconds. The instrument keeps completed measurements when you leave the area or reload your pilot.
@@ -118,7 +130,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,332 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,346 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

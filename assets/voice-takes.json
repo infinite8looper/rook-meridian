@@ -13918,5 +13918,145 @@
     "text": "Two more drives just cleared the far side of the sector. They are turning in together. I have them marked.",
     "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
     "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ce7b75e85a6920e0754f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3464197608,
+    "speaker": "Lane control",
+    "text": "First get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "2bf7dcf746c6f930f909.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 737664247,
+    "speaker": "Lane control",
+    "text": "I have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "d0c9737109ba6bbf538e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3502863217,
+    "speaker": "Lane control",
+    "text": "Two drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ef657700918f21aac9ed.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4016404224,
+    "speaker": "Lane control",
+    "text": "You have their manifest. Break the carrier\u2019s shield or take out its escort, then hail the carrier for a handover.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "ba12cbd4e6a464ff108e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3121794004,
+    "speaker": "Lane control",
+    "text": "The seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "fd652ad3a092472179d0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4251265747,
+    "speaker": "Lane control",
+    "text": "Those cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "440e6d3a13229802312c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1141796154,
+    "speaker": "Lane control",
+    "text": "All the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "409c284833c75a743b55.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1083975752,
+    "speaker": "Lane control",
+    "text": "The seals are intact. I have signed the receipt and released your fee. Good flying.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "b95ee289899b10d585dd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3110003337,
+    "speaker": "Merrit Fenn",
+    "text": "They took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "92870e216e6831ae66f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2458324513,
+    "speaker": "Orla Pike",
+    "text": "I signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "c89c699347a4ab80b630.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3365693843,
+    "speaker": "Voss",
+    "text": "They left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "d27a0fff1fb27f686c5e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3531214847,
+    "speaker": "Merrit Fenn",
+    "text": "Seal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "bd81d26465d3312a6e16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3179401828,
+    "speaker": "Orla Pike",
+    "text": "Blue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "fc69ebfbe684c10fa579.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4234800123,
+    "speaker": "Voss",
+    "text": "They have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
   }
 }

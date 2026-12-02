@@ -1331,5 +1331,19 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nThe lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.": "assets/voices/cb2ae3cf1ffff8151f6d.mp3",
   "Lane control\nTwo more drives just cleared the far side of the sector. They are turning in together. I have them marked.": "assets/voices/3a21918853c2af731ce7.mp3",
   "Lane control\nYou are leaving the search area. Turn back or I will have to recall the contract.": "assets/voices/8634e3b003c436a25c25.mp3",
-  "Lane control\nAll marked drives are down. I am releasing the freight line. Your payment has been transferred.": "assets/voices/b6aea28661d51ff4c07e.mp3"
+  "Lane control\nAll marked drives are down. I am releasing the freight line. Your payment has been transferred.": "assets/voices/b6aea28661d51ff4c07e.mp3",
+  "Lane control\nFirst get me the freight log. The ship lost her drives, but the register runs on a separate cell.": "assets/voices/ce7b75e85a6920e0754f.mp3",
+  "Lane control\nI have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.": "assets/voices/2bf7dcf746c6f930f909.mp3",
+  "Lane control\nTwo drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.": "assets/voices/d0c9737109ba6bbf538e.mp3",
+  "Lane control\nYou have their manifest. Break the carrier\u2019s shield or take out its escort, then hail the carrier for a handover.": "assets/voices/ef657700918f21aac9ed.mp3",
+  "Lane control\nThe seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.": "assets/voices/ba12cbd4e6a464ff108e.mp3",
+  "Lane control\nThose cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.": "assets/voices/fd652ad3a092472179d0.mp3",
+  "Lane control\nAll the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.": "assets/voices/440e6d3a13229802312c.mp3",
+  "Lane control\nThe seals are intact. I have signed the receipt and released your fee. Good flying.": "assets/voices/409c284833c75a743b55.mp3",
+  "Merrit Fenn\nThey took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.": "assets/voices/b95ee289899b10d585dd.mp3",
+  "Merrit Fenn\nSeal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.": "assets/voices/d27a0fff1fb27f686c5e.mp3",
+  "Orla Pike\nI signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.": "assets/voices/92870e216e6831ae66f8.mp3",
+  "Orla Pike\nBlue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.": "assets/voices/bd81d26465d3312a6e16.mp3",
+  "Voss\nThey left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.": "assets/voices/c89c699347a4ab80b630.mp3",
+  "Voss\nThey have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.": "assets/voices/fc69ebfbe684c10fa579.mp3"
 });

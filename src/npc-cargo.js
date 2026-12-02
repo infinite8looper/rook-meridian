@@ -21,6 +21,10 @@ function scanShip(e){
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ if(e.recoveryRole==='carrier'){
+  const st=step();
+  p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
+ }
  if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
  if(scanWatchShip(e))return true;
  say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);return true;

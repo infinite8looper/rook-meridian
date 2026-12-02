@@ -3495,3 +3495,44 @@ test('center cockpit instruments follow the fitted hull and keep radio and conso
  radio=null;flight.consolePage='Mounts';touch('radar');flight.consolePage=null;flight.view='chase';touch('role');`);
  assert.equal(run("opened.join(',')"),'contacts,Ship,Receiver');
 });
+
+function takeRecovery(run,variant){
+ run(`const home=world.find(e=>e.kind==='station');p.port=home.name;mode='station';let offer;
+ for(boardSeed=0;!offer&&boardSeed<800;boardSeed++)offer=jobs().find(j=>j.kind==='Salvage'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();
+ const state=()=>p.mission?.recovery,actor=r=>world.find(e=>e.recoveryRole===r&&!e.dead),cases=()=>world.filter(e=>e.recoveryCase!==undefined&&!e.dead);
+ const approach=()=>{flight.pos=V.add(obj().pos,[0,0,-300]);focusId=obj().id;scanTarget();flight.pos=V.add(obj().pos,[0,0,-1800]);updateRecovery(.1)};
+ const pull=e=>{focusId=e.id;flight.pos=V.add(e.pos,[0,0,-42]);collect(true)};
+ const kill=e=>hurt(e,1e6,1e6,'laser');`);
+}
+test('freight recovery reads a specific wreck, identifies the carrier, and releases a sealed load on surrender',()=>{
+ const run=game();takeRecovery(run,0);
+ assert.ok(run("obj().recoveryLog&&dist(home.pos,obj().pos)>9000&&plotLocalCourse(obj())&&cases().length===0"));
+ run('const wreck=obj();scanTarget();searchWreck(wreck)');
+ assert.ok(run("state().phase==='log'&&!p.cargo.undefined&&!p.discovered.undefined"));
+ run("approach();const carrier=actor('carrier'),escort=actor('escort');flight.pos=V.add(carrier.pos,[0,0,-300]);focusId=carrier.id;hail();scanShip(carrier);hail()");
+ assert.ok(run("state().identified&&state().phase==='intercept'&&carrier.scanReport.cargo['Flight recorder']===step().units"));
+ run("kill(escort);hail();const n=step().units;const position=cases()[0].pos.slice();updateRecovery(2);const moved=dist(cases()[0].pos,position);p.cargo.Water=holdSize();pull(cases()[0]);");
+ assert.ok(run("carrier.fleeing&&!isHostile(carrier)&&Object.keys(npcCargo(carrier)).length===0&&moved>5&&cases().length===n&&recoveryLoad()===0"));
+ run("p.cargo.Water=0;pull(cases()[0]);const saved=JSON.stringify(state().sites),offset=cases()[0].pos.slice();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);buildStage(false);");
+ assert.ok(run('recoveryLoad()===1&&load()===1&&cases().length===n-1&&dist(offset,cases()[0].pos)<.01&&JSON.stringify(state().sites)===saved&&!actor("carrier")&&!actor("escort")'));
+ run("for(const e of cases())pull(e);const contracts=p.contracts,credits=p.credits;stationPage=tab=>{mode='station';lastPortTab=tab};const wrong=world.find(e=>e.kind==='planet'&&e.name!==home.name);dockAt(wrong)");
+ assert.ok(run("p.mission&&step().kind==='dock'&&load()===n&&p.credits===credits"));
+ run("AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===home.name));doAction('recoveryhandoff:call')");
+ assert.ok(run("atFreightDesk()&&lastPortTab==='dispatch'&&state().heardReply&&radio.speaker==='Merrit Fenn'&&p.credits===credits"));
+ run("doAction('recoveryhandoff:deliver');doAction('recoveryhandoff:deliver')");
+ assert.ok(run('!p.mission&&recoveryLoad()===0&&load()===0&&p.credits===credits+offer.reward&&p.contracts===contracts+1'));
+});
+test('carrier destruction releases freight immediately while its surviving escort retains damage',()=>{
+ const run=game();takeRecovery(run,2);
+ run("approach();actor('escort').health=18;actor('escort').fittingHealth={g0:0};kill(actor('carrier'));const pos=cases()[0].pos.slice();buildStage(false)");
+ assert.ok(run("state().phase==='pickup'&&cases().length===step().units&&dist(cases()[0].pos,pos)<.01&&actor('escort').health===18&&actor('escort').fittingHealth.g0===0"));
+ run("const e=cases()[0],axis=[0,0,1];fireBeam(V.sub(e.pos,[0,0,20]),axis,{damage:40,range:50,kind:'laser',beamLife:.2,beamWidth:.2,color:'#fff'},0)");
+ assert.ok(run("!p.mission&&!p.contracts&&!world.some(e=>e.recoveryCase!==undefined)"));
+});
+test('unrecovered cold cases keep their cooling deadline after reload and release hold space on failure',()=>{
+ const run=game();takeRecovery(run,1);
+ run("approach();kill(actor('carrier'));pull(cases()[0]);updateRecovery(159);p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);buildStage(false);updateRecovery(20)");
+ assert.ok(run('state().age===179&&recoveryLoad()===1'));run('updateRecovery(1)');
+ assert.ok(run("!p.mission&&load()===0&&!p.contracts"));
+});

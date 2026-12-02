@@ -19,6 +19,12 @@ On printed page 31, Trent describes a wrench appearing in the base maneuver menu
 
 The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
 
+## Cargo recovery during combat
+
+In the Ashcroft engagement the HUD calls for destruction of his ship around 56:52. By 57:04 it directs the pilot to tractor the ejected lifepod while other hostiles remain. The route then continues toward the New York jump gate. We examined frames four seconds apart from 56:44 to 57:16 for the switch from ship to pod. The pilot manual also describes targeted and area tractor use and freeing cargo space. [Ashcroft playthrough at 56:44](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3404s) · [Pilot manual, Alternative Acquisition](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=8)
+
+Rook’s independent Salvage jobs use that sequence of ship, ejected object and onward flight. The separate crew log, coerced surrender, cooling deadline and signed freight register are original additions. The campaign prisoner transfer has its own event ledger. [Border and prisoner transfer](CAMPAIGN-REBUILD.md#the-second-assignment-from-the-border-to-prisoner-transfer)
+
 ## Footage selected for visual comparison
 
 - [Full unmodified-game longplay](https://www.youtube.com/watch?v=lZLymo573F8).

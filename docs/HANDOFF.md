@@ -4,6 +4,12 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 freight recovery
+
+At Waystation Nine the desktop WebGL pilot took three lane legs to Thistle in 91 simulated seconds, scanned its log, destroyed the escort and carrier, and tractored both recorders. The return took 106.5 seconds. Fenn answered at Dispatch and the register paid 2,450 credits plus separate combat awards. The 844 × 390 Canvas flight used touch controls, reached Vellum in 74.75 seconds, defeated the escort and secured the carrier’s surrender. Pike accepted both cold cases. The pilot finished with 8,935 credits from a starting balance of 6,500. The combat award accounted for 85 credits.
+
+Start the next independent-contract pass with Escort. Eight other contract templates still need the depth audit. The campaign’s event-by-event comparison, physical iOS and Android flights, and the remaining cockpit switch inventory are open. [Flight instructions and screenshots](../README.md#salvage-contracts) · [Work tracker](TASKS.md)
+
 ## December 1 center cockpit instruments
 
 The radar opens Contacts, the hull diagram opens the Ship page, and the central readout opens the system it monitors. The Waylark drive readout operates Helm, fighter fire control operates Mounts, and a survey ship can open its active field receiver directly. Capacitor energy now sits beside drive mode, clear of the Controls button. When radio or flight controls occupy the glass they receive the input.

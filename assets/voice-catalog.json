@@ -22507,5 +22507,243 @@
       "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
     },
     "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nFirst get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
+    "line": "First get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
+    "speaker": "Lane control",
+    "text": "First get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nI have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.",
+    "line": "I have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.",
+    "speaker": "Lane control",
+    "text": "I have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nTwo drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.",
+    "line": "Two drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.",
+    "speaker": "Lane control",
+    "text": "Two drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nYou have their manifest. Break the carrier’s shield or take out its escort, then hail the carrier for a handover.",
+    "line": "You have their manifest. Break the carrier’s shield or take out its escort, then hail the carrier for a handover.",
+    "speaker": "Lane control",
+    "text": "You have their manifest. Break the carrier’s shield or take out its escort, then hail the carrier for a handover.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nThe seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.",
+    "line": "The seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.",
+    "speaker": "Lane control",
+    "text": "The seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nThose cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.",
+    "line": "Those cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.",
+    "speaker": "Lane control",
+    "text": "Those cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nAll the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.",
+    "line": "All the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.",
+    "speaker": "Lane control",
+    "text": "All the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Lane control\nThe seals are intact. I have signed the receipt and released your fee. Good flying.",
+    "line": "The seals are intact. I have signed the receipt and released your fee. Good flying.",
+    "speaker": "Lane control",
+    "text": "The seals are intact. I have signed the receipt and released your fee. Good flying.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Merrit Fenn\nThey took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.",
+    "line": "They took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.",
+    "speaker": "Merrit Fenn",
+    "text": "They took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Merrit Fenn\nSeal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.",
+    "line": "Seal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.",
+    "speaker": "Merrit Fenn",
+    "text": "Seal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Orla Pike\nI signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.",
+    "line": "I signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.",
+    "speaker": "Orla Pike",
+    "text": "I signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Orla Pike\nBlue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.",
+    "line": "Blue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.",
+    "speaker": "Orla Pike",
+    "text": "Blue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Voss\nThey left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.",
+    "line": "They left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.",
+    "speaker": "Voss",
+    "text": "They left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "freight-recovery"
+  },
+  {
+    "key": "Voss\nThey have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.",
+    "line": "They have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.",
+    "speaker": "Voss",
+    "text": "They have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "freight-recovery"
   }
 ]

@@ -76,5 +76,15 @@ for(const line of bountyLines){
  add(line,'Lane control');
  lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='bounty';
 }
+const recoveryLines=vm.runInNewContext(fs.readFileSync('src/freight-recovery.js','utf8')+'\nObject.values(recoveryRadio)');
+for(const line of recoveryLines){
+ add(line,'Lane control');
+ lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='freight-recovery';
+}
+const freightLogs=vm.runInNewContext(fs.readFileSync('src/freight-recovery.js','utf8')+'\nrecoveryLogs.flatMap(([speaker,line],i)=>[[speaker,line],[speaker,recoveryReplies[i]]])');
+for(const [speaker,line] of freightLogs){
+ add(line,speaker);
+ lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='freight-recovery';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

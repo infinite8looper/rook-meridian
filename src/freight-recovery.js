@@ -1,0 +1,199 @@
+'use strict';
+
+const recoveryGoods=[
+ {item:'Flight recorder',hull:'Thistle',brief:'The casualty board needs the cockpit recorders from a missing survey crew.'},
+ {item:'Chilled graft case',hull:'Vellum',brief:'A clinic is waiting for graft cultures. Once ejected, their cases have three minutes of independent cooling.'},
+ {item:'Pump bearing',hull:'Low Water',brief:'The outer pumping station has one bearing left in service. The replacements were taken in transit.'}
+];
+const recoveryRadio={
+ dispatch:'First get me the freight log. The ship lost her drives, but the register runs on a separate cell.',
+ trail:'I have the registration and the departure vector. A pair of ships passed the next marker on that heading. Sending the fix.',
+ contact:'Two drives. Scan their holds for the sealed freight. If you can get the carrier to give it up, we only need the cargo.',
+ challenge:'You have their manifest. Break the carrier’s shield or take out its escort, then hail the carrier for a handover.',
+ release:'The seals are transmitting. Match each case and tractor it aboard. Mind the ones on the far side.',
+ cold:'Those cases are on their own cells now. Get them aboard and back on ship power before the coolant runs warm.',
+ return:'All the seals match. Come back to the issuing berth. Receiving will take the cases straight off your hands.',
+ receipt:'The seals are intact. I have signed the receipt and released your fee. Good flying.'
+};
+const recoveryLogs=[
+ ['Merrit Fenn','They took the recorders off my two survey boats. There are voices on those tapes. I told the families they would get to hear them.'],
+ ['Orla Pike','I signed for those grafts on the clinic steps. The dates on the lids are birthdays. Tell whoever finds them to keep the blue cases cold.'],
+ ['Voss','They left the shaft on my deck and took the bearings. I used to run that pump. The night shift is down there turning it over by hand.']
+];
+const recoveryReplies=[
+ 'Seal two has a scratch across the number. That was my screwdriver. I know whose boat that is now. I can make the call myself.',
+ 'Blue means the logger stayed cold. My brother was on their list for six months. Whoever gets his bed after him gets a chance too.',
+ 'They have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.'
+];
+function playRecoveryLog(){
+ const [speaker,line]=recoveryLogs[step().variant];
+ say(line,speaker,2);
+}
+function recoveryStep(i,units){
+ return {kind:'freightRecovery',variant:i,units,text:'Read the freight log aboard the disabled '+recoveryGoods[i].hull+'.',radio:'Lane control — '+recoveryRadio.dispatch};
+}
+function recoveryCall(key){say(recoveryRadio[key],'Lane control',2)}
+function contractCourseTarget(){
+ const e=obj();if(!e)return null;
+ if(e.bountyFix||e.recoveryLog||e.recoveryFix)return e;
+ return p.mission?.recovery?.phase==='return'&&p.mission.system===p.system&&hasFixedBerth(e)?e:null;
+}
+function recoveryInDanger(){const phase=p.mission?.recovery?.phase;return phase==='intercept'||phase==='pickup'}
+function recoveryLoad(){return p?.mission?.recovery?.aboard?.length||0}
+function recoveryCargoBody(){
+ const m=p.mission,s=m?.recovery;if(!s?.aboard.length)return '';
+ const item=recoveryGoods[m.def.steps[0].variant].item;
+ return '<div class="equiprow"><div><b>'+esc(item)+'</b><div class="small">Contract seals '+s.aboard.map(i=>'#'+(i+1)).join(', ')+'</div></div><span>'+s.aboard.length+' units · deliver to '+esc(m.def.issuer)+'</span></div>';
+}
+function recoveryActors(st,s){
+ const pair=[];
+ for(const [i,role] of ['carrier','escort'].entries()){
+  if(s.ships[role]?.down)continue;
+  const saved=s.ships[role],point=V.add(s.sites[1],[i*270,55*i,190*i]);
+  const e=makeEnemy(point,true,i,{enemyName:role==='carrier'?'Pilgrim Six':'Tern Nine',model:saved?.model??(role==='carrier'?7:undefined)});
+  e.recoveryRole=role;e.passSlot=i;
+  if(saved)Object.assign(e,saved);
+  if(role==='carrier'){
+   e.cargo={[recoveryGoods[st.variant].item]:st.units};
+   e.cargoReleased=true; // The contract ejects these cases individually.
+  }
+  pair.push(e);
+ }
+ return pair;
+}
+function rememberRecovery(){
+ const m=p?.mission,s=m?.recovery;if(!s||m.system!==p.system)return;
+ for(const e of world)if(e.recoveryRole&&!e.dead)s.ships[e.recoveryRole]=combatShipSnapshot(e);
+}
+function recoveryCratePose(s,i){
+ const a=i*Math.PI*2/s.units+.38,drift=14*(1-Math.exp(-s.age/14)),radius=12+drift*(7+i);
+ return V.add(s.release,V.add(V.mul(s.axes[0],Math.cos(a)*radius),V.add(V.mul(s.axes[1],(i%2?1:-1)*radius*.38),V.mul(s.axes[2],Math.sin(a)*radius+10*drift))));
+}
+function spawnRecoveryCrates(st,s){
+ const pods=[];
+ for(let i=0;i<st.units;i++)if(!s.aboard.includes(i)){
+  const e=add('salvage',recoveryGoods[st.variant].item+' · seal '+(i+1),recoveryCratePose(s,i),{recoveryCase:i,variant:st.variant,r:5,scale:3,mission:true,health:s.condition[i],yaw:i+.07*s.age,pitch:.15*i,roll:.05*s.age});
+  pods.push(e);
+ }
+ return pods;
+}
+function recoveryState(st){
+ const m=p.mission;
+ return m.recovery??={sites:contractFlightSites(m.def.issuer,m.def.recoverySeed,2),phase:'log',ships:{},aboard:[],units:st.units};
+}
+function buildRecovery(st){
+ const s=recoveryState(st);
+ const wreck=add('wreck',recoveryGoods[st.variant].hull+' · distress transponder',s.sites[0].slice(),{r:26,scale:8,model:32,yaw:.7,pitch:.45,roll:1.1,mission:true,recoveryLog:true});
+ if(s.phase==='log')return wreck;
+ if(s.phase==='trail')return add('waypoint','Last registered convoy contact',s.sites[1].slice(),{r:8,mission:true,recoveryFix:true});
+ const ships=recoveryActors(st,s);
+ if(s.phase==='intercept')return ships.find(e=>e.recoveryRole==='carrier');
+ return nearest(spawnRecoveryCrates(st,s));
+}
+function readRecoveryLog(e){
+ const m=p.mission,s=m?.recovery;if(!e.recoveryLog||s?.phase!=='log'||m.system!==p.system||warp||transit)return;
+ if(dist(e.pos,flight.pos)>520){notify('Freight-log link · approach within 520 m');return}
+ if(!s.heard){s.heard=true;playRecoveryLog()}
+ s.phase='trail';manualFlight();sound('scan');
+ const fix=add('waypoint','Last registered convoy contact',s.sites[1].slice(),{r:8,mission:true,recoveryFix:true});
+ objectiveId=focusId=fix.id;s.pendingTrail=true;save();
+}
+function releaseRecovery(e,surrender){
+ const m=p.mission,s=m?.recovery,st=step();
+ if(!s||s.phase!=='intercept'||e.recoveryRole!=='carrier')return;
+ s.phase='pickup';s.surrendered=surrender;s.ships.carrier={down:true};s.age=0;s.axes=V.basis(e.yaw,e.pitch,e.roll);
+ s.release=V.add(e.pos,V.mul(s.axes[2],-Math.max(22,e.r+10)));s.condition=Array(st.units).fill(36);
+ if(surrender){
+  e.cargo={};e.mission=false;e.fleeing=true;e.freightTruce=true;e.retaliating=false;e.aggressed=false;delete e.recoveryRole;
+ }
+ const pods=spawnRecoveryCrates(st,s);
+ objectiveId=focusId=nearest(pods).id;if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
+ recoveryCall(st.variant===1?'cold':'release');save();
+}
+function recoveryLoss(e){
+ const s=p.mission?.recovery;if(!s||!e.recoveryRole)return false;
+ if(e.recoveryRole==='carrier')releaseRecovery(e,false);
+ else{s.ships.escort={down:true};if(s.phase==='intercept'){objectiveId=world.find(q=>!q.dead&&q.recoveryRole==='carrier').id;if(focusId===e.id)focusId=objectiveId}save()}
+ return true;
+}
+function hailRecovery(e){
+ if(e.recoveryLog&&step()?.kind==='freightRecovery'){
+  if(dist(e.pos,flight.pos)>1500)notify('Distress playback · approach within 1.5 km');
+  else playRecoveryLog();
+  return true;
+ }
+ if(e.recoveryRole!=='carrier')return false;
+ const s=p.mission.recovery;
+ if(dist(e.pos,flight.pos)>900){notify('Carrier hail · close within 900 m');return true}
+ if(!s.identified){notify('Identify the consignment with a cargo scan first');return true}
+ if(e.shield>0&&!s.ships.escort?.down){recoveryCall('challenge');return true}
+ releaseRecovery(e,true);return true;
+}
+function collectRecovery(e){
+ const m=p.mission,s=m?.recovery,i=e.recoveryCase;
+ if(!s||s.phase!=='pickup'||e.dead||s.aboard.includes(i))return;
+ if(load()>=holdSize()){notify('Cargo hold full · make room for one sealed case');return}
+ s.aboard.push(i);tractorEffect(e);e.dead=true;sound('tractor');
+ if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
+ if(s.aboard.length===s.units){
+  for(const ship of world)if(ship.recoveryRole&&!ship.dead){ship.mission=false;ship.fleeing=true;delete ship.recoveryRole}
+  s.phase='return';progressStage();
+ }else{const next=nearest(world.filter(q=>q.recoveryCase!==undefined&&!q.dead));objectiveId=next.id;if(focusId===e.id)focusId=next.id}
+ save();
+}
+function damageRecoveryCase(e,n){
+ const s=p.mission?.recovery;if(s?.phase!=='pickup'||e.dead)return;
+ e.health-=n;s.condition[e.recoveryCase]=e.health;
+ if(e.health<=0){e.dead=true;effect3D('detonation',e.pos,16);failContract('A sealed freight case was destroyed.')}
+}
+function updateRecovery(dt){
+ const m=p.mission,s=m?.recovery,st=step();if(!s||st?.kind!=='freightRecovery'||m.system!==p.system||mode!=='flight'||p.port||flight.sequence)return;
+ if(s.phase==='log'&&!s.heard&&!transit&&!warp&&dist(flight.pos,s.sites[0])<1500){
+  s.heard=true;playRecoveryLog();save();
+ }
+ if(s.phase==='trail'&&s.pendingTrail&&!(radio?.time>0)){
+  s.pendingTrail=false;recoveryCall('trail');
+ }
+ if(s.phase==='trail'&&!transit&&!warp&&dist(flight.pos,s.sites[1])<2200){
+  s.phase='intercept';const fix=world.find(e=>e.recoveryFix);
+  if(flight.auto===fix?.id||fix&&flight.localCourse?.destination===fix.id)manualFlight();
+  if(fix)fix.dead=true;
+  const ships=recoveryActors(st,s);focusId=objectiveId=ships[0].id;recoveryCall('contact');save();return;
+ }
+ if(s.phase!=='pickup')return;
+ s.age+=dt;
+ if(st.variant===1&&s.age>=180){failContract('The unrecovered graft cultures lost refrigeration.');return}
+ for(const e of world)if(e.recoveryCase!==undefined&&!e.dead){
+  e.pos=recoveryCratePose(s,e.recoveryCase);e.yaw=e.recoveryCase+.07*s.age;e.roll=.05*s.age;
+ }
+}
+function recoveryOrders(){
+ const s=p.mission.recovery,st=step();
+ if(s.phase==='log')return [st.text,'Controls → Nav → Plot recovery course · scan within 520 m'];
+ if(s.phase==='trail')return ['Follow the freighter’s last contact report.','Plot recovery course · '+displayDistance(dist(flight.pos,s.sites[1]))+' to the second fix'];
+ if(s.phase==='intercept')return [s.identified?'Recover the cargo from Pilgrim Six.':'Identify the carrier or intercept it by force.',
+  s.identified?'After its shield drops or its escort goes down, hail the carrier within 900 m.':'Scan within 700 m to identify its hold.'];
+ return ['Tractor the sealed freight · '+s.aboard.length+' / '+s.units,st.variant===1?'Emergency cooling · '+Math.ceil(180-s.age)+' s remaining':'Approach each moving case and use Tractor target or Tractor all.'];
+}
+
+function atFreightDesk(){
+ const m=p.mission,s=m?.recovery;
+ return !!s&&s.phase==='return'&&s.aboard.length===s.units&&p.port===step()?.targetName&&p.system===m.system;
+}
+function freightDeskBody(){
+ const m=p.mission,s=m.recovery,v=m.def.steps[0].variant,[speaker]=recoveryLogs[v];
+ return '<article class="leftcard"><span class="eyebrow">Receiving · signed freight register</span><h2>'+esc(m.def.title)+'</h2>'+
+  '<p>'+esc(recoveryGoods[v].hull)+' · '+esc(recoveryGoods[v].item)+'</p>'+
+  [...s.aboard].sort((a,b)=>a-b).map(i=>'<div class="equiprow"><b>Seal '+(i+1)+'</b><span>'+ (v===1?'Cold chain intact':'Serial matched')+'</span></div>').join('')+
+  '<p class="small">'+(s.surrendered?'Pilgrim Six surrendered the cargo.':'Cases recovered from the carrier wreckage.')+'</p>'+
+  (s.heardReply?'<p>'+esc(speaker)+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
+  '<div class="actions">'+button('Call '+speaker,'recoveryhandoff:call')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
+}
+function freightHandoff(action){
+ if(mode!=='station'||lastPortTab!=='dispatch'||!atFreightDesk())return;
+ const m=p.mission,s=m.recovery,v=m.def.steps[0].variant;
+ if(action==='call'){s.heardReply=true;stationPage('dispatch');say(recoveryReplies[v],recoveryLogs[v][0],2);save();return}
+ if(action!=='deliver')return;
+ log(recoveryGoods[v].hull+' · '+s.units+' sealed cases delivered · '+(s.surrendered?'carrier surrendered':'recovered from wreckage'));
+ progressStage();recoveryCall('receipt');
+}

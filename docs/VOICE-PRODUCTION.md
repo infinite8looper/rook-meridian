@@ -183,4 +183,6 @@ Lane Control now clears the player onto the blue approach lights at system gates
 
 The Survey and Recon sweep assignments add ten prerecorded Lane Control takes. They cover the six flight stages, two optional dispatcher replies and two delivery receipts. The catalog scene is `field-survey`; the reference lives in `docs/voice-auditions/supporting-cast`. That release contained 1,326 recordings across 50 identities.
 
-Bounty contracts add six Qwen3 takes from the Lane Control reference. The `bounty` catalog scene covers departure, initial contact, the second fix, an inbound pair, the return warning and field payment. The bank now has 1,332 recordings across 50 identities.
+Bounty contracts add six Qwen3 takes from the Lane Control reference. The `bounty` catalog scene covers departure, initial contact, the second fix, an inbound pair, the return warning and field payment. That release contained 1,332 recordings across 50 identities.
+
+The freight recovery assignments add fourteen prerecorded Qwen3 lines. Lane Control has eight flight and receiving calls. Merrit Fenn, Orla Pike and Voss each have a distress recording and a receiving-desk reply. Search the listening page for the scene `freight-recovery`. The bank contains 1,346 recordings across 50 identities.
