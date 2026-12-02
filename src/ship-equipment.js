@@ -136,6 +136,7 @@ function renderNpcEquipment(e){
 function visitNpcEquipment(e,r){
  const mounts=npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow(pose.muzzle,spec.color,1.4*(1-age/.09));
+ r.fitting?.(mount);
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,mount.turret&&mount.slot%2===1,r);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
 }

@@ -1,6 +1,27 @@
 'use strict';
 let beamShots=[];
 function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.dot(q,axis),c=V.dot(q,q)-radius*radius,d=b*b-c;if(d<0)return null;const t=-b-Math.sqrt(d);return t>=0?t:c<=0?0:null}
+// A shield intercepts incoming fire outside the hull. Once it falls, the
+// first triangle along the ray decides whether armor or an exposed gun is hit.
+function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
+  const distance=entityRayHit(from,axis,e,margin);
+  return distance!==null&&distance<=limit?{distance}:null;
+ }
+ const hull=vesselHullMesh(e),bound=Math.max(vesselReach(e),contactTree(hull).radius*e.scale+4);
+ const entry=raySphere(from,axis,e.pos,bound);
+ if(entry===null||entry>limit)return null;
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ let first=orientedMeshContact(hull,e.pos,basis,e.scale,from,axis,limit),mount=null;
+ visitNpcEquipment(e,{
+  fitting(value){mount=value},
+  mesh(key,build,pos,scale,axes){
+   const hit=orientedMeshContact(build(),pos,axes,scale,from,axis,first?.distance??limit);
+   if(hit&&(!first||hit.distance<first.distance))first={distance:hit.distance,mount};
+  }
+ });
+ return first;
+}
 function entityRayHit(from,axis,e,margin=0){
  if(e.spherePart)return sphereContact(e,from,axis)?.distance??null;
  if(e.evacHeavy)return evacHeavyContact(e,from,axis)?.distance??null;
@@ -33,8 +54,8 @@ function entityRayHit(from,axis,e,margin=0){
  }
  return closest;
 }
-function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,range=spec.range;
- for(const e of world){if(e.dead||e.docked||(!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const t=entityRayHit(origin,axis,e);if(t!==null&&t<range){range=t;hit=e}}
+function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,fitting=null,range=spec.range;
+ for(const e of world){if(e.dead||e.docked||(!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit?.kind==='escort')damageEscort(hit,spec.damage);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
@@ -44,10 +65,10 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.contraband)damageContraband(hit,spec.damage);
  if(hit?.kind==='lane')damageLane(hit,spec.damage);
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
- if(hit?.kind==='enemy')hurt(hit,spec.damage,spec.shieldDamage,spec.kind);
+ if(hit?.kind==='enemy')hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
  if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;for(let i=0;i<(hit.ore||1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage);defenseImpact(hit,spec.damage)}
- if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,spec.damage,spec.shieldDamage,spec.kind);
+ if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }
 function tractorEffect(e){beamShots.push({from:flight.pos.slice(),to:e.pos.slice(),born:simTime,life:1.4,color:e.artifact?'#e2a2ff':'#66f4e1',width:.65,tractor:true});}
 function renderBeams(r){

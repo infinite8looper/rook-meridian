@@ -4,13 +4,21 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 destructible NPC guns
+
+A pilot can select an individual mount in a fighter or freighter’s scan, sight it from the cockpit or chase camera and shoot it off once the shields drop. Shots resolve against articulated equipment and hull geometry. Destruction affects rendering, fire control, scanning and salvage. The README includes a [cockpit capture](screenshots/tracked-interceptor-gun.webp).
+
+In a controlled Chrome flight, the Sunline I destroyed the selected Parting Saw on an interceptor. The identical gun beside it remained intact. The final shot carried three damage into the hull. The scanner reported 217/220 hull. The same interaction worked in WebGL and Canvas. With precise collisions, the starter ship still cleared Isar on all three difficulties. Ace used all five batteries and finished at 64% hull. At Bellwether both ships reached the mine. The Waylark used all five batteries in 115 seconds. The Banneret kept all five and took 81 seconds.
+
+Next equipment work is damage and repair for the pilot’s fitted guns, preserving their condition through saves and dealer transactions. Scripted capitals and secondary launchers need their own damage and targeting passes. The full campaign, navigation, visuals, audio and content audits below remain open.
+
 ## December 1 NPC gunnery flight checks
 
 Every gun in a mixed NPC bank now has its own refire time, range and energy draw. Authored port and starboard capital batteries acquire targets, reload and recoil independently. Scanning a firing Briar Front interceptor in Chrome recorded five mounted weapons with ranges from 590 to 1,080 m and 69% remaining charge. [Contact scan](screenshots/raider-equipment-scan.webp)
 
 The Waylark cleared the Isar defense on Cadet, Pilot and Ace in 59, 69 and 71 simulated seconds respectively. It finished those runs with four, one and zero shield batteries. Ace also used one nanobot and finished at 82% hull. On Pilot at Bellwether, both ships reached the mine. The Banneret retained all five batteries and its full 197 hull. The Waylark spent all five batteries and had 90 of 100 hull left. These are individual Chrome playthroughs with scripted pilot inputs.
 
-The remaining equipment work includes damage to exposed fittings, service and repair, and comparison of reference loadouts. Preserve the unrelated local README whitespace and the two voice audition WAVs.
+This checkpoint preceded the destructible NPC guns described above. Preserve the unrelated local README whitespace and the two voice audition WAVs.
 
 ## December 1 checkpoint
 

@@ -19,7 +19,7 @@ function pilotShotFraction(from,to,pilotFrom,pilotFraction=1){
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
  for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
-  const hit=entityRayHit(from,axis,e,margin);if(hit!==null&&hit<=length&&hit<best){best=hit;nearest={entity:e,point:V.add(from,V.mul(axis,hit))}}
+  const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,point:V.add(from,V.mul(axis,best))}}
  }
  if(b.who==='enemy'){const fraction=pilotShotFraction(from,to,pilotFrom,pilotFraction);if(fraction!==null&&fraction*length<best)nearest={player:true,point:V.mix(from,to,fraction)}}
  return nearest;
@@ -35,7 +35,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
  if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel);defenseImpact(e,b.damage)}
- if(e.kind==='enemy'||e.kind==='traffic'){if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,b.damage,b.shieldDamage,b.weaponKind,player);return}
+ if(e.kind==='enemy'||e.kind==='traffic'){if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player),b.shieldDamage,b.weaponKind,player);return}
  if(e.kind==='escort'){damageEscort(e,b.damage);return}
  if(e.kind==='rock'&&player){e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);if(e.hp<=0){e.dead=true;let ore=U.goods.find(v=>v.name===e.good)||U.goods[0];for(let i=0;i<(e.ore||1);i++)add('salvage',ore.name+' fragment',V.add(e.pos,[i*5,0,0]),{good:ore.name,r:3,scale:2});notify('Ore released · B to tractor')}return}
  burst(hit.point,b.col||'#9edcff',3,10);

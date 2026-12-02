@@ -3130,3 +3130,65 @@ test('twin batteries slew independently through an aft bearing and fire from the
   for(let i=0;i<180&&e.batteryTube[0]===barrel;i++){simTime+=1/60;updateDefenseBattery(e,victim,1/60)}`);
  assert.ok(run("independent&&second?.mount==='t1'&&e.batteryTube[0]!==barrel"));
 });
+
+test('a banked fighter loses an exposed gun to a bolt and a beam after its shield collapses',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];
+  const e=makeEnemy([0,0,130]),heading=V.basis(.6,.35,.41);
+  Object.assign(e,{model:0,gunSlots:1,turretSlots:0,gunIndex:0,yaw:.6,pitch:.35,roll:.41,shield:50,health:200,maxHealth:200});
+  const mount=npcWeaponMounts(e)[0],pose=npcMountPose(e,mount,[mount]);
+  const axis=V.mul(pose.axis,-1),from=V.add(pose.muzzle,V.mul(pose.axis,45)),to=V.add(from,V.mul(axis,100));
+  const shot={who:'player',damage:4,shieldDamage:4,ttl:1,pos:from,vel:axis};
+  const shieldHit=projectileImpact(shot,from,to);applyProjectileImpact(shot,shieldHit);
+  const shieldIntact=e.shield===46&&!e.fittingHealth;
+  e.shield=0;const bare=projectileImpact(shot,from,to);applyProjectileImpact(shot,bare);
+  scanShip(e);const oldScan=e.scanReport;
+  const remaining=npcFittingStrength(mount)-4;
+  const beam={...U.guns[0],damage:remaining+3,range:100,beamLife:.2,beamWidth:.2};
+  fireBeam(from,axis,beam,0);
+  const visible=[];visitNpcEquipment(e,{fitting(m){visible.push(m.key)},mesh(){}});
+  const fired=fireNpcGuns(e,heading[2],null),drop=dropShipEquipment(e,0);
+  scanShip(e);`);
+ assert.equal(run('shieldIntact'),true);
+ assert.equal(run('bare.mount?.key'),'0');
+ assert.equal(run('oldScan.weapons[0].condition'),run('Math.ceil(100*remaining/npcFittingStrength(mount))'));
+ assert.equal(run('e.health'),197);
+ assert.equal(run('e.scanReport.weapons[0].condition'),0);
+ assert.equal(run('visible.length+fired'),0);
+ assert.equal(run('drop'),null);
+ assert.equal(run("scanReportBody(e).includes('DESTROYED')"),true);
+});
+
+test('plating protects a dorsal turret from below and a short sweep stops before its socket',()=>{
+ const run=game();run(`world=[];const e=makeEnemy([90,40,100]);
+  const hull=U.ships.findIndex(s=>s.turrets>0);
+  Object.assign(e,{model:hull,hullIndex:hull,gunIndex:0,shield:0,yaw:.2,pitch:-.5,roll:.8});
+  const mounts=npcWeaponMounts(e),turret=mounts.find(m=>m.turret);
+  const pose=npcMountPose(e,turret,mounts),up=pose.socketBasis[1],down=V.mul(up,-1);
+  const above=V.add(pose.anchor,V.mul(up,30)),below=V.add(pose.anchor,V.mul(down,30));
+  const top=weaponRayContact(above,down,e,50),bottom=weaponRayContact(below,up,e,50);
+  const short=weaponRayContact(above,down,e,12),miss=weaponRayContact(V.add(above,[60,0,0]),down,e,50);
+  const health=e.health,condition=npcFittingStrength(turret);
+  applyProjectileImpact({who:'player',damage:condition,shieldDamage:condition,ttl:1,vel:down},
+   projectileImpact({who:'player'},above,below));
+  const after=weaponRayContact(above,down,e,50);`);
+ assert.equal(run('top.mount.key'),'t0');
+ assert.equal(run('!!bottom&&!bottom.mount'),true);
+ assert.equal(run('short===null&&miss===null'),true);
+ assert.equal(run('e.health===health&&e.fittingHealth.t0===0'),true);
+ assert.equal(run('after.distance>top.distance&&!after.mount'),true);
+});
+
+test('scanner hardpoint tracking leads the selected fitting for bolts and sights it directly for beams',()=>{
+ const run=game();run(`world=[];const e=makeEnemy([0,0,150]);
+  Object.assign(e,{model:0,hullIndex:0,gunSlots:2,turretSlots:0,vel:[40,0,0],yaw:.3,roll:.4});
+  flight.pos=[0,0,0];scanShip(e);const action='trackgun:'+e.id+':1',control=scanReportBody(e).includes(action);
+  AudioDeck.unlock=()=>{};doAction(action);const locked=focusId===e.id&&mode==='flight'&&e.trackedGun==='1';
+  const instant=aimSolution(e,600,flight.pos,true),lead=aimSolution(e,600,flight.pos,false);
+  e.shield=0;hitNpcFitting(e,npcWeaponMounts(e)[1],1000,instant,true);
+  doAction(action);const lost=e.trackedGun==null;
+  doAction('trackgun:'+e.id+':0');doAction('lock:'+e.id);`);
+ assert.equal(run('control&&locked&&lost'),true);
+ assert.ok(run('dist(instant,e.pos)')>1);
+ assert.ok(run('lead[0]-instant[0]')>8);
+ assert.equal(run('e.trackedGun'),undefined);
+});

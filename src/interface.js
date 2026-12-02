@@ -227,7 +227,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='rumor'||a==='round'){if(a==='round'){if(p.credits<90)return;p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round');save()}barIndex++;stationPage('bar');return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else routeEnd=null;save();mapPage();return}
  if(a==='localcourse'){const destination=getE(+k);stack.length=0;enterFlight();plotLocalCourse(destination);return}
+ if(a==='trackgun'){
+  const [id,key]=k.split(':'),e=getE(+id);
+  if(!e||!sensorVisible(e)||!hasTargetableFittings(e)||!e.scanReport?.weapons?.some(m=>m.key===key))return;
+  const mount=npcWeaponMounts(e).find(m=>m.key===key);
+  if(!mount){notify('Fitting lost · refresh scan');return}
+  stack.length=0;enterFlight(true,true);focusId=e.id;e.trackedGun=key;notify('Tracking '+mount.label+' · '+U.guns[mount.index].name);return;
+ }
  if(a==='contactscan'){const e=getE(+k);if(scanShip(e))sound('scan');contactsPage();return}
- if(a==='contact'){let sc=$('.listbox').scrollTop;navChoice=+k;contactsPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='contactdock'||a==='contactwing'){stack.length=0;enterFlight();maneuver(a==='contactdock'?'dock':'formation',getE(+k));return}if(a==='goto'||a==='lock'){stack.length=0;enterFlight(true,a==='lock');let e=getE(+k);focusId=e?.id;if(a==='goto'&&e)maneuver('goto',e);return}
+ if(a==='contact'){let sc=$('.listbox').scrollTop;navChoice=+k;contactsPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='contactdock'||a==='contactwing'){stack.length=0;enterFlight();maneuver(a==='contactdock'?'dock':'formation',getE(+k));return}if(a==='goto'||a==='lock'){stack.length=0;enterFlight(true,a==='lock');let e=getE(+k);focusId=e?.id;if(e)delete e.trackedGun;if(a==='goto'&&e)maneuver('goto',e);return}
 }
 ui.addEventListener('click',e=>{let b=e.target.closest('button[data-action]');if(b&&!b.disabled){if(!['next','skip','musichome'].includes(b.dataset.action))sound('select');doAction(b.dataset.action)}});

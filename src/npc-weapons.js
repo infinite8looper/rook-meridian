@@ -43,7 +43,7 @@ function npcSalvoDamage(e,weapon,count){
  const output=Math.min(.88,.60+.030*npcCombatTier(e));
  return weapon.damage*output/Math.sqrt(Math.max(1,count)*.65+.35);
 }
-function npcWeaponMounts(e){
+function npcWeaponMounts(e,includeDestroyed=false){
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
  const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
@@ -53,7 +53,25 @@ function npcWeaponMounts(e){
  if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&g.tier<=limit?[i]:[]));
  const turrets=cache.get(limit);
  if(!e.structure&&!e.capital&&turrets.length)for(let slot=0;slot<Math.min(e.turretSlots??Infinity,hull?.turrets||0);slot++)mounts.push({index:e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
- return mounts;
+ return includeDestroyed||!e.fittingHealth?mounts:mounts.filter(m=>e.fittingHealth[m.key]!==0);
+}
+function hasTargetableFittings(e){
+ return (e.kind==='enemy'||e.kind==='traffic')&&isFlightVessel(e)&&
+  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
+}
+function npcFittingStrength(mount){
+ return 12+4*U.guns[mount.index].tier;
+}
+function hitNpcFitting(e,mount,damage,point,playerCredit){
+ if(!mount||e.shield>0||damage<=0)return damage;
+ const condition=e.fittingHealth??={};
+ const before=condition[mount.key]??npcFittingStrength(mount);
+ if(before<=0)return damage;
+ condition[mount.key]=Math.max(0,before-damage);
+ burst(point,'#ffb879',condition[mount.key]?4:12,19);
+ if(!condition[mount.key]&&e.trackedGun===mount.key)delete e.trackedGun;
+ if(!condition[mount.key]&&playerCredit)notify(e.name+' · '+mount.label+' destroyed');
+ return Math.max(0,damage-before);
 }
 function updateNpcEquipment(e,axis,dt,targetShip=null){
  if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital)return;
@@ -89,11 +107,11 @@ function advanceNpcWeapons(e,dt){
 function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
  const bank=e.weaponBank??={time:0,ready:{},energy:100,recharge:13+2*npcCombatTier(e),first:0};
- const mounts=npcWeaponMounts(e),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ const mounts=npcWeaponMounts(e,true),basis=V.basis(e.yaw,e.pitch||0,e.roll||0);
  let fired=0,firstWeapon,waiting=null;
  for(let n=0;n<mounts.length;n++){
   const slot=(bank.first+n)%mounts.length,mount=mounts[slot],spec=U.guns[mount.index],ready=bank.ready[mount.key];
-  if(ready>bank.time+1e-8)continue;
+  if(e.fittingHealth?.[mount.key]===0||ready>bank.time+1e-8)continue;
   if(!mount.turret&&(turretsOnly||!e.structure&&!e.capital&&V.dot(basis[2],axis)<Math.cos(Math.PI/5)))continue;
   const pose=npcMountPose(e,mount,mounts,axis),shotAxis=pose.axis,origin=pose.muzzle;
   if(aimPoint&&dist(origin,aimPoint)>spec.range)continue;

@@ -214,7 +214,13 @@ NPC gun yield follows the fitted weapon and the ship’s regional power budget. 
 
 NPC loadouts now include their hull's turret count, selected from class-compatible turret equipment. Forward guns require a target within a provisional 36-degree half-angle cone; rotating turrets can track behind the ship. Turret and gun muzzles use separately centered approximate positions, and scan reports identify each mount. Turrets can defend a hostile, cruise-disrupted retreat, with a 2.5-second defensive volley cooldown. Charging/cruising disables gun and turret fire. The volley damage budget still covers the entire installed bank; disabling forward fire does not redistribute its damage into turrets.
 
-Hull masking applies to the requested bearing and the moving barrel. The mount elevates over nearby obstructions during traverse. The player’s weapon bank displays firing limits for each turret. Remaining combat work includes original loadout comparisons, destructible equipment and original burst and capacitor tuning.
+Hull masking applies to the requested bearing and the moving barrel. The mount elevates over nearby obstructions during traverse. The player’s weapon bank displays firing limits for each turret. Remaining combat work includes original loadout comparisons, damage and repair for the pilot’s equipment, capital battery damage and original burst and capacitor tuning.
+
+## Shooting individual fittings
+
+Scanning a fighter or freighter exposes a tracking control for each installed gun and turret. The lead sight tracks the articulated fitting in either camera. Beams sight its current position. Bolts lead its course. An active shield intercepts fire. Once the shield falls, bolts and beams strike whichever rendered hull or fitting triangle they reach first. A fitting absorbs damage up to its remaining integrity. Excess damage reaches the hull. A destroyed mount disappears, stops firing and drops out of the salvage pool. Refreshing the scan records the new condition for that slot.
+
+Fitting strength currently uses 12 plus four per weapon class. This is local tuning. Combat damage to the pilot’s guns, station repairs, saved condition across campaign reconstruction, launchers and capital batteries remain open.
 
 ## Visible mounted equipment and flight instruments
 
