@@ -1,4 +1,4 @@
-/* Recorded dialogue; provenance in assets/voice-takes.json. */
+/* Generated preview takes; replace with approved production recordings. */
 Object.assign(VoiceBank.clips,{
   "Elias Rook\nLast thing I remember from Freeport 7 was a glass rolling uphill across the bar. Then the whole room went dark.": "assets/voices/f6cbfcc627191f0d169f.mp3",
   "Kade\nI checked the hospital on Manhattan. Lonner's alive. They'll call when he's awake.": "assets/voices/a0951ad4eddb7240d1bf.mp3",
@@ -1345,6 +1345,9 @@ Object.assign(VoiceBank.clips,{
   "Milo Rell\nRook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking.": "assets/voices/f4d405c5c13e2811907a.mp3",
   "Milo Rell\nI called two people who sat across from us. Both their rooms are empty. Somebody has been following my ship since I left the dock.": "assets/voices/5928dee9a461e992e9df.mp3",
   "Milo Rell\nMeet me on Los Angeles. The old fish market has a place where they used to weigh the catch. I\u2019ll have our half of the passenger ledger.": "assets/voices/bff63413db477717acf9.mp3",
+  "Milo Rell\nThere they are. Three ships between me and the lane. Rook, can you hear them?": "assets/voices/b3ebaebc9d46eefbf5fa.mp3",
+  "Milo Rell\nRook! I\u2019ve lost the stern. I can\u2019t reach the hatch.": "assets/voices/4713820c049740344f5a.mp3",
+  "Shear One\nAll flights, the independent has opened fire. Break off the jump and engage.": "assets/voices/ec694cd48f852cf3d97b.mp3",
   "Shear One\nLighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.": "assets/voices/f6d3dc049cff1a473c8a.mp3",
   "Milo Rell\nI\u2019ve sent it twice. Rook, I can see their launch doors open. I\u2019m sitting here with my engines cold.": "assets/voices/1843a6b5bf1650399b4a.mp3",
   "Shear One\nAll sections, release on the marked lighter.": "assets/voices/745156012dceedf82455.mp3",

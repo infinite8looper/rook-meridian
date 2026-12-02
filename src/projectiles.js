@@ -44,6 +44,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  if(e.kind==='lane'){damageLane(e,b.damage);return}
  if(e.kind==='hazard'){e.health-=b.damage;if(e.health<=0)explodeHazard(e);return}
  if(e.kind==='station'){hitWatchPort(e,b.damage,getE(b.source),b.missileModel,hit.point);defenseImpact(e,b.damage)}
+ if(witnessMissileImpact(e,b))return;
  if(e.kind==='enemy'||e.kind==='traffic'){if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player),b.shieldDamage,b.weaponKind,player);return}
  if(e.kind==='escort'){damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind);return}
  if(e.kind==='rock'&&player){e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);if(e.hp<=0){e.dead=true;let ore=U.goods.find(v=>v.name===e.good)||U.goods[0];for(let i=0;i<(e.ore||1);i++)add('salvage',ore.name+' fragment',V.add(e.pos,[i*5,0,0]),{good:ore.name,r:3,scale:2});notify('Ore released · B to tractor')}return}

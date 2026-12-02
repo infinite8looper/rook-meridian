@@ -15,7 +15,13 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='copper'){
+ if(scene.kind==='witness'){
+  mission(2,'kind','witness');p.mission.willardRevision=4;p.copperSurvey=1;p.port=null;
+  spawnLocal();enterFlight();placeWitnessArrival('New York');
+  for(let i=0;i<3000&&!bolts.some(b=>b.witnessVolley&&b.age>.17);i++)updateFlight(1/30);
+  if(!bolts.some(b=>b.witnessVolley)||!witnessCameraActive())throw Error('Missing patrol volley or civilian camera');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
+ }else if(scene.kind==='copper'){
   const apron=scene.shot==='apron';mission(2,'willardMeeting',apron?'hearth':'moon');
   p.mission.willardRevision=4;p.copperSurvey=1;p.ashbyQuestion='windows';spawnLocal();
   if(scene.shot==='flight'){

@@ -7,6 +7,7 @@ export const scenes={
  'foundry-orbital-approach':{kind:'custody',shot:'foundry'},
  'lonner-warning':{kind:'copper',shot:'apron'},
  'copper-orbital-approach':{kind:'copper',shot:'flight'},
+ 'sunward-interception':{kind:'witness'},
  'sunward-broadcast':{kind:'copper',shot:'news'},
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},

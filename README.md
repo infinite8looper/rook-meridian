@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,533 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
+- 1,536 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -408,9 +408,9 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 
 ![Lonner returning to warn Rook on the Hearth landing apron](https://infinite8looper.github.io/rook-meridian/previews/lonner-warning.webp)
 
-![Three interceptors releasing missiles on Rell’s Broadback after he cuts the engines](docs/screenshots/sunward-interception.webp)
+![The naval patrol fires on Rell’s lighter near the Sunward gate](https://infinite8looper.github.io/rook-meridian/previews/sunward-interception.webp)
 
-At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception. Disabling the patrol leader’s hull releases **Rell’s Rebuttal**, a class-three laser turret. Tractor the canister into your locker and fit it at an equipment dealer.
+At the Sunward gate, Rook picks up Milo Rell’s lighter beside the jump exit. The civilian camera follows him until the naval patrol closes within 500 m, then cuts to the patrol during its arrest order. Rook can intervene or keep listening. An active board contract stays on the docket throughout the encounter. Press **Esc** or **Return to flight** to take the controls during the interception. Disabling the patrol leader’s hull releases **Rell’s Rebuttal**, a class-three laser turret. Tractor the canister into your locker and fit it at an equipment dealer.
 
 ![The orbital ring above Copper Reach as Kade calls from the canteen](https://infinite8looper.github.io/rook-meridian/previews/copper-orbital-approach.webp)
 

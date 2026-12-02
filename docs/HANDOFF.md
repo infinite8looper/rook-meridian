@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 2 Sunward patrol interception
+
+New encounters restore the four ships at jump-in. Rook follows the lighter at up to 54 m/s. The patrol starts 5.72 km away and closes in the original three-ship formation. Crossing 500 m cues Rell’s sighting. The camera cuts behind the interceptors two seconds into their arrest call. Two actual missile hits destroy the lighter. Rell’s mayday and the patrol’s warning play before the survivors turn back through the gate. Rook can take manual control, defend Rell or attack the departing patrol. Pilots already inside an older encounter keep its positions and timing. The gallery records the missile volley on deployment. [Playthrough from gate exit](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4684s) · [Flight orders and encounter triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1214-L1365) · [Formation slots](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/formations.ini#L523-L531)
+
+Chrome kept the Silent Relay survey on the docket through jump-in, a mid-interception reload, camera release and the patrol’s return. Closing that survey afterward restored Kade’s canteen rendezvous. The independent flight in Canvas continued to Copper Reach and heard the bulletin. Next compare the canteen and research-convoy briefing, its flight legs and the attacks on the transports with the original.
+
 ## December 2 Hearth to the terraformers’ canteen
 
 The pilot lands on Hearth, hears Lonner’s warning, visits the arrivals bar and selects the bartender. After he gives the new address, Rook can visit dealers, take a board job or launch directly. Kade’s private exchange after launch has a separate answer for a pilot working a contract. Completing, abandoning or failing that job returns the Copper Reach assignment. Its seven additional dialogue clips use the existing recorded cast.
@@ -10,7 +16,7 @@ Chrome flights used the best-path course in both renderers. The independent pilo
 
 The patrol leader now drops Rell’s Rebuttal 50 m off the hull when hull integrity reaches 98%. The loose canister survives leaving the sector and reloading. Tractor recovery logs its discovery. A pilot with a class-three turret hardpoint can mount it from the equipment locker. The laser fires every 0.12 seconds and its mount traverses at up to 90 degrees per second. [Loot placement](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L332-L337) · [Ship destruction trigger](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1233-L1237) · [Turret specifications](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/EQUIPMENT/weapon_equip.ini#L19858-L19904)
 
-Next reconstruct Rell’s interception around the crossing. The original introduces the freighter and three naval ships at jump-in, gives the pilot a follow order, triggers the encounter when the patrol leader is within 500 m of the freighter, and can drop distinctive salvage. The current encounter still uses elapsed-time cues. Also review a pilot who crosses while carrying an independent job, and the next research convoy’s full travel legs. [Landing and onward flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4307s) · [Mission triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1012-L1315)
+The Sunward interception is covered above. [Landing and onward flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4307s) · [Mission triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1012-L1315)
 
 ## December 2 independent flight and Kade’s summons
 

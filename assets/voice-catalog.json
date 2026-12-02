@@ -22758,7 +22758,8 @@
       "id": "Milo Rell",
       "slot": 1147500116,
       "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Milo Rell\nI called two people who sat across from us. Both their rooms are empty. Somebody has been following my ship since I left the dock.",
@@ -22774,7 +22775,8 @@
       "id": "Milo Rell",
       "slot": 1147500116,
       "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Milo Rell\nMeet me on Los Angeles. The old fish market has a place where they used to weigh the catch. I’ll have our half of the passenger ledger.",
@@ -22790,7 +22792,59 @@
       "id": "Milo Rell",
       "slot": 1147500116,
       "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
-    }
+    },
+    "scene": "sunward-interception"
+  },
+  {
+    "key": "Milo Rell\nThere they are. Three ships between me and the lane. Rook, can you hear them?",
+    "line": "There they are. Three ships between me and the lane. Rook, can you hear them?",
+    "speaker": "Milo Rell",
+    "text": "There they are. Three ships between me and the lane. Rook, can you hear them?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "sunward-interception"
+  },
+  {
+    "key": "Milo Rell\nRook! I’ve lost the stern. I can’t reach the hatch.",
+    "line": "Rook! I’ve lost the stern. I can’t reach the hatch.",
+    "speaker": "Milo Rell",
+    "text": "Rook! I’ve lost the stern. I can’t reach the hatch.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Milo Rell",
+      "slot": 1147500116,
+      "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
+    },
+    "scene": "sunward-interception"
+  },
+  {
+    "key": "Shear One\nAll flights, the independent has opened fire. Break off the jump and engage.",
+    "line": "All flights, the independent has opened fire. Break off the jump and engage.",
+    "speaker": "Shear One",
+    "text": "All flights, the independent has opened fire. Break off the jump and engage.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Shear One\nLighter pilot Milo Rell, secure your engines. Navy flight is taking custody of your vessel. Transmit your clearance now.",
@@ -22806,7 +22860,8 @@
       "id": "Shear One",
       "slot": 3495683687,
       "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Milo Rell\nI’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.",
@@ -22822,7 +22877,8 @@
       "id": "Milo Rell",
       "slot": 1147500116,
       "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Shear One\nAll sections, release on the marked lighter.",
@@ -22838,7 +22894,8 @@
       "id": "Shear One",
       "slot": 3495683687,
       "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Shear One\nIndependent pilot, this channel is closed. Continue to your destination. The operation is classified.",
@@ -22854,7 +22911,8 @@
       "id": "Shear One",
       "slot": 3495683687,
       "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Milo Rell\nTheir formation has broken. I can make the port from here. Keep the name from that ledger to yourself.",
@@ -22870,7 +22928,8 @@
       "id": "Milo Rell",
       "slot": 1147500116,
       "direction": "A freight engineer in his early forties, a light Welsh male tenor with dry consonants. Quiet and tired, talking to the person in the next seat. The fear comes out in his breath."
-    }
+    },
+    "scene": "sunward-interception"
   },
   {
     "key": "Kade\nI had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.",

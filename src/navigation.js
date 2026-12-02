@@ -118,6 +118,7 @@ function placeJumpArrival({e,previous,axis}){
  flight.pos=portalReleasePosition(reciprocal,direction);
  flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);
  flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
+ placeWitnessArrival(previous);
 }
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
  const withdraw=t.withdraw?.duration||0;

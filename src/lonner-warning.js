@@ -140,7 +140,7 @@ function placeCopperRoad(){
   laneRoutePort('West Point Military Academy').pos=copperSurveyPoint(-35488,28321);
   laneRoutePort('gate:California').pos=copperSurveyPoint(-83176,44831);
  }else if(p.system==='California'){
-  laneRoutePort('gate:New York').pos=copperSurveyPoint(60762,-43411);
+  Object.assign(laneRoutePort('gate:New York'),{pos:copperSurveyPoint(60762,-43411),yaw:125*Math.PI/180,pitch:0,roll:0});
   const moon=laneRoutePort('California Minor');
   moon.pos=copperSurveyPoint(4954,40214);moon.landingRing=copperSurveyPoint(3619,37853);
   moon.r=moon.scale=2500;moon.texture='ice';

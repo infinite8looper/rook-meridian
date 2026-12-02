@@ -47,7 +47,10 @@ function leaveFlightBroadcast(){
  else if(sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
- else if(witnessCameraActive())p.mission.witness.manualCamera=true;
+ else if(witnessCameraActive()){
+  witnessState().manualCamera=true;
+  if(getE(flight.auto)?.witnessFix)manualFlight();
+ }
  else if(custodyCameraActive())p.mission.customs.manualCamera=true;
  else return;
  flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};save();updateHUD();

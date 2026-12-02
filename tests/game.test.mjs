@@ -1936,6 +1936,60 @@ test('the Sunward patrol leader drops one recoverable turret that survives a sav
  for(const check of ['intact','dropped','restored','collected','stillRecovered','fits','inBank','partialTurn>0&&partialTurn<=Math.PI/4+.00001','shot','jettisoned','recaptured','gunSpec.tier===3&&gunSpec.range===700&&gunSpec.rate===1/.12'])assert.ok(run(check),check);
 });
 
+test('Sunward patrol challenge depends on ship separation and survivors fly back through the gate',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:2,copperSurvey:1,system:'California',port:null});
+ p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:4};
+ spawnLocal();enterFlight();const gate=witnessGate(),lead=witnessShip('navy0'),lighter=witnessShip('lighter'),s=witnessState();
+ const deployment=dist(lead.pos,witnessPatrolPoint('navy0',false))<.01&&dist(lighter.pos,witnessPoint(59941,50,-42880))<.01&&
+   dist(lead.pos,lighter.pos)>5000&&Math.abs(dist(lead.pos,witnessShip('navy1').pos)-Math.hypot(45,14))<.01;
+ updateWitness(.1);const follows=getE(flight.auto)?.witnessFix;
+ for(let i=0;i<1000;i++)updateWitness(.1);
+ const waited=s.contactAge==null&&s.heard===3&&!bolts.some(b=>b.witnessVolley);
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const resumed=getE(flight.auto)?.witnessFix;let challengeDistance=null,hitCount=0,restoredVolley=false;
+ for(let i=0;i<1000&&step().kind==='witness';i++){
+   const state=witnessState();updateLocalWorld(.1);
+   if(challengeDistance==null&&state.contactAge!=null)challengeDistance=dist(witnessShip('navy0').pos,witnessShip('lighter').pos);
+   hitCount=Math.max(hitCount,state.hits||0);
+   const missile=bolts.find(b=>b.witnessVolley&&b.age>.1);
+   if(missile&&!restoredVolley&&!state.ending){
+     const at=missile.pos.slice(),age=missile.age;save();stored=JSON.stringify(p);startPilot('classic');
+     restoredVolley=bolts.some(b=>b.witnessVolley&&b.age===age&&dist(b.pos,at)<.001&&getE(b.victim)===witnessShip('lighter'));
+   }
+ }
+ const departing=()=>world.filter(e=>e.witnessDeparture&&!e.dead);
+ const resolved=p.sunwardWitness==='silence'&&departing().length===3&&hitCount===2;
+ save();stored=JSON.stringify(p);startPilot('classic');const restored=departing().length===3;
+ const escorts=departing().slice(),exit=witnessGate();for(let i=0;i<500&&departing().length;i++)updateLocalWorld(.1);
+ const crossed=escorts.every(e=>e.dead&&dist(e.pos,exit.pos)<.01);
+ save();stored=JSON.stringify(p);startPilot('classic');const gone=!departing().length&&!p.sunwardDeparture;
+ `);
+ for(const condition of ['deployment','follows','waited','resumed','restoredVolley','challengeDistance>450&&challengeDistance<=500','resolved','restored','crossed','gone'])assert.ok(run(condition),condition);
+});
+
+test('Rell interrupts a crossing on a signed board job and leaves the job docket intact',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:2,copperSurvey:1,system:'New York',port:null});
+ p.copperWork={source:'story',index:2,step:1,n:0,system:'California',willardRevision:4,copperOnContract:true};
+ p.mission={source:'job',index:0,n:0,step:0,system:'California',def:{title:'Freight clearance',system:'California',reward:300,
+ steps:[{kind:'dock',system:'California',targetName:'Los Angeles'}]}};
+ spawnLocal();enterFlight();const gate=laneRoutePort('gate:California');arrive('California',{e:gate,previous:'New York',axis:[0,0,1]});
+ const placement=dist(flight.pos,witnessPoint(59917,30,-42843))<.01;
+ const job=()=>p.mission?.def?.title==='Freight clearance'&&p.mission.step===0;
+ const active=job()&&obj()?.name==='Los Angeles'&&witnessShip('navy2');
+ for(let i=0;i<250;i++)updateLocalWorld(.1);save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const stayed=job()&&obj()?.name==='Los Angeles'&&!!witnessShip('navy0');
+ renderer.cam=flightCamera(0);leaveFlightBroadcast();const manual=!flight.auto&&!witnessCameraActive();
+ save();stored=JSON.stringify(p);startPilot('classic');const manualRestored=!flight.auto&&!witnessCameraActive();
+ for(let i=0;i<1200&&p.copperWork.step===1;i++)updateLocalWorld(.1);
+ const unbroken=job()&&obj()?.name==='Los Angeles'&&p.copperWork.step===2&&p.sunwardWitness==='silence';
+ const navy=world.filter(e=>e.witnessDeparture&&!e.dead);hurt(navy[1],1,1,'laser');
+ const retaliated=navy.length===3&&navy.every(e=>e.retaliating)&&radio.line===witnessRadio.retaliation[1];
+ const lead=navy.find(e=>e.witnessDeparture==='navy0');hurt(lead,1e4,1e4,'laser');const recovered=lead.dead&&!!p.rellTurret;
+ progressStage();const onward=step()?.willardMeeting==='moon'&&!p.copperWork;
+ `);
+ for(const condition of ['placement','active','stayed','manual','manualRestored','unbroken','retaliated','recovered','onward'])assert.ok(run(condition),condition);
+});
+
 test('Sunward interception restores surviving ships and resolves through tracking missiles',()=>{
  const run=game(true);run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;
  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:1};spawnLocal();enterFlight();

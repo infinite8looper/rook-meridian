@@ -15928,5 +15928,35 @@
     "text": "I took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "b3ebaebc9d46eefbf5fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3018567356,
+    "speaker": "Milo Rell",
+    "text": "There they are. Three ships between me and the lane. Rook, can you hear them?",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "4713820c049740344f5a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1192460812,
+    "speaker": "Milo Rell",
+    "text": "Rook! I\u2019ve lost the stern. I can\u2019t reach the hatch.",
+    "reference_sha256": "19c323d6592f8d544a18dbfced443510f08c5907476cbdf0786002a3110007e1",
+    "reference_text": "Rook, this is Milo Rell on the night lighter. We shared a bench on the Haven boat. You held the water cup for me because I couldn\u2019t stop shaking."
+  },
+  "ec694cd48f852cf3d97b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3966323924,
+    "speaker": "Shear One",
+    "text": "All flights, the independent has opened fire. Break off the jump and engage.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
   }
 }
