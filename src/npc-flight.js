@@ -19,9 +19,9 @@ function updateNpcEscape(e,dt){
  return true;
 }
 
-function updateNpcRoute(e,dt){
+function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
- if(e.kind!=='traffic'||e.mission||e.dead||e.fleeing)return false;
+ if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
  if(e.recoveryWait>0){
    e.recoveryWait=Math.max(0,e.recoveryWait-dt);e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
@@ -29,14 +29,18 @@ function updateNpcRoute(e,dt){
  }
  const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
  if(ports.length<2)return false;
- let destination=getE(e.routeDestination);
+ let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
  if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
  const waypoint=entry||destination,delta=V.sub(waypoint.pos,e.pos),distance=V.len(delta),clearance=distance-(entry?0:destination.r+90);
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
+  e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
+ }
+ e.waitingForSlot=false;
+ if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
  let direction=V.unit(delta),obstacle=null,nearest=Infinity;
  for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];direction=V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
@@ -97,17 +101,18 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt,offset=[-65,0,-75]) {
-  const slot=mountToWorld(offset,flight.pos,flight.direction,1);
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight) {
+  const basis=leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
+  const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
   const correction=V.mul(delta,Math.min(1.3,180/Math.max(1,gap)));
-  const desired=V.add(flight.vel,correction);
+  const desired=V.add(leader.vel,correction);
   ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
   // At the formation slot, look along the leader's nose. Chasing the last
   // few centimeters of error used to flip a stopped wingman through 180°.
-  const moving=V.len(ship.vel)>1?V.unit(ship.vel):flight.direction[2];
-  const heading=V.mix(flight.direction[2],moving,clamp((gap-12)/65,0,1));
+  const moving=V.len(ship.vel)>1?V.unit(ship.vel):basis[2];
+  const heading=V.mix(basis[2],moving,clamp((gap-12)/65,0,1));
   if(V.len(heading)<.001)return;
   const turn=normAngle(Math.atan2(heading[0],heading[2])-ship.yaw);
   ship.yaw+=clamp(turn,-dt*2.4,dt*2.4);

@@ -22407,6 +22407,193 @@
     "scene": "field-survey"
   },
   {
+    "key": "Lane control\nThe freighter has cleared the berth. Take a formation slot when you are ready to leave.",
+    "line": "The freighter has cleared the berth. Take a formation slot when you are ready to leave.",
+    "speaker": "Lane control",
+    "text": "The freighter has cleared the berth. Take a formation slot when you are ready to leave.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nYou are on my port quarter. I have you on the scope. Let us get under way.",
+    "line": "You are on my port quarter. I have you on the scope. Let us get under way.",
+    "speaker": "Merrit Fenn",
+    "text": "You are on my port quarter. I have you on the scope. Let us get under way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nLost the drive signal. Those fighters are coming straight at us. Get them off my hull.",
+    "line": "Lost the drive signal. Those fighters are coming straight at us. Get them off my hull.",
+    "speaker": "Merrit Fenn",
+    "text": "Lost the drive signal. Those fighters are coming straight at us. Get them off my hull.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nDrives are back. Form up again and I will take us the rest of the way.",
+    "line": "Drives are back. Form up again and I will take us the rest of the way.",
+    "speaker": "Merrit Fenn",
+    "text": "Drives are back. Form up again and I will take us the rest of the way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nAnother contact, closing from astern. I can make the berth. Keep that ship off me until I am inside.",
+    "line": "Another contact, closing from astern. I can make the berth. Keep that ship off me until I am inside.",
+    "speaker": "Merrit Fenn",
+    "text": "Another contact, closing from astern. I can make the berth. Keep that ship off me until I am inside.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nUnderstood. I will hold here. Call me back into formation when you are ready.",
+    "line": "Understood. I will hold here. Call me back into formation when you are ready.",
+    "speaker": "Merrit Fenn",
+    "text": "Understood. I will hold here. Call me back into formation when you are ready.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Lane control\nThis is the freight checkpoint. Scan the lead ship here so I can compare the seals with the departure record.",
+    "line": "This is the freight checkpoint. Scan the lead ship here so I can compare the seals with the departure record.",
+    "speaker": "Lane control",
+    "text": "This is the freight checkpoint. Scan the lead ship here so I can compare the seals with the departure record.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Lane control\nThose are the seals on my register. The receiving port has cleared the shipment. You can proceed.",
+    "line": "Those are the seals on my register. The receiving port has cleared the shipment. You can proceed.",
+    "speaker": "Lane control",
+    "text": "Those are the seals on my register. The receiving port has cleared the shipment. You can proceed.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nThere is the clinic berth. They have a cart waiting on the apron. Keep me covered through the doors.",
+    "line": "There is the clinic berth. They have a cart waiting on the apron. Keep me covered through the doors.",
+    "speaker": "Merrit Fenn",
+    "text": "There is the clinic berth. They have a cart waiting on the apron. Keep me covered through the doors.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Lane control\nI have lost your transponder. Come back to the convoy before we lose our cover.",
+    "line": "I have lost your transponder. Come back to the convoy before we lose our cover.",
+    "speaker": "Lane control",
+    "text": "I have lost your transponder. Come back to the convoy before we lose our cover.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-escort"
+  },
+  {
+    "key": "Merrit Fenn\nThe cargo is inside and the clamps are on. Dispatch has your payment. Thank you for bringing us home.",
+    "line": "The cargo is inside and the clamps are on. Dispatch has your payment. Thank you for bringing us home.",
+    "speaker": "Merrit Fenn",
+    "text": "The cargo is inside and the clamps are on. Dispatch has your payment. Thank you for bringing us home.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-escort"
+  },
+  {
     "key": "Lane control\nThe freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.",
     "line": "The freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.",
     "speaker": "Lane control",

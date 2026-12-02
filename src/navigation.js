@@ -370,12 +370,19 @@ function autopilotDriveSpeed(requested,allowCruise){
 }
 
 
+function canCoupleFormation(leader,entry){
+ return mode==='flight'&&!transit&&!warp&&!laneOffline(entry)&&!isHostile(leader)&&flight.autoMode==='formation'&&flight.auto===leader.id&&dist(flight.pos,leader.pos)<=150&&dist(flight.pos,entry.pos)<=200;
+}
 function joinFormationLane(leader,entry){
+ const lane=leader.npcLane;
+ if(!lane||lane.age>.6||!canCoupleFormation(leader,entry))return false;
+ coupleFormation(leader,entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+}
+function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
- if(mode!=='flight'||transit||warp||!lane||lane.age>.6||laneOffline(entry)||isHostile(leader)||f.autoMode!=='formation'||f.auto!==leader.id||dist(f.pos,leader.pos)>150||dist(f.pos,entry.pos)>200)return false;
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
  transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
- f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;
 }
 function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;

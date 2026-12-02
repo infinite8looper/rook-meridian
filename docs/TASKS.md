@@ -15,7 +15,9 @@
 - [x] Rebuild Survey and Recon sweep with multi-kilometre flight legs, persistent field readings, a pilot decision or computed navigation fix, and a voiced handoff at the issuing port.
 - [x] Rebuild Bounty with a bar job board, lane routing to fixed sectors, marked flights, reinforcements and payment in space. Preserve combat damage across reloads.
 - [x] Rebuild Salvage around a crew log, convoy intercept, scanned freight, surrender or destruction, individually tractored cases and a signed delivery. Verify both routes in a browser.
-- [ ] Audit the other eight job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
+- [x] Replace the sixteen-second board escort with destination-bound freighters, shared lane travel, an ambush, regrouping, crew radio and physical docking. Verify the clinic tender and the two-ship convoy in a browser.
+- [x] Make all 36 contract titles reachable on the job board. The card position previously prevented entire variants from appearing.
+- [ ] Audit the other seven job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
 
 ## Mobile flight
 

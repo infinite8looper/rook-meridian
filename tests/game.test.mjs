@@ -3536,3 +3536,88 @@ test('unrecovered cold cases keep their cooling deadline after reload and releas
  assert.ok(run('state().age===179&&recoveryLoad()===1'));run('updateRecovery(1)');
  assert.ok(run("!p.mission&&load()===0&&!p.contracts"));
 });
+
+test('a board escort must muster and protect both freighters until the receiving berth is clear',()=>{
+ const run=game(true);
+ run(`const home=world.find(e=>e.kind==='station'&&hasFixedBerth(e)),st=boardEscortStep(home,2);
+  p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Convoy watch',reward:2700,steps:[st]}};
+  var hudDuringLaunch=boardEscortOrders();buildStage(false);
+  const lead=escortHauler(),tail=escortTender(),destination=escortBerth(st.destination),before=p.credits;
+  let pos=lead.pos.slice();moveBoardEscort(lead,20);`);
+ assert.match(run('hudDuringLaunch[1]'),/Launch/);
+ assert.equal(run('dist(pos,lead.pos)'),0);
+ assert.ok(run('dist(home.pos,destination.pos)')>8000);
+ run(`const s=p.mission.escortRun;flight.pos=V.add(lead.pos,[60,10,0]);maneuver('formation',lead);moveBoardEscort(lead,.05);
+  const entry=world.find(e=>e.kind==='lane'&&getE(e.mate));lead.pos=entry.pos.slice();flight.pos=V.add(lead.pos,[30,0,0]);
+  startNpcLane(lead,entry);lead.npcLane.age=lead.npcLane.duration*.47;moveBoardEscort(lead,.05);`);
+ assert.equal(run("s.phase==='ambush'&&laneOffline(entry)&&!transit&&world.filter(e=>e.escortRaider!==undefined).length===2"),true);
+ run(`const threat=world.find(e=>e.escortRaider===1);damageEscort(tail,80);hurt(threat,10000);
+  rememberBoardEscort();const snapshot=JSON.stringify(p.mission);p.mission=JSON.parse(snapshot);buildStage(false);`);
+ assert.equal(run("escortTender().health"),280);
+ assert.equal(run("world.filter(e=>e.escortRaider!==undefined&&!e.dead).length"),1);
+ run(`for(const e of world.filter(q=>q.escortRaider!==undefined))hurt(e,10000);moveBoardEscort(escortHauler(),.05);`);
+ assert.equal(run("p.mission.escortRun.phase"),'regroup');
+ run(`const h=escortHauler(),t=escortTender();p.mission.escortRun.phase='approach';
+  flight.pos=h.pos.slice();h.npcPort={phase:'docked'};h.docked=true;moveBoardEscort(h,.05)`);
+ assert.equal(run('p.contracts'),0);
+ run('t.docked=true;moveBoardEscort(h,.05)');
+ assert.equal(run('p.contracts===1&&p.credits>=before+2700&&!p.mission'),true);
+});
+
+test('losing the second transport or abandoning cover cancels the whole escort',()=>{
+ for(const loss of ['tender','desertion']){
+  const run=game();
+  run(`const origin=world.find(e=>e.kind==='station'),st=boardEscortStep(origin,2);
+   p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Convoy watch',reward:2700,steps:[st]}};
+   buildStage(false);p.mission.escortRun.phase='inbound';`);
+  if(loss==='tender')run('damageEscort(escortTender(),10000)');
+  else run('flight.pos=V.add(escortHauler().pos,[3900,0,0]);monitorBoardEscort(20);monitorBoardEscort(16)');
+  assert.equal(run('!p.mission&&p.contracts===0&&!world.some(e=>e.boardHauler||e.boardTender)'),true);
+ }
+});
+
+test('convoy formation waits for coupling, accepts a hold and preserves the freight scan',()=>{
+ const run=game(true);
+ run(`const origin=world.find(e=>e.kind==='station'),st=boardEscortStep(origin,2);
+  p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Convoy watch',reward:2700,steps:[st]}};
+  buildStage(false);const h=escortHauler(),entry=world.find(e=>e.kind==='lane'&&getE(e.mate)),port=escortBerth(st.destination);
+  h.pos=entry.pos.slice();h.routeLane=entry.id;flight.pos=V.add(entry.pos,[400,0,0]);maneuver('formation',h);
+  updateNpcRoute(h,.05,port);`);
+ assert.equal(run('h.waitingForSlot&&!h.npcLane&&!transit'),true);
+ run(`flight.pos=V.add(entry.pos,[50,0,0]);updateNpcRoute(h,.05,port)`);
+ assert.equal(run('!!h.npcLane&&transit.formation===h.id'),true);
+ run(`transit=null;h.npcLane=null;p.mission.escortRun.phase='inbound';focusId=h.id;
+  flight.pos=h.pos.slice();flight.auto=h.id;flight.autoMode='formation';scanTarget();hail();`);
+ assert.equal(run("p.mission.escortRun.phase==='hold'&&!flight.auto&&h.scanReport.cargo['Spinning frames']===10"),true);
+ run('rememberBoardEscort();const data=JSON.stringify(p);p=JSON.parse(data);spawnLocal(true)');
+ assert.equal(run("p.mission.escortRun.phase==='hold'&&escortHauler().scanReport.cargo['Spinning frames']===10"),true);
+ run("const restored=escortHauler();flight.pos=V.add(restored.pos,[70,0,0]);maneuver('formation',restored);moveBoardEscort(restored,.05)");
+ assert.equal(run("p.mission.escortRun.phase==='inbound'"),true);
+});
+
+test('short-port escorts need a remote seal check before they can enter the receiving berth',()=>{
+ const run=game(true);
+ run(`p.system='Colorado';spawnLocal();const home=escortOrigin('Pueblo Station'),st=boardEscortStep(home,0);
+  p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Precious freight',reward:2700,steps:[st]}};
+  buildStage(false);const h=escortHauler(),buoy=world.find(e=>e.escortCheckpoint),s=p.mission.escortRun;
+  flight.pos=h.pos.slice();focusId=h.id;scanTarget();`);
+ assert.equal(run('st.inspection&&dist(home.pos,buoy.pos)>8000&&!s.inspected'),true);
+ run(`s.phase='inbound';h.pos=V.add(buoy.pos,[50,0,0]);flight.pos=V.add(h.pos,[40,0,0]);moveBoardEscort(h,.05);
+  interact(buoy);moveBoardEscort(h,30)`);
+ assert.equal(run("s.phase==='inspection'&&!buoy.dead&&focusId===h.id"),true);
+ run('scanTarget();rememberBoardEscort();const record=JSON.stringify(p);p=JSON.parse(record);spawnLocal(true)');
+ assert.equal(run("p.mission.escortRun.inspected&&p.mission.escortRun.phase==='regroup'&&!world.some(e=>e.escortCheckpoint)"),true);
+ assert.equal(run("world.filter(e=>e.kind==='lane').every(e=>escortRing(escortLaneKey(e))===e)"),true);
+});
+
+test('each contract title can appear on the board regardless of its card position',()=>{
+ const run=game();
+ const counts=run(`(()=>{p.port=world[0].name;const offers=new Map();
+  for(boardSeed=0;boardSeed<700;boardSeed++)for(const job of jobs()){
+   if(!offers.has(job.kind))offers.set(job.kind,new Set());
+   offers.get(job.kind).add(job.title);
+  }
+  return [...offers.values()].map(titles=>titles.size);
+ })()`);
+ assert.equal(counts.length,12);assert.ok(counts.every(count=>count===3));
+});

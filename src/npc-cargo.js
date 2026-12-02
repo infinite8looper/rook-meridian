@@ -8,7 +8,8 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function canScanShip(e){return !!e&&!e.dead&&!e.docked&&['enemy','traffic'].includes(e.kind)&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
+function hasShipManifest(e){return !!e&&(e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
@@ -27,10 +28,10 @@ function scanShip(e){
  }
  if(step()?.barrera&&e.passageRole==='wing'){p.passageScanned=true;save()}
  if(scanWatchShip(e))return true;
- say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);return true;
+ say('Cargo: '+scanCargoText(e.scanReport)+'. Weapon: '+e.scanReport.weapon+'. Shield strength '+Math.ceil(e.scanReport.shield)+'.','Scanner');notify('Scan complete · '+scanCargoText(e.scanReport),5000);clearEscortInspection(e);return true;
 }
 function scanReportBody(e){
- if(!['enemy','traffic'].includes(e.kind))return '';
+ if(!hasShipManifest(e))return '';
  const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
  if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within 700 m to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];

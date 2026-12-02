@@ -4,11 +4,21 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 independent escorts
+
+The former board escort required sixteen seconds alongside the ship. Newly accepted contracts now send one or two freighters between real ports. The captain waits for formation, takes the trade lane with the pilot, calls the disruption, regroups after the ambush and docks through the receiving berth. A player can hail to hold after the battle and scan the named freight. The pilot receives the fee only after every transport docks under cover.
+
+In WebGL a rank-qualified Waylark flew the two-ship mill shipment from Waystation Nine to Slate Reach Command, scanned ten spinning frames, requested a hold, and reloaded in the next lane before both transports docked. The 2,700-credit fee and two combat awards took the pilot from 21,000 to 23,870 credits. At 844 × 390 in Chrome’s Canvas renderer a touch pilot covered the clinic tender and finished at 23,985 credits, including the 2,900-credit fee. Both checks used an accelerated simulation clock. Real iOS and Android checks remain open.
+
+A route audit checked 597 port and variant combinations across 49 systems. For 393 combinations the ports are close enough to warrant an outer seal inspection. The calculated distance through the required stops ranges from 8.15 to 149.3 km, before lane routing and collision avoidance. In the WebGL kiln-brick flight the captain held on request, the player scanned 18 units at the beacon, and the convoy flew another 123 simulated seconds to the receiving approach. Each of the 36 board titles can now appear independently of the card slot.
+
+Continue the independent-contract audit with Courier, including the physical dispatch packet, cross-system journey and receiving character. Seven templates still need the depth audit. The uncompressed campaign comparison, cockpit control inventory, world scale, art and audio work are tracked separately. [Escort controls and screenshots](../README.md#escort-contracts) · [Work tracker](TASKS.md)
+
 ## December 1 freight recovery
 
 At Waystation Nine the desktop WebGL pilot took three lane legs to Thistle in 91 simulated seconds, scanned its log, destroyed the escort and carrier, and tractored both recorders. The return took 106.5 seconds. Fenn answered at Dispatch and the register paid 2,450 credits plus separate combat awards. The 844 × 390 Canvas flight used touch controls, reached Vellum in 74.75 seconds, defeated the escort and secured the carrier’s surrender. Pike accepted both cold cases. The pilot finished with 8,935 credits from a starting balance of 6,500. The combat award accounted for 85 credits.
 
-Start the next independent-contract pass with Escort. Eight other contract templates still need the depth audit. The campaign’s event-by-event comparison, physical iOS and Android flights, and the remaining cockpit switch inventory are open. [Flight instructions and screenshots](../README.md#salvage-contracts) · [Work tracker](TASKS.md)
+The campaign’s event-by-event comparison, physical iOS and Android flights, and the remaining cockpit switch inventory are open. [Flight instructions and screenshots](../README.md#salvage-contracts) · [Work tracker](TASKS.md)
 
 ## December 1 center cockpit instruments
 

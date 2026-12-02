@@ -97,6 +97,22 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Escort contracts
+
+At pilot rank 2, the bar board and Dispatch offer **Precious freight**, **Short-haul escort** and **Convoy watch**. Copper Finch carries kiln brick, Salt Ferry carries clinic supplies, and Nine Bells and Thread Count share a mill shipment. The board names the destination before you accept. In **Convoy watch**, both transports must survive.
+
+Launch, then use **Controls → Nav → Objective → Formation**, or press **N** and **F4**. The captain waits for your ship at the lane entrance. During an ambush, select a raider and break away to defend the freighters. Once the attackers are down, select the objective and form up again. You can scan either transport within 700 m. On the return to formation after the ambush, hailing the captain within 900 m in open space orders a hold. Rejoin formation when you are ready to move.
+
+![The Waylark taking a formation slot on Nine Bells, with both convoy hulls listed on the external HUD](docs/screenshots/escort-formation.webp)
+
+If the board lists a **freight seal checkpoint**, follow the convoy out to its inspection beacon. The captain stops there. Select **Objective → Scan** on the Nav console to send the lead ship’s manifest to Lane Control. After clearance, select **Formation** for the trip to port.
+
+![Lane Control clears Copper Finch at the checkpoint while the starboard display shows its scanned kiln-brick manifest](docs/screenshots/escort-seal-checkpoint.webp)
+
+Stay near the freighters as they approach the receiving port. If another raider appears astern, you can engage it or cover the freighter through the doors. Dispatch pays when the last transport docks. Landing early, losing a transport or abandoning the convoy costs the contract.
+
+![A transport and its receiving berth in the Waylark windshield as the captain calls out a pursuer](docs/screenshots/escort-receiving-berth.webp)
+
 ## Salvage contracts
 
 At the bar job board or Dispatch, look for **Black-box recovery**, **Cold cargo** or **Lost consignment**. Leave room in your hold for every numbered case. After launch, choose **Controls → Nav → Plot recovery course** to reach the disabled freighter. Approach within 520 m, listen to the crew’s log, and scan the ship for the departing convoy’s course.
@@ -130,7 +146,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,346 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,357 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
