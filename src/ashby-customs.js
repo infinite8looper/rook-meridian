@@ -1,6 +1,19 @@
 'use strict';
 
 const surveyDriveHull=56;
+const watchBriefing={
+ rendezvous:['Ward','Welcome to Red Mesa, Rook. Come up beside the lane on my wing. Keep the gate behind you and leave the mouths of the rings clear.'],
+ sighting:['Kade','Gamma Six, we have a sighting on the far side of the border. Verdant Reach has the other end of this line. I want somebody watching this end.'],
+ position:['Ward','There’s the holding point, just off the last ring. If they come this way, we’ll see them before they make the gate.'],
+ nag:['Ward','Rook, I need you over here. Look for my patrol light beside the lane. A ship can slip past while we’re out of position.'],
+ explain:['Ward','Open Contacts and select an arriving ship. When you’re close enough, use Scan. You’ll get the cargo declaration and a count of what’s actually aboard.'],
+ convoy:['Ward','Two freighters and a fighter coming off the line together. Take the escort. I’ll read the other two from here.'],
+ backup:['Ward','I have the escort on my scanner. Twenty excavation pieces in the hold. Come in behind me while I challenge him.'],
+ weaponsSafe:['Ward','Keep those guns off him, Rook. I can see a pressure light on his dash. He cuts the drive and comes out of this alive.'],
+ witness:['Merrit Fenn','See that little white square on the crate seal? My daughter drew a house on it. You put down that it was there before you broke the seal.'],
+ docket:['Ward','I have the house on my camera, Mister Fenn. The seal stays on and your statement goes in with mine.'],
+ freight:['Ward','Machine tools for the press shop. The seals on those crates match the freight bill. Clear the second transport.']
+};
 const customsRadio={
   post:['Kade','The border watch has set a second net at Verdant Reach. Take the outer lane. Anything they miss comes out your end.'],
   iron:['Ward','Casting stock. Look at those weights. My uncle used to haul that stuff. Took him half a system to stop. Clear them.'],
@@ -20,7 +33,7 @@ const customsRadio={
   tag:['Lane control','They came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.']
 };
 function customsCall(key){
-  const [speaker,line]=customsRadio[key];say(line,speaker,1);
+  const [speaker,line]=customsRadio[key]||watchBriefing[key];say(line,speaker,1);
   if(key==='refusal'||key==='surrender')radio.speaker='Gray fighter';
 }
 
@@ -29,14 +42,71 @@ const watchTraffic=[
   {role:'courier',name:'Plover · dispatch courier',model:0,cargo:{},delay:10},
   {role:'survey',name:'Unidentified gray fighter',model:5,cargo:{Artifacts:20},delay:23}
 ];
+const redMesaRoute='gate:New York → Pueblo Station';
+function surveyedRedMesa(){
+  return p?.redMesaSurvey&&p.system==='Colorado'&&!(p.mission?.source==='story'&&p.mission.index===1&&p.mission.ashbyRevision<4);
+}
+// Project the Colorado survey around the existing station, preserving its bearing to the gate.
+function watchSurveyPoint(x,z){
+  const port=watchPort(),gate=laneRoutePort('gate:New York'),delta=V.sub(gate.pos,port.pos);
+  const forward=V.unit([delta[0],0,delta[2]]),right=[forward[2],0,-forward[0]];
+  const dx=x+36818,dz=z-26362,r=Math.hypot(43546,59638);
+  return V.add(port.pos,V.add(V.mul(forward,(dx*43546+dz*59638)/r),V.mul(right,(dx*59638-dz*43546)/r)));
+}
+function placeRedMesaGate(){
+  if(surveyedRedMesa())laneRoutePort('gate:New York').pos=watchSurveyPoint(6728,86000);
+}
+function redMesaLanePath(route){
+  return route===redMesaRoute&&surveyedRedMesa()?[watchSurveyPoint(4997,81909),watchSurveyPoint(-34420,27113)]:null;
+}
+const inspectionConvoy=[
+  {...watchTraffic[0],hullIndex:32,model:7},
+  {role:'tools',name:'Plover · press tender',cargo:{'Construction Machinery':32},model:10,hullIndex:10},
+  watchTraffic[2]
+];
+function watchConvoy(){return surveyedRedMesa()?inspectionConvoy:watchTraffic}
+function protectedWatchRing(e){
+  return e.laneRoute===redMesaRoute&&e.gridIndex<=4&&surveyedRedMesa()&&step()?.bondedManifest;
+}
+function moveInspectionWing(ward,dt){
+  const s=p.mission?.customs;if(!surveyedRedMesa()||!s||!step()?.bondedManifest)return false;
+  if(s.phase==='post'||s.phase==='inspect'){
+    const escort=watchShip('survey');
+    if(s.phase==='inspect'&&escort&&escort.watchArrival==null){
+      followWingSlot(ward,dt,[-120,35,-180],escort);return true;
+    }
+    const {post,side}=watchAxes();steerPatrol(ward,V.add(post,V.mul(side,78)),170,dt);return true;
+  }
+  if(s.phase==='order'||s.phase==='disable'){
+    const suspect=watchShip('survey');if(suspect){
+      followWingSlot(ward,dt,[-90,32,-135],suspect);
+      if(s.phase==='disable'&&s.time>3&&dist(flight.pos,suspect.pos)<1000){
+        const axis=V.unit(V.sub(suspect.pos,ward.pos));
+        updateNpcEquipment(ward,axis,dt,suspect);fireNpcGuns(ward,axis,suspect,false,suspect.pos,dt);
+      }
+      return true;
+    }
+  }
+  return false;
+}
 function watchPort(){return world.find(e=>e.name==='Pueblo Station')}
-function watchLane(leg=1){return world.find(e=>e.laneRoute==='gate:New York → Pueblo Station'&&e.laneLeg===leg&&e.laneForward)}
+function watchLane(leg=1){return world.find(e=>e.laneRoute===redMesaRoute&&e.laneLeg===(surveyedRedMesa()?0:leg)&&e.laneForward)}
 function watchAxes(){
   const ring=watchLane(),axis=V.unit(V.sub(getE(ring.mate).pos,ring.pos));
   const side=V.unit(V.cross([0,1,0],axis));
+  if(surveyedRedMesa())return {axis,side,post:watchSurveyPoint(6311,81989)};
   return {axis,side,post:V.add(ring.pos,V.add(V.mul(side,210),[0,90,0]))};
 }
 function watchShip(role){return world.find(e=>e.watchRole===role&&!e.dead)}
+function rememberWatchReceiver(){
+  if(!inspectionReceiver())return;
+  const t=target();p.mission.customs.receiver={open:flight.consolePage==='Returns',band:flight.sensorBand||'Watch',contact:t?.watchRole};
+}
+function resumeWatchReceiver(){
+  const s=p.mission?.customs;if(!inspectionReceiver()||!s.receiver)return;
+  if(s.receiver.open){flight.consolePage='Returns';flight.sensorBand=s.receiver.band}
+  if(s.receiver.contact){const selected=watchShip(s.receiver.contact);if(selected)focusId=selected.id}
+}
 function snapshotCustoms(){
   const s=p.mission?.customs;if(!s||p.system!=='Colorado')return;
   for(const e of world)if(e.watchRole&&!e.dead){
@@ -45,18 +115,19 @@ function snapshotCustoms(){
   }
 }
 function spawnWatchShip(role,kind,name,model,pos,extra){
-  const s=p.mission.customs;if(s.lost.includes(role))return null;
+  const s=p.mission.customs;if(s.lost.includes(role)||s.departed?.includes(role))return null;
   const existing=watchShip(role);if(existing)return existing;
   return add(kind,name,pos,{mission:true,watchRole:role,model,scale:3,r:8,health:120,maxHealth:120,
     shield:30,leg:0,fire:3,...extra,...s.ships[role]});
 }
 function watchCivilian(spec){
   const {axis}=watchAxes(),pos=watchLane(0).pos.slice();
-  const loaded=spec.role==='alloy';
-  const e=spawnWatchShip(spec.role,'traffic',spec.name,spec.model,pos,{cargo:{...spec.cargo},scale:loaded?5:3,r:loaded?15:7,
+  const loaded=spec.role==='alloy'||spec.role==='tools';
+  const e=spawnWatchShip(spec.role,'traffic',spec.name,spec.model,pos,{cargo:{...spec.cargo},hullIndex:spec.hullIndex??spec.model,scale:loaded?5:3,r:loaded?15:7,
     watchArrival:0,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),vesselClass:loaded?'Bonded freight':'Civilian'});
+  if(e&&surveyedRedMesa()&&e.watchArrival===0)inboundWatchPose(e,0);
   if(e&&p.mission.customs.phase==='statement'&&spec.role==='survey'){
-    e.driveOut=true;if(p.mission.customs.line>=2)e.name='Merrit Fenn · survey pilot';
+    e.driveOut=true;if(p.mission.customs.line>=(surveyedRedMesa()?3:2))e.name='Merrit Fenn · survey pilot';
   }
   return e;
 }
@@ -76,7 +147,7 @@ function startWatchWave(wave){
 }
 function nextInspection(){
   const s=p.mission.customs;
-  return nearest(watchTraffic.filter(x=>!s.scans.includes(x.role)).map(x=>watchShip(x.role)).filter(e=>e&&e.watchArrival==null));
+  return nearest(watchConvoy().filter(x=>!s.scans.includes(x.role)).map(x=>watchShip(x.role)).filter(e=>e&&e.watchArrival==null));
 }
 function watchMarker(){
   return world.find(e=>e.watchPost)||add('waypoint','Outer lane customs watch',watchAxes().post,{mission:true,watchPost:true,r:12});
@@ -85,7 +156,7 @@ function buildCustoms(){
   const s=p.mission.customs??={phase:'post',time:0,scans:[],ships:{},lost:[],drive:surveyDriveHull,hull:360,wave:0};
   if(s.phase==='post')return watchMarker();
   if(['inspect','order','disable','statement'].includes(s.phase)){
-    for(const spec of watchTraffic)if(s.phase!=='inspect'||s.time>=spec.delay)watchCivilian(spec);
+    for(const spec of watchConvoy())if(s.phase!=='inspect'||s.time>=(surveyedRedMesa()?18:spec.delay))watchCivilian(spec);
     return s.phase==='inspect'?nextInspection()||watchMarker():watchShip('survey');
   }
   if(s.phase==='relief')return watchLane();
@@ -97,27 +168,100 @@ function buildCustoms(){
   watchPort().reachDamage=1-s.hull/360;
   return watchPort();
 }
-function setWatchPhase(phase){const s=p.mission.customs;s.phase=phase;s.time=0;s.line=0}
+function setWatchPhase(phase){
+  const s=p.mission.customs;
+  if(phase==='order'&&s.autoReceiver){
+    if(flight.consolePage==='Returns'&&flight.sensorBand==='Watch')flight.consolePage=null;
+    delete s.autoReceiver;
+  }
+  s.phase=phase;s.time=0;s.line=0;
+}
 function focusWatch(e){if(e)focusId=objectiveId=e.id}
 function scanWatchShip(e){
   const s=p.mission?.customs;
-  if(!s||!e.watchRole||!p.ashbyClearance||!watchTraffic.some(x=>x.role===e.watchRole))return false;
+  if(!s||!e.watchRole||!p.ashbyClearance||!watchConvoy().some(x=>x.role===e.watchRole))return false;
   const report=e.scanReport,role=e.watchRole;
-  report.bond=role==='survey'?'Twenty excavation pieces · carriage license issued to M. Fenn':role==='alloy'?'Freight bond · casting stock':'Dispatch flight · unladen';
+  report.bond=role==='survey'?'Twenty excavation pieces · carriage license issued to M. Fenn':role==='alloy'?'Freight bond · casting stock':role==='tools'?'Freight bond · press tools':'Dispatch flight · unladen';
   notify('Customs inspection · '+scanCargoText(report),4500);
   if(s.phase!=='inspect'||s.scans.includes(role))return true;
   s.scans.push(role);log('Outer lane customs · '+e.name+' · '+scanCargoText(report));
   if(role==='survey'){
     p.mission.bondedReport=report.bond;setWatchPhase('order');focusWatch(e);customsCall('stop');
   }else{
-    customsCall(role==='alloy'?'iron':'empty');
-    focusWatch(nextInspection()||watchMarker());
+    customsCall(role==='alloy'?'iron':role==='tools'?'freight':'empty');
+    const next=nextInspection()||watchMarker();
+    if(surveyedRedMesa())objectiveId=next.id;else focusWatch(next);
   }
   save();return true;
+}
+// The convoy starts beyond ring 61, enters together and releases out of 57 toward the watch.
+function inboundWatchPose(e,dt){
+  const index=watchConvoy().findIndex(spec=>spec.role===e.watchRole);
+  if(!e.watchPath){
+    const first=watchLane(),pickup=getE(first.gridRings[4]),axis=V.unit(V.sub(first.pos,pickup.pos));
+    const side=V.unit(V.cross([0,1,0],axis)),offset=V.mul(side,(index-1)*64);
+    const start=V.add(watchSurveyPoint(-13296,56203),offset),mouth=V.sub(pickup.pos,V.mul(axis,45));
+    const approach=V.unit(V.sub(mouth,start)),end=V.add(first.pos,V.mul(axis,100));
+    const ride=gridLaneRide(pickup,mouth,V.mul(approach,100),end,axis,90);
+    e.watchPath={start,approach,run:dist(start,mouth)/100,ride,delay:index*1.8};
+  }
+  const path=e.watchPath;
+  e.watchArrival+=dt;const t=e.watchArrival-path.delay;
+  const pose=t<path.run?{pos:V.add(path.start,V.mul(path.approach,Math.max(0,t)*100)),vel:V.mul(path.approach,t<0?0:100)}
+    :gridLanePose(path.ride,Math.min(path.ride.duration,t-path.run));
+  Object.assign(e,pose);if(V.len(e.vel)>0){const axis=V.unit(e.vel);e.yaw=Math.atan2(axis[0],axis[2]);e.pitch=Math.asin(clamp(axis[1],-1,1))}
+  if(t>=path.run+path.ride.duration)e.watchArrival=null;
+  return true;
+}
+function watchTransmission(s,key){
+  const calls=s.calls??={};if(calls[key])return;
+  calls[key]=true;customsCall(key);
+}
+function updateSurveyWatch(s){
+  if(s.phase==='post'){
+    const range=dist(flight.pos,watchAxes().post);
+    if(!s.entry)s.entry={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};
+    if(s.time>=1)watchTransmission(s,'rendezvous');
+    if(s.time>=10)watchTransmission(s,'sighting');
+    if(s.time>=19)watchTransmission(s,'position');
+    if(range<=500)s.atPost=true;
+    if(!s.atPost&&s.time>=49)watchTransmission(s,'nag');
+    if(!s.atPost&&s.time>=109){
+      const entry=s.entry;transit=null;manualFlight();flight.cam=null;Object.assign(flight,{pos:entry.pos.slice(),yaw:entry.yaw,pitch:entry.pitch,roll:0,speed:0,throttle:0,vel:[0,0,0],direction:V.basis(entry.yaw,entry.pitch)});
+      const ward=world.find(e=>e.caseWing&&!e.dead);
+      if(ward){ward.pos=forwardPoint(75,35,8);ward.vel=[0,0,0];ward.yaw=entry.yaw;ward.pitch=entry.pitch}
+      s.time=0;s.calls={};focusWatch(watchMarker());notify('Watch missed · patrol restarted at the Red Mesa gate');save();return true;
+    }
+    if(range<=200&&s.time>=26){
+      setWatchPhase('inspect');focusWatch(watchMarker());watchTransmission(s,'explain');
+      if(!flight.consolePage){s.autoReceiver=true;flight.sensorBand='Watch';flight.consolePage='Returns'}
+      save();
+    }
+    return true;
+  }
+  if(s.phase!=='inspect')return false;
+  if(s.time>=9)watchTransmission(s,'post');
+  if(s.time>=18)for(const spec of watchConvoy())if(!watchShip(spec.role))watchCivilian(spec);
+  const escort=watchShip('survey');
+  if(escort&&escort.watchArrival==null){
+    if(s.release==null){
+      s.release=s.time;watchTransmission(s,'convoy');objectiveId=escort.id;
+      if(!target()?.watchRole||target().watchRole==='survey')focusId=escort.id;
+      save();
+    }
+    const ward=world.find(e=>e.caseWing&&!e.dead);
+    if(s.time-s.release>=40&&ward&&dist(ward.pos,escort.pos)<700){
+      s.wardScan=true;p.mission.bondedReport='Twenty excavation pieces · carriage license issued to M. Fenn';
+      log('Ward inspected the gray escort and sent its cargo declaration to Rook.');
+      setWatchPhase('order');focusWatch(escort);watchTransmission(s,'backup');save();
+    }
+  }else if(obj()?.watchPost){const contact=nextInspection();if(contact)focusWatch(contact)}
+  return true;
 }
 function moveWatchCivilian(e,dt){
   if(e.watchRaider)return false;
   const s=p.mission.customs,{axis,side,post}=watchAxes();
+  if(surveyedRedMesa()&&e.watchArrival!=null)return inboundWatchPose(e,dt);
   if(e.watchArrival!=null){
     const entry=watchLane(0),exit=getE(entry.mate),forward=V.unit(V.sub(exit.pos,entry.pos));
     const end=V.add(exit.pos,V.mul(forward,72)),duration=1+dist(entry.pos,end)/1200;
@@ -128,6 +272,30 @@ function moveWatchCivilian(e,dt){
     return true;
   }
   if(e.watchRole==='survey'){
+    if(surveyedRedMesa()&&s.breakaway){
+      // Fenn heads for the gate under thrust until intercepted or turned back at the aperture.
+      const gate=laneRoutePort('gate:New York'),bearing=V.unit(V.sub(gate.pos,e.pos));
+      const elapsed=(s.runTime||0)+dt;s.runTime=elapsed;
+      if(elapsed<=2.8){
+        const ward=world.find(q=>q.caseWing&&!q.dead);
+        const victim=ward&&dist(ward.pos,e.pos)<dist(flight.pos,e.pos)?ward:null;
+        const aim=(victim||flight).pos,axis=V.unit(V.sub(aim,e.pos));
+        e.retaliating=true;
+        steerPatrol(e,aim,34,dt);updateNpcEquipment(e,axis,dt,victim||flight);
+        if(elapsed>=1.2)fireNpcGuns(e,axis,victim,false,aim,dt);
+        return true;
+      }
+      const caught=s.phase==='disable'&&elapsed>=10&&dist(flight.pos,e.pos)<600;
+      if(caught||dist(e.pos,gate.pos)<600){
+        delete s.breakaway;
+      }else{
+        const speed=Math.min(240,70+elapsed*27),destination=V.sub(gate.pos,V.mul(bearing,400));
+        steerPatrol(e,destination,speed,dt);return true;
+      }
+    }
+    if(surveyedRedMesa()&&s.phase==='disable'){
+      e.retaliating=true;return false;
+    }
     if(e.driveOut){
       const vent=Math.exp(-s.time/3);
       e.yaw+=.06*vent*dt;e.roll-=.10*vent*dt;
@@ -140,6 +308,14 @@ function moveWatchCivilian(e,dt){
       if(steerPatrol(e,V.add(post,V.add(V.mul(axis,along),V.mul(side,across))),s.phase==='order'?40:84,dt))e.leg++;
       return true;
     }
+  }
+  if(surveyedRedMesa()){
+    const i=watchConvoy().findIndex(spec=>spec.role===e.watchRole);
+    if(s.phase!=='inspect'&&e.watchRole!=='survey'){
+      const gate=laneRoutePort('gate:New York');
+      if(steerPatrol(e,gate.pos,105,dt)){e.dead=true;(s.departed??=[]).push(e.watchRole)}
+    }else steerPatrol(e,V.add(watchSurveyPoint(7129,82360),V.mul(side,(i-1)*70)),50,dt);
+    return true;
   }
   const i=watchTraffic.findIndex(spec=>spec.role===e.watchRole);
   const cleared=s.scans.includes(e.watchRole);
@@ -159,28 +335,37 @@ function hitSurveyDrive(e,damage,axis,disrupt,player){
   if(s.phase==='statement'&&s.time<1.5)return true;
   if(!player||s.phase!=='disable')return false;
   const rear=V.dot(axis,V.basis(e.yaw,e.pitch)[2])>.35;
-  if(!disrupt&&!rear)return false;
+  if(!disrupt&&(!rear||surveyedRedMesa()&&e.shield>0))return false;
   s.drive=Math.max(0,s.drive-(disrupt?s.drive:damage));
   const nozzle=V.sub(e.pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
   burst(nozzle,'#bde7f1',6,21);
   if(!s.drive){
-    e.driveOut=true;e.retaliating=false;e.aggressed=false;flight.auto=null;flight.autoMode=null;
-    $('#toast').classList.remove('show');
-    setWatchPhase('statement');
-    const side=V.basis(e.yaw,e.pitch)[0];s.cameraSide=V.dot(side,V.sub(renderer.cam.eye,e.pos))<0?-1:1;
-    customsCall('surrender');
-    log('Customs stop · civilian drive disabled. Pilot alive.');save();
+    acceptSurveySurrender(e);
   }
   return true;
+}
+function acceptSurveySurrender(e){
+  const s=p.mission.customs;delete s.breakaway;s.drive=0;e.driveOut=true;e.retaliating=false;e.aggressed=false;delete e.returnFireUntil;
+  flight.auto=null;flight.autoMode=null;$('#toast').classList.remove('show');setWatchPhase('statement');
+  const side=V.basis(e.yaw,e.pitch)[0];s.cameraSide=V.dot(side,V.sub(renderer.cam.eye,e.pos))<0?-1:1;
+  customsCall('surrender');log('Customs stop · civilian drive disabled. Pilot alive.');save();
 }
 function resetWatch(e){
   const s=p.mission?.customs;if(!s||!e.watchRole||e.watchRaider)return false;
   const phase=e.watchRole==='survey'&&['order','disable','statement'].includes(s.phase)?'disable':'inspect';
   delete s.ships[e.watchRole];
   if(phase==='disable'){
-    s.drive=surveyDriveHull;s.ships.survey={pos:e.pos.slice(),yaw:e.yaw,pitch:e.pitch,leg:e.leg,watchArrival:null};
+    delete s.breakaway;s.drive=surveyDriveHull;s.ships.survey={pos:e.pos.slice(),yaw:e.yaw,pitch:e.pitch,leg:e.leg,watchArrival:null};
   }
-  setWatchPhase(phase);if(phase==='inspect')s.time=23;
+  if(phase==='inspect'&&surveyedRedMesa()){
+    // Retry the inbound convoy together, including a freighter that already cleared the watch.
+    for(const hull of world)if(hull.watchRole&&!hull.watchRaider)hull.dead=true;
+    s.ships={};s.scans=[];s.departed=[];s.drive=surveyDriveHull;
+    delete s.wardScan;delete s.challenged;delete s.release;delete s.breakaway;delete p.mission.bondedReport;
+    for(const key of ['convoy','backup'])delete (s.calls||{})[key];
+    flight.pos=watchAxes().post;flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  }
+  setWatchPhase(phase);if(phase==='inspect')s.time=surveyedRedMesa()?18:23;
   bolts=bolts.filter(b=>b.who!=='player'&&b.victim!==e.id);
   flight.auto=null;buildStage(false);save();notify('Civilian lost · customs checkpoint restored');return true;
 }
@@ -211,6 +396,7 @@ function watchRaiderLost(e){
 }
 function updateCustoms(dt){
   const s=p.mission.customs;s.time+=dt;
+  if(surveyedRedMesa()&&updateSurveyWatch(s))return;
   if(s.phase==='post'){
     if(dist(flight.pos,watchAxes().post)>310)return;
     setWatchPhase('inspect');focusWatch(buildCustoms());customsCall('post');save();return;
@@ -221,12 +407,21 @@ function updateCustoms(dt){
     return;
   }
   if(s.phase==='order'){
-    if(s.time>=9&&!s.line){s.line=1;customsCall('refusal')}
-    if(s.time>=16){setWatchPhase('disable');customsCall('engines');save()}
+    if(s.wardScan&&!s.challenged&&s.time>=7){s.challenged=true;customsCall('stop')}
+    if(s.time>=(s.wardScan?15:9)&&!s.line){
+      s.line=1;customsCall('refusal');
+      if(surveyedRedMesa()){
+        s.breakaway=true;s.runTime=0;
+        if(flight.autoMode==='formation'&&getE(flight.auto)?.watchRole==='survey')manualFlight();
+      }
+    }
+    if(s.time>=(s.wardScan?23:16)){setWatchPhase('disable');customsCall('engines');save()}
     return;
   }
   if(s.phase==='statement'){
-    const calls=[[9,'charge'],[16,'identity'],[28,'receipt'],[36,'alarm']];
+    const calls=surveyedRedMesa()
+      ?[[8,'weaponsSafe'],[16,'charge'],[23,'identity'],[33,'witness'],[42,'docket'],[50,'receipt'],[58,'alarm']]
+      :[[9,'charge'],[16,'identity'],[28,'receipt'],[36,'alarm']];
     if(s.line<calls.length&&s.time>=calls[s.line][0]){
       const key=calls[s.line++][1];customsCall(key);
       if(key==='identity')watchShip('survey').name='Merrit Fenn · survey pilot';

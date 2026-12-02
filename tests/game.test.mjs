@@ -237,11 +237,11 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<1200&&step()?.kind==='witness';i++)updateLocalWorld(.1);
   }
   else if(stage.bondedManifest){
-   flight.pos=watchAxes().post;updateCustoms(.1);updateCustoms(24);
-   for(const spec of watchTraffic){const contact=watchShip(spec.role);moveWatchCivilian(contact,20);flight.pos=contact.pos.slice();scanShip(contact)}
-   updateCustoms(8);updateCustoms(8);const survey=watchShip('survey');
+   flight.pos=watchAxes().post;updateCustoms(26);updateCustoms(24);
+   for(const spec of watchConvoy()){const contact=watchShip(spec.role);moveWatchCivilian(contact,65);flight.pos=contact.pos.slice();scanShip(contact)}
+   updateCustoms(8);updateCustoms(8);const survey=watchShip('survey');survey.shield=0;
    hitSurveyDrive(survey,surveyDriveHull,V.basis(survey.yaw,survey.pitch)[2],false,true);
-   for(let i=0;i<40;i++)updateCustoms(1);
+   for(let i=0;i<65;i++)updateCustoms(1);
    flight.pos=V.add(watchPort().pos,[0,100,100]);updateCustoms(.1);
    for(let i=0;i<70&&step().bondedManifest;i++){
     for(const enemy of world.filter(q=>q.watchRaider&&!q.dead))hurt(enemy,1e5);
@@ -4290,4 +4290,54 @@ test('Juniper relays keep the right travel direction after disruption and hold t
  run('flight.pos=two.pos.slice();transitStart(two);updateAshbyGate(.05);updateTransit(transit.duration+1);flight.pos=gate.pos.slice();updateAshbyGate(8)');
  assert.ok(run('s.leg===2&&s.request&&!p.mission.gateCleared'));
  run('updateAshbyGate(8)');assert.ok(run('p.mission.gateCleared'));
+});
+
+test('the Red Mesa patrol holds off the ring and intercepts a three-ship convoy arriving from Verdant Reach',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:4};spawnLocal();enterFlight();
+ const gate=laneRoutePort('gate:New York'),outer=watchLane(),inner=getE(outer.mate),post=watchAxes().post;
+ const s=p.mission.customs,ward=world.find(e=>e.caseWing);
+ flight.pos=gate.pos.slice();updateCustoms(1);updateCustoms(48);const warned=s.calls.nag;updateCustoms(60);
+ const retried=s.time===0&&!s.calls.nag&&s.phase==='post';flight.pos=post.slice();updateCustoms(26);updateCustoms(18);
+ const convoy=watchConvoy().map(spec=>watchShip(spec.role)),pickup=getE(outer.gridRings[4]);
+ const fromStation=convoy.every(e=>dist(e.pos,pickup.pos)<1700&&dist(e.pos,outer.pos)>30000);
+ const reports=convoy.map(e=>npcCargo(e));damageLane(pickup,300);const live=!laneOffline(outer);
+ for(let i=0;i<480;i++){for(const e of convoy)moveWatchCivilian(e,.1);moveInspectionWing(ward,.1);updateCustoms(.1)}
+ const atExit=convoy.every(e=>e.watchArrival==null&&dist(e.pos,outer.pos)<1000);
+ const declared=s.phase==='inspect'&&s.release>18&&bandContacts('Watch').length===3;
+ const vessel=convoy[0];flight.pos=vessel.pos.slice();focusId=vessel.id;scanShip(vessel);
+ const held=target()===vessel&&vessel.scanReport.cargo['Super Alloy']===48;
+ for(let i=0;i<550&&s.phase==='inspect';i++){for(const e of convoy)moveWatchCivilian(e,.1);moveInspectionWing(ward,.1);updateCustoms(.1)}`);
+ assert.ok(run("outer.gridRings.length===10&&Math.abs(dist(outer.pos,inner.pos)-67500)<2&&Math.abs(dist(gate.pos,post)-4033)<2&&Math.abs(dist(outer.pos,post)-1316)<2"));
+ assert.ok(run('warned&&retried&&fromStation&&live&&atExit&&declared&&held'));
+ assert.ok(run("reports[1]['Construction Machinery']===32&&reports[2].Artifacts===20&&s.wardScan&&s.phase==='order'&&!s.scans.includes('survey')"));
+ assert.ok(run('dist(ward.pos,watchShip("survey").pos)<700'));
+});
+
+test('Fenn runs at the refusal, can surrender at half hull and keeps his record across a reload',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:4};spawnLocal();enterFlight();
+ const s=p.mission.customs;flight.pos=watchAxes().post;updateCustoms(26);updateCustoms(18);
+ let fenn=watchShip('survey');moveWatchCivilian(fenn,80);flight.pos=fenn.pos.slice();focusId=fenn.id;scanShip(fenn);
+ updateCustoms(9);const start=fenn.pos.slice();
+ for(let i=0;i<71;i++){moveWatchCivilian(fenn,.1);updateCustoms(.1)}
+ const ran=dist(start,fenn.pos)>640&&s.phase==='disable'&&s.breakaway;
+ snapshotCustoms();p.loc={pos:flight.pos.slice()};const record=JSON.stringify(p);p=JSON.parse(record);spawnLocal(true);fenn=watchShip('survey');
+ const resumed=p.mission.customs.breakaway&&Math.abs(p.mission.customs.runTime-7.1)<.01;
+ hurt(fenn,fenn.maxHealth*.52+fenn.shield,undefined,'pulse');const alive=!fenn.dead&&fenn.driveOut&&p.mission.customs.phase==='statement';
+ for(let i=0;i<59;i++)updateCustoms(1);`);
+ assert.deepEqual(Array.from(run('[ran,resumed,alive,p.fennTestimony,p.mission.customs.phase]')),[true,true,true,true,'relief']);
+});
+
+test('losing a transport restores one intact convoy and a new inspection window',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:4};spawnLocal();enterFlight();
+ const s=p.mission.customs;flight.pos=watchAxes().post;updateCustoms(26);updateCustoms(18);
+ for(const spec of watchConvoy())moveWatchCivilian(watchShip(spec.role),60);updateCustoms(.1);
+ const old=watchShip('survey');flight.pos=old.pos.slice();scanShip(old);hurt(watchShip('tools'),1e5);`);
+ assert.ok(run("s.phase==='inspect'&&s.scans.length===0&&s.release==null&&world.filter(e=>e.watchRole&&!e.dead).length===3&&!p.mission.bondedReport"));
+ assert.ok(run("watchShip('survey')!==old&&watchShip('survey').watchArrival===0&&dist(flight.pos,watchAxes().post)<1"));
 });

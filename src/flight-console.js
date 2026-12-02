@@ -27,7 +27,7 @@ function consoleMarkup(page){
  const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Target','Returns'].includes(page)&&name==='Ship'||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');
  let controls='';
  if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
- if(page==='Returns')controls='<section class="console-returns"><nav aria-label="Sensor filters">'+contactBands.map(name=>button(name,'liveband:'+name)).join('')+'</nav><div class="live-returns" aria-label="Visible contacts"></div><div class="return-tools">'+consoleControl('Closest enemy','KeyR')+button('Formation','liveband:Formation')+button('Schematic','console:Target')+'</div></section>';
+ if(page==='Returns')controls='<section class="console-returns"><nav aria-label="Sensor filters">'+receiverBands().map(name=>button(name,'liveband:'+name)).join('')+'</nav><div class="live-returns" aria-label="Visible contacts"></div>'+(inspectionReceiver()?'<output class="watch-readout"></output>':'')+'<div class="return-tools">'+(inspectionReceiver()?consoleControl('Scan cargo','KeyO'):consoleControl('Closest enemy','KeyR'))+button('Formation','liveband:Formation')+button('Schematic','console:Target')+'</div></section>';
  else if(page==='Target'){
   const e=target(),visible=sensorVisible(e);
   controls='<section class="console-target">'+(visible?statusFrame(true):'')+'<div><b>'+esc(visible?e.name:'No contact selected')+'</b><small class="console-target-range"></small>'+button('Contacts','console:Returns')+(visible?consoleControl('Scan','KeyO')+(isFlightVessel(e)||hasFixedBerth(e)?consoleControl('Hail','KeyP'):'')+(['salvage','wreck'].includes(e.kind)?consoleControl('Tractor','tractorone'):'')+button('Target status','status:'+e.id):'')+'</div></section>';
@@ -48,6 +48,7 @@ function consoleMarkup(page){
 }
 function setConsolePage(page){
  if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
+ if(p.mission?.customs)delete p.mission.customs.autoReceiver;
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
 }
@@ -92,6 +93,7 @@ function updateFlightConsole(){
  if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  let signature=page;
+ if(page==='Returns'){signature+='/'+!!inspectionReceiver();if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
  if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');

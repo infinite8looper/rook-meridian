@@ -270,7 +270,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='rumor'||a==='round'){if(a==='round'){if(p.credits<90)return;p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round');save()}barIndex++;stationPage('bar');return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else routeEnd=null;save();mapPage();return}
  if(a==='localcourse'){const destination=getE(+k);stack.length=0;enterFlight();plotLocalCourse(destination);return}
- if(a==='liveband'&&flight.consolePage==='Returns'&&(k==='Formation'||contactBands.includes(k))){flight.sensorBand=k;updateFlightConsole();return}
+ if(a==='liveband'&&flight.consolePage==='Returns'&&(k==='Formation'||receiverBands().includes(k))){flight.sensorBand=k;updateFlightConsole();return}
  if(a==='livereturn'&&mode==='flight'&&flight.consolePage==='Returns'){
   const e=getE(+k);if(sensorVisible(e)){focusId=e.id;updateTargetPanel();updateFlightConsole()}return;
  }

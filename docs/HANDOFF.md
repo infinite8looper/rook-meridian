@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Red Mesa customs watch
+
+Chapter Two assignments started in this build use the surveyed Red Mesa lane. Meet Ward 4.03 km from the gate. Two freighters and their escort enter at the fifth ring and travel 30 km toward the patrol. Use the Watch filter in the ship’s live sensor returns. Scans show the actual cargo, including the 20 disputed pieces. After 40 seconds Ward can identify the fighter himself if he is within 700 m. Fenn fires, runs for the gate and can surrender from drive or hull damage. The two freighters continue to the gate. Older assignments keep the earlier sector layout and watch. [Screenshots and flight instructions](../README.md#screenshots)
+
+Scripted Chrome checks covered both identification paths, the cockpit scan button and a save during the convoy approach. All three ships resumed at their saved positions and travel times. Phone emulation at 390 × 844 used touch events to select Vanner and scan its 48 units of alloy. A WebGL pursuit ran at wall-clock speed with automated steering and aim. In a separate Canvas run Rook held fire for the first ten seconds of the disable order, and both Fenn and Ward discharged weapons. A human steering and cast review is still open.
+
+Next, fly the emergency run from Fenn’s statement to the Verdant Reach defense. Check the full 67.5 km lane, the battle already underway at release, the smugglers’ departure and the tagged transport. [Campaign ledger](CAMPAIGN-REBUILD.md) · [Work tracker](TASKS.md)
+
 ## December 2 Hearth to Red Mesa
 
 New Chapter Two assignments leave Hearth on Ward’s wing. Rook can fly the 37.5 km and 30 km lanes independently or use Formation. Relay damage interrupts the coupled flight and marks a ring for reentry. At the far end, the Vigilant challenges both ships. A save already in the original Chapter Two departure keeps its route. [Player instructions](../README.md) · [Reference comparison](CAMPAIGN-REBUILD.md)

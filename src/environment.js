@@ -93,7 +93,7 @@ function updateEnvironment(dt){environment=environmentAt(flight.pos);const label
  if(target()&&!sensorVisible(target()))focusId=null;
 }
 function laneOffline(e){return e?.kind==='lane'&&(cordonClosed(e)||e.convoyJammed===true||e.gridRings?.some(id=>getE(id)?.disabledUntil>simTime)||Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)>simTime)}
-function damageLane(e,damage){if(!e||e.kind!=='lane'||laneOffline(e))return;e.laneHull=(e.laneHull??180)-damage;if(e.laneHull>0)return;e.disabledUntil=simTime+30;e.laneHull=0;notify('Trade lane disrupted · repair crews responding',4500);sound('alert')}
+function damageLane(e,damage){if(!e||e.kind!=='lane'||laneOffline(e)||protectedWatchRing(e))return;e.laneHull=(e.laneHull??180)-damage;if(e.laneHull>0)return;e.disabledUntil=simTime+30;e.laneHull=0;notify('Trade lane disrupted · repair crews responding',4500);sound('alert')}
 function updateLaneRepairs(){for(const e of world){if(e.kind!=='lane'||!e.disabledUntil||e.disabledUntil>simTime)continue;e.disabledUntil=0;e.laneHull=180;notify('Trade lane repaired · coupling restored')}}
 function releaseDisruptedLane(){const t=transit;if(!t?.lane)return;transit=null;flight.localCourse=null;flight.boost=false;flight.cruise=false;flight.charge=0;flight.auto=null;flight.speed=60;flight.throttle=Math.min(1,60/ship().speed);flight.vel=V.mul(flight.direction[2],60);say('Trade lane disrupted. Emergency release. You have the controls.','Lane control')}
 function environmentHUD(){return environment.labels.length?'<small class="hazardStatus">'+esc(environment.labels.join(' / '))+(environment.radiation?' · RADIATION':environment.density?' · SENSOR INTERFERENCE':'')+'</small>':''}

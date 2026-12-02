@@ -2,10 +2,13 @@
 
 const contactBands=['Important','Ships','Solars','Loot','All'];
 let contactBand='All',statusProjection='Oblique';
+function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&p.mission.customs?.phase==='inspect'}
+function receiverBands(){return inspectionReceiver()?['Watch',...contactBands]:contactBands}
 function bandContacts(band){
  const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
  return world.filter(e=>{
   if(!sensorVisible(e))return false;
+  if(band==='Watch')return !!e.watchRole&&!e.watchRaider&&e.watchArrival==null;
   if(band==='Formation')return e.id===leader||(simTime-e.slotTime<.6&&(e.slotLeader==='pilot'||leader!=null&&e.slotLeader===leader));
   if(band==='Important')return e.id===selected||e.id===objectiveId||e.mission||isHostile(e)||e.kind==='waypoint';
   if(band==='Ships')return isFlightVessel(e)||e.carrier;
@@ -133,7 +136,16 @@ function updateLiveSchematic(host,e){
 
 function updateLiveReturns(host){
  const list=host.querySelector('.live-returns'),band=flight.sensorBand||'Important';
- const selected=target()?.id;
+ const contact=target(),selected=contact?.id;
+ if(inspectionReceiver()){
+  const readout=host.querySelector('.watch-readout'),scan=host.querySelector('[data-action="flightcmd:KeyO"]');
+  if(readout&&scan){
+   const eligible=contact?.watchRole&&!contact.watchRaider&&contact.watchArrival==null;
+   const message=eligible?(contact.scanReport?scanCargoText(contact.scanReport):'Unread declaration · '+displayDistance(dist(flight.pos,contact.pos))):'Select an arriving ship · scanner range 700 m';
+   if(readout.textContent!==message)readout.textContent=message;
+   scan.disabled=!eligible||!canScanShip(contact);
+  }
+ }
  if(list.band===band&&list.selected===selected&&worldClock-list.lastUpdate<.4)return;
  list.lastUpdate=worldClock;list.band=band;list.selected=selected;
  for(const tab of host.querySelectorAll('[data-action^="liveband:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.action==='liveband:'+band));

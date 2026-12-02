@@ -3,7 +3,8 @@
 ## Next Chapter Two flight review
 
 - [x] Compare the Hearth departure with the reference recording and system survey. Fly both lane changes and check the reverse route with a live prisoner.
-- [ ] From the Red Mesa exit, compare the patrol’s hold position, traffic arrivals, first suspect’s flight and surrender with the recording at 46:44–49:52. Fly the pursuit at normal speed and listen to the crew in context.
+- [x] Compare the Red Mesa holding point, convoy approach, scan controls, pursuit and surrender to the footage and mission orders. Verify player and wingmate identification, an in-lane reload and an armed pursuit at wall-clock speed.
+- [ ] Compare the rescue flight to Verdant Reach with 49:52–52:53, including the ring-to-station distance, the escaping transports, all six attackers, the crew under fire and how the tracker changes hands. The original starts the encounter before the pilot leaves the lane. Review flight difficulty and voice performance with a human pilot.
 
 ## Required end state — original baseline plus expansion
 

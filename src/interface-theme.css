@@ -251,6 +251,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .console-target b,.console-target small{flex:1 0 100%}.console-target>div:last-child>button{min-height:28px}
 .console-returns{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;min-height:0}
 .console-grid:has(.console-returns){grid-template-rows:minmax(0,1fr);height:240px}
+.watch-readout{font:inherit;color:#e4f6e9;padding:2px 4px;line-height:1.25}
 .console-returns nav{display:flex;gap:4px;margin:0}.console-returns nav button{flex:1}
 .live-returns{overflow:auto;touch-action:pan-y;min-height:0;flex:1;border-block:1px solid #49776b}
 .live-returns button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border:0;border-bottom:1px solid #41655d;text-align:left}

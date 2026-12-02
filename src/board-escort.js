@@ -28,9 +28,10 @@ function boardEscortStep(origin,variant){
   radio:'Lane control — '+escortCalls.muster,text:'Join '+escortNames[variant]+' in formation and cover its run to '+(stop?.name||origin.name)+'.'};
 }
 function boardEscortActive(){return step()?.kind==='escortRun'&&p.mission.system===p.system}
-function escortLaneKey(e){return e&&(e.laneRoute?[e.laneRoute,e.laneLeg,!!e.laneForward]:e.name)}
+function escortLaneKey(e){return e&&(e.gridRings?gridKey(e):e.laneRoute?[e.laneRoute,e.laneLeg,!!e.laneForward]:e.name)}
 function escortRing(key){
  if(typeof key==='string')return world.find(e=>e.kind==='lane'&&e.name===key);
+ if(Array.isArray(key)&&key.length===2)return gridRing(key);
  return key&&world.find(e=>e.kind==='lane'&&e.laneRoute===key[0]&&e.laneLeg===key[1]&&!!e.laneForward===key[2]);
 }
 function escortOrigin(name){return world.find(e=>['planet','station'].includes(e.kind)&&e.name===name)}

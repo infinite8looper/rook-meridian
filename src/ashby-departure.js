@@ -45,7 +45,7 @@ function juniperLanePath(route){
  if(route===juniperRoutes[1])return [meridianPoint(22107,-45430),meridianPoint(36898,-19330)];
  return null;
 }
-function addJuniperRelays(entry,exit,count){
+function addLaneRelays(entry,exit,count){
  const ids=[entry.id];entry.gridIndex=0;exit.gridIndex=count-1;
  for(let i=1;i<count-1;i++){
   const relay=add('lane',entry.name.split(' · ')[0]+' · relay '+(i+1),V.mix(entry.pos,exit.pos,i/(count-1)),{
