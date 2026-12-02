@@ -49,11 +49,15 @@ Open **Controls → Helm** on the center cockpit display. Landscape gives you a 
 
 Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.
 
+When the center glass shows instruments, tap the radar for **Contacts**, the hull diagram for **Ship**, or the middle readout for that hull’s specialty. On the Waylark it opens **Helm**. On an armed fighter it opens **Mounts**. A survey ship opens its field receiver during a survey assignment.
+
+![Waylark center glass with interactive hull diagram, drive controls and radar contacts](docs/screenshots/waylark-center-glass.webp)
+
 The other console pages stay within reach in both views. **Helm** has throttle, boost, reverse and maneuvering thrusters. **Nav** has targeting, scanning, hailing, tractor beams, formation and docking. **Ship** opens the map, contacts, cargo and log, and switches camera views. **Close** returns the center display to its instruments.
 
 ![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](docs/screenshots/mobile-combat-console.webp)
 
-Chrome phone emulation covered a survey contract from dispatch through docking and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+Chrome phone emulation covered survey work and a four-ship bounty, including pursuit, gunfire, shield recovery and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
 

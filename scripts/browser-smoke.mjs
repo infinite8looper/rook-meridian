@@ -228,18 +228,27 @@ try{
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
  await evaluate(`p=newPilot('free');spawnLocal();enterFlight();world=[];flight.throttle=0;
-  flight.view='cockpit';flight.mouseFlight=false;flight.auto=null;overlayFlight();updateHUD();`);
+  flight.view='cockpit';flight.mouseFlight=false;flight.auto=null;radio=null;overlayFlight();updateHUD();`);
  const consolePoint=action=>evaluate(`(()=>{
-  const button=ui.querySelector('.flight-console [data-action="'+${JSON.stringify(action)}+'"]');
+  const button=ui.querySelector(':is(.flight-console,.deck-instruments) [data-action="'+${JSON.stringify(action)}+'"]');
   const rect=button.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
-  if(document.elementFromPoint(x,y)!==button)throw Error('Missed '+button.textContent);
+  const hit=document.elementFromPoint(x,y);if(hit!==button)throw Error('Missed '+button.textContent+' at '+x+','+y+' over '+(hit?.dataset.action||hit?.className||hit?.tagName));
   return {x,y};
  })()`);
  const touch=(type,touchPoints=[])=>send('Input.dispatchTouchEvent',{type,touchPoints});
  const tapConsole=async action=>{await touch('touchStart',[await consolePoint(action)]);await touch('touchEnd')};
- await tapConsole('console:Helm');
- for(let i=0;i<75&&await evaluate('(flight.consoleLean||0)<.98');i++)await new Promise(r=>setTimeout(r,50));
- assert.ok(await evaluate('flight.consoleLean>=.98'));
+ const seatAt=async open=>{
+  const settled=open?'flight.consoleLean>=.98':'(flight.consoleLean||0)<=.02';
+  for(let i=0;i<80;i++){if(await evaluate(settled))return;await new Promise(r=>setTimeout(r,50))}
+  assert.fail('Cockpit seat did not settle');
+ };
+ await tapConsole('deckinstrument:hull');
+ assert.equal(await evaluate('flight.consolePage'),'Ship');
+ assert.ok(await evaluate("getComputedStyle(ui.querySelector('.deck-instruments')).display==='none'&&!mouse.fire&&!mouse.steer"));
+ await seatAt(true);await tapConsole('console:close');await seatAt(false);
+ await tapConsole('deckinstrument:role');
+ assert.equal(await evaluate('flight.consolePage'),'Helm');
+ await seatAt(true);
  const boost={...await consolePoint('flighthold:Tab'),id:1},lift={...await consolePoint('flighthold:KeyI'),id:2};
  await touch('touchStart',[boost]);await touch('touchStart',[boost,lift]);
  assert.ok(await evaluate("updateFlight(1/60);flight.boost&&pilotHeld('KeyI')"));

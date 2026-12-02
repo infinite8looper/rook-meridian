@@ -4,6 +4,12 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 center cockpit instruments
+
+The radar opens Contacts, the hull diagram opens the Ship page, and the central readout opens the system it monitors. The Waylark drive readout operates Helm, fighter fire control operates Mounts, and a survey ship can open its active field receiver directly. Capacitor energy now sits beside drive mode, clear of the Controls button. When radio or flight controls occupy the glass they receive the input.
+
+Chrome touch hit tests exercised all nine instrument roles across courier, fighter, hauler and scout cockpits at 1440 × 900, 844 × 390 and 390 × 844. The tests banked the ship and tapped all three readouts, checked the destination page, and watched for an unintended shot or steering input. The artwork still has other fittings to inventory and verify on physical phones. [Center glass screenshot](screenshots/waylark-center-glass.webp)
+
 ## December 1 bounty flights
 
 The bar job board and dispatch offer the same contracts. Bounty offers chart their sectors before acceptance. The Nav console can plot or cancel the outbound lane course in either flight view. Lane Control has six prerecorded calls covering acquisition, pursuit, reinforcement, recall and payment. Older accepted board jobs keep the steps in the pilot save.

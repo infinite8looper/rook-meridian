@@ -204,6 +204,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='flightcmd'){consoleCommand(k);return}
  if(a==='flighthold'){return}
  if(a==='decklamp'){pressCockpitLamp(k);return}
+ if(a==='deckinstrument'){operateDeckInstrument(k);return}
  if(a==='deckpage'){deckPage(k);return}
  if(a==='archroute'){steerArchApproach();return}
  if(a==='kesselVisit'&&k==='next'){advanceKesselVisit();return}

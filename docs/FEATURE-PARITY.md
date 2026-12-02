@@ -29,6 +29,8 @@ The presentation target is the welcome artwork's material, lighting and detail q
 
 The completion target is a phone-only playthrough. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.
 
+The center glass has three touch targets aligned with the radar, hull diagram and hull-specific readout. They follow the instrument layout when a hull swaps the radar and hull positions. The radio transcript and open console take over the glass while displayed.
+
 The throttle lever and three indicator lamps accept direct touch and mouse input in all four cockpit layouts. The green navigation lamp engages Go To for the selected contact or returns control to the pilot. The amber lamp operates cruise. The red lamp opens ship status and acknowledges a caution while its lens stays lit. Adjusting the throttle takes manual control outside a locked maneuver. Desktop and landscape phone viewport tests exercised these controls through actual browser touch events with the cockpit banked.
 
 Tilt steering now reads accelerometer data after a pilot opts in. Center resets the neutral angle. Turning the phone or resuming after a gap in readings establishes a new neutral. Touch steering works independently. Windshield taps queue a shot while the barrel traverses. A second finger can fire during a steering drag. Browser checks exercised both WebGL and Canvas at 844 × 390 with injected motion readings.

@@ -3482,3 +3482,16 @@ test('bounty sector fixes are reachable and clear of local bodies at every issui
   }
  }return true})()`));
 });
+
+test('center cockpit instruments follow the fitted hull and keep radio and console inputs separate',()=>{
+ const run=game();
+ run(`flight.view='cockpit';radio=null;let opened=[];openPage=name=>opened.push(name);setConsolePage=name=>opened.push(name);
+ const touch=id=>operateDeckInstrument(id);
+ for(const [role,[action]] of Object.entries(deckRoleActions)){
+  ui.deck={fit:{role}};touch('role');if(opened.pop()!==action)throw Error(role);
+ }
+ ui.deck={fit:{role:'survey'}};touch('radar');touch('hull');
+ p.mission={fieldSurvey:{}};touch('role');radio={time:2};touch('hull');
+ radio=null;flight.consolePage='Mounts';touch('radar');flight.consolePage=null;flight.view='chase';touch('role');`);
+ assert.equal(run("opened.join(',')"),'contacts,Ship,Receiver');
+});

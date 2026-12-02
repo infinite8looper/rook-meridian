@@ -23,6 +23,7 @@
 - [x] Verify a complete survey contract with emulated touch, from accepting the job through docking and payment.
 - [x] Complete an armed bounty using the emulated phone HUD for target selection, pursuit, guns, missiles and shield recovery through field payment.
 - [ ] Fly a full mission on physical iOS and Android phones. Check motion permission and fallback, recenter after rotation, multi-touch and whether each switch can be reached and read under combat load.
+- [x] Connect the center radar, hull diagram and hull-specific readout to Contacts, ship controls and the matching instrument page.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep new gameplay actions in the HUD control inventory.
 
 ## After the storyline · navigation and presentation

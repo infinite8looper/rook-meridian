@@ -94,15 +94,15 @@ function cockpitConsole(g,hull,fit){
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',210);
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
- deckText(g,drive,352,14,10,fit.accent,'right');
+ deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
  const sx=fit.handed?303:54,mx=fit.handed?52:305;
  cockpitRadar(g,sx,60,27,fit);
  g.drawImage(hullPlot(hull),mx-30,28,60,60);
- deckText(g,'1 KM',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'%',mx,95,8,muted,'center');
+ deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
  const left=106,width=148;
  const legend={hold:'CARGO MANIFEST',survey:'SURVEY RECEIVER',arms:'FIRE CONTROL',drive:'DRIVE CONTROL',tow:'SALVAGE WINCH',race:'CIRCUIT TELEMETRY',manifest:'BONDED MANIFEST',water:'PUMP CONTROL',gate:'GATE INTERCEPT'};
- deckText(g,legend[fit.role],left,36,10,fit.accent);
+ deckText(g,legend[fit.role]+' ›',left,36,10,fit.accent);
  let value,detail,fraction;
  if(fit.role==='hold'||fit.role==='manifest'){
   value=load()+' / '+holdSize();detail=fit.role==='manifest'?Object.values(p.cargo).filter(n=>n>0).length+' CARGO LINES':'HOLD OCCUPIED';fraction=load()/holdSize();
@@ -132,7 +132,7 @@ function cockpitConsole(g,hull,fit){
  for(let i=0;i<20;i++){g.fillStyle=i<Math.ceil(clamp(fraction,0,1)*20)?fit.accent:'#294046';g.fillRect(left+i*width/20,85,width/20-1.5,5)}
  const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
- deckText(g,Math.round(f.energy)+'%  CAP',352,114,9,muted,'right');g.restore();
+ g.restore();
 }
 function cockpitLamps(){
  const caution=flight.energy<20||p.shield<.25*maxShield();
@@ -198,10 +198,30 @@ function deckCorners(fit){
 function panelMarkup(side,tabs){
  return '<section class="deck-terminal '+side+'"><div class="deck-glass"><nav aria-label="'+side+' instrument pages">'+tabs.map(([key,label],i)=>'<button type="button" data-action="deckpage:'+key+'" aria-pressed="'+(i===0)+'">'+label+'</button>').join('')+'</nav><div class="deck-scroll"></div></div></section>';
 }
+const deckRoleActions={
+ drive:['Helm','Open helm controls'],race:['Helm','Open racing helm controls'],arms:['Mounts','Manage weapon mounts'],
+ hold:['cargo','Open cargo manifest'],manifest:['cargo','Open bonded manifest'],water:['cargo','Inspect water cargo'],
+ gate:['Nav','Open gate navigation controls'],tow:['Nav','Open targeting and tractor controls'],
+ survey:['contacts','Inspect scanner contacts']
+};
+function deckRoleAction(role){
+ if(role==='survey'&&p.mission?.fieldSurvey)return ['Receiver','Open field receiver'];
+ return deckRoleActions[role];
+}
+function operateDeckInstrument(id){
+ const deck=ui.deck;
+ if(mode!=='flight'||flight.view!=='cockpit'||!deck?.fit||flight.consolePage||radio?.time>0||lookingBack())return;
+ const action=id==='radar'?'contacts':id==='hull'?'Ship':id==='role'?deckRoleAction(deck.fit.role)[0]:null;
+ if(action==='contacts'||action==='cargo')openPage(action);
+ else if(action)setConsolePage(action);
+}
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';
  stage.innerHTML=panelMarkup('port',[['ship','Ship'],['orders','Orders']])+panelMarkup('starboard',[['target','Target'],['weapons','Weapons']])+
-  '<section class="deck-center"><canvas width="720" height="240" aria-label="Flight instruments"></canvas><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
+  '<section class="deck-center"><canvas width="720" height="240" aria-label="Flight instruments"></canvas><div class="deck-instruments">'+
+  button('Contacts','deckinstrument:radar','instrument-radar','Open radar contacts')+
+  button('Systems','deckinstrument:role','instrument-role','Open ship instrument')+
+  button('Ship','deckinstrument:hull','instrument-hull','Open ship controls')+'</div><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
  const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';
  throttle.className='deck-throttle';throttle.title='Throttle';throttle.setAttribute('aria-label','Engine throttle');
  throttle.addEventListener('input',()=>setCockpitThrottle(throttle.valueAsNumber));stage.appendChild(throttle);
@@ -213,7 +233,7 @@ function installDeck(){
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,throttle,lamps,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
@@ -242,10 +262,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
    const points=quad.map(([x,y])=>[x*1000,y*600]);
    deck[key].style.transform='matrix3d('+deckProjection(points,...logical).join(',')+')';
   }
-  const frame=flightDecks[fit.frame];
+  const frame=flightDecks[fit.frame],glass=corners.center;
+  deck.glassWidth=Math.max(...glass.map(q=>q[0]))-Math.min(...glass.map(q=>q[0]));
+  deck.glassHeight=Math.max(...glass.map(q=>q[1]))-Math.min(...glass.map(q=>q[1]));
   deck.throttle.style.left=frame.lever[0]*100+'%';deck.throttle.style.top=frame.lever[1]*100+'%';
   deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
   frame.lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
+  deck.center.dataset.radar=fit.handed?'right':'left';
   deck.fit=fit;deck.stage.dataset.frame=fit.frame;deck.stage.dataset.switch=fit.switchType;deck.stage.style.setProperty('--deck-ink',fit.accent);
   deckPage(deck.pages.port);deckPage(deck.pages.starboard);
  }
@@ -258,9 +281,15 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
   lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;
   if(i<2)lamp.setAttribute('aria-pressed',String(lights[i]));
  }
+ const roleLabel=deckRoleAction(fit.role)[1];
+ if(deck.roleKey.title!==roleLabel){deck.roleKey.title=roleLabel;deck.roleKey.setAttribute('aria-label',roleLabel)}
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
- const g=deck.canvas.getContext('2d');g.setTransform(2,0,0,2,0,0);cockpitConsole(g,ship(),fit);
+ if(mode==='flight'&&(flight.consolePage||radio?.time>0))return;
+ const density=Math.max(width*deck.glassWidth/360,height*deck.glassHeight/120)*(devicePixelRatio||1);
+ const scale=clamp(Math.ceil(density),2,4);
+ if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
+ const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.

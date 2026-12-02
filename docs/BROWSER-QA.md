@@ -20,7 +20,7 @@ This caught a stylesheet overwritten with JavaScript that the Node simulation te
 
 ## Mobile controls
 
-The same smoke command holds boost and lift with two emulated fingers, releases one while checking that the other stays active, rotates to portrait, fires a single standby mount, and changes to the chase HUD. Run it again with `--canvas` to exercise the fallback renderer. Both runs use the normal HUD pointer handlers.
+The same smoke command taps the hull diagram and drive readout on the warped center glass, holds boost and lift with two emulated fingers, releases one while checking that the other stays active, rotates to portrait, fires a single standby mount, and changes to the chase HUD. Run it again with `--canvas` to exercise the fallback renderer. Both runs use the normal HUD pointer handlers.
 
 Physical phone checks still include motion permission, neutral calibration in hand, orientation changes during flight and controls within thumb reach. [Mobile work tracker](TASKS.md#mobile-flight)
 
