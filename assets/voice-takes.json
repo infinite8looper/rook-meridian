@@ -16328,5 +16328,125 @@
     "text": "A border clerk, two freighters and now three foreign fighters. Somebody went to a lot of trouble for those stones.",
     "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "cbbb8fe07fe31d7095de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3418066912,
+    "speaker": "Ellis Ward",
+    "text": "Nami? Ellis. Can you hear me on this number?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "6ed6bdcae835c8e04561.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1859567050,
+    "speaker": "Ellis Ward",
+    "text": "Inside Concord space? Who let them through?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b344a63c3cfdf321cf0c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3007620668,
+    "speaker": "Ellis Ward",
+    "text": "Call me from the lab. I\u2019ll keep looking while you\u2019re in the air.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f361910bc1856edd84e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4083257611,
+    "speaker": "Nami Kade",
+    "text": "Ellis, yes. Did you find him?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "369be12dcad85473e590.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 916185389,
+    "speaker": "Nami Kade",
+    "text": "Three Directorate fighters attacked us inside the border, Ellis. No markings. Nobody at the lab knew they were here.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ee613d97f769aad0e5eb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3999350167,
+    "speaker": "Nami Kade",
+    "text": "All three cruisers at once? What did they find in the records?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "fa296ed5889ca1069d9a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4197019349,
+    "speaker": "Strider",
+    "text": "There you are. Bring your wing around. I want this on the private channel.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "4a7c087129796937c7ba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1249642609,
+    "speaker": "Strider",
+    "text": "They won\u2019t give me a hull number. My chief\u2019s standing here with three signed inspection sheets and nobody at the yard will take his call.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "840f120b6bebf26a2518.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2215580171,
+    "speaker": "Strider",
+    "text": "Pale Reach, this is Greyfin. All three cruisers are inbound. Tell me where you need us.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "38f134699da5d6fe8f40.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 955331689,
+    "speaker": "Strider",
+    "text": "Greyfin to Pale Reach. We\u2019re entering the ice field. Give me a bearing on your attackers.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "b9c1755880ccb2212a00.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3116463448,
+    "speaker": "Lane control",
+    "text": "Mayday. Pale Reach Station to any ship in range. We are under attack. Can anybody hear us?",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "0f779bd891b868e67cf8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 259496920,
+    "speaker": "Lane control",
+    "text": "Two more torpedoes just hit the berth. Look for the flashes off the ice. That\u2019s us.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   }
 }

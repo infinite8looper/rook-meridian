@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 2 suspension during the cruiser rendezvous
+
+The published game is at `d2c12c1`. The expansion branch checkpoints 14 new dialogue lines for Ward, Kade, Strider and station control. Twelve cast MP3s are installed. Kade’s `callBack` and station control’s `guardLost` still need recording. The new lines have not been connected to gameplay, listened through or tested as a sequence.
+
+Resume at Copper Reach after the canteen. The source puts three cruisers and three fighters at (5924, 0, 48057) and Kade at (3575, 0, 37017). Ward calls inside 10 km of the flagship. The private recall starts after his exchange, inside 1 km. After the distress call the squadron flies via (−4644, 0, 47394) toward the lab. A pilot who reaches Pale Reach first can enter combat at 3 km while the fleet catches up. Rebuild these triggers, preserve formation and radio on reload, then verify both approaches in a browser. The broader parity backlog remains in [TASKS.md](TASKS.md). [Cruiser playthrough](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6085s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2510-L2887)
+
 ## December 2 Copper Reach shortcut
 
 The first Pale Reach landing leads into the station’s launch clearance, Kade’s private report and the flight back to Copper Reach. Take Go To on the moon’s landing ring for the 300 m/s escort cruise. The interception triggers on a 6.5 km sphere around the station. The three ships enter four seconds later at 400 m to starboard. Their positions, scans and Kade’s unfinished dialogue survive a reload. Taking control and hitting one before the second hail finishes changes her canteen testimony. When all three are gone, Kade resumes any interrupted private conversation. Fly within 8 km of the moon and bring Kade within 5 km for her landing order. The patrol film and Strider’s commission are live gallery recipes. [Return footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2214-L2399)

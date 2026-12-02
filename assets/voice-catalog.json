@@ -22056,6 +22056,40 @@
     }
   },
   {
+    "key": "Ward\nNami? Ellis. Can you hear me on this number?",
+    "line": "Nami? Ellis. Can you hear me on this number?",
+    "speaker": "Ward",
+    "text": "Nami? Ellis. Can you hear me on this number?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nEllis, yes. Did you find him?",
+    "line": "Ellis, yes. Did you find him?",
+    "speaker": "Kade",
+    "text": "Ellis, yes. Did you find him?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ward\nNami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
     "line": "Nami, it’s Ellis. I found your commander in the custody ledger. Treason. Four senior officers were struck from the duty list the same hour.",
     "speaker": "Ward",
@@ -22070,6 +22104,57 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThree Directorate fighters attacked us inside the border, Ellis. No markings. Nobody at the lab knew they were here.",
+    "line": "Three Directorate fighters attacked us inside the border, Ellis. No markings. Nobody at the lab knew they were here.",
+    "speaker": "Kade",
+    "text": "Three Directorate fighters attacked us inside the border, Ellis. No markings. Nobody at the lab knew they were here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nInside Concord space? Who let them through?",
+    "line": "Inside Concord space? Who let them through?",
+    "speaker": "Ward",
+    "text": "Inside Concord space? Who let them through?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nWe’re coming up on Strider now. I’ll call you from Pale Reach, Ellis.",
+    "line": "We’re coming up on Strider now. I’ll call you from Pale Reach, Ellis.",
+    "speaker": "Kade",
+    "text": "We’re coming up on Strider now. I’ll call you from Pale Reach, Ellis.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {
@@ -22090,6 +22175,39 @@
     }
   },
   {
+    "key": "Ward\nCall me from the lab. I’ll keep looking while you’re in the air.",
+    "line": "Call me from the lab. I’ll keep looking while you’re in the air.",
+    "speaker": "Ward",
+    "text": "Call me from the lab. I’ll keep looking while you’re in the air.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Strider\nThere you are. Bring your wing around. I want this on the private channel.",
+    "line": "There you are. Bring your wing around. I want this on the private channel.",
+    "speaker": "Strider",
+    "text": "There you are. Bring your wing around. I want this on the private channel.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
     "key": "Strider\nMy squadron just got orders to come into dock for a maintenance inquiry. Half an hour’s notice. My chief signed off on those engines last week.",
     "line": "My squadron just got orders to come into dock for a maintenance inquiry. Half an hour’s notice. My chief signed off on those engines last week.",
     "speaker": "Strider",
@@ -22106,10 +22224,75 @@
     }
   },
   {
+    "key": "Kade\nAll three cruisers at once? What did they find in the records?",
+    "line": "All three cruisers at once? What did they find in the records?",
+    "speaker": "Kade",
+    "text": "All three cruisers at once? What did they find in the records?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThey won’t give me a hull number. My chief’s standing here with three signed inspection sheets and nobody at the yard will take his call.",
+    "line": "They won’t give me a hull number. My chief’s standing here with three signed inspection sheets and nobody at the yard will take his call.",
+    "speaker": "Strider",
+    "text": "They won’t give me a hull number. My chief’s standing here with three signed inspection sheets and nobody at the yard will take his call.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Lane control\nMayday. Pale Reach Station to any ship in range. We are under attack. Can anybody hear us?",
+    "line": "Mayday. Pale Reach Station to any ship in range. We are under attack. Can anybody hear us?",
+    "speaker": "Lane control",
+    "text": "Mayday. Pale Reach Station to any ship in range. We are under attack. Can anybody hear us?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Lane control\nPale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
     "line": "Pale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
     "speaker": "Lane control",
     "text": "Pale Reach to any Concord ship. We’ve taken torpedo hits. Our guard ship has fires on two decks. The station batteries keep dropping off the board.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nThe guard berth is empty, Greyfin. Our batteries have lost power. I have people fighting a fire with hand extinguishers on Deck Four.",
+    "line": "The guard berth is empty, Greyfin. Our batteries have lost power. I have people fighting a fire with hand extinguishers on Deck Four.",
+    "speaker": "Lane control",
+    "text": "The guard berth is empty, Greyfin. Our batteries have lost power. I have people fighting a fire with hand extinguishers on Deck Four.",
     "profile": {
       "names": [
         "Tessa"
@@ -22135,6 +22318,54 @@
       "id": "Strider",
       "slot": 4077851801,
       "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nPale Reach, this is Greyfin. All three cruisers are inbound. Tell me where you need us.",
+    "line": "Pale Reach, this is Greyfin. All three cruisers are inbound. Tell me where you need us.",
+    "speaker": "Strider",
+    "text": "Pale Reach, this is Greyfin. All three cruisers are inbound. Tell me where you need us.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nGreyfin to Pale Reach. We’re entering the ice field. Give me a bearing on your attackers.",
+    "line": "Greyfin to Pale Reach. We’re entering the ice field. Give me a bearing on your attackers.",
+    "speaker": "Strider",
+    "text": "Greyfin to Pale Reach. We’re entering the ice field. Give me a bearing on your attackers.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Lane control\nTwo more torpedoes just hit the berth. Look for the flashes off the ice. That’s us.",
+    "line": "Two more torpedoes just hit the berth. Look for the flashes off the ice. That’s us.",
+    "speaker": "Lane control",
+    "text": "Two more torpedoes just hit the berth. Look for the flashes off the ice. That’s us.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
     }
   },
   {
