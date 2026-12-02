@@ -3430,3 +3430,55 @@ test('the listening post intercepts a shot at its panel and leaves the space abo
  const bolt=projectileImpact({who:'player'},[29,0,-15],[29,0,15]);applyProjectileImpact({who:'player',damage:40,ttl:1,vel:[0,0,500]},bolt);`);
  assert.ok(run('hit?.distance>0&&!clear&&stopped&&detour&&bolt.entity===cartridge&&!p.mission&&!p.contracts'));
 });
+
+function acceptBounty(run,legs){
+ run(`const home=world.find(e=>e.kind==='station');p.port=home.name;mode='station';
+ let contract;for(boardSeed=0;!contract&&boardSeed<300;boardSeed++)contract=jobs().find(j=>j.kind==='Bounty'&&j.steps.length===${legs});
+ const preview=bountyLayout(contract);startMission('job',0,contract);finishApproach();
+ const wing=()=>world.filter(e=>e.bountyLeg===step()?.leg&&e.kind==='enemy'&&!e.dead);
+ const reach=()=>{flight.pos=V.add(obj().pos,[0,0,-2100]);updateBounty(.05)};`);
+}
+
+test('bounty dispatch charts fixed sectors and real lane travel before it paints targets',()=>{
+ const run=game();acceptBounty(run,2);
+ assert.ok(run('JSON.stringify(preview)===JSON.stringify(p.mission.bounty.sites)&&dist(home.pos,obj().pos)>11000'));
+ assert.ok(run("obj().bountyFix&&wing().length===0&&plotLocalCourse(obj())&&flight.localCourse.itinerary.length>0"));
+ run('flight.pos=obj().pos.slice();transit={};updateBounty(.1)');
+ assert.ok(run('!p.mission.bounty.active'));run('transit=null;reach();updateBounty(.1)');
+ assert.ok(run("p.mission.bounty.active&&wing().length===1&&obj().bountySlot===0&&!flight.localCourse&&!flight.cruise"));
+ run("hurt(makeEnemy(forwardPoint(200)),1e6,1e6,'laser');hurt(obj(),1e6,1e6,'laser')");
+ assert.ok(run('p.mission.step===1&&!p.mission.bounty.active&&wing().length===0&&dist(obj().pos,preview[0])>8000'));
+ run("reach();const pair=wing();hurt(pair[0],1e6,1e6,'laser');const last=pair[1];last.health=12;last.shield=0;last.cmStock=0;last.fittingHealth={g0:0,g1:.45};last.weaponBank={time:3,ready:{g0:6},energy:32};const pose=last.pos.slice();snapshotBounty();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);buildStage(false)");
+ assert.ok(run("wing().length===1&&obj().bountySlot===1&&obj().model===last.model&&obj().health===12&&obj().shield===0&&obj().cmStock===0&&obj().fittingHealth.g0===0&&obj().weaponBank.energy===32&&dist(obj().pos,pose)<.001"));
+ run("hurt(obj(),1e6,1e6,'laser');const relief=wing();if(relief.length!==2||!p.mission.bounty.relief||dist(relief[0].pos,flight.pos)<1800)throw Error('Missing inbound relief flight');hurt(relief[0],1e6,1e6,'laser');buildStage(false);const credits=p.credits,contracts=p.contracts;const lastShip=obj();hurt(lastShip,1e6,1e6,'laser');const paid=p.credits;hurt(lastShip,1e6,1e6,'laser')");
+ assert.ok(run("!p.mission&&!p.port&&p.contracts===contracts+1&&paid===credits+contract.reward+85+p.chapter*12&&p.credits===paid&&radio.line===bountyRadio.clear"));
+});
+
+test('bounty abandonment warns, permits a return to the sector and recalls an abandoned fight',()=>{
+ const run=game();acceptBounty(run,1);
+ run('reach();const fix=preview[0];flight.pos=V.add(fix,[8500,0,0]);updateBounty(25)');
+ assert.ok(run('p.mission.bounty.away===25&&radio.line===bountyRadio.recall'));
+ run('flight.pos=fix.slice();updateBounty(1);const timer=p.mission.bounty.away;flight.pos=V.add(fix,[8500,0,0]);updateBounty(34)');
+ assert.ok(run('timer===0&&p.mission'));run('updateBounty(1)');
+ assert.ok(run('!p.mission&&!p.contracts&&!world.some(e=>e.mission)'));
+});
+
+test('a bounty can detour before contact and is recalled if the pilot jumps out of an active fight',()=>{
+ const run=game();acceptBounty(run,1);
+ run('const region=p.system,away=sys().links[0];arrive(away);arrive(region);');
+ assert.ok(run("!p.mission.bounty.active&&obj().bountyFix&&dist(obj().pos,preview[0])<.01"));
+ run('reach();arrive(away)');assert.ok(run('!p.mission&&!p.contracts&&!world.some(e=>e.bountyLeg!==undefined)'));
+});
+
+test('bounty sector fixes are reachable and clear of local bodies at every issuing port',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{for(const system of systems){
+  p.system=system.name;spawnLocal();
+  for(const port of world.filter(e=>['planet','station'].includes(e.kind))){
+   const def={issuer:port.name,bountySeed:system.name+port.name,steps:bountySteps(3)};
+   const sites=bountyLayout(def),bodies=world.filter(e=>['planet','station','gate','lane','rock'].includes(e.kind));
+   if(sites.length!==2||dist(port.pos,sites[0])<9000||dist(...sites)<8400)return false;
+   for(const site of sites)if(!site.every(Number.isFinite)||bodies.some(e=>dist(site,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))<1800))return false;
+  }
+ }return true})()`));
+});

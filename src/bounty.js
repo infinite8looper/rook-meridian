@@ -1,0 +1,182 @@
+'use strict';
+
+const bountyRadio={
+ dispatch:'The freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.',
+ painted:'Got their drives. I have marked the ships that hit the convoy. Watch your crossfire.',
+ second:'The lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.',
+ relief:'Two more drives just cleared the far side of the sector. They are turning in together. I have them marked.',
+ recall:'You are leaving the search area. Turn back or I will have to recall the contract.',
+ clear:'All marked drives are down. I am releasing the freight line. Your payment has been transferred.'
+};
+
+function bountySteps(strength){
+ const sites=strength===3?[['Outer lookout',1],['Raider rendezvous',2]]:[['Freight interception sector',strength]];
+ return sites.map(([site,wing],leg)=>({kind:'bounty',site,wing,leg,reserve:leg===sites.length-1?2:0,text:'Intercept the marked flight at the '+site.toLowerCase()+'.',
+  radio:'Lane control — '+(leg?bountyRadio.second:bountyRadio.dispatch)}));
+}
+
+function bountyLayout(def){
+ const origin=world.find(e=>e.name===def.issuer),rand=seeded(def.bountySeed);
+ if(!origin)return null;
+ const lanes=world.filter(e=>e.kind==='lane'&&getE(e.mate));
+ const exits=lanes.filter(e=>dist(origin.pos,e.pos)>dist(origin.pos,getE(e.mate).pos)+600)
+  .sort((a,b)=>dist(origin.pos,b.pos)-dist(origin.pos,a.pos));
+ const exit=exits[Math.floor(rand()*Math.min(exits.length,3))];
+ let heading=exit?Math.atan2(exit.pos[0]-origin.pos[0],exit.pos[2]-origin.pos[2]):rand()*Math.PI*2;
+ const solids=world.filter(e=>['planet','station','gate','rock','lane'].includes(e.kind));
+ const sites=[];let start=exit?.pos||origin.pos;
+ for(let i=0;i<def.steps.length;i++){
+  const range=(sites.length?8500:exit?11500:18500)+rand()*4500,pitch=(rand()-.5)*.4;
+  let best,clearance=-Infinity;
+  for(let n=0;n<16;n++){
+   const axis=V.basis(heading+Math.ceil(n/2)*(n%2?1:-1)*Math.PI/8,pitch)[2],pos=V.add(start,V.mul(axis,range));
+   if(!sites.length&&dist(origin.pos,pos)<range*.85)continue;
+   const gap=Math.min(...solids.map(e=>dist(pos,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))));
+   if(gap>clearance){best=pos;clearance=gap}
+   if(clearance>2200)break;
+  }
+  sites.push(best);start=best;heading+=(rand()<.5?-1:1)*1.15;
+ }
+ return sites;
+}
+
+function bountyBrief(def){
+ const sites=bountyLayout(def);if(!sites)return '';
+ const home=world.find(e=>e.name===def.issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
+ const route=[home.pos,...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
+ const km=route.slice(1).reduce((meters,pos,i)=>meters+dist(route[i],pos),0)/1000;
+ return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound intercept route" data-bounty-route="'+
+  JSON.stringify(route.map(pos=>[pos[0],pos[2]]))+'" data-sites="'+sites.length+'"></canvas><figcaption>'+
+  esc(home.name)+' → '+esc(def.steps.at(-1).site)+' · '+km.toFixed(1)+' km · '+(entries.length?entries.length+' lane '+(entries.length===1?'leg':'legs'):'open space')+
+  '</figcaption></figure><p class="small">'+esc(def.employer)+' · '+esc(def.targetFaction)+' · '+sites.length+' contact '+(sites.length===1?'sector':'sectors')+'</p>';
+}
+
+function paintBountyCharts(){
+ for(const chart of ui.querySelectorAll('[data-bounty-route]')){
+  const points=JSON.parse(chart.dataset.bountyRoute),w=chart.width,h=chart.height,ctx=chart.getContext('2d');
+  const xs=points.map(pos=>pos[0]),ys=points.map(pos=>pos[1]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const scale=Math.min((w-55)/(maxX-minX||1),(h-30)/(maxY-minY||1));
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle='#22465a';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=0;x<w;x+=30){ctx.moveTo(x,0);ctx.lineTo(x,h)}
+  for(let y=0;y<h;y+=30){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
+  const sectorStart=points.length-Number(chart.dataset.sites);
+  const screen=points.map(([x,z])=>[w/2+(x-(minX+maxX)/2)*scale,h/2-(z-(minY+maxY)/2)*scale]);
+  for(let i=1;i<screen.length;i++){
+   const inLane=i<sectorStart&&i%2===0;
+   ctx.setLineDash(inLane?[]:[5,4]);ctx.lineWidth=inLane?4:2;ctx.strokeStyle=inLane?'#65d7ec':'#c4d8cd';
+   ctx.beginPath();ctx.moveTo(...screen[i-1]);ctx.lineTo(...screen[i]);ctx.stroke();
+  }
+  ctx.setLineDash([]);ctx.lineWidth=2;
+  screen.forEach(([x,y],i)=>{
+   if(i>=sectorStart){
+    ctx.strokeStyle='#ffab76';ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x+8,y);ctx.lineTo(x,y+8);ctx.lineTo(x-8,y);ctx.closePath();ctx.stroke();
+    ctx.fillStyle='#ffd1a2';ctx.font='bold 16px monospace';ctx.textAlign=x>w-54?'right':'left';
+    ctx.fillText(String(i-sectorStart+1),x+(x>w-54?-11:11),y+5);
+   }else if(i){
+    ctx.strokeStyle='#7bdeed';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.stroke();
+   }else{ctx.fillStyle='#f8ecbd';ctx.fillRect(x-5,y-5,10,10)}
+  });
+
+ }
+}
+
+function bountyFlight(st){
+ const s=p.mission.bounty;
+ if(s.leg!==st.leg)Object.assign(s,{leg:st.leg,active:false,relief:false,ships:{},away:0});
+ return s;
+}
+
+function snapshotBounty(){
+ const m=p?.mission,s=m?.bounty;
+ if(!s?.active||m.system!==p.system)return;
+ for(const e of world){
+  if(e.bountyLeg!==s.leg||e.dead)continue;
+  const data={};
+  for(const key of ['model','pos','vel','yaw','pitch','roll','health','maxHealth','shield','gunIndex','fire','t0','slow','pass','cmStock','cmCooldown','disruptorStock','weaponBank','fittingHealth','cruiseDisabled']){
+   if(e[key]!==undefined)data[key]=e[key];
+  }
+  s.ships[e.bountySlot]=JSON.parse(JSON.stringify(data));
+ }
+}
+
+function spawnBountyWing(st,s){
+ const at=s.sites[st.leg],prefix=['Kestrel','Pike','Jackdaw','Gannet'][hash(p.mission.def.bountySeed+st.leg)%4];
+ const ships=[],first=s.relief?st.wing:0,total=first+(s.relief?st.reserve:st.wing);
+ for(let i=first;i<total;i++){
+  const saved=s.ships[i];if(saved?.down)continue;
+  const slot=i-first,anchor=s.relief?s.reliefEntry:at;
+  const pos=V.add(anchor,[(slot%2?1:-1)*(125+135*slot),80*slot,110*slot]);
+  const e=makeEnemy(pos,true,i,{enemyName:prefix+' '+(i+1),model:saved?.model});
+  e.passSlot=i;e.bountyLeg=st.leg;e.bountySlot=i;
+  if(saved)Object.assign(e,saved);
+  ships.push(e);
+ }
+ return nearest(ships);
+}
+
+function buildBounty(st){
+ const m=p.mission;
+ m.bounty??={sites:bountyLayout(m.def)};
+ const s=bountyFlight(st);
+ if(s.active)return spawnBountyWing(st,s);
+ return add('waypoint',st.site,s.sites[st.leg].slice(),{r:10,mission:true,bountyFix:true});
+}
+
+function updateBounty(dt){
+ const st=step();if(st?.kind!=='bounty'||p.system!==p.mission.system||mode!=='flight'||flight.sequence||p.port)return;
+ const s=p.mission.bounty;if(!s)return;
+ const range=dist(flight.pos,s.sites[st.leg]);
+ if(s.active){
+  const pursuit=world.some(e=>e.bountyLeg===st.leg&&!e.dead&&dist(e.pos,flight.pos)<2500);
+  if(range<=5500||pursuit){s.away=0;return}
+  if(!s.away)say(bountyRadio.recall,'Lane control',2);
+  s.away+=dt;if(s.away>=35)failContract('The freighters recalled the intercept.');
+  return;
+ }
+ if(range>2350||warp||transit)return;
+ const fix=world.find(e=>e.bountyFix);
+ if(fix&&(flight.auto===fix.id||flight.localCourse?.destination===fix.id)){
+  flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;
+ }
+ if(fix)fix.dead=true;
+ s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
+ say(bountyRadio.painted,'Lane control',2);save();
+}
+
+function bountyLoss(e){
+ const st=step();
+ if(st?.kind!=='bounty'||e.bountyLeg!==st.leg)return false;
+ const s=p.mission.bounty;s.ships[e.bountySlot]={down:true};
+ const next=nearest(world.filter(q=>q.bountyLeg===st.leg&&!q.dead));
+ if(next){objectiveId=next.id;if(focusId===e.id)focusId=next.id;save();return true}
+ if(st.reserve&&!s.relief){
+  // Approach from the far side of the engagement. Pick clear space for the
+  // turn-in so the relief flight cannot materialize inside a planet or station.
+  const at=s.sites[st.leg],back=V.sub(at,flight.pos),heading=V.len(back)>1?Math.atan2(back[0],back[2]):flight.yaw;
+  let clearance=-Infinity;
+  const solids=world.filter(q=>!q.dead&&['planet','station','gate','lane','rock'].includes(q.kind));
+  for(let i=0;i<12;i++){
+   const candidate=V.add(at,V.mul(V.basis(heading+i*Math.PI/6,.16)[2],4900));
+   const gap=Math.min(...solids.map(q=>dist(candidate,q.pos)-(hasFixedBerth(q)?berthBodyRadius(q):Math.max(q.scale*2,q.r))),dist(candidate,flight.pos));
+   if(gap>clearance){clearance=gap;s.reliefEntry=candidate}
+   if(clearance>1900)break;
+  }
+  s.relief=true;const lead=spawnBountyWing(st,s);
+  focusId=objectiveId=lead.id;say(bountyRadio.relief,'Lane control',2);save();return true;
+ }
+ const last=p.mission.step===p.mission.def.steps.length-1;
+ progressStage();
+ if(last)say(bountyRadio.clear,'Lane control',3);
+ else say(bountyRadio.second,'Lane control',2);
+ return true;
+}
+
+function bountyOrders(){
+ const st=step(),s=p.mission.bounty;
+ if(!s)return [st.text,'Dispatch is plotting the contact sector.'];
+ if(!s.active)return [st.text,'Controls → Nav → Plot intercept · '+displayDistance(dist(flight.pos,s.sites[st.leg]))+' to contact sector'];
+ if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
+ const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
+ return ['Clear the marked flight · '+remaining+' remaining',st.site+' · '+p.mission.def.targetFaction];
+}

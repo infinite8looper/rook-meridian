@@ -181,4 +181,6 @@ The sphere assault and Hearth reunion add 49 prerecorded lines and retire eight 
 Lane Control now clears the player onto the blue approach lights at system gates. The ship computer calls the shear condition at natural jump holes. Both use their existing Qwen3 cast references, bringing the installed catalog to 1,316 recordings.
 
 
-The Survey and Recon sweep assignments add ten prerecorded Lane Control takes. They cover the six flight stages, two optional dispatcher replies and two delivery receipts. The catalog scene is `field-survey`; the reference lives in `docs/voice-auditions/supporting-cast`. The release bank contains 1,326 recordings across 50 identities.
+The Survey and Recon sweep assignments add ten prerecorded Lane Control takes. They cover the six flight stages, two optional dispatcher replies and two delivery receipts. The catalog scene is `field-survey`; the reference lives in `docs/voice-auditions/supporting-cast`. That release contained 1,326 recordings across 50 identities.
+
+Bounty contracts add six Qwen3 takes from the Lane Control reference. The `bounty` catalog scene covers departure, initial contact, the second fix, an inbound pair, the return warning and field payment. The bank now has 1,332 recordings across 50 identities.

@@ -81,6 +81,18 @@ Scan a contact to see its gun bank. Incoming fire can strip your shields and str
 
 ![The Waylark cockpit reports shield failure while tracking the interdiction gunboat at Bellwether](docs/screenshots/bellwether-under-fire.webp)
 
+## Bounty contracts
+
+In a station bar, open **Job board** or visit **Dispatch**. The bounty card charts the trip from the issuing port. Blue stretches follow trade lanes. Numbered diamonds mark the reported contact sectors. Take the contract, launch, then open **Controls → Nav → Plot intercept** on the cockpit display or chase HUD. Tapping the engaged control cancels the course.
+
+At the sector, Lane Control identifies the raiders. Some jobs lead from a lone lookout to a second rendezvous. Watch for another pair turning in after the first group goes down. Clearing the last marked ship releases the contract payment in space. You can stay and tractor salvage. Landing or jumping away during an active fight costs you the contract.
+
+The **Combat** page lets a touch pilot hold the gun bank on a selected contact, fire the launcher and use a shield battery without leaving the cockpit.
+
+![Waystation Nine job board with the route and sectors for the Broken formation bounty](docs/screenshots/bounty-board.webp)
+
+![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
+
 ## Survey and reconnaissance contracts
 
 Open **Controls → Nav → Field receiver** after accepting either assignment at dispatch. Select a site on the receiver to fly there. Get within 420 m, select **Scan selected site**, and hold receiver lock for five seconds. The instrument keeps completed measurements when you leave the area or reload your pilot.
@@ -102,7 +114,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,326 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,332 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

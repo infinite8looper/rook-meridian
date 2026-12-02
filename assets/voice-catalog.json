@@ -22405,5 +22405,107 @@
       "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
     },
     "scene": "field-survey"
+  },
+  {
+    "key": "Lane control\nThe freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.",
+    "line": "The freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.",
+    "speaker": "Lane control",
+    "text": "The freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nGot their drives. I have marked the ships that hit the convoy. Watch your crossfire.",
+    "line": "Got their drives. I have marked the ships that hit the convoy. Watch your crossfire.",
+    "speaker": "Lane control",
+    "text": "Got their drives. I have marked the ships that hit the convoy. Watch your crossfire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nThe lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.",
+    "line": "The lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.",
+    "speaker": "Lane control",
+    "text": "The lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nTwo more drives just cleared the far side of the sector. They are turning in together. I have them marked.",
+    "line": "Two more drives just cleared the far side of the sector. They are turning in together. I have them marked.",
+    "speaker": "Lane control",
+    "text": "Two more drives just cleared the far side of the sector. They are turning in together. I have them marked.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nYou are leaving the search area. Turn back or I will have to recall the contract.",
+    "line": "You are leaving the search area. Turn back or I will have to recall the contract.",
+    "speaker": "Lane control",
+    "text": "You are leaving the search area. Turn back or I will have to recall the contract.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
+  },
+  {
+    "key": "Lane control\nAll marked drives are down. I am releasing the freight line. Your payment has been transferred.",
+    "line": "All marked drives are down. I am releasing the freight line. Your payment has been transferred.",
+    "speaker": "Lane control",
+    "text": "All marked drives are down. I am releasing the freight line. Your payment has been transferred.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "bounty"
   }
 ]

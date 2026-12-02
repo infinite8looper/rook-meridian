@@ -198,6 +198,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.escapeFlight&&!off)[text,hint]=escapeOrders();
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();
  if(st?.barrera&&!off)[text,hint]=passageOrders();
+ if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
  if(st?.kind==='hunt'&&!off)hint=huntHint();
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();

@@ -13,13 +13,15 @@
 ## Independent contracts
 
 - [x] Rebuild Survey and Recon sweep with multi-kilometre flight legs, persistent field readings, a pilot decision or computed navigation fix, and a voiced handoff at the issuing port.
-- [ ] Audit the other ten job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
+- [x] Rebuild Bounty with a bar job board, lane routing to fixed sectors, marked flights, reinforcements and payment in space. Preserve combat damage across reloads.
+- [ ] Audit the other nine job templates for investigation, travel, encounter variety and consequences. Compare the duration of individual legs and decisions with the reference flights.
 
 ## Mobile flight
 
 - [x] Support drag steering, opt-in accelerometer steering with neutral calibration, windshield tap-to-shoot and firing with a second finger.
 - [x] Expose flight, combat, navigation and ship commands on the physical center display and chase HUD. Wire the throttle and lamps to the actual ship state. [Control inventory](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 - [x] Verify a complete survey contract with emulated touch, from accepting the job through docking and payment.
+- [x] Complete an armed bounty using the emulated phone HUD for target selection, pursuit, guns, missiles and shield recovery through field payment.
 - [ ] Fly a full mission on physical iOS and Android phones. Check motion permission and fallback, recenter after rotation, multi-touch and whether each switch can be reached and read under combat load.
 - [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep new gameplay actions in the HUD control inventory.
 

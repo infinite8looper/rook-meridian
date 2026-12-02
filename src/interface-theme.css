@@ -186,3 +186,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .receiver-row .receiver-site,.receiver-action button{padding:3px 5px;min-height:23px;text-align:left}
 .receiver-row span,.receiver-action output{font-size:13px}
 .receiver-action{border-top:1px solid #68796d;padding-top:3px}
+
+.bounty-chart{margin:12px 0;border:1px solid #375464;background:#0b202c}
+.bounty-chart canvas{display:block;width:100%;height:auto}
+.bounty-chart figcaption{padding:6px 8px;font-size:.78rem;color:#bcdde4}

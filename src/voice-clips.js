@@ -1325,5 +1325,11 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nI signed both clearances. One pilot was still coming down when the log put him on the ground. He should not lose his ticket over my equipment.": "assets/voices/c968e410eab41b69bbb3.mp3",
   "Lane control\nThere it is. The second transport was still in the approach lane. I have corrected the record and cleared the pilot.": "assets/voices/34e0ee10b5bf6059f4db.mp3",
   "Lane control\nMy sister sorts the mail at the far post. Last time the boat turned back, they waited another week. I promised her a proper forecast this time.": "assets/voices/45be6f561dbd3ab971c3.mp3",
-  "Lane control\nThe wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.": "assets/voices/55e9d84b8ad91729ac44.mp3"
+  "Lane control\nThe wind at the outer marker has dropped. That is the reading we needed. I am clearing the mailboat to come in.": "assets/voices/55e9d84b8ad91729ac44.mp3",
+  "Lane control\nThe freighters are holding at the ring. I have the last position their crews reported. Your flight computer has the fix.": "assets/voices/357643d35573eade0576.mp3",
+  "Lane control\nGot their drives. I have marked the ships that hit the convoy. Watch your crossfire.": "assets/voices/6d7bb6b10b50f092f42e.mp3",
+  "Lane control\nThe lookout was transmitting. We followed the reply back to the rest of the flight. New position on your chart.": "assets/voices/cb2ae3cf1ffff8151f6d.mp3",
+  "Lane control\nTwo more drives just cleared the far side of the sector. They are turning in together. I have them marked.": "assets/voices/3a21918853c2af731ce7.mp3",
+  "Lane control\nYou are leaving the search area. Turn back or I will have to recall the contract.": "assets/voices/8634e3b003c436a25c25.mp3",
+  "Lane control\nAll marked drives are down. I am releasing the freight line. Your payment has been transferred.": "assets/voices/b6aea28661d51ff4c07e.mp3"
 });

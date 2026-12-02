@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 bounty flights
+
+The bar job board and dispatch offer the same contracts. Bounty offers chart their sectors before acceptance. The Nav console can plot or cancel the outbound lane course in either flight view. Lane Control has six prerecorded calls covering acquisition, pursuit, reinforcement, recall and payment. Older accepted board jobs keep the steps in the pilot save.
+
+In desktop Chrome the Waylark travelled about 66 km from Waystation Nine to its first contact in 91 simulated seconds, following three lane legs. It intercepted a lookout, flew another 12 km and cleared the main flight and its incoming pair. Dispatch paid 2,900 credits for the five-ship contract, in addition to individual combat credits. The route, combat and payment were exercised in the game simulation. Desktop firing used an automated pilot.
+
+In a separate 844 × 390 Chrome touch flight using the Canvas fallback, the pilot accepted Dead reckoning at the bar, took two lane legs to the sector, selected each target, held the gun bank, launched missiles and spent a shield battery. The arrival took 65 simulated seconds and the fight took 41. Dispatch paid 2,450 credits and released the pilot in space. Tests also cover damaged hardpoints across reload, retreat, system departure and site clearance across the issuing ports. Physical handsets and the other nine board templates remain on the tracker. [Board and cockpit screenshots](../README.md#bounty-contracts) · [Freelancer footage](RESEARCH.md#independent-bounty-flight)
+
 ## December 1 field investigations
 
 New Survey and Recon sweep jobs have fixed sector coordinates, a physical receiver page, ten prerecorded Lane Control lines, and a dispatch handoff. Survey pilots compare repeater frequencies, isolate the faulty unit and deliver a sealed recorder. Recon pilots take three rounded bearings, follow their intersection and retrieve a weather archive. Accepted jobs from earlier saves retain their original objectives.

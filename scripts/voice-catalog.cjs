@@ -71,5 +71,10 @@ for(const line of surveyLines){
  add(line,'Lane control');
  lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='field-survey';
 }
+const bountyLines=vm.runInNewContext(fs.readFileSync('src/bounty.js','utf8')+'\nObject.values(bountyRadio)');
+for(const line of bountyLines){
+ add(line,'Lane control');
+ lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='bounty';
+}
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

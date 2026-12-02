@@ -34,6 +34,12 @@ Examined sequential frames at five-second intervals from the HD first-flight vid
 
 These samples support the continuous mesh rendering, transparent effects, and unobstructed central HUD work. They do not establish matching turn response, animation smoothness, or docking timing. Full-speed comparison and a completed station docking reference remain pending. The HD footage may differ from the original release; cross-check the unmodified-game longplay before treating its visual details as original behavior. Reference frames are research material only and are not shipped as game assets or README screenshots.
 
+## Independent bounty flight
+
+In the HD Edition playthrough, the pilot finishes refitting, opens the bar job board at about 38:39, accepts and launches. At about 39:09 the flight display directs the pilot to a trade lane. The route continues out to the contact sector, where dispatch identifies hostile ships over the radio. The dogfight is underway at 41:43. Around 42:16 dispatch confirms the area is clear and signs off while the pilot is still in space. The payment formula and mission-generation probabilities still require a separate data comparison. [Recorded side mission, starting at the board](https://www.youtube.com/watch?v=mQ4LQzBgbjY&t=2318s)
+
+Rook uses the board, lane travel, contact identification and in-space clearance as the structure for its new bounties. The separate lookout and rendezvous are a mission variant. An original mission-generator modder describes distinct preliminary and main encounters in the vignette parameters. [StarTrader’s account of the random mission generator](https://lancersreactor.com/viewtopic.php_f%3D18_t%3D46673.html)
+
 ## Current verification
 
 Automated scenarios exercise all system spawns, nonintersecting bodies, 30/60/144 Hz simulation, docking and launch endpoints, skipped approaches, dockside contract launch, cruise weapons, lane cancellation, eight contract types, expansion inventory, display aliases, and speech playback/fallback/cancellation.
