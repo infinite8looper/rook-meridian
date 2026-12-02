@@ -323,7 +323,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(s.kind==='launch'&&p?.mission?.sunwardFlight?.air==='departure')p.mission.sunwardFlight.wait=Math.max(0,p.mission.sunwardFlight.wait-dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
- for(const e of world)if(!e.dead){if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
+ for(const e of world)if(!e.dead){if(e.paleRepairRole&&!e.retaliating){moveRepairTraffic(e,dt);continue}
+  if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));

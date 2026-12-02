@@ -20,7 +20,7 @@ const defenseCalls={
 };
 const defenseSeconds={entry:8.48,guard:7.84,guns:4.88,bombers:8.4,torps:3.44,safe:6.96,losses:6.96,sign:6.64,civil:6.24,gate:6.24,guardDown:8.64,cruiserDown:5.76,lastEscort:3.2,transferFull:6.32,transferLoss:6.16,firstFire:5.44};
 const defenseSlots={gunboats:3,fighters:6,bombers:4};
-function twinBatteryShip(e){return !!(e.batteries||e.yardBattery||e.evacHeavy||e.escapeBattery||e.gunboat||e.returnCruiser||e.defenseRole==='guard')}
+function twinBatteryShip(e){return !!(e.batteries||e.yardBattery||e.evacHeavy||e.escapeBattery||e.gunboat||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')}
 function reliefGunIndex(hostile=false){return U.guns.findIndex(g=>g.turret&&g.tier===6&&g.kind===(hostile?'plasma':'pulse'))}
 function defenseState(){return p.mission.defense??={age:0,hull:900,phase:'inbound',heard:0,torpedoes:[],serial:0,lost:[],ships:{},paid:[]}}
 function defenseStation(){return laneRoutePort('Willard Research Station')}
@@ -158,7 +158,11 @@ function flyDefenseTorpedo(e,dt){
 function moveDefenseShip(e,dt){
  if(e.torpedoSerial){flyDefenseTorpedo(e,dt);return true}
  const d=defenseState();
- if(step().kind==='standDown'&&e.returnRole==='kade'&&(p.mission.sunwardFlight?.squadron?d.repairOrder:d.age>=23)){returnToRepairDeck(e,dt);return true}
+ if(step().kind==='standDown'&&p.mission.sunwardFlight?.squadron){
+  if(e.returnRole==='kade'){e.vel=[0,0,0];return true}
+  repairFormation(e,e.returnRole||e.defenseRole,returnShip('cruiser0'),dt);return true;
+ }
+ if(step().kind==='standDown'&&e.returnRole==='kade'&&d.age>=23){returnToRepairDeck(e,dt);return true}
  const fleet=p.mission?.sunwardFlight?.squadron;
  if(fleet&&e.returnRole&&fleet.leg<2&&step().kind==='stationDefense')return moveStriderShip(e,dt);
  if(d.phase!=='battle'||step().kind==='standDown'){e.vel=[0,0,0];return true}
@@ -258,14 +262,14 @@ function updateDefense(dt){
     if(p.mission.advancePaid===3000&&!p.mission.legacyReward)s.calls.push(safe?'transferLoss':'transferFull');
     s.calls.push('gate');save();
    }
-   if(s.air==='gate')d.repairOrder=true;
   }else{
    const lines=[[1,safe?'losses':'safe'],[12,p.striderReply==='duty'?'sign':'civil'],[23,'gate']];
    if(d.heard<lines.length&&d.age>=lines[d.heard][0]){defenseCall(lines[d.heard++][1]);save()}
   }
   if(s.squadron?!s.air&&!s.calls.length:d.age>=35){
    const port=defenseStation(),kade=returnShip('kade');
-   for(const e of world.filter(q=>(q.defenseRole||q.returnRole)&&!q.dead)){
+   if(s.squadron)releaseRepairShips(d);
+   else for(const e of world.filter(q=>(q.defenseRole||q.returnRole)&&!q.dead)){
     delete e.defenseRole;delete e.returnRole;e.mission=false;e.routeDestination=port.id;
     if(e.capital){e.reliefWatch=180;e.vel=[0,0,0]}
     if(e===kade&&dist(e.pos,port.pos)<port.r+240)startNpcPortVisit(e,port);
@@ -273,7 +277,7 @@ function updateDefense(dt){
    p.reliefSurvivors=['cruiser0','cruiser1','cruiser2'].filter(role=>!s.lost.includes(role));
    p.researchRescue=safe?'casualties':'all hulls';log('Pale Reach relief · '+(safe?'Rescue cutters are searching for the missing crews.':'The three cruisers and the Bellwether survived.'));
    const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
-   if(queued)maneuver('dock',port);
+   if(queued){maneuver('dock',port);save()}
   }
   return;
  }

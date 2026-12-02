@@ -83,3 +83,19 @@ test('launchers, hull sizes and transit types choose their own spatial recording
  const near=cue('laser',{kind:'pulse'}),far=cue('laser',{kind:'pulse',external:true,distance:880});
  assert.equal(far[0],'effects/pulse');assert.equal(far[6],-.45);assert.ok(far[4]<near[4]&&far[8]<near[8]);
 });
+
+test('Pale Reach victory releases the combat score and leaves space after the horn cadence',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.setMusic(true);AudioDeck.setSystem('California','Liberty')");
+ const tick=(time,state)=>{advance(time);run('AudioDeck.tick(.05,'+JSON.stringify(state)+')')};
+ tick(1,{mode:'flight',combat:true});notes.length=0;
+ for(let i=0;i<160;i++)tick(2+i*.05,{mode:'flight',victory:true,combat:true});
+ for(const name of ['cello','viola','horn','harp'])assert.ok(notes.some(([voice])=>voice===name),name);
+ assert.equal(notes.some(([voice])=>voice==='spiccato'||voice==='snare'||voice==='drum'),false);
+ for(let i=0;i<620;i++)tick(10+i*.05,{mode:'flight',victory:true});
+ notes.length=0;
+ for(let i=0;i<160;i++)tick(41+i*.05,{mode:'flight',victory:true});
+ assert.ok(notes.some(([voice])=>voice==='cello'));assert.equal(notes.some(([voice])=>voice==='horn'),false);
+ notes.length=0;tick(50,{mode:'flight',combat:true});
+ assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
+});

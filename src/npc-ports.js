@@ -16,11 +16,13 @@ function clearPortRequest(){
 function updatePortDeparture(dt){
  const request=flight.portRequest?.kind==='launch'?flight.portRequest:null;
  const mine=p.port==='Bellwether Mine'&&(bellLeg()==='convoy'||lastPortTab.startsWith('bellWindow-'));
- if(!request&&!mine)return;
- const port=request?getE(request.port):bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
+ const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
+ if(!request&&!mine&&!relief)return;
+ const port=request?getE(request.port):relief?defenseStation():bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;
  for(const npc of world){
   if(npc.dead)continue;
+  if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
   else if(mine&&npc.kind==='traffic'&&!npc.mission&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
@@ -51,7 +53,7 @@ function npcPortPose(s,age){
  return {pos:V.add(V.mix(s.start,s.end,3*q2-2*q3),V.add(V.mul(s.velocity,duration*(q3-2*q2+q)),V.mul(exit,duration*(q3-q2)))),vel:V.add(V.mul(V.sub(s.end,s.start),6*q*(1-q)/duration),V.add(V.mul(s.velocity,3*q2-4*q+1),V.mul(exit,3*q2-2*q)))};
 }
 function updateNpcPort(e,dt){
- const s=e.npcPort;if(!s)return false;const port=getE(s.port);
+ const s=e.npcPort;if(!s)return false;if(e.paleRepairRole==='kade'&&s.phase==='docked')return true;const port=getE(s.port);
  if(!port||(!s.committed&&!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);

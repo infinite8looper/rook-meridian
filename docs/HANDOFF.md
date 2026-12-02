@@ -6,7 +6,11 @@ Resume at the end of chapter three. From the Copper Reach canteen, the next laun
 
 The flagship crosses the ice on two surveyed fixes. Rook can go ahead and engage when either he or Greyfin is within 3 km of the station. The gunboat warning and bomber launch follow Greyfin’s arrival by 45 and 60 seconds. There are three gunboats and three three-fighter wings at their surveyed positions. A fourth bomber expands the original three. The 3,000-credit relief balance drops to 2,000 if a protected hull is lost. Kade states the amount in the final radio exchange. Ward’s call, fleet positions, the active formation and the pending debrief survive reload. [Relief flight and battle](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6237s) · [Battle orders and payments](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2831-L3027)
 
-Next compare the post-battle repair and docking traffic, victory music, standing changes and independent-work interval with the original. The canteen still uses one illustrated shot for a meeting that the footage stages from several angles. Subsequent major campaign work starts with the Hearth recall and the flight out of Concord. The full backlog remains in [TASKS.md](TASKS.md).
+When the attackers fall, a horn cadence plays over the approach to the repair anchorage. Greyfin and the surviving escorts stay outside Pale Reach while Kade requests a berth. The pilot can dock behind her or leave for another system. Reload restores hull damage, positions, scans, flight orders and Kade’s progress through the dock. The surviving station guard stays on watch. The commendation sets Navy standing to 91, Security to 95 and Police to 75. The new rank-six pilot needs a further 7,000 credits in net worth for Kade’s rank-seven dispatch. [Final mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2972-L3042)
+
+Chrome verified a reload during Kade’s approach and a second reload with the pilot awaiting a berth. The pilot reached the independent dispatch board in both WebGL and Canvas. Kade remained on the pad and Greyfin reached its repair position.
+
+Next give the Copper Reach canteen its missing character angles and staging, then fly the independent-work interval through Kade’s summons and the return to Hearth. Compare the timing of the call and the landing with the recording. The full backlog remains in [TASKS.md](TASKS.md).
 
 ## December 2 Copper Reach shortcut
 

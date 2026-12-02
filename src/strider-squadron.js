@@ -99,3 +99,64 @@ function moveStriderShip(e,dt){
  const i=e.returnRole==='kade'?6:e.returnCruiser?e.returnCruiser-1:3+e.passSlot;
  followWingSlot(e,dt,striderSlots[i],lead);e.cruise=lead.cruise;return true;
 }
+
+function reliefStanding(){
+ p.reputationEvents??=[];
+ const ratings={'Liberty Navy':91,'Liberty Security Force':95,'Liberty Police, Inc.':75};
+ for(const [faction,rating] of Object.entries(ratings)){
+  const amount=rating-factionStanding(faction);p.rep[faction]=rating;
+  if(amount)p.reputationEvents.unshift({faction,amount,reason:'Pale Reach relief commendation'});
+ }
+ p.reputationEvents.length=Math.min(20,p.reputationEvents.length);
+}
+function repairFormation(e,role,lead,dt){
+ if(role==='guard'||!lead){e.vel=[0,0,0];return}
+ if(e===lead){
+  const berth=passagePoint(-10125,0,48685),gap=dist(e.pos,berth);
+  steerPatrol(e,berth,clamp(gap*.45,4,80),dt);e.cruise=false;return;
+ }
+ const slot=e.returnCruiser?e.returnCruiser-1:3+e.passSlot;
+ followWingSlot(e,dt,striderSlots[slot],lead);e.cruise=false;
+}
+function releaseRepairShips(d){
+ const port=defenseStation();p.paleRepairs={hull:d.hull,ships:[]};flight.paleRepairsLoaded=true;
+ for(const e of world.filter(o=>!o.dead&&(o.returnRole||o.defenseRole==='guard'))){
+  e.paleRepairRole=e.returnRole||e.defenseRole;e.mission=false;delete e.returnRole;delete e.defenseRole;
+  if(e.paleRepairRole==='kade')e.routeDestination=port.id;
+ }
+ rememberRepairShips();
+}
+function rememberRepairShips(){
+ const scene=p?.paleRepairs;if(!scene||p.system!=='California'||!flight.paleRepairsLoaded)return;
+ scene.ships=world.filter(e=>e.paleRepairRole&&!e.dead).map(e=>{
+  const {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex}=e;
+  return {paleRepairRole,name,model,r,scale,capital,returnCruiser,passSlot,fleetScreen,faction,vesselClass,maxHealth,shield,gunIndex,...escortShipPose(e),berth:escortPortVisit(e)};
+ });
+ const port=defenseStation();
+ scene.dock=!p.port&&(flight.portRequest?.port===port.id||flight.auto===port.id&&flight.autoMode==='dock'||flight.sequence?.port===port&&flight.sequence.kind==='dock');
+}
+function restoreRepairShips(){
+ const scene=p.paleRepairs;if(!scene||p.system!=='California'||flight.paleRepairsLoaded)return;
+ const port=defenseStation();port.reachDamage=clamp(1-scene.hull/1200,0,1);
+ for(const {berth,...pose} of scene.ships){
+  const e=add('traffic',pose.name,pose.pos.slice(),{...pose,pos:pose.pos.slice(),vel:pose.vel.slice()});
+  if(e.paleRepairRole==='kade')e.routeDestination=port.id;
+  if(berth)e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
+ }
+ flight.paleRepairsLoaded=true;
+}
+function moveRepairTraffic(e,dt){
+ const port=defenseStation();
+ if(e.paleRepairRole==='kade'){
+  if(e.docked)return;
+  if(e.npcPort){updateNpcPort(e,dt);return}
+  const outer=berthBodyRadius(port)+125,gap=dist(e.pos,port.pos);
+  if(gap>outer+1){
+   const approach=V.add(port.pos,V.mul(V.sub(e.pos,port.pos),outer/gap));
+   steerPatrol(e,approach,116,dt);return;
+  }
+  queueNpcBerth(e,port,true);return;
+ }
+ const leader=world.find(o=>o.paleRepairRole==='cruiser0'&&!o.dead);
+ repairFormation(e,e.paleRepairRole,leader,dt);
+}

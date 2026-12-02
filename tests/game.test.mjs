@@ -905,6 +905,13 @@ test('player docking waits for civilian clearance then starts automatically',()=
  const run=game();run(npcPortFixture+`flight.pos=[0,0,130];flight.vel=[0,0,0];flight.throttle=0;maneuver('dock',port)`);
  assert.equal(run('mode'),'flight');assert.equal(run('flight.dockingWait'),run('port.id'));run(`for(let i=0;i<120*12&&mode==='flight';i++)updateFlight(1/120)`);assert.equal(run('mode'),'approach');assert.equal(run('flight.dockingWait'),null);
 });
+test('a pilot already cleared to wait can capture the berth after drifting away from its entry fix',()=>{
+ const run=game();run(npcPortFixture+`flight.pos=[0,0,130];maneuver('dock',port);
+ flight.pos=V.add(navigationPoint(port),[60,0,0]);flight.vel=[30,0,0];flight.speed=30;
+ updateFlight(.05);var holding=mode==='flight'&&flight.speed<30&&flight.portRequest.port===port.id;
+ updateNpcPort(trader,trader.npcPort.duration);updateFlight(.05);`);
+ assert.equal(run('holding'),true);assert.equal(run('flight.sequence?.kind'),'dock');
+});
 test('destroyed or aborted queue members cannot reserve the corridor indefinitely',()=>{
  const run=game();run(npcPortFixture+`let next=add('traffic','Next',[0,0,150],{r:6,model:0,vel:[0,0,0]});startNpcPortVisit(next,port);trader.dead=true;updateNpcPort(next,.1)`);assert.equal(run('next.npcPort.phase'),'approach');run('next.retaliating=true;updateNpcPort(next,.1)');assert.equal(run('portCorridorBusy(port)'),false);
 });
@@ -4998,5 +5005,17 @@ test('Kade credits the spoken relief balance once, including across a saved tran
   assert.equal(run('atTransfer-initial'),amount);
   assert.equal(run('p.credits-atTransfer'),0);
   assert.equal(run('p.chapter'),3);
+  assert.equal(run("['Liberty Navy','Liberty Security Force','Liberty Police, Inc.'].map(factionStanding).join(',')"),'91,95,75');
+  assert.equal(run('p.storyWork.target-pilotWorth()'),7000);
+  assert.equal(run("p.paleRepairs.ships.some(e=>e.paleRepairRole==='guard')"),!lost);
+  run(`mountViewer=()=>{};var repairCraft=role=>world.find(e=>e.paleRepairRole===role),station=defenseStation();
+  var kade=repairCraft('kade'),flag=repairCraft('cruiser0'),fix=passagePoint(-10125,0,48685);
+  p.port=station.name;mode='station';var before=dist(flag.pos,fix);
+  for(let i=0;i<1800&&!kade.docked;i++)updatePortDeparture(.5);
+  save();var after=JSON.stringify(p);readStore=()=>JSON.parse(after);startPilot('classic');`);
+  assert.equal(run("repairCraft('kade').docked&&repairCraft('kade').npcPort.phase==='docked'"),true);
+  assert.equal(run("dist(repairCraft('cruiser0').pos,fix)<before||before<.1"),true);
+  run(`for(let i=0;i<1000;i++)updatePortDeparture(1)`);
+  assert.equal(run("repairCraft('kade').docked&&dist(repairCraft('cruiser0').pos,fix)<.1"),true);
  }
 });

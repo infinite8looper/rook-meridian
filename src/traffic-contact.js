@@ -17,7 +17,7 @@ function visitVesselSolids(e,part){
  const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes)}};
  part(vesselHullMesh(e),e.pos,e.scale,basis);
  const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';
- if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard')drawDefenseBattery(e,r,worldClock);
+ if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')drawDefenseBattery(e,r,worldClock);
  if(!batteryHull&&!e.prisonTransport&&!e.kesselHull&&!e.capital&&(e.kind==='enemy'||e.kind==='traffic'))visitNpcEquipment(e,r);
 }
 function movingVesselHit(e,from,to,delta,own){
