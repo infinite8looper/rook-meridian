@@ -50,6 +50,7 @@ The next combat gaps are destructible fitted equipment, per-weapon NPC cooldowns
 4. Continue original systems and content coverage against the feature audit. Priorities include authored NPC tactics, full-shape collision and autopilot avoidance, hardpoints and moving equipment, broader jobs, ships, weapons, tractor/weapon beam variants, artifacts, economy and exploration. Multiplayer remains open.
 5. Continue station, planet and system variety, subtle live surfaces, exterior views consistent with each location, cinematic lighting, animation and sound. Listen through the prerecorded cast in context. Compare system and room scores, conflict entrances, weapons, engines, jumps, missiles and explosions at play volume. Retain the reported anatomy repairs in the visual review.
 6. Keep the README, controls, real screenshots, playable Pages deployment and reference media current with each accepted milestone.
+7. Build the mobile flight mode and make every gameplay function reachable through cockpit or chase HUD controls. Start with a control-by-control inventory, then integrate tilt steering, tap-to-shoot, multitouch and state-driven switches and lamps. Verify a full mission on real phones. [Mobile flight acceptance criteria](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
 ## Resume
 

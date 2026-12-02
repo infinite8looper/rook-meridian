@@ -25,6 +25,16 @@ The presentation target is the welcome artwork's material, lighting and detail q
 | Voices | 1,316 prerecorded lines across 50 identities; optional browser fallback; offline Qwen3 and Breeze tools | Listening review of acting, identity consistency, pronunciation and cinematic timing; coverage for dynamic dialogue |
 | Multiplayer | None; static single-player game | Browser networking/authority/persistence design required; GitHub Pages can host the client but supplies no authoritative server |
 
+## Mobile flight and interactive cockpit controls
+
+Planned for the GitHub Pages game. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.
+
+- Offer tilt steering using the phone’s motion sensors. Let the pilot enable motion, calibrate a comfortable neutral position and recenter in flight. Provide touch steering when the pilot prefers it or motion input is unavailable.
+- Tap a point on the windshield to aim and fire. Steering must continue while firing or operating a second control. A tap on a switch, lamp, display or menu belongs to that control and must never discharge a weapon.
+- Inventory every game action against a reachable physical HUD control. Include throttle and flight modes, individual weapons and banks, secondary weapons, countermeasures, repairs, targeting and scanning, tractor beams, navigation, docking, communications, views and menus. Put less frequent commands on touch-operated instrument pages. Keep equivalent controls reachable in chase view.
+- Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
+- Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
+
 ## Current expansion
 
 - 18 regional refits built on existing hull geometry, with separate handling, cargo, armor, colors and market availability.
