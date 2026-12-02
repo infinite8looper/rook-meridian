@@ -3655,6 +3655,201 @@
     }
   },
   {
+    "key": "Kade\nEllis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
+    "line": "Ellis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
+    "speaker": "Kade",
+    "text": "Ellis, the station crew are on air bottles. Tell me what you have before I send another patrol into those rocks.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Ward\nThe deckhand’s light is still on the Marram. Rook has the frequency. We could use another pair of eyes out here.",
+    "line": "The deckhand’s light is still on the Marram. Rook has the frequency. We could use another pair of eyes out here.",
+    "speaker": "Ward",
+    "text": "The deckhand’s light is still on the Marram. Rook has the frequency. We could use another pair of eyes out here.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Slate Lead\nGamma Six, this is Slate. Four ships coming down from the north. Keep the frequency clear for our approach.",
+    "line": "Gamma Six, this is Slate. Four ships coming down from the north. Keep the frequency clear for our approach.",
+    "speaker": "Slate Lead",
+    "text": "Gamma Six, this is Slate. Four ships coming down from the north. Keep the frequency clear for our approach.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Elias Rook\nOne short, two long. I have Marram on the receiver. There’s another freighter with her.",
+    "line": "One short, two long. I have Marram on the receiver. There’s another freighter with her.",
+    "speaker": "Elias Rook",
+    "text": "One short, two long. I have Marram on the receiver. There’s another freighter with her.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Ward\nThere they are, below the rocks. Two freighters and four fighters. The small returns are turning to face us.",
+    "line": "There they are, below the rocks. Two freighters and four fighters. The small returns are turning to face us.",
+    "speaker": "Ward",
+    "text": "There they are, below the rocks. Two freighters and four fighters. The small returns are turning to face us.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Ward\nSlate, mark my position. Those two cargo crews are witnesses. I need the fighters off their backs.",
+    "line": "Slate, mark my position. Those two cargo crews are witnesses. I need the fighters off their backs.",
+    "speaker": "Ward",
+    "text": "Slate, mark my position. Those two cargo crews are witnesses. I need the fighters off their backs.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Slate Lead\nFour of us on your scope now, Gamma Six. Which one are you after?",
+    "line": "Four of us on your scope now, Gamma Six. Which one are you after?",
+    "speaker": "Slate Lead",
+    "text": "Four of us on your scope now, Gamma Six. Which one are you after?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Ward\nSoren Ashby. A Lurcher with a pale stripe under the cockpit. I promised the woman who signed this warrant that he’d walk into court.",
+    "line": "Soren Ashby. A Lurcher with a pale stripe under the cockpit. I promised the woman who signed this warrant that he’d walk into court.",
+    "speaker": "Ward",
+    "text": "Soren Ashby. A Lurcher with a pale stripe under the cockpit. I promised the woman who signed this warrant that he’d walk into court.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Slate Lead\nI’ll put that in my log. Slate flight, pick up the fighters. Leave both freighters intact.",
+    "line": "I’ll put that in my log. Slate flight, pick up the fighters. Leave both freighters intact.",
+    "speaker": "Slate Lead",
+    "text": "I’ll put that in my log. Slate flight, pick up the fighters. Leave both freighters intact.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Slate Lead\nCargo captains, keep your drives cold. Leave the seals on the cases. We’ll take your statements separately.",
+    "line": "Cargo captains, keep your drives cold. Leave the seals on the cases. We’ll take your statements separately.",
+    "speaker": "Slate Lead",
+    "text": "Cargo captains, keep your drives cold. Leave the seals on the cases. We’ll take your statements separately.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
+    "key": "Ward\nRook, you’re leaving the two cargo crews with the pickets. Turn back on my signal.",
+    "line": "Rook, you’re leaving the two cargo crews with the pickets. Turn back on my signal.",
+    "speaker": "Ward",
+    "text": "Rook, you’re leaving the two cargo crews with the pickets. Turn back on my signal.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "brasswater-transfer"
+  },
+  {
     "key": "Ward\nCheck your guns before we take the lane, Rook. The two ships ahead of us just called for their wing and got no answer.",
     "line": "Check your guns before we take the lane, Rook. The two ships ahead of us just called for their wing and got no answer.",
     "speaker": "Ward",

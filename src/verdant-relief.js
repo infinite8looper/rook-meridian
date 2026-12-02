@@ -52,9 +52,10 @@ function buildReachConvoy(){
     const pos=V.add(origin,[(i-2)*65,i*13,i%2?80:-70]);
     const name=freighter?(i?'Freight tender Marram':'Freight lighter Sedge'):'Silverton picket '+['One','Two','Three','Four'][i-2];
     addHuntShip(role,name,freighter?(i?33:32):i===4?28:27,pos,freighter?
-      {huntFreight:true,vesselClass:i?'Tagged cargo':'Cargo transfer',scale:5.7,r:17}:
-      {huntFoe:true,passSlot:i-2});
+      {huntFreight:true,vesselClass:i?'Tagged cargo':'Cargo transfer',scale:5.7,r:17,...(brasswaterPatrol()?{turretSlots:1}:{})}:
+      {huntFoe:true,passSlot:i-2,...(brasswaterPatrol()?{gunSlots:3,turretSlots:0,fitClass:2}:{})});
   }
+  if(brasswaterPatrol())fieldManifests();
 }
 function buildReachRaid(){
   buildReachConvoy();

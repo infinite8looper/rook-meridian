@@ -4381,3 +4381,55 @@ test('pressure-section hits, defense retry and the live tug signal survive the V
  run('flight.pos=tagged.pos.slice();updateHunt(16)');
  assert.ok(run("p.mission.hunt.waited&&p.mission.hunt.phase==='trail'&&obj()===tagged"));
 });
+
+test('Brasswater dispatch converges on the live escort, clears all four pickets and keeps the transfer manifests through reload',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:3,n:0,system:p.system,ashbyRevision:6};spawnLocal();enterFlight();
+ let s=p.mission.hunt;const ships=()=>world.filter(e=>e.huntRole&&!e.dead);
+ for(const e of ships()){e.pos=reachConvoyBerth(e.huntRole);e.vel=[0,0,0]}
+ const post=huntShip('guard2').pos.slice();flight.pos=V.add(post,[2050,0,0]);updateHunt(1);
+ const outside=!s.navy&&s.phase==='trail'&&!isHostile(huntShip('guard2'));
+ flight.pos=V.add(post,[1999,0,0]);updateHunt(.05);
+ const engaged=s.phase==='screen'&&s.navy&&fieldGuards().every(isHostile)&&ships().filter(e=>e.huntNavy).length===4;
+ const lead=huntShip('navy0'),from=lead.pos.slice();moveHuntTraffic(lead,1);const inbound=dist(from,lead.pos)>120&&dist(from,post)>1400;
+ updateHunt(15);const sample=huntShip('freight0');flight.pos=sample.pos.slice();scanShip(sample);
+ const cargo=sample.scanReport.cargo.Artifacts===10&&npcCargo(huntShip('freight1')).Artifacts===2;
+ hurt(huntShip('guard0'),1e5);hurt(huntShip('guard2'),1e5);hurt(huntShip('guard1'),1e5);
+ const last=huntShip('guard3');last.health=23;updateHunt(100);
+ const waiting=s.phase==='screen'&&!huntShip('ashby')&&s.down.length===3;
+ snapshotHunt();p=JSON.parse(JSON.stringify(p));spawnLocal(true);s=p.mission.hunt;
+ const restored=huntShip('freight0').scanReport?.cargo.Artifacts===10&&fieldGuards().length===1&&huntShip('guard3').health===23&&s.down.length===3&&s.handedOver===12&&npcCargo(huntShip('freight1')).Artifacts===12;
+ hurt(huntShip('guard3'),1e5);updateHunt(.05);
+ const escaped=s.phase==='chase'&&obj()===huntShip('ashby')&&dist(obj().pos,huntDrop())<.001;
+ const subject=huntShip('ashby'),officer=huntShip('navy0'),gap=dist(officer.pos,subject.pos);moveHuntTraffic(officer,1);
+ const follows=dist(officer.pos,subject.pos)<gap;
+ `);
+ assert.deepEqual(Array.from(run('[outside,engaged,inbound,cargo,waiting,restored,escaped,follows]')),Array(8).fill(true));
+});
+
+test('a border hold finishes the case already between the ships and preserves its cargo on both scans',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;p.mission={source:'story',index:1,step:3,n:0,system:'Colorado',ashbyRevision:6};spawnLocal();enterFlight();
+ const s=p.mission.hunt,a=huntShip('freight0'),b=huntShip('freight1');
+ for(const e of world.filter(e=>e.huntRole))e.pos=reachConvoyBerth(e.huntRole);
+ flight.pos=huntShip('guard2').pos.slice();updateHunt(.1);
+ updateFieldCargo(s,9);s.cargoHold=true;updateFieldCargo(s,2.5);
+ const inMotion=!s.cargoSealed&&s.handedOver===1&&npcCargo(a).Artifacts===11;
+ updateFieldCargo(s,1);updateFieldCargo(s,12);const stopped=s.cargoSealed&&s.hoistTime===12&&s.handedOver===2;
+ const meshes=[];drawFieldCargo({mesh:(key,build,pos,scale)=>meshes.push([key,build().p.length,scale]),beam(){},glow(){}},a);
+ flight.pos=b.pos.slice();scanShip(b);`);
+ assert.ok(run("inMotion&&stopped&&b.scanReport.cargo.Artifacts===2&&npcCargo(a).Artifacts===10&&meshes.length===5&&meshes.every(m=>m[1]>0&&m[2]>0)"));
+});
+
+test('Brasswater restores the selected hull, flight controls and unfinished radio exchange',()=>{
+ const run=game();run(`p=newPilot('classic');p.system='Colorado';p.chapter=1;p.mission={source:'story',index:1,step:3,system:'Colorado',n:0,ashbyRevision:6};
+ spawnLocal();enterFlight();let s=p.mission.hunt;
+ maneuver('formation',huntShip('freight0'));flight.speed=217;flight.vel=[63,1,207];flight.cruise=true;flight.energy=39;
+ focusId=huntShip('freight1').id;radio=null;fieldTransmission(s,'locate');fieldTransmission(s,'answer');snapshotHunt();
+ const first=radio.line;radio=null;p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight();resumeFieldFlight();s=p.mission.hunt;
+ const resumed=getE(flight.auto)===huntShip('freight0')&&flight.autoMode==='formation'&&target()===huntShip('freight1')&&flight.speed===217&&flight.vel[2]===207&&flight.cruise&&flight.energy===39;
+ const uninterrupted=radio.line===first&&s.channel.length===1;updateRadio(25);playFieldChannel(s);fieldTransmission(s,'answer');
+ const paint=Models.cabinStripe(shipMesh(28)),pair=paint.p.some((x,i)=>i%3===0&&x>.1)&&paint.p.some((x,i)=>i%3===0&&x<-.1);`);
+ assert.ok(run("resumed&&uninterrupted&&radio.fieldKey==='answer'&&s.channel.length===0&&pair&&paint.p.every(Number.isFinite)"));
+});

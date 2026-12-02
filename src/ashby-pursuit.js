@@ -14,7 +14,8 @@ const huntRadio={
 };
 
 function huntCall(key){
-  const [speaker,line]=huntRadio[key];say(line,speaker);
+  if(brasswaterPatrol()&&key!=='ejected'){fieldTransmission(p.mission.hunt,key);return}
+  const [speaker,line]=huntRadio[key];say(line,speaker,brasswaterPatrol()?1:0);
 }
 
 function huntDrop(){
@@ -50,10 +51,12 @@ function huntShip(role){return world.find(e=>e.huntRole===role&&!e.dead)}
 
 function snapshotHunt(){
   const s=p.mission?.hunt;if(!s||p.system!=='Colorado')return;
+  if(brasswaterPatrol()&&step()?.kind==='hunt'&&world.some(e=>e.huntRole))rememberFieldFlight(s);
   for(const e of world)if(e.huntRole&&!e.dead){
     s.ships[e.huntRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
       health:e.health,shield:e.shield,pass:e.pass,fire:e.fire,cruiseDisabled:e.cruiseDisabled||0,
-      cmStock:e.cmStock,cmCooldown:e.cmCooldown,aggressed:e.aggressed,retaliating:e.retaliating};
+      cmStock:e.cmStock,cmCooldown:e.cmCooldown,aggressed:e.aggressed,retaliating:e.retaliating,
+      scanned:e.scanned,scanReport:e.scanReport,fittingHealth:e.fittingHealth&&{...e.fittingHealth}};
   }
 }
 
@@ -87,6 +90,7 @@ function assembleDrop(){
 }
 
 function bringHuntSupport(){
+  if(brasswaterPatrol()){fieldWing();return}
   const at=huntDrop();
   for(let i=0;i<2;i++){
     addHuntShip('navy'+i,i?'Slate Two':'Slate Lead',i?5:6,V.add(at,[910+i*70,150,540+i*80]),
@@ -101,7 +105,7 @@ function buildHunt(){
   m.n=0;
   if(reachPatrol()){
     watchPort().reachDamage=m.reachDamage;
-    if(s.phase==='signal'||s.phase==='trail')buildReachConvoy();
+    if(brasswaterPatrol()||s.phase==='signal'||s.phase==='trail')buildReachConvoy();
     if(s.phase==='signal')return huntShip('freight0');
   }
   if(s.phase==='signal')return add('waypoint','Tagged cargo · Silverton field',trackerFix(),{huntFix:true,mission:true,r:15});
@@ -113,12 +117,13 @@ function buildHunt(){
 
 function launchAshby(){
   const tender=huntShip('freight0');
-  const pos=p.mission.hunt.launch||V.add(tender?.pos||huntDrop(),[45,28,-20]);
+  const pos=p.mission.hunt.launch||(brasswaterPatrol()?huntDrop():V.add(tender?.pos||huntDrop(),[45,28,-20]));
   p.mission.hunt.launch=pos.slice();
   return addHuntShip('ashby','Soren Ashby · Lurcher',28,pos,{huntFoe:true,passSlot:2});
 }
 
 function huntSupportTarget(ship){
+  if(brasswaterPatrol()&&['signal','trail'].includes(p.mission.hunt.phase))return null;
   return world.filter(e=>e.huntFoe&&!e.dead&&e.huntRole!=='ashby'&&dist(e.pos,ship.pos)<850)
     .sort((a,b)=>dist(a.pos,ship.pos)-dist(b.pos,ship.pos))[0];
 }
@@ -163,6 +168,13 @@ function flyAshby(e,dt){
 }
 
 function moveHuntTraffic(e,dt){
+  if(brasswaterPatrol()){
+    if(e.huntNavy)return moveFieldPatrol(e,dt);
+    if(e.huntFreight||e.huntFoe&&p.mission.hunt.phase==='trail'){
+      steerPatrol(e,reachConvoyBerth(e.huntRole),e.huntFreight?310:325,dt);
+      e.thrust=clamp(V.len(e.vel)/145,.025,2.1);return true;
+    }
+  }
   if(reachPatrol()&&p.mission.hunt?.phase==='signal'&&(e.huntFreight||e.huntFoe)){
     if(e.huntFoe&&e.returnFireUntil>simTime)return false;
     steerPatrol(e,reachConvoyBerth(e.huntRole),e.huntFreight?310:325,dt);return true;
@@ -196,6 +208,7 @@ function moveHuntTraffic(e,dt){
 
 function updateHunt(dt){
   const s=p.mission.hunt;s.time+=dt;
+  if(brasswaterPatrol()&&updateBrasswater(s,dt))return;
   if(s.phase==='signal'){
     if(!s.waited&&(reachPatrol()?dist(flight.pos,watchPort().pos)>=5000:s.time>=7)){s.waited=true;huntCall('wait')}
     const fix=obj();if(s.time<15||dist(flight.pos,reachPatrol()&&fix?fix.pos:trackerFix())>650)return;
@@ -259,6 +272,9 @@ function huntLoss(e){
 
 function huntHint(){
   const phase=p.mission.hunt?.phase;
+  if(brasswaterPatrol()&&phase==='screen'){
+    const count=fieldGuards().length;return count+' picket'+(count===1?'':'s')+' remaining · protect the freighters';
+  }
   return {signal:'Follow the cargo tag into the Silverton field',trail:'Shadow the tagged freighter to its buyer · F4 holds formation',screen:'Engage the fighter screen · leave the freighters for the border watch',
     chase:'Pursue Ashby at cruise speed · a disruptor can stop his drive',reacquire:'Approach Ashby’s last tracker fix to retry the escape',
     duel:'Disable Ashby’s ship and recover the live pod'}[phase];

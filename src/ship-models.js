@@ -716,9 +716,35 @@
   }
   const memo=new Map();
   function cached(k,build){if(!memo.has(k))memo.set(k,build());return memo.get(k);}
+  // The registration band conforms to the bow plates of the active Lurcher mesh.
+  function cabinStripe(source){
+    const m=mesh(),{lo,hi}=contactTree(source);
+    const startZ=lo[2]+(hi[2]-lo[2])*.69,endZ=lo[2]+(hi[2]-lo[2])*.86;
+    const low=lo[1]+(hi[1]-lo[1])*.42,high=low+(hi[1]-lo[1])*.076;
+    function trim(points,axis,edge,sign){
+      const out=[];
+      for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length],da=(a[axis]-edge)*sign,db=(b[axis]-edge)*sign;
+        if(da>=0)out.push(a);
+        if((da>0&&db<0)||(da<0&&db>0))out.push(between(a,b,da/(da-db)));
+      }
+      return out;
+    }
+    for(let i=0;i<source.p.length;i+=9){
+      const a=Array.from(source.p.slice(i,i+3)),b=Array.from(source.p.slice(i+3,i+6)),c=Array.from(source.p.slice(i+6,i+9));
+      const normal=unit(cross(sub(b,a),sub(c,a)));
+      if(Math.abs(normal[0])<.30)continue;
+      let panel=trim([a,b,c],2,startZ,1);panel=trim(panel,2,endZ,-1);
+      panel=trim(panel,1,low,1);panel=trim(panel,1,high,-1);
+      if(panel.length<3)continue;
+      const lift=mul(normal,.0025);
+      cap(m,panel.map(v=>add(v,lift)),Math.floor(i/9)%4===0?'#e2d9b9':'#d6cbaa',.11);
+    }
+    return m;
+  }
   function ship(kind=0,factionColor) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false)=>cached('r'+seed+(ice?'i':''),()=>rock(seed,ice)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false)=>cached('r'+seed+(ice?'i':''),()=>rock(seed,ice)),buoy:()=>cached('buoy',buoy)});
 })();
