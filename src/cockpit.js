@@ -214,7 +214,7 @@ function installDeck(){
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
  const deck={stage,center,port,starboard,rail,throttle,lamps,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
- for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail]]){
+ for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
   (host.querySelector('.deck-scroll')||host).appendChild(node);
@@ -275,11 +275,27 @@ function coatedCanopy(im,fit){
  cachedCanopy={fit,image:im,plate};return plate;
 }
 function paintPilot(w,h){
- const f=flight;if(f.view!=='cockpit'||keys.has('KeyV')){leaveDeck();return}
+ const f=flight;if(f.view!=='cockpit'||lookingBack()){leaveDeck();return}
  const hull=ship(),fit=cockpitFit(hull),im=Art.image(fit.path);
  if(!im){leaveDeck();return}
- const g=pen,roll=(f.controlBank||0)*.023,width=w*fit.zoom,height=width/clamp(w/h,1.48,2.05);
- const left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ const g=pen,roll=(f.controlBank||0)*.023;
+ const aspect=clamp(w/h,1.48,2.05);
+ let width=Math.max(w,h*aspect)*fit.zoom,height=width/aspect;
+ let left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ // Lean toward the instrument while keeping its painted bezel and hit targets
+ // in the same projection. Leave the upper windshield visible in combat.
+ const now=Date.now(),elapsed=Math.min(.15,(now-(f.consoleFrame||now))/1000);
+ f.consoleFrame=now;
+ f.consoleLean=(f.consoleLean||0)+((f.consolePage&&mode==='flight'&&!flightBroadcastName()?1:0)-(f.consoleLean||0))*(1-Math.exp(-elapsed*12));
+ if(f.consoleLean>.001){
+  const corners=flightDecks[fit.frame].center,x=corners.map(q=>q[0]/700),y=corners.map(q=>q[1]/394);
+  const dx=Math.max(...x)-Math.min(...x),dy=Math.max(...y)-Math.min(...y);
+  const zoom=Math.min(2.8,(w<h?.95:.84)*w/(width*dx),.45*h/(height*dy));
+  const t=f.consoleLean;left+=(-width*zoom*(Math.min(...x)+dx/2)-left)*t;
+  const instrumentTop=(w<h?.30:.255)*h-height*zoom*(Math.min(...y)+dy/2);
+  top+=(Math.max(instrumentTop,h*.5-height*zoom)-top)*t;
+  width*=1+(zoom-1)*t;height*=1+(zoom-1)*t;
+ }
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
  g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);

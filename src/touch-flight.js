@@ -52,11 +52,12 @@ function touchControls(){
   button('Center','tiltcenter','smallBtn','Recenter tilt steering',true)+'</div>';
 }
 function updateTouchControls(){
- const toggle=ui.querySelector('[data-action="tilthelm"]'),center=ui.querySelector('[data-action="tiltcenter"]');
- if(!toggle||!center)return;
  const mode=motionHelm.mode;
- toggle.textContent=({off:'Tilt off',requesting:'Requesting',waiting:'Hold steady',on:'Tilt on'})[mode];
- toggle.setAttribute('aria-pressed',String(mode==='on'));toggle.disabled=mode==='requesting';center.disabled=mode!=='on';
+ for(const toggle of ui.querySelectorAll('[data-action="tilthelm"]')){
+  toggle.textContent=({off:'Tilt off',requesting:'Requesting',waiting:'Hold steady',on:'Tilt on'})[mode];
+  toggle.setAttribute('aria-pressed',String(mode==='on'));toggle.disabled=mode==='requesting';
+ }
+ for(const center of ui.querySelectorAll('[data-action="tiltcenter"]'))center.disabled=mode!=='on';
 }
 // Read the same alpha cutout as the cockpit plate. Hull metal and bezels
 // can receive a steering drag, but only visible space receives a trigger tap.

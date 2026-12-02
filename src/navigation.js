@@ -168,7 +168,7 @@ function drawLead(w,h,g=pen){
  }
  g.restore();
 }
-function pickUnderPointer(){let u=(mouse.x+1)/2,v=(mouse.y+1)/2,best=null,score=Infinity;
+function pickUnderPointer(u=(mouse.x+1)/2,v=(mouse.y+1)/2){let best=null,score=Infinity;
  for(let e of world){if(!sensorVisible(e))continue;const q=renderer.project(e.pos);if(q.z<1)continue;const w=overlay.clientWidth,h=overlay.clientHeight,rad=clamp(e.r*h/(renderer.lens[1]*q.z*2),10,55),d=Math.hypot((q.x-u)*w,(q.y-v)*h);if(d<=rad+12&&d<score){best=e;score=d}}
  if(best){focusId=best.id;flight.auto=null;sound('select');notify(best.name,1000)}}
 function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotion,canvas=c.el;if(!canvas.isConnected)return;c.t+=dt;let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,1.4);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=w*d;canvas.height=h*d}const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let t=c.t;const bar=lastPortTab==='bar';for(let i=0;i<(bar?2:4);i++){let period=18+i*8,ph=(t/period+c.seed+i*.239)%1,dir=i%2===0?1:-1,size=w*(bar?.024:.039)*(1+.37*(i%3)),x=dir===1?(-.08+ph*1.2)*w:(1.12-ph*1.2)*w,y=(bar?.25:.24)*h+(i%3)*.066*h+Math.sin(ph*6+i)*h*.016;let a=Art.image('art/traffic-'+(i%2?'tug':'shuttle')+'.webp');if(!a)continue;g.save();g.globalAlpha=.72;g.translate(x,y);g.scale(dir,1);g.drawImage(a,-size/2,-size*a.height/a.width/2,size,size*a.height/a.width);g.globalCompositeOperation='screen';const sz=5+size*.14;g.drawImage(Art.glow('#8fd5ff'),-size*.49-sz/2,-sz/2,sz,sz);g.restore()}
@@ -179,6 +179,10 @@ function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=
 function aimAt(frame,spec,origin){
  const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
+ if(!touchShot&&(flight.consoleSight||center&&flight.consoleLean>.001&&flight.view==='cockpit'&&!lookingBack())){
+  const sight=flight.consoleSight&&look?.z>0?look:frame.project(forwardPoint(spec.range||800));
+  if(sight.z>0){x=sight.x*2-1;y=sight.y*2-1}
+ }
  const r=.057*(stick.active?1.55:1);let assist=false;if(look&&look.z>2&&look.z<spec.range&&prefs.assist&&Math.hypot((look.x*2-1-x)*l[0]/l[1],look.y*2-1-y)<r){x=look.x*2-1;y=look.y*2-1;assist=true}
  const ray=V.unit(V.add(b[2],V.add(V.mul(b[0],x*l[0]),V.mul(b[1],-y*l[1]))));const z=near&&near.z>10&&near.z<spec.range&&(Math.hypot((near.x*2-1-x)*l[0]/l[1],near.y*2-1-y)<.45||assist)?(look?.z||near.z):spec.range||800;
  const hit=V.add(frame.cam.eye,V.mul(ray,z/Math.max(.05,V.dot(ray,b[2]))));return {hit,x:(x+1)/2,y:(y+1)/2,assist}

@@ -63,7 +63,7 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
 }
 
 function drawFlightInstruments(w,h,g=pen){
- if(keys.has('KeyV')||w<720)return;
+ if(lookingBack()||w<720)return;
  const f=flight,cx=w/2,heading=((f.yaw*180/Math.PI)%360+360)%360,top=f.view==='cockpit'?Math.max(76,h*.19):76,span=Math.min(w*.22,260);
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='10px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(cx-span,top);g.lineTo(cx+span,top);g.stroke();

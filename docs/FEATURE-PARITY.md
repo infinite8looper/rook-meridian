@@ -33,11 +33,22 @@ The throttle lever and three indicator lamps accept direct touch and mouse input
 
 Tilt steering now reads accelerometer data after a pilot opts in. Center resets the neutral angle. Turning the phone or resuming after a gap in readings establishes a new neutral. Touch steering works independently. Windshield taps queue a shot while the barrel traverses. A second finger can fire during a steering drag. Browser checks exercised both WebGL and Canvas at 844 × 390 with injected motion readings.
 
-The remaining checks and control work follow.
+The center display and chase HUD both provide these flight controls.
+
+| Instrument | Pilot actions |
+| --- | --- |
+| Helm | Set throttle, boost, reverse, cut engines, strafe, ascend, descend, engage cruise or return to manual flight. Touch devices also offer tilt and recentering. |
+| Combat | Fire the armed bank, launch a secondary weapon, release a mine or decoy, deploy a battery or nanobots, select the nearest hostile, and operate the turret camera on equipped hulls. |
+| Nav | Select the contact under the nose, cycle contacts, select the mission objective, approach, dock, form up, interact, scan, hail or tractor one or all items. |
+| Ship | Open contacts, map, cargo, pilot log, manual or pause. Change cockpit or chase view, look aft or toggle mouse flight. |
+| Mounts | Arm or place individual guns on standby. Tap a mount to fire once, or hold it for repeated fire. |
+
+The combat console reports remaining stores and socket arming. Maneuver lamps track autopilot state and destination eligibility. The normal survey contract paid out after a touch-only acceptance, launch, scan and return to port in landscape Chrome emulation.
+
+Remaining mobile checks follow.
 
 - Tune the motion dead zone, sensitivity and neutral calibration with physical phones in hand.
 - Exercise the full HUD on physical touch screens, including simultaneous steering and firing, without stray shots from operating instruments.
-- Inventory every game action against a reachable physical HUD control. Include throttle and flight modes, individual weapons and banks, secondary weapons, countermeasures, repairs, targeting and scanning, tractor beams, navigation, docking, communications, views and menus. Put less frequent commands on touch-operated instrument pages. Keep equivalent controls reachable in chase view.
 - Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
 - Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
 

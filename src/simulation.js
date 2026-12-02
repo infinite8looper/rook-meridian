@@ -642,7 +642,7 @@ function updateFlight(dt){
  if(prefs.invert)pitchInput=-pitchInput;
  const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
  f.throttle=clamp(f.throttle+throttleDelta*dt*.65,0,1);
- let strafe=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0)+stick.strafe,lift=(keys.has('KeyI')?1:0)-(keys.has('KeyK')?1:0)+stick.lift;
+ let strafe=(pilotHeld('KeyD')?1:0)-(pilotHeld('KeyA')?1:0)+stick.strafe,lift=(pilotHeld('KeyI')?1:0)-(pilotHeld('KeyK')?1:0)+stick.lift;
  if(f.engineKill&&(Math.abs(throttleDelta)>.001||Math.abs(strafe)>.001||Math.abs(lift)>.001))f.engineKill=false;
  let auto=getE(f.auto),desiredSpeed=f.throttle*model.speed*(1+p.up.drive*.13);
  if(f.auto&&!auto)f.auto=null;
@@ -663,19 +663,20 @@ function updateFlight(dt){
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,!avoid&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'));
   if(!stationary&&f.autoMode!=='formation'&&!avoid&&d<(port?48:fieldRange(auto))&&['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind)){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
- const boosting=(keys.has('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost)&&f.thruster>1&&!auto&&!f.cruise;
+ const boosting=(pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost)&&f.thruster>1&&!auto&&!f.cruise;
  f.boost=boosting;f.thruster=clamp(f.thruster+dt*(boosting?-hardwareSpec('thruster').drain:hardwareSpec('thruster').recharge),0,100);if(boosting)desiredSpeed=Math.max(230,model.speed*2.65*(1+p.up.drive*.1))*hardwareSpec('thruster').speed;
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
  const b=f.direction;
  let wish=V.add(V.mul(b[2],desiredSpeed),V.add(V.mul(b[0],strafe*67),V.mul(b[1],lift*64)));
- if(keys.has('KeyX'))wish=V.mul(b[2],-45);
- if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
+ if(pilotHeld('KeyX'))wish=V.mul(b[2],-45);
+ if(!f.engineKill||auto||boosting||pilotHeld('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
  if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
+ fireConsoleTriggers();
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}

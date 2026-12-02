@@ -3324,3 +3324,27 @@ test('a windshield tap waits for the fitted gun to slew and fires once at the ta
   const bolt=bolts[0];`);
  assert.ok(run('slewing&&!touchShot&&bolts.length===1&&bolt.vel[0]>0&&bolt.vel[1]>0'));
 });
+
+test('separate fingers can hold boost and lift while a keyboard thruster stays active',()=>{
+ const run=game();
+ run("flight.consolePage='Helm';keys.add('KeyD');beginConsoleHold(2,'Tab');beginConsoleHold(3,'KeyI');updateFlight(1/60)");
+ assert.ok(run("flight.boost&&pilotHeld('KeyI')&&pilotHeld('KeyD')"));
+ run('consoleHolds.delete(2);updateFlight(1/60)');
+ assert.ok(run("!flight.boost&&pilotHeld('KeyI')&&pilotHeld('KeyD')"));
+ run('releaseInputs()');
+ assert.ok(run("!pilotHeld('KeyI')&&!pilotHeld('KeyD')&&!consoleHolds.size"));
+});
+
+test('a tapped individual console trigger fires once with its socket on standby',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.throttle=0;
+ flight.consolePage='Mounts';toggleWeapon('0');beginConsoleHold(12,'mount/0');consoleHolds.delete(12);
+ for(let i=0;i<90;i++){simTime+=1/120;updateFlight(1/120)}`);
+ assert.ok(run("!weaponEnabled('0')&&!consoleShots.size&&bolts.length===1"));
+});
+
+test('the instrument view places the forward gun line inside the upper windshield',()=>{
+ const run=game();run(`flight.view='cockpit';flight.yaw=.8;flight.pitch=.25;flight.roll=.3;
+ flight.consoleLean=1;const cam=chaseCam(1/60),nose=V.basis(flight.yaw,flight.pitch,flight.roll)[2],
+ y=.5-.5*V.dot(nose,cam.basis[1])/(V.dot(nose,cam.basis[2])*Math.tan(cam.fov/2));`);
+ assert.ok(run('y>.15&&y<.23&&Math.abs(V.dot(cam.basis[1],cam.basis[2]))<1e-10'));
+});

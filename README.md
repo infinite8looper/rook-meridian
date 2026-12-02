@@ -45,9 +45,15 @@ In the cockpit, drag the throttle grip to set thrust. Tap the green navigation l
 
 ## Flying on a phone
 
-Turn the phone sideways and open the cockpit’s **Ship** display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center** to reset that angle. **Tilt on** switches back to drag steering.
+Open **Controls → Helm** on the center cockpit display. Landscape gives you a wider view through the windshield. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
 
-Tap a point on the windshield to fire there. In touch steering, drag to turn and tap with a second finger to fire while turning. In chase view, tap the space around your ship. The throttle and cockpit lamps accept touch independently. Tilt and touch have been exercised in browser emulation. Physical iOS and Android playthroughs and the remaining keyboard-only flight commands are tracked in the [mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls).
+Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.
+
+The other console pages stay within reach in both views. **Helm** has throttle, boost, reverse and maneuvering thrusters. **Nav** has targeting, scanning, hailing, tractor beams, formation and docking. **Ship** opens the map, contacts, cargo and log, and switches camera views. **Close** returns the center display to its instruments.
+
+![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](docs/screenshots/mobile-combat-console.webp)
+
+Chrome phone emulation covered a survey contract from dispatch through docking and payment. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
 

@@ -146,3 +146,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(prefers-reduced-motion:reduce){#ui.flight .deck-keys .maneuvers button:before{transition:none}}
 
 .wager-windows{display:flex;flex-wrap:wrap;gap:.5rem;align-self:center;padding:.6rem;background:#09141ddd;border-top:1px solid #aa986b}
+
+/* One multifunction panel moves into the cockpit's center glass when seated. */
+#ui.flight>.flight-console{pointer-events:auto;position:absolute;right:max(15px,env(safe-area-inset-right));top:20%;z-index:3}
+.flight-console{pointer-events:auto;touch-action:manipulation;color:#c3d6d1;font:600 15px var(--mono)}
+.flight-console button{min-width:0;min-height:0;white-space:normal;font:inherit;color:inherit;background:#112526;border:1px solid #3f5b58;border-radius:2px;padding:4px 5px;line-height:1.12;touch-action:manipulation}
+.flight-console button:is(:active,[aria-pressed=true]){color:#f8ddaa;background:#354039;border-color:#bf9c60}
+.flight-console .console-open{letter-spacing:.04em;text-transform:uppercase}
+#ui.flight>.flight-console[data-open=true]{width:min(460px,94vw);max-height:68vh;background:#07191cef;border:1px solid #50716d;padding:5px;box-shadow:0 5px 20px #0008}
+.deck-center .flight-console{position:absolute;right:4px;bottom:3px;z-index:2}
+.deck-center .flight-console[data-open=true]{inset:0;padding:5px;background:linear-gradient(150deg,#11292b,#071719);display:flex;flex-direction:column}
+.flight-console nav{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-bottom:4px}
+.flight-console nav button{padding:5px 1px;font-size:14px}
+.flight-console .console-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:auto;touch-action:pan-y;align-content:start;max-height:52vh}
+.deck-center .console-grid{flex:1;min-height:0;max-height:none}
+.console-grid>button,.console-mount button{min-height:36px}
+.console-grid button[data-stock]::after{content:' ×' attr(data-stock);color:#e9c887}
+.console-grid [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
+.console-power,.console-mount{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px}
+.console-power input{flex:1;min-width:0;accent-color:#a8d5cb}
+.console-power output{width:4em;text-align:right}
+.console-mount span{flex:1}
+.console-mount button{min-width:62px}
+#ui.flight.approaching .flight-console,#ui.flight[data-broadcast=true] .flight-console{display:none}
+
+/* Clip the off-screen side instruments at the viewport during a seat change. */
+#ui.flight{overflow:clip}
+@media(pointer:coarse){
+ .deck-center .console-open{font-size:24px;padding:6px 14px}
+}
+@media(orientation:portrait){
+ .deck-center .flight-console[data-open=false]{right:50%;transform:translateX(50%)}
+}

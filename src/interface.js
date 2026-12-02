@@ -197,6 +197,9 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
+ if(a==='console'){setConsolePage(k);return}
+ if(a==='flightcmd'){consoleCommand(k);return}
+ if(a==='flighthold'){return}
  if(a==='decklamp'){pressCockpitLamp(k);return}
  if(a==='deckpage'){deckPage(k);return}
  if(a==='archroute'){steerArchApproach();return}

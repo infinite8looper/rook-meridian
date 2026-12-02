@@ -1,0 +1,119 @@
+'use strict';
+
+// These switches operate the same commands as the pilot's keyboard. Momentary
+// controls retain each finger separately so releasing one leaves the others held.
+const consolePages={
+ Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
+ Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Turret view','KeyU']],
+ Nav:[['Sight contact','sight'],['Next contact','KeyT'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Tractor target','tractorone'],['Tractor all','KeyB']],
+ Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Mouse flight','Space'],['Pilot log','log'],['Flight manual','Slash'],['Pause','F1']],
+ Mounts:[]
+};
+const consoleHolds=new Map(),consoleShots=new Map();
+function releaseConsole(){consoleHolds.clear();consoleShots.clear();if(flight)flight.consoleSight=false}
+function consoleHeld(code){
+ for(const held of consoleHolds.values())if(held===code)return true;
+ return false;
+}
+function pilotHeld(code){return keys.has(code)||consoleHeld(code)}
+function lookingBack(){return keys.has('KeyV')||!!flight?.rearLook}
+function consoleControl(label,code,hold=false){
+ const kind=hold?'hold':'cmd';
+ return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';
+}
+function consoleMarkup(page){
+ if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
+ const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name)+'">'+name+'</button>').join('');
+ let controls='';
+ if(page==='Helm')controls='<label class="console-power">Throttle <input type="range" min="0" max="100" data-helm-throttle aria-label="Flight console throttle"><output></output></label>';
+ if(page==='Mounts'){
+  controls+=weaponMounts().map(m=>'<div class="console-mount"><span>'+esc(m.label+' · '+U.guns[m.index].name)+'</span>'+
+   consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
+ }else controls+=consolePages[page].map(args=>consoleControl(...args)).join('');
+ if(page==='Helm'&&navigator.maxTouchPoints>0)controls+=button('Tilt off','tilthelm')+button('Center tilt','tiltcenter');
+ return '<nav aria-label="Flight control pages">'+tabs+button('Close','console:close','console-close','Close flight controls')+'</nav><div class="console-grid">'+controls+'</div>';
+}
+function setConsolePage(page){
+ if(mode!=='flight'||page!=='close'&&!Object.hasOwn(consolePages,page))return;
+ releaseConsole();flight.consolePage=page==='close'?null:page;
+ updateFlightConsole();
+}
+function consoleCommand(code){
+ if(mode!=='flight')return;
+ if(code==='rear')flight.rearLook=!flight.rearLook;
+ else if(code==='sight'){const q=fireFrame().project(forwardPoint(gun().range||800));if(q.z>0)pickUnderPointer(q.x,q.y)}
+ else if(code==='manual')pilotCommand('manual');
+ else if(code==='log'||code==='cargo')openPage(code);
+ else if(code==='tractorone')collect(true);
+ else if(code.startsWith('bank/'))toggleWeapon(code.slice(5));
+ else if(Object.values(consolePages).some(rows=>rows.some(row=>row[1]===code&&!row[2])))keyFlight(code,{shiftKey:false});
+ updateFlightConsole();
+}
+function beginConsoleHold(id,code){
+ if(mode!=='flight'||!flight.consolePage)return;
+ consoleHolds.set(id,code);
+ if(code==='KeyJ'||code.startsWith('mount/')){
+  flight.consoleSight=true;consoleShots.set(code,simTime+.55);
+ }
+}
+function fireConsoleTriggers(){
+ for(const [code,until] of consoleShots){
+  const held=consoleHeld(code);
+  if(!held&&until<simTime){consoleShots.delete(code);continue}
+  const fired=firePrimary(code==='KeyJ'?null:code.slice(6),true);
+  if(fired){
+   if(held)consoleShots.set(code,-Infinity);
+   else consoleShots.delete(code);
+  }
+ }
+}
+function updateFlightConsole(){
+ const host=ui.querySelector('.flight-console');if(!host||!host.isConnected)return;
+ const page=flight.consolePage||'',signature=page==='Mounts'?page+weaponMounts().map(m=>m.key+'/'+m.index).join(','):page;
+ if(host._page!==signature){
+  host._page=signature;host.dataset.open=String(!!page);host.innerHTML=consoleMarkup(page);if(page==='Helm')updateTouchControls();
+ }
+ if(!page)return;
+ const throttle=host.querySelector('[data-helm-throttle]');
+ if(throttle){const percent=Math.round(flight.throttle*100);if(throttle.valueAsNumber!==percent)throttle.value=percent;throttle.nextElementSibling.textContent=percent+'%';throttle.disabled=!!(transit||warp||flight.sequence)}
+ const stocks={KeyQ:p.missiles,KeyH:p.mines,KeyY:p.cm,KeyF:p.bats,KeyG:p.bots};
+ const selected={KeyZ:flight.engineKill,KeyU:flight.view==='turret',rear:lookingBack()};
+ const maneuvers={manual:'manual',F2:'goto',F3:'dock',F4:'wing',KeyC:'cruise',Space:'mouse'};
+ const selection=target(),active=currentManeuver();
+ for(const control of host.querySelectorAll('.console-grid button[data-action^="flight"]')){
+  const [action,key]=control.dataset.action.split(':');
+  if(action==='flighthold')control.setAttribute('aria-pressed',String(consoleHeld(key)));
+  else if(key.startsWith('bank/')){
+   const armed=weaponEnabled(key.slice(5));control.setAttribute('aria-pressed',String(armed));control.textContent=armed?'Armed':'Standby';
+  }else if(Object.hasOwn(maneuvers,key)){
+   const state=pilotControlState(maneuvers[key],selection,active);
+   control.disabled=!state.available;control.setAttribute('aria-pressed',String(state.selected));
+  }else if(Object.hasOwn(selected,key))control.setAttribute('aria-pressed',String(!!selected[key]));
+  if(Object.hasOwn(stocks,key)){control.dataset.stock=String(stocks[key]);control.disabled=!stocks[key]}
+ }
+}
+ui.addEventListener('input',e=>{if(e.target.matches('[data-helm-throttle]'))setCockpitThrottle(e.target.valueAsNumber)});
+ui.addEventListener('pointerdown',e=>{
+ const key=e.target.closest('[data-action^="flighthold:"]');
+ if(!key||e.button!==0||mode!=='flight')return;
+ e.preventDefault();e.stopImmediatePropagation();AudioDeck.unlock();key.setPointerCapture(e.pointerId);
+ beginConsoleHold(e.pointerId,key.dataset.action.slice(11));updateFlightConsole();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])ui.addEventListener(type,e=>{
+ const code=consoleHolds.get(e.pointerId);
+ if(consoleHolds.delete(e.pointerId)){
+  if(type!=='pointerup'&&!consoleHeld(code))consoleShots.delete(code);
+  updateFlightConsole();
+ }
+});
+
+ui.addEventListener('keydown',e=>{
+ const control=e.target.closest('[data-action^="flighthold:"]');
+ if(!control||!['Enter','Space'].includes(e.code))return;
+ e.preventDefault();e.stopPropagation();
+ if(!e.repeat)beginConsoleHold(e.code,control.dataset.action.slice(11));
+});
+ui.addEventListener('keyup',e=>{
+ if(consoleHolds.delete(e.code)){e.preventDefault();e.stopPropagation();updateFlightConsole()}
+});
+ui.addEventListener('focusout',()=>{consoleHolds.delete('Enter');consoleHolds.delete('Space')});

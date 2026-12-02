@@ -4,6 +4,12 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 mobile flight console
+
+Open **Controls** on the cockpit’s center glass or in chase view. Helm, Combat, Nav, Ship and Mounts expose flight commands to touch. Opening the cockpit console moves the seat and sight together. In portrait the side instruments extend beyond the windshield edges, and the center console includes tilt and recentering.
+
+Chrome phone emulation flew the Signal drift survey from dispatch through launch, beacon scan, return and payment of 2,550 credits. The scan approach took 2.4 simulated seconds and the return took 7.7 seconds. Keep this contract on the distance and mission design audit. Combat checks covered the bank, individual standby gun, repair supply, rear view and thrust controls. Physical iOS and Android flight, motion permissions and control reach still need hands-on testing. [Control inventory](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+
 ## December 1 cockpit touch controls
 
 The painted throttle grip and three indicator lamps now operate in the same transformed coordinate system as the cockpit artwork. Chrome touch events exercised Go To, manual return, cruise charging, throttle takeover and caution acknowledgement across the courier, fighter, hauler and scout decks at 1440 × 900 and 844 × 390. The checks banked the cockpit and verified that tapping a control did not steer or fire. These checks used emulated touch. Tilt-to-steer and windshield tap-to-shoot now work in browser emulation. Both WebGL and Canvas flew a calibrated landscape turn, recentered the axes, fired a shot at a specific windshield position and fired with a second finger during a steering drag. The ship display provides the motion enable and recenter controls. More flight actions still need reachable instrument controls. Real phone flights remain open. [Mobile checklist](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
@@ -62,7 +68,7 @@ The next combat gaps are destructible fitted equipment, per-weapon NPC cooldowns
 4. Continue original systems and content coverage against the feature audit. Priorities include authored NPC tactics, full-shape collision and autopilot avoidance, hardpoints and moving equipment, broader jobs, ships, weapons, tractor/weapon beam variants, artifacts, economy and exploration. Multiplayer remains open.
 5. Continue station, planet and system variety, subtle live surfaces, exterior views consistent with each location, cinematic lighting, animation and sound. Listen through the prerecorded cast in context. Compare system and room scores, conflict entrances, weapons, engines, jumps, missiles and explosions at play volume. Retain the reported anatomy repairs in the visual review.
 6. Keep the README, controls, real screenshots, playable Pages deployment and reference media current with each accepted milestone.
-7. Build the mobile flight mode and make every gameplay function reachable through cockpit or chase HUD controls. Start with a control-by-control inventory, then integrate tilt steering, tap-to-shoot, multitouch and state-driven switches and lamps. Verify a full mission on real phones. [Mobile flight acceptance criteria](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+7. Verify the touch flight console, tilt calibration, tap-to-shoot, multitouch and state-driven switches and lamps on physical phones. Fly a complete mission on both platforms and extend the control inventory as gameplay changes. [Mobile flight acceptance criteria](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
 ## Resume
 
