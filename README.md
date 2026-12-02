@@ -41,6 +41,16 @@ In chase view, amber marks the active maneuver on the flight-mode strip. In the 
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
+In the cockpit, drag the throttle grip to set thrust. Tap the green navigation lamp to approach the selected contact or return to manual flight. The amber lamp engages or cancels cruise. The red lamp opens ship status and acknowledges a caution. An active fault keeps the lens lit.
+
+## Flying on a phone
+
+Turn the phone sideways and open the cockpit’s **Ship** display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center** to reset that angle. **Tilt on** switches back to drag steering.
+
+Tap a point on the windshield to fire there. In touch steering, drag to turn and tap with a second finger to fire while turning. In chase view, tap the space around your ship. The throttle and cockpit lamps accept touch independently. Tilt and touch have been exercised in browser emulation. Physical iOS and Android playthroughs and the remaining keyboard-only flight commands are tracked in the [mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls).
+
+![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](docs/screenshots/mobile-flight-helm.webp)
+
 ## Surviving a firefight
 
 Open **Weapons** to see which turrets can bear on the reticle. **HULL MASK** means part of your ship blocks the shot. **OUT OF ARC** means the mount cannot turn that far. Roll the ship or change your aim to clear the barrel. Each row lists the numpad key for firing that weapon on its own, including a gun you’ve put on standby. Zero fires hardpoint ten.

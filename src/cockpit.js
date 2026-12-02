@@ -134,6 +134,25 @@ function cockpitConsole(g,hull,fit){
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
  deckText(g,Math.round(f.energy)+'%  CAP',352,114,9,muted,'right');g.restore();
 }
+function cockpitLamps(){
+ const caution=flight.energy<20||p.shield<.25*maxShield();
+ if(!caution)flight.cautionAcknowledged=false;
+ return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution];
+}
+function setCockpitThrottle(percent){
+ if(mode!=='flight'||transit||warp||flight.sequence||!Number.isFinite(percent))return;
+ if(flight.auto!=null||flight.cruise||flight.charge)manualFlight();
+ flight.engineKill=false;flight.throttle=clamp(percent/100,0,1);
+}
+function pressCockpitLamp(id){
+ if(mode!=='flight')return;
+ if(id==='nav')pilotCommand(currentManeuver()==='manual'?'goto':'manual');
+ if(id==='drive')pilotCommand('cruise');
+ if(id==='caution'){
+  const caution=cockpitLamps()[2];flight.cautionAcknowledged=caution;
+  deckPage('ship');notify(caution?'Caution acknowledged · '+(p.shield<.25*maxShield()?'Shields low':'Weapon charge low'):'Ship status');
+ }
+}
 function cockpitHardware(g,fit){
  const frame=flightDecks[fit.frame],f=flight;
  const [lx,ly]=frame.lever;
@@ -142,7 +161,7 @@ function cockpitHardware(g,fit){
  g.fillStyle=rail;g.fillRect(-6,-18,12,39);g.fillStyle='#b2a793';
  for(let i=0;i<6;i++)g.fillRect(8,-16+i*7,i%5===0?5:3,1);
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
- const lights=[!!(f.auto||transit||f.sequence),f.boost||f.cruise||f.charge>0,f.energy<20||p.shield<.25*maxShield()];
+ const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of frame.lamps.entries()){
   const color=['#8af6cf','#ffc67b','#ff7354'][i],lit=lights[i];
@@ -150,7 +169,7 @@ function cockpitHardware(g,fit){
   const lens=g.createRadialGradient(x-1,y-1,0,x,y,4.1);
   lens.addColorStop(0,lit?'#e9f5db':'#525951');lens.addColorStop(.38,lit?color:'#39433b');lens.addColorStop(1,lit?'#5b5741':'#171e1c');
   g.fillStyle=lens;g.beginPath();g.arc(x,y,3.9,0,Math.PI*2);g.fill();
-  if(lit){g.globalAlpha=i===2?.50+.24*Math.cos(simTime*7):.43;g.drawImage(Art.glow(color),x-10,y-10,20,20);g.globalAlpha=1}
+  if(lit){g.globalAlpha=i===2&&!f.cautionAcknowledged?.50+.24*Math.cos(simTime*7):.43;g.drawImage(Art.glow(color),x-10,y-10,20,20);g.globalAlpha=1}
   g.strokeStyle='#ddd6bc';g.beginPath();
   if(i===0){g.moveTo(x-10,y+2);g.lineTo(x-8,y-2);g.lineTo(x-6,y+2);g.lineTo(x-8,y+1);g.closePath()}
   if(i===1){g.moveTo(x-11,y+2);g.lineTo(x-8,y-2);g.moveTo(x-8,y+2);g.lineTo(x-5,y-2)}
@@ -183,10 +202,18 @@ function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';
  stage.innerHTML=panelMarkup('port',[['ship','Ship'],['orders','Orders']])+panelMarkup('starboard',[['target','Target'],['weapons','Weapons']])+
   '<section class="deck-center"><canvas width="720" height="240" aria-label="Flight instruments"></canvas><div class="deck-radio"></div><div class="deck-notice"></div></section><div class="deck-keys"></div>';
+ const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';
+ throttle.className='deck-throttle';throttle.title='Throttle';throttle.setAttribute('aria-label','Engine throttle');
+ throttle.addEventListener('input',()=>setCockpitThrottle(throttle.valueAsNumber));stage.appendChild(throttle);
+ const lamps=['nav','drive','caution'].map((id,i)=>{
+  const lamp=document.createElement('button');lamp.type='button';lamp.dataset.action='decklamp:'+id;lamp.className='deck-lamp';
+  lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution'][i];
+  lamp.setAttribute('aria-label',lamp.title);stage.appendChild(lamp);return lamp;
+ });
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
@@ -215,10 +242,22 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
    const points=quad.map(([x,y])=>[x*1000,y*600]);
    deck[key].style.transform='matrix3d('+deckProjection(points,...logical).join(',')+')';
   }
+  const frame=flightDecks[fit.frame];
+  deck.throttle.style.left=frame.lever[0]*100+'%';deck.throttle.style.top=frame.lever[1]*100+'%';
+  deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
+  frame.lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
   deck.fit=fit;deck.stage.dataset.frame=fit.frame;deck.stage.dataset.switch=fit.switchType;deck.stage.style.setProperty('--deck-ink',fit.accent);
   deckPage(deck.pages.port);deckPage(deck.pages.starboard);
  }
  deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
+ const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
+ deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);
+ const active=currentManeuver(),selection=target(),lights=cockpitLamps();
+ for(let i=0;i<deck.lamps.length;i++){
+  const lamp=deck.lamps[i],command=i===1?'cruise':active==='manual'?'goto':'manual';
+  lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;
+  if(i<2)lamp.setAttribute('aria-pressed',String(lights[i]));
+ }
  const notice=flight.deckNotice,visible=notice&&Date.now()<notice.until&&!radio?.time;
  const text=visible?notice.text:'';if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const g=deck.canvas.getContext('2d');g.setTransform(2,0,0,2,0,0);cockpitConsole(g,ship(),fit);

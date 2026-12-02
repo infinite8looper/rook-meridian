@@ -177,7 +177,7 @@ function animatePort(dt){if(mode!=='station'||!portMotion)return;let c=portMotio
 }
 function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=='station')return;let c=document.createElement('canvas');c.id='portTraffic';backdrop.appendChild(c);portMotion={el:c,t:0,seed:(hash(p.port)%103)/103}}
 function aimAt(frame,spec,origin){
- const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
+ const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
  const r=.057*(stick.active?1.55:1);let assist=false;if(look&&look.z>2&&look.z<spec.range&&prefs.assist&&Math.hypot((look.x*2-1-x)*l[0]/l[1],look.y*2-1-y)<r){x=look.x*2-1;y=look.y*2-1;assist=true}
  const ray=V.unit(V.add(b[2],V.add(V.mul(b[0],x*l[0]),V.mul(b[1],-y*l[1]))));const z=near&&near.z>10&&near.z<spec.range&&(Math.hypot((near.x*2-1-x)*l[0]/l[1],near.y*2-1-y)<.45||assist)?(look?.z||near.z):spec.range||800;

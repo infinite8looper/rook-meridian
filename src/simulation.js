@@ -558,15 +558,15 @@ function collect(selectedOnly=false){if(mode!=='flight'||warp||transit){notify('
 function launchBolt(pos,vel,opt){bolts.push(Object.assign({pos:pos.slice(),vel:vel.slice(),age:0,ttl:2,missileModel:!!opt.track,missileKind:opt.disrupt?'disruptor':'missile',damage:12,col:'#8be9ff',radius:1.5,who:'player',track:0},opt))}
 function burst(pos,color,n=16,force=53){for(let i=0;i<n;i++){let v=V.unit([Math.random()-.5,Math.random()-.5,Math.random()-.5]);debris.push({pos:pos.slice(),vel:V.mul(v,force*(.2+Math.random())),age:0,ttl:.26+Math.random()*.58,col:color,size:2+Math.random()*5})}}
 function weaponArcAllows(axis,turret,slot,basis=flight.direction){return turret?V.dot(axis,basis[1])*(slot%2?-1:1)>=-.06:V.dot(axis,basis[2])>=.5}
-function firePrimary(singleMount=null){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame();const firedSounds=new Set();
+function firePrimary(singleMount=null,settled=false){if(flight.cruise||flight.charge>0||warp||transit)return;const timers=flight.gunTimers||(flight.gunTimers=[]),frame=fireFrame();const firedSounds=new Set();
  const banks=[{items:p.mounts||[p.gun],turret:false},{items:p.turretMounts||[],turret:true}];
  for(const {items,turret} of banks){if(!turret&&flight.view==='turret')continue;for(let i=0;i<items.length;i++){const g=U.guns[items[i]],key=turret?'t'+i:i;if(!g||!!g.turret!==turret||g.tier>ship().weaponClass||i>=(turret?ship().turrets:ship().mounts)||(singleMount===null?!weaponEnabled(key):String(key)!==singleMount)||(timers[key]||0)>simTime||flight.energy<g.energy)continue;
  const mountPose=playerMountPose(i,turret,g),origin=mountPose.muzzle;
- const solution=aimAt(frame,g,origin),desired=V.unit(V.sub(solution.hit,origin)),axis=mountPose.axis;if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
+ const solution=aimAt(frame,g,origin),desired=V.unit(V.sub(solution.hit,origin)),axis=mountPose.axis;if(settled&&V.dot(desired,axis)<.99996)continue;if(!weaponArcAllows(desired,turret,i,mountPose.socketBasis)||!weaponArcAllows(axis,turret,i,mountPose.socketBasis))continue;
  if(turret&&(turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(axis,flight.direction))||turretHullMask(ship().model,i,pilotHullScale,localWeaponAxis(desired,flight.direction))))continue;
  markMountFired(flight,key);flight.energy-=g.energy;timers[key]=simTime+1/g.rate;const speed=g.projectileSpeed||600;
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0]);else launchBolt(origin,V.mul(axis,speed),{ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
- if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}}
+ if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
  const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity();flight.rackShot={slot,time:simTime,secondary:p.secondary};flight.rackNext=(slot+1)%missileRackCapacity();p.missiles--;wagerWeaponDischarge();flight.missileCD=1.4;const speed=secondarySpeed(spec),seekerAngle=spec.kind==='torpedo'?60:spec.kind==='missile'?85:120;launchBolt(launchPosition,V.mul(flight.direction[2],speed),{missileModel:true,missileKind:spec.kind,ttl:Math.max(6.5,launcherLockRange/speed+.25),col:'#ffa664',radius:3.6,damage:spec.damage,weaponKind:'explosive',track:spec.tracking,lock:t.id,speed,seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'});sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})}
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+max*.65);if(!hull)p.shieldRecovery=0;sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
@@ -636,8 +636,9 @@ function updateFlight(dt){
  if(f.charge>0){f.charge-=dt;if(f.charge<=0){f.cruise=true;f.charge=0}}
  let yawInput=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)+stick.x;
  let pitchInput=(keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0)-stick.y;
+ if(tiltActive()){yawInput+=motionHelm.yaw;pitchInput+=motionHelm.pitch}
  if(f.view==='turret'&&mouse.inside){f.turretYaw=(f.turretYaw||0)+mouse.x*dt*1.8;f.turretPitch=clamp((f.turretPitch||0)-mouse.y*dt*1.4,-1.3,1.3)}
- if(f.view!=='turret'&&(f.mouseFlight||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
+ if(f.view!=='turret'&&(f.mouseFlight&&!wasTouchAim||mouse.steer)&&mouse.inside&&!stick.active){const curve=a=>Math.sign(a)*Math.pow(Math.max(0,(Math.abs(a)-.055)/.945),1.2);yawInput+=curve(mouse.x)*1.25;pitchInput-=curve(mouse.y)*1.25}
  if(prefs.invert)pitchInput=-pitchInput;
  const throttleDelta=(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0)+(stick.throttle||0);
  f.throttle=clamp(f.throttle+throttleDelta*dt*.65,0,1);
@@ -673,6 +674,7 @@ function updateFlight(dt){
  if(!f.engineKill||auto||boosting||keys.has('KeyX'))f.vel=V.mix(f.vel,wish,1-Math.exp(-dt*(f.cruise?1.7:2.4)));
  const oldPosition=f.pos;f.pos=V.add(f.pos,V.mul(f.vel,dt));sweepFlightSolids(oldPosition,f.pos,dt);sweepLairHull(oldPosition,f.pos);if(step()?.sphere&&p.system===p.mission.system)sweepSphereFlight(oldPosition);updateEnvironment(dt);updateDiscoveries();if(mode!=='flight')return;f.speed=V.len(f.vel);f.energy=clamp(f.energy+dt*(13+4*p.up.reactor),0,100);
  updateShieldRecovery(dt);updatePlayerEquipment(dt);
+ if(touchShot&&(simTime>=touchShot.expires||firePrimary(null,true)))touchShot=null;
  if(firePressed||mouse.fire||keys.has('KeyJ')||stick.fire)firePrimary();
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;

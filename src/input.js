@@ -31,19 +31,33 @@ function readFlightButtons(buttons){
  if(mouse.steer&&!wasSteering)pickUnderPointer();
 }
 function resetFlightPointer(keepPress=false){
- if(!keepPress)mouse.firePressed=false;
+ if(!keepPress){
+  mouse.firePressed=false;touchShot=null;
+  const other=secondTouch?.id;secondTouch=null;
+  if(other!=null&&ui.hasPointerCapture(other))ui.releasePointerCapture(other);
+ }
+ touchPress=null;
  const id=flightPointer;flightPointer=null;mousePointer=false;mouse.steer=false;mouse.fire=false;
  if(id!==null&&ui.hasPointerCapture(id))ui.releasePointerCapture(id);
 }
 ui.addEventListener('pointerdown',e=>{
  AudioDeck.unlock();
- if(mode!=='flight'||flightPointer!==null||!(e.buttons&3))return;
+ if(mode!=='flight'||!(e.buttons&3))return;
  if(e.button!==2&&e.target.closest(flightControl))return;
+ if(e.pointerType==='touch'&&e.target.closest('.deck-terminal,.deck-center,.deck-keys,.gear,.targetpanel,.hudtop,.tele,.obj,.maneuvers,.touch-helm,.comms,.flight-broadcast'))return;
+ if(flightPointer!==null){
+  if(e.pointerType==='touch'&&touchPress&&!secondTouch&&windshieldAt(e)){
+   e.preventDefault();secondTouch={id:e.pointerId,x:e.clientX,y:e.clientY,tap:true};ui.setPointerCapture(e.pointerId);
+  }
+  return;
+ }
  mousePointer=e.pointerType==='mouse';
  // Keep native mouse button transitions available during a captured drag.
  if(!mousePointer)e.preventDefault();
  flightPointer=e.pointerId;ui.setPointerCapture(e.pointerId);stick.active=false;
- pointFlightMouse(e);readFlightButtons(e.buttons);
+ pointFlightMouse(e);wasTouchAim=e.pointerType==='touch';touchShot=null;
+ if(wasTouchAim){touchPress={x:e.clientX,y:e.clientY,tap:windshieldAt(e),drag:false};return}
+ readFlightButtons(e.buttons);
 });
 for(const event of ['mousedown','mouseup'])addEventListener(event,e=>{
  if(mode!=='flight'||!mousePointer)return;
@@ -52,27 +66,40 @@ for(const event of ['mousedown','mouseup'])addEventListener(event,e=>{
 });
 addEventListener('pointermove',e=>{
  if(mode!=='flight')return;
+ if(e.pointerId===secondTouch?.id){
+  if(Math.hypot(e.clientX-secondTouch.x,e.clientY-secondTouch.y)>9)secondTouch.tap=false;
+  return;
+ }
  if(flightPointer!==null){
   if(flightPointer!==e.pointerId)return;
   if(mousePointer&&!(e.buttons&3)){resetFlightPointer(true);return;}
   pointFlightMouse(e);
   // A chord change is a pointermove until the last physical button is up.
-  readFlightButtons(e.buttons);
+  if(touchPress){
+   if(Math.hypot(e.clientX-touchPress.x,e.clientY-touchPress.y)>9){touchPress.drag=true;touchPress.tap=false}
+   mouse.steer=touchPress.drag&&!tiltActive();
+  }else readFlightButtons(e.buttons);
  }else{
   if(e.pointerType==='touch'||!ui.contains(e.target))return;
-  pointFlightMouse(e);
+  wasTouchAim=false;pointFlightMouse(e);
  }
  if(e.movementX*e.movementX+e.movementY*e.movementY>9)stick.active=false;
 });
-ui.addEventListener('pointerleave',()=>{if(flightPointer===null){mouse.inside=false;mouse.x=mouse.y=0;}});
+ui.addEventListener('pointerleave',()=>{if(flightPointer===null&&!touchShot){mouse.inside=false;mouse.x=mouse.y=0;}});
 addEventListener('pointerup',e=>{
+ if(e.pointerId===secondTouch?.id){
+  if(secondTouch.tap&&windshieldAt(e))queueTouchShot(e);
+  secondTouch=null;return;
+ }
  if(e.pointerId!==flightPointer)return;
+ if(touchPress?.tap&&!touchPress.drag&&windshieldAt(e))queueTouchShot(e);
  if(e.buttons&3)readFlightButtons(e.buttons);else resetFlightPointer(true);
 });
-addEventListener('pointercancel',e=>{if(e.pointerId===flightPointer)resetFlightPointer()});
+addEventListener('pointercancel',e=>{if(e.pointerId===secondTouch?.id)secondTouch=null;else if(e.pointerId===flightPointer)resetFlightPointer()});
 ui.addEventListener('lostpointercapture',e=>{
  // Mouse capture can be revoked mid-drag. Window events still report each
  // button transition until release, even when the cursor crosses a HUD control.
+ if(e.pointerId===secondTouch?.id)secondTouch=null;
  if(e.pointerId===flightPointer&&!mousePointer)resetFlightPointer();
 });
 addEventListener('pointerout',e=>{
@@ -80,7 +107,7 @@ addEventListener('pointerout',e=>{
 });
 ui.addEventListener('contextmenu',e=>e.preventDefault());
 ui.addEventListener('wheel',e=>{if(mode==='flight'&&!e.target.closest('.gear,.deck-glass,.deck-center')){e.preventDefault();flight.engineKill=false;flight.throttle=clamp(flight.throttle-Math.sign(e.deltaY)*.08,0,1)}},{passive:false});
-function releaseInputs(){keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
+function releaseInputs(){centerMotionHelm();keys.clear();resetFlightPointer();Object.assign(stick,{x:0,y:0,strafe:0,lift:0,throttle:0,fire:false,boost:false})}
 addEventListener('blur',()=>{releaseInputs();if(mode==='flight'&&!document.hidden)openPage('pause')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseInputs();if(mode==='flight')openPage('pause')}});
 addEventListener('pagehide',()=>{if(p&&mode!=='dead')save()});addEventListener('resize',()=>{if(page==='map')drawChart();if(mode==='station'&&counter.view)viewerFrame(0)});

@@ -3285,3 +3285,42 @@ test('turret loss preserves numbered sockets and damaged spares on a hull exchan
  assert.ok(run('locker.includes("Locker 1")&&locker.includes("Locker 2")'));
  assert.deepEqual([...run('p.gunWear[ti]')],[8,5]);
 });
+
+test('physical cockpit controls follow maneuver locks, throttle takeover and acknowledged warnings',()=>{
+ const run=game();run(`world=[];const port=add('station','Berth',[0,0,1000],{r:22});focusId=port.id;
+  pressCockpitLamp('nav');const selected=flight.auto===port.id&&cockpitLamps()[0];
+  pressCockpitLamp('nav');const manual=!flight.auto&&!cockpitLamps()[0];
+  pressCockpitLamp('drive');const charging=flight.charge>0&&cockpitLamps()[1];
+  setCockpitThrottle(68);const hand=flight.throttle===.68&&!flight.charge&&!flight.engineKill;
+  flight.sequence={kind:'dock'};setCockpitThrottle(12);const locked=flight.throttle===.68;flight.sequence=null;
+  p.shield=0;pressCockpitLamp('caution');const acknowledged=flight.cautionAcknowledged&&cockpitLamps()[2];
+  p.shield=maxShield();flight.energy=100;const recovered=!cockpitLamps()[2]&&!flight.cautionAcknowledged;`);
+ assert.ok(run('selected&&manual&&charging&&hand&&locked&&acknowledged&&recovered'));
+});
+
+test('motion helm calibrates to the screen axis and recenters on rotation or stale input',()=>{
+ const run=game();run(`let t=4000;Date.now=()=>t;globalThis.screen={orientation:{angle:0}};
+  const sample=(x,y,z)=>readHelmMotion({accelerationIncludingGravity:{x,y,z}});
+  motionHelm.mode='waiting';sample(0,0,9.81);t+=150;sample(-3,2,9.2);
+  const portrait=tiltActive()&&motionHelm.yaw>.2&&motionHelm.pitch>.2;
+  screen.orientation.angle=90;t+=20;sample(0,0,9.81);const rotated=motionHelm.yaw===0&&motionHelm.pitch===0;
+  t+=150;sample(0,3,9.3);const landscape=motionHelm.yaw>.2&&Math.abs(motionHelm.pitch)<.001;
+  t+=550;const stale=!tiltActive();t+=550;sample(0,3,9.3);const neutral=motionHelm.yaw===0;
+  t+=15;sample(null,null,null);const ignored=motionHelm.last===t-15;`);
+ assert.ok(run('portrait&&rotated&&landscape&&stale&&neutral&&ignored'));
+});
+
+test('motion access denial leaves touch steering available',async()=>{
+ const run=game();
+ await run(`globalThis.DeviceMotionEvent={requestPermission:async()=>'denied'};toggleMotionHelm()`);
+ assert.equal(run('motionHelm.mode'),'off');assert.equal(run('tiltActive()'),false);
+});
+
+test('a windshield tap waits for the fitted gun to slew and fires once at the tapped bearing',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();flight.throttle=0;
+  mouse.x=-.4;mouse.y=0;touchShot={x:.25,y:-.12,expires:simTime+.55};
+  updateFlight(1/120);const slewing=bolts.length===0&&!!touchShot;
+  for(let i=0;i<64;i++){simTime+=1/120;updateFlight(1/120)}
+  const bolt=bolts[0];`);
+ assert.ok(run('slewing&&!touchShot&&bolts.length===1&&bolt.vel[0]>0&&bolt.vel[1]>0'));
+});

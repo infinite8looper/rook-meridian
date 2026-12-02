@@ -77,3 +77,5 @@ The original [Windows readme hotkeys](https://oldgamesdownload.com/manual/freela
 ## Perishable trading cargo
 
 The [community perishable reference](https://freelancer.fandom.com/wiki/Perishable) describes flat one-unit decay, independent commodity freshness, paused decay while landed, and decay of loose canisters. It identifies MOX as perishable and Alien Organisms/Luxury Food as highly perishable. The [commodity INI tutorial](https://swat-portal.com/forum/thread/12471-adding-commodities/) documents `hit_pts` and `decay_per_second`, but we have not audited original stock INIs for the exact rates. Current 100-second highly-perishable and 250-second MOX intervals are explicitly provisional. Inventory and loose-cargo aging are implemented; market prices are not discounted for partial freshness.
+
+Mobile steering uses acceleration including gravity in device coordinates, mapped to the current screen orientation. The pilot enables the sensor through a touch gesture, which also supplies user activation for browsers that request permission. [W3C Device Orientation and Motion](https://www.w3.org/TR/orientation-event/)

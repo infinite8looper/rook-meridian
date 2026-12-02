@@ -4,6 +4,10 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 cockpit touch controls
+
+The painted throttle grip and three indicator lamps now operate in the same transformed coordinate system as the cockpit artwork. Chrome touch events exercised Go To, manual return, cruise charging, throttle takeover and caution acknowledgement across the courier, fighter, hauler and scout decks at 1440 × 900 and 844 × 390. The checks banked the cockpit and verified that tapping a control did not steer or fire. These checks used emulated touch. Tilt-to-steer and windshield tap-to-shoot now work in browser emulation. Both WebGL and Canvas flew a calibrated landscape turn, recentered the axes, fired a shot at a specific windshield position and fired with a second finger during a steering drag. The ship display provides the motion enable and recenter controls. More flight actions still need reachable instrument controls. Real phone flights remain open. [Mobile checklist](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+
 ## December 1 pilot weapon damage and service
 
 Enemy beams and projectiles can strike an exposed gun or turret on the pilot’s ship. The physical socket determines which copy takes damage. A lost weapon leaves its socket empty. Surviving copies keep their integrity through pilot saves, refits, hull trades, locker sales, jettison and tractor recovery. Docked repairs list the price for each copy and save the purchase.

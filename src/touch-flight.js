@@ -1,0 +1,82 @@
+'use strict';
+const motionHelm={mode:'off',neutral:null,last:0,angle:null,yaw:0,pitch:0};
+let touchPress=null,secondTouch=null,touchShot=null,wasTouchAim=false;
+function centerMotionHelm(){
+ motionHelm.neutral=null;motionHelm.last=0;motionHelm.yaw=motionHelm.pitch=0;
+}
+function readHelmMotion(event){
+ const g=event.accelerationIncludingGravity;
+ if(!g||![g.x,g.y,g.z].every(Number.isFinite))return;
+ const length=Math.hypot(g.x,g.y,g.z);
+ if(length<5||length>15)return;
+ const angle=globalThis.screen?.orientation?.angle??globalThis.orientation??0;
+ const r=angle*Math.PI/180,x=(g.x*Math.cos(r)-g.y*Math.sin(r))/length;
+ const y=(g.x*Math.sin(r)+g.y*Math.cos(r))/length,z=g.z/length;
+ const roll=Math.asin(clamp(-x,-1,1)),pitch=Math.atan2(y,z),now=Date.now();
+ if(motionHelm.angle!==angle||now-motionHelm.last>1000)centerMotionHelm();
+ motionHelm.angle=angle;motionHelm.neutral??={roll,pitch};
+ const elapsed=Math.max(0,now-motionHelm.last);
+ const response=delta=>Math.sign(delta)*clamp((Math.abs(delta)-.04)/.42,0,1);
+ const blend=1-Math.exp(-elapsed/70);
+ motionHelm.yaw+=(response(roll-motionHelm.neutral.roll)-motionHelm.yaw)*blend;
+ motionHelm.pitch+=(response(normAngle(pitch-motionHelm.neutral.pitch))-motionHelm.pitch)*blend;
+ motionHelm.last=now;
+ if(motionHelm.mode==='waiting'){motionHelm.mode='on';updateTouchControls();notify('Tilt steering centered')}
+}
+function tiltActive(){return motionHelm.mode==='on'&&Date.now()-motionHelm.last<500&&!stick.active}
+function disableMotionHelm(){
+ globalThis.removeEventListener?.('devicemotion',readHelmMotion);
+ motionHelm.mode='off';centerMotionHelm();updateTouchControls();
+}
+async function toggleMotionHelm(){
+ if(motionHelm.mode==='requesting')return;
+ if(motionHelm.mode!=='off'){disableMotionHelm();return}
+ const source=globalThis.DeviceMotionEvent;
+ if(!source){notify('Motion sensor unavailable · drag to steer');return}
+ motionHelm.mode='requesting';updateTouchControls();
+ try{
+  if(source.requestPermission&&await source.requestPermission()!=='granted'){
+   disableMotionHelm();notify('Motion access declined · drag to steer');return;
+  }
+  centerMotionHelm();motionHelm.mode='waiting';updateTouchControls();
+  addEventListener('devicemotion',readHelmMotion);
+  const timer=setTimeout(()=>{
+   if(motionHelm.timer===timer&&motionHelm.mode==='waiting'){disableMotionHelm();notify('No motion readings · drag to steer')}
+  },5000);
+  motionHelm.timer=timer;
+ }catch{disableMotionHelm();notify('Motion sensor unavailable · drag to steer')}
+}
+function touchControls(){
+ if(!(navigator.maxTouchPoints>0))return '';
+ return '<div class="touch-helm">'+button('Tilt off','tilthelm','smallBtn','Toggle tilt steering')+
+  button('Center','tiltcenter','smallBtn','Recenter tilt steering',true)+'</div>';
+}
+function updateTouchControls(){
+ const toggle=ui.querySelector('[data-action="tilthelm"]'),center=ui.querySelector('[data-action="tiltcenter"]');
+ if(!toggle||!center)return;
+ const mode=motionHelm.mode;
+ toggle.textContent=({off:'Tilt off',requesting:'Requesting',waiting:'Hold steady',on:'Tilt on'})[mode];
+ toggle.setAttribute('aria-pressed',String(mode==='on'));toggle.disabled=mode==='requesting';center.disabled=mode!=='on';
+}
+// Read the same alpha cutout as the cockpit plate. Hull metal and bezels
+// can receive a steering drag, but only visible space receives a trigger tap.
+let touchCanopy=null;
+function windshieldAt(e){
+ const deck=ui.deck;if(flight.view!=='cockpit'||!deck?.fit)return true;
+ const image=Art.image(deck.fit.path);if(!image)return false;
+ if(touchCanopy?.image!==image){
+  const canvas=document.createElement('canvas');canvas.width=160;canvas.height=90;
+  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,160,90);
+  touchCanopy={image,data:ctx.getImageData(0,0,160,90).data};
+ }
+ const rect=ui.getBoundingClientRect(),transform=new DOMMatrix(getComputedStyle(deck.stage).transform).inverse();
+ const point=new DOMPoint(e.clientX-rect.left,e.clientY-rect.top).matrixTransform(transform);
+ const x=Math.floor(point.x*160/1000),y=Math.floor(point.y*90/600);
+ return x>=0&&x<160&&y>=0&&y<90&&touchCanopy.data[(160*y+x)*4+3]<128;
+}
+
+function queueTouchShot(e){
+ const rect=ui.getBoundingClientRect(),x=clamp((e.clientX-rect.left)*2/rect.width-1,-1,1),y=clamp((e.clientY-rect.top)*2/rect.height-1,-1,1);
+ touchShot={x,y,expires:simTime+.55};
+ const previous=[mouse.x,mouse.y];mouse.x=x;mouse.y=y;pickUnderPointer();[mouse.x,mouse.y]=previous;
+}

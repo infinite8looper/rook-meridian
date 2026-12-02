@@ -88,6 +88,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 /* Each live screen is mapped into the glass cutout in the photographed panel. */
 .deck-stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;pointer-events:none;color:#c4d9d4}
+#ui.flight{touch-action:none}
+.touch-helm{display:flex;align-items:center;gap:4px}
+.touch-helm .smallBtn{padding:3px 6px;white-space:nowrap}
+#ui.flight .deck-terminal .hudtop:has(.touch-helm){flex-wrap:wrap}
+.deck-terminal .hudtop:has(.touch-helm) .util{flex:1 0 100%}
+.deck-scroll{touch-action:pan-y}
+/* Native controls share the painted instrument's seat and bank transform. */
+.deck-stage .deck-throttle,.deck-stage .deck-lamp{position:absolute;pointer-events:auto;touch-action:none;margin:0;padding:0;border:0;min-width:0;min-height:0;opacity:0}
+.deck-stage .deck-throttle{writing-mode:vertical-lr;direction:rtl;width:30px;height:56px;cursor:ns-resize}
+.deck-stage .deck-lamp{width:22px;height:20px;transform:translate(-50%,-50%);border-radius:50%}
+.deck-stage :is(.deck-throttle,.deck-lamp):focus-visible{opacity:.8;outline:2px solid var(--deck-ink)}
 .deck-terminal,.deck-center,.deck-keys{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden}
 .deck-terminal{width:224px;height:145px;background:linear-gradient(133deg,#122326ed,#061115f5 65%);border-radius:3px}
 .deck-glass{height:100%;display:flex;flex-direction:column;pointer-events:auto;font:13px/1.25 var(--mono)}

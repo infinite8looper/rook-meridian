@@ -27,10 +27,16 @@ The presentation target is the welcome artwork's material, lighting and detail q
 
 ## Mobile flight and interactive cockpit controls
 
-Planned for the GitHub Pages game. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.
+The completion target is a phone-only playthrough. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.
 
-- Offer tilt steering using the phone’s motion sensors. Let the pilot enable motion, calibrate a comfortable neutral position and recenter in flight. Provide touch steering when the pilot prefers it or motion input is unavailable.
-- Tap a point on the windshield to aim and fire. Steering must continue while firing or operating a second control. A tap on a switch, lamp, display or menu belongs to that control and must never discharge a weapon.
+The throttle lever and three indicator lamps accept direct touch and mouse input in all four cockpit layouts. The green navigation lamp engages Go To for the selected contact or returns control to the pilot. The amber lamp operates cruise. The red lamp opens ship status and acknowledges a caution while its lens stays lit. Adjusting the throttle takes manual control outside a locked maneuver. Desktop and landscape phone viewport tests exercised these controls through actual browser touch events with the cockpit banked.
+
+Tilt steering now reads accelerometer data after a pilot opts in. Center resets the neutral angle. Turning the phone or resuming after a gap in readings establishes a new neutral. Touch steering works independently. Windshield taps queue a shot while the barrel traverses. A second finger can fire during a steering drag. Browser checks exercised both WebGL and Canvas at 844 × 390 with injected motion readings.
+
+The remaining checks and control work follow.
+
+- Tune the motion dead zone, sensitivity and neutral calibration with physical phones in hand.
+- Exercise the full HUD on physical touch screens, including simultaneous steering and firing, without stray shots from operating instruments.
 - Inventory every game action against a reachable physical HUD control. Include throttle and flight modes, individual weapons and banks, secondary weapons, countermeasures, repairs, targeting and scanning, tractor beams, navigation, docking, communications, views and menus. Put less frequent commands on touch-operated instrument pages. Keep equivalent controls reachable in chase view.
 - Give each cockpit control a symbol and a touch target aligned with the rendered hardware, including perspective-warped displays on each hull. A switch or illuminated mode button operates its assigned system. Its position, illumination and availability follow the actual game state, including changes initiated by autopilot, damage or another input. Alarm lamps can acknowledge or open the relevant status display while the underlying fault remains visible.
 - Verify the complete flight-to-docking loop on real iOS and Android devices. Check simultaneous touches, motion permission granted and declined, recalibration after rotation, legible labels and control reach on small screens.
