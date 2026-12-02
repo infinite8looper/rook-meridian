@@ -133,9 +133,13 @@ function portalVFX(w,h){const g=pen;g.save();
  g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(e.pos,flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=hostile||striderAlly(e)||e.kind==='escort'?Math.round(100*e.health/(e.maxHealth||e.health)):null;
- return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':e.vesselClass||(e.patrol?'Patrol':localLabels(e.kind)))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+'</small>'+arrestVitals(e)+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
+ if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
+ if(e.arrestRole==='subject'&&arrestJob()?.variant===1&&p.mission.arrest.phase==='contact'&&p.mission.arrest.contact)return ['sensorcmd:F4','Match transport',locked||!pilotControlState('wing',e,currentManeuver()).available];
+ if(e.arrestRole==='watch'||e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&(arrestJob()?.variant===1||p.mission.arrest.offered))return ['sensorcmd:KeyP',e.arrestRole==='watch'?'Hear watch officer':arrestJob().variant===1?'Open transfer channel':'Accept surrender',locked||d>700+e.r];
  if(e.warrantRole==='lead'&&step()?.kind==='boardWarrant'){
   const action=warrantCases[step().variant].action;
   return ['sensorcmd:'+(action==='hail'?'KeyP':'KeyO'),action==='hail'?'Hear witness':action==='scan'?'Read service log':'Read transmission',locked||d>700+e.r];
@@ -444,7 +448,7 @@ function updateFormationLane(dt){
 
 
 function plotLocalCourse(destination){
- if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead')||!chartContactVisible(destination))return false;
+ if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[]};return advanceLocalCourse();
 }
 function advanceLocalCourse(){

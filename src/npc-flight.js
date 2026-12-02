@@ -19,6 +19,12 @@ function updateNpcEscape(e,dt){
  return true;
 }
 
+function npcSceneryDetour(e,destination,direction,distance){
+ let obstacle=null,nearest=Infinity;
+ for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
+ if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
+ return null;
+}
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
@@ -41,9 +47,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  e.waitingForSlot=false;
  if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
- let direction=V.unit(delta),obstacle=null,nearest=Infinity;
- for(const body of world){if(body===destination||body.dead||!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
- if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];direction=V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
+ let direction=V.unit(delta);const obstacle=npcSceneryDetour(e,destination,direction,distance);
+ if(obstacle)direction=obstacle;
  const normal=U.ships[e.hullIndex??e.model]?.speed||90;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;

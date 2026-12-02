@@ -101,6 +101,18 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Prisoner recovery
+
+Rank-six custody jobs pay for a living passenger at the station that issued the warrant. Reserve one cargo unit. Cross the border, then open **Controls → Nav → Plot custody course**. The flight record or watch officer gives you a second fix.
+
+- **Live warrant.** Stop the yard tug. If its pilot asks for terms, hail within 700 m to accept the surrender. Breaking the hull forces an emergency ejection.
+- **Prisoner transfer.** Hail the custody transport. Use **Match transport** to fly alongside while its guard brings the collar up to pressure. Stay within 230 m for twelve seconds of transfer time. The jaws open and the capsule lifts free. If the raiders break the transport first, you have 42 seconds to recover the passenger.
+- **Bring them back.** The payroll courier runs for a real passage. Its tracker marks the exit on your chart. A cruise disruptor can stop the getaway. **Plot escape passage** lets you fly ahead and cut the courier off.
+
+Select the loose capsule and tractor it. The target display shows remaining oxygen and seal condition. The prisoner occupies a cargo unit on the return leg. On the transfer and payroll jobs, watch for a retrieval flight near the receiving port. Dock and select **Sign live custody transfer** at Dispatch to collect your fee.
+
+![A cockpit view of the custody capsule rising from the transport’s transfer collar](docs/screenshots/prisoner-transfer.webp)
+
 ## Contraband destruction
 
 At rank three, look for **Burn the cache**, **Contraband purge**, or **Evidence disposal** on a station’s job board. Fly to the last relay contact and cover the sweep. After 64 seconds in range, Dispatch transmits the carrier’s coordinates. You can leave the lookouts behind and follow the new course. Destroying the carrier releases its cargo. The payment arrives in flight when you finish the cargo order, and any surviving escorts can still engage you.
@@ -220,7 +232,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,405 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,417 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

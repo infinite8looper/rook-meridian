@@ -14648,5 +14648,125 @@
     "text": "I have the carrier\u2019s position. The new coordinates are on your nav display. Those fighters can still follow you.",
     "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
     "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "def3401f7ddfc19d94d3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3740483615,
+    "speaker": "Lane control",
+    "text": "The departure record is yours. I have marked the last place the flight broke radio silence.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "f1a7f3bd6893d594bbe6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4054315965,
+    "speaker": "Lane control",
+    "text": "The tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "3cb97e030fcb6f3e0d23.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1018789379,
+    "speaker": "Lane control",
+    "text": "The pilot is asking for terms. Get close and open a channel if you want a surrender.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "11e996ab35bbc6d64e73.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 300521131,
+    "speaker": "Lane control",
+    "text": "The transport has broken up. The prisoner is transmitting on emergency oxygen. Get that capsule aboard.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "d1b806ea643cd92fbf7c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3518498538,
+    "speaker": "Lane control",
+    "text": "I have a live transponder. Hold your fire and bring the capsule aboard.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "683afbf368b718a07191.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1748696051,
+    "speaker": "Lane control",
+    "text": "We have your custody seal. Bring your passenger back to the desk that signed the warrant.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "04d07726ae5780becfeb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 80770854,
+    "speaker": "Voss",
+    "text": "I put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "8907137f2b31d75f810c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2298942335,
+    "speaker": "Voss",
+    "text": "Two ships have been waiting on this side for you. Keep moving. I will have the receiving lock ready.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "ef142bc9b521b1073270.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4011076553,
+    "speaker": "Voss",
+    "text": "The seal matches. I have a living passenger and the court has my signature. Dispatch has released your fee.",
+    "reference_sha256": "3fb2124aee160f4a9d972b868ac030a8f0a12f7d63b070280606add834b5babf",
+    "reference_text": "Sorry. Had to take the tram the long way round. A man in admissions was writing down the numbers on parked ships."
+  },
+  "568cc5b9a39e68988432.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1452066233,
+    "speaker": "Merrit Fenn",
+    "text": "I took the tug because my sister was still on the night shift. You can tell that to the court. I am coming out.",
+    "reference_sha256": "ef12e7722c412fd7faa2d66e878b0df304066071a770da47c0ac59b1acd44733",
+    "reference_text": "I have a carriage license. Read the back before you put another hole in something I own."
+  },
+  "0628bbac56edef8b20fc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 103332780,
+    "speaker": "Denny Hollis",
+    "text": "They punctured the transfer collar. Stay close while I equalize the pressure, then take the capsule. My people will stay with the ship.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "5e6e5f96281c57b08ad3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1584291734,
+    "speaker": "Lane control",
+    "text": "The courier is charging its drive. Cut across to the passage or get a disruptor on that ship.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   }
 }

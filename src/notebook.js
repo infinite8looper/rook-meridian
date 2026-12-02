@@ -43,8 +43,8 @@ function observeContact(e,source,system=p.system){
   return recordObservation('installation',[system,e.name],e.name,source,{variant:e.variant,result:e.resultText},system);
  }
  if(e.disposalCase!==undefined&&p.mission?.disposal?.cases[e.disposalCase]?.medical&&!p.mission.disposal.cases[e.disposalCase].read)return false;
- if(e.disposalCase!==undefined||e.warrantDrum||e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.rescuePod||e.prisoner){
-  const name=e.name.split(' · seal ')[0],shape=e.disposalCase!==undefined?'disposal':e.warrantDrum?'drum':e.surveyRecorder?'timing':e.rescuePod||e.prisoner?'pod':'case';
+ if(e.disposalCase!==undefined||e.warrantDrum||e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.arrestPod||e.rescuePod||e.prisoner){
+  const name=e.name.split(' · seal ')[0],shape=e.disposalCase!==undefined?'disposal':e.warrantDrum?'drum':e.surveyRecorder?'timing':e.arrestPod||e.rescuePod||e.prisoner?'pod':'case';
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){

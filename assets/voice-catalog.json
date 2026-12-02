@@ -23393,6 +23393,210 @@
     "scene": "board-warrant"
   },
   {
+    "key": "Lane control\nThe departure record is yours. I have marked the last place the flight broke radio silence.",
+    "line": "The departure record is yours. I have marked the last place the flight broke radio silence.",
+    "speaker": "Lane control",
+    "text": "The departure record is yours. I have marked the last place the flight broke radio silence.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Voss\nI put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.",
+    "line": "I put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.",
+    "speaker": "Voss",
+    "text": "I put the prisoner aboard that transport myself. Her guards never made their last call. Take a look before somebody opens fire on the wrong ship.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nThe tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.",
+    "line": "The tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.",
+    "speaker": "Lane control",
+    "text": "The tag is still active. Get to the last fix and cut the runner off before that ship reaches a passage.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nThe courier is charging its drive. Cut across to the passage or get a disruptor on that ship.",
+    "line": "The courier is charging its drive. Cut across to the passage or get a disruptor on that ship.",
+    "speaker": "Lane control",
+    "text": "The courier is charging its drive. Cut across to the passage or get a disruptor on that ship.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nThe pilot is asking for terms. Get close and open a channel if you want a surrender.",
+    "line": "The pilot is asking for terms. Get close and open a channel if you want a surrender.",
+    "speaker": "Lane control",
+    "text": "The pilot is asking for terms. Get close and open a channel if you want a surrender.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Merrit Fenn\nI took the tug because my sister was still on the night shift. You can tell that to the court. I am coming out.",
+    "line": "I took the tug because my sister was still on the night shift. You can tell that to the court. I am coming out.",
+    "speaker": "Merrit Fenn",
+    "text": "I took the tug because my sister was still on the night shift. You can tell that to the court. I am coming out.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Denny Hollis\nThey punctured the transfer collar. Stay close while I equalize the pressure, then take the capsule. My people will stay with the ship.",
+    "line": "They punctured the transfer collar. Stay close while I equalize the pressure, then take the capsule. My people will stay with the ship.",
+    "speaker": "Denny Hollis",
+    "text": "They punctured the transfer collar. Stay close while I equalize the pressure, then take the capsule. My people will stay with the ship.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nThe transport has broken up. The prisoner is transmitting on emergency oxygen. Get that capsule aboard.",
+    "line": "The transport has broken up. The prisoner is transmitting on emergency oxygen. Get that capsule aboard.",
+    "speaker": "Lane control",
+    "text": "The transport has broken up. The prisoner is transmitting on emergency oxygen. Get that capsule aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nI have a live transponder. Hold your fire and bring the capsule aboard.",
+    "line": "I have a live transponder. Hold your fire and bring the capsule aboard.",
+    "speaker": "Lane control",
+    "text": "I have a live transponder. Hold your fire and bring the capsule aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Lane control\nWe have your custody seal. Bring your passenger back to the desk that signed the warrant.",
+    "line": "We have your custody seal. Bring your passenger back to the desk that signed the warrant.",
+    "speaker": "Lane control",
+    "text": "We have your custody seal. Bring your passenger back to the desk that signed the warrant.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Voss\nTwo ships have been waiting on this side for you. Keep moving. I will have the receiving lock ready.",
+    "line": "Two ships have been waiting on this side for you. Keep moving. I will have the receiving lock ready.",
+    "speaker": "Voss",
+    "text": "Two ships have been waiting on this side for you. Keep moving. I will have the receiving lock ready.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
+    "key": "Voss\nThe seal matches. I have a living passenger and the court has my signature. Dispatch has released your fee.",
+    "line": "The seal matches. I have a living passenger and the court has my signature. Dispatch has released your fee.",
+    "speaker": "Voss",
+    "text": "The seal matches. I have a living passenger and the court has my signature. Dispatch has released your fee.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Voss",
+      "slot": 2672377,
+      "direction": "A lean older male freight pilot. Yorkshire English with a warm rasp, careful, informal speech. Understated wit and some fatigue."
+    },
+    "scene": "board-prisoner"
+  },
+  {
     "key": "Lane control\nThe carrier ran dark. Keep those fighters busy near the relay. I need a full sweep to trace the ship.",
     "line": "The carrier ran dark. Keep those fighters busy near the relay. I need a full sweep to trace the ship.",
     "speaker": "Lane control",

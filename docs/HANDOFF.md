@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 2 prisoner recovery
+
+All new rank-six prisoner offers require a living passenger and a signed handoff at the issuing port. The three cases support a voluntary surrender, a guarded transfer and a payroll courier trying to reach an actual passage. The guarded transport carries a visible capsule on a moving collar, and the receiving officer and transport guard have distinct recorded voices. The pilot log and cargo manifest carry the custody seal. Existing saved capture jobs retain their original rules. [Flight instructions](../README.md#prisoner-recovery) · [Source comparison](RESEARCH.md#returning-a-live-prisoner)
+
+A seeded layout sweep covered all three cases on 176 directed borders. The shortest first leg measured 13.46 km and the shortest second leg measured 8.51 km. All 176 unopposed courier simulations reached their assigned passage. The shortest escape route began 10.15 km from the exit. A scripted touch/Canvas flight completed the surrender and returned to Waystation Nine. A Chrome flight followed the guarded transfer and received two retrieval contacts on its return. On a payroll job the courier escaped a missile-equipped Crowned Kite in 62 simulated seconds. A repeat with a cruise disruptor recovered the live pilot and paid 7,600 credits on receipt. A gun-only repeat using the marked passage to cut ahead intercepted the same courier and delivered the passenger. Scripted steering and accelerated simulation were used. The README shows a repositioned cockpit camera during pressure equalization.
+
+Continue the board audit with **Border interdiction**. Human-played pacing for these jobs, campaign fidelity, cockpit and exterior detail, movement, station environments, sound and the wider parity audit remain open. [Work tracker](TASKS.md)
+
 ## December 2 cargo-carrier commissions
 
 Rank-three Contraband destruction now has a local igniter shipment, a cross-border clinic shipment and a witness archive with a second carrier. See the [player guide and flight screenshot](../README.md#contraband-destruction) and [reference footage](RESEARCH.md#a-board-job-against-a-cargo-carrier). Dispatch has seven prerecorded calls. The notebook, cockpit and weapon collision use the freight models. In-flight saves preserve trace progress, defeated and surviving ships, cargo ownership, transfer progress and loose cases.

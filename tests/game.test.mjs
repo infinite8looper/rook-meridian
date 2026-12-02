@@ -3914,7 +3914,7 @@ function openDisposal(run,variant){
  flight.pos=s.sites[1].slice();updateDisposal(.1);const carrier=disposalShip('carrier');
  function shootHull(e){hurt(e,1e6,1e6,'laser')}
  function inspect(e){focusId=e.id;flight.pos=V.add(e.pos,[0,20,0]);scanTarget()}
- function shootCase(e){const axis=[0,0,1],start=V.sub(e.pos,[0,0,12]);fireBeam(start,axis,{range:24,damage:100,beamLife:.3,beamWidth:.1,color:'#fff'},0)}
+ function shootCase(e){const axis=V.basis(e.yaw,e.pitch,e.roll)[e.variant===1?1:2],start=V.sub(e.pos,V.mul(axis,12));fireBeam(start,axis,{range:24,damage:100,beamLife:.3,beamWidth:.1,color:'#fff'},0)}
  `);
 }
 test('relay sweep unlocks a second site, then ship and physical freight must be destroyed separately',()=>{
@@ -3947,5 +3947,54 @@ test('archive tractor preserves position through rebuild and follows the ship ho
   if(interrupt){run(`shootHull(disposalShip("${interrupt}"));`);assert.ok(run('dist(obj().pos,at)<7'))}
   else{run("for(let i=0;i<200&&s.owner==='carrier';i++)moveDisposalShip(r,.05);shootHull(disposalShip('carrier'));");assert.ok(run('s.owner==="runner"&&s.phase==="carrier"&&obj()===r'));run('shootHull(r)')}
   run('const archive=obj();shootCase(archive)');assert.ok(run('!p.mission&&p.contracts===contracts+1'));
+ }
+});
+
+function openArrest(run,variant){
+ run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Prisoner recovery'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();arrive(offer.system);
+ const s=p.mission.arrest,st=step(),lead=obj(),initial=dist(lead.pos,flight.pos);
+ function approach(e,offset=40){focusId=e.id;flight.pos=V.add(e.pos,[0,0,-offset])}
+ function read(){if(st.variant===1)hail();else scanTarget()}
+ read();if(s.phase!=='lead')throw Error('Read distant lead');approach(lead);read();
+ const fix=obj();approach(fix,1900);updateArrest(.1);
+ let subject=arrestShip('subject');const pay=offer.reward;
+ function rebuild(){p=JSON.parse(JSON.stringify(p));buildStage(false);subject=arrestShip('subject')}
+ function retrieve(){const pod=world.find(e=>e.arrestPod&&!e.stowed&&!e.dead);approach(pod);collect(true)}
+ `);
+}
+test('live warrant keeps surrender, physical capsule, escorts and signed return across saves',()=>{
+ const run=game(true);openArrest(run,0);assert.ok(run('initial>8000&&dist(lead.pos,fix.pos)>8000'));
+ run(`approach(subject);subject.shield=0;hurt(subject,subject.health*.35);updateArrest(.1);hail();const pod=obj();if(!s.vacated||!pod.arrestPod)throw Error('Missing surrender');
+ const wing=arrestShip('wing0');wing.health=32;const old=pod.pos.slice();updateArrest(1);damageArrestPod(pod,7);save();const at=pod.pos.slice(),seconds=s.pod.oxygen;
+ rebuild();const after=obj();if(dist(after.pos,at)>1e-8||after.health!==48||dist(old,after.pos)<2)throw Error('Pod pose lost');
+ p.cargo.Water=holdSize();retrieve();if(p.mission.prisoner)throw Error('No cargo space');p.cargo.Water=0;retrieve();
+ `);assert.ok(run('arrestShip("wing0").health===32&&arrestShip("subject").freightTruce&&step().arrestReceipt&&load()===1'));
+ run(`mountViewer=()=>{};arrive(origin);const other=world.find(e=>e.name!==issuer&&hasFixedBerth(e));dockAt(other);signArrestReceipt();if(!p.mission)throw Error('Wrong desk accepted');enterFlight();buildStage(false);dockAt(obj());const credits=p.credits;signArrestReceipt();signArrestReceipt()`);
+ assert.ok(run('p.port===issuer&&!p.mission&&load()===0&&p.credits===credits+pay&&p.contracts===1'));
+});
+test('prison transport requires an in-range pressure transfer or an emergency pickup from its wreck',()=>{
+ for(const route of ['collar','wreck','friendly fire']){
+  const run=game();openArrest(run,1);
+  run(`let attached=world.find(e=>e.stowed&&e.arrestPod);approach(attached);collect(true);if(p.mission.prisoner)throw Error('Collected through clamp');
+  approach(subject);hail();updateArrest(5);approach(subject,400);updateArrest(12);if(s.pressure!==5)throw Error('Remote collar');
+  rebuild();if(p.mission.arrest.pressure!==5||!p.mission.arrest.contact)throw Error('Pressure reset');`);
+  if(route==='friendly fire'){run('hurt(subject,1e6,1e6,"laser",true)');assert.ok(run('!p.mission&&p.contracts===0'));continue}
+  if(route==='wreck'){run('hurt(subject,1e6,1e6,"laser",false)');assert.equal(run('p.mission.arrest.pod.oxygen'),42)}
+  else{run('approach(subject);updateArrest(7)');assert.ok(run('p.mission.arrest.vacated&&arrestShip("subject")'))}
+  run('retrieve();arrive(origin);flight.pos=V.add(obj().pos,[0,0,6200]);updateArrest(.1);const wing=arrestShip("retrieval0");hurt(wing,1e6,1e6,"laser");rebuild()');
+  assert.ok(run('step().arrestReceipt&&p.mission.prisoner&&!arrestShip("retrieval0")&&arrestShip("retrieval1")'));
+ }
+});
+test('payroll courier can escape through its passage, be disrupted, or eject a vulnerable capsule',()=>{
+ for(const result of ['escape','projectile','oxygen']){
+  const run=game();openArrest(run,2);
+  assert.equal(run('contractCourseTarget().name'),run('s.exit'));run('updateFlightConsole=()=>{};consoleCommand("intercept")');assert.equal(run('getE(flight.localCourse.destination).name'),run('s.exit'));run('consoleCommand("intercept")');assert.equal(run('flight.localCourse'),null);
+  run('s.flightTime=20;for(let i=0;i<130;i++)moveArrestShip(subject,.05);if(!subject.cruise)throw Error("No flee");disruptNpcCruise(subject);moveArrestShip(subject,.5);rebuild()');
+  assert.ok(run('!subject.cruise&&subject.cruiseDisabled>4&&p.mission.arrest.flightTime===20'));
+  if(result==='escape'){run('const escapeGate=world.find(e=>e.name===s.exit),state=p.mission.arrest,axis=state.exitAxis;subject.pos=V.sub(escapeGate.pos,V.mul(axis,Math.max(200,escapeGate.scale*4)));for(let t=0;p.mission&&t<400;t++)moveArrestShip(subject,.05)')}
+  else{run('hurt(subject,1e6,1e6,"laser");const pod=obj();');if(result==='oxygen')run('updateArrest(96)');else run('const b={damage:100,who:"player",age:0,ttl:1,vel:[0,0,100]};const hit=projectileImpact(b,V.sub(pod.pos,[0,0,5]),V.add(pod.pos,[0,0,5]));applyProjectileImpact(b,hit)')}
+  assert.ok(run('!p.mission&&p.contracts===0'));
  }
 });

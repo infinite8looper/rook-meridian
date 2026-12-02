@@ -39,7 +39,7 @@ function warrantState(st){
 }
 function warrantInDanger(){return ['inspect','engage','escape','drum'].includes(p?.mission?.warrant?.phase)&&step()?.kind==='boardWarrant'}
 function warrantActor(role){return world.find(e=>!e.dead&&e.warrantRole===role)}
-function warrantCommandHull(variant){
+function regionalCommandHull(variant){
  const fleet=localProfile.hostileModels.filter(i=>U.ships[i]);
  const rating=i=>{const h=U.ships[i];return variant===1?h.speed+h.turn*10:variant===2?h.hull+h.shield+35*(h.turrets||0):h.hull+14*h.mounts};
  return fleet.sort((a,b)=>rating(b)-rating(a))[0];
@@ -56,7 +56,7 @@ function buildWarrant(st){
  for(let i=0;i<3;i++){
   const state=s.ships[i];if(state?.down)continue;
   const name=s.phase!=='inspect'&&i===s.marked?st.commander:'Holding flight '+(i+1);
-  const e=makeEnemy(V.add(s.sites[1],[(i-1)*440,i===1?70:-40,(i%2)*120]),true,i,{enemyName:name,model:state?.model??(i===s.marked?warrantCommandHull(st.variant):undefined)});
+  const e=makeEnemy(V.add(s.sites[1],[(i-1)*440,i===1?70:-40,(i%2)*120]),true,i,{enemyName:name,model:state?.model??(i===s.marked?regionalCommandHull(st.variant):undefined)});
   Object.assign(e,{warrantRole:'wing',warrantSlot:i,passSlot:i,loadoutName:'Holding flight '+(i+1),freightTruce:s.phase==='inspect'},state);
   if(s.phase==='inspect'&&!state)e.yaw=Math.atan2(s.exit[0]-e.pos[0],s.exit[2]-e.pos[2]);
   if(s.phase==='escape'&&i===s.marked)e.fleeing=true;
