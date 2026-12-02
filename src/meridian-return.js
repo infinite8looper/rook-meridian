@@ -66,6 +66,7 @@ function updateHomewardRadio(dt){
  if(h.time<2||radio?.priority>=2&&radio.time>0)return;
  const next=sequence=>sequence.find(key=>!h.spoken.includes(key));
  const key=next(transferReports)||(!returning&&h.metWatch&&next(vigilantReturn))||
+  (surveyedCustody()&&h.laneMarked&&next(['divert','why']))||
   (h.checkIn&&next(custodyCheck))||next(relicConversation)||(!returning&&h.laneMarked&&next(['divert','why']));
  if(key){playHomewardCall(h,key);save()}
 }

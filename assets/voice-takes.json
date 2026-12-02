@@ -15718,5 +15718,45 @@
     "text": "Gamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.",
     "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
     "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "a76e4e1dd3062c414894.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2809024029,
+    "speaker": "Lane control",
+    "text": "Gamma Six, I see four drives. Patrol leader is clear of the berth. Slate and Birch, launch on his signal. The west approach is yours.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "1dbacd031bcd0369c4be.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 498781443,
+    "speaker": "Ellis Ward",
+    "text": "Those dark lights belong to the closed range. My first posting was on that fence. Three winters watching transports go in with the windows painted over.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "c401a1885d48372f116a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3288441224,
+    "speaker": "Ellis Ward",
+    "text": "Put the bay number on his copy of the docket. I know a clerk on the night watch who still forwards the mail.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8ffedf71b043e42d1651.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2415845233,
+    "speaker": "Elias Rook",
+    "text": "When they take Ashby through that door, who tells his family where he is?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

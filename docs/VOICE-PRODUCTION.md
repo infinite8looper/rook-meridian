@@ -208,3 +208,5 @@ The Brasswater transfer adds eleven takes for Kade, Ward, Rook and Slate Lead. T
 The twelve recordings in the `ashby-recovery` scene cover Ward’s disruptor, the flight to the hole, Ashby’s surrender offer and pressure warnings, and Slate’s release. The cast is Ellis Ward, Elias Rook, Slate Lead and Soren Ashby. This brings the bank to 1,504 recordings across 51 identities. A wall-clock Chrome flight exercised prerecorded playback during the chase. An offline transcription pass covered all twelve takes. Human listening review remains open.
 
 The eight recordings catalogued under `meridian-homebound` cover Ward’s navigation calls, Rook and Ward discussing the relic trade, Kade’s custody inquiry and the Vigilant’s challenge and clearance after the gate.
+
+The four `juniper-escort` recordings cover the Juniper station controller’s order, Ward’s recollection of the closed range, and Rook asking how Ashby’s family will find him.

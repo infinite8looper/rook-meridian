@@ -70,7 +70,7 @@ function receivingShip(){return world.find(e=>e.name==='Battleship Platte')}
 function custodyFort(){return world.find(e=>e.name==='Fort Bush')}
 function custodyShip(role){return world.find(e=>e.custodyRole===role&&!e.dead)}
 function snapshotCustody(){
-  const s=p.mission?.transport;if(s?.phase!=='ambush'||p.system!=='New York')return;
+  const s=p.mission?.transport;if(!['contact','ambush'].includes(s?.phase)||p.system!=='New York')return;
   for(const e of world)if(e.custodyRole&&!e.dead){
     s.ships[e.custodyRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
       health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,launchTime:e.launchTime};
@@ -99,10 +99,12 @@ function assembleCustodyAmbush(){
   const hostiles=[];
   for(let i=0;i<4;i++){
     const offset=V.add(V.mul(side,(i%2?1:-1)*(390+80*Math.floor(i/2))),V.add(V.mul(axis,180+i*70),[0,(i%2?1:-1)*96,0]));
-    const e=custodyCombatant('pursuer'+i,'Prisoner retrieval '+['One','Two','Three','Four'][i],i===2?28:27,V.add(at,offset),i);
+    const spawn=surveyedCustody()?juniperRetrievalSlot(i):V.add(at,offset);
+    const e=custodyCombatant('pursuer'+i,'Prisoner retrieval '+['One','Two','Three','Four'][i],i===2?28:27,spawn,i);
     if(e)hostiles.push(e);
   }
-  for(let section=0;section<(s.sections||0);section++)launchCustodySection(section);
+  if(surveyedCustody()){for(let i=0;i<(s.patrolCount||0);i++)placeJuniperPatrol(i)}
+  else for(let section=0;section<(s.sections||0);section++)launchCustodySection(section);
   return nearest(hostiles)||custodyFort();
 }
 function custodyOpponent(e){
@@ -113,6 +115,9 @@ function moveCustodyWing(e,dt){
   if(!e.custodyAlly||e.launchTime>=3)return false;
   e.launchTime+=dt;
   const side=e.passSlot%2?1:-1,port=custodyFort();
+  if(surveyedCustody()){
+    const b=berthFrame(port);steerPatrol(e,mountToWorld([side*(30+e.passSlot*14),45,340],b.exit,b.basis,1),115,dt);return true;
+  }
   steerPatrol(e,V.add(port.pos,[side*(95+e.passSlot*24),port.r+135,150]),90,dt);
   return true;
 }
@@ -129,7 +134,8 @@ function custodyRouteTarget(){
   const s=custodyState();
   if(s.phase==='return'){s.phase='inbound';s.time=0;s.heard=0;s.leg=0}
   if(s.phase==='inbound'&&homeboundTarget())return homeboundTarget();
-  if(s.phase==='ambush')return assembleCustodyAmbush();
+  if(s.phase==='ambush'||s.phase==='contact')return assembleCustodyAmbush();
+  const index=custodyCorridor(s);if(surveyedCustody()&&index!==null)return escortLaneGoal(s,index);
   if(s.phase==='inbound')return custodyLane(0,s.leg)||custodyFort();
   if(s.phase==='outbound')return custodyLane(1,s.leg)||receivingShip();
   return receivingShip();
@@ -137,41 +143,76 @@ function custodyRouteTarget(){
 function exitCustodyLane(entry){
   if(step()?.kind!=='custody'||p.system!=='New York')return false;
   const s=custodyState(),index=s.phase==='inbound'?0:s.phase==='outbound'?1:-1;
-  if(index<0||entry!==custodyLane(index,s.leg))return false;
+  if(index<0)return false;
+  if(surveyedCustody())return completeCustodyLane(entry,s,index);
+  if(entry!==custodyLane(index,s.leg))return false;
   s.leg++;const next=custodyRouteTarget();focusId=objectiveId=next.id;
   flight.localCourse=null;save();return true;
 }
 function updateCustodyEscort(dt){
   const s=custodyState();s.time+=dt;
+  const survey=surveyedCustody(),index=custodyCorridor(s);
+  if(survey&&index!==null)trackCustodyLane(s,index);
+  if(survey)playJuniperChannel(s);
   if(s.phase==='inbound'){
     if(homeboundState()){
       updateHomewardRadio(dt);if(!homeboundState().spoken.includes('why'))return;
     }else transmitNext([[0,'divert'],[10,'why']],s,'heard',s.time);
+    if(survey){
+      if(!s.leg||s.wardExit!==0)return;
+      s.phase='contact';s.time=0;assembleCustodyAmbush();save();return;
+    }
     if(s.time<19||transit||dist(flight.pos,custodyFort().pos)>760)return;
     s.phase='ambush';s.time=0;s.heard=0;s.sections=0;
     const first=assembleCustodyAmbush();flight.auto=null;flight.localCourse=null;focusId=objectiveId=first.id;
     custodyCall('demand');save();return;
   }
+  if(s.phase==='contact'){
+    if(s.time<5)return;
+    s.phase='ambush';s.time=0;s.heard=0;s.patrolCount=1;placeJuniperPatrol(0);
+    markReturnTarget(assembleCustodyAmbush());queueJuniperCalls(s,'demand','help','answer','launch');playJuniperChannel(s);save();return;
+  }
   if(s.phase==='ambush'){
-    transmitNext([[9,'help'],[18,'launch']],s,'heard',s.time);
-    if(s.sections<2&&s.time>=19+s.sections*5){launchCustodySection(s.sections++);save()}
-    if(s.sections!==2||world.some(e=>e.custodyRole&&!e.custodyAlly&&!e.dead))return;
+    if(survey){
+      if(s.patrolCount===1&&s.scrambleAt!=null&&s.time>=s.scrambleAt){
+        s.patrolCount=5;for(let i=1;i<5;i++)placeJuniperPatrol(i);save();
+      }
+      if(s.patrolCount!==5)return;
+    }else{
+      transmitNext([[9,'help'],[18,'launch']],s,'heard',s.time);
+      if(s.sections<2&&s.time>=19+s.sections*5){launchCustodySection(s.sections++);save()}
+      if(s.sections!==2)return;
+    }
+    if(world.some(e=>e.custodyRole&&!e.custodyAlly&&!e.dead))return;
     for(const e of world.filter(q=>q.custodyAlly&&!q.dead)){
       e.mission=false;e.faction='Liberty Police, Inc.';e.routeDestination=custodyFort().id;
       delete e.custodyRole;delete e.custodyAlly;
     }
     s.phase='outbound';s.time=0;s.heard=0;s.leg=0;
-    const lane=custodyRouteTarget();focusId=objectiveId=lane.id;flight.auto=null;custodyCall('thanks');
+    const lane=custodyRouteTarget();focusId=objectiveId=lane.id;flight.auto=null;
+    if(survey){
+      const h=homeboundState(),unsaid=[...(h?.checkIn?custodyCheck:[]),...relicConversation].filter(key=>!h?.spoken.includes(key));
+      queueJuniperCalls(s,'thanks',...unsaid,'aftermath');
+    }else custodyCall('thanks');
     log('Juniper Reach · prisoner rescue attempt repelled. Seal intact.');save();return;
   }
   if(s.phase==='outbound'){
+    if(survey){
+      if(s.boarded&&dist(flight.pos,escortLaneExit(1).pos)<12000)queueJuniperCalls(s,'jurisdiction');
+      return;
+    }
     transmitNext([[10,'aftermath'],[19,'jurisdiction']],s,'heard',s.time);
     if(s.time<27||transit||dist(flight.pos,receivingShip().pos)>1150)return;
     s.phase='identify';s.time=0;s.heard=0;focusId=objectiveId=receivingShip().id;save();
   }
   if(s.phase==='identify'){
-    transmitNext(custodyBerthCalls,s,'heard',s.time);
-    if(s.heard<4)return;
+    if(survey){
+      queueJuniperCalls(s,'identify','custody','berth','range','family','copy','leave');
+      if(!s.reports.includes('berth'))return;
+    }else{
+      transmitNext(custodyBerthCalls,s,'heard',s.time);
+      if(s.heard<4)return;
+    }
     const ward=world.find(e=>e.caseWing&&!e.dead);
     if(ward){
       ward.mission=false;delete ward.caseWing;ward.faction='Liberty Police, Inc.';
@@ -190,17 +231,26 @@ function resumeCustodyDocking(){
 function holdCustodyBerth(port){
   if(step()?.kind!=='custody'||port!==receivingShip())return false;
   const s=custodyState();
+  if(surveyedCustody()&&s.phase==='outbound'){
+    markReturnTarget(escortLaneGoal(s,1));notify('Slate Reach · take the marked naval lane for prisoner clearance');return true;
+  }
   if(s.phase==='identify'||s.phase==='outbound'&&dist(flight.pos,port.pos)<fieldRange(port)){
     flight.berthQueued=true;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
     notify('Receiving deck · hold for prisoner identification');return true;
   }
-  if(s.phase==='inbound'||s.phase==='ambush'){notify('Receiving deck · escort the prisoner through Juniper Reach');return true}
+  if(s.phase==='inbound'||s.phase==='contact'||s.phase==='ambush'){notify('Receiving deck · escort the prisoner through Juniper Reach');return true}
   return false;
 }
 function custodyOrders(){
   const s=custodyState();
   if(homeboundState()&&(step()?.custodyCrossing||s.phase==='inbound')){const orders=homeboundOrders();if(orders)return orders}
   if(step()?.custodyCrossing)return ['Carry Ashby to the Meridian gate.',s.gateHeard?'Hold for beacon verification and priority clearance.':'Keep the pod aboard. Ward and Kade are on the custody channel.'];
+  if(surveyedCustody()){
+    if(s.phase==='contact')return ['Keep Ward in sight.','Unidentified ships are approaching the Juniper exit.'];
+    const index=custodyCorridor(s);
+    if(index!==null)return [index?'Take the naval lane to Slate Reach Command.':'Take the Juniper trade lane with Ward.',
+      s.leg?'Rendezvous at the exit.':s.rejoin?'Dock with the marked relay to resume the ride.':index?'Ten rings to the receiving ship.':'Five rings to the junction.'];
+  }
   return {inbound:['Meet the patrol at Juniper Reach.','Dock with the marked lane ring or fly directly to the relay.'],
     ambush:['Repel the prisoner rescue attempt.','Protect your ship and the live pod. Juniper patrol is scrambling.'],
     outbound:['Bring Ashby to Slate Reach Command.','Take the marked naval lane. The medic is waiting aboard the battleship.'],

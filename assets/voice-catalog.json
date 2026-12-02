@@ -3798,6 +3798,78 @@
     "scene": "meridian-homebound"
   },
   {
+    "key": "Lane control\nGamma Six, I see four drives. Patrol leader is clear of the berth. Slate and Birch, launch on his signal. The west approach is yours.",
+    "line": "Gamma Six, I see four drives. Patrol leader is clear of the berth. Slate and Birch, launch on his signal. The west approach is yours.",
+    "speaker": "Lane control",
+    "text": "Gamma Six, I see four drives. Patrol leader is clear of the berth. Slate and Birch, launch on his signal. The west approach is yours.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "juniper-escort"
+  },
+  {
+    "key": "Ward\nThose dark lights belong to the closed range. My first posting was on that fence. Three winters watching transports go in with the windows painted over.",
+    "line": "Those dark lights belong to the closed range. My first posting was on that fence. Three winters watching transports go in with the windows painted over.",
+    "speaker": "Ward",
+    "text": "Those dark lights belong to the closed range. My first posting was on that fence. Three winters watching transports go in with the windows painted over.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "juniper-escort"
+  },
+  {
+    "key": "Elias Rook\nWhen they take Ashby through that door, who tells his family where he is?",
+    "line": "When they take Ashby through that door, who tells his family where he is?",
+    "speaker": "Elias Rook",
+    "text": "When they take Ashby through that door, who tells his family where he is?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "juniper-escort"
+  },
+  {
+    "key": "Ward\nPut the bay number on his copy of the docket. I know a clerk on the night watch who still forwards the mail.",
+    "line": "Put the bay number on his copy of the docket. I know a clerk on the night watch who still forwards the mail.",
+    "speaker": "Ward",
+    "text": "Put the bay number on his copy of the docket. I know a clerk on the night watch who still forwards the mail.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "juniper-escort"
+  },
+  {
     "key": "Ward\nHe’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "line": "He’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "speaker": "Ward",

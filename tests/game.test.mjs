@@ -228,12 +228,24 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(homeboundState()&&custodyState().phase==='inbound'){
     for(let i=0;i<360&&!homeboundState().spoken.includes('why');i++){updateRadio(1);updateCustodyEscort(1)}
    }
-   flight.pos=V.add(custodyFort().pos,[0,160,0]);
-   for(let i=0;i<20;i++)updateCustodyEscort(1);
+   if(surveyedCustody()){
+    const ride=index=>{
+     const entry=custodyLane(index,0),axis=V.unit(V.sub(getE(entry.mate).pos,entry.pos));
+     flight.pos=V.sub(entry.pos,V.mul(axis,60));homeboundWing().pos=V.add(flight.pos,[45,0,0]);transitStart(entry);
+     for(let i=0;i<1200&&(transit||index===0&&custodyState().phase!=='ambush');i++)updateFlight(.1);
+    };
+    ride(0);for(const q of world.filter(e=>e.custodyRole&&!e.custodyAlly))hurt(q,1e5);
+    for(let i=0;i<100&&custodyState().phase==='ambush';i++)updateFlight(1);
+    ride(1);
+    for(let i=0;i<280&&step()?.kind==='custody';i++){updateRadio(1);updateCustodyEscort(1)}
+   }else{
+    flight.pos=V.add(custodyFort().pos,[0,160,0]);
+   for(let i=0;i<20&&step().kind==='custody';i++)updateCustodyEscort(1);
    for(const foe of world.filter(e=>e.custodyRole&&!e.custodyAlly))hurt(foe,1e5);
    for(let i=0;i<32;i++)updateCustodyEscort(1);
    flight.pos=V.add(receivingShip().pos,[0,240,0]);
    for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
+   }
   }
   else if(stage.kind==='witness'){
    flight.pos=V.add(witnessShip('lighter').pos,[-65,26,0]);
@@ -4500,4 +4512,33 @@ test('the return fix and two gate approach orders follow the recovering pilot ac
  flight.pos=V.add(gate.pos,[2000,0,0]);updateCustodyCrossing(.1);
  const docking=h.docking&&obj()===gate&&homeboundOrders()[0].includes('Dock')&&!concordGateRestriction(gate);`);
  for(const check of ['silent','opening','held','called','resumed','docking'])assert.ok(run(check),check);
+});
+
+test('Juniper custody retains the five-ring junction, the ten-ring naval lane and the player’s direction after an interruption',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=1;p.system='New York';p.port=null;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(st=>st.kind==='custody'),ashbyRevision:9,system:p.system,n:0,prisoner:true};
+ startHomebound();homeboundState().laneMarked=true;spawnLocal();enterFlight();
+ let s=custodyState(),first=custodyLane(0,0),last=custodyLane(1,0),end=escortLaneExit(0),base=receivingShip();
+ const layout=[first.gridRings.length,last.gridRings.length,dist(first.pos,end.pos),dist(last.pos,escortLaneExit(1).pos),dist(escortLaneExit(1).pos,base.pos)];
+ flight.pos=custodyFort().pos.slice();
+ for(let i=0;i<200;i++){updateRadio(1);updateCustodyEscort(1)}
+ const noSkip=s.phase==='inbound'&&!world.some(e=>e.custodyRole);
+ const relay=getE(first.gridRings[2]);flight.pos=relay.pos.slice();s.boarded=true;trackCustodyLane(s,0);
+ const rejoined=escortLaneGoal(s,0)===relay&&coupledExit(relay,V.sub(first.pos,end.pos))===end;
+ flight.pos=first.pos.slice();const wrong=exitCustodyLane(end);
+ flight.pos=end.pos.slice();const released=exitCustodyLane(relay);s.wardExit=0;updateCustodyEscort(.1);
+ const approach=s.phase==='contact'&&world.filter(e=>e.custodyRole).length===4&&!isHostile(custodyShip('pursuer0'));
+ updateCustodyEscort(4.95);const waiting=!custodyShip('wing0');updateCustodyEscort(.1);
+ const challenge=s.phase==='ambush'&&isHostile(custodyShip('pursuer0'))&&!!custodyShip('wing0')&&!custodyShip('wing1');
+ for(let i=0;i<150&&s.scrambleAt==null;i++){updateRadio(.5);updateCustodyEscort(.5)}
+ const clearance=radio.juniper==='launch'&&s.patrolCount===1;
+ updateRadio(1);updateCustodyEscort(1);const five=s.patrolCount===5&&world.filter(e=>e.custodyAlly&&!e.dead).length===5;
+ hurt(custodyShip('pursuer2'),1e5);const other=custodyShip('pursuer0');other.health=43;save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight();
+ const restored=!custodyShip('pursuer2')&&custodyShip('pursuer0').health===43&&world.filter(e=>e.custodyAlly).length===5;
+ delete p.slateSurvey;spawnLocal();const legacy=!custodyLane(1,0).gridRings&&dist(receivingShip().pos,base.pos)>10000;`);
+ const [first,last,length,naval,gap]=run('layout');
+ assert.equal(first,5);assert.equal(last,10);
+ assert.ok(Math.abs(length-30000)<20&&Math.abs(naval-67500)<20&&gap>2750&&gap<2850);
+ for(const flag of ['noSkip','rejoined','!wrong','released','approach','waiting','challenge','clearance','five','restored','legacy'])assert.ok(run(flag),flag);
 });

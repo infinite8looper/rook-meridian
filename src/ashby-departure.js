@@ -28,6 +28,7 @@ function meridianPoint(x,z){
 function placeJuniperPorts(){
  if(p.system!=='New York'||!p.juniperGrid)return;
  laneRoutePort('Fort Bush').pos=meridianPoint(39443,-17476);
+ if(p.slateSurvey)receivingShip().pos=slateSurveyPoint(48523,50,6690);
  const gate=laneRoutePort('gate:Colorado');gate.pos=meridianPoint(20439,-48472);
  if(p.slot!=='classic'||p.chapter>0)placedVigilant();
 }
@@ -42,6 +43,7 @@ function placedVigilant(){
 }
 function juniperLanePath(route){
  if(!p.juniperGrid||p.system!=='New York')return null;
+ if(p.slateSurvey&&route===prisonerLanes[1])return [slateSurveyPoint(5929,0,-49085),slateSurveyPoint(46237,0,5058)];
  if(route===juniperRoutes[0])return [meridianPoint(5003,2935),meridianPoint(36804,-16939)];
  if(route===juniperRoutes[1])return [meridianPoint(22107,-45430),meridianPoint(36898,-19330)];
  return null;
@@ -60,6 +62,7 @@ function addLaneRelays(entry,exit,count){
 }
 function coupledExit(entry,delta){
  if(!entry.throughRelay)return getE(entry.mate);
+ if(surveyedCustody()&&gridRing(custodyState().rejoin)===entry)return escortLaneExit(custodyCorridor(custodyState()));
  if(reachWingAtStation()&&gridRing(p.mission.customs.rejoin)===entry)return getE(watchLane().mate);
  const s=outboundAshby()?.outbound;
  if(s?.rejoin&&gridRing(s.rejoin)===entry)return ashbyLaneRing(s.leg,true);
@@ -192,13 +195,14 @@ function gridLanePose(ride,age){
 function gridKey(e){return e&&[e.laneRoute,e.gridIndex]}
 function gridRing(key){return key&&world.find(e=>e.laneRoute===key[0]&&e.gridIndex===key[1])}
 function ashbyRideState(){
- return outboundAshby()?.outbound||(step()?.custodyCrossing&&homeboundState())||(reachWingAtStation()&&p.mission.customs.phase==='relief'?p.mission.customs:null);
+ return (surveyedCustody()&&custodyState())||outboundAshby()?.outbound||(step()?.custodyCrossing&&homeboundState())||(reachWingAtStation()&&p.mission.customs.phase==='relief'?p.mission.customs:null);
 }
 function rememberAshbyRide(ward){
  const s=ashbyRideState();if(!s||p.port)return;
  const watch=world.find(e=>e.gateWatch&&!e.dead);
  if(watch)s.watch={health:watch.health,shield:watch.shield};
  s.queued=!!flight.gateQueued;
+ if(surveyedCustody())s.berthQueued=!!flight.berthQueued;
  const lane=ward.npcLane;
  if(lane&&getE(lane.entry)?.gridRings)s.wardLane={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};
  else delete s.wardLane;
@@ -220,6 +224,7 @@ function resumeAshbyRide(){
  }
  if(s.following){const film=s.filmPilot;maneuver('formation',ward);s.filmPilot=film}
  flight.gateQueued=s.queued;
+ if(surveyedCustody())flight.berthQueued=!!s.berthQueued;
  const r=s.ride,entry=r?.destination?laneRoutePort('gate:'+r.destination):gridRing(r?.entry);if(!entry||r.formation&&!ward.npcLane)return;
  transit={...r.motion,e:entry,gate:entry.id};
  if(r.formation)Object.assign(transit,{formation:ward.id,path:ward.npcLane});

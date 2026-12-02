@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Juniper retrieval and Slate Reach escort
+
+Fresh Ashby assignments use five rings over 30 km into Juniper and ten over 67.5 km to Slate Reach. Patrols emerge from the junction berth. Four retrieval fighters approach from the surveyed formation position after Ward exits the first lane. Juniper Lead launches first. The four other patrol pilots launch one second after their acknowledgement starts. Carry Ashby through the last relay for deck clearance. The original has the receiving ship about 2.8 km from that exit. New pilots retain the new lane layout in free flight. Existing pilot files take on the new geography when starting a fresh Ashby investigation.
+
+Chrome flights checked the independent pilot in WebGL and Ward-led formation in Canvas, including reloads on both rides. An interrupted ride also restored its marked relay and ran through the signed receipt and gate-code award after another reload on the receiving deck. A formation run exposed Ward treating incidental friendly fire as a reason to deny the next coupling. The player can damage Ward and he can still be lost. Four new prerecorded lines cover the patrol response and the conversation about Ashby’s family near the closed range. [Juniper reference footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3640s)
+
+Resume at the receiving ship. Compare clearance, Ward’s physical departure toward the next assignment and the signed handoff with the last minutes of the original mission. The broader campaign and presentation work remains in the [tracker](TASKS.md).
+
 ## December 2 Meridian return and Wager artwork
 
 New Ashby assignments release Slate after pickup. Ward transmits the return fix. Kade calls inside 15 km and the dock order appears inside 2 km. Players can cross as soon as they reach the gate. The Vigilant challenges the flight on the Meridian side and Ward supplies the Juniper fix. A Chrome starter-ship flight checked the fast approach, a pilot who remained in the field, and reloading both the approach and the gate crossing. Eight additional prerecorded lines cover the homeward conversation. Next compare the Juniper relay positions, diversion and retrieval with the original. [Reference playthrough from pod recovery](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3420s)

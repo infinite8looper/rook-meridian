@@ -8,7 +8,8 @@
 - [x] Restore the 2 km Brasswater picket contact, four-ship Slate formation, live freight transfer and four-loss escape trigger. Fly both renderers through the engagement, reload and tractor pickup.
 - [x] Rebuild the pursuit after Ashby appears at 55:29. Verify the original escape vector, the four ships near the disturbance, Ward’s missed disruptor, Ashby’s 50% hull call and 35% ejection, the 60/120/180-second recovery warnings and failure, and the release of the patrol after tractor pickup.
 - [x] Rebuild the flight from recovery to the Meridian crossing. Compare the recorded return dialogue, the 15 km check-in, the 2 km docking order, Ward’s formation slot and gate release, including early and late arrivals.
-- [ ] Trace each Juniper relay, the diversion order, the retrieval flight and the Slate Reach landing against the original mission orders and playthrough.
+- [x] Fly the five-ring return to Juniper, the four-ship retrieval attempt, the five responding patrol pilots and the ten-ring route to Slate Reach. Verify a saved ride under pilot control and in formation.
+- [ ] Compare the receiving officer’s berth clearance, Ward’s onward departure, the signature, reward and gate codes to the original handoff. Review combat balance under human steering.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

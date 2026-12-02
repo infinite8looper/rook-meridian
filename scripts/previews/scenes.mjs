@@ -4,6 +4,12 @@ const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ 'juniper-retrieval':{kind:'custody',shot:'intercept'},
+ 'slate-reach-lane':{kind:'custody',shot:'naval'},
+ 'slate-bay-three':{kind:'custody',shot:'berth'},
+ 'slate-custody-transfer':{kind:'custody',shot:'trolley'},
+ 'ashby-unloading':{kind:'custody',shot:'unload'},
+ 'ashby-receipt':{kind:'custody',shot:'receipt'},
  'mobile-flight-helm':{kind:'cockpit',panel:'tilt',viewport:landscape},
  'mobile-combat-console':{kind:'cockpit',panel:'combat',viewport:landscape},
  'mobile-courier-clock':{kind:'cockpit',panel:'clock',viewport:portrait},
