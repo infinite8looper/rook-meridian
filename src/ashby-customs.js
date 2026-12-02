@@ -489,11 +489,11 @@ function customsOrders(){
     report:['Receive the station damage report.','Stay on the channel for the tug crew’s tracker coordinates.']
   }[s.phase];
 }
-function drawCoolantVent(r,e,basis,t){
-  const nozzle=V.add(e.pos,V.add(V.mul(basis[2],-e.scale*1.65),V.mul(basis[0],e.scale*.51)));
+function drawCoolantVent(r,e,basis,t,portDrive=false){
+  const nozzle=mountToWorld(portDrive?[-.382,.065,-1.98]:[.51,0,-1.65],e.pos,basis,e.scale);
   for(let i=0;i<38;i++){
     const age=(t*.51+i/38)%1,spread=age*age;
-    const lateral=V.mul(basis[0],age*(6+age*2)+spread*Math.sin(i*2.4)*2);
+    const lateral=V.mul(basis[0],(portDrive?-1:1)*(age*(6+age*2)+spread*Math.sin(i*2.4)*2));
     const aft=V.mul(basis[2],-age*(14+age*9));
     const rise=V.mul(basis[1],age*Math.sin(t*2-age*5)+spread*Math.cos(i*2.4)*2);
     const pos=V.add(nozzle,V.add(aft,V.add(lateral,rise)));

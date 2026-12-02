@@ -18,7 +18,8 @@
 - [x] Rebuild the survivor interception from the original position and formation orders. Check the 500 m trigger, the pilot’s follow order and an independent job still active on crossing.
 - [x] Restore the Copper Reach canteen’s written contract, decline, reoffer, acceptance, subsequent broadcast and separate delivery and relief payments.
 - [x] Restore the launch map, the ten surveyed border rings, flight with Kade, separate clearance and pickup timers, and the 2.5 km transport rendezvous. Test the missed slots and a mid-lane reload.
-- [ ] Fly the research convoy from the passage entrance through the original mine engagement, eight pirate approach vectors and three-ship relief wing. Check the buoy radii, escort pacing and approach to Pale Reach.
+- [x] Fly the surveyed research convoy from the passage entrance through the eight-raider mine engagement and three-ship relief wing. Verify distance triggers, checkpoint recovery, cockpit visibility and the delivery fee.
+- [ ] Restore the Pale Reach patrol greeting and cargo identification, the 1.5 km docking order and the full sequence of calls on relaunch. Review the subsequent cruiser diversion and relief engagement against the original.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

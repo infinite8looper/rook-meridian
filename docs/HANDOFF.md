@@ -1,10 +1,18 @@
 # Rook Meridian handoff
 
+## December 2 Sable Passage convoy
+
+New departures follow the carrier formation through the charted ice cloud. The entrance checkpoint uses Rook’s 700 m crossing. Alder calls at the 600 m and 300 m buoy thresholds. Eight raiders converge at the 1.9 km encounter trigger. The mine damages the lead ship’s port drive. Kade requests help, the three Linden ships arrive from their surveyed position, and surviving pilots flank the carriers on the final leg. The convoy warns when Rook leaves the 1.2 km escort radius or the 1.5 km combat radius. Alder calls at 80% and 30% hull, and reports Larch falling to 30%. The entrance and ambush checkpoints restore the escort, pilot position and combat stores on a critical loss. Saved flights already past pickup retain their former orders. [Convoy orders and encounter](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1663-L1954) · [Buoy and station approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5378s)
+
+Both graphics backends use distance fog. The surveyed cloud’s visibility ranges from 1.75 km to 9 km in cleared pockets. Cargo pods now have recessed doors, cooling grilles, lifting hardware and marker lights. Alder’s damaged drive vents coolant on the way in. The browser flight used the starter ship’s guns and missiles, crossed the mine engagement with both captains alive, and collected the 3,000-credit delivery fee. The cockpit, external cargo scan and asteroid docking views regenerate in the Pages gallery as `sable-passage-convoy`, `sable-passage` and `pale-reach-berth`. [Cloud and pockets](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/SOLAR/NEBULA/li02_tahoe_ice_crystal_cloud.ini)
+
+Next restore Pale Reach’s outbound patrol greeting, the carrier identification, Kade’s clearance and the docking order inside 1.5 km. Then verify the first landing, relaunch conversation and the two hails of the unidentified fighters against the recording. The broader backlog remains in [TASKS.md](TASKS.md).
+
 ## December 2 border lane and research convoy rendezvous
 
 The Copper Reach offer checkpoint passed 522 tests and its GitHub Pages build passed the browser flight through decline, reoffer and acceptance. The next launch now opens the mission chart. Kade accompanies Rook through rings 42–51 to Glass Reach. The convoy is 2.5 km away when it takes Rook on escort. Lane entry and carrier pickup have separate clearance clocks. Each has a 30-second call, repeating 60-second reminders and a retry at 290 seconds. New independent pilots use the same surveyed ports and passage geography. In-progress older campaign saves keep their routes.
 
-Local Chrome and Canvas flights reached both carriers after a mid-lane reload of both ships. The screenshot recipe is `border-lane-briefing`. Next compare the checkpoint within 700 m of the passage entrance, 600 m and 300 m buoy calls, the mine, eight raiders, three Linden pilots and the leader’s damage reports against the playthrough. The remaining backlog is in [TASKS.md](TASKS.md). [Launch through rendezvous](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5188s) · [Original flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1436-L1570)
+Local Chrome and Canvas flights reached both carriers after a mid-lane reload of both ships. The screenshot recipe is `border-lane-briefing`. The passage checkpoint and ambush are covered above. The remaining backlog is in [TASKS.md](TASKS.md). [Launch through rendezvous](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5188s) · [Original flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1436-L1570)
 
 ## December 2 Copper Reach contract and canteen television
 

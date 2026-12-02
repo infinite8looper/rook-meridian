@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,552 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
+- 1,563 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -310,7 +310,7 @@ Night Ferry receives ships through a pressure door below its stern engines. At P
 
 | Night Ferry stern approach | Bale entering Pale Reach |
 | --- | --- |
-| ![Bale approaching the carrier flight deck beneath Night Ferry’s engines](docs/screenshots/night-ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](docs/screenshots/pale-reach-berth.webp) |
+| ![Bale approaching the carrier flight deck beneath Night Ferry’s engines](docs/screenshots/night-ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-berth.webp) |
 
 | Ashby leaving the freighters | Tractor recovery in Brasswater |
 | --- | --- |
@@ -418,15 +418,19 @@ Kade’s written offer names the cargo, the risk and the 3,000-credit delivery f
 
 ![Kade’s escort contract with the objective, risk and payment terms](https://infinite8looper.github.io/rook-meridian/previews/copper-escort-offer.webp)
 
+![Rook and Kade hearing the official identification over the staff canteen television](https://infinite8looper.github.io/rook-meridian/previews/sunward-broadcast.webp)
+
 At launch, Kade’s chart shows the border lane and the carriers’ route through Sable Passage. Couple to ring 42 and follow the ten rings to Glass Reach. Border control identifies the two transports over the radio. Close to within 2.5 km of Alder to join the convoy.
 
 ![The launch chart plots the ten-ring lane and the carrier rendezvous](https://infinite8looper.github.io/rook-meridian/previews/border-lane-briefing.webp)
 
-![Rook and Kade hearing the official identification over the staff canteen television](https://infinite8looper.github.io/rook-meridian/previews/sunward-broadcast.webp)
+Inside Sable Passage, the cloud closes around the cockpit. Keep Alder’s stern lights in sight as the convoy passes each buoy. Eight raiders converge near the depot. A mine takes out Alder’s port drive, and the surviving Linden pilots stay in formation for the run to Pale Reach.
+
+![Alder and Iona carrying their shipments through the ice cloud, seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/sable-passage-convoy.webp)
 
 Kade takes the border lane with you to meet two familiar freight crews. Alder still commands the lead transport. Iona, the engineer who held the switch at Foundry, now has a bridge of her own. If you asked her about the Wren at Foundry, she remembers the two green bulbs her brother sent. Join Alder with **F4** and scan Iona’s ship before the convoy reaches the old supply depot. If both crews get through the ambush, Iona meets you at the research station. If her ship is lost, Alder waits at the freight desk alone. You can take the surviving captain’s statement or countersign the scan you brought in. Kade follows up on your next launch.
 
-![Flying with Alder and Iona through Sable Passage after scanning the second transport](docs/screenshots/sable-passage.webp)
+![Flying with Alder and Iona through Sable Passage after scanning the second transport](https://infinite8looper.github.io/rook-meridian/previews/sable-passage.webp)
 
 ![Iona discussing the altered freight receipt at Pale Reach Station](docs/screenshots/sable-receipt.webp)
 

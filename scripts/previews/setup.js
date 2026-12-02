@@ -15,7 +15,21 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='borderBrief'){
+ if(scene.kind==='sableConvoy'){
+  mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:null});p.mission.willardRevision=6;spawnLocal();enterFlight();
+  Object.assign(passageState(),{phase:'travel',convoyOrders:true,entrance:true,mark:4});buildStage(false);
+  const lead=passageShip('lead'),axis=V.unit(V.sub(passagePoint(-34010,-200,62219),passageMark(3).pos));
+  lead.pos=V.mix(passageMark(3).pos,passagePoint(-34010,-200,62219),.52);lead.yaw=Math.atan2(axis[0],axis[2]);lead.pitch=Math.asin(axis[1]);lead.vel=V.mul(axis,300);
+  const basis=V.basis(lead.yaw,lead.pitch);
+  for(const role of ['kade','wing']){const e=passageShip(role);e.pos=mountToWorld(passageWingSlots[role],lead.pos,basis,1);e.yaw=lead.yaw;e.pitch=lead.pitch;e.vel=lead.vel.slice()}
+  flight.pos=mountToWorld([-112,55,-150],lead.pos,basis,1);pointShip(V.unit(V.sub(mountToWorld([22,-57,0],lead.pos,basis,1),flight.pos)));
+  flight.view='cockpit';flight.vel=lead.vel.slice();flight.speed=300;focusId=objectiveId=lead.id;environment=environmentAt(flight.pos);
+  if(scene.shot==='scan'){
+   flight.view='chase';showHUD();scanShip(passageShip('wing'));maneuver('formation',lead);
+   say(barreraRadio.paper[1],'Iona',1);if(!p.passageScanned)throw Error('Missing cargo scan');
+  }
+  if(!environment.crystals)throw Error('Convoy left the ice cloud');paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='borderBrief'){
   mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:'California Minor'});p.mission.willardRevision=6;spawnLocal();stationPage('concourse');launch();
   if(!ui.querySelector('.border-brief svg'))throw Error('Missing launch chart');paint=()=>{};
  }else if(scene.kind==='witness'){
@@ -71,11 +85,11 @@ async function preparePreview(scene){
   if(lastPortTab!=='wagerWindow-finish')throw Error('No view of finish');
   paint=()=>renderWagerWindow(0);
  }else if(scene.kind==='approach'){
-  p.system='Dublin';p.ship=U.ships.findIndex(h=>h.model===45);p.port=null;spawnLocal();enterFlight();
-  const port=laneRoutePort(wager),b=berthFrame(port);flight.pos=mountToWorld([-45,11,109],b.mouth,b.basis,1);
+  p.system=scene.system||'Dublin';p.ship=U.ships.findIndex(h=>h.model===45);p.port=null;if(p.system==='California'){p.copperSurvey=1;p.borderSurvey=1}spawnLocal();enterFlight();
+  const port=laneRoutePort(scene.port||wager),b=berthFrame(port);flight.pos=mountToWorld([-45,11,109],b.mouth,b.basis,1);
   pointShip(lookAt(flight.pos,b.mouth).basis[2]);flight.view='chase';flight.vel=[0,0,0];focusId=port.id;updateHUD();
   ui.querySelector('[data-mode=dock]').click();
-  const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*.27);
+  const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
  }else if(scene.kind==='race'){
   mission(5,'kind','wagerRace');const s=wagerState();Object.assign(s,{phase:'lap',passed:15,rivalPassed:15,time:53.4});

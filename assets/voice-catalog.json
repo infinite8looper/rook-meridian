@@ -22271,6 +22271,197 @@
     }
   },
   {
+    "key": "Kade\nRook, come back to the transports. Keep Alder’s marker inside your escort radius.",
+    "line": "Rook, come back to the transports. Keep Alder’s marker inside your escort radius.",
+    "speaker": "Kade",
+    "text": "Rook, come back to the transports. Keep Alder’s marker inside your escort radius.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nThat little lamp is where the border pilots turn back. Sign us in, Rook. From here on we keep each other in sight.",
+    "line": "That little lamp is where the border pilots turn back. Sign us in, Rook. From here on we keep each other in sight.",
+    "speaker": "Alder",
+    "text": "That little lamp is where the border pilots turn back. Sign us in, Rook. From here on we keep each other in sight.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nThe ice will take your long-range picture. Keep Alder’s stern light in the glass.",
+    "line": "The ice will take your long-range picture. Keep Alder’s stern light in the glass.",
+    "speaker": "Kade",
+    "text": "The ice will take your long-range picture. Keep Alder’s stern light in the glass.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nSomething struck the keel. I’ve lost the port drive. We can still steer, but we can’t go to cruise.",
+    "line": "Something struck the keel. I’ve lost the port drive. We can still steer, but we can’t go to cruise.",
+    "speaker": "Alder",
+    "text": "Something struck the keel. I’ve lost the port drive. We can still steer, but we can’t go to cruise.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nThen hold her here, Captain. Rook, take the fighters coming down on her stern.",
+    "line": "Then hold her here, Captain. Rook, take the fighters coming down on her stern.",
+    "speaker": "Kade",
+    "text": "Then hold her here, Captain. Rook, take the fighters coming down on her stern.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nHull plating is open aft. I’ve got everybody forward of the breach.",
+    "line": "Hull plating is open aft. I’ve got everybody forward of the breach.",
+    "speaker": "Alder",
+    "text": "Hull plating is open aft. I’ve got everybody forward of the breach.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nThe freight deck is venting. Rook, clear my tail or we’ll lose the bridge.",
+    "line": "The freight deck is venting. Rook, clear my tail or we’ll lose the bridge.",
+    "speaker": "Alder",
+    "text": "The freight deck is venting. Rook, clear my tail or we’ll lose the bridge.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nLarch is losing pressure. Somebody get those fighters off Iona.",
+    "line": "Larch is losing pressure. Somebody get those fighters off Iona.",
+    "speaker": "Alder",
+    "text": "Larch is losing pressure. Somebody get those fighters off Iona.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Alder\nFourth buoy alongside. We’ve got the lab lights. I can take her the rest of the way in.",
+    "line": "Fourth buoy alongside. We’ve got the lab lights. I can take her the rest of the way in.",
+    "speaker": "Alder",
+    "text": "Fourth buoy alongside. We’ve got the lab lights. I can take her the rest of the way in.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nLinden, that was close. Thanks for staying with the transports.",
+    "line": "Linden, that was close. Thanks for staying with the transports.",
+    "speaker": "Kade",
+    "text": "Linden, that was close. Thanks for staying with the transports.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Linden Lead\nGlad to see two running lights. We’ll hold your flank to the station.",
+    "line": "Glad to see two running lights. We’ll hold your flank to the station.",
+    "speaker": "Linden Lead",
+    "text": "Glad to see two running lights. We’ll hold your flank to the station.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 0.98,
+      "id": "Linden Lead",
+      "slot": 1272129824,
+      "direction": "A middle-aged woman with a warm contralto, steady English voice and a quiet practical manner. Use connected conversational phrases and clear radio diction."
+    },
+    "scene": "sable-passage"
+  },
+  {
     "key": "Kade\nI have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
     "line": "I have your wing, Rook. Border control cleared us through ring forty-two. Take the lane.",
     "speaker": "Kade",

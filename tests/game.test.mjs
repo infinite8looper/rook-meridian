@@ -66,6 +66,19 @@ test('nebula interference hides distant contacts but preserves required objectiv
 test('minefield explosion is single-use and harms nearby hostile ships',()=>{const run=game();run(`p.system='Dublin';spawnLocal();enterFlight();let mine=world.find(e=>e.kind==='hazard');flight.pos=V.add(mine.pos,[200,0,0]);let enemy=makeEnemy(mine.pos.slice());enemy.health=500;enemy.shield=0;explodeHazard(mine);let hp=enemy.health;explodeHazard(mine)`);assert.equal(run('mine.dead'),true);assert.equal(run('enemy.health'),435);assert.equal(run('enemy.health===hp'),true);});
 test('lane disruption releases in place, denies coupling, and repairs after thirty seconds',()=>{const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);updateTransit(1);let before=flight.pos.slice();damageLane(lane,180);updateTransit(.1);`);assert.equal(run('transit'),null);assert.ok(run('dist(before,flight.pos)')<1e-8);run('transitStart(lane)');assert.equal(run('transit'),null);run('simTime+=29;updateLaneRepairs()');assert.equal(run('laneOffline(lane)'),true);run('simTime+=1;updateLaneRepairs();transitStart(lane)');assert.equal(run('laneOffline(lane)'),false);assert.equal(run('transit.lane'),true);});
 test('lane weapons hit ring brackets while shots through the center remain clear',()=>{const run=game();run(`world=[];let lane=add('lane','Test lane',[0,0,200],{scale:16,r:42,yaw:0});let bracket=laneBrackets(lane)[0];`);assert.equal(run('laneRayHit([0,0,0],[0,0,1],lane)'),null);assert.ok(run('laneRayHit([0,0,0],V.unit(bracket),lane)')>0);assert.equal(run('laneSegmentHit([0,0,0],[0,0,400],lane)'),false);assert.equal(run('laneSegmentHit([0,0,0],V.mul(bracket,2),lane)'),true);});
+test('Sable Passage fog follows the rotated ice cloud, thins in navigable pockets and leaves the convoy route clear of ice',()=>{
+ const run=game();
+ run(`p.system='California';spawnLocal();const cloud=hazardZones.find(z=>z.name==='Sable Passage');
+ const deep=environmentAt(cloud.pos),depot=environmentAt(copperSurveyPoint(-32318,61392));
+ const nearEdge=V.add(cloud.pos,[cloud.cos*47990,0,cloud.sin*47990]),outside=V.add(cloud.pos,[cloud.cos*48010,0,cloud.sin*48010]);
+ const route=passageSurvey.map(point=>passagePoint(...point));route.push(laneRoutePort('Willard Research Station').pos);
+ const ice=world.filter(e=>e.ice&&e.fieldRock);
+ const clear=ice.length>0&&ice.every(e=>cloud.pockets.every(h=>dist(e.pos,h.pos)>=h.r+e.r)&&route.slice(1).every((to,i)=>segmentGap(route[i],to,e.pos)>=e.r+120));
+ delete p.borderSurvey;spawnLocal();const old=hazardZones.find(z=>z.name==='Sable Passage');
+ `);
+ assert.equal(run('deep.sensorRange'),1750);assert.equal(run('depot.sensorRange'),5000);
+ assert.ok(run('depot.density<deep.density&&zoneDepth(cloud,nearEdge)>0&&zoneDepth(cloud,nearEdge)<.001&&zoneDepth(cloud,outside)===0&&clear&&!old.axes'));
+});
 test('hazard zones have valid systems and leave initial launch position safe',()=>{const run=game();assert.equal(run(`Object.keys(EnvironmentZones).every(name=>{p.system=name;spawnLocal();return systemByName(name)&&!environmentAt([0,0,0]).labels.length&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,[0,0,0])>e.trigger)})`),true);});
 test('turret fitting respects hardpoints, class and physical inventory',()=>{const run=game();run(`let ti=U.guns.findIndex(g=>g.turret),high=U.guns.findIndex(g=>g.turret&&g.tier===9);p.gunStock={[ti]:1,[high]:1,0:1};p.gunOwned=[0,ti,high]`);assert.equal(run('refitTurret(ti)'),false);run('p.ship=7');assert.equal(run('refitBank(ti,1)'),false);assert.equal(run('refitTurret(high)'),false);assert.equal(run('refitTurret(ti)'),true);assert.equal(run('refitTurret(ti)'),false);assert.equal(run('mountedGuns().filter(i=>i===ti).length'),1);});
 test('turret mode fires aft without permitting forward guns to shoot through the hull',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret&&!g.beam);p.turretMounts=[ti];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);mouse.inside=false;world=[];updatePlayerEquipment(.5);firePrimary();`);assert.equal(run('bolts.length'),1);assert.ok(run('V.dot(V.unit(bolts[0].vel),flight.direction[2])')<-.9);run(`bolts=[];flight.view='chase';p.turretMounts=[];flight.gunTimers=[];firePrimary()`);assert.equal(run('bolts.length'),0);assert.equal(run('weaponArcAllows([0,-1,0],true,0)'),false);assert.equal(run('weaponArcAllows([0,-1,0],true,1)'),true);});
@@ -2108,6 +2121,38 @@ test('the Copper Reach lane carries the pilot through each surveyed aperture in 
    return dist(r.pos,gridLanePose(ride,hi).pos)});
  }`);
  assert.ok(run('Math.max(...offsets(false),...offsets(true))<.01'));
+});
+test('surveyed convoy triggers at physical buoys, takes one mine hit and retains the three relief ships across reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();passageState().phase='meet';buildStage(false);
+ let lead=passageShip('lead');flight.pos=lead.pos.slice();updatePassage(.1);
+ const s=passageState(),near=(point,meters)=>V.add(point,[meters,0,0]);
+ s.calls=[];flight.pos=near(passageMark(1).pos,701);updatePassage(.1);const entranceHeld=!s.entrance;
+ flight.pos=near(passageMark(1).pos,699);updatePassage(.1);const checkpoint=!!s.checkpoint&&s.entrance;
+ lead.pos=passageMark(1).pos.slice();s.arrived=true;updatePassage(.1);
+ lead.pos=near(passageMark(2).pos,601);updatePassage(.1);const firstHeld=!s.firstBuoy;
+ lead.pos=near(passageMark(2).pos,599);updatePassage(.1);s.arrived=true;updatePassage(.1);
+ lead.pos=near(passageMark(3).pos,301);updatePassage(.1);const secondHeld=!s.secondBuoy;
+ lead.pos=near(passageMark(3).pos,299);updatePassage(.1);s.arrived=true;updatePassage(.1);
+ const trigger=passagePoint(-33317,-150,61122);lead.pos=near(trigger,1901);updatePassage(.1);
+ const quiet=s.phase==='travel';lead.pos=near(trigger,1899);flight.pos=near(lead.pos,150);updatePassage(.1);
+ const deployed=passageRaiderFixes.every(([x,z],i)=>dist(passageShip('raider'+i).pos,copperSurveyPoint(x,z))<.01);
+ for(let i=0;i<210&&!s.relief;i++){updateRadio(1);updatePassage(1)}
+ const damage=lead.health,responded=s.mineGone&&s.relief&&!!passageShip('linden2')&&damage<lead.maxHealth;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ lead=passageShip('lead');updatePassage(.1);const oneHit=lead.health===damage;
+ const waypoint=passageState().restartPose.pos.slice(),ammo=passageState().restartStores.missiles,credit=p.credits;
+ p.missiles=0;p.hull=12;flight.pos=near(lead.pos,1800);updatePassage(.1);const limit=passageState().outside&&passageOrders()[0].includes('escort radius');
+ hurt(lead,1e5,1e5,'explosive',false);const retry=passageState().phase==='fight'&&!passageState().mineGone&&dist(flight.pos,waypoint)<.01&&p.missiles===ammo&&p.credits===credit;
+ readStore=()=>JSON.parse(stored);startPilot('classic');
+ for(const e of world.filter(q=>q.passageFoe&&!q.dead))hurt(e,1e5,1e5,'laser',false);
+ updatePassage(.1);const clear=passageState().phase==='travel'&&passageState().mark===5;
+ save();const after=JSON.stringify(p);readStore=()=>JSON.parse(after);startPilot('classic');
+ const escorts=[0,1,2].every(i=>!!passageShip('linden'+i))&&world.filter(q=>q.passageFoe&&!q.dead).length===0;
+ `);
+ for(const key of ['entranceHeld','checkpoint','firstHeld','secondHeld','quiet','deployed','responded','oneHit','limit','retry','clear','escorts'])assert.ok(run(key),key);
 });
 test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{
  const run=game(true);

@@ -293,6 +293,18 @@ class SpaceRenderer{
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
     if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough);c.restore()}
    }
+   if(this.fog?.density){
+    const opacity=1-Math.exp(-this.fog.density*1200);
+    c.save();c.fillStyle=this.fog.color;c.globalAlpha=opacity*.88;c.fillRect(0,0,w,h);
+    if(filaments&&filamentMix){
+     const layer=orbitalPaint(this,filamentPath,false),angle=Math.atan2(camera.basis[2][0],camera.basis[2][2]);
+     const scale=w/(2*layer.width),offsetX=w*(angle/Math.PI+Math.sin(camera.eye[0]*.00028)*.12);
+     const offsetY=h*(camera.basis[2][1]*.5+Math.sin(camera.eye[2]*.00028)*.12);
+     c.translate(-offsetX,-offsetY);c.scale(scale,scale);c.globalAlpha=opacity*.54*filamentMix;c.globalCompositeOperation='soft-light';
+     c.fillStyle=layer.pattern;c.fillRect(offsetX/scale,offsetY/scale,w/scale,h/scale);
+    }
+    c.restore();
+   }
    this.faces=[];return;
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
@@ -398,6 +410,8 @@ class SpaceRenderer{
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
   const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const light=basis.map((axis,i)=>V.dot(axis,[-.52,.69,-.49])/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
+  const fog=this.fog?.density?rgb(this.fog.color):null;
+  const visibility=fog?Math.exp(-this.fog.density*.65*V.len(relative)):1;
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];
@@ -413,7 +427,9 @@ class SpaceRenderer{
    if(maxX<0||minX>w||maxY<0||minY>h)continue;
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=.38+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+(m.e[i/3]||0);
-   const red=Math.round(clamp((tint?tint[0]:c[i])*brightness*255,0,255)),green=Math.round(clamp((tint?tint[1]:c[i+1])*brightness*255,0,255)),blue=Math.round(clamp((tint?tint[2]:c[i+2])*brightness*255,0,255));
+   let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
+   if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
+   red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
    triangles.push({depth:depth/polygon.length,xy,color:'rgb('+red+','+green+','+blue+')'});
   }
   triangles.sort((a,b)=>b.depth-a.depth);
@@ -422,7 +438,7 @@ class SpaceRenderer{
  finish(){const gl=this.gl;
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
-  const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);continue}
+  const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
   this.drawCanvasMesh(o)}
   ctx.globalCompositeOperation='screen';for(let i=0;i<this.particles.length;i+=7){const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;let r=clamp(this.particles[i+6]*h/(2*p.z),1.5,160);ctx.drawImage(Art.glow(this.particles.slice(i+3,i+6)),p.x*w-r/2,p.y*h-r/2,r,r)}ctx.globalCompositeOperation='source-over';this.drawBeams();return}
   this.drawFields();

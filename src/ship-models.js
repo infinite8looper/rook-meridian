@@ -371,6 +371,27 @@
     box(m,[1.28,.41,.15],[.30,.18,.38],'dark');box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
     gun(m,0,.41,1.78);return m;
   }
+  function freightContainer(m,x,y,z,w,h,d,side,color,mark,row) {
+    // Cargo pods bolt into the side frames. The recessed doors face the service bay aft.
+    const top=y+h*.5,outer=x+side*w*.5;
+    body(m,x,[[z,w*.45,h*.46,y],[z+.034,w*.5,h*.5,y],[z+d-.034,w*.5,h*.5,y],[z+d,w*.45,h*.46,y]],color,tint(color,.86),'dark');
+    for(const end of [z+.04,z+d-.04]){
+      body(m,x,[[end-.016,w*.51,h*.52,y],[end+.016,w*.51,h*.52,y]],'steel','gun');
+      box(m,[outer,y+.012,end],[.032,h*.35,.053],mark);
+    }
+    box(m,[x,top+.008,z+d*.48],[w*.57,.018,d*.63],'dark');
+    for(let j=0;j<6;j++)box(m,[x,top+.022,z+d*(.22+j*.10)],[w*.51,.021,.019],mix(color,'edge',j%2?.36:.15));
+    for(const sign of [-1,1]){
+      const cx=x+sign*w*.157;
+      box(m,[cx,y,z-.004],[w*.287,h*.68,.018],mix(color,'steel',.28));
+      tube(m,[cx,y-h*.24,z-.018],[cx,y+h*.24,z-.018],.009,.009,'edge',5);
+      box(m,[cx+sign*.034,y-.017,z-.023],[.079,.018,.013],mark);
+    }
+    // A stencilled freight band and the small latch lamp sit on the exposed long face.
+    box(m,[outer,y,z+d*.50],[.012,h*.30,d*.46],mark);
+    for(let j=0;j<=row%3;j++)box(m,[outer+side*.009,y,z+d*(.38+j*.07)],[.009,h*.24,.014],'white');
+    box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
+  }
   function cargo(variant,faction) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f']];
     const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
@@ -391,11 +412,23 @@
           box(m,[x,y+R,z+length*.48],[.12,.025,.18],stripe);
         }else{
           const w=variant===6?.37:train?.50:.55, h=layers===2?.285:.4, d=length-.07;
+          if(variant>=7){
+            const paints=['#a56c43','#758890','#536865','#a3956c'];
+            const color=mix(hull,paints[(r+variant+(s>0?2:0)+l)%4],.69);
+            freightContainer(m,x,y,z,w,h,d,s,color,stripe,r);
+            continue;
+          }
           box(m,[x,y,z+d/2],[w,h,d],mix(hull,stripe,(r+l+variant)%3===0?.46:.13));
           for(const zz of [z+.03,z+d-.03])box(m,[x,y,zz],[w+.018,h+.025,.043],'gun');
           for(let i=1;i<4;i++)box(m,[x,y+h*.5,z+d*i/4],[w-.04,.023,.025],'edge');
           box(m,[x+s*w*.50,y+.012,z+d*.56],[.018,.065,d*.27],stripe);
         }
+      }
+      if(variant>=7){
+        const walkway=s*(width+.16),high=layers===2?.50:.32;
+        for(const at of [-1.26,-.68,-.08,.47,.98])tube(m,[walkway,high-.10,at],[walkway,high+.025,at],.012,.012,'steel',5);
+        tube(m,[walkway,high+.025,-1.28],[walkway,high+.025,1.0],.016,.016,'edge',6);
+        (m.runningLights??=[]).push({pos:[walkway,high+.04,-1.26],side:s});
       }
       const xEngine=s*width*.78;
       body(m,xEngine,[[end,.225,.205,.07],[-1.66,.25,.24,.08],[-1.22,.21,.18,.08],[-.86,.14,.095,.09]],hull,'gun');

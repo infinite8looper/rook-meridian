@@ -16118,5 +16118,115 @@
     "text": "Alder has been ordered back to port. We\u2019ll have to book a fresh escort slot.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "08fd12b329cb42689d07.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 150803123,
+    "speaker": "Alder",
+    "text": "That little lamp is where the border pilots turn back. Sign us in, Rook. From here on we keep each other in sight.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "a8cc5c3753ab96e37785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2831965239,
+    "speaker": "Alder",
+    "text": "Something struck the keel. I\u2019ve lost the port drive. We can still steer, but we can\u2019t go to cruise.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "c34e3f37385a5d1774d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3276685111,
+    "speaker": "Alder",
+    "text": "Hull plating is open aft. I\u2019ve got everybody forward of the breach.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "082a815b3f9c1ef34967.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 137003355,
+    "speaker": "Alder",
+    "text": "The freight deck is venting. Rook, clear my tail or we\u2019ll lose the bridge.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "aa9a85073db5b6d6d9da.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2862253319,
+    "speaker": "Alder",
+    "text": "Larch is losing pressure. Somebody get those fighters off Iona.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "f810b66e96f02db0a8ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4161844846,
+    "speaker": "Alder",
+    "text": "Fourth buoy alongside. We\u2019ve got the lab lights. I can take her the rest of the way in.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "2304aea0851c80561fbf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 587509408,
+    "speaker": "Nami Kade",
+    "text": "The ice will take your long-range picture. Keep Alder\u2019s stern light in the glass.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b0d26cd4b88b4ac7de4d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2966580436,
+    "speaker": "Nami Kade",
+    "text": "Then hold her here, Captain. Rook, take the fighters coming down on her stern.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "de214a0e77bce6943c62.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3726723598,
+    "speaker": "Nami Kade",
+    "text": "Linden, that was close. Thanks for staying with the transports.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ce49d0acd7cb408e8dbf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3460944044,
+    "speaker": "Linden Lead",
+    "text": "Glad to see two running lights. We\u2019ll hold your flank to the station.",
+    "reference_sha256": "583c94e6270cb8eb5d1f9fb6d8491ff4682510817f93720535456ec86b458a08",
+    "reference_text": "Understood. Cinder, we\u2019re on your port side. Give the deck crew a wave so they know it\u2019s us."
+  },
+  "8a7dbeb477f449ac902d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2323496628,
+    "speaker": "Nami Kade",
+    "text": "Rook, come back to the transports. Keep Alder\u2019s marker inside your escort radius.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }
