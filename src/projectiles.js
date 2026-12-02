@@ -1,6 +1,6 @@
 'use strict';
 // Sweep each travel segment and resolve the nearest surface, independent of world insertion order.
-function pilotShotFraction(from,to,pilotFrom,pilotFraction=1){
+function pilotShotContact(from,to,pilotFrom,pilotFraction=1){
  const motion=pilotFrom?V.sub(flight.pos,pilotFrom):[0,0,0];
  // Freeze the ship at its end pose and sweep the relative displacement.
  const start=V.add(from,motion),end=V.add(to,V.mul(motion,1-pilotFraction)),delta=V.sub(end,start),length=V.len(delta);
@@ -8,23 +8,24 @@ function pilotShotFraction(from,to,pilotFrom,pilotFraction=1){
  const axis=V.mul(delta,1/length),envelope=pilotModelRadius()+.8;
  const entry=raySphere(start,axis,flight.pos,p.shield>0?envelope:envelope+4);
  if(entry===null||entry>length)return null;
- if(p.shield>0)return entry/length;
+ if(p.shield>0)return {fraction:entry/length};
  let first=orientedMeshContact(shipMesh(ship().model),flight.pos,flight.direction,pilotHullScale,start,axis,length);
- visitPlayerEquipment(flight,{mesh(key,make,pos,scale,basis){
+ let mount=null,firstMount=null;
+ visitPlayerEquipment(flight,{fitting(label,weapon){mount=weapon},mesh(key,make,pos,scale,basis){
   const hit=orientedMeshContact(make(),pos,basis,scale,start,axis,first?.distance??length);
-  if(hit&&(!first||hit.distance<first.distance))first=hit;
+  if(hit&&(!first||hit.distance<first.distance)){first=hit;firstMount=mount}
  }});
- return first?first.distance/length:null;
+ return first?{fraction:first.distance/length,mount:firstMount}:null;
 }
 function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=V.sub(to,from),length=V.len(delta);if(length<1e-8)return null;const axis=V.mul(delta,1/length);let nearest=null,best=length+1e-7;
  for(const e of world){if(e.dead||e.docked||e.id===b.source||(b.decoy!==e.id&&!e.oreAid&&!e.contraband&&!['enemy','traffic','escort','rock','planet','station','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;
   const margin=b.who==='player'&&['enemy','traffic'].includes(e.kind)?(prefs.assist?3:1):0;
   const hit=weaponRayContact(from,axis,e,Math.min(length,best),margin);if(hit&&hit.distance<best){best=hit.distance;nearest={entity:e,mount:hit.mount,point:V.add(from,V.mul(axis,best))}}
  }
- if(b.who==='enemy'){const fraction=pilotShotFraction(from,to,pilotFrom,pilotFraction);if(fraction!==null&&fraction*length<best)nearest={player:true,point:V.mix(from,to,fraction)}}
+ if(b.who==='enemy'){const hit=pilotShotContact(from,to,pilotFrom,pilotFraction);if(hit&&hit.fraction*length<best)nearest={player:true,mount:hit.mount,point:V.mix(from,to,hit.fraction)}}
  return nearest;
 }
-function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage);return}const e=hit.entity,player=b.who==='player';
+function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage,hit);return}const e=hit.entity,player=b.who==='player';
  if(e.depot){strikeDepot(e,b);return}
  if(e.kind==='decoy'){e.dead=true;burst(e.pos,'#dcf9ff',8,25);return}
  if(e.torpedoSerial){clearDefenseTorpedo(e);return}

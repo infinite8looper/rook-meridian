@@ -55,6 +55,10 @@ To disarm a fighter or freighter, select a gun or turret in its scan report. The
 
 ![Waylark cockpit tracking Gun 1 on a Briar Front interceptor at 46 metres](docs/screenshots/tracked-interceptor-gun.webp)
 
+Enemy fire can shoot off your own guns and turrets once your shields fall. Open **Weapons** to check a damaged mount’s integrity. A surviving gun still fires. At a base, tap **🔧 Repairs** to see the price for each damaged weapon, including spares in the locker. A destroyed gun leaves an empty socket and needs a replacement from the equipment dealer.
+
+![Waystation Nine quoting 24 credits to repair the surviving Writ Mk I at 72 percent integrity](docs/screenshots/pilot-weapon-repair.webp)
+
 Patrols and contract opponents are equipped for the surrounding system. The local shipyards, gun dealers and security level determine which hulls and weapons you are likely to face. A fighter bought in Dublin keeps its advantage when you take it back to the starting system.
 
 Scan a contact to see its gun bank. Incoming fire can strip your shields and strike your hull or mounted equipment. A shield battery restores the field after collapse. During the defense of Bellwether, the gunboat fires on the pressure lock while interceptors split between your ship, the mine watch and the lock. Pulling an interceptor off the doors buys the miners time.

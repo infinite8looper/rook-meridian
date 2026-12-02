@@ -2,8 +2,14 @@
 const counter={type:'ship',stock:'dealer',selected:{ship:null,goods:null,gun:null,launcher:null},qty:1,heading:.7,tilt:.22,zoom:1,spin:true,view:null};
 let modelCanvas=null,modelRenderer=null;
 const wares=type=>({ship:U.ships,goods:U.goods,gun:U.guns,launcher:U.secondaries})[type];
-function mountedGuns(){return [...(p.mounts||[p.gun]),...(p.turretMounts||[])]}
-function refitTurret(index){const g=U.guns[index],bank=p.turretMounts||[],stock=inventoryCounts();if(!g?.turret||g.tier>ship().weaponClass||bank.length>=(ship().turrets||0)||mountedGuns().filter(i=>i===index).length>=(stock[index]||0))return false;p.turretMounts=[...bank,index];p.weaponStandby={};return true}
+function mountedGuns(){return [...(p.mounts||[p.gun]),...(p.turretMounts||[])].filter(Number.isInteger)}
+function refitTurret(index){
+ const bank=(p.turretMounts||[]).slice(),slot=nextGunSocket(bank),g=U.guns[index];
+ const used=gunCopies(bank,index);
+ if(!g?.turret||g.tier>ship().weaponClass||slot>=(ship().turrets||0)||used>=(inventoryCounts()[index]||0))return false;
+ moveGunCopy(index,used,gunCopies(bank,index,slot));
+ bank[slot]=index;p.turretMounts=bank;p.weaponStandby={};return true;
+}
 function inventoryCounts(){if(!p.gunStock){p.gunStock={};for(const i of p.gunOwned||[0])p.gunStock[i]=Math.max(1,mountedGuns().filter(n=>n===i).length)}return p.gunStock}
 const ownership=type=>type==='ship'?[p.ship]:type==='goods'?Object.keys(p.cargo).filter(n=>p.cargo[n]>0).map(n=>U.goods.findIndex(g=>g.name===n)).filter(n=>n>=0):type==='gun'?Object.keys(inventoryCounts()).filter(i=>p.gunStock[i]>0).map(Number):p.launcherOwned;
 function dealerStock(type){return Regions.dealer(sys(),campaignPortRecords().find(o=>o.name===p.port)||p.port)[({ship:'ships',gun:'guns',goods:'goods',launcher:'secondaries'})[type]]||[]}
@@ -13,7 +19,47 @@ function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o
 function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?ship():type==='gun'?gun():type==='launcher'?U.secondaries[p.secondary]:null,ref=compare&&compare!==o?measures(type,compare):[];
  return '<div class="metrics">'+rows.map((m,i)=>{let base=ref.find(q=>q.label===m.label),score=Number.isFinite(m.score)?m.score:null;return '<div class="met"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b>'+(score===null?'':'<div class="gauge"><i style="width:'+clamp(score*100,0,100)+'%"></i>'+(Number.isFinite(base?.score)?'<em title="Currently equipped" style="left:'+clamp(base.score*100,0,100)+'%"></em>':'')+'</div>')+'</div>'}).join('')+'</div>'}
 function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inventoryCounts(),g=U.guns[index];if(!g||g.turret||g.tier>ship().weaponClass||!stocks[index]||slot<0||slot>bank.length||slot>=ship().mounts)return false;
- if(bank[slot]===index)return true;const inUse=bank.filter(i=>i===index).length;if(inUse>=stocks[index])return false;bank[slot]=index;p.mounts=bank;p.gun=bank[0];p.weaponStandby={};return true}
+ const used=gunCopies(bank,index),old=bank[slot];
+ if(old===index){
+  const wear=p.gunWear?.[index],copy=gunCopies(bank,index,slot);
+  if(wear&&used<stocks[index])[wear[copy],wear[used]]=[wear[used]||0,wear[copy]||0];
+  return true;
+ }
+ if(used>=stocks[index])return false;
+ if(Number.isInteger(old))moveGunCopy(old,gunCopies(bank,old,slot),gunCopies(bank,old)-1);
+ moveGunCopy(index,used,gunCopies(bank,index,slot));
+ bank[slot]=index;p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;p.weaponStandby={};return true;
+}
+function gunRepairCost(index,wear){
+ return Math.ceil(Math.max(160,U.guns[index].price)*.5*wear/fittingStrength(index));
+}
+function spareGunPrice(index,used){
+ return Math.max(0,Math.floor(Math.max(160,U.guns[index].price)*.6)-gunRepairCost(index,gunWear(index,used)));
+}
+function gunRepairRows(){
+ const rows=[],stock=inventoryCounts(),mounts=weaponMounts();
+ for(const [id,wear] of Object.entries(p.gunWear||{})){
+  const index=Number(id),fitted=mounts.filter(m=>m.index===index);
+  if(!U.guns[index]||!Array.isArray(wear))continue;
+  wear.forEach((damage,copy)=>{
+   if(!(damage>0)||copy>=(stock[index]||0))return;
+   const cost=gunRepairCost(index,damage),location=fitted[copy]?.label||'Locker '+(copy-fitted.length+1);
+   const health=Math.ceil(100*(1-damage/fittingStrength(index)));
+   rows.push('<div class="equiprow"><span>'+esc(location+' · '+U.guns[index].name)+' · '+health+'% integrity</span>'+
+    button('Repair · '+num(cost)+' cr','repairgun:'+index+':'+copy,'smallBtn','',p.credits<cost)+'</div>');
+  });
+ }
+ return rows.length?'<h2>Weapon repairs</h2>'+rows.join(''):'';
+}
+function repairGun(index,copy){
+ if(!p.port||!Number.isInteger(copy)||copy<0||copy>=(inventoryCounts()[index]||0))return false;
+ const damage=gunWear(index,copy);
+ if(!U.guns[index]||!(damage>0))return false;
+ const cost=gunRepairCost(index,damage);
+ if(p.credits<cost)return false;
+ p.credits-=cost;p.gunWear[index][copy]=0;
+ save();sound('select');return true;
+}
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
  const selector='<div class="countertabs">'+button('Dealer stock','stock:dealer','tab '+(!held?'active':''))+button(type==='goods'?'Cargo hold':'Your inventory','stock:hold','tab '+(held?'active':''))+'</div>';
@@ -29,8 +75,9 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  let rates=[];for(let n of p.visited){let ss=systemByName(n);if(!ss)continue;for(let station of ss.ports||[]){const pp=station.name;if(pp===p.port&&n===p.system)continue;const qq=quoteAt(o,ss,pp);rates.push({n,pp,v:qq.sell})}}rates.sort((a,b)=>b.v-a.v);if(rates.length)notes+='<p class="small">Best surveyed bid · '+esc(rates[0].pp)+' ('+esc(rates[0].n)+') · '+num(rates[0].v)+' cr</p>'
  }else if(type==='ship'){const current=p.ship===idx,locked=load()>o.cargo+6*p.up.hold||!repairStoresFit(o);actions=button(current?'Current ship':'Trade hull · '+num(shipCost(idx))+' cr','transact','act primary','',current||locked||!!restriction||p.credits<shipCost(idx));notes='<p class="small">List '+num(hullListPrice(idx))+' cr · Trade-in allowance '+num(hullAllowance())+' cr'+(locked?' · Reduce cargo or repair supplies before trading hulls.':'')+'</p>'}
  else if(type==='gun'){let g=o,stock=inventoryCounts()[idx]||0,bank=p.mounts||[p.gun],used=mountedGuns().filter(i=>i===idx).length,locked=g.tier>ship().weaponClass,cost=Math.max(160,g.price);let cannot=(!held&&(p.credits<cost||!!restriction)),spare=stock-used;
- actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact','act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||(p.turretMounts||[]).length>=(ship().turrets||0)):button(bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||bank[0]===idx)+button('Add to bank','fit:add','act','',locked||spare<1||bank.length>=ship().mounts))+(held?button('Sell spare · '+num(Math.floor(cost*.6))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
- notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?(p.turretMounts||[]).length:bank.length)+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
+ const swapPrimary=bank[0]===idx&&spare>0&&gunWear(idx,0)!==gunWear(idx,used);
+ actions='<div class="actions">'+(!held?button('Buy to locker · '+num(cost)+' cr','transact','act primary','',cannot):'')+(g.turret?button('Mount turret','fit:turret','act','',locked||spare<1||nextGunSocket(p.turretMounts||[])>=(ship().turrets||0)):button(swapPrimary?'Swap primary with spare':bank[0]===idx?'Primary equipped':'Mount as primary','fit:primary','act','',locked||spare<1||(bank[0]===idx&&!swapPrimary))+button('Add to bank','fit:add','act','',locked||spare<1||nextGunSocket(bank)>=ship().mounts))+(held?button('Sell spare · '+num(spareGunPrice(idx,used))+' cr','sellware','smallBtn','',spare<=0):'')+(used&&(g.turret||bank.length>1)?button('Unmount one','unfit','smallBtn'):'')+'</div>';
+ notes='<p class="small">Owned '+stock+' · Mounted '+used+' · '+(g.turret?p.turretMounts||[]:bank).filter(Number.isInteger).length+' / '+(g.turret?(ship().turrets||0):ship().mounts)+(g.turret?' turret hardpoints':' gun hardpoints')+(spare>0&&gunWear(idx,used)>0?' · Next spare '+Math.ceil(100*(1-gunWear(idx,used)/fittingStrength(idx)))+'% integrity':'')+(locked?' · Requires a class '+g.tier+' hull.':'')+'</p>'
  }else{const owned=p.launcherOwned.includes(idx),equipped=p.secondary===idx;actions='<div class="actions">'+button(equipped?'Equipped':owned?'Equip launcher':'Buy & equip · '+num(o.price)+' cr','transact','act primary','',equipped||(!owned&&(p.credits<o.price||!!restriction)))+(held&&!equipped?button('Sell launcher · '+num(Math.floor(o.price*.6))+' cr','sellware','smallBtn'):'')+'</div>';notes='<p class="small">Magazine '+(p.ammo?.[idx]??(p.secondary===idx?p.missiles:0))+' rounds · Reload '+num(o.ammoPrice)+' cr / round</p>'}
  if(type!=='goods')notes+='<p class="small">'+esc(marketRequirementText(type,o))+(restriction?' · '+esc(restriction):' · Cleared for purchase')+'</p>';
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
@@ -47,9 +94,9 @@ function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=ware
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;
  case 'lot':{let mx=Number($('#amount')?.max||1);counter.qty=k==='max'?mx:clamp(counter.qty+Number(k),1,mx);refreshCounter();setFocusAction('lot:'+k);return true}
  case 'orbit':if(k==='spin'){counter.spin=!counter.spin;refreshCounter()}else if(k==='left'||k==='right'){counter.spin=false;counter.heading+=k==='left'?-.32:.32}else counter.zoom=clamp(counter.zoom*(k==='in'?1.17:.855),.65,1.85);return true;
- case 'fit':if(o){if(k==='turret')refitTurret(idx);else refitBank(idx,k==='primary'?0:(p.mounts||[p.gun]).length)};break;
- case 'unfit':{p.weaponStandby={};if(o?.turret){let n=(p.turretMounts||[]).lastIndexOf(idx);if(n>=0)p.turretMounts.splice(n,1);break}let bank=(p.mounts||[p.gun]).slice(),n=bank.lastIndexOf(idx);if(n<0||bank.length<=1)return true;bank.splice(n,1);p.mounts=bank;p.gun=bank[0];break}
- case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;stocks[idx]--;p.credits+=Math.floor(Math.max(160,o.price)*.6);if(!stocks[idx])p.gunOwned=p.gunOwned.filter(i=>i!==idx)}else if(type==='launcher'&&p.secondary!==idx&&p.launcherOwned.includes(idx)){p.launcherOwned=p.launcherOwned.filter(i=>i!==idx);p.credits+=Math.floor(o.price*.6)}break;
+ case 'fit':if(o){if(k==='turret')refitTurret(idx);else refitBank(idx,k==='primary'?0:nextGunSocket(p.mounts||[p.gun]))};break;
+ case 'unfit':{p.weaponStandby={};if(o?.turret){let n=(p.turretMounts||[]).lastIndexOf(idx);if(n>=0)p.turretMounts.splice(n,1);break}let bank=(p.mounts||[p.gun]).slice(),n=bank.lastIndexOf(idx);if(n<0||bank.length<=1)return true;bank.splice(n,1);p.mounts=bank;p.gun=bank.find(Number.isInteger)??0;break}
+ case 'sellware':if(type==='gun'){const used=mountedGuns().filter(i=>i===idx).length;if((stocks[idx]||0)<=used)return true;p.credits+=spareGunPrice(idx,used);removeGunCopy(idx,used)}else if(type==='launcher'&&p.secondary!==idx&&p.launcherOwned.includes(idx)){p.launcherOwned=p.launcherOwned.filter(i=>i!==idx);p.credits+=Math.floor(o.price*.6)}break;
  case 'transact':if(!o)return true;if(!held&&!dealerStock(type).includes(idx))return true;if(type==='goods'){let q=quoteAt(o),n=Math.floor(counter.qty);if(n<=0)return true;if(held){if((p.cargo[o.name]||0)<n)return true;p.cargo[o.name]-=n;if(!p.cargo[o.name]&&p.cargoAge)delete p.cargoAge[o.name];p.credits+=n*q.sell}else{if(n>holdSize()-load()||p.credits<n*q.buy)return true;const old=p.cargo[o.name]||0;if(!old&&p.cargoAge)delete p.cargoAge[o.name];p.basis=p.basis||{};p.basis[o.name]=((p.basis[o.name]??q.buy)*old+n*q.buy)/(old+n);p.credits-=n*q.buy;p.cargo[o.name]=old+n}log((held?'Sold ':'Bought ')+n+' × '+o.name+' · '+num(n*(held?q.sell:q.buy))+' cr')}
  else if(type==='ship'){selectedShip=idx;purchaseShip();return true}
  else if(type==='gun'){if(marketRestriction(type,o)){notify(marketRestriction(type,o));return true}const cost=Math.max(160,o.price);if(p.credits<cost)return true;p.credits-=cost;stocks[idx]=(stocks[idx]||0)+1;if(!p.gunOwned.includes(idx))p.gunOwned.push(idx);log('Bought · '+o.name)}

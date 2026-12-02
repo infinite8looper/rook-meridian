@@ -17,7 +17,7 @@ function scanShip(e){
  const weapons=npcWeaponMounts(e,true).map(m=>{
   const g=U.guns[m.index],rate=heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
   const remaining=e.fittingHealth?.[m.key];
-  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:Math.ceil(100*remaining/npcFittingStrength(m))};
+  return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:Math.ceil(100*remaining/fittingStrength(m.index))};
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};

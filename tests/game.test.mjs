@@ -3142,7 +3142,7 @@ test('a banked fighter loses an exposed gun to a bolt and a beam after its shiel
   const shieldIntact=e.shield===46&&!e.fittingHealth;
   e.shield=0;const bare=projectileImpact(shot,from,to);applyProjectileImpact(shot,bare);
   scanShip(e);const oldScan=e.scanReport;
-  const remaining=npcFittingStrength(mount)-4;
+  const remaining=fittingStrength(mount.index)-4;
   const beam={...U.guns[0],damage:remaining+3,range:100,beamLife:.2,beamWidth:.2};
   fireBeam(from,axis,beam,0);
   const visible=[];visitNpcEquipment(e,{fitting(m){visible.push(m.key)},mesh(){}});
@@ -3150,7 +3150,7 @@ test('a banked fighter loses an exposed gun to a bolt and a beam after its shiel
   scanShip(e);`);
  assert.equal(run('shieldIntact'),true);
  assert.equal(run('bare.mount?.key'),'0');
- assert.equal(run('oldScan.weapons[0].condition'),run('Math.ceil(100*remaining/npcFittingStrength(mount))'));
+ assert.equal(run('oldScan.weapons[0].condition'),run('Math.ceil(100*remaining/fittingStrength(mount.index))'));
  assert.equal(run('e.health'),197);
  assert.equal(run('e.scanReport.weapons[0].condition'),0);
  assert.equal(run('visible.length+fired'),0);
@@ -3167,7 +3167,7 @@ test('plating protects a dorsal turret from below and a short sweep stops before
   const above=V.add(pose.anchor,V.mul(up,30)),below=V.add(pose.anchor,V.mul(down,30));
   const top=weaponRayContact(above,down,e,50),bottom=weaponRayContact(below,up,e,50);
   const short=weaponRayContact(above,down,e,12),miss=weaponRayContact(V.add(above,[60,0,0]),down,e,50);
-  const health=e.health,condition=npcFittingStrength(turret);
+  const health=e.health,condition=fittingStrength(turret.index);
   applyProjectileImpact({who:'player',damage:condition,shieldDamage:condition,ttl:1,vel:down},
    projectileImpact({who:'player'},above,below));
   const after=weaponRayContact(above,down,e,50);`);
@@ -3215,4 +3215,73 @@ test('instant weapons sight moving hulls and the survey drive remains selectable
  assert.ok(run('lead[0]>10'));
  assert.equal(run('outside'),null);
  assert.equal(run('drive[2]'),run('e.pos[2]-e.scale*1.5'));
+});
+
+test('enemy fire strips one exposed pilot gun while shields protect fitted equipment and hull takes overflow',()=>{
+ const run=game(true);run(`const disk=new Map();localStorage.getItem=k=>disk.get(k)||null;localStorage.setItem=(k,v)=>disk.set(k,v);world=[];p.mounts=[0,0];p.gunStock={0:2};p.shield=50;p.hull=100;
+  flight.direction=V.basis(.35,-.2,.25);const mount=weaponMounts()[0],pose=playerMountPose(0,false,U.guns[0]);
+  const axis=V.mul(pose.axis,-1),from=V.add(pose.muzzle,V.mul(pose.axis,40)),to=V.add(from,V.mul(axis,80));
+  const shot={who:'enemy',pos:from,vel:axis,ttl:1,damage:8,shieldDamage:8};
+  const shieldHit=projectileImpact(shot,from,to);applyProjectileImpact(shot,shieldHit);
+  const protectedGun=!p.gunWear&&!shieldHit.mount;
+  p.shield=0;const first=projectileImpact(shot,from,to);applyProjectileImpact(shot,first);
+  const wear=gunSocketWear(mount);const fullHull=p.hull;save();
+  const saved=readStore(slotKey(p.slot),null);p=JSON.parse(JSON.stringify(saved));
+  flight.weaponPanel=true;const shown=weaponBankHTML();
+  shot.damage=30;const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
+  const survivors=[];visitPlayerEquipment(flight,{fitting(name){survivors.push(name)},mesh(){}});
+  firePrimary('0');const emptyFire=bolts.length;firePrimary('1');`);
+ assert.equal(run('protectedGun'),true);assert.equal(run('first.mount.key'),'0');
+ assert.ok(run('wear>0&&fullHull===100&&shown.includes("% integrity")'));
+ assert.equal(run('p.gunStock[0]'),1);assert.deepEqual([...run('p.mounts')],[null,0]);
+ assert.ok(run('!survivors.includes("Gun 1")&&survivors.includes("Gun 2")'));
+ assert.equal(run('emptyFire'),0);assert.equal(run('bolts.length'),1);
+ assert.ok(Math.abs(run('p.hull-(100-(38*.78-fittingStrength(0)))'))<1e-6);
+});
+
+test('damaged duplicate guns follow refits, locker sales, jettison and repair transactions',()=>{
+ const run=game(true);run(`const disk=new Map();localStorage.getItem=k=>disk.get(k)||null;localStorage.setItem=(k,v)=>disk.set(k,v);world=[];p.mounts=[0,0];p.gunOwned=[0,1];p.gunStock={0:3,1:1};p.ship=7;
+  p.gunWear={0:[4,7,2]};const initial=pilotWorth();refitBank(1,0);
+  const retained=gunSocketWear(weaponMounts()[1]),quote=spareGunPrice(0,1);
+  jettisonEquipment(0);const can=world.find(e=>e.equipmentIndex===0),dropped=can.weaponWear;recoverEquipment(can);
+  refitBank(0,0);const fitted=weaponMounts().map(gunSocketWear);
+  p.port=sys().base;const cost=gunRepairCost(0,2),funds=p.credits,rows=gunRepairRows();
+  p.credits=cost-1;const declined=repairGun(0,0);p.credits=funds;
+  const paid=repairGun(0,0),again=repairGun(0,0);const after=readStore(slotKey(p.slot),null);
+  counter.type='gun';counter.stock='hold';counter.selected.gun=0;refreshCounter=()=>{};
+  const sale=spareGunPrice(0,2),before=p.credits;checkout('sellware','');
+  const wrench=stationTabs().includes('Open repair service');p.hull=maxHull();repairGun(0,1);const cleared=!stationTabs().includes('Open repair service');
+ `);
+ assert.equal(run('retained'),7);assert.equal(run('dropped'),4);
+ assert.deepEqual([...run('fitted')],[2,7]);assert.ok(run('rows.includes("Gun 1")&&rows.includes("Locker 1")'));
+ assert.ok(run('!declined&&paid&&!again&&after.credits===funds-cost&&after.gunWear[0][0]===0'));
+ assert.ok(run('wrench&&cleared&&p.gunStock[0]===2&&p.credits===before+sale-gunRepairCost(0,7)&&sale===quote'));
+});
+
+test('a lost final gun stays absent on reload and a replacement fills its socket',()=>{
+ const run=game();run(`p.gunStock=undefined;p.mounts=undefined;p.shield=0;
+  damagePilotGun(weaponMounts()[0],100,flight.pos);const backup=JSON.stringify(p);
+  localStorage.getItem=k=>k===slotKey('free')?backup:null;startPilot('free');
+  const empty=weaponMounts().length===0&&validPilotRecord(p)&&p.gunOwned.length===0;
+  const stock=inventoryCounts()[0];firePrimary('0');const dry=bolts.length;
+  addEquipment(0);refitBank(0,nextGunSocket(p.mounts));p.gunWear={0:[3]};addEquipment(0);
+  refitBank(0,0);const exchanged=gunSocketWear(weaponMounts()[0])===0&&gunWear(0,1)===3;
+  firePrimary('0');`);
+ assert.ok(run('empty&&exchanged'));assert.equal(run('dry'),0);assert.equal(run('stock'),0);
+ assert.equal(run('bolts.length'),1);
+});
+
+test('turret loss preserves numbered sockets and damaged spares on a hull exchange',()=>{
+ const run=game();run(`world=[];p.ship=U.ships.findIndex(s=>s.turrets>=2);
+  const ti=U.guns.findIndex(g=>g.turret&&g.tier===1);p.gunOwned=[0,ti];p.gunStock={0:1,[ti]:3};
+  p.turretMounts=[ti,ti];p.gunWear={[ti]:[2,5,8]};
+  damagePilotGun(weaponMounts().find(m=>m.key==='t0'),100,flight.pos);
+  const gap=weaponMounts().find(m=>m.key==='t1');const safe=gunSocketWear(gap)===5;
+  const fitted=refitTurret(ti)&&gunSocketWear(weaponMounts().find(m=>m.key==='t0'))===8;
+  p.credits=1e8;selectedShip=0;stationPage=()=>{};marketRestriction=()=>null;purchaseShip();
+  const locker=gunRepairRows();
+ `);
+ assert.ok(run('safe&&fitted&&p.ship===0'));assert.equal(run('p.turretMounts.length'),0);
+ assert.ok(run('locker.includes("Locker 1")&&locker.includes("Locker 2")'));
+ assert.deepEqual([...run('p.gunWear[ti]')],[8,5]);
 });

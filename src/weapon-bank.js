@@ -1,5 +1,60 @@
 'use strict';
 function weaponMounts(){return [...(p.mounts||[p.gun]).map((index,slot)=>({index,key:String(slot),label:'Gun '+(slot+1),shortcut:String(slot+1)})),...(p.turretMounts||[]).map((index,slot)=>({index,key:'t'+slot,label:'Turret '+(slot+1),shortcut:'Shift+'+(slot+1)}))].filter(m=>U.guns[m.index])}
+// Copies of each weapon are ordered by fitted socket, then by locker
+// position. Old pilots and new purchases have zero wear unless recorded.
+function gunCopies(bank,index,end=bank.length){
+ let count=0;
+ for(let i=0;i<end;i++)if(bank[i]===index)count++;
+ return count;
+}
+function gunWear(index,copy){return p.gunWear?.[index]?.[copy]||0}
+function gunSocketWear(mount){
+ if(!p.gunWear?.[mount.index])return 0;
+ const turret=mount.key.startsWith('t'),bank=turret?p.turretMounts:p.mounts||[p.gun];
+ const slot=Number(turret?mount.key.slice(1):mount.key);
+ return gunWear(mount.index,gunCopies(bank,mount.index,slot));
+}
+function nextGunSocket(bank){
+ const empty=bank.indexOf(null);
+ return empty<0?bank.length:empty;
+}
+function moveGunCopy(index,from,to){
+ const wear=p.gunWear?.[index];
+ if(!wear||from===to)return;
+ const [damage]=wear.splice(from,1);
+ while(wear.length<to)wear.push(0);
+ wear.splice(to,0,damage||0);
+}
+function removeGunCopy(index,copy){
+ const stock=inventoryCounts(),wear=p.gunWear?.[index];
+ if(wear)wear.splice(copy,1);
+ stock[index]--;
+ if(!stock[index]){
+  p.gunOwned=p.gunOwned.filter(i=>i!==index);
+  if(wear)delete p.gunWear[index];
+ }
+}
+function damagePilotGun(mount,damage,point){
+ if(!mount||damage<=0)return damage;
+ const turret=mount.key.startsWith('t'),slot=Number(turret?mount.key.slice(1):mount.key);
+ const bank=turret?p.turretMounts:(p.mounts??=[p.gun]);
+ if(bank?.[slot]!==mount.index)return damage;
+ const index=mount.index,copy=gunCopies(bank,index,slot),capacity=fittingStrength(index);
+ const remaining=capacity-gunWear(index,copy);
+ if(damage<remaining){
+  p.gunWear??={};(p.gunWear[index]??=[])[copy]=capacity-remaining+damage;
+ }else{
+  removeGunCopy(index,copy);
+  bank[slot]=null;
+  while(bank.length&&bank[bank.length-1]===null)bank.pop();
+  if(!turret)p.gun=bank.find(Number.isInteger)??0;
+  delete flight.mountAim?.[mount.key];delete flight.mountShots?.[mount.key];delete flight.mountFired?.[mount.key];
+  if(p.weaponStandby)delete p.weaponStandby[mount.key];
+  notify(mount.label+' destroyed · '+U.guns[index].name);
+ }
+ burst(point,'#ffb879',damage>=remaining?12:4,19);
+ return Math.max(0,damage-remaining);
+}
 function hardpointKey(number){
  const slot=number-1;
  if(slot<0||slot>=ship().mounts+ship().turrets)return null;
@@ -29,9 +84,10 @@ function weaponBankHTML(){
  const rows=mounts.map(m=>{
   const armed=weaponEnabled(m.key),limit=flight.mountAim?.[m.key]?.limit;
   const classes='weapon-mount '+(armed?'armed':'standby')+(limit?' limited':'');
+  const wear=gunSocketWear(m),condition=wear?' · '+Math.ceil(100*(1-wear/fittingStrength(m.index)))+'% integrity':'';
   const hint=mountTriggerHint(m);
   return '<button class="'+classes+'" data-action="weapon:'+m.key+'" aria-pressed="'+armed+'" title="'+esc(m.label+' · '+m.shortcut+hint)+'"><span>'+
-   esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+esc(m.shortcut)+' · '+weaponMountStatus(m.key)+hint+'</small></button>';
+   esc(m.label+' · '+U.guns[m.index].name)+'</span><small>'+esc(m.shortcut)+' · '+weaponMountStatus(m.key)+condition+hint+'</small></button>';
  });
  return toggle+'<div class="weapon-list">'+rows.join('')+'</div><div class="bank-actions">'+button('Arm all','weaponall:on','smallBtn')+button('Standby all','weaponall:off','smallBtn')+'</div>';
 }

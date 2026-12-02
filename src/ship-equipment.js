@@ -121,7 +121,7 @@ function missileRackRounds(craft=flight){
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
- r.fitting?.(mount.label);
+ r.fitting?.(mount.label,mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }

@@ -59,13 +59,13 @@ function hasTargetableFittings(e){
  return (e.kind==='enemy'||e.kind==='traffic')&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!U.ships[e.model];
 }
-function npcFittingStrength(mount){
- return 12+4*U.guns[mount.index].tier;
+function fittingStrength(index){
+ return 12+4*U.guns[index].tier;
 }
 function hitNpcFitting(e,mount,damage,point,playerCredit){
  if(!mount||e.shield>0||damage<=0)return damage;
  const condition=e.fittingHealth??={};
- const before=condition[mount.key]??npcFittingStrength(mount);
+ const before=condition[mount.key]??fittingStrength(mount.index);
  if(before<=0)return damage;
  condition[mount.key]=Math.max(0,before-damage);
  burst(point,'#ffb879',condition[mount.key]?4:12,19);

@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 1 pilot weapon damage and service
+
+Enemy beams and projectiles can strike an exposed gun or turret on the pilot’s ship. The physical socket determines which copy takes damage. A lost weapon leaves its socket empty. Surviving copies keep their integrity through pilot saves, refits, hull trades, locker sales, jettison and tractor recovery. Docked repairs list the price for each copy and save the purchase.
+
+A controlled Chrome flight exposed two Writ Mk I guns to a hostile beam. Gun 1 survived at 72% integrity. Gun 2 was shot off. After reloading at Waystation Nine, 24 credits repaired Gun 1. Gun 2’s socket stayed empty. WebGL and Canvas both completed the repair and saved the result. The README includes the [dealer screenshot](screenshots/pilot-weapon-repair.webp). The Waylark still cleared Isar on all three difficulties. On Ace it used five batteries and one nanobot. At Bellwether it reached the mine with two batteries. The Banneret kept five.
+
+Continue with secondary launcher and capital battery damage, NPC component persistence when mission ships are rebuilt, and the mobile cockpit interaction checklist below. Audit the actual hull and fitting values against original game data.
+
 ## December 1 destructible NPC guns
 
 A pilot can select an individual mount in a fighter or freighter’s scan, sight it from the cockpit or chase camera and shoot it off once the shields drop. Shots resolve against articulated equipment and hull geometry. Destruction affects rendering, fire control, scanning and salvage. The README includes a [cockpit capture](screenshots/tracked-interceptor-gun.webp).
@@ -12,7 +20,7 @@ In a controlled Chrome flight, the Sunline I destroyed the selected Parting Saw 
 
 A chase-view test exposed a bolt expiring at the reticle just short of the gun surface. Player bolts now travel to their rated range or first impact. In Chrome, the Writ Mk I then destroyed the selected Parting Saw at 46 m with the neighboring gun intact and 220/220 hull. On the full-range build the Waylark cleared Isar on Ace with about 90% hull and no batteries. At Bellwether it reached the mine with two batteries after 93 seconds. The Banneret reached it with five after 77 seconds.
 
-Next equipment work is damage and repair for the pilot’s fitted guns, preserving their condition through saves and dealer transactions. Scripted capitals and secondary launchers need their own damage and targeting passes. The full campaign, navigation, visuals, audio and content audits below remain open.
+The subsequent pilot weapon pass is recorded above. Scripted capitals and secondary launchers need their own damage and targeting passes. The full campaign, navigation, visuals, audio and content audits below remain open.
 
 ## December 1 NPC gunnery flight checks
 

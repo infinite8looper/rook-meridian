@@ -15,6 +15,8 @@ Applied principles:
 
 The printed manual’s pages 28–29 describe the cargo scanner and a schematic reached by double-clicking a contact. Rook’s scan offers per-fitting tracking through the equipment list. The original schematic interaction and component durability values still need direct comparison. [Pilot manual, Target Status Menu](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf)
 
+On printed page 31, Trent describes a wrench appearing in the base maneuver menu when a damaged ship returns. It opens the equipment dealer. Rook’s docked Repairs control opens the service bay for damaged hull plating or guns. Individual prices and fitting durability still need comparison with original game data. [Pilot manual, Defensive Strategies](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf)
+
 The original's planet interiors deliberately use separate scenes. Rook Meridian retains its port artwork, but masks the change with a full fade after a continuous 3D approach. Exterior ships and stations no longer switch from image portraits to unrelated meshes at a distance threshold. The same player mesh is used in flight, approach, launch, and dealer inspection.
 
 ## Footage selected for visual comparison

@@ -121,7 +121,8 @@ function cockpitConsole(g,hull,fit){
  }else if(fit.role==='arms'){
   const mounts=weaponMounts();value=mounts.filter(m=>weaponEnabled(m.key)).length+' / '+mounts.length;
   const limited=mounts.find(m=>weaponEnabled(m.key)&&f.mountAim?.[m.key]?.limit);
-  detail=limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:'BANKS ARMED';fraction=f.energy/100;
+  const worn=mounts.find(m=>gunSocketWear(m)>0);
+  detail=worn?worn.label.toUpperCase()+' · '+Math.ceil(100*(1-gunSocketWear(worn)/fittingStrength(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
   const contact=target();value=contact?displayDistance(dist(contact.pos,f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{

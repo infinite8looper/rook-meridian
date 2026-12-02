@@ -572,7 +572,7 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+max*.65);if(!hull)p.shieldRecovery=0;sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
  if(k==='cm'){if(!p.cm){notify('Countermeasures empty');return}p.cm--;deployCountermeasure(null,hardwareSpec('countermeasure'));sound('cm');notify('Countermeasures away')}
  if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;wagerWeaponDischarge();let e=add('mine','Proximity mine',forwardPoint(-18),{owner:'player',vel:V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45)),scale:1.8,r:4,life:hardwareSpec('mine').lifetime,mineSpec:{...hardwareSpec('mine')},armedAt:simTime+(hardwareSpec('mine').arming||1.2)});sound('mine');notify('Mine deployed')}save()}
-function takeHit(n,kind,shieldPower=n){
+function takeHit(n,kind,shieldPower=n,contact=null){
  if(mode!=='flight'||warp)return;
  if(flightBroadcastName())leaveFlightBroadcast();
  flight.lastHit=simTime;
@@ -580,7 +580,9 @@ function takeHit(n,kind,shieldPower=n){
  const shieldDamage=shieldPower*gain*shieldFactor(hardwareSpec('shield').technology,kind);
  p.shield=Math.max(0,was-shieldDamage);shieldCollapsed(was);
  const hullFraction=was<=0?1:shieldDamage>was?1-was/shieldDamage:0;
- p.hull=Math.max(0,p.hull-n*gain*hullFraction);
+ const damage=n*gain*hullFraction;
+ const hullDamage=contact?.mount&&was<=0?damagePilotGun(contact.mount,damage,contact.point):damage;
+ p.hull=Math.max(0,p.hull-hullDamage);
  shake=Math.max(shake,.35);flash=Math.min(.4,flash+.12);sound(was>0?'shield':'hit');
  if(p.hull===0){flight.auto=null;mode='dead';deathPage()}
 }
