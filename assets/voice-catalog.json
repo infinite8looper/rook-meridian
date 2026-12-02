@@ -23257,6 +23257,142 @@
     "scene": "bounty"
   },
   {
+    "key": "Merrit Fenn\nI was counting the night fares. He put his cutter beside us and let my passengers walk. The drive number is on my toll slip. Take it.",
+    "line": "I was counting the night fares. He put his cutter beside us and let my passengers walk. The drive number is on my toll slip. Take it.",
+    "speaker": "Merrit Fenn",
+    "text": "I was counting the night fares. He put his cutter beside us and let my passengers walk. The drive number is on my toll slip. Take it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Merrit Fenn",
+      "slot": 3972501436,
+      "direction": "A civilian survey pilot in his late fifties. Slightly reedy middle register, precise consonants and a mild northern English accent. Tired, dry and indignant, talking to one person over the radio."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nThe tender has transmitted its last engine test. Compare the serial in that register with the drives in the holding flight.",
+    "line": "The tender has transmitted its last engine test. Compare the serial in that register with the drives in the holding flight.",
+    "speaker": "Lane control",
+    "text": "The tender has transmitted its last engine test. Compare the serial in that register with the drives in the holding flight.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nThat recall went out on a stolen call sign. I have the transmitter serial. Bring back the dispatch drum so the crews can hear who sent it.",
+    "line": "That recall went out on a stolen call sign. I have the transmitter serial. Bring back the dispatch drum so the crews can hear who sent it.",
+    "speaker": "Lane control",
+    "text": "That recall went out on a stolen call sign. I have the transmitter serial. Bring back the dispatch drum so the crews can hear who sent it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nThe drive matches. Your warrant is clear. I have marked the command ship.",
+    "line": "The drive matches. Your warrant is clear. I have marked the command ship.",
+    "speaker": "Lane control",
+    "text": "The drive matches. Your warrant is clear. I have marked the command ship.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nThe commander is making for the pickup beacon. Watch the range to extraction.",
+    "line": "The commander is making for the pickup beacon. Watch the range to extraction.",
+    "speaker": "Lane control",
+    "text": "The commander is making for the pickup beacon. Watch the range to extraction.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nThe recorder is out. Bring it aboard before the other ships can take it.",
+    "line": "The recorder is out. Bring it aboard before the other ships can take it.",
+    "speaker": "Lane control",
+    "text": "The recorder is out. Bring it aboard before the other ships can take it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nAn escort has a tractor on the recorder. Get close and pull it free, or stop the ship towing it.",
+    "line": "An escort has a tractor on the recorder. Get close and pull it free, or stop the ship towing it.",
+    "speaker": "Lane control",
+    "text": "An escort has a tractor on the recorder. Get close and pull it free, or stop the ship towing it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
+    "key": "Lane control\nCommand ship confirmed. The surviving escorts are breaking away. Dispatch has sent your payment.",
+    "line": "Command ship confirmed. The surviving escorts are breaking away. Dispatch has sent your payment.",
+    "speaker": "Lane control",
+    "text": "Command ship confirmed. The surviving escorts are breaking away. Dispatch has sent your payment.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-warrant"
+  },
+  {
     "key": "Lane control\nFirst get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
     "line": "First get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
     "speaker": "Lane control",

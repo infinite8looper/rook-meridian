@@ -3815,3 +3815,88 @@ test('recovered contract cargo, orbital hardware and optional artifacts get inte
     Object.values(p.notebook).filter(e=>e.type==='artifact').length===1;
  })()`));
 });
+
+function openBoardWarrant(run,variant){
+ run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Assassination'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();arrive(offer.system);const lead=obj(),s=p.mission.warrant;
+ const fromLead=dist(flight.pos,lead.pos);focusId=lead.id;
+ function readLead(){if(step().variant===0)hail();else scanTarget()}
+ readLead();if(s.phase!=='lead')throw Error('remote witness accepted');flight.pos=V.add(lead.pos,[0,50,0]);readLead();
+ const sector=obj();flight.pos=V.add(sector.pos,[0,0,-1950]);updateWarrant(.1);
+ const commander=world.find(e=>e.warrantSlot===s.marked),other=world.find(e=>e.warrantRole==='wing'&&e!==commander);
+ function scanAt(e){flight.pos=V.add(e.pos,[0,45,0]);focusId=e.id;scanTarget()}
+ `);
+}
+test('new board warrants require local evidence and a positive drive match',()=>{
+ for(const variant of [0,1,2]){
+  const run=game();openBoardWarrant(run,variant);
+  assert.ok(run('fromLead')>6500);assert.ok(run('dist(lead.pos,sector.pos)')>8000);
+  run('scanAt(other)');assert.equal(run('s.phase'),'inspect');
+  assert.ok(run('other.scanReport.driveSerial!==step().serial&&!isHostile(other)'));
+  run('scanAt(commander);rememberWarrant();');assert.equal(run('s.phase'),'engage');assert.ok(run('isHostile(commander)&&warrantDossier().includes(step().serial)'));
+  run('hurt(other,10000);hurt(commander,10000)');
+  if(variant===2){
+   assert.equal(run('s.phase'),'drum');assert.ok(run("world.some(e=>e.warrantRole==='wing'&&!e.dead)"));
+   run('const drum=obj();flight.pos=drum.pos.slice();p.cargo.Water=holdSize();collect(true)');
+   assert.equal(run('drum.dead===true'),false);run('delete p.cargo.Water;collect(true)');
+   assert.ok(run("step().warrantReceipt&&s.aboard&&load()===1&&p.contracts===0"));
+   run("mountViewer=()=>{};arrive(origin);dockAt(world.find(e=>e.name===issuer));fileWarrantDrum();fileWarrantDrum()");
+  }
+  assert.equal(run('p.contracts'),1);assert.equal(run('p.mission'),null);
+ }
+});
+test('warrant registration, escort losses and a disrupted physical escape survive reload',()=>{
+ const run=game();openBoardWarrant(run,1);run(`scanAt(other);scanAt(commander);hurt(other,10000);
+ commander.shield=0;commander.health=commander.maxHealth*.4;updateWarrant(.1);const gap=dist(commander.pos,s.exit);
+ for(let i=0;i<40;i++)moveWarrantShip(commander,.05);
+ const before=dist(commander.pos,s.exit);disruptNpcCruise(commander);const health=commander.health;
+ rememberWarrant();p=JSON.parse(JSON.stringify(p));buildStage(false);let restored=obj();`);
+ assert.ok(run('before<gap'));assert.ok(run('restored.warrantSlot===p.mission.warrant.marked&&restored.health===health&&restored.cruiseDisabled===5'));
+ assert.equal(run("world.filter(e=>e.warrantRole==='wing'&&!e.dead).length"),2);
+ run("flight.pos=V.add(restored.pos,[4200,4000,3000]);for(let i=0;p.mission&&i<5000;i++)moveWarrantShip(restored,.05)");
+ assert.equal(run('p.mission'),null);assert.equal(run('p.contracts'),0);
+});
+test('unconfirmed fire cancels a warrant and destroyed evidence cannot be filed',()=>{
+ const early=game();openBoardWarrant(early,0);early('hurt(other,1)');assert.equal(early('p.mission'),null);
+ const run=game();openBoardWarrant(run,2);run('scanAt(commander);hurt(commander,10000);damageWarrantDrum(obj(),100)');assert.equal(run('p.mission'),null);assert.equal(run('p.contracts'),0);
+});
+test('older warrants retain the positions, damage and losses of their marked wing',()=>{
+ for(const kind of ['assassinate','capture']){
+  const run=game();warrant(run,kind);run(`let lead=obj();lead.pos=[17,92,484];lead.shield=0;hurt(lead,6);const hull=lead.health;
+   hurt(world.find(e=>e.contractGuard),10000);rememberWarrant();p=JSON.parse(JSON.stringify(p));buildStage(false);`);
+  assert.equal(run('world.filter(e=>e.contractGuard).length'),1);assert.equal(run('obj().health'),run('hull'));assert.equal(run("obj().pos.join()"),'17,92,484');
+ }
+});
+test('eliminating the pickup tender strands a fleeing commander across save and reload',()=>{
+ const run=game();openBoardWarrant(run,1);run(`scanAt(commander);updateWarrant(.1);const pickup=warrantActor('pickup');
+ if(!commander.fleeing||!isHostile(pickup))throw Error('pickup not activated');
+ hurt(pickup,10000);rememberWarrant();p=JSON.parse(JSON.stringify(p));buildStage(false);updateWarrant(180);`);
+ assert.equal(run('p.mission.warrant.noPickup'),true);assert.equal(run('p.mission.warrant.phase'),'engage');
+ assert.ok(run("!warrantActor('pickup')&&!obj().fleeing&&p.contracts===0"));
+ run('hurt(obj(),10000)');assert.equal(run('p.contracts'),1);
+});
+test('the cargo scanner sweeps a glowing contour along the fitted ship and fades',()=>{
+ const run=game();run(`const craft=makeEnemy([80,0,120]);flight.pos=[0,4,0];const r={cam:{eye:flight.pos},lines:[],beam(a,b){this.lines.push([a,b])}};
+ scanShip(craft);drawHullScan(craft,r,V.basis(),simTime+.4);const first=r.lines.slice();r.lines=[];drawHullScan(craft,r,V.basis(),simTime+.95);const second=r.lines.slice();r.lines=[];drawHullScan(craft,r,V.basis(),simTime+2);`);
+ assert.ok(run('first.length>0&&second.length>0&&first[0][0][2]>second[0][0][2]'));
+ assert.equal(run('r.lines.length'),0);
+});
+test('a surviving escort can tow the original evidence, lose it under fire, or deliver it to the tender',()=>{
+ for(const intercept of [false,true]){
+  const run=game();openBoardWarrant(run,2);run(`scanAt(commander);hurt(commander,10000);
+  const drum=obj(),hauler=world.find(e=>e.warrantSlot===s.haulSlot),pickup=warrantActor('pickup');
+  hauler.pos=V.add(drum.pos,[0,0,80]);const start=drum.pos.slice();
+  for(let i=0;i<200;i++)moveWarrantShip(hauler,.05);const gap=dist(drum.pos,start);
+  rememberWarrant();p=JSON.parse(JSON.stringify(p));buildStage(false);
+  const recovered=obj(),tow=world.find(e=>e.warrantSlot===p.mission.warrant.haulSlot);`);
+  assert.ok(run('gap>50&&p.mission.warrant.tow===7&&dist(tow.pos,recovered.pos)<120'));
+  if(intercept){
+   run('hurt(tow,10000);flight.pos=recovered.pos.slice();collect(true)');
+   assert.ok(run('step().warrantReceipt&&p.mission.warrant.aboard&&load()===1'));
+  }else{
+   run("tow.pos=V.add(warrantActor('pickup').pos,[0,0,85]);moveWarrantShip(tow,.05)");
+   assert.equal(run('p.mission'),null);
+  }
+ }
+});

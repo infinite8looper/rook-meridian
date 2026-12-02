@@ -28,7 +28,8 @@
 - [x] Rebuild all three Courier offers around a physical loading cradle, a numbered bonded case, cross-system travel, a distinct field task and a signed receipt. Verify wrong-port, false-witness and missed-sailing outcomes.
 - [x] Rebuild Installation strike around a listening buoy, two articulated gun platforms, an incoming fighter pair and three distinct outcomes. Verify the civilian evacuation, bomber pass and archive delivery in Chrome. Preserve the cleared site across saves.
 - [x] Replace the three identical Time trial offers with a postal rival on a closed circuit, a narrowing slalom and a sector relay. Keep the original campaign race separate. Provide a working cockpit timing card, false starts, re-entry, recorded splits and race-office settlement.
-- [ ] Audit investigation, travel, encounter variety and consequences in the four remaining board templates. Start with Assassination, then Prisoner recovery, Contraband destruction and Border interdiction. Compare native-speed pacing with reference flights.
+- [x] Expand the three Assassination offers with named commanders, cross-border evidence gathering, drive identification, physical escape and a contested tractor recovery. Preserve escort losses and damage in older accepted warrants.
+- [ ] Audit investigation, travel, encounter variety and consequences for Prisoner recovery, Contraband destruction and Border interdiction. Start with the recorded [cargo-carrier commission](RESEARCH.md#a-board-job-against-a-cargo-carrier) for Contraband destruction. Compare human-played engagement times and escape opportunities with original footage.
 
 ## Mobile flight
 

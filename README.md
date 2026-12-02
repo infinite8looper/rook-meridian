@@ -101,6 +101,18 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Warrant contracts
+
+At pilot rank six, Dispatch can issue a warrant for a named commander in a neighboring system. Plot the warrant course from **Controls → Nav**. A ferry purser, a repair tender or a packet relay holds the drive registration. Use **Hail** for the purser and **Scan** for the other two. The pilot log keeps the registration and the results of your close scans.
+
+At the rendezvous, three ships fly a holding pattern. A scan within 700 m reads the fitted drive. Hold fire until the serial matches. A commander making for the extraction tender can be stopped with a cruise disruptor or by disabling the tender. The first two warrants pay in space.
+
+On **Command interception**, the command ship ejects the original recall drum. A surviving escort can tractor it and tow it back to the tender. Pull the drum free with your own tractor or disable the towing ship. It takes one cargo unit. Return to the issuing port and choose **Dispatch → File dispatch drum** for payment.
+
+![An escort pulling the recall drum away on its tractor beam, seen from a nearby cockpit](docs/screenshots/warrant-tow.webp)
+
+![Waystation Nine checking two drive scans and the recovered dispatch drum against the warrant](docs/screenshots/warrant-file.webp)
+
 ## Rook’s notebook
 
 Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.

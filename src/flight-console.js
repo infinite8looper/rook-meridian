@@ -21,7 +21,7 @@ function consoleControl(label,code,hold=false){
  const kind=hold?'hold':'cmd';
  return '<button type="button" data-action="flight'+kind+':'+esc(code)+'">'+esc(label)+'</button>';
 }
-function contractCourseLabel(){return p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
+function contractCourseLabel(){return step()?.kind==='boardWarrant'||step()?.warrantReceipt?'Plot warrant course':p.mission?.trial?(step()?.trialDesk?'Plot return course':'Plot timing grid'):p.mission?.strike?'Plot strike course':p.mission?.courier?'Plot courier course':obj()?.bountyFix?'Plot intercept':'Plot recovery course'}
 function consoleMarkup(page){
  if(!page)return button('Controls','console:Helm','console-open','Open flight controls');
  const tabs=Object.keys(consolePages).map(name=>'<button type="button" data-action="console:'+name+'" aria-pressed="'+(page===name||['Receiver','Timing'].includes(page)&&name==='Nav')+'">'+name+'</button>').join('');

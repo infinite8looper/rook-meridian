@@ -21,10 +21,11 @@ function scanShip(e){
   return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:Math.ceil(100*remaining/fittingStrength(m.index))};
  });
  const gun=weapons.find(m=>m.condition!==0);
- e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
  observeContact(e,'Ship scan');
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
+ if(scanWarrantShip(e))return true;
  if(e.recoveryRole==='carrier'){
   const st=step();
   p.mission.recovery.identified=true;recoveryCall('challenge');notify('Matched '+st.units+' contract seals · '+e.name);save();return true;
@@ -48,6 +49,7 @@ function scanReportBody(e){
  }
  if(report.capacitor!=null)rows.push(['Weapon charge',report.capacitor+'%']);
  rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType],['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)],['Cargo',scanCargoText(report)]);
+ if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);
  const contents=rows.map(([name,value,key])=>{
   const label=key==null?'<b>'+esc(name)+'</b>':button(name,'trackgun:'+e.id+':'+key,'smallBtn','Track '+name+' in the flight HUD');
@@ -60,4 +62,30 @@ function dropNpcCargo(e){if(e.cargoReleased)return;e.cargoReleased=true;let offs
 function recoverCommodity(e){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
  if(PERISHABLE_SECONDS[e.good]){p.cargoAge=p.cargoAge||{};p.cargoAge[e.good]=Math.max(p.cargo[e.good]>0?p.cargoAge[e.good]||0:0,e.cargoAge||0)}
  tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;sound('tractor');notify('Tractored · '+count+' × '+e.good);save();return true;
+}
+
+// The scanner illuminates the slice of the hull facing the observer. Clipping
+// each intersecting triangle preserves gaps between wings, engines and booms.
+function drawHullScan(e,r,basis,now){
+ const age=now-e.scanStarted;
+ if(!(age>=0&&age<1.45)||!isFlightVessel(e))return;
+ const tree=contactTree(vesselHullMesh(e)),z=tree.hi[2]+(tree.lo[2]-tree.hi[2])*age/1.45;
+ const offset=V.sub(r.cam.eye,e.pos),eye=basis.map(axis=>V.dot(offset,axis)/e.scale),color=e.scanReport?.driveSerial?'#ffd088':'#8ee9ef';
+ function visit(node){
+  if(z<node.lo[2]||z>=node.hi[2])return;
+  if(node.children){for(const child of node.children)visit(child);return}
+  for(const tri of node.faces){
+   if(z<tri.lo[2]||z>=tri.hi[2])continue;
+   const normal=V.unit(V.cross(V.sub(tri[1],tri[0]),V.sub(tri[2],tri[0])));
+   if(V.dot(normal,V.sub(eye,tri[0]))<=0)continue;
+   let first;
+   for(let i=0;i<3;i++){
+    const a=tri[i],b=tri[(i+1)%3];if((a[2]<=z)===(b[2]<=z))continue;
+    const local=V.add(V.mix(a,b,(z-a[2])/(b[2]-a[2])),V.mul(normal,.018));
+    const pt=mountToWorld(local,e.pos,basis,e.scale);
+    if(first){r.beam(first,pt,color,e.scale*.028);break}first=pt;
+   }
+  }
+ }
+ visit(tree);
 }

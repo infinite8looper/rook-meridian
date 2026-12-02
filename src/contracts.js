@@ -3,12 +3,20 @@
 function buildSpecialContract(st){const m=p.mission;if(st.kind==='contraband'){let first=null;for(let i=m.n;i<(st.count||3);i++){let pod=add('salvage','Contraband cache '+(i+1),forwardPoint(270+i*65,(i%2?1:-1)*35,10),{r:6,scale:3,mission:true,contraband:true,health:30});first=first||pod}return first}if(!['assassinate','capture'].includes(st.kind))return null;
  if(m.targetDown&&st.kind==='capture')return spawnPrisoner(m.podPosition||forwardPoint(220));
  m.remaining=m.remaining??(st.timeLimit||150);
- const leader=makeEnemy(forwardPoint(370,0,8),true,0,{enemyName:st.targetName||'Wanted flight leader'});leader.contractTarget=true;
- for(let i=0;i<2;i++){const guard=makeEnemy(forwardPoint(300+i*75,i?85:-85,15),true,i+1,{enemyName:'Target escort'});guard.contractGuard=true}
+ let leader;
+ for(let i=0;i<3;i++){
+  const state=m.warrantWing?.[i];if(state?.down)continue;
+  const position=i?forwardPoint(300+(i-1)*75,i===1?-85:85,15):forwardPoint(370,0,8);
+  const e=makeEnemy(position,true,i,{enemyName:i?'Target escort':st.targetName||'Wanted flight leader',model:state?.model});
+  Object.assign(e,state,{legacyWarrantSlot:i});
+  if(i)e.contractGuard=true;else{leader=e;e.contractTarget=true}
+ }
  return leader;
 }
 function spawnPrisoner(position){const m=p.mission;m.podPosition=position.slice();m.remaining=m.remaining??75;return add('salvage','Wanted pilot escape pod',position.slice(),{r:5,scale:3,mission:true,prisoner:true})}
-function contractTargetDestroyed(e){const m=p.mission,st=step();if(!m||!e.contractTarget)return false;
+function contractTargetDestroyed(e){const m=p.mission,st=step();if(!m)return false;
+ if(e.legacyWarrantSlot!==undefined)(m.warrantWing??={})[e.legacyWarrantSlot]={down:true};
+ if(!e.contractTarget){if(e.contractGuard)save();return false}
  if(st?.kind==='assassinate'){progressStage();return true}
  if(st?.kind==='capture'){m.targetDown=true;m.remaining=75;const pod=spawnPrisoner(e.pos);objectiveId=focusId=pod.id;say('Target ejected. Recover the escape pod with your tractor beam before life support expires.','Ship computer');save();return true}return false;
 }

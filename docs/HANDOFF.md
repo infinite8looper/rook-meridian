@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 2 warrant flights
+
+New rank-six Assassination offers begin at a real border crossing. The ferry purser gives a drive serial over the radio, the repair tender releases a service record through the cargo scanner, and the packet relay carries the diverted convoy’s last transmission. The pilot scans three holding ships until the registration matches. Survivors can fight or flee. A cruise disruptor interrupts a running commander’s drive, and destroying the extraction tender closes the escape route. On the packet job an escort can catch the ejected drum with its tractor. The pilot can pull it free or break the tow and file the original at the issuing desk. The live game includes eight prerecorded warrant lines for the purser and Lane Control. The drum has a cylindrical recording head, shock rails and an illuminated seal. The flight renderer, weapon hits, hull collisions and notebook use its model. Previously accepted timed warrants retain their original steps.
+
+A layout sweep sampled all 176 directed borders with each of the three warrants. The nearest evidence site was 13.46 km from its inbound gate. The shortest trip from evidence to rendezvous was 8.51 km, and the least sampled clearance on a pickup corridor was 1.69 km. These are measurements for the sampled seeds. Chrome flights from Waystation Nine verified the three offers on a rank-eight Crowned Kite. In the packet flight the escort acquired the recorder, the pilot broke the tow, crossed back and filed it for 8,500 credits. The cockpit inputs and the physical pickup were exercised with scripted steering and an accelerated simulation. The fast kills on this loadout still need comparison with a human pilot’s fight.
+
+The next board rebuild is **Contraband destruction**. A newly inspected independent flight shows a preliminary defense, a second search waypoint, a named carrier, a separate cargo order and surviving hostiles after payment. [Timecoded comparison](RESEARCH.md#a-board-job-against-a-cargo-carrier). **Prisoner recovery** and **Border interdiction** also remain. Full campaign pacing, physical mobile controls, visual fidelity and voice listening remain open. [Work tracker](TASKS.md)
+
 ## December 1 notebook, fitted equipment, ports and racing
 
 Rook’s notebook is reachable through Pilot log or the Ship page of the flight console. A visual encounter records the hull or local landmark. A close scan can add weapons and cargo, and a recovery can add an original mission case or artifact. Discovery records stay with one pilot. Old saves contribute their surviving inventory, artifact and survey records. The showroom and notebook share one orbit viewer. About and the README credit infinite8looper studios and link to the source. See [the contributor guide](../CONTRIBUTING.md) for material and mission briefs.
@@ -12,7 +20,7 @@ Forward guns now seat against the rendered mesh. The launcher follows the keel o
 
 All three new board races paid at Waystation Nine after a mid-race save and reload. On Pilot difficulty a Waylark flew the 32.0 km postal circuit in about 74 seconds, the 26.2 km slalom in 49 seconds and the 46.1 km relay in 84 seconds. A route audit at 199 berths across 49 systems generated 597 courses. The shortest leg was 1.78 km and every timing leg cleared the sampled fixed bodies by at least 557 m beyond the route planner’s own safety margins. A portrait flight operated the active timing switch. The flights used scripted steering and accelerated simulation. Physical phone comfort, human-played race balance, remaining mobile switches and native-speed playthrough comparisons are open.
 
-Next independent job audit is **Assassination**. Four of twelve job families remain on the audit. The full campaign ledger, art pass, voice listening, space scale and live cockpit review remain active. [Work tracker](TASKS.md)
+At this checkpoint the next independent job audit was Assassination. The full campaign ledger, art pass, voice listening, space scale and live cockpit review remain active. [Work tracker](TASKS.md)
 
 ## December 1 independent installation strikes
 

@@ -313,7 +313,7 @@ function sweepFlightSolids(from,to,dt=0){
   else if(strike)hit=strikeContact(e,sweep.mesh);
   else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);
   else if(ring)hit=transitPilotContact(e,sweep);
-  else if(e.recoveryLog||isFreightCase(e))hit=sweep.mesh(e.recoveryLog?shipMesh(e.model):Landmarks.recoveryCase(e.variant),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(e.recoveryLog||isFreightCase(e))hit=sweep.mesh(e.recoveryLog?shipMesh(e.model):freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(receiver)hit=surveyHardwareContact(e,sweep.mesh);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
   else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);

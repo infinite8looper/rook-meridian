@@ -27,6 +27,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
 }
 function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage,hit);return}const e=hit.entity,player=b.who==='player';
  if(strikeImpact(e,b.damage,b))return;
+ if(e.warrantDrum){damageWarrantDrum(e,b.damage);return}
  if(e.courierPacket){damageCourierPacket(e,b.damage);return}
  if(e.recoveryCase!==undefined){damageRecoveryCase(e,b.damage);return}
  if(player&&(e.surveySite||e.surveyRecorder)){damageSurveyHardware(e,b.damage);return}
