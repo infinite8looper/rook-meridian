@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,504 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
+- 1,512 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -274,7 +274,7 @@ Form up with Ward for the trip home. Rook explains how he recognized Kestrel’s
 
 **Independent flight.** After the Foundry landing you hold pilot rank 2. Open Dispatch or the pilot log to see how much you still need to earn. An increase of 3,500 credits in net worth opens rank 3. The figure includes cargo and equipment. A sale can move it again when the buyer pays more than your cargo was worth in the hold. Bounties, salvage, freight escorts, surveys, recon and time trials are available within Meridian. A job you have already accepted takes priority over Kade’s invitation.
 
-**Ashby** starts with Kade’s call to meet her and Ward in the Hearth arrivals bar. Plotting the course leaves you free to take another job before the meeting. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Launch alongside Ward and listen to what he remembers about a missing freight receipt. Dock with the marked ring to ride the 37.5 km lane to Juniper Reach, cross the yard, and take the 30 km line to the Red Mesa gate. You can also select Ward and use Formation to stay on his wing through both lanes. The Vigilant identifies your flight before the gate opens. On the far side, meet Ward at the holding point 4 km from the gate. Two freighters and their escort arrive together from the Verdant Reach side. In **Controls → Ship → Sensor returns → Watch**, select a hull and tap **Scan cargo** within 700 m, or press **O**. Ward can also read the escort’s manifest if the pilot misses it. The gray fighter breaks for the gate and fires on the patrol. Stay with it, bring down its shields and damage its drive or hull, or use a cruise disruptor. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the 67.5 km emergency lane to Verdant Reach, either at the controls or in formation with Ward. Six raiders are waiting at the pressure works. Two are already firing on the station as you leave the lane. Use the life-support reading and hostile count on the HUD to decide whom to intercept. Stay on the radio after the fight. A tug deckhand fitted a transmitter to the escaping Marram, and the crew can put its signal on your receiver. Follow Marram’s signal into Brasswater. Her crew passes sealed artifact cases to Sedge. Scan either hold within 700 m to read its current contents. Closing within 2 km of the pickets brings four Slate patrol fighters in from the far side of the field. Clear all four pickets with them. When Ward identifies the Lurcher by its pale cockpit stripe, follow him 25.6 km through the rocks toward the old Meridian jump hole, or interrupt his cruise drive. Four outriders are waiting. When his hull falls to 35%, Ashby ejects. His pod has three minutes of air. Select it, close to tractor range, and press **Shift+B** or tap **Tractor target**. Leave one cargo unit free. If his beacon goes silent, **Retry interception** returns you to the fight with the ship and supplies you had on arrival. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. At the border, wait for control to match Ashby’s beacon to your docket. Kade changes the rendezvous to Slate Reach Command. Take the first lane to Juniper Reach and fight alongside two patrol sections when Ashby’s old associates come for him. The next lane takes you to the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth.
+**Ashby** starts with Kade’s call to meet her and Ward in the Hearth arrivals bar. Plotting the course leaves you free to take another job before the meeting. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Launch alongside Ward and listen to what he remembers about a missing freight receipt. Dock with the marked ring to ride the 37.5 km lane to Juniper Reach, cross the yard, and take the 30 km line to the Red Mesa gate. You can also select Ward and use Formation to stay on his wing through both lanes. The Vigilant identifies your flight before the gate opens. On the far side, meet Ward at the holding point 4 km from the gate. Two freighters and their escort arrive together from the Verdant Reach side. In **Controls → Ship → Sensor returns → Watch**, select a hull and tap **Scan cargo** within 700 m, or press **O**. Ward can also read the escort’s manifest if the pilot misses it. The gray fighter breaks for the gate and fires on the patrol. Stay with it, bring down its shields and damage its drive or hull, or use a cruise disruptor. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the 67.5 km emergency lane to Verdant Reach, either at the controls or in formation with Ward. Six raiders are waiting at the pressure works. Two are already firing on the station as you leave the lane. Use the life-support reading and hostile count on the HUD to decide whom to intercept. Stay on the radio after the fight. A tug deckhand fitted a transmitter to the escaping Marram, and the crew can put its signal on your receiver. Follow Marram’s signal into Brasswater. Her crew passes sealed artifact cases to Sedge. Scan either hold within 700 m to read its current contents. Closing within 2 km of the pickets brings four Slate patrol fighters in from the far side of the field. Clear all four pickets with them. When Ward identifies the Lurcher by its pale cockpit stripe, follow him 25.6 km through the rocks toward the old Meridian jump hole, or interrupt his cruise drive. Four outriders are waiting. When his hull falls to 35%, Ashby ejects. His pod has three minutes of air. Select it, close to tractor range, and press **Shift+B** or tap **Tractor target**. Leave one cargo unit free. If his beacon goes silent, **Retry interception** returns you to the fight with the ship and supplies you had on arrival. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. Kade checks in within 15 km of the Meridian gate. Request docking on the 2 km approach. After crossing, answer the Vigilant’s challenge with Ward and follow his fix for the Juniper lane. Kade changes the rendezvous to Slate Reach Command. Take the first lane to Juniper Reach and fight alongside two patrol sections when Ashby’s old associates come for him. The next lane takes you to the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth.
 
 The original-inspired campaign now runs through the sphere assault, the city hypergate and the reunion on Hearth. After the reunion, the same pilot can launch into free flight. The full campaign still needs a continuous playthrough and pacing comparison. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
 
@@ -282,7 +282,7 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Flight and sound previews
 
-The six-second flight capture follows the Waylark through the Frostline gate. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
+The six-second cockpit recording shows the Waylark aligning with the Frostline gate, entering the tunnel and emerging on the far side. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
 
 The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview includes engine acceleration, different weapons, three hull breakups, the afterburner and three crossings. Both previews use the browser mixer. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3) · [Instrument credits](assets/audio/CREDITS.md)
 
@@ -452,17 +452,17 @@ After the Directorate attack, Kade takes a separate route to look for Quill. Lan
 
 At rank 9, Kade asks you to meet a pilot in the university bar on **Scholar’s Reach**. She has told Voss that you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Kade remembers which question you asked on the flight to Golden Anchor.
 
-![Voss turning over his docket while Kade waits for Rook’s question](docs/screenshots/voss-interview.webp)
+![Voss turning over his docket while Kade waits for Rook’s question](https://infinite8looper.github.io/rook-meridian/previews/voss-interview.webp)
 
 Beyond Glass Anchor, four ships appear over the dig. Once the sky is clear, follow a weak signal down into the canyon and find the western trench. Senet recognizes the stone. Her field print shows why she wants another look at it, and the evidence you brought from Hearth changes what Rook can show her.
 
-![Choosing which canyon reflection to follow on the descent to Golden Anchor](docs/screenshots/golden-anchor-descent.webp)
+![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp)
 
-![Senet showing Rook and Kade where the inscription changed hands](docs/screenshots/golden-anchor-dig.webp)
+![Senet showing Rook and Kade where the inscription changed hands](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-dig.webp)
 
 When the attack reaches the surface, get Senet’s freighter into the ice. Give her time to check for pursuit. An abandoned survey station still has a working darkroom, and Senet has a reason of her own for wanting to find Quill. The flight home takes you through two jump holes. Tobin keeps a room for her while she works on the prints.
 
-![Senet answering Kade’s question at the light table in Wick Sound](docs/screenshots/wick-darkroom.webp)
+![Senet answering Kade’s question at the light table in Wick Sound](https://infinite8looper.github.io/rook-meridian/previews/wick-darkroom.webp)
 
 On the way home, Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
 
@@ -472,21 +472,23 @@ On the way home, Voll’s two ships slip past the battleship’s screen. The ext
 
 At rank 11, Kade traces an old passenger to **Greenwater**. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
 
-![Hollis waiting for Rook’s question on the Wager observation deck](docs/screenshots/hollis-wager.webp)
+![The bartender announces the race as a gold racer clears the Wager ring](https://infinite8looper.github.io/rook-meridian/previews/wager-announcement.webp)
+
+![Hollis waiting for Rook’s question on the Wager observation deck](https://infinite8looper.github.io/rook-meridian/previews/hollis-wager.webp)
 
 Go To brings you to the Wager’s starboard approach. Request docking to enter beneath the observation windows. From the landing deck or Hollis’s table, you can walk to the windows overlooking the starting grid, first gate and finish line.
 
 | Approaching in a Bale freighter | Looking out over the finish line |
 | --- | --- |
-| ![Bale lining up with the Wager’s starboard shutters](docs/screenshots/wager-starboard.webp) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](docs/screenshots/wager-finish-window.webp) |
+| ![Bale lining up with the Wager’s starboard shutters](https://infinite8looper.github.io/rook-meridian/previews/wager-starboard.webp) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](https://infinite8looper.github.io/rook-meridian/previews/wager-finish-window.webp) |
 
 Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 gates in order. The starting ship can win in cruise. Keep an eye on the disused firing range on the back turn. The bartender calls the race from the windows, but Hollis wants the winner back on the landing deck for a private conversation.
 
-![Rook approaching gate sixteen in the Greenwater copper tailings](docs/screenshots/wager-circuit.webp)
+![Rook approaching gate sixteen in the Greenwater copper tailings](https://infinite8looper.github.io/rook-meridian/previews/wager-circuit.webp)
 
 Five unpowered ore-lane rings mark the way to the minefield. Cross each opening toward the mine. You can fly the lane yourself or select its first ring and engage **Go To**. A flashing blue channel light marks the turn through the spoil heaps. At **Bellwether Mine**, a gunboat demands that Orla Pike surrender her passenger. Get it off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
 
-![Quill challenging Rook to prove that Senet sent him](docs/screenshots/bellwether-interrogation.webp)
+![Quill challenging Rook to prove that Senet sent him](https://infinite8looper.github.io/rook-meridian/previews/bellwether-interrogation.webp)
 
 From the loading apron, visit the weighhouse to watch the ore skips or look down on the freight berth. Once Quill agrees to leave, the *Long Measure* takes the first clearance. You can watch it clear the doors before launching to join it.
 
@@ -496,15 +498,15 @@ From the loading apron, visit the weighhouse to watch the ore skips or look down
 
 Escort Quill’s *Long Measure* and the mine watch through two separate interceptions. If a pilot dies, the survivors carry that news to Greyhaven. In Tobin’s shop, Senet finally gets to ask why Quill let her believe he was dead. Tobin has to decide whom he’ll let through his own front door.
 
-![Senet confronting Quill about his disappearance](docs/screenshots/quill-reunion.webp)
+![Senet confronting Quill about his disappearance](https://infinite8looper.github.io/rook-meridian/previews/quill-reunion.webp)
 
-![Tobin keeping two Directorate officials outside the workshop](docs/screenshots/tobin-inquiry.webp)
+![Tobin keeping two Directorate officials outside the workshop](https://infinite8looper.github.io/rook-meridian/previews/tobin-inquiry.webp)
 
 The Wager’s ship dealer sells the **Mainspring** that Hollis flies, a two-engine racer with two gun mounts and a small hold. The **Sounder** is the survey transport Quill calls the *Long Measure*. Its instrument boom, receiver and armored cargo deck are visible in flight and in the dealer. You can buy one at Bellwether or on Greyhaven. The Wager sells the **Gatekeeper** shield projector and the **Parting Saw**, a twin-beam ore cutter. An abandoned survey ship near the ore tip still carries its pilot’s Transit Plate.
 
 | Mainspring at the Wager | Sounder on Greyhaven |
 | --- | --- |
-| ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](docs/screenshots/mainspring-dealer.webp) | ![The Sounder’s ring receiver on its port-side instrument boom](docs/screenshots/sounder-dealer.webp) |
+| ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](https://infinite8looper.github.io/rook-meridian/previews/mainspring-dealer.webp) | ![The Sounder’s ring receiver on its port-side instrument boom](https://infinite8looper.github.io/rook-meridian/previews/sounder-dealer.webp) |
 
 ### Krell’s Refuge
 
@@ -512,25 +514,25 @@ Kade asks Rook to take the other wing as Quill and Senet leave Greyhaven in sepa
 
 The escape crosses five systems. Take the construction lane through the Cedar ice shelf, hold the gunboats with Tobin while the transports get clear, then follow Quill to **Juniper Hollow**. The relay operator remembers the last message he sent his father. Choose whose evidence she should put on the wire to reach Krell.
 
-![Quill asking the operator at Juniper Hollow to send a private message](docs/screenshots/juniper-relay.webp)
+![Quill asking the operator at Juniper Hollow to send a private message](https://infinite8looper.github.io/rook-meridian/previews/juniper-relay.webp)
 
 Fly the transports through the methane field. Shear wing makes a torpedo pass on the *Sundial* while the scientists head for cover. You can leave the flight camera with **Return to flight**. At Verdant Gate, a photograph gets Quill past the colonel’s guard. In the chart room, you can ask Krell what happened to the missing surveyors or what he owes the pilots who helped you.
 
 | Shear flight attacking the *Sundial* | Rook questioning Krell |
 | --- | --- |
-| ![Shear flight’s camera during the attack on the Directorate battleship](docs/screenshots/shear-broadside.webp) | ![Krell showing his records to the scientists and pilots](docs/screenshots/krell-chart-room.webp) |
+| ![Shear flight’s camera during the attack on the Directorate battleship](docs/screenshots/shear-broadside.webp) | ![Krell showing his records to the scientists and pilots](https://infinite8looper.github.io/rook-meridian/previews/krell-chart-room.webp) |
 
 Take Kade home to Azure Coast and meet Lord Hasumi at the ferry bar. Independent work resumes while he traces the museum case. There are people worth going back for, too. Visit the bar or concourse at **Greyhaven**, **Juniper Hollow**, and **Verdant Gate**. Tobin remembers what you told him. Anja kept a recording for Quill. Senet has one more letter to write. You can visit them while carrying a contract, and the game remembers where you left each conversation.
 
 Tobin flies a **Capstan** tug. Greyhaven and the frontier yards sell the same hull. Its twin tow forks, raised wheelhouse and winch are visible in the dealer and in flight. The short-range **Towline Arc** sheds shields quickly. The **Shear Repeater** fires fast particle rounds across a capital ship’s flank.
 
-![A Capstan tug on the Greyhaven dealer’s turntable](docs/screenshots/capstan-dealer.webp)
+![A Capstan tug on the Greyhaven dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/capstan-dealer.webp)
 
 ### The Glass Heron
 
 At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Slate Landing**. Onda brings the time card from his last shift at Quiet Landing. His old colleagues can get Kade aboard the governor’s transport, but they need somebody outside watching the pressure bridge. You can finish your business at the station before you commit.
 
-![Rook asking Onda about the workers on the scaffolding](docs/screenshots/slate-night-shift.webp)
+![Rook asking Onda about the workers on the scaffolding](https://infinite8looper.github.io/rook-meridian/previews/slate-night-shift.webp)
 
 Fly the lane with Onda, join three Serpent pilots, and take the unregistered hole to Heartwater. Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
 
@@ -538,7 +540,7 @@ The boarding party crosses the gangway in a sealed pressure car. Watch the bridg
 
 | Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |
 | --- | --- | --- |
-| ![Quiet Landing’s pressure car crossing the gangway, seen from the Waylark cockpit](docs/screenshots/quiet-landing-car.webp) | ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](docs/screenshots/brass-spire-cargo.webp) |
+| ![Quiet Landing’s pressure car crossing the gangway, seen from the Waylark cockpit](docs/screenshots/quiet-landing-car.webp) | ![Glass Heron under the cranes as Sumi releases the shore breaker](docs/screenshots/heron-release.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](https://infinite8looper.github.io/rook-meridian/previews/brass-spire-cargo.webp) |
 
 As Sumi’s crew boards Glass Heron, three hoists roll inboard. Each load block hangs on four ropes. A projecting gun or launcher can catch a rope where the hull itself clears. The cockpit identifies the fitting that struck it.
 
@@ -554,7 +556,7 @@ Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** 
 
 The **Glasswing** carries 148 units in eight sealed freight pods. Slate Landing, Quiet Landing and Brass Spire sell the hull. Quiet Landing and Brass Spire also carry its class 5 **Docklight** amber beam turret.
 
-![Glasswing on the Quiet Landing ship dealer’s turntable](docs/screenshots/glasswing-dealer.webp)
+![Glasswing on the Quiet Landing ship dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/glasswing-dealer.webp)
 
 ### The Governor’s Arch
 
@@ -570,11 +572,11 @@ Board the gallery once the field falls. The **Meridian Folio** changes hands in 
 
 | The gallery’s pressure door | Back at Brass Spire |
 | --- | --- |
-| ![Rook carrying the Folio across the threshold](docs/screenshots/arch-pressure-door.webp) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](docs/screenshots/arch-empty-chair.webp) |
+| ![Rook carrying the Folio across the threshold](https://infinite8looper.github.io/rook-meridian/previews/arch-pressure-door.webp) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](https://infinite8looper.github.io/rook-meridian/previews/arch-empty-chair.webp) |
 
 Brass Spire and Silver Spire sell the **Lintel** heavy strike fighter and the class 6 **Keystone** torpedo. Aki’s flight uses the same split-nose, four-mount hull you can inspect and buy.
 
-![The Lintel strike fighter in the Silver Spire showroom](docs/screenshots/lintel-dealer.webp)
+![The Lintel strike fighter in the Silver Spire showroom](https://infinite8looper.github.io/rook-meridian/previews/lintel-dealer.webp)
 
 ### The Directorate extraction · Chapter Ten
 
@@ -584,13 +586,13 @@ At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what
 
 | The Vahls’ market stall | Inside Amber Rest |
 | --- | --- |
-| ![Greta and Emil at the scales when Rook decides how to answer the reading](docs/screenshots/kessel-market.webp) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](docs/screenshots/kessel-print.webp) |
+| ![Greta and Emil at the scales when Rook decides how to answer the reading](https://infinite8looper.github.io/rook-meridian/previews/kessel-market.webp) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](https://infinite8looper.github.io/rook-meridian/previews/kessel-print.webp) |
 
 Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. You can shoot through gaps between the truss members. A ship passing between them needs clearance for its wings and mounted equipment. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
 
 | The fitting slips | Night Ferry’s flight deck |
 | --- | --- |
-| ![Experimental battleships moored at the shipyard during the strike](docs/screenshots/kessel-attack.webp) | ![The carrier crew meeting on the flight deck after the extraction](docs/screenshots/kessel-deck.webp) |
+| ![Experimental battleships moored at the shipyard during the strike](docs/screenshots/kessel-attack.webp) | ![The carrier crew meeting on the flight deck after the extraction](https://infinite8looper.github.io/rook-meridian/previews/kessel-deck.webp) |
 
 ![Night Ferry uncovering her hull and firing on the pursuit cruiser](docs/screenshots/kessel-ferry.webp)
 
@@ -602,13 +604,13 @@ A laundry ticket reaches Night Ferry with President Ivers’s signature on it. I
 
 | Strider’s repair berth | The listening station |
 | --- | --- |
-| ![Rook and Strider talking about the crew nameplates in the Badlands](docs/screenshots/frostline-roster.webp) | ![The player firing on the tracking dish under its gun platforms](docs/screenshots/frostline-dish.webp) |
+| ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp) | ![The player firing on the tracking dish under its gun platforms](docs/screenshots/frostline-dish.webp) |
 
 Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
 
 | The visitors’ ward | Greyfin at the gate |
 | --- | --- |
-| ![Ivers testing the chancellor’s story through the infirmary glass](docs/screenshots/frostline-ward.webp) | ![The Greyfin making its final approach between two Choir capital ships](docs/screenshots/frostline-sacrifice.webp) |
+| ![Ivers testing the chancellor’s story through the infirmary glass](https://infinite8looper.github.io/rook-meridian/previews/frostline-ward.webp) | ![The Greyfin making its final approach between two Choir capital ships](docs/screenshots/frostline-sacrifice.webp) |
 
 On the way out, three evacuation boats make separate runs through the gate. Keep the convoy covered until the last boat is clear. Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
 
@@ -622,7 +624,7 @@ Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to 
 
 On the far side, the carrier channel goes silent. Hold off the pursuit until von Kessel arrives, then bring the cell to Juniper Beacon. At the laboratory, choose which piece of evidence Rook puts beside the Folio and sound the glyphs to reveal the network.
 
-![Quill's laboratory with the Folio network illuminated](docs/screenshots/choir-folio-lab.webp)
+![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp)
 
 ### The evacuation of Juniper Beacon · Chapter Thirteen
 

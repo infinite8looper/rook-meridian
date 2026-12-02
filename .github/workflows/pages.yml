@@ -21,6 +21,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm test
       - run: npm run build
+      - name: Render gallery from the tested browser build
+        run: npm run previews
+      - name: Record the Frostline cockpit crossing with game audio
+        run: npm run previews -- --video --output dist/assets/previews
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

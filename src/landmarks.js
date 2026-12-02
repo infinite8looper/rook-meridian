@@ -1761,17 +1761,28 @@
     box(m,[0,.73,0],[.23,.11,.23],amber,.9);return m;
   }
   function wagerFrame(){
-    const m=mesh(),corner=(i,r,z)=>[Math.sin(i*TAU/8)*r,Math.cos(i*TAU/8)*r,z];
-    for(let i=0;i<8;i++){
-      const a=i,b=i+1;
-      tube(m,corner(a,1.082,-.025),corner(b,1.082,-.025),.018,.018,'#756144',6);
-      tube(m,corner(a,1.082,.025),corner(b,1.082,.025),.013,.013,'#98937e',6);
-      for(let j=0;j<5;j++){
-        const ends=[corner(a,1.082,j%2?.025:-.025),corner(b,1.082,j%2?.025:-.025)];
-        const start=add(ends[0],scale(sub(ends[1],ends[0]),j/5)),next=add(start,scale(sub(ends[1],ends[0]),.2));
-        next[2]=-start[2];tube(m,start,next,.007,.007,'#bba880',4);
+    const m=mesh(),point=(angle,r,z)=>[Math.sin(angle)*r,Math.cos(angle)*r,z];
+    // Each timing sector is a short hollow casting. The illuminated inner lip
+    // runs through it, with a separate braced maintenance walkway on the outside.
+    const sector=(start,end,inner,outer,back,front,color,emission=0)=>{
+      const face=angle=>[point(angle,inner,back),point(angle,outer,back),point(angle,outer,front),point(angle,inner,front)];
+      const a=face(start),b=face(end),center=midway(mean(a),mean(b));
+      join(m,a,b,color,emission);cap(m,a,color,emission,center);cap(m,b,color,emission,center);
+    };
+    const colors=['#75736a','#9c9989','#726958','#918578','#9c6d40','#686c69'];
+    for(let i=0;i<48;i++){
+      const a=TAU*i/48,b=TAU*(i+1)/48,mid=(a+b)/2;
+      sector(a,b,1.005,1.074,-.033,.033,'#3e3a35');
+      sector(a+.0015,b-.0015,1.044,1.093,-.041,.041,colors[(i*7+Math.floor(i/4))%colors.length]);
+      sector(a+.004,b-.004,1.008,1.028,-.037,.037,'#df8d38',.65);
+      sector(a+.007,b-.007,1.007,1.011,-.022,.022,'#ffd48a',.88);
+      tube(m,point(a,1.129,-.046),point(b,1.129,-.046),.0035,.0035,'#b4a28a',5);
+      tube(m,point(a,1.09,-.031),point(b,1.129,-.046),.0045,.0045,'#786452',4);
+      tube(m,point(a,1.129,-.046),point(mid,1.092,.035),.005,.005,'#837361',4);
+      if(i%3===0){
+        sector(a-.005,a+.005,1.031,1.119,-.05,.05,'#4a4d4c');
+        sector(a-.002,a+.002,1.106,1.12,-.052,.052,'#c9a173');
       }
-      box(m,corner(a,1.082,0),[.08,.08,.08],charcoal);
     }
     return m;
   }

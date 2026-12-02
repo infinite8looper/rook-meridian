@@ -170,7 +170,7 @@ function updateAshbyGate(dt){
 }
 
 function holdAtAshbyGate(e){
-  if(!ashbyCrossing(e))return false;
+  if(!ashbyCrossing(e)||step()?.custodyCrossing&&homeboundState())return false;
   if(outboundAshby()&&p.mission.outbound.leg<2){
    flight.auto=null;flight.gateQueued=false;notify('Vigilant control · follow the marked patrol lane');return true;
   }

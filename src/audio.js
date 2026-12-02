@@ -309,13 +309,14 @@
     hangar:  [['spiccato','marimba','horn','anvil'],['pizz','upright','clarinet','frame']],
     dispatch:[['cello','viola','upright','harp'],['pizz','clarinet','harp','viola']],
     cinema:  [['cello','viola','flute','harp'],['cello','horn','viola','upright']],
+    homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
     combat:  [['spiccato','horn','viola','drum'],['spiccato','viola','horn','snare']]
   };
   let roomBed=null,lastFoley='',sceneKey='',sceneKind='flight',sceneSeed=0,combatUntil=0,wasCombat=false,hall=null,samples=null;
   function scoreScene(mode,state,combat,now){
     if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&(combat||now<combatUntil);
-    const kind=fighting||state.shot==='battle'?'combat':mode==='cinematic'||state.cinematic?'cinema':suites[state.room]?state.room:'flight';
+    const kind=fighting||state.shot==='battle'?'combat':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -347,7 +348,7 @@
     const [bass,chordVoice,lead,color]=ensemble,port=['bar','market','hangar'].includes(sceneKind),
       fight=sceneKind==='combat',film=sceneKind==='cinema',soft=film?.7:1;
     const third=theme.scale.length<6?1:2,fifth=theme.scale.length<6?3:4;
-    const root=theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
+    const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
     if(pos===0){

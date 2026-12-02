@@ -35,7 +35,8 @@ function placedVigilant(){
  const existing=world.find(e=>e.gateWatch&&!e.dead);if(existing)return existing;
  const gate=laneRoutePort('gate:Colorado');
  const saved=p.mission?.outbound?.watch;
- return add('traffic','CV Vigilant',V.add(gate.pos,[-530,90,380]),{
+ const pos=p.mission?.ashbyRevision>=8?meridianPoint(20330,-46678):V.add(gate.pos,[-530,90,380]);
+ return add('traffic','CV Vigilant',pos,{
   gateWatch:true,capital:true,structure:true,model:36,scale:34,r:115,yaw:.42,pitch:.04,health:4400,maxHealth:4400,shield:2200,faction:'Liberty Navy',vesselClass:'Gate watch battleship',...saved
  });
 }
@@ -191,7 +192,7 @@ function gridLanePose(ride,age){
 function gridKey(e){return e&&[e.laneRoute,e.gridIndex]}
 function gridRing(key){return key&&world.find(e=>e.laneRoute===key[0]&&e.gridIndex===key[1])}
 function ashbyRideState(){
- return outboundAshby()?.outbound||(reachWingAtStation()&&p.mission.customs.phase==='relief'?p.mission.customs:null);
+ return outboundAshby()?.outbound||(step()?.custodyCrossing&&homeboundState())||(reachWingAtStation()&&p.mission.customs.phase==='relief'?p.mission.customs:null);
 }
 function rememberAshbyRide(ward){
  const s=ashbyRideState();if(!s||p.port)return;

@@ -43,6 +43,7 @@ function transmitNext(calls,s,index,time){
   custodyCall(next[1]);s[index]++;save();return true;
 }
 function updateCustodyCrossing(dt){
+  if(homeboundState()){updateHomewardRadio(dt);return}
   const s=custodyState(),gate=obj();
   if(!ashbyCrossing(gate)||transit)return;
   s.time+=dt;
@@ -127,6 +128,7 @@ function custodyLoss(e){
 function custodyRouteTarget(){
   const s=custodyState();
   if(s.phase==='return'){s.phase='inbound';s.time=0;s.heard=0;s.leg=0}
+  if(s.phase==='inbound'&&homeboundTarget())return homeboundTarget();
   if(s.phase==='ambush')return assembleCustodyAmbush();
   if(s.phase==='inbound')return custodyLane(0,s.leg)||custodyFort();
   if(s.phase==='outbound')return custodyLane(1,s.leg)||receivingShip();
@@ -142,7 +144,9 @@ function exitCustodyLane(entry){
 function updateCustodyEscort(dt){
   const s=custodyState();s.time+=dt;
   if(s.phase==='inbound'){
-    transmitNext([[0,'divert'],[10,'why']],s,'heard',s.time);
+    if(homeboundState()){
+      updateHomewardRadio(dt);if(!homeboundState().spoken.includes('why'))return;
+    }else transmitNext([[0,'divert'],[10,'why']],s,'heard',s.time);
     if(s.time<19||transit||dist(flight.pos,custodyFort().pos)>760)return;
     s.phase='ambush';s.time=0;s.heard=0;s.sections=0;
     const first=assembleCustodyAmbush();flight.auto=null;flight.localCourse=null;focusId=objectiveId=first.id;
@@ -195,6 +199,7 @@ function holdCustodyBerth(port){
 }
 function custodyOrders(){
   const s=custodyState();
+  if(homeboundState()&&(step()?.custodyCrossing||s.phase==='inbound')){const orders=homeboundOrders();if(orders)return orders}
   if(step()?.custodyCrossing)return ['Carry Ashby to the Meridian gate.',s.gateHeard?'Hold for beacon verification and priority clearance.':'Keep the pod aboard. Ward and Kade are on the custody channel.'];
   return {inbound:['Meet the patrol at Juniper Reach.','Dock with the marked lane ring or fly directly to the relay.'],
     ambush:['Repel the prisoner rescue attempt.','Protect your ship and the live pod. Juniper patrol is scrambling.'],

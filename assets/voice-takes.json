@@ -15638,5 +15638,85 @@
     "text": "The air bottle\u2019s empty. I\u2019ve opened the little one under the couch. That gives us one more minute.",
     "reference_sha256": "55ebf6140cf4cfd3c3d3b9401001041dbd1fb498c4547f1973608276e803e405",
     "reference_text": "Cargo crew, cut the umbilical. Don\u2019t wait for your pay. If I stop here neither of us gets home."
+  },
+  "f502f8a249f35f93be65.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4110612642,
+    "speaker": "Ellis Ward",
+    "text": "I\u2019ve sent you the Meridian gate fix, Rook. I\u2019ll fly off your port quarter. Slate has the field.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8a121c4b0f7668742105.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2316442699,
+    "speaker": "Ellis Ward",
+    "text": "The Navy knew enough to double the watch. A clerk at Hearth is drafting an order to take every piece off the market. My sister\u2019s shop still has three on the shelf.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "01fe7d9c616e5ad4f981.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 33455516,
+    "speaker": "Ellis Ward",
+    "text": "He asked for that before he let the ship go. Give him his own copy of the statement. He\u2019s seen enough freight change hands without a receipt.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "7fe0a9be27e316a56fb1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2145429950,
+    "speaker": "Ellis Ward",
+    "text": "There\u2019s the first Juniper ring. I\u2019m putting it on your flight display. Keep the pod beside the pressure bulkhead until the medic takes it.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "3d60b95ce9d59f420cf4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1029749084,
+    "speaker": "Nami Kade",
+    "text": "Soren, I have the cargo receipt on my desk. You can tell me who signed it when we land. I can keep the freight crews out of that room.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4d903d23e7112c9822de.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1301298467,
+    "speaker": "Elias Rook",
+    "text": "At Haven we had to declare anything that could hold a charge. Nobody ever asked me to meter a crate of stone. Who knew these pieces were live?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "c7076a47aace7f9697d1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3339151943,
+    "speaker": "Lane control",
+    "text": "Vigilant to the pair coming off the Red Mesa gate. I read three life signs on two hulls. Identify yourselves.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "786bea04d178c2c63ff2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2020338180,
+    "speaker": "Lane control",
+    "text": "Gamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
   }
 }

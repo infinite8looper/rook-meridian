@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 2 Meridian return and Wager artwork
+
+New Ashby assignments release Slate after pickup. Ward transmits the return fix. Kade calls inside 15 km and the dock order appears inside 2 km. Players can cross as soon as they reach the gate. The Vigilant challenges the flight on the Meridian side and Ward supplies the Juniper fix. A Chrome starter-ship flight checked the fast approach, a pilot who remained in the field, and reloading both the approach and the gate crossing. Eight additional prerecorded lines cover the homeward conversation. Next compare the Juniper relay positions, diversion and retrieval with the original. [Reference playthrough from pod recovery](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3420s)
+
+The Wager illustration shows the gold racer coming toward the viewer, with its twin wakes running continuously from its engine collars back through the preceding gate. Use the ring’s steel trusses and illuminated inner lip as a reference for the flight model. The six-second Frostline movie uses the current Waylark cockpit and stereo game audio. Each Pages build records it and renders the first 29 registered gallery scenes. Track gallery capture coverage, the remaining campaign, ship detail and phone controls in the [work tracker](TASKS.md).
+
 ## December 2 Ashby pursuit and pod recovery
 
 Fresh Ashby assignments use the surveyed 25.61 km route. Four additional outriders wait 5.41 km from the old Meridian hole. Ward and Slate fly after the fugitive. The cockpit target readout shows the pod’s remaining air and has a tractor button. A full hold leaves the pod outside and the clock running. A missed pickup or a lost ship during the interception offers a retry with the pilot’s saved equipment, credits and escort. Older assignments retain their saved rules. [Flight instructions and screenshots](../README.md#screenshots)

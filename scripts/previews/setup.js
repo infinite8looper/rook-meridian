@@ -1,0 +1,67 @@
+// This file runs in the capture browser only.
+async function preparePreview(scene){
+ p=newPilot('classic');
+ Object.assign(p,{rank:22,credits:83000,havenStone:{evidence:'ticket'},concordClearance:true});
+ AudioDeck.setVoice(false);
+ const wager='Battleship Wager';
+ function mission(chapter,field,value){
+  const def=ClassicStory[chapter],i=def.steps.findIndex(s=>s[field]===value);
+  if(i<0)throw Error('Unknown mission step '+field+' '+value);
+  const st=def.steps[i];
+  Object.assign(p,{chapter,system:st.system||def.system,port:st.targetName||null,mission:{source:'story',index:chapter,step:i,n:0,system:st.system||def.system}});
+ }
+ function pointShip(axis){
+  flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);flight.roll=0;
+  flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
+ }
+ let paint;
+ if(scene.kind==='room'){
+  const {chapter,field,location,cue}=scene;
+  const rooms={
+   arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
+   krell:[krellLines,showKrellRoom],lair:[lairLines,showLairRoom,true],quill:[expeditionLines,showExpeditionRoom],
+   rescue:[rescueLines,showPresidentialRoom,true],wager:[wagerLines,showWagerRoom],yard:[yardLines,showYardRoom]
+  };
+  mission(chapter,field+'Room',location);spawnLocal();stationPage('concourse');
+  const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
+  if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
+  p.mission[field+'Line']=keyed?cue:index;show();
+  if(!backdrop.style.backgroundImage||!ui.querySelector('.hearth-dialogue p'))throw Error('Dialogue failed to open: '+location);
+  paint=()=>{};
+ }else if(scene.kind==='dealer'){
+  Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();
+  const index=U.ships.findIndex(s=>s.name===scene.ship);
+  counter.selected.ship=index;counter.spin=false;counter.heading=.7;counter.tilt=.26;stationPage('ships');
+  if(index<0||counter.selected.ship!==index||!ui.querySelector('#displaymodel'))throw Error('Ship unavailable: '+scene.ship);
+  paint=()=>viewerFrame(0);
+ }else if(scene.kind==='window'){
+  p.system='Dublin';p.port=wager;spawnLocal();stationPage('concourse');showWagerWindows('finish');
+  if(lastPortTab!=='wagerWindow-finish')throw Error('No view of finish');
+  paint=()=>renderWagerWindow(0);
+ }else if(scene.kind==='approach'){
+  p.system='Dublin';p.ship=U.ships.findIndex(h=>h.model===45);p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort(wager),b=berthFrame(port);flight.pos=mountToWorld([-45,11,109],b.mouth,b.basis,1);
+  pointShip(lookAt(flight.pos,b.mouth).basis[2]);flight.view='chase';flight.vel=[0,0,0];focusId=port.id;updateHUD();
+  ui.querySelector('[data-mode=dock]').click();
+  const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*.27);
+  paint=()=>approachFrame(0);
+ }else if(scene.kind==='race'){
+  mission(5,'kind','wagerRace');const s=wagerState();Object.assign(s,{phase:'lap',passed:15,rivalPassed:15,time:53.4});
+  spawnLocal();enterFlight();const gate=wagerGate(15);pointShip(gate.gateAxis);
+  flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,-235));flight.vel=V.mul(gate.gateAxis,320);flight.speed=320;
+  const rival=wagerRival();rival.pos=mountToWorld([32,6,72],flight.pos,flight.direction,1);
+  rival.yaw=flight.yaw;rival.pitch=flight.pitch;rival.vel=flight.vel.slice();selectWager();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else throw Error('Unknown scene '+scene.kind);
+ loadFlightArt();paint();
+ // Trigger lazy model and CSS images before taking the final frame.
+ const css=backdrop.style.backgroundImage.match(/url\(["']?([^)"']+)/);
+ if(css){const frame=new Image();frame.src=css[1];await frame.decode()}
+ for(const animation of document.getAnimations()){
+  if(Number.isFinite(animation.effect?.getTiming()?.iterations)&&animation.effect?.getTiming()?.iterations===1)animation.finish();
+  else {animation.pause();animation.currentTime=0}
+ }
+ await document.fonts.ready;
+ await Promise.all([...Art.images.values()].map(im=>im.decode()));
+ paint();await document.fonts.ready;
+}

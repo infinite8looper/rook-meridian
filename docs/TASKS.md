@@ -7,7 +7,8 @@
 - [x] Compare the Verdant Reach approach, transports, six station attackers and tracker handoff with the recorded 49:52–52:53 segment. Fly both the marked lane and Ward’s formation through the battle and on to the live freighter.
 - [x] Restore the 2 km Brasswater picket contact, four-ship Slate formation, live freight transfer and four-loss escape trigger. Fly both renderers through the engagement, reload and tractor pickup.
 - [x] Rebuild the pursuit after Ashby appears at 55:29. Verify the original escape vector, the four ships near the disturbance, Ward’s missed disruptor, Ashby’s 50% hull call and 35% ejection, the 60/120/180-second recovery warnings and failure, and the release of the patrol after tractor pickup.
-- [ ] Rebuild the flight from recovery to the Meridian crossing. Compare the recorded return dialogue, the 15 km check-in, the 2 km docking order, Ward’s formation slot and gate release, including early and late arrivals.
+- [x] Rebuild the flight from recovery to the Meridian crossing. Compare the recorded return dialogue, the 15 km check-in, the 2 km docking order, Ward’s formation slot and gate release, including early and late arrivals.
+- [ ] Trace each Juniper relay, the diversion order, the retrieval flight and the Slate Reach landing against the original mission orders and playthrough.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 
@@ -20,6 +21,13 @@
 - [ ] Bring live geometry, materials, lighting, environments and effects toward the welcome artwork's quality; verify in motion across normal gameplay.
 - [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
 - [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
+
+## Gallery and video maintenance
+
+- [x] Add browser recipes for the Wager course, the race announcement, ship dealers and selected campaign dialogue. Render them in Pages before deployment.
+- [x] Record the entire Frostline crossing from the current cockpit with game audio and regenerate it on deployment.
+- [ ] Migrate the remaining README stills to named browser scenes, including mobile HUDs, combat and transfers. Preserve each caption’s gameplay state and viewport.
+- [ ] Review the remaining live hulls, gates, plumes and lighting against the Wager artwork in motion.
 
 ## Field notebook and live model detail
 

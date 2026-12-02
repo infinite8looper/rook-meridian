@@ -36,3 +36,16 @@ These prompts can serve as briefs for a human contributor or a coding assistant.
 - **New location.** “Add a refinery moon with an inhabited docking gallery. Give its inbound ring a clear approach, show local traffic through the windows, and add a notebook entry when the pilot actually finds it. Test arrival and departure from both camera views.”
 
 In the pull request, describe what a pilot can do, how another person can reach it, and what you verified. Include before-and-after captures for visible changes. Keep asset source or generation details with new media. The repository includes its [MIT license](LICENSE) and separate [font notices](assets/FONT-LICENSES.txt).
+
+## Capture the published game previews
+
+Use Node 22, Chrome and FFmpeg. Build the game, then capture any registered scene or the six-second Frostline flight.
+
+```sh
+npm run build
+npm run previews -- --list
+npm run previews -- --only wager-circuit,wager-announcement
+npm run previews -- --video --output dist/assets/previews
+```
+
+Running `npm run previews` captures the full registered gallery into `dist/previews`. The Pages workflow renders these scenes and the crossing video before uploading the site. For a new screenshot, add a reproducible pilot, mission cue or camera position in `scripts/previews/`, check the actual frame, and link the published picture in the README. The capture command uses a temporary Chrome profile. Set `CHROME_BIN` for a custom installation or `ROOK_CDP_URL` to use a dedicated running capture browser.

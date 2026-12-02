@@ -3655,6 +3655,149 @@
     }
   },
   {
+    "key": "Ward\nI’ve sent you the Meridian gate fix, Rook. I’ll fly off your port quarter. Slate has the field.",
+    "line": "I’ve sent you the Meridian gate fix, Rook. I’ll fly off your port quarter. Slate has the field.",
+    "speaker": "Ward",
+    "text": "I’ve sent you the Meridian gate fix, Rook. I’ll fly off your port quarter. Slate has the field.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Elias Rook\nAt Haven we had to declare anything that could hold a charge. Nobody ever asked me to meter a crate of stone. Who knew these pieces were live?",
+    "line": "At Haven we had to declare anything that could hold a charge. Nobody ever asked me to meter a crate of stone. Who knew these pieces were live?",
+    "speaker": "Elias Rook",
+    "text": "At Haven we had to declare anything that could hold a charge. Nobody ever asked me to meter a crate of stone. Who knew these pieces were live?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Ward\nThe Navy knew enough to double the watch. A clerk at Hearth is drafting an order to take every piece off the market. My sister’s shop still has three on the shelf.",
+    "line": "The Navy knew enough to double the watch. A clerk at Hearth is drafting an order to take every piece off the market. My sister’s shop still has three on the shelf.",
+    "speaker": "Ward",
+    "text": "The Navy knew enough to double the watch. A clerk at Hearth is drafting an order to take every piece off the market. My sister’s shop still has three on the shelf.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Kade\nSoren, I have the cargo receipt on my desk. You can tell me who signed it when we land. I can keep the freight crews out of that room.",
+    "line": "Soren, I have the cargo receipt on my desk. You can tell me who signed it when we land. I can keep the freight crews out of that room.",
+    "speaker": "Kade",
+    "text": "Soren, I have the cargo receipt on my desk. You can tell me who signed it when we land. I can keep the freight crews out of that room.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Ward\nHe asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
+    "line": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
+    "speaker": "Ward",
+    "text": "He asked for that before he let the ship go. Give him his own copy of the statement. He’s seen enough freight change hands without a receipt.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Lane control\nVigilant to the pair coming off the Red Mesa gate. I read three life signs on two hulls. Identify yourselves.",
+    "line": "Vigilant to the pair coming off the Red Mesa gate. I read three life signs on two hulls. Identify yourselves.",
+    "speaker": "Lane control",
+    "text": "Vigilant to the pair coming off the Red Mesa gate. I read three life signs on two hulls. Identify yourselves.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Lane control\nGamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.",
+    "line": "Gamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.",
+    "speaker": "Lane control",
+    "text": "Gamma Six, your custody beacon checks out. The Juniper lane is clear. Vigilant will hold this side of the gate.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
+    "key": "Ward\nThere’s the first Juniper ring. I’m putting it on your flight display. Keep the pod beside the pressure bulkhead until the medic takes it.",
+    "line": "There’s the first Juniper ring. I’m putting it on your flight display. Keep the pod beside the pressure bulkhead until the medic takes it.",
+    "speaker": "Ward",
+    "text": "There’s the first Juniper ring. I’m putting it on your flight display. Keep the pod beside the pressure bulkhead until the medic takes it.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "meridian-homebound"
+  },
+  {
     "key": "Ward\nHe’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "line": "He’s spooling up. I have one disruptor left on the starboard rail. Rook, keep the light in sight.",
     "speaker": "Ward",

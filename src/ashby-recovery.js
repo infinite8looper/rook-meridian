@@ -80,7 +80,9 @@ function ashbyEjection(e){
 function finishPodRecovery(){
   const m=p.mission,s=m.hunt;
   if(!s||s.phase!=='pod'||s.recoveryFailed)return false;
+  if(m.ashbyRevision>=8)startHomebound();
   for(const e of world.filter(q=>q.huntRole&&!q.dead)){
+    if(homeboundState())e.returnContact=e.huntRole;
     e.mission=false;e.faction=e.huntNavy?'Liberty Navy':e.huntFoe?'Liberty Rogues':e.faction;
     if(e.huntNavy||e.huntFreight)e.routeDestination=watchPort().id;
     delete e.huntRole;delete e.huntFoe;delete e.huntNavy;delete e.huntFreight;delete e.pursuitReserve;

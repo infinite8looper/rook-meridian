@@ -94,7 +94,8 @@ function renderWagerWindow(dt){
 function showWagerRoom(){
  const room=wagerRoom();if(!room)return;
  const i=p.mission.wagerLine||0,lines=wagerLines(room),key=lines[i],[speaker,line]=wagerTalk[key];
- mode='station';page='station';lastPortTab='wager';setStoryBackdrop(room==='winner'?'wager-payout':i<2?'wager-bar':'wager-deck');
+ mode='station';page='station';lastPortTab='wager';const art=room==='winner'?'wager-payout':key==='announce'?'hovis':i<2?'wager-bar':'wager-deck';
+ setStoryBackdrop(art);
  const act=(label,k,primary=false)=>button(label,'wager:'+k,primary?'act primary':'act');
  let buttons=act(i===lines.length-1?'Return to the landing deck':key==='tender'?'Walk to the observation windows':'Continue','next',true);
  if(key==='door')buttons=act('Offer the fare','fare',true)+act('Ask about the watch','watch');

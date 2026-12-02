@@ -8,6 +8,8 @@ add('You are clear to jump. Line up on the blue lights.','Lane control');
 add('Gravitational shear stable. Hold this heading.','Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
+const homeward=vm.runInNewContext(fs.readFileSync('src/meridian-return.js','utf8')+'\nObject.values(homewardRadio)');
+for(const [speaker,line] of homeward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='meridian-homebound'}
 const pod=vm.runInNewContext(fs.readFileSync('src/ashby-recovery.js','utf8')+'\nObject.values(ashbyPodRadio)');
 for(const [speaker,line] of pod){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='ashby-recovery'}
 const transfer=vm.runInNewContext(fs.readFileSync('src/brasswater-transfer.js','utf8')+'\nObject.values(brasswaterRadio)');

@@ -225,6 +225,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
   else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
   else if(stage.kind==='custody'){
+   if(homeboundState()&&custodyState().phase==='inbound'){
+    for(let i=0;i<360&&!homeboundState().spoken.includes('why');i++){updateRadio(1);updateCustodyEscort(1)}
+   }
    flight.pos=V.add(custodyFort().pos,[0,160,0]);
    for(let i=0;i<20;i++)updateCustodyEscort(1);
    for(const foe of world.filter(e=>e.custodyRole&&!e.custodyAlly))hurt(foe,1e5);
@@ -4475,4 +4478,26 @@ test('a saved Ward disruptor follows the same physical lure after the encounter 
  const restored=dist(second.pos,first.pos)===0&&second.age===first.age&&dist(flare.pos,lure.pos)===0&&lure.ownerEntity===huntShip('ashby');
  second.ttl=second.age+.001;updateProjectile(second,.01);const missed=p.mission.hunt.calledMiss&&p.mission.hunt.fieldCalls.missed;`);
  assert.ok(run('leftRail&&restored&&missed'));
+});
+
+test('the return fix and two gate approach orders follow the recovering pilot across a save',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.port=null;p.redMesaSurvey=1;p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.custodyCrossing),
+  system:p.system,n:0,ashbyRevision:8,prisoner:true,slateReleased:true};
+ startHomebound();spawnLocal();enterFlight();let h=homeboundState();
+ let gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[16000,0,0]);radio=null;
+ updateCustodyCrossing(1);const silent=!h.onAir;updateCustodyCrossing(1);
+ const opening=h.onAir==='relieve'&&!h.checkIn&&obj()===homeboundWing();
+ for(let i=0;i<24;i++){updateRadio(20);updateCustodyCrossing(20)}
+ const held=h.marked&&!h.checkIn&&!h.docking&&obj()===gate&&!h.spoken.includes('challenge');
+ flight.pos=V.add(gate.pos,[15000,0,0]);updateCustodyCrossing(.1);
+ const called=h.checkIn&&radio.homeward==='check'&&!h.docking;
+ maneuver('dock',gate);flight.speed=132;flight.vel=[32,0,128];rememberHomebound();
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);enterFlight();resumeHomebound();
+ h=homeboundState();gate=laneRoutePort('gate:New York');
+ const resumed=getE(flight.auto)===gate&&flight.speed===132&&flight.vel[2]===128&&radio.homeward==='check';
+ flight.pos=V.add(gate.pos,[2000,0,0]);updateCustodyCrossing(.1);
+ const docking=h.docking&&obj()===gate&&homeboundOrders()[0].includes('Dock')&&!concordGateRestriction(gate);`);
+ for(const check of ['silent','opening','held','called','resumed','docking'])assert.ok(run(check),check);
 });
