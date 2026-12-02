@@ -35,7 +35,8 @@
 - [ ] Compare human-played engagement times, difficulty and escape opportunities for all twelve rebuilt board families with original footage.
 - [x] Restore double-click Target Status, five contact filters and an in-flight formation list. Generate the schematic from live exterior geometry and connect scanned gun and turret positions to tracking and fitting damage.
 - [x] Rebuild the leg from Kestrel’s statement to the depot with a flyable recorder fix, two converging wings, an armed scout intercept, a second route into the cloud, platform clearance, a physical torpedo and persistent wreckage. [Reference and comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
-- [ ] Continue Chapter One’s outbound patrol comparison from 26:44 through Kestrel’s rescue. Measure flight distances, interruption timing, prisoner-transport attacks, Linden’s guard duty and the rescue in the starter Waylark.
+- [x] Compare the Chapter One outbound patrol against the footage and fly the complete second sortie in the starter Waylark. Restore Cinder’s long diversion, overlapping reinforcement, Linden’s guard duty, the player-led cruise and the moving Kestrel intercept. [HUD ranges and flight comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
+- [ ] Check how the original releases the pilot to independent work after the first payment, how rank or net worth gates the next invitation, and where Chapter Two actually resumes. Exercise the full transition on an ordinary saved pilot.
 - [ ] Play the complete second sortie at normal speed with human controls to evaluate difficulty, the radio mix and the length of the return.
 
 ## Mobile flight

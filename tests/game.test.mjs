@@ -992,7 +992,7 @@ test('missile racks respect remaining ammunition and single-rail torpedo launche
 });
 
 test('the Foundry payment and conversation survive reload and change the next briefing',()=>{
- const run=game();
+ const run=game(true);
  run(`mountViewer=()=>{};p=newPilot('classic');spawnLocal();startMission('story',0);advanceScene(true);
  p.mission.step=allStory()[0].steps.findIndex(s=>s.landingBrief);buildStage(false);let port=obj(),before=p.credits;dockAt(port);
  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
@@ -1009,7 +1009,7 @@ test('the Foundry payment and conversation survive reload and change the next br
  assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),1);
  run("hurt(obj(),9999)");assert.equal(run('world.filter(e=>e.rescueAttacker&&!e.dead).length'),3);
  run("damageEscort(world.find(e=>e.rescue),9999)");assert.equal(run('p.mission.n'),0);
- assert.equal(run('obj().health'),180);assert.equal(run('p.credits>=before+1500'),true);
+ assert.equal(run('world.find(e=>e.rescue).health'),180);assert.equal(run('p.credits>=before+1500'),true);
  run("startMission('story',1)");assert.ok(run("ashbyDialogue('bar').some(([speaker,line])=>speaker==='Ward'&&line===wardReplies.crew.callback)"));
 });
 
@@ -1264,7 +1264,7 @@ test('the patrol diverts together, keeps Linden with Cinder, and waits for the s
  assert.ok(run("dist(patrolActor('tender').pos,positions[0])<.001&&dist(patrolActor('linden').pos,positions[1])<.001"));
  run(`craft=patrolActor('cinder');ward=patrolActor('ward');flight.pos=V.add(craft.pos,[0,20,-80]);
  while(step().kind==='relief')updateLocalWorld(.1);
- const fix=obj();flight.pos=V.add(fix.pos,[0,1400,0]);
+ const fix=obj();flight.pos=V.add(fix.pos,[0,6100,0]);
  for(let i=0;i<480;i++)updateLocalWorld(.1);let neededFix=step().kind==='search';
  flight.pos=fix.pos.slice();for(let i=0;i<80&&step().kind==='search';i++)updateLocalWorld(.1);
  let kestrel=obj();flight.pos=V.add(kestrel.pos,[0,30,-150]);updateLocalWorld(.01);
@@ -1272,6 +1272,60 @@ test('the patrol diverts together, keeps Linden with Cinder, and waits for the s
  let sameKestrel=kestrel===obj();for(let i=0;i<410&&step().kind==='statement';i++)updateLocalWorld(.1);`);
  assert.ok(run("neededFix&&sameKestrel&&step().kind==='assault'&&kestrel.kind==='traffic'"));
  assert.ok(run("dist(patrolActor('linden').pos,craft.pos)<180&&p.mission.patrol.serviced&&craft.health===180"));
+});
+
+test('Cinder transmits before contact, the wing preserves its diversion and a second section can join a live fight',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();const stages=allStory()[0].steps;
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.kind==='sweep'),n:0,system:p.system,foundryRevision:3};
+ buildStage(false);let ward=patrolActor('ward');flight.pos=ward.pos.slice();maneuver('formation',ward);
+ p.mission.patrol.met=true;p.mission.patrol.sweepTime=44.95;updatePatrol(step(),.1);
+ let craft=obj(),start=craft.pos.slice(),m=p.mission;
+ const firstPair=world.filter(e=>e.rescueAttacker);
+ const calls=[];say=(line,speaker)=>calls.push(line);
+ flight.pos=V.add(start,[0,60,-9000]);for(let i=0;i<210;i++)updateRescueCraft(craft,dist(flight.pos,start),.1);
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ m=p.mission;craft=world.find(e=>e.rescue);ward=patrolActor('ward');`);
+ assert.ok(run('m.patrol.outerSweep&&m.intercept.fireReport&&m.intercept.lamp&&!m.rescueEngaged&&flight.auto===ward.id'));
+ assert.ok(run('firstPair.length===2&&firstPair.every(e=>dist(e.pos,start)>3500)&&dist(start,patrolPoint([1730,640,690]))>12400'));
+ assert.ok(run('calls.includes(patrolRadio.beacon[1])&&calls.includes(step().distress)&&craft.scale===13'));
+ run(`flight.pos=V.add(start,[100,45,-1350]);const mergePoint=flight.pos.slice();
+ updateRescueCraft(craft,1400,.1);const first=world.find(e=>e.rescueAttacker);
+ first.fittingHealth={'0':3};for(let i=0;i<253;i++)updateRescueCraft(craft,1400,.1);
+ const wave=world.filter(e=>e.rescueAttacker&&!e.dead);save();stored=JSON.stringify(p);startPilot('classic');`);
+ assert.ok(run('!flight.auto&&p.mission.n===0&&p.mission.intercept.reserve&&wave.length===5&&world.filter(e=>e.rescueAttacker).length===5'));
+ assert.equal(run("world.find(e=>e.rescueSlot===0).fittingHealth['0']"),3);
+ run(`flight.pos=V.add(start,[0,0,-250]);damageEscort(world.find(e=>e.rescue),1e5);`);
+ assert.ok(run('p.mission.rescueEngaged&&!p.mission.intercept.reserve&&p.mission.intercept.checkpoint&&dist(flight.pos,mergePoint)===0&&world.filter(e=>e.rescueAttacker&&!e.dead).length===2'));
+});
+
+test('Kestrel crosses the search course with pursuers and resumes the same turn after reloading',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');spawnLocal();enterFlight();const stages=allStory()[0].steps;
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.kind==='search'),n:0,system:p.system,foundryRevision:3,patrol:{outerSweep:true,ships:{},searchTime:30}};
+ buildStage(false);const fix=obj();flight.pos=V.add(fix.pos,[0,0,-4400]);maneuver('goto',fix);updatePatrol(step(),.1);
+ const heardWithRange=step().kind==='search'&&!p.mission.patrol.swept&&p.mission.patrol.heard;
+ for(let i=0;i<72&&step().kind==='search';i++)updatePatrol(step(),.1);
+ let scout=obj(),start=scout.pos.slice();const heldCourse=flight.auto===scout.id&&flyingPatrolCourse(scout);
+ for(let i=0;i<90;i++)updateRescueCraft(scout,3000,.1);
+ damageEscort(scout,20,28,'laser');save();const point=scout.pos.slice(),stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');scout=world.find(e=>e.rescue);`);
+ assert.ok(run('heardWithRange&&heldCourse&&dist(start,scout.pos)>500&&dist(scout.pos,point)===0&&scout.health===90&&scout.shield===8'));
+ assert.ok(run('world.filter(e=>e.rescueAttacker&&!e.dead).length===5&&world.filter(e=>e.name.startsWith("Broken towers ·")&&e.supplyArm).length===2'));
+ run('updateRescueCraft(scout,1000,.1);const merge=p.mission.intercept.merged;damageEscort(scout,20,16,"laser")');
+ assert.ok(run('p.mission.rescueEngaged&&merge>9&&scout.health===80&&scout.shield===0&&dist(scout.pos,point)<10'));
+});
+
+test('the guard breaks off a pursuit at Cinder and loading tower trusses leave open space between members',()=>{
+ const run=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();const stages=allStory()[0].steps;
+ const offset=patrolPoint(cinderDistressOffset);
+ p.mission={source:'story',index:0,step:stages.findIndex(s=>s.kind==='search'),system:p.system,n:0,patrol:{outerSweep:true,ships:{},transport:{pos:offset,health:120}}};buildStage(false);
+ const guard=patrolActor('linden'),cinder=patrolActor('cinder');guard.retaliating=true;
+ const assigned=returnToPrisonGuard(guard);for(let i=0;i<600;i++)movePatrolActor(guard,.1);
+ const tower=world.find(e=>e.supplyArm&&e.name.includes('lifting head')),basis=V.basis(tower.yaw,tower.pitch,tower.roll);
+ const ray=(x,y)=>weaponRayContact(mountToWorld([x,y,-4],tower.pos,basis,tower.scale),basis[2],tower,300);`);
+ assert.ok(run('assigned&&dist(guard.pos,cinder.pos)<175'));
+ assert.ok(run('ray(-2.15,-.39)&&!ray(0,1.4)'));
 });
 
 test('prior convoy saves keep active rescue targets and the pad gains the new outbound sweep',()=>{

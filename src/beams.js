@@ -4,6 +4,10 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.supplyArm){
+  const entry=raySphere(from,axis,e.pos,3.3*e.scale);if(entry===null||entry>limit)return null;
+  return loadingArmContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
+ }
  if(hasStrikeGeometry(e)){
   const entry=raySphere(from,axis,e.pos,strikeRadius(e));if(entry===null||entry>limit)return null;
   return strikeContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
@@ -73,7 +77,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
- if(hit?.kind==='escort')damageEscort(hit,spec.damage);
+ if(hit?.kind==='escort')damageEscort(hit,spec.damage,spec.shieldDamage??spec.damage,spec.kind);
  if(hit?.torpedoSerial)clearDefenseTorpedo(hit);
  if(hit?.bellCharge)detonateBellCharge(hit);
  if(hit?.bellStation&&hitBellStation(hit,spec.damage,spec.shieldDamage,spec.kind,true,end))return;

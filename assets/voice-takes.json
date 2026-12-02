@@ -14998,5 +14998,35 @@
     "text": "They\u2019ve turned. I can see the wash from here. Follow it in. I\u2019ll take the outside ship.",
     "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
     "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "c0b7aa657f07d844ba8c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3233262181,
+    "speaker": "Cinder 19",
+    "text": "There\u2019s a blue lamp on the belly, just forward of the fire. I\u2019ve got a prisoner at the switch. He\u2019s flashing it for you.",
+    "reference_sha256": "2d9e434dedd083c07b93402588df186b6ee5f5342466c9cfedbc7105f31ed82d",
+    "reference_text": "Fire on the lower deck. We\u2019ve brought the prisoners up to the bridge. Please keep those fighters off us."
+  },
+  "c092ba2cd1cc89352d5c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3230841388,
+    "speaker": "Ellis Ward",
+    "text": "I see the lamp. Linden, take the far side. Rook, break formation. Cover those stern doors.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "94787edb90b868e4a78e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2490924763,
+    "speaker": "Kestrel Four",
+    "text": "I see you coming. Watch the broken tower on your left. I\u2019m crossing your bow. The ships behind me aren\u2019t mine.",
+    "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
+    "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
   }
 }

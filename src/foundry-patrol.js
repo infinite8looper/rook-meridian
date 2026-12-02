@@ -49,34 +49,51 @@ function answerWard(id) {
 
 function patrolAnchor(stage) {
   const port = world.find(e => e.name === 'Pittsburgh');
+  if(stage.prison&&p.mission?.patrol?.outerSweep)return V.add(port.pos,cinderDistressOffset);
   return V.add(port.pos,stage.kind==='assault'&&p.mission?.assault?.rally?depotFieldOffset:stage.offset);
+}
+
+function rescueScale(stage){
+  return stage.prison&&p.mission?.patrol?.outerSweep?13:stage.scale;
 }
 
 function buildRescue(stage) {
   const pos = patrolAnchor(stage);
   const mission = p.mission;
   const craft = add('escort', stage.targetName, V.add(pos, [0,0,mission.rescueDistance || 0]), {
-    model: stage.model, scale: stage.scale, r: stage.radius, mission: true,
+    model: stage.model, scale: rescueScale(stage), r: stage.radius, mission: true,
     rescue: true, vesselClass:stage.prison?'Prison transport':'Search patrol', prisonTransport:!!stage.prison, health: mission.rescueHull ?? stage.health, maxHealth: stage.health,
     vel: [0, 0, 0], yaw: 0
   });
+  if(mission.patrol?.outerSweep){
+    if(stage.survivor){craft.rescueDeflector=true;craft.shield=36;craft.shieldType='balanced'}
+    return buildPatrolIntercept(stage,craft);
+  }
   if (mission.rescueEngaged) return spawnRescueWave(stage, craft);
   return craft;
 }
 
 function spawnRescueWave(stage, craft) {
-  const m=p.mission,end=stage.waveEnds.find(limit=>limit>m.n);
+  const m=p.mission,end=m.intercept?.reserve?stage.count:stage.waveEnds.find(limit=>limit>m.n);
   const contacts=m.rescueContacts??=Object.fromEntries(Array.from({length:m.n},(_,i)=>[i,{lost:true}]));
   let first;
   for(let i=0;i<end;i++){
     const recorded=contacts[i];if(recorded?.lost)continue;
+    const live=world.find(e=>e.rescueAttacker&&e.rescueSlot===i&&!e.dead);
+    if(live){first??=live;continue}
     const inbound=i>=stage.waveEnds[0],angle=i*2.4+(inbound?.6:0);
     const radius=(inbound?870:420)+(i%3)*80;
-    const offset=[Math.cos(angle)*radius,75+(i%3)*45,Math.sin(angle)*radius];
+    const offset=m.intercept?interceptSpawn(stage,craft,i):[Math.cos(angle)*radius,75+(i%3)*45,Math.sin(angle)*radius];
     const enemy=makeEnemy(V.add(craft.pos,offset),true,i,stage);
     const difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
     const hull=U.ships[i%3===1?28:27];
-    enemy.model=hull.model;enemy.maxHealth=enemy.health=hull.hull*difficulty;enemy.shield=hull.shield*difficulty;
+    enemy.model=hull.model;
+    if(m.intercept){
+      // Light pursuit ships carry a pair of service guns. The second section
+      // includes a heavier raider with a full nose battery.
+      enemy.gunSlots=i===4?3:2;enemy.turretSlots=0;enemy.fitClass=i===4?3:2;
+      fitRegionalFighter(enemy,hull,difficulty,i);
+    }else{enemy.maxHealth=enemy.health=hull.hull*difficulty;enemy.shield=hull.shield*difficulty}
     enemy.yaw=Math.atan2(-offset[0],-offset[2]);enemy.rescueAttacker=true;enemy.rescueSlot=i;
     if(recorded)Object.assign(enemy,recorded);
     first??=enemy;
@@ -85,6 +102,7 @@ function spawnRescueWave(stage, craft) {
 }
 
 function updateRescueCraft(craft, range, dt) {
+  if(p.mission.intercept){updatePatrolIntercept(craft,step(),range,dt);return}
   if (p.mission.rescueEngaged && step().speed) {
     craft.vel = [0,0,step().speed];
     craft.pos = V.add(craft.pos, V.mul(craft.vel,dt));

@@ -28,6 +28,15 @@ const EnvironmentZones={
 let hazardZones=[],environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0},lastHazard='';
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
  if(p.system==='New York'&&world.some(e=>e.name==='Pittsburgh')){
+  // Two salvaged conveyor towers mark the turn where Kestrel crosses the patrol.
+  const towers=[
+   ['Broken towers · lifting head',[-440,675,-866],34,-.85,1.08,'Scrap Metal'],
+   ['Broken towers · cable house',[-1000,565,-1390],24,1.16,-.68,'Copper']
+  ];
+  for(const [name,offset,size,yaw,roll,loot] of towers){
+   const entry=p.system+'/'+name;
+   add('wreck',name,patrolPoint(offset),{supplyArm:true,entry,loot,amount:3,salvaged:!!p.discovered[entry],scale:size,r:size*3.2,yaw,roll});
+  }
   const center=patrolPoint(depotFieldOffset);
   hazardZones.push({name:'Foundry particle cloud',kind:'haze',pos:center,r:6850});
   const rand=seeded('Foundry outer debris');

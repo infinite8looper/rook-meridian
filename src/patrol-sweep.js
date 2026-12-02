@@ -3,6 +3,9 @@
 // Patrol leaders on the other search sectors report over the radio. Ward
 // and Linden wing fly the local sector alongside the player.
 const patrolRadio={
+  beacon:['Cinder 19','There’s a blue lamp on the belly, just forward of the fire. I’ve got a prisoner at the switch. He’s flashing it for you.'],
+  break:['Ward','I see the lamp. Linden, take the far side. Rook, break formation. Cover those stern doors.'],
+  crossing:['Kestrel Four','I see you coming. Watch the broken tower on your left. I’m crossing your bow. The ships behind me aren’t mine.'],
   clear:['Slate Lead','The east cut is empty. Just two miners with their drills out. Do you want us back?'],
   sectors:['Ward','Keep going, Slate. Kestrel has the cloud, Kiln has the far side of Foundry. Linden, take the near side with Rook and me.'],
   prisoner:['Cinder 19','Patrol, can you hear me? Our stern doors are buckling. I have the watch and thirty prisoners breathing through the same mask line.'],
@@ -70,8 +73,8 @@ function homewardLogEntry(){
     homewardCalls.slice(0,heard).map(([,speaker,line])=>'<p><b>'+esc(speaker)+'</b> '+esc(line)+'</p>').join('')+'</details>';
 }
 
-function patrolCall(key){
-  const [speaker,line]=patrolRadio[key];say(line,speaker);
+function patrolCall(key,priority=0){
+  const [speaker,line]=patrolRadio[key];say(line,speaker,priority);
 }
 
 function patrolPoint(offset){
@@ -90,12 +93,15 @@ function savePatrol(){
   if(!state||p.mission.system!==p.system)return;
   for(const e of world){
     if(e.dead)continue;
+    if(e.rescue&&p.mission.intercept)p.mission.intercept.craft=combatShipSnapshot(e);
     if(e.rescueAttacker&&p.mission.rescueContacts){
-      p.mission.rescueContacts[e.rescueSlot]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,
+      p.mission.rescueContacts[e.rescueSlot]=p.mission.intercept?combatShipSnapshot(e):{pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,
         roll:e.roll,health:e.health,shield:e.shield,pass:e.pass,fire:e.fire};
     }
     if(!e.patrolRole)continue;
     state.ships[e.patrolRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+    if(e.aggressed)state.ships[e.patrolRole].aggressed=true;
+    if(e.retaliating)state.ships[e.patrolRole].retaliating=true;
   }
 }
 
@@ -108,7 +114,7 @@ function patrolShip(role,name,model,pos,extra={}){
 
 function buildPatrol(stage){
   const mission=p.mission;
-  const state=mission.patrol??={ships:{},sweepTime:0,reportTime:0};
+  const state=mission.patrol??={ships:{},sweepTime:0,reportTime:0,outerSweep:stage.kind==='sweep'};
   // Old saves beyond the prison battle already earned the transport's rescue.
   if(mission.relievedCinder){
     const prison=allStory()[0].steps.find(s=>s.prison);
@@ -136,7 +142,7 @@ function buildPatrol(stage){
   if(state.transport){
     const spec=allStory()[0].steps.find(s=>s.prison);
     patrolShip('cinder',spec.targetName,spec.model,state.transport.pos.slice(),{
-      kind:'escort',vesselClass:'Prison transport',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:spec.scale,maxHealth:spec.health,health:state.transport.health
+      kind:'escort',vesselClass:'Prison transport',prisonTransport:true,awaitingRepair:true,r:spec.radius,scale:rescueScale(spec),maxHealth:spec.health,health:state.transport.health
     });
     if(state.repairCalled)sendPatrolTender();
   }
@@ -190,6 +196,8 @@ function movePatrolActor(e,dt){
     const seam=prisonBreachPoint(craft,V.basis(craft.yaw,craft.pitch));
     const berth=V.add(seam,[e.scale*2.55,1,0]);
     const gap=dist(e.pos,berth);
+    if(state.outerSweep&&gap>320){depotCourse(e,berth,360,dt);return}
+    e.cruise=false;
     if(steerPatrol(e,berth,Math.min(58,2+gap*.75),dt)){
       const heading=normAngle(-Math.PI/2-e.yaw);
       e.yaw+=heading*Math.min(1,dt*2);e.pitch*=Math.exp(-2*dt);
@@ -208,14 +216,23 @@ function movePatrolActor(e,dt){
   }
   if(craft&&e!==ward){
     const side=e.patrolRole==='linden'?1:-1;
-    steerPatrol(e,V.add(craft.pos,[side*100,28,side*60]),110,dt);
+    if(state.outerSweep){
+      const angle=(state.guardTime||0)*.12+(side>0?0:Math.PI);
+      depotCourse(e,V.add(craft.pos,[142*Math.cos(angle),36+12*Math.sin(angle),112*Math.sin(angle)]),300,dt);
+    }else steerPatrol(e,V.add(craft.pos,[side*100,28,side*60]),110,dt);
   }else if(st.prison){
     const target=world.find(q=>q.rescue);
-    if(target)steerPatrol(e,V.add(target.pos,e===ward?[-110,35,-100]:e.patrolRole==='linden'?[80,20,90]:[-90,-30,60]),105,dt);
+    if(target){
+      if(state.outerSweep&&e!==ward&&ward&&dist(ward.pos,target.pos)>950){
+        followWingSlot(e,dt,e.patrolRole==='linden'?[62,16,-72]:[-68,23,-96],ward);e.cruise=ward.cruise;return;
+      }
+      const point=V.add(target.pos,e===ward?[-110,35,-100]:e.patrolRole==='linden'?[80,20,90]:[-90,-30,60]);
+      if(state.outerSweep)depotCourse(e,point,patrolCruiseSpeed,dt);else steerPatrol(e,point,105,dt);
+    }
   }else if(st.kind==='relief'&&craft){
     steerPatrol(e,V.add(craft.pos,[-120,32,-70]),90,dt);
   }else if(e===ward){
-    if(p.mission.assault?.rally&&dist(e.pos,flight.pos)>470){
+    if((state.outerSweep||p.mission.assault?.rally)&&dist(e.pos,flight.pos)>470){
       depotCourse(e,mountToWorld([-65,0,-75],flight.pos,flight.direction,1),Math.max(320,flight.speed+55),dt);return;
     }
     followWingSlot(e,dt);
@@ -224,6 +241,7 @@ function movePatrolActor(e,dt){
 
 function updatePatrol(stage,dt){
   const s=p.mission.patrol;
+  if(s.outerSweep&&s.transport)s.guardTime=(s.guardTime||0)+dt;
   if(stage.homeward)tickReturnFlight(dt);
   else if(stage.kind==='sweep'){
     const ward=patrolActor('ward');if(!ward)return;
@@ -234,14 +252,23 @@ function updatePatrol(stage,dt){
     if(before<5&&s.sweepTime>=5)patrolCall('clear');
     if(before<13&&s.sweepTime>=13)patrolCall('sectors');
     if(before<36&&s.sweepTime>=36)patrolCall('prisoner');
-    if(s.sweepTime>=45&&distance<650)progressStage();
+    if(s.sweepTime>=45&&distance<650){
+      const following=s.outerSweep&&flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole;
+      progressStage();
+      if(following&&patrolActor(following)){maneuver('formation',patrolActor(following));save()}
+    }
   }else if(stage.kind==='search'){
     const fix=obj();if(!fix)return;
     const before=s.searchTime||0;s.searchTime=before+dt;
     if(before<9&&s.searchTime>=9)patrolCall('debris');
     if(dist(flight.pos,fix.pos)<440)s.swept=true;
-    if(s.swept&&s.searchTime>=25&&!s.heard){s.heard=true;s.heardAt=s.searchTime;patrolCall('listen');save()}
-    if(s.heard&&s.searchTime-s.heardAt>=7)progressStage();
+    const inRadioRange=s.outerSweep?dist(flight.pos,fix.pos)<4800:s.swept;
+    if(inRadioRange&&s.searchTime>=(s.outerSweep?12:25)&&!s.heard){s.heard=true;s.heardAt=s.searchTime;patrolCall('listen');save()}
+    if(s.heard&&s.searchTime-s.heardAt>=7){
+      const following=s.outerSweep&&flight.auto===fix.id&&flight.autoMode==='goto';
+      progressStage();
+      if(following&&obj()?.rescue)maneuver('goto',obj());
+    }
   }else if(stage.kind==='statement'){
     const pilot=patrolActor('kestrel');if(!pilot||dist(flight.pos,pilot.pos)>900)return;
     const before=s.statementTime||0;s.statementTime=before+dt;
@@ -265,6 +292,12 @@ function updatePatrol(stage,dt){
   }
 }
 
+function returnToPrisonGuard(e){
+  if(!p.mission?.patrol?.outerSweep||!['linden','lindenTwo'].includes(e.patrolRole))return false;
+  const craft=patrolActor('cinder');if(!craft)return false;
+  // A pursuit ends at the guard perimeter even if the pilot hit a friendly.
+  return dist(e.pos,craft.pos)>780||isHostile(e)&&dist(flight.pos,craft.pos)>650;
+}
 function patrolOpponent(e){
   if(e.patrolRole==='tender'||e.patrolRole==='cinder')return null;
   // An escort on guard stays close enough to protect the transport.
@@ -282,7 +315,7 @@ function patrolLoss(e){
 }
 
 function restartPatrol(reason){
-  const s=p.mission.patrol;
+  const s=p.mission.patrol,interceptCheckpoint=p.mission.intercept?.checkpoint;
   const expired=new Set(world.filter(q=>q.mission).map(q=>q.id));
   bolts=bolts.filter(b=>!expired.has(b.source)&&!expired.has(b.victim));
   for(const actor of world)if(actor.mission)actor.dead=true;
@@ -290,7 +323,8 @@ function restartPatrol(reason){
   if(step().kind==='sweep'){s.met=false;s.sweepTime=0}
   if(step().kind==='statement')s.statementTime=0;
   if(step().kind==='relief'){s.reportTime=0;s.repairCalled=false;s.serviced=false;s.repairTime=0}
-  if(step().kind==='rescue'){p.mission.n=0;delete p.mission.rescueContacts;delete p.mission.rescueEngaged;delete p.mission.rescueHull;delete p.mission.rescueDistance}
+  if(step().kind==='rescue'){p.mission.n=0;delete p.mission.intercept;delete p.mission.rescueContacts;delete p.mission.rescueEngaged;delete p.mission.rescueHull;delete p.mission.rescueDistance}
+  if(interceptCheckpoint)retryPatrolIntercept(p.mission,interceptCheckpoint);
   flight.auto=null;buildStage(false);
   notify(reason+' · patrol checkpoint restored');save();
 }
@@ -303,17 +337,24 @@ function prisonBreachPoint(craft,basis){
 
 function drawPrisonBreach(r,craft,basis,time){
   const state=p.mission?.patrol;
+  if(state?.outerSweep&&p.mission.intercept?.lamp&&step()?.prison){
+    const pulse=time%2.8;
+    if(pulse<.23||pulse>.44&&pulse<.67)r.glow(mountToWorld([0,-.74,-1.46],craft.pos,basis,craft.scale),'#79cfff',craft.scale*.9);
+  }
   if(state?.serviced)return;
   const seam=prisonBreachPoint(craft,basis);
   const open=1-(state?.repairTime||0)/18;
   r.glow(seam,[1,.32,.075],craft.scale*(.7+.14*Math.sin(time*7))*open);
-  for(let i=0;i<20;i++){
-    const age=(i/20+time*.27)%1,angle=i*2.4;
-    const travel=age*craft.scale*7;
-    const point=V.add(seam,V.add(V.mul(basis[0],travel*.64),
-      V.add(V.mul(basis[1],travel*(.48+.15*Math.cos(angle))),V.mul(basis[2],travel*(-.38+.18*Math.sin(angle))))));
-    const light=.33*(1-age)*(1-age)*Math.min(1,age*20)*open;
-    r.glow(point,[light*.82,light,light*1.14],craft.scale*(.55+age*2.2));
+  // Two escaping streams start inside the tear. Overlapping faint particles
+  // widen into a single turbulent plume and thin as the tender seals it.
+  for(let i=0;i<72;i++){
+    const age=(i/72+time*.26)%1,spread=age*age,phase=i*2.399;
+    const length=age*craft.scale*5.8,swirl=time*.63-age*4.8;
+    const rise=length*(.40+.12*Math.sin(swirl))+craft.scale*spread*.56*Math.cos(phase);
+    const aft=length*(-.40+.11*Math.cos(swirl))+craft.scale*(spread*.64*Math.sin(phase)+(i%2-.5)*.14);
+    const point=V.add(seam,V.add(V.mul(basis[0],length*.62),V.add(V.mul(basis[1],rise),V.mul(basis[2],aft))));
+    const light=.105*(1-age)**1.8*Math.min(1,age*36)*open;
+    r.glow(point,[light*.74,light*.89,light],craft.scale*(.54+age*2.18+spread*.55));
   }
   if(!state?.repairTime)return;
   const tender=patrolActor('tender');
@@ -324,6 +365,13 @@ function drawPrisonBreach(r,craft,basis,time){
 }
 
 function rescueRaiderTarget(e,escort){
+  if(p.mission?.intercept){
+    // One pilot stays on the original target. The wing leader tackles Ward
+    // and the other escorts draw the approaching patrol into dogfights.
+    if(e.rescueSlot===0||step().prison&&e.rescueSlot===4)return escort;
+    const wing=patrolActor(e.rescueSlot===1?'ward':e.rescueSlot===2?'linden':'lindenTwo');
+    return wing&&dist(e.pos,wing.pos)<1500?wing:null;
+  }
   if(e.rescueSlot%3===0)return escort;
   const ward=patrolActor('ward');
   if(e.rescueSlot%3===2&&ward&&dist(e.pos,ward.pos)<850)return ward;
