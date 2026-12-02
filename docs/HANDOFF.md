@@ -4,6 +4,14 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
+## December 2 independent flight
+
+The Foundry landing releases the pilot at rank 2. The first call requires another 3,500 credits in net worth. The next six independent-work intervals use their own post-payment targets. A saved pilot already between chapters keeps the previous unlock rules until completing another story chapter. The Meridian board offers local work while outbound passages are closed. Plotting Hearth after Kade calls leaves the contract slot open. The bar retains a deferred conversation and its customs key. [Thresholds and original sources](CAMPAIGN-REBUILD.md#independent-work-between-story-assignments)
+
+Two scripted Chrome pilots started at the final Foundry landing with the Waylark and the first freight payment. One flew to the Flintlock, tractored eight units of Nightbloom, saved and reloaded, then docked at Hearth. The cargo reduced the shortfall to 1,652 credits. Selling it for 4,680 credits opened rank 3. The saved invitation resumed at Kade’s table. The second pilot completed the local repeater survey on an emulated phone, reloaded mid-survey and returned the recorder. On the revised local board, Dispatch paid 2,400 credits. The pilot log then showed 1,100 credits left to earn.
+
+Next, fly from the Hearth apron to the Red Mesa gate against the original footage from 43:24. Compare the first lane, flight distances, Ward’s formation, the order and timing of the radio and the gate release. Check the reverse crossing with a live prisoner. Human-paced steering, radio pacing and later campaign comparisons remain on the [work tracker](TASKS.md).
+
 ## December 2 Cinder and Kestrel flights
 
 The second sortie follows a 12.5 km diversion to Cinder 19, then an 11.9 km player-led sweep to the broken towers. F4 formation follows Ward through the diversion and survives a save. The transport calls before contact. A prisoner flashes a blue light beside the damaged compartment. After combat the repair tender matches the breach, and Linden keeps guard. On the next course the signal arrives while about 4.8 km remain. Kestrel flies a turn across the towers with five ships in pursuit. The patrol restores positions, damage, pending reinforcements and a first-contact checkpoint. A save already flying the earlier patrol keeps its old geometry. [Player instructions](../README.md#screenshots) · [Original HUD readings and times](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)

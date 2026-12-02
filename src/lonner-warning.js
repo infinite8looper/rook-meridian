@@ -86,7 +86,7 @@ function warningAction(key){
 }
 
 function awaitingKade(){
-  return p.slot==='classic'&&p.chapter===2&&!p.willardBookmark&&!p.willardInvited&&pilotRank()<5;
+  return p.slot==='classic'&&p.chapter===2&&!p.willardBookmark&&!p.willardInvited&&belowDispatchRank(5);
 }
 function contactFromKade(){
   if(p.slot!=='classic'||p.chapter!==2||p.mission||p.willardInvited||p.willardBookmark||radio?.time>0||awaitingKade())return;

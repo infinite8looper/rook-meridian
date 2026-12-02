@@ -36,7 +36,7 @@
 - [x] Restore double-click Target Status, five contact filters and an in-flight formation list. Generate the schematic from live exterior geometry and connect scanned gun and turret positions to tracking and fitting damage.
 - [x] Rebuild the leg from Kestrel’s statement to the depot with a flyable recorder fix, two converging wings, an armed scout intercept, a second route into the cloud, platform clearance, a physical torpedo and persistent wreckage. [Reference and comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
 - [x] Compare the Chapter One outbound patrol against the footage and fly the complete second sortie in the starter Waylark. Restore Cinder’s long diversion, overlapping reinforcement, Linden’s guard duty, the player-led cruise and the moving Kestrel intercept. [HUD ranges and flight comparison](CAMPAIGN-REBUILD.md#foundry-patrol-and-the-transition-to-the-second-assignment)
-- [ ] Check how the original releases the pilot to independent work after the first payment, how rank or net worth gates the next invitation, and where Chapter Two actually resumes. Exercise the full transition on an ordinary saved pilot.
+- [x] Rebuild the independent-work intervals from the original net-worth deltas. Verify the Foundry board, local permit, salvage, sale, saved rank and Hearth bar invitation in Chrome.
 - [ ] Play the complete second sortie at normal speed with human controls to evaluate difficulty, the radio mix and the length of the return.
 
 ## Mobile flight
@@ -184,7 +184,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Enforce rank and neutral employer standing on job acceptance.
 - [x] Preserve refitting rights for already-owned equipment.
 - [x] Ensure a rank-one job appears on every refreshed board.
-- [ ] Audit original rank thresholds, campaign gates and per-market requirements.
+- [ ] Audit post-campaign wealth ranks, late-campaign border permits and per-market requirements against the original data.
 - [ ] Visually verify requirements in the dealer, hardware and dispatch screens.
 
 ## Campaign progression audit

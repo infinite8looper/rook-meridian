@@ -38,13 +38,13 @@ const departureTalk={
   ]
 };
 function atDeparturePad(){return step()?.briefing==='departure'&&p.port==='Manhattan'&&p.system==='New York'}
-function waitingForDeparture(){return p.slot==='classic'&&p.chapter===3&&!p.departureInvited&&!p.departureBookmark&&pilotRank()<7}
+function waitingForDeparture(){return p.slot==='classic'&&p.chapter===3&&!p.departureInvited&&!p.departureBookmark&&belowDispatchRank(7)}
 function sendDepartureInvitation(){
  if(p.slot!=='classic'||p.chapter!==3||p.mission||p.departureInvited||radio?.time>0||waitingForDeparture())return;
  Art.cache('art/hearth-casualty-roll.webp');p.departureInvited=true;log('Private dispatch · Kade asked me to meet her by the ship on the Hearth landing apron.');say(ClassicStory[3].steps[0].radio,undefined,1);save();
 }
 function departureDispatch(){
- if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Local contracts, cargo sales and salvage count toward pilot rank 7.</p><p>'+esc(progressionSummary())+' · '+num(Math.max(0,rankThresholds[6]-pilotWorth()))+' cr in net worth to Kade’s next dispatch</p></article>';
+ if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Local contracts, cargo sales and salvage count toward pilot rank 7.</p><p>'+esc(progressionSummary())+'</p></article>';
  return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(ClassicStory[3].steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
 }
 function departureDialogue(s){

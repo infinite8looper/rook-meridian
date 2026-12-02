@@ -109,7 +109,7 @@ const krellRooms={
  archiveVisit:{place:'Verdant Gate',title:'The last letter',art:'krell-chart-room',button:'Visit Senet and Quill'},
  ferry:{place:'Azure Coast',title:'The ferry bar',art:'hasumi-ferry',button:'Meet Lord Hasumi'}
 };
-function waitingForHasumi(){return p.slot==='classic'&&p.chapter===7&&p.metHasumi&&pilotRank()<14}
+function waitingForHasumi(){return p.slot==='classic'&&p.chapter===7&&p.metHasumi&&belowDispatchRank(14)}
 function atKrellOffer(){return p.slot==='classic'&&p.chapter===6&&!p.mission&&p.system==='Leeds'&&p.port==='Leeds'}
 function krellRoom(){const st=step();return st?.krellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.krellRoom:atKrellOffer()?'farewell':null}
 function krellVisit(){

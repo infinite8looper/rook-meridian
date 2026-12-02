@@ -89,7 +89,7 @@ const yardRooms={
  hold:{place:'Brass Spire Station',title:'The museum shipment',art:'brass-spire-hold',button:'Go down to the cargo hold'}
 };
 function atYardOffer(){return p.slot==='classic'&&p.chapter===7&&!p.mission&&!waitingForHasumi()&&p.system==='New Tokyo'&&p.port==='Shinagawa Station'}
-function waitingForOnda(){return p.slot==='classic'&&p.chapter===8&&p.heronSecured&&pilotRank()<16}
+function waitingForOnda(){return p.slot==='classic'&&p.chapter===8&&p.heronSecured&&belowDispatchRank(16)}
 function returningToOnda(){return p.slot==='classic'&&p.chapter===8&&p.heronSecured&&!p.mission}
 function atOndaMeeting(){return p.system==='Chugoku'&&p.port==='Kyoto Base'}
 function plotOndaReturn(){

@@ -57,6 +57,18 @@ function ashbyAtHearth(){
   return p?.port==='Manhattan'&&p.system==='New York'&&step()?.briefing==='ashby';
 }
 
+function awaitingAshby(){
+ return p.chapter===1&&currentStoryWork()?.target!=null&&belowDispatchRank(3);
+}
+function sendAshbyInvitation(){
+ if(p.slot!=='classic'||p.chapter!==1||!currentStoryWork()||p.mission||p.ashbyInvited||awaitingAshby())return;
+ if(mode==='flight'&&radio?.time>0)return;
+ p.ashbyInvited=true;
+ log('Private dispatch · Kade and Ward are waiting in the Hearth arrivals bar.');
+ say(ClassicStory[1].steps[0].radio,undefined,1);
+ save();
+}
+
 function ashbyInvitation(){
   const room=p.mission?.ashby?.room||'bar';
   const where=room==='bar'?'Hearth arrivals bar':'Service stairs · landing apron';
@@ -162,7 +174,18 @@ function ashbyLogEntry(){
     (choice?'<p><b>Elias Rook</b> '+esc(choice.ask)+'</p><p><b>Silas Lonner</b> '+esc(choice.reply)+'</p>':'')+'</details>';
 }
 
+function onMeridianPermit(){
+ return !!currentStoryWork()&&p.chapter<2&&!p.concordClearance&&p.system===homeSys;
+}
 function concordGateRestriction(e){
+ if(onMeridianPermit()&&(e?.kind==='gate'||e?.kind==='hole')){
+  if(p.ashbyClearance&&p.mission?.source==='story'&&ashbyCrossing(e))return '';
+  return e.kind==='hole'?'Jump transit unavailable · Meridian flight permit':'Outbound gate closed · Meridian flight permit';
+ }
+ if(currentStoryWork()&&p.chapter===1&&p.system==='Colorado'&&!p.concordClearance&&['gate','hole'].includes(e?.kind)){
+  if(step()?.custodyCrossing&&ashbyCrossing(e))return '';
+  return 'Customs watch active · prisoner transfer clearance required';
+ }
   if(p?.slot==='classic'&&e?.kind==='gate'&&p.chapter<4&&!p.beckfordReferral&&
     (p.system==='New York'&&e.destination==='Magellan'||p.system==='Magellan'&&e.destination==='New York'))return 'Survey gate offline · Beckford authorization required';
   if(!p||p.slot!=='classic'||e?.kind!=='gate'||sys().house!=='Liberty'||systemByName(e.destination)?.house!=='Liberty')return '';

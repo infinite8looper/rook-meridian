@@ -140,7 +140,7 @@ function expeditionRoomAction(action){
  if(room==='shop'){p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
  progressStage();if(room==='dig'){launch();return}stationPage('concourse');save();
 }
-function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&pilotRank()<11}
+function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
 function canMeetVoss(){return p.slot==='classic'&&p.chapter===4&&!p.mission&&!waitingForQuill()&&p.system==='Cambridge'&&p.port==='Cambridge'}
 function plotQuillInvitation(){
  p.quillCourse=true;

@@ -283,7 +283,7 @@ function settleTobinAccount(){
  p.rep['Lane Hackers']=30;
  log('Warrant circulated · Concord patrols and the Warrant Guild are hostile. Lantern Anchor offers shelter.');
 }
-function waitingForQuill(){return p.slot==='classic'&&p.chapter===4&&p.tobinGift&&pilotRank()<9}
+function waitingForQuill(){return p.slot==='classic'&&p.chapter===4&&p.tobinGift&&belowDispatchRank(9)}
 function contactFromWayfarer(){
  if(p.slot!=='classic'||p.chapter!==4||!p.tobinGift||radio?.time>0)return;
  let key;
