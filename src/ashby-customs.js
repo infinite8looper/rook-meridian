@@ -33,7 +33,7 @@ const customsRadio={
   tag:['Lane control','They came in under the rocks, broadside to the dock. Our tug put a locator on the second transport as it left. Sending you the pulse now.']
 };
 function customsCall(key){
-  const [speaker,line]=customsRadio[key]||watchBriefing[key];say(line,speaker,1);
+  const [speaker,line]=customsRadio[key]||watchBriefing[key]||reliefRadio[key];say(line,speaker,1);
   if(key==='refusal'||key==='surrender')radio.speaker='Gray fighter';
 }
 
@@ -70,6 +70,7 @@ function protectedWatchRing(e){
 }
 function moveInspectionWing(ward,dt){
   const s=p.mission?.customs;if(!surveyedRedMesa()||!s||!step()?.bondedManifest)return false;
+  if(leadReliefLane(ward,dt))return true;
   if(s.phase==='post'||s.phase==='inspect'){
     const escort=watchShip('survey');
     if(s.phase==='inspect'&&escort&&escort.watchArrival==null){
@@ -159,6 +160,7 @@ function buildCustoms(){
     for(const spec of watchConvoy())if(s.phase!=='inspect'||s.time>=(surveyedRedMesa()?18:spec.delay))watchCivilian(spec);
     return s.phase==='inspect'?nextInspection()||watchMarker():watchShip('survey');
   }
+  if(reachWingAtStation()){const objective=buildReachRaid();return s.phase==='relief'?reliefEntry():objective}
   if(s.phase==='relief')return watchLane();
   if(s.phase==='defend'){
     watchPort().reachDamage=1-s.hull/360;
@@ -375,16 +377,19 @@ function firstWatchLoss(e){
   if(paid.includes(e.watchRole))return false;
   paid.push(e.watchRole);return true;
 }
-function hitWatchPort(e,damage,source,explosive){
-  const s=p.mission?.customs;if(s?.phase!=='defend'||e!==watchPort())return;
+function hitWatchPort(e,damage,source,explosive,point){
+  const s=p.mission?.customs;if(!(s?.phase==='defend'||reachWingAtStation()&&s.phase==='relief'&&s.engaged)||e!==watchPort())return;
   // A dock wall absorbs small-arms fire. Raiders assigned to the aerial
   // have an exposed target on each attack run.
   const factor=source?.stationStriker?1:explosive?.65:.22;
-  s.hull=Math.max(0,s.hull-damage*factor);
+  const exposed=reachWingAtStation()&&point&&reachLeaks.some((_,i)=>dist(point,reachLeakPoint(e,i))<(explosive?55:26));
+  const armor=reachWingAtStation()&&point?(exposed?.90:explosive?.40:.14):1;
+  s.hull=Math.max(0,s.hull-damage*factor*armor);
   e.reachDamage=1-s.hull/360;
   if(s.hull)return;
   for(const q of world)if(q.watchRaider){delete s.ships[q.watchRole];q.dead=true}
-  s.lost=s.lost.filter(role=>!role.startsWith('raider'));s.hull=360;s.wave=0;setWatchPhase('defend');
+  s.lost=s.lost.filter(role=>!role.startsWith('raider'));s.hull=reachWingAtStation()?300:360;s.wave=0;setWatchPhase('defend');
+  if(reachWingAtStation()&&s.calls){for(const key of ['distress','deck','cover','halfway','seal'])delete s.calls[key]}
   bolts=bolts.filter(b=>b.who!=='enemy');focusWatch(buildCustoms());save();
   notify('Station evacuated · retry the defense at Verdant Reach',4500);
 }
@@ -396,6 +401,7 @@ function watchRaiderLost(e){
 }
 function updateCustoms(dt){
   const s=p.mission.customs;s.time+=dt;
+  if(reachPatrol()&&updateReachRelief(s))return;
   if(surveyedRedMesa()&&updateSurveyWatch(s))return;
   if(s.phase==='post'){
     if(dist(flight.pos,watchAxes().post)>310)return;
@@ -457,7 +463,18 @@ function updateCustoms(dt){
   }
 }
 function customsOrders(){
-  const s=p.mission.customs;return {
+  const s=p.mission.customs;
+  if(reachPatrol()){
+    if(s.phase==='relief'){
+      const next=transit?.lane?'Remain in the lane':s.rejoin?'Rejoin at the marked relay':'Dock with the marked relay or join Ward’s formation';
+      return ['Answer Verdant Reach’s distress call.',next+' · '+(dist(flight.pos,watchPort().pos)/1000).toFixed(1)+' km to station'];
+    }
+    if(s.phase==='defend'){
+      const count=world.filter(e=>e.watchRaider&&!e.dead).length;
+      return ['Defend Verdant Reach.',count+' hostile contact'+(count===1?'':'s')+' · life support '+Math.ceil(s.hull/360*100)+'%'];
+    }
+  }
+  return {
     post:['Take up the customs watch.','Fly to the marked holding point beside the outer trade lane.'],
     inspect:['Inspect ships arriving at the lane.','Select a ship and press O within 700 m · '+s.scans.length+' manifests read'],
     order:['Intercept the gray fighter.','Follow the ship while Ward orders the pilot to stop.'],
@@ -481,6 +498,7 @@ function drawCoolantVent(r,e,basis,t){
   }
 }
 function drawReachFires(r,port,time){
+  if(port.model===4){drawReachBreach(r,port,time);return}
   // The transmitter sits on the central mast. The two pressure sections run
   // radially from it, in the same local coordinates as the station mesh.
   const leaks=[[.22,1.05,.08],[1.14,.18,.10],[-.62,.18,1.1]];

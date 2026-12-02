@@ -18,10 +18,11 @@ function huntCall(key){
 }
 
 function huntDrop(){
+  if(reachPatrol())return watchSurveyPoint(-28500,51100);
   return V.add(world.find(e=>e.name==='Pueblo Station').pos,[2800,820,-4300]);
 }
 
-function trackerFix(){return V.add(huntDrop(),[-2250,285,1920])}
+function trackerFix(){if(reachPatrol())return watchSurveyPoint(-29078,48376);return V.add(huntDrop(),[-2250,285,1920])}
 
 function huntCourse(){
   const drop=huntDrop(),hole=world.find(e=>e.kind==='hole'&&e.destination==='Kepler');
@@ -98,6 +99,11 @@ function buildHunt(){
   // Older builds counted two generic kills here. Credit any picket already down.
   const s=m.hunt??={phase:'signal',time:0,ships:{},down:m.n?['guard0']:[],leg:0};
   m.n=0;
+  if(reachPatrol()){
+    watchPort().reachDamage=m.reachDamage;
+    if(s.phase==='signal'||s.phase==='trail')buildReachConvoy();
+    if(s.phase==='signal')return huntShip('freight0');
+  }
   if(s.phase==='signal')return add('waypoint','Tagged cargo · Silverton field',trackerFix(),{huntFix:true,mission:true,r:15});
   if(s.phase==='trail')return cargoTransfer();
   const first=assembleDrop();
@@ -157,10 +163,20 @@ function flyAshby(e,dt){
 }
 
 function moveHuntTraffic(e,dt){
+  if(reachPatrol()&&p.mission.hunt?.phase==='signal'&&(e.huntFreight||e.huntFoe)){
+    if(e.huntFoe&&e.returnFireUntil>simTime)return false;
+    steerPatrol(e,reachConvoyBerth(e.huntRole),e.huntFreight?310:325,dt);return true;
+  }
+  if(reachPatrol()&&p.mission.hunt?.phase==='trail'&&e.huntFoe){
+    const slot=e.passSlot;
+    steerPatrol(e,V.add(huntDrop(),[Math.cos(slot*1.6)*410,90+slot*31,Math.sin(slot*1.6)*370]),180,dt);
+    return true;
+  }
   if(e.huntRole==='ashby'&&p.mission.hunt.phase!=='duel'){flyAshby(e,dt);return true}
   if(e.huntFreight){
     const s=p.mission.hunt;
     if(s.phase==='trail'){
+      if(reachPatrol()&&e.huntRole==='freight1')steerPatrol(e,V.add(huntDrop(),[53,35,0]),84,dt);
       if(e.huntRole==='freight0')s.atDrop=steerPatrol(e,V.add(huntDrop(),[0,35,0]),82,dt);
       return true;
     }
@@ -181,9 +197,9 @@ function moveHuntTraffic(e,dt){
 function updateHunt(dt){
   const s=p.mission.hunt;s.time+=dt;
   if(s.phase==='signal'){
-    if(s.time>=7&&!s.waited){s.waited=true;huntCall('wait')}
-    if(s.time<15||dist(flight.pos,trackerFix())>650)return;
-    const fix=obj();if(fix)fix.dead=true;
+    if(!s.waited&&(reachPatrol()?dist(flight.pos,watchPort().pos)>=5000:s.time>=7)){s.waited=true;huntCall('wait')}
+    const fix=obj();if(s.time<15||dist(flight.pos,reachPatrol()&&fix?fix.pos:trackerFix())>650)return;
+    if(fix?.huntFix)fix.dead=true;
     s.phase='trail';s.time=0;
     const tagged=cargoTransfer();focusId=objectiveId=tagged.id;
     huntCall('signal');save();return;
@@ -191,7 +207,7 @@ function updateHunt(dt){
   if(s.phase==='trail'){
     if(!s.atDrop||dist(flight.pos,huntDrop())>900)return;
     s.phase='screen';s.time=0;
-    const guard=assembleDrop();focusId=objectiveId=guard.id;
+    const guard=assembleDrop()||huntShip('freight0');focusId=objectiveId=guard.id;
     huntCall('strike');save();return;
   }
   if(s.phase==='reacquire'){
@@ -218,7 +234,9 @@ function retryTaggedFreight(e){
 }
 
 function huntLoss(e){
-  if(!e.huntRole||step()?.kind!=='hunt')return false;
+  if(!e.huntRole)return false;
+  if(reachWingAtStation()&&e.huntFoe){const down=p.mission.hunt.down;if(!down.includes(e.huntRole))down.push(e.huntRole);save();return true}
+  if(step()?.kind!=='hunt')return false;
   const m=p.mission,s=m.hunt;
   if(!s.down.includes(e.huntRole))s.down.push(e.huntRole);
   if(e.huntRole==='ashby'){

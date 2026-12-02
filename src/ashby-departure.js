@@ -59,6 +59,7 @@ function addLaneRelays(entry,exit,count){
 }
 function coupledExit(entry,delta){
  if(!entry.throughRelay)return getE(entry.mate);
+ if(reachWingAtStation()&&gridRing(p.mission.customs.rejoin)===entry)return getE(watchLane().mate);
  const s=outboundAshby()?.outbound;
  if(s?.rejoin&&gridRing(s.rejoin)===entry)return ashbyLaneRing(s.leg,true);
  const ids=entry.gridRings,a=getE(ids[0]),b=getE(ids.at(-1));
@@ -189,8 +190,11 @@ function gridLanePose(ride,age){
 }
 function gridKey(e){return e&&[e.laneRoute,e.gridIndex]}
 function gridRing(key){return key&&world.find(e=>e.laneRoute===key[0]&&e.gridIndex===key[1])}
+function ashbyRideState(){
+ return outboundAshby()?.outbound||(reachWingAtStation()&&p.mission.customs.phase==='relief'?p.mission.customs:null);
+}
 function rememberAshbyRide(ward){
- const s=outboundAshby()?.outbound;if(!s||p.port)return;
+ const s=ashbyRideState();if(!s||p.port)return;
  const watch=world.find(e=>e.gateWatch&&!e.dead);
  if(watch)s.watch={health:watch.health,shield:watch.shield};
  s.queued=!!flight.gateQueued;
@@ -207,7 +211,7 @@ function rememberAshbyRide(ward){
  }else delete s.ride;
 }
 function resumeAshbyRide(){
- const s=outboundAshby()?.outbound,ward=world.find(e=>e.caseWing&&!e.dead);
+ const s=ashbyRideState(),ward=world.find(e=>e.caseWing&&!e.dead);
  if(!s||!ward)return;
  if(s.wardLane){
   const entry=gridRing(s.wardLane.entry),exit=gridRing(s.wardLane.exit);

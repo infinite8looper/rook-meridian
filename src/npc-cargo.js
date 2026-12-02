@@ -28,6 +28,7 @@ function scanShip(e){
   if(step().variant===1)e.scanReport.cargo.Pharmaceuticals=(e.scanReport.cargo.Pharmaceuticals||0)+1;
  }
  observeContact(e,'Ship scan');
+ if(e.huntRole==='freight0'&&reachPatrol())e.scanReport.locator='Verdant Reach tug · one short pulse, two long';
  for(const m of weapons)observeWare('gun',m.index,'Ship scan');
  for(const name of Object.keys(e.scanReport.cargo))observeCargo(name,'Cargo scan');
  if(scanBorderShip(e))return true;
@@ -56,6 +57,7 @@ function scanReportBody(e){
  }
  if(report.capacitor!=null)rows.push(['Weapon charge',report.capacitor+'%']);
  rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType],['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)],['Cargo',scanCargoText(report)]);
+ if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);
  const contents=rows.map(([name,value,key])=>{

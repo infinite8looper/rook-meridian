@@ -217,8 +217,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(objective.rescue){flight.pos=V.add(objective.pos,[0,0,-450]);updateLocalWorld(.01)}
    else {objective.shield=0;hurt(objective,100000)}
   }else if(stage.kind==='hunt'){
-   flight.pos=trackerFix();for(let i=0;i<160&&p.mission.hunt.phase==='signal';i++)updateHunt(.1);
-   let tagged=huntShip('freight0');for(let i=0;i<500&&p.mission.hunt.phase==='trail';i++){moveHuntTraffic(tagged,.1);flight.pos=tagged.pos.slice();updateHunt(.1)}
+   flight.pos=obj().pos.slice();for(let i=0;i<160&&p.mission.hunt.phase==='signal';i++)updateHunt(.1);
+   let tagged=huntShip('freight0');for(let i=0;i<4000&&p.mission.hunt.phase==='trail';i++){moveHuntTraffic(tagged,.1);flight.pos=tagged.pos.slice();updateHunt(.1)}
    for(const e of world.filter(q=>q.huntRole?.startsWith('guard')))hurt(e,1e5);
    for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
@@ -4340,4 +4340,44 @@ test('losing a transport restores one intact convoy and a new inspection window'
  const old=watchShip('survey');flight.pos=old.pos.slice();scanShip(old);hurt(watchShip('tools'),1e5);`);
  assert.ok(run("s.phase==='inspect'&&s.scans.length===0&&s.release==null&&world.filter(e=>e.watchRole&&!e.dead).length===3&&!p.mission.bondedReport"));
  assert.ok(run("watchShip('survey')!==old&&watchShip('survey').watchArrival===0&&dist(flight.pos,watchAxes().post)<1"));
+});
+
+test('the Verdant emergency run resumes toward the works after a relay disruption',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:5};spawnLocal();enterFlight();
+ const s=p.mission.customs,first=watchLane(),last=getE(first.mate);setWatchPhase('relief');
+ flight.pos=first.pos.slice();transitStart(first);updateTransit(12);updateCustoms(.05);
+ const counts=[world.filter(e=>e.watchRaider&&!e.dead).length,world.filter(e=>e.huntFreight).length,world.filter(e=>e.huntFoe).length];
+ damageLane(getE(first.gridRings[6]),200);updateTransit(.05);updateCustoms(.05);`);
+ assert.deepEqual(Array.from(run('counts')),[6,2,4]);
+ assert.ok(run("!transit&&s.rejoin&&reliefEntry()!==first&&s.phase==='relief'"));
+ run('simTime+=31;const ring=reliefEntry();flight.pos=ring.pos.slice();transitStart(ring);updateCustoms(.05)');
+ assert.ok(run('transit&&V.dot(transit.axis,V.unit(V.sub(last.pos,ring.pos)))>.99'));
+});
+
+test('pressure-section hits, defense retry and the live tug signal survive the Verdant handoff',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:2,n:0,system:p.system,ashbyRevision:5};spawnLocal();enterFlight();
+ let s=p.mission.customs,port=watchPort();setWatchPhase('relief');
+ flight.pos=V.add(port.pos,[9500,0,0]);updateCustoms(.1);
+ const prepared=s.prepared&&!s.engaged,wing=()=>world.filter(e=>e.watchRaider&&!e.dead);
+ flight.pos=V.add(port.pos,[8000,0,0]);updateCustoms(.1);
+ const striker=wing().find(e=>e.stationStriker),start=s.hull;
+ hitWatchPort(port,30,striker,false,port.pos);const plating=start-s.hull,before=s.hull;
+ hitWatchPort(port,30,striker,false,reachLeakPoint(port,1));const pressure=before-s.hull;
+ flight.pos=V.add(port.pos,[2400,0,0]);updateCustoms(.1);hurt(striker,1e5);const paid=p.kills;
+ wing()[0].health=27;snapshotCustoms();snapshotHunt();const damaged=wing()[0].watchRole;
+ p.loc={pos:flight.pos.slice()};p=JSON.parse(JSON.stringify(p));spawnLocal(true);s=p.mission.customs;port=watchPort();
+ const restored=wing().length===5&&watchShip(damaged).health===27;
+ hitWatchPort(port,1e5,wing().find(e=>e.stationStriker),true,reachLeakPoint(port,0));
+ const retry=wing().length===6&&s.hull===300;hurt(watchShip(striker.watchRole),1e5);
+ const once=paid===p.kills;for(const e of wing())hurt(e,1e5);
+ const tagged=huntShip('freight0'),ids=world.filter(e=>e.huntRole&&!e.dead).map(e=>e.id);updateCustoms(.1);
+ for(let i=0;i<65&&p.mission.customs;i++)updateCustoms(1);`);
+ assert.ok(run('prepared&&pressure>plating*5&&restored&&retry&&once'));
+ assert.ok(run("step().kind==='hunt'&&p.mission.reachDamage>0&&obj()===tagged&&ids.length===6&&ids.every(id=>getE(id))"));
+ run('flight.pos=tagged.pos.slice();updateHunt(16)');
+ assert.ok(run("p.mission.hunt.waited&&p.mission.hunt.phase==='trail'&&obj()===tagged"));
 });

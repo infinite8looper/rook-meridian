@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Verdant Reach relief flight
+
+Start a fresh Ashby assignment for the new pressure works and six-ship attack. The ten-ring emergency line leads from the customs watch to the station. Select the ring and Dock, or select Ward and use Formation. The two freighters and four pickets already exist on boarding. The paired station attackers open fire at the penultimate relay. The tracker leads to Marram itself after the repair crew’s report. Older Ashby assignments keep their previous layout. [Pilot instructions and screenshots](../README.md#screenshots) · [Reference sequence](CAMPAIGN-REBUILD.md#the-second-assignment-from-the-border-to-prisoner-transfer)
+
+Scripted Chrome flights used the starter Waylark and a single Writ. In WebGL the six attackers fell in 120 simulated seconds. They landed 28 hits on the station and drove Rook’s shield down to 13. The emergency lane released Rook 2.44 km from the pressure works. The Canvas flight used Ward’s formation and cleared the defense after one station retry. Both restored the pilot, Ward, lane clock and six escaping ships at their saved positions and acquired the same tagged hull after the station report. The exterior screenshot uses a repositioned camera during the fight. The audio transcription check covered the thirteen new lines. Human steering, difficulty and cast review remain open.
+
+Resume at the Brasswater transfer. At 52:53–57:22 the original detects the pilot within 2 km of an escort, activates all four pickets and releases the fugitive after the fourth loss. The current screen can release Ashby with two still alive. Compare the border wing’s physical approach, the missed disruptor and the later surrender checks at 50% and 35% hull. [Original field and pursuit orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M02/m02.ini#L1638-L1900) The larger campaign and presentation work remains in the [tracker](TASKS.md).
+
 ## December 2 Red Mesa customs watch
 
 Chapter Two assignments started in this build use the surveyed Red Mesa lane. Meet Ward 4.03 km from the gate. Two freighters and their escort enter at the fifth ring and travel 30 km toward the patrol. Use the Watch filter in the ship’s live sensor returns. Scans show the actual cargo, including the 20 disputed pieces. After 40 seconds Ward can identify the fighter himself if he is within 700 m. Fenn fires, runs for the gate and can surrender from drive or hull damage. The two freighters continue to the gate. Older assignments keep the earlier sector layout and watch. [Screenshots and flight instructions](../README.md#screenshots)

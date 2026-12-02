@@ -8,6 +8,8 @@ add('You are clear to jump. Line up on the blue lights.','Lane control');
 add('Gravitational shear stable. Hold this heading.','Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const vm=require('node:vm');
+const relief=vm.runInNewContext(fs.readFileSync('src/verdant-relief.js','utf8')+'\nObject.values(reliefRadio)');
+for(const [speaker,line] of relief){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='verdant-relief'}
 const watch=vm.runInNewContext(fs.readFileSync('src/ashby-customs.js','utf8')+'\nObject.values(watchBriefing)');
 for(const [speaker,line] of watch){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='red-mesa-watch'}
 const outbound=vm.runInNewContext(fs.readFileSync('src/ashby-departure.js','utf8')+'\nObject.values(ashbyDepartureCalls)');

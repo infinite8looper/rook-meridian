@@ -3655,6 +3655,235 @@
     }
   },
   {
+    "key": "Ward\nCheck your guns before we take the lane, Rook. The two ships ahead of us just called for their wing and got no answer.",
+    "line": "Check your guns before we take the lane, Rook. The two ships ahead of us just called for their wing and got no answer.",
+    "speaker": "Ward",
+    "text": "Check your guns before we take the lane, Rook. The two ships ahead of us just called for their wing and got no answer.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nIf anybody can hear me, this is Verdant Reach. I can see the patrol lights out on the line. Please answer.",
+    "line": "If anybody can hear me, this is Verdant Reach. I can see the patrol lights out on the line. Please answer.",
+    "speaker": "Lane control",
+    "text": "If anybody can hear me, this is Verdant Reach. I can see the patrol lights out on the line. Please answer.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Ward\nReach, Gamma Six. Two ships inbound. Tell me where your people are.",
+    "line": "Reach, Gamma Six. Two ships inbound. Tell me where your people are.",
+    "speaker": "Ward",
+    "text": "Reach, Gamma Six. Two ships inbound. Tell me where your people are.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nChart room, upper deck. We brought the second shift up here when the air went in the loading bays. Six people on my count.",
+    "line": "Chart room, upper deck. We brought the second shift up here when the air went in the loading bays. Six people on my count.",
+    "speaker": "Lane control",
+    "text": "Chart room, upper deck. We brought the second shift up here when the air went in the loading bays. Six people on my count.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Elias Rook\nI have the aerial in sight. Stay on this channel. Ward, I’ll take the pair coming across your nose.",
+    "line": "I have the aerial in sight. Stay on this channel. Ward, I’ll take the pair coming across your nose.",
+    "speaker": "Elias Rook",
+    "text": "I have the aerial in sight. Stay on this channel. Ward, I’ll take the pair coming across your nose.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nThree fighters clear of our scope. The wall is hot behind my chair. How much longer do you need?",
+    "line": "Three fighters clear of our scope. The wall is hot behind my chair. How much longer do you need?",
+    "speaker": "Lane control",
+    "text": "Three fighters clear of our scope. The wall is hot behind my chair. How much longer do you need?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nWe’ve dogged the inner door. The pressure needle stopped falling. All six are here, including the kid from the tug.",
+    "line": "We’ve dogged the inner door. The pressure needle stopped falling. All six are here, including the kid from the tug.",
+    "speaker": "Lane control",
+    "text": "We’ve dogged the inner door. The pressure needle stopped falling. All six are here, including the kid from the tug.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Ward\nReach, last contact is down. Come back to me. How many people made it out of the bays?",
+    "line": "Reach, last contact is down. Come back to me. How many people made it out of the bays?",
+    "speaker": "Ward",
+    "text": "Reach, last contact is down. Come back to me. How many people made it out of the bays?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nWe were looking straight down the lane, waiting for the freighters. They came up from under the works. Our first patrol never even got turned around.",
+    "line": "We were looking straight down the lane, waiting for the freighters. They came up from under the works. Our first patrol never even got turned around.",
+    "speaker": "Lane control",
+    "text": "We were looking straight down the lane, waiting for the freighters. They came up from under the works. Our first patrol never even got turned around.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Ward\nI’ve got their fighters on my recorder. Where did the freighters go?",
+    "line": "I’ve got their fighters on my recorder. Where did the freighters go?",
+    "speaker": "Ward",
+    "text": "I’ve got their fighters on my recorder. Where did the freighters go?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nOut through the Brasswater rocks. Our tug was still alongside the second one when they cut loose. Her deckhand put a beacon on the hull.",
+    "line": "Out through the Brasswater rocks. Our tug was still alongside the second one when they cut loose. Her deckhand put a beacon on the hull.",
+    "speaker": "Lane control",
+    "text": "Out through the Brasswater rocks. Our tug was still alongside the second one when they cut loose. Her deckhand put a beacon on the hull.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Elias Rook\nI have it. Short pulse, two long. Tell that deckhand the light made it through.",
+    "line": "I have it. Short pulse, two long. Tell that deckhand the light made it through.",
+    "speaker": "Elias Rook",
+    "text": "I have it. Short pulse, two long. Tell that deckhand the light made it through.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "verdant-relief"
+  },
+  {
+    "key": "Lane control\nI will. She’s been standing over my shoulder waiting to hear that. Good hunting, Gamma Six.",
+    "line": "I will. She’s been standing over my shoulder waiting to hear that. Good hunting, Gamma Six.",
+    "speaker": "Lane control",
+    "text": "I will. She’s been standing over my shoulder waiting to hear that. Good hunting, Gamma Six.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "verdant-relief"
+  },
+  {
     "key": "Ward\nWelcome to Red Mesa, Rook. Come up beside the lane on my wing. Keep the gate behind you and leave the mouths of the rings clear.",
     "line": "Welcome to Red Mesa, Rook. Come up beside the lane on my wing. Keep the gate behind you and leave the mouths of the rings clear.",
     "speaker": "Ward",

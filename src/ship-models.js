@@ -585,6 +585,26 @@
     for(const [y,r] of [[-.68,.39],[-.32,.56],[.26,.56],[.48,.53],[.78,.43],[1.13,.28]]){
       shaft(y-.045,y+.045,r,r,'gun'); ring(m,r+.004,.016,.035,24,'amber','y',[0,y,0],0,TAU,.83);
     }
+    if(variant===4){
+      // The pressure deck and paired compressor batteries sit above the receiving axis.
+      for(const side of [-1,1]){
+        for(let j=0;j<4;j++){
+          const x=side*(.65+.28*j),z=.55;
+          tube(m,[x,-.23,z],[x,.57,z],.12,.12,'steel',16);
+          tube(m,[x,.57,z],[x,.65,z],.12,.055,base,16);
+          for(const y of [-.17,.11,.48])tube(m,[x,y,z],[x,y+.035,z],.13,.13,'gun',16);
+          tube(m,[x,.64,z],[x,.64,.23],.026,.026,stripe,8);
+          box(m,[x,.03,.37],[.21,.10,.08],dark);
+        }
+        tube(m,[side*.4,.64,.23],[side*1.63,.64,.23],.043,.043,'gun',10);
+        tube(m,[side*.46,.40,-.22],[side*1.72,.55,-.40],.08,.07,base,10);
+        const x=side*1.74;
+        tube(m,[x,-.72,-.4],[x,.71,-.4],.22,.22,base,24);
+        tube(m,[x,.71,-.4],[x,.9,-.4],.22,.07,'steel',24);
+        for(let k=0;k<5;k++)box(m,[x-.13+k*.063,.44,-.61],[.043,.055,.015],'amber',.72);
+        for(const y of [-.6,-.08,.36,.66])tube(m,[x,y,-.4],[x,y+.035,-.4],.235,.235,'gun',24);
+      }
+    }
     const spokes=kind===1?4:kind===2?6:8,R=kind===1?1.72:1.90;
     if(kind!==1){
       ring(m,R+.13,.26,.22,48,base,'y');
