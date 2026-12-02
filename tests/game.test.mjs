@@ -3192,3 +3192,27 @@ test('scanner hardpoint tracking leads the selected fitting for bolts and sights
  assert.ok(run('lead[0]-instant[0]')>8);
  assert.equal(run('e.trackedGun'),undefined);
 });
+
+test('player bolts carry on past the convergence point and expire at the rated muzzle range',()=>{
+ const run=game();run(`world=[];p.mounts=[0];flight.pos=[0,0,0];flight.direction=V.basis();
+  const pose=playerMountPose(0,false,U.guns[0]),origin=pose.muzzle,axis=pose.axis;
+  const focus=makeEnemy(V.add(origin,V.mul(axis,46)));focusId=focus.id;
+  const frame=fireFrame();mouse.inside=true;const dot=frame.project(focus.pos);mouse.x=dot.x*2-1;mouse.y=dot.y*2-1;
+  const solution=aimAt(frame,U.guns[0],origin);firePrimary('0');const b=bolts[0];
+  focus.dead=true;const cover=add('enemy','Beyond sight',V.add(origin,V.mul(axis,65)),{r:4,scale:1,shield:100,health:100,maxHealth:100,structure:true});
+  updateProjectile(b,.2);`);
+ assert.ok(run('dist(solution.hit,origin)')<60);
+ assert.ok(Math.abs(run('dist(origin,b.endpoint)-U.guns[0].range'))<1e-6);
+ assert.ok(run('b.age===b.ttl&&cover.shield<100&&dist(b.pos,origin)>dist(solution.hit,origin)'));
+});
+
+test('instant weapons sight moving hulls and the survey drive remains selectable beyond projectile lead range',()=>{
+ const run=game();run(`world=[];const e=makeEnemy([0,0,200]);e.vel=[60,0,0];
+  const beam=aimSolution(e,600,[0,0,0],true),lead=aimSolution(e,600,[0,0,0],false);
+  p.mission={customs:{phase:'disable'}};e.watchRole='survey';e.pos=[0,0,4000];e.yaw=0;e.pitch=0;
+  const outside=aimSolution(e,600,[0,0,0],false),drive=aimSolution(e,600,[0,0,0],true);`);
+ assert.deepEqual([...run('beam')],[0,0,200]);
+ assert.ok(run('lead[0]>10'));
+ assert.equal(run('outside'),null);
+ assert.equal(run('drive[2]'),run('e.pos[2]-e.scale*1.5'));
+});

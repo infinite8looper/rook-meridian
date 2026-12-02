@@ -10,6 +10,8 @@ A pilot can select an individual mount in a fighter or freighter’s scan, sight
 
 In a controlled Chrome flight, the Sunline I destroyed the selected Parting Saw on an interceptor. The identical gun beside it remained intact. The final shot carried three damage into the hull. The scanner reported 217/220 hull. The same interaction worked in WebGL and Canvas. With precise collisions, the starter ship still cleared Isar on all three difficulties. Ace used all five batteries and finished at 64% hull. At Bellwether both ships reached the mine. The Waylark used all five batteries in 115 seconds. The Banneret kept all five and took 81 seconds.
 
+A chase-view test exposed a bolt expiring at the reticle just short of the gun surface. Player bolts now travel to their rated range or first impact. In Chrome, the Writ Mk I then destroyed the selected Parting Saw at 46 m with the neighboring gun intact and 220/220 hull. On the full-range build the Waylark cleared Isar on Ace with about 90% hull and no batteries. At Bellwether it reached the mine with two batteries after 93 seconds. The Banneret reached it with five after 77 seconds.
+
 Next equipment work is damage and repair for the pilot’s fitted guns, preserving their condition through saves and dealer transactions. Scripted capitals and secondary launchers need their own damage and targeting passes. The full campaign, navigation, visuals, audio and content audits below remain open.
 
 ## December 1 NPC gunnery flight checks

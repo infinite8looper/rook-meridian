@@ -142,8 +142,11 @@ function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instan
    return instant?pos:intercept({pos,vel:e.vel},speed,origin);
   }
  }
- if(customsDriveTarget(e))return V.sub(intercept(e,speed,origin),V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
- return isHostile(e)?intercept(e,speed,origin):null;
+ const survey=customsDriveTarget(e);
+ if(!survey&&!isHostile(e))return null;
+ const pos=instant?e.pos:intercept(e,speed,origin);
+ if(!pos||!survey)return pos;
+ return V.sub(pos,V.mul(V.basis(e.yaw,e.pitch)[2],e.scale*1.5));
 }
 function drawLead(w,h,g=pen){
  const e=target(),pos=aimSolution(e);
