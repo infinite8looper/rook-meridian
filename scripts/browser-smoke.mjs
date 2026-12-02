@@ -224,6 +224,35 @@ try{
  })()`);
  assert.ok(handover.docked&&handover.width>1200&&handover.duration>1);
  assert.equal(handover.mode,'flight');assert.equal(handover.mission,'meet');assert.equal(handover.choice,'lonner');
+ // A real hit test catches regressions in the warped glass and its touch capture.
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+ await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+ await evaluate(`p=newPilot('free');spawnLocal();enterFlight();world=[];flight.throttle=0;
+  flight.view='cockpit';flight.mouseFlight=false;flight.auto=null;overlayFlight();updateHUD();`);
+ const consolePoint=action=>evaluate(`(()=>{
+  const button=ui.querySelector('.flight-console [data-action="'+${JSON.stringify(action)}+'"]');
+  const rect=button.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  if(document.elementFromPoint(x,y)!==button)throw Error('Missed '+button.textContent);
+  return {x,y};
+ })()`);
+ const touch=(type,touchPoints=[])=>send('Input.dispatchTouchEvent',{type,touchPoints});
+ const tapConsole=async action=>{await touch('touchStart',[await consolePoint(action)]);await touch('touchEnd')};
+ await tapConsole('console:Helm');
+ for(let i=0;i<75&&await evaluate('(flight.consoleLean||0)<.98');i++)await new Promise(r=>setTimeout(r,50));
+ assert.ok(await evaluate('flight.consoleLean>=.98'));
+ const boost={...await consolePoint('flighthold:Tab'),id:1},lift={...await consolePoint('flighthold:KeyI'),id:2};
+ await touch('touchStart',[boost]);await touch('touchStart',[boost,lift]);
+ assert.ok(await evaluate("updateFlight(1/60);flight.boost&&pilotHeld('KeyI')"));
+ await touch('touchEnd',[boost]);assert.ok(await evaluate("!pilotHeld('Tab')&&pilotHeld('KeyI')"));
+ await touch('touchEnd');assert.ok(await evaluate("!consoleHolds.size&&!mouse.fire&&!bolts.length"));
+ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await evaluate('renderWorld(flightCamera(1/60));overlayFlight();updateHUD()');
+ await tapConsole('console:Mounts');await tapConsole('flightcmd:bank/0');
+ assert.equal(await evaluate("weaponEnabled('0')"),false);
+ await tapConsole('flighthold:mount/0');
+ assert.ok(await evaluate(`for(let i=0;i<30;i++){simTime+=1/60;updateFlight(1/60)};flight.mountFired?.['0']!=null`));
+ await tapConsole('console:Ship');await tapConsole('flightcmd:F5');
+ assert.ok(await evaluate("overlayFlight();flight.view==='chase'&&!!ui.querySelector(':scope>.flight-console')"));
  assert.deepEqual(exceptions,[]);
- console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, no uncaught exceptions.');
+ console.log('Chrome '+(canvasFallback?'Canvas':'WebGL')+' smoke passed: parsed CSS, full viewport, waypoint placement/course/removal, traffic during transit, visible tractor recovery, timed docking, low-orbit surfaces, ship dealer, voiced recruitment and first launch, mobile multi-touch, portrait mount triggers and chase controls, no uncaught exceptions.');
 }finally{await fetch(endpoint+'/json/close/'+page.id);ws.close();}

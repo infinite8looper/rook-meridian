@@ -18,6 +18,12 @@ node scripts/browser-smoke.mjs
 
 This caught a stylesheet overwritten with JavaScript that the Node simulation tests missed. The build now also rejects that specific class of corruption. Passing these checks does not establish audio quality, smooth animation, beam visibility or full gameplay parity; inspect those separately.
 
+## Mobile controls
+
+The same smoke command holds boost and lift with two emulated fingers, releases one while checking that the other stays active, rotates to portrait, fires a single standby mount, and changes to the chase HUD. Run it again with `--canvas` to exercise the fallback renderer. Both runs use the normal HUD pointer handlers.
+
+Physical phone checks still include motion permission, neutral calibration in hand, orientation changes during flight and controls within thumb reach. [Mobile work tracker](TASKS.md#mobile-flight)
+
 ## Beam and docking observations
 
 Chrome WebGL captures at 1440 × 900 now confirm:

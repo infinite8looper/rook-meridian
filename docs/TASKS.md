@@ -10,6 +10,14 @@
 - [ ] Give cockpit HUD, external HUD and in-game menus one coherent polished visual language, retaining readability and keyboard/gamepad access.
 - [ ] Finish visible equipment placement, articulation, firing/loading movement and hull-specific review.
 
+## Mobile flight
+
+- [x] Support drag steering, opt-in accelerometer steering with neutral calibration, windshield tap-to-shoot and firing with a second finger.
+- [x] Expose flight, combat, navigation and ship commands on the physical center display and chase HUD. Wire the throttle and lamps to the actual ship state. [Control inventory](FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+- [x] Verify a complete survey contract with emulated touch, from accepting the job through docking and payment.
+- [ ] Fly a full mission on physical iOS and Android phones. Check motion permission and fallback, recenter after rotation, multi-touch and whether each switch can be reached and read under combat load.
+- [ ] Review all cockpit artwork for unlabeled or inert switches and lamps. Give each usable control a legible symbol, press feedback and a ship function. Keep new gameplay actions in the HUD control inventory.
+
 ## After the storyline · navigation and presentation
 
 - [ ] Measure original approach distances, cruise times, trade-lane journeys, formation speeds and encounter spacing on representative opening and late-game routes. Refactor world coordinates and dependent triggers together. Compare the same routes at normal speed in both games, including independent travel and detours.
