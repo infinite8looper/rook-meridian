@@ -42,10 +42,14 @@ function warningDialogue(room){
   if(room==='apron'&&memory)lines.splice(5,0,memory);
   return lines;
 }
-function warningInvitation(){
+function warningInvitation(tab){
   if(!atWillardMeeting())return '';
   const moon=step().willardMeeting==='moon',bar=p.mission.warningRoom==='bar';
   const label=moon?'Meet Kade at the terraforming station':bar?'Ask the bartender about Kade':'Speak to Lonner on the apron';
+  if(p.mission.willardRevision>=4&&(bar||moon)){
+    if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act');
+    return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
+  }
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button('Continue','warning:open','act primary')+'</article>';
 }
 function openWarningRoom(){
@@ -59,11 +63,12 @@ function openWarningRoom(){
   const art=moon?'sunward-briefing':bar?'hearth-bar':'hearth-apron-warning';
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   ui.className='hearth-meeting';
+  const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
   const next=i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
     '</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
-    '<div class="actions">'+button(next,'warning:next','act primary')+(moon?button('Take other work first','warning:later','act'):'')+'</div></section>';
+    '<div class="actions">'+button(next,'warning:next','act primary')+(boardWork?button('Check the job board first','warning:work','act'):'')+(moon?button('Take other work first','warning:later','act'):'')+'</div></section>';
   ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function warningAction(key){
@@ -75,10 +80,16 @@ function warningAction(key){
     p.willardBookmark={step:m.step,line:m.warningLine||0};p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }
+  if(key==='work'&&room==='bar'&&m.willardRevision>=4&&m.warningLine===last){
+    AudioDeck.stopVoice();delete m.warningLine;delete m.warningRoom;
+    progressStage();p.copperWork=m;p.mission=null;objectiveId=null;routeEnd=null;
+    stationPage('dispatch');save();return;
+  }
   if(key!=='next')return;
   if((m.warningLine||0)<last)m.warningLine=(m.warningLine||0)+1;
   else if(room==='apron'){
     m.warningRoom='bar';m.warningLine=0;log('Hearth apron · Lonner escaped the ward. He warned me to leave Concord space.');
+    if(m.willardRevision>=4){AudioDeck.stopVoice();stationPage('bar');save();return}
   }else{
     AudioDeck.stopVoice();delete m.warningRoom;delete m.warningLine;progressStage();stationPage('concourse');save();return;
   }
@@ -87,6 +98,13 @@ function warningAction(key){
 
 function awaitingKade(){
   return p.slot==='classic'&&p.chapter===2&&!p.willardBookmark&&!p.willardInvited&&belowDispatchRank(5);
+}
+function resumeCopperAssignment(){
+ if(!p.copperWork||p.mission)return false;
+ p.mission=p.copperWork;delete p.copperWork;
+ routeEnd=p.system===p.mission.system?null:p.mission.system;
+ buildStage(false);
+ return true;
 }
 function kadeMeeting(){
   return ClassicStory[2].steps[p.willardBookmark?.step||0];
@@ -104,4 +122,84 @@ function contactFromKade(){
   if(p.slot!=='classic'||p.chapter!==2||p.mission||p.willardInvited||p.willardBookmark||radio?.time>0||awaitingKade())return;
   p.willardInvited=true;log('Private dispatch · Kade asked me to meet her at the Hearth arrivals bar.');
   plotKadeMeeting();say(ClassicStory[2].steps[0].radio,undefined,1);save();
+}
+
+const copperRoads=[
+ ['Manhattan','West Point Military Academy',[-33356,-25834],[-35542,26621]],
+ ['West Point Military Academy','gate:California',[-37646,28999],[-80170,43719]],
+ ['gate:New York','Copper Junction',[57737,-41516],[25958,-21608]],
+ ['Copper Junction','California Minor',[24528,-19829],[3805,36479]]
+];
+function copperSurveyPoint(x,z){
+ // Keep the Sable Passage district and its convoy launch clear of the moon.
+ return p.system==='New York'?slateSurveyPoint(x,0,z):[-17000+x-4954,400,6000+z-40214];
+}
+function placeCopperRoad(){
+ if(!p.copperSurvey)return;
+ if(p.system==='New York'){
+  laneRoutePort('West Point Military Academy').pos=copperSurveyPoint(-35488,28321);
+  laneRoutePort('gate:California').pos=copperSurveyPoint(-83176,44831);
+ }else if(p.system==='California'){
+  laneRoutePort('gate:New York').pos=copperSurveyPoint(60762,-43411);
+  const moon=laneRoutePort('California Minor');
+  moon.pos=copperSurveyPoint(4954,40214);moon.landingRing=copperSurveyPoint(3619,37853);
+  moon.r=moon.scale=2500;moon.texture='ice';
+  add('beacon','Copper Junction',copperSurveyPoint(24990,-20250),{laneJunction:true,r:9,scale:3});
+ }
+}
+function copperRoadPath(from,to){
+ if(!p.copperSurvey||!['California','New York'].includes(p.system))return null;
+ const road=copperRoads.find(([a,b])=>a===from&&b===to);
+ return road&&road.slice(2).map(([x,z])=>copperSurveyPoint(x,z));
+}
+const copperRoadRadio={
+ move:['Kade','I had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.'],
+ apron:['Elias Rook','I met Silas out on the apron. I could have put my hand on his shoulder. He was that close. He thinks the people who cleared Haven are wearing our uniforms.'],
+ docket:['Elias Rook','I took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.'],
+ hold:['Kade','Then keep the appointment. I can wait. Come to the terraformers’ canteen when your docket is clear.'],
+ private:['Kade','Save the rest for the table. Ask for me at the terraformers’ canteen on Copper Reach. The cook knows me.'],
+ outer:['Kade','I can see your transponder on the weather plot. Those white ridges are the ice works. The landing ring is on their northern edge.'],
+ inner:['Kade','There you are. Leave your flight bag on the ship. I have a table by the news screen and two bowls going cold.']
+};
+function copperJourney(){
+ const m=p?.mission,st=step();
+ return m?.willardRevision>=4&&(st?.kind==='witness'||st?.willardMeeting==='moon')?m:null;
+}
+function copperComms(m){
+ const s=m.copperComms??={heard:[],queue:[]};
+ const answer=m.copperOnContract?['move','docket','hold']:['move','apron','private'];
+ if(m.heardSunward)for(const k of answer)if(!s.heard.includes(k)&&!s.queue.includes(k))s.queue.push(k);
+ if(p.system==='California'&&step()?.willardMeeting==='moon'){
+  const d=dist(flight.pos,laneRoutePort('California Minor').pos);
+  for(const [key,radius] of [['outer',26000],['inner',4000]])if(d<=radius&&!s.heard.includes(key)&&!s.queue.includes(key))s.queue.push(key);
+ }
+ const key=s.queue[0];if(!key)return;
+ if(radio?.copper===key){
+  if(radio.time>0)return;
+  s.queue.shift();s.heard.push(key);save();return;
+ }
+ if(radio?.time>0)return;
+ const [speaker,line]=copperRoadRadio[key];say(line,speaker,2);radio.copper=key;
+}
+function rememberCopperRide(){
+ const m=copperJourney();if(!m||p.port)return;
+ const t=transit,c=flight.localCourse,dest=c&&getE(c.destination);
+ if(dest)m.copperCourse={system:p.system,name:dest.name,used:c.used.map(id=>escortLaneKey(getE(id))).filter(Boolean)};
+ else delete m.copperCourse;
+ if(!t||t.formation){delete m.copperRide;return}
+ const {e,gate,path,follow,formation,...motion}=t;
+ if(t.lane&&e.gridRings)m.copperRide={system:p.system,ring:gridKey(e),motion};
+ else if(!t.lane&&e.kind==='gate')m.copperRide={system:p.system,gate:e.destination,motion};
+ else delete m.copperRide;
+}
+function resumeCopperRide(){
+ const m=copperJourney();if(!m)return;
+ const r=m.copperRide,c=m.copperCourse;
+ const dest=c?.system===p.system&&world.find(e=>e.name===c.name);
+ const entry=r?.system===p.system&&(r.gate?laneRoutePort('gate:'+r.gate):gridRing(r.ring));
+ if(dest)flight.localCourse={destination:dest.id,used:c.used.map(escortRing).filter(Boolean).map(e=>e.id),itinerary:[],nextLane:null};
+ if(entry){
+  transit={...r.motion,e:entry,gate:entry.id};
+  if(dest&&r.ring){flight.localCourse.nextLane=entry.id;focusId=entry.id}
+ }else if(dest)advanceLocalCourse();
 }

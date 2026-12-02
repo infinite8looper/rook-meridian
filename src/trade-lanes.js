@@ -12,7 +12,7 @@ const authoredLaneRoutes={
  'New Tokyo':[['gate:Kyushu','Shinagawa Station'],['Shinagawa Station','gate:Honshu']],
  'New London':[['gate:Leeds','Waterloo Station'],['Waterloo Station','gate:Dublin']],
  'Dublin':[['gate:New London','Battleship Blackwater']],
- 'California':[['California Minor','San Diego Border Station']],
+ 'California':[['California Minor','San Diego Border Station'],['gate:New York','Copper Junction'],['Copper Junction','California Minor']],
  'Colorado':[['gate:New York','Pueblo Station'],['Pueblo Station','Denver']],
  'New York':[
   ['Manhattan','Fort Bush'],['Fort Bush','Pittsburgh'],
@@ -21,7 +21,7 @@ const authoredLaneRoutes={
   ['gate:Colorado','Fort Bush'],['Fort Bush','Battleship Platte']
  ]
 };
-function laneRoutePort(name){return name.startsWith('hole:')?world.find(e=>e.kind==='hole'&&e.destination===name.slice(5)):name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
+function laneRoutePort(name){return name.startsWith('hole:')?world.find(e=>e.kind==='hole'&&e.destination===name.slice(5)):name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.laneJunction||e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
 function laneCorridor(from,to){
  const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:140))),end=V.sub(to.pos,V.mul(axis,to.r+140)),points=[start,end];
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
@@ -43,7 +43,7 @@ function laneCorridor(from,to){
 function setupAuthoredLanes(){
  const routes=authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
- for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target,grid=juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
+ for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target,grid=copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
   if(!grid&&source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));

@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,526 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
+- 1,533 prerecorded Qwen3 dialogue clips across 51 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -404,15 +404,17 @@ Open **News** at a port to read the local press. The papers follow the campaign 
 
 ![Fenn’s published account beside Rook’s own entry in the custody log](docs/screenshots/port-news.webp)
 
-**The Pale Reach Incident** opens at rank 5 after you gain another 5,200 credits in net worth following the Ashby handover. Kade’s invitation takes you back to Hearth. On the landing apron, Lonner remembers what you asked him on the service stairs. Ask the bartender where Kade went, then fly to Sunward. Another survivor hails you near the jump gate. Three naval interceptors close on his lighter. What happens to him changes what Rook tells Kade at the terraforming station on Copper Reach. You can leave her briefing for local work and come back to the same line.
+**The Pale Reach Incident** opens at rank 5 after you gain another 5,200 credits in net worth following the Ashby handover. Kade’s invitation takes you back to Hearth. On the landing apron, Lonner remembers what you asked him on the service stairs. Ask the bartender where Kade went. You can check the job board first or set out for Sunward. The route uses four trade lanes, with separate crossings at the academy and Copper Junction. Another survivor hails you near the jump gate. Three naval interceptors close on his lighter. What happens to him changes what Rook tells Kade at the terraforming station on Copper Reach. You can leave her briefing for local work and come back to the same line.
 
-![Lonner returning to warn Rook on the Hearth landing apron](docs/screenshots/lonner-warning.webp)
+![Lonner returning to warn Rook on the Hearth landing apron](https://infinite8looper.github.io/rook-meridian/previews/lonner-warning.webp)
 
 ![Three interceptors releasing missiles on Rell’s Broadback after he cuts the engines](docs/screenshots/sunward-interception.webp)
 
 At the Sunward gate, the civilian camera follows Rell’s freighter and the incoming patrol. Press **Esc** or **Return to flight** to take the controls during the interception.
 
-![Rook and Kade hearing the official identification over the staff canteen television](docs/screenshots/sunward-broadcast.webp)
+![The orbital ring above Copper Reach as Kade calls from the canteen](https://infinite8looper.github.io/rook-meridian/previews/copper-orbital-approach.webp)
+
+![Rook and Kade hearing the official identification over the staff canteen television](https://infinite8looper.github.io/rook-meridian/previews/sunward-broadcast.webp)
 
 Kade takes the border lane with you to meet two familiar freight crews. Alder still commands the lead transport. Iona, the engineer who held the switch at Foundry, now has a bridge of her own. If you asked her about the Wren at Foundry, she remembers the two green bulbs her brother sent. Join Alder with **F4** and scan Iona’s ship before the convoy reaches the old supply depot. If both crews get through the ambush, Iona meets you at the research station. If her ship is lost, Alder waits at the freight desk alone. You can take the surviving captain’s statement or countersign the scan you brought in. Kade follows up on your next launch.
 

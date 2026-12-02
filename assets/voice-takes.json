@@ -15858,5 +15858,75 @@
     "text": "Stay inside three klicks of the carrier until you land. Kade put an escort bonus on your docket. Buy me breakfast when I get back.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "1e0ad2b437360718bd17.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 504025780,
+    "speaker": "Nami Kade",
+    "text": "I had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "87172e271fadaa7410e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2266443303,
+    "speaker": "Nami Kade",
+    "text": "Save the rest for the table. Ask for me at the terraformers\u2019 canteen on Copper Reach. The cook knows me.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7f0b42d5d26572b3a41d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2131444437,
+    "speaker": "Nami Kade",
+    "text": "I can see your transponder on the weather plot. Those white ridges are the ice works. The landing ring is on their northern edge.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4ae2b9b7d49a1986c703.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1256372663,
+    "speaker": "Nami Kade",
+    "text": "There you are. Leave your flight bag on the ship. I have a table by the news screen and two bowls going cold.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "20c30375fd80946b7f95.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 549651317,
+    "speaker": "Elias Rook",
+    "text": "I met Silas out on the apron. I could have put my hand on his shoulder. He was that close. He thinks the people who cleared Haven are wearing our uniforms.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "3266a98793b6fe9085b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 845588871,
+    "speaker": "Nami Kade",
+    "text": "Then keep the appointment. I can wait. Come to the terraformers\u2019 canteen when your docket is clear.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "add7633002b2ea34ed53.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2916574000,
+    "speaker": "Elias Rook",
+    "text": "I took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

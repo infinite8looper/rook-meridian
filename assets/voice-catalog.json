@@ -22873,6 +22873,134 @@
     }
   },
   {
+    "key": "Kade\nI had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.",
+    "line": "I had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.",
+    "speaker": "Kade",
+    "text": "I had a room booked on Hearth. When I got there, somebody had already signed my name in the register. I took the first transport out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Elias Rook\nI met Silas out on the apron. I could have put my hand on his shoulder. He was that close. He thinks the people who cleared Haven are wearing our uniforms.",
+    "line": "I met Silas out on the apron. I could have put my hand on his shoulder. He was that close. He thinks the people who cleared Haven are wearing our uniforms.",
+    "speaker": "Elias Rook",
+    "text": "I met Silas out on the apron. I could have put my hand on his shoulder. He was that close. He thinks the people who cleared Haven are wearing our uniforms.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Elias Rook\nI took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.",
+    "line": "I took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.",
+    "speaker": "Elias Rook",
+    "text": "I took a job on Hearth. The customer has my transponder number. If I turn off the set, they will come looking for me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Kade\nThen keep the appointment. I can wait. Come to the terraformers’ canteen when your docket is clear.",
+    "line": "Then keep the appointment. I can wait. Come to the terraformers’ canteen when your docket is clear.",
+    "speaker": "Kade",
+    "text": "Then keep the appointment. I can wait. Come to the terraformers’ canteen when your docket is clear.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Kade\nSave the rest for the table. Ask for me at the terraformers’ canteen on Copper Reach. The cook knows me.",
+    "line": "Save the rest for the table. Ask for me at the terraformers’ canteen on Copper Reach. The cook knows me.",
+    "speaker": "Kade",
+    "text": "Save the rest for the table. Ask for me at the terraformers’ canteen on Copper Reach. The cook knows me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Kade\nI can see your transponder on the weather plot. Those white ridges are the ice works. The landing ring is on their northern edge.",
+    "line": "I can see your transponder on the weather plot. Those white ridges are the ice works. The landing ring is on their northern edge.",
+    "speaker": "Kade",
+    "text": "I can see your transponder on the weather plot. Those white ridges are the ice works. The landing ring is on their northern edge.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "copper-road"
+  },
+  {
+    "key": "Kade\nThere you are. Leave your flight bag on the ship. I have a table by the news screen and two bowls going cold.",
+    "line": "There you are. Leave your flight bag on the ship. I have a table by the news screen and two bowls going cold.",
+    "speaker": "Kade",
+    "text": "There you are. Leave your flight bag on the ship. I have a table by the news screen and two bowls going cold.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "copper-road"
+  },
+  {
     "key": "Silas Lonner\nHands on the side of the ship, Rook. I need you to listen a minute.",
     "line": "Hands on the side of the ship, Rook. I need you to listen a minute.",
     "speaker": "Silas Lonner",

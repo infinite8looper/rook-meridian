@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 2 Hearth to the terraformers’ canteen
+
+The pilot lands on Hearth, hears Lonner’s warning, visits the arrivals bar and selects the bartender. After he gives the new address, Rook can visit dealers, take a board job or launch directly. Kade’s private exchange after launch has a separate answer for a pilot working a contract. Completing, abandoning or failing that job returns the Copper Reach assignment. Its seven additional dialogue clips use the existing recorded cast.
+
+The routes via the academy and Copper Junction follow the original ring surveys. The four rides cover 52.5, 45, 37.5 and 60 km. Copper Reach has a 2.5 km radius and a fixed orbital landing ring. Free pilots and new Ashby investigations load the surveyed geography. Fresh third-chapter meetings also enable it for an older pilot. Saved investigations already under way keep their prior layout. Kade calls at 26 km and 4 km. Walk into the canteen and meet her to hear the bulletin. The room and its selected line can be reopened after a save.
+
+Chrome flights used the best-path course in both renderers. The independent pilot reloaded all four rides, docked through the orbital ring and resumed the bulletin. The second pilot accepted a board job, heard the contract-specific exchange, reloaded with the job active, abandoned it and completed the rendezvous. The live gallery now includes the apron, the orbital approach and the canteen.
+
+Next reconstruct Rell’s interception around the crossing. The original introduces the freighter and three naval ships at jump-in, gives the pilot a follow order, triggers the encounter when the patrol leader is within 500 m of the freighter, and can drop distinctive salvage. The current encounter still uses elapsed-time cues. Also review a pilot who crosses while carrying an independent job, and the next research convoy’s full travel legs. [Landing and onward flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4307s) · [Mission triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1012-L1315)
+
 ## December 2 independent flight and Kade’s summons
 
 At 1:05:15 in the playthrough, landing promotes the pilot to rank four. The player repairs the ship, visits the equipment and commodity dealers, and finishes an independent fight. At 1:06:21 the commander calls and the HUD marks the meeting planet. The campaign requires a gain of 5,200 credits in net worth from the post-payment baseline for rank five. Pilots can earn it by trading, salvage or a board job. The next news bulletin about Lonner belongs to the later meeting on California Minor.

@@ -316,6 +316,7 @@ function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClo
 }
 function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
+ if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
  for(const e of world)if(!e.dead){if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);

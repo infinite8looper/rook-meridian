@@ -71,6 +71,8 @@ const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')
 for(const [speaker,line] of barrera)add(line,speaker);
 const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');
 for(const [speaker,line] of sunward)add(line,speaker);
+const copper=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\nObject.values(copperRoadRadio)');
+for(const [speaker,line] of copper){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='copper-road'}
 const warning=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\n[...Object.values(warningRooms).flat(),...Object.values(warningMemory),...Object.values(witnessReport)]');
 for(const [speaker,line] of warning)add(line,speaker);
 const ashby=vm.runInNewContext(fs.readFileSync('src/ashby-briefing.js','utf8')+

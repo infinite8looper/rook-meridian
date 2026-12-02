@@ -1841,12 +1841,48 @@ test('Lonner recalls the pilot’s question, the bartender redirects the flight,
  for(let i=0;i<5;i++)warningAction('next');const remembered=ui.innerHTML.includes('empty sky');
  const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');warningAction('open');
  const resumed=ui.innerHTML.includes('empty sky');while((p.mission.warningRoom||'apron')==='apron')warningAction('next');
+ const atCounter=lastPortTab==='bar'&&ui.innerHTML.includes('Ask the bartender');warningAction('open');
  for(let i=0;i<warningDialogue('bar').length;i++)warningAction('next');const crossing=step().kind==='witness';
  p.mission.step++;p.system='California';p.port='California Minor';spawnLocal();openWarningRoom();
  const quiet=!p.lonnerBulletin;for(let i=0;i<3;i++)warningAction('next');warningAction('later');
  const free=!p.mission&&p.willardBookmark.line===3;startMission('story',2);const voiced=ui.innerHTML.includes('Meridian Wire');
  for(let i=3;i<warningDialogue('moon').length;i++)warningAction('next');`);
- assert.ok(run("stayed&&remembered&&resumed&&crossing&&quiet&&free&&voiced&&p.lonnerBulletin&&step().kind==='escort'&&p.port==='California Minor'"));
+ assert.ok(run("stayed&&remembered&&resumed&&atCounter&&crossing&&quiet&&free&&voiced&&p.lonnerBulletin&&step().kind==='escort'&&p.port==='California Minor'"));
+});
+
+test('the Copper road has four surveyed corridors, two saved radio distances and a separate canteen meeting',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'New York',port:'Manhattan'});
+ spawnLocal();startMission('story',2);var size=(route)=>world.find(e=>e.laneRoute===route&&e.laneForward).gridRings.length;
+ const west=copperRoads.slice(0,2).map(v=>size(v[0]+' → '+v[1]));
+ p.mission.step=2;arrive('California');const east=copperRoads.slice(2).map(v=>size(v[0]+' → '+v[1]));
+ var moon=laneRoutePort('California Minor'),gate=laneRoutePort('gate:New York');
+ const ring=dist(berthFrame(moon).mouth,copperSurveyPoint(3619,37853))<.01;
+ const s=p.mission;radio=null;flight.pos=V.add(moon.pos,[26001,0,0]);copperComms(s);const silent=!radio;
+ flight.pos[0]-=2;copperComms(s);const first=radio.copper==='outer';radio.time=0;copperComms(s);
+ flight.pos=V.add(moon.pos,[3999,0,0]);copperComms(s);const final=radio.copper==='inner';radio.time=0;copperComms(s);
+ dockAt(moon);const room=lastPortTab==='concourse'&&ui.innerHTML.includes('terraformers’ canteen')&&!p.lonnerBulletin;
+ stationPage('bar');const contact=ui.innerHTML.includes('Meet Kade');warningAction('open');
+ const before=!p.lonnerBulletin;while(!p.lonnerBulletin)warningAction('next');`);
+ assert.deepEqual(Array.from(run('west')),[8,7]);assert.deepEqual(Array.from(run('east')),[6,9]);
+ assert.ok(run("ring&&silent&&first&&final&&room&&contact&&before&&dist(gate.pos,moon.pos)>100000&&p.lonnerBulletin"));
+});
+
+test('the bartender leaves the docket open and Kade answers a pilot who took a board job',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'New York',port:'Manhattan'});
+ spawnLocal();startMission('story',2);while(p.mission.warningRoom!=='bar')warningAction('next');warningAction('open');
+ while(p.mission.warningLine<warningRooms.bar.length-1)warningAction('next');warningAction('work');
+ const parked=!p.mission&&p.copperWork.step===1&&lastPortTab==='dispatch'&&ui.innerHTML.includes('Resume the trip');
+ const job={title:'Dockside delivery',brief:'Deliver parcels',steps:[{kind:'dock',system:p.system,targetName:'Fort Bush'}],reward:300,system:p.system};
+ startMission('job',0,job);finishApproach();var kept=p.mission.source==='job'&&p.copperWork.copperOnContract;
+ let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const comm=p.copperWork;radio=null;
+ for(let i=0;i<10;i++){copperComms(comm);if(radio)radio.time=0}
+ const busy=comm.copperComms.heard.join('/')==='move/docket/hold';const funds=p.credits;
+ progressStage();const resumed=p.mission.source==='story'&&step().kind==='witness'&&routeEnd==='California'&&!p.copperWork;
+ `);
+ assert.ok(run('parked&&kept&&busy&&resumed&&p.credits===funds+300&&p.chapter===2'));
 });
 
 test('Kade’s summons marks the return across systems while keeping independent contracts available',()=>{

@@ -5,6 +5,9 @@ const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrie
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
  'foundry-orbital-approach':{kind:'custody',shot:'foundry'},
+ 'lonner-warning':{kind:'copper',shot:'apron'},
+ 'copper-orbital-approach':{kind:'copper',shot:'flight'},
+ 'sunward-broadcast':{kind:'copper',shot:'news'},
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},
  'slate-bay-three':{kind:'custody',shot:'berth'},
