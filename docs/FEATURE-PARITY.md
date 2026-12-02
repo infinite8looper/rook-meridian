@@ -202,19 +202,19 @@ Automated tests cover a two-pair journey to arrival, replanning, cancellation an
 
 Contacts now offers an in-range cargo/equipment scan and refresh button, complementing the O hotkey. The report records the actual NPC cargo, simulated weapon, hull identity/condition and shield strength/type. Unknown shield technology is identified as such; the report does not invent equipment the NPC simulation lacks. Reports are snapshots, so cargo turnover or combat damage at a distance does not silently update old intelligence. Dead, docked, out-of-range and player-transit scans cannot refresh them.
 
-The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) includes the cargo scanner in the target controls. This adds inspectable results to that interaction; multiple NPC weapon mounts, internal components, scanner upgrades and exact original report layout remain unfinished.
+The [original manual](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf) includes the cargo scanner in the target controls. This adds inspectable results to that interaction; internal components, scanner upgrades and the original report layout remain unfinished.
 
 ## NPC forward weapon banks
 
-NPC fighters and traders now have a forward-gun bank matching their hull's mount count. The primary weapon retains its existing identity; additional guns are selected deterministically from the region's class-compatible forward weapons. Structures/capitals retain one simulated mount pending authored batteries. Each gun fires from a separate approximate muzzle position. Beam specifications now produce actual visible NPC beams using the same nearest-surface collision rules as projectiles, excluding their source. Scans list the same bank, and equipment salvage selects a weapon from it.
+NPC fighters and traders now have a forward-gun bank matching their hull's mount count. The primary weapon retains its existing identity; additional guns are selected deterministically from the region's class-compatible forward weapons. Authored twin-battery ships track targets and fire independently to port and starboard. Other installations and capitals use a single simulated mount. Each gun fires from a separate approximate muzzle position. Beam specifications now produce actual visible NPC beams using the same nearest-surface collision rules as projectiles, excluding their source. Scans list the same bank, and equipment salvage selects a weapon from it.
 
-NPC gun yield follows the fitted weapon and the ship’s regional power budget. Forward banks and turrets share burst recovery. Independent NPC weapon cooldowns and original loadout comparisons remain open.
+NPC gun yield follows the fitted weapon and the ship’s regional power budget. Each mount spends charge from the ship’s capacitor and uses its own refire time and muzzle range during a burst. Original loadout comparisons remain open.
 
 ## NPC defensive turrets and forward arcs
 
 NPC loadouts now include their hull's turret count, selected from class-compatible turret equipment. Forward guns require a target within a provisional 36-degree half-angle cone; rotating turrets can track behind the ship. Turret and gun muzzles use separately centered approximate positions, and scan reports identify each mount. Turrets can defend a hostile, cruise-disrupted retreat, with a 2.5-second defensive volley cooldown. Charging/cruising disables gun and turret fire. The volley damage budget still covers the entire installed bank; disabling forward fire does not redistribute its damage into turrets.
 
-Hull masking applies to the requested bearing and the moving barrel. The mount elevates over nearby obstructions during traverse. The player’s weapon bank displays firing limits for each turret. Remaining combat work includes original loadout comparisons, destructible equipment and independent NPC mount timing.
+Hull masking applies to the requested bearing and the moving barrel. The mount elevates over nearby obstructions during traverse. The player’s weapon bank displays firing limits for each turret. Remaining combat work includes original loadout comparisons, destructible equipment and original burst and capacitor tuning.
 
 ## Visible mounted equipment and flight instruments
 

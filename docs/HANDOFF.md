@@ -4,14 +4,13 @@
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)
 
-## December 1 suspension checkpoint — NPC gunnery
+## December 1 NPC gunnery flight checks
 
-The last verified public release is `e3dd6ed` (turret placement and individual hardpoint triggers). Resume from the tip of `expansion/beams-and-discoveries`. It includes the next combat changes and the [browser scan screenshot](screenshots/raider-equipment-scan.webp). The overall Freelancer parity goal remains open.
+Every gun in a mixed NPC bank now has its own refire time, range and energy draw. Authored port and starboard capital batteries acquire targets, reload and recoil independently. Scanning a firing Briar Front interceptor in Chrome recorded five mounted weapons with ranges from 590 to 1,080 m and 69% remaining charge. [Contact scan](screenshots/raider-equipment-scan.webp)
 
-- Mixed NPC banks now use each weapon’s refire time, muzzle range and energy cost during a pilot’s burst. Port and starboard capital batteries acquire, reload, flash and recoil separately. The contact scan records gun ranges, rates and remaining weapon charge.
-- The syntax/asset check and build passed. Four new focused tests passed, including mixed gun rates at 30, 60 and 144 Hz. The updated Choir collision test passed. In Chrome a scan of a firing Briar Front interceptor showed 69% charge and five mounts with ranges from 590 to 1,080 m.
-- On resume, run `npm test` from the checkpoint. The final full-suite result was pending at suspension. A prior run overlapped a helper rename and reported the obsolete test name. Reflight Bellwether and the opening Isar engagement on the final changes, then update the README and feature audit, push the verified commit to main and verify the Pages deployment. Continue with destructible fittings and the existing work queue below.
-- Preserve the unrelated local README whitespace and two audition WAVs.
+The Waylark cleared the Isar defense on Cadet, Pilot and Ace in 59, 69 and 71 simulated seconds respectively. It finished those runs with four, one and zero shield batteries. Ace also used one nanobot and finished at 82% hull. On Pilot at Bellwether, both ships reached the mine. The Banneret retained all five batteries and its full 197 hull. The Waylark spent all five batteries and had 90 of 100 hull left. These are individual Chrome playthroughs with scripted pilot inputs.
+
+The remaining equipment work includes damage to exposed fittings, service and repair, and comparison of reference loadouts. Preserve the unrelated local README whitespace and the two voice audition WAVs.
 
 ## December 1 checkpoint
 
