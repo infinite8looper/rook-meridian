@@ -5,7 +5,7 @@ function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
 function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
 function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
- for(let e of world.filter(c=>c.kind==='traffic')){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ for(let e of world.filter(c=>c.kind==='traffic'&&!c.gateWatch)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
@@ -37,12 +37,14 @@ function gateRunIn(gate,axis,from){
  const clearance=offset>gate.scale*1.45?gate.scale*.72+8:0;
  return clamp(depth*.68,clearance,gate.scale*2.9+18);
 }
-function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=getE(e.mate),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
+function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
  const d=e.kind==='gate'?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
- if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;}
+ if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
+  if(e.gridRings){transit.gridRide=gridLaneRide(e,from,flight.vel,transit.end,d,60);transit.duration=transit.gridRide.duration}
+ }
  if(!lane){
   Art.cache('art/transit-filaments.webp');
   if(!hole)transit.align=Math.max(1.05,dist(from,pre)/65);
@@ -330,6 +332,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
+ if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(!e||e.dead){notify('Select a contact first.');return}
  if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
@@ -443,7 +446,7 @@ function joinFormationLane(leader,entry){
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
- transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
+ transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],entry.gridRings?-9:-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
  f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;
 }
 function updateFormationLane(dt){
@@ -452,7 +455,7 @@ function updateFormationLane(dt){
  t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
  f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
- if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}
+ if(t.age>=lane.duration){transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}
  return true;
 }
 
@@ -480,11 +483,11 @@ function playerLanePose(t,age){
  vel:V.add(V.mul(delta,6*q*(1-q)/t.duration),V.add(V.mul(t.startVelocity,tangentRate),V.mul(finishVelocity,3*q2-2*q)))};
 }
 function updatePlayerLane(dt){
- const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
+ const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&t.age>=t.duration*.49){interruptKrellLane(t.e);return true}
- if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
+ if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);save();if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
  return true;
 }
 

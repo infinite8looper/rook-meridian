@@ -19,6 +19,7 @@ function custodyCameraActive(){
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
 function flightBroadcastName(){
+ if(departureCameraActive())return 'Gamma Six · Hearth departure';
  if(depotCameraActive())return 'Kiln wing · torpedo camera';
  if(strikeCameraActive())return 'Kiln flight · demolition camera';
  if(sphereCameraActive())return 'Alpha flight · hypergate coupling';
@@ -36,7 +37,11 @@ function flightBroadcastName(){
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
+ if(departureCameraActive()){
+  const s=p.mission.outbound;s.manualCamera=true;
+  if(s.filmPilot&&getE(flight.auto)?.caseWing)manualFlight();
+ }
+ else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
  else if(sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
@@ -49,6 +54,7 @@ function leaveFlightBroadcast(){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt);
+ if(departureCameraActive())return departureCamera(chase);
  if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);

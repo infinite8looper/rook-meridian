@@ -3655,6 +3655,261 @@
     }
   },
   {
+    "key": "Ward\nThere you are. Pull up on my left. See the two green brackets ahead of the planet? That’s our lane to Juniper.",
+    "line": "There you are. Pull up on my left. See the two green brackets ahead of the planet? That’s our lane to Juniper.",
+    "speaker": "Ward",
+    "text": "There you are. Pull up on my left. See the two green brackets ahead of the planet? That’s our lane to Juniper.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nYou went quiet on the pad. The man on the stairs, did you know him before Haven?",
+    "line": "You went quiet on the pad. The man on the stairs, did you know him before Haven?",
+    "speaker": "Ward",
+    "text": "You went quiet on the pad. The man on the stairs, did you know him before Haven?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Elias Rook\nLonner bought my cargo. We signed while they were still loading it. I had his receipt in my hand when the station started coming apart.",
+    "line": "Lonner bought my cargo. We signed while they were still loading it. I had his receipt in my hand when the station started coming apart.",
+    "speaker": "Elias Rook",
+    "text": "Lonner bought my cargo. We signed while they were still loading it. I had his receipt in my hand when the station started coming apart.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nAnd he ran out of a hospital to settle a freight bill?",
+    "line": "And he ran out of a hospital to settle a freight bill?",
+    "speaker": "Ward",
+    "text": "And he ran out of a hospital to settle a freight bill?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Elias Rook\nHe never mentioned the bill. He said two men followed a little girl off our rescue shuttle. Then I saw someone watching us from the stairs.",
+    "line": "He never mentioned the bill. He said two men followed a little girl off our rescue shuttle. Then I saw someone watching us from the stairs.",
+    "speaker": "Elias Rook",
+    "text": "He never mentioned the bill. He said two men followed a little girl off our rescue shuttle. Then I saw someone watching us from the stairs.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Elias Rook\nHe never mentioned the bill. He told me he could see stars straight through one of the attacking ships. Then someone came onto the stairs and he ran.",
+    "line": "He never mentioned the bill. He told me he could see stars straight through one of the attacking ships. Then someone came onto the stairs and he ran.",
+    "speaker": "Elias Rook",
+    "text": "He never mentioned the bill. He told me he could see stars straight through one of the attacking ships. Then someone came onto the stairs and he ran.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nMy kid keeps every freight receipt her boat ever carried. Says if nobody comes looking for the money, someday somebody will come looking for the name. Keep yours.",
+    "line": "My kid keeps every freight receipt her boat ever carried. Says if nobody comes looking for the money, someday somebody will come looking for the name. Keep yours.",
+    "speaker": "Ward",
+    "text": "My kid keeps every freight receipt her boat ever carried. Says if nobody comes looking for the money, someday somebody will come looking for the name. Keep yours.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nDock with the lit end, Rook. I’ll take the other bracket. We change lanes at Juniper Reach.",
+    "line": "Dock with the lit end, Rook. I’ll take the other bracket. We change lanes at Juniper Reach.",
+    "speaker": "Ward",
+    "text": "Dock with the lit end, Rook. I’ll take the other bracket. We change lanes at Juniper Reach.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Elias Rook\nThe clerk on the apron had my name before I showed my papers. Does everybody get a file like that?",
+    "line": "The clerk on the apron had my name before I showed my papers. Does everybody get a file like that?",
+    "speaker": "Elias Rook",
+    "text": "The clerk on the apron had my name before I showed my papers. Does everybody get a file like that?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nOnly the lucky ones. See the freight numbers on those rings? If a boat goes missing, the last ring that saw it keeps the number.",
+    "line": "Only the lucky ones. See the freight numbers on those rings? If a boat goes missing, the last ring that saw it keeps the number.",
+    "speaker": "Ward",
+    "text": "Only the lucky ones. See the freight numbers on those rings? If a boat goes missing, the last ring that saw it keeps the number.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nThat’s Juniper off our right. Cross the yard with me. The Red Mesa lane has its green face toward us.",
+    "line": "That’s Juniper off our right. Cross the yard with me. The Red Mesa lane has its green face toward us.",
+    "speaker": "Ward",
+    "text": "That’s Juniper off our right. Cross the yard with me. The Red Mesa lane has its green face toward us.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nLook beyond the last ring. That long row of lights belongs to the watch ship. Since the attack they read every hull going through.",
+    "line": "Look beyond the last ring. That long row of lights belongs to the watch ship. Since the attack they read every hull going through.",
+    "speaker": "Ward",
+    "text": "Look beyond the last ring. That long row of lights belongs to the watch ship. Since the attack they read every hull going through.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Lane control\nPatrol flight approaching the Red Mesa gate, this is the watch ship Vigilant. Identify both vessels and state your business.",
+    "line": "Patrol flight approaching the Red Mesa gate, this is the watch ship Vigilant. Identify both vessels and state your business.",
+    "speaker": "Lane control",
+    "text": "Patrol flight approaching the Red Mesa gate, this is the watch ship Vigilant. Identify both vessels and state your business.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "ashby-departure"
+  },
+  {
+    "key": "Ward\nThat green is ours. You go first, Rook. I’ll meet you on the far side.",
+    "line": "That green is ours. You go first, Rook. I’ll meet you on the far side.",
+    "speaker": "Ward",
+    "text": "That green is ours. You go first, Rook. I’ll meet you on the far side.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    },
+    "scene": "ashby-departure"
+  },
+  {
     "key": "Ward\nKestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.",
     "line": "Kestrel’s recorder puts the shots inside the cloud. Slate, Kiln, converge on the fix I’m sending. Rook has the lead.",
     "speaker": "Ward",

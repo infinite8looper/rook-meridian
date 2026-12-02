@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 2 Hearth to Red Mesa
+
+New Chapter Two assignments leave Hearth on Ward’s wing. Rook can fly the 37.5 km and 30 km lanes independently or use Formation. Relay damage interrupts the coupled flight and marks a ring for reentry. At the far end, the Vigilant challenges both ships. A save already in the original Chapter Two departure keeps its route. [Player instructions](../README.md) · [Reference comparison](CAMPAIGN-REBUILD.md)
+
+Scripted Chrome flights covered both lanes and a mid-transit reload. A separate prisoner-return run began at the ejected pod, tractored it, flew 63.8 km to the return gate and continued through the junction to bay three. The check directly removed the attackers after the second patrol section launched. It verified the return route and prisoner state, not the difficulty of fighting the ambush. Next, compare the Red Mesa inspection and suspect pursuit with the footage starting at 46:44. The continuous human-paced campaign and cast review remain open.
+
 ## Goal
 
 Build an expanded, browser-playable Freelancer successor on GitHub Pages. Preserve the original campaign’s full sequence of play, travel, character development, decisions, services and progression with renamed original content. New ships, items and missions expand that baseline. The goal remains open. [Feature audit](FEATURE-PARITY.md) · [Campaign and timestamped playthrough comparisons](CAMPAIGN-REBUILD.md)

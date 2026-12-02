@@ -223,7 +223,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<300&&p.mission.hunt.phase==='screen';i++)updateHunt(.1);
    const ashby=huntShip('ashby');disruptNpcCruise(ashby);flyAshby(ashby,.1);hurt(ashby,1e5);
   }else if(stage.kind==='kill'){objective.shield=0;hurt(objective,100000)}
-  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);else updateAshbyGate(.1)}}
+  else if(stage.kind==='crossing'){flight.pos=V.add(objective.pos,[0,0,-99]);flight.vel=[0,0,0];interact(objective);for(let i=0;i<1500&&step()?.kind==='crossing';i++){if(transit)updateTransit(.1);updateAshbyGate(.1);if(outboundAshby()?.outbound.leg<2&&!transit)break}}
   else if(stage.kind==='custody'){
    flight.pos=V.add(custodyFort().pos,[0,160,0]);
    for(let i=0;i<20;i++)updateCustodyEscort(1);
@@ -648,7 +648,7 @@ test('ambient traffic traverses two selected lane pairs and reaches the final de
 });
 
 test('starter system instantiates all eight authored lane connections with reciprocal mates',()=>{
- const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),8);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>getE(e.mate)?.mate===e.id&&dist(e.pos,getE(e.mate).pos)>100)`),true);
+ const run=game();assert.equal(run(`new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size`),8);assert.equal(run(`world.filter(e=>e.kind==='lane').every(e=>(e.throughRelay?e.gridRings.includes(e.id):getE(e.mate)?.mate===e.id)&&dist(e.pos,getE(e.mate).pos)>100)`),true);
 });
 test('authored lane corridors clear solid ports and the surrounding asteroid field',()=>{
  const run=game();assert.equal(run(`world.filter(e=>e.kind==='lane').every(entry=>{const exit=getE(entry.mate),axis=V.unit(V.sub(exit.pos,entry.pos)),length=dist(entry.pos,exit.pos);return world.filter(e=>['station','planet','rock'].includes(e.kind)).every(body=>{const hit=raySphere(entry.pos,axis,body.pos,body.r+50);return hit===null||hit>=length})})`),true);
@@ -730,7 +730,7 @@ test('lane pose velocity matches measured displacement and releases continuously
 test('lane motion is frame-rate independent and longer corridors take longer',()=>{
  const positions=[];for(const hz of [30,60,144]){const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();flight.vel=[0,0,60];transitStart(lane);for(let i=0;i<${hz};i++)updateTransit(1/${hz})`);positions.push(JSON.parse(run('JSON.stringify(flight.pos)')));}
  for(const pos of positions)assert.ok(Math.hypot(...pos.map((v,i)=>v-positions[0][i]))<1e-8);
- const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);let shortDuration=transit.duration;transit=null;getE(lane.mate).pos=V.add(lane.pos,V.mul(V.unit(V.sub(getE(lane.mate).pos,lane.pos)),10000));transitStart(lane)`);assert.ok(run('transit.duration')>run('shortDuration'));
+ const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);let shortDuration=transit.duration;transit=null;getE(lane.mate).pos=V.add(lane.pos,V.mul(V.sub(getE(lane.mate).pos,lane.pos),2));transitStart(lane)`);assert.ok(run('transit.duration')>run('shortDuration'));
 });
 
 
@@ -4256,4 +4256,38 @@ test('contact bands respect sensor visibility and schematics distinguish physica
  if(!bandContacts('Solars').includes(port)||bandContacts('Ships').includes(port)||!bandContacts('Loot').includes(cargo)||!bandContacts('Important').includes(marker)||!bandContacts('All').includes(rock))throw Error('Wrong band');
  for(const e of [port,rock,cargo,world.find(e=>e.kind==='gate'),world.find(e=>e.kind==='planet')])if(!statusGeometry(e,'Oblique').faces.length)throw Error(e.kind);
  if(statusGeometry(marker,'Plan').faces.length)throw Error('Navigation fix given a hull')`);
+});
+
+test('Ward and Rook fly together during the skippable Hearth exterior',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:p.system,n:0,ashbyRevision:3};
+ spawnLocal();launch();finishApproach();const origin=flight.pos.slice();
+ const wing=()=>world.find(e=>e.caseWing&&!e.dead);
+ for(let i=0;i<360;i++)updateFlight(.05);`);
+ assert.equal(run('departureCameraActive()'),true);
+ assert.ok(run("dist(flight.pos,origin)>1000&&dist(flight.pos,wing().pos)<110&&p.mission.outbound.calls.debt"));
+ assert.ok(run("world.some(e=>e.gateWatch&&e.model===36&&e.name==='CV Vigilant'&&e.scale===34)"));
+ run('const last=flight.pos.slice();leaveFlightBroadcast()');
+ assert.ok(run('!departureCameraActive()&&!flight.auto&&dist(last,flight.pos)===0'));
+});
+
+test('Juniper relays keep the right travel direction after disruption and hold the gate for both lanes',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=1;p.port=null;p.ashbyClearance=true;
+ p.mission={source:'story',index:1,step:ClassicStory[1].steps.findIndex(s=>s.kind==='crossing'),system:p.system,n:0,ashbyRevision:3};
+ spawnLocal();enterFlight();const gate=laneRoutePort('gate:Colorado'),s=p.mission.outbound;
+ const [one,two]=[ashbyLaneRing(0),ashbyLaneRing(1)],last=ashbyLaneRing(0,true);
+ flight.pos=gate.pos.slice();transitStart(gate);`);
+ assert.ok(run("!transit&&!p.mission.gateCleared&&s.leg===0"));
+ assert.ok(run("one.gridRings.length===6&&two.gridRings.length===5&&Math.abs(dist(one.pos,last.pos)-37500)<2&&Math.abs(dist(two.pos,ashbyLaneRing(1,true).pos)-30000)<2"));
+ run(`flight.pos=one.pos.slice();transitStart(one);updateTransit(7);updateAshbyGate(.05);
+ const rel=getE(one.gridRings[2]);damageLane(rel,200);updateTransit(.05);updateAshbyGate(.05);`);
+ assert.ok(run('!transit&&laneOffline(last)&&s.leg===0&&ashbyDepartureTarget().throughRelay'));
+ run(`simTime+=31;const rejoin=ashbyDepartureTarget();flight.pos=rejoin.pos.slice();transitStart(rejoin);
+ updateAshbyGate(.05);updateTransit(transit.duration+1);`);
+ assert.ok(run('!transit&&s.leg===1&&ashbyDepartureTarget()===two'));
+ run('flight.pos=two.pos.slice();transitStart(two);updateAshbyGate(.05);updateTransit(transit.duration+1);flight.pos=gate.pos.slice();updateAshbyGate(8)');
+ assert.ok(run('s.leg===2&&s.request&&!p.mission.gateCleared'));
+ run('updateAshbyGate(8)');assert.ok(run('p.mission.gateCleared'));
 });

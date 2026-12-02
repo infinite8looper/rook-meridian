@@ -137,7 +137,7 @@ function beginFoundryRide(leader,state,entry){
   const end=getE(entry.mate).pos.slice(),axis=V.unit(V.sub(end,entry.pos));
   const ride={entry:entry.id,exit:entry.mate,axis,start:leader.pos.slice(),end,
     startYaw:leader.yaw,startPitch:leader.pitch,startSpeed:V.len(leader.vel),
-    duration:2+dist(leader.pos,end)/135,age:0};
+    duration:2+dist(leader.pos,end)/(p.juniperGrid?1800:135),age:0};
   state.ride=leader.npcLane=ride;state.phase='ride';
   coupleFreighter(leader,entry);
   if(state.leg===0)foundryRadio('roll');
@@ -191,7 +191,7 @@ function advanceFoundryConvoy(leader,dt){
       foundryRadio('tow');
     const pose=npcLanePose(ride,ride.age);state.pos=pose.pos.slice();
     foundryPose(leader,state.pos,ride.axis,V.len(pose.vel));
-    if(step().kind==='escort'&&ride.age>=ride.duration-.55){
+    if(step().kind==='escort'&&dist(leader.pos,ride.end)<85){
       setFoundryJammer(leader,true);
       if(transit?.formation===leader.id)releaseDisruptedLane();
       leader.npcLane=state.ride=null;

@@ -1,5 +1,10 @@
 # Work tracker
 
+## Next Chapter Two flight review
+
+- [x] Compare the Hearth departure with the reference recording and system survey. Fly both lane changes and check the reverse route with a live prisoner.
+- [ ] From the Red Mesa exit, compare the patrol’s hold position, traffic arrivals, first suspect’s flight and surrender with the recording at 46:44–49:52. Fly the pursuit at normal speed and listen to the crew in context.
+
 ## Required end state — original baseline plus expansion
 
 - [ ] Restore every original mission, travel leg, encounter, interaction and task without compression; retain the original progression structure and pacing.

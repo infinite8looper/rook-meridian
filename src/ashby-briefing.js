@@ -145,8 +145,19 @@ function ashbyCrossing(e){
 
 function updateAshbyGate(dt){
   if(step()?.custodyCrossing){updateCustodyCrossing(dt);return}
+  if(updateAshbyDeparture(dt))return;
   const gate=obj(),m=p.mission;
-  if(!ashbyCrossing(gate)||transit||dist(flight.pos,gate.pos)>1000)return;
+  if(!ashbyCrossing(gate)||transit||dist(flight.pos,gate.pos)>(outboundAshby()?3200:1000))return;
+  if(outboundAshby()){
+   const s=m.outbound;
+   if(m.gateWait==null){m.gateWait=0;departureCall('challenge')}
+   m.gateWait=Math.min(28,m.gateWait+dt);
+   if(m.gateWait>=7&&!s.request){s.request=true;say(ashbyGateRadio.request[1],'Ward',1)}
+   if(m.gateWait>=15&&!m.gateCleared){m.gateCleared=true;say(ashbyGateRadio.granted[1],'Lane control',1)}
+   if(m.gateWait>=23)departureCall('proceed');
+   if(flight.gateQueued&&m.gateWait>=28&&dist(flight.pos,gate.pos)<=fieldRange(gate)){flight.gateQueued=false;transitStart(gate)}
+   return;
+  }
   if(m.gateWait==null){m.gateWait=0;say(ashbyGateRadio.request[1],ashbyGateRadio.request[0]);save()}
   m.gateWait=Math.min(15,m.gateWait+dt);
   if(!m.gateCleared&&m.gateWait>=9){
@@ -160,7 +171,10 @@ function updateAshbyGate(dt){
 
 function holdAtAshbyGate(e){
   if(!ashbyCrossing(e))return false;
-  if(step().custodyCrossing?custodyState().gateTime>=28:p.mission.gateWait>=15)return false;
+  if(outboundAshby()&&p.mission.outbound.leg<2){
+   flight.auto=null;flight.gateQueued=false;notify('Vigilant control · follow the marked patrol lane');return true;
+  }
+  if(step().custodyCrossing?custodyState().gateTime>=28:p.mission.gateWait>=(outboundAshby()?28:15))return false;
   flight.gateQueued=true;flight.auto=null;flight.cruise=false;flight.throttle=0;
   flight.charge=0;flight.engineKill=false;flight.boost=false;
   notify(step().custodyCrossing?'Hold for prisoner beacon clearance':'Hold for the customs key check');return true;
@@ -196,6 +210,7 @@ function concordGateRestriction(e){
 }
 
 function buildAshbyWing(){
+  if(outboundAshby())prepareAshbyTraffic();
   if(world.some(e=>e.caseWing&&!e.dead))return;
   const stored=p.mission.ashbyWing;
   const pose=stored?.system===p.system?stored:{};
@@ -206,12 +221,19 @@ function buildAshbyWing(){
 
 function saveAshbyWing(){
   const ward=world.find(e=>e.caseWing&&!e.dead);
+  if(ward)rememberAshbyRide(ward);
   if(ward&&p.mission?.ashbyRevision)p.mission.ashbyWing={system:p.system,pos:ward.pos.slice(),
     vel:ward.vel.slice(),yaw:ward.yaw,pitch:ward.pitch,health:ward.health,shield:ward.shield};
 }
 
 function retryAshbyContact(e){
-  if(!e.caseWing)return false;
+  const departure=outboundAshby()?.outbound;
+  if(!e.caseWing&&!(e.gateWatch&&departure))return false;
+  if(departure){
+    delete departure.request;delete departure.calls.challenge;delete departure.calls.proceed;
+    if(e.gateWatch){delete departure.watch;placedVigilant()}
+    if(e.caseWing){delete departure.wardLane;delete departure.following;departure.sailed=departure.leg-1}
+  }
   delete p.mission.gateWait;delete p.mission.gateCleared;
   if(e.caseWing)delete p.mission.ashbyWing;
   flight.gateQueued=false;flight.auto=null;

@@ -15028,5 +15028,145 @@
     "text": "I see you coming. Watch the broken tower on your left. I\u2019m crossing your bow. The ships behind me aren\u2019t mine.",
     "reference_sha256": "cf703b39543be5458388a0dc43db6f40a8c748a7a0b3b8102d6b7e1a6ee05669",
     "reference_text": "Sending my last fix now. Follow the contact into the cloud. I need to get this ship home."
+  },
+  "6d5a1d54730514006b54.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1834622292,
+    "speaker": "Ellis Ward",
+    "text": "There you are. Pull up on my left. See the two green brackets ahead of the planet? That\u2019s our lane to Juniper.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "6487a271cb5b2f9d12f4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1686610545,
+    "speaker": "Ellis Ward",
+    "text": "Dock with the lit end, Rook. I\u2019ll take the other bracket. We change lanes at Juniper Reach.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "d5db88677f544d93b987.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3587934311,
+    "speaker": "Ellis Ward",
+    "text": "Only the lucky ones. See the freight numbers on those rings? If a boat goes missing, the last ring that saw it keeps the number.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "0e0f4a1fb7a2565024af.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 235883039,
+    "speaker": "Ellis Ward",
+    "text": "That\u2019s Juniper off our right. Cross the yard with me. The Red Mesa lane has its green face toward us.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "e3a7254a1d64c3586713.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3819382090,
+    "speaker": "Ellis Ward",
+    "text": "Look beyond the last ring. That long row of lights belongs to the watch ship. Since the attack they read every hull going through.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "661d65a6ac5f602ce54a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1713202598,
+    "speaker": "Ellis Ward",
+    "text": "That green is ours. You go first, Rook. I\u2019ll meet you on the far side.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "88f210c974f5b1436ad6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2297565385,
+    "speaker": "Elias Rook",
+    "text": "The clerk on the apron had my name before I showed my papers. Does everybody get a file like that?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "1d5e259547d63c617b45.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 492709269,
+    "speaker": "Lane control",
+    "text": "Patrol flight approaching the Red Mesa gate, this is the watch ship Vigilant. Identify both vessels and state your business.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "12e1027805b230052f58.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 316736120,
+    "speaker": "Ellis Ward",
+    "text": "You went quiet on the pad. The man on the stairs, did you know him before Haven?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "6d24bf1495d23a96beb4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1831124756,
+    "speaker": "Ellis Ward",
+    "text": "And he ran out of a hospital to settle a freight bill?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "93ea75b16a82f8df6512.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2481616305,
+    "speaker": "Ellis Ward",
+    "text": "My kid keeps every freight receipt her boat ever carried. Says if nobody comes looking for the money, someday somebody will come looking for the name. Keep yours.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f9386fd54f0d9a723080.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4181225429,
+    "speaker": "Elias Rook",
+    "text": "Lonner bought my cargo. We signed while they were still loading it. I had his receipt in my hand when the station started coming apart.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "1638f44a7cb4add27d8c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 372831306,
+    "speaker": "Elias Rook",
+    "text": "He never mentioned the bill. He said two men followed a little girl off our rescue shuttle. Then I saw someone watching us from the stairs.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f37c4ed990c0bffe1dc2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4085010137,
+    "speaker": "Elias Rook",
+    "text": "He never mentioned the bill. He told me he could see stars straight through one of the attacking ships. Then someone came onto the stairs and he ran.",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

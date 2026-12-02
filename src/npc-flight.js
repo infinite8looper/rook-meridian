@@ -91,9 +91,10 @@ function npcLanePlan(e,destination){
 }
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
 function startNpcLane(e,entry){
- const exit=getE(entry.mate);if(!exit||laneOffline(entry))return false;
+ const exit=coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
  const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
  e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
+ if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90);e.npcLane.gridRide=ride;e.npcLane.duration=ride.duration}
  e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
 }
 function updateNpcLane(e,dt){
@@ -105,6 +106,10 @@ function updateNpcLane(e,dt){
  if(lane.age>=lane.duration)e.npcLane=null;return true;
 }
 function npcLanePose(lane,age){
+ if(lane.gridRide){
+  const pose=gridLanePose(lane.gridRide,age),a=smoothStep(Math.min(1,age/.6));
+  return {...pose,yaw:lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*a,pitch:lane.startPitch+(Math.asin(clamp(lane.axis[1],-1,1))-lane.startPitch)*a};
+ }
  const q=clamp(age/lane.duration,0,1),q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start),alignment=smoothStep(Math.min(1,age/.6));
  return {
   pos:V.add(V.mix(lane.start,lane.end,3*q2-2*q3),V.mul(lane.axis,lane.duration*(lane.startSpeed*(q3-2*q2+q)+90*(q3-q2)))),
