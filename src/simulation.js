@@ -327,10 +327,10 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   save();return;
  }
  if(d.steps[0]?.briefing==='willard'){
-  p.mission.willardRevision=p.willardBookmark&&!p.copperSurvey?3:4;p.willardInvited=true;
-  if(p.mission.willardRevision===4&&!p.copperSurvey){p.copperSurvey=1;spawnLocal()}
+  p.mission.willardRevision=p.willardBookmark?(p.willardBookmark.revision||(p.copperSurvey?4:3)):5;p.willardInvited=true;
+  if(p.mission.willardRevision>=4&&!p.copperSurvey){p.copperSurvey=1;spawnLocal()}
   delete p.willardCourse;
-  if(p.willardBookmark){p.mission.step=p.willardBookmark.step;p.mission.warningLine=p.willardBookmark.line;p.mission.system=step().system;delete p.willardBookmark}
+  if(p.willardBookmark){p.mission.step=p.willardBookmark.step;p.mission.warningLine=p.willardBookmark.line;p.mission.canteenPhase=p.willardBookmark.phase;p.mission.system=step().system;delete p.willardBookmark}
   routeEnd=p.system===p.mission.system?null:p.mission.system;
   if(atWillardMeeting())openWarningRoom();
   else if(p.port){stationPage('concourse');if(step().willardMeeting==='hearth')say(step().radio);notify(step().text);}
@@ -382,6 +382,9 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
   const survivor=world.find(e=>e.rescue);
   if(survivor)releasePatrolShip(survivor,st);
  }
+ if(st.convoyStop&&m.willardRevision>=5&&!m.advancePaid){
+  m.advancePaid=3000;p.credits+=m.advancePaid;log('Pale Reach · Convoy delivered. Escort payment received, 3,000 cr.');
+ }
  if(st.landingBrief){
   m.landingBrief=st.landingBrief;
   m.advancePaid=st.installment;
@@ -399,7 +402,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const deduction=st.kind==='standDown'&&(m.defense?.lost.includes('guard')||m.sunwardFlight?.lost.some(role=>role.startsWith('cruiser')))?1000:0;
  if(m.evacRevision&&p.folioMounted){p.folioMounted=false;p.cellCustody='Hypergate'}
  const previousRank=p.rank||1;
- const wasStory=m.source==='story',bonus=st.ashbyHandoff?800:0,reward=m.legacyReward??d.reward,balance=reward+bonus-deduction-(m.advancePaid||0)-(m.balancePaid||0);
+ const wasStory=m.source==='story',bonus=st.ashbyHandoff?800:0,reward=m.legacyReward??(m.willardRevision&&m.willardRevision<5?7100:d.reward),balance=reward+bonus-deduction-(m.advancePaid||0)-(m.balancePaid||0);
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;

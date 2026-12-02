@@ -29,13 +29,25 @@ const witnessReport={
   saved:['Elias Rook','I got Milo Rell clear of three Navy ships. He’s carrying part of the Haven ledger. If we put his name in your report, they’ll be waiting when he lands.'],
   answer:['Kade','Use my personal receiver. I’ll keep the original with your signature. Nobody gets to correct a time stamp on your behalf.']
 };
+const canteenTalk={
+  sign:['Elias Rook','I’ll take the escort. Give me the flight numbers. I want to know who’s on the other end when I call.'],
+  manifest:['Kade','Alder has the lead transport. Iona has the second. They asked me to keep their names off the public manifest. Wait a second. Turn up that screen.'],
+  decline:['Kade','I’ll hold the flight plan here. If you change your mind, come back to this table before you go looking for those ships.'],
+  reoffer:['Kade','Alder checked in while you were away. Both transports are loaded. I still have an empty line on the escort roster. Is it yours?']
+};
 function atWillardMeeting(){
   const st=step();return !!st?.willardMeeting&&p.system===st.system&&p.port===st.targetName;
 }
 function warningDialogue(room){
   if(room==='moon'){
-    const lines=currentDef().scenes.map(frame=>[frame.speaker,frame.line,frame.bulletin]),account=witnessReport[p.sunwardWitness];
+    const lines=currentDef().scenes.map(frame=>[frame.speaker,frame.line,frame.bulletin,frame.escortOffer]),account=witnessReport[p.sunwardWitness];
     if(account)lines.splice(1,0,account,witnessReport.answer);
+    if(p.mission.willardRevision>=5){
+      const phase=p.mission.canteenPhase,news=lines.findIndex(row=>row[2]);
+      if(phase==='decline'||phase==='reoffer')return [canteenTalk[phase]];
+      if(phase==='accepted')return [canteenTalk.sign,canteenTalk.manifest,...lines.slice(news).filter(row=>!row[3])];
+      return [...lines.slice(0,news),lines.find(row=>row[3])];
+    }
     return lines;
   }
   const lines=warningRooms[room].slice(),memory=warningMemory[p.ashbyQuestion];
@@ -43,6 +55,8 @@ function warningDialogue(room){
   return lines;
 }
 function warningInvitation(tab){
+  if(!p.mission&&p.willardBookmark&&p.system==='California'&&p.port==='California Minor'&&tab==='bar')
+    return '<article class="leftcard section"><h2>Nami Kade</h2>'+button('Return to Kade’s table','acceptstory','act primary')+'</article>';
   if(!atWillardMeeting())return '';
   const moon=step().willardMeeting==='moon',bar=p.mission.warningRoom==='bar';
   const label=moon?'Meet Kade at the terraforming station':bar?'Ask the bartender about Kade':'Speak to Lonner on the apron';
@@ -52,32 +66,64 @@ function warningInvitation(tab){
   }
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button('Continue','warning:open','act primary')+'</article>';
 }
+function canteenNewsScreen(){
+  return '<div class="canteen-camera"><div class="canteen-set" style="background-image:url('+Art.url('art/sunward-briefing.webp')+')">'+
+    '<figure class="canteen-wire" aria-label="Canteen television showing a Concord Security photograph of Silas Lonner">'+
+    '<div class="canteen-wire-image" style="background-image:url('+Art.url('art/hearth-apron-warning.webp')+')"><span>Meridian Wire</span></div>'+
+    '<figcaption>Silas Lonner <small>Concord Security file</small></figcaption></figure></div></div>';
+}
+function fitCanteenScreen(){
+  const room=document.querySelector('.canteen-set'),screen=room?.querySelector('.canteen-wire');
+  if(!screen||!room.getBoundingClientRect)return;
+  const scale=room.getBoundingClientRect().width/900;
+  const corners=[[730,43],[862,18],[862,100],[730,113]].map(([x,y])=>[x*scale,y*scale]);
+  screen.style.transform='matrix3d('+deckProjection(corners,480,280).join(',')+')';
+}
+addEventListener('resize',fitCanteenScreen);
 function openWarningRoom(){
   if(!atWillardMeeting())return;
   const m=p.mission;
   const moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron';
   const lines=warningDialogue(room),i=m.warningLine||0,[speaker,line]=lines[i],bar=room==='bar';
-  if(moon&&lines[i][2])p.lonnerBulletin=true;
+  const decision=moon&&m.willardRevision>=5,offer=decision&&m.canteenPhase==='offer';
+  if(moon&&!offer&&lines[i][2])p.lonnerBulletin=true;
   mode='station';page='station';lastPortTab='warning';
   setBackdrop(bar||moon?'bar':'dock');
   const art=moon?'sunward-briefing':bar?'hearth-bar':'hearth-apron-warning';
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
   ui.className='hearth-meeting';
   const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
-  const next=i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
+  const next=decision&&i===lines.length-1?(m.canteenPhase==='accepted'?'Meet Kade in orbit':m.canteenPhase==='decline'?'Return to the canteen':'Review the escort contract'):i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
     '</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+    (decision&&!offer&&lines[i][2]?canteenNewsScreen():'')+
+    (offer?'<section class="hearth-dialogue"><span class="eyebrow">Concord Security · Escort contract</span><h2>Research convoy</h2><p>Escort two transports carrying the recovered artifacts from the border gate to Pale Reach Research Station.</p><p><b>High risk</b> · Intelligence expects an attack on the convoy.</p><p><b>3,000 credits</b> payable on delivery at Pale Reach.</p><div class="actions">'+button('Accept','warning:accept','act primary')+button('Decline','warning:decline','act')+'</div></section>':
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
-    '<div class="actions">'+button(next,'warning:next','act primary')+(boardWork?button('Check the job board first','warning:work','act'):'')+(moon?button('Take other work first','warning:later','act'):'')+'</div></section>';
-  ensurePadFocus();AudioDeck.speak(line,speaker);save();
+    '<div class="actions">'+button(next,'warning:next','act primary')+(boardWork?button('Check the job board first','warning:work','act'):'')+
+    (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
+  if(decision&&!offer&&lines[i][2])fitCanteenScreen();
+  ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
 }
 function warningAction(key){
   if(mode!=='station'||!atWillardMeeting())return;
   if(key==='open'){openWarningRoom();return}
   if(lastPortTab!=='warning')return;
   const m=p.mission,moon=step().willardMeeting==='moon',room=moon?'moon':m.warningRoom||'apron',last=warningDialogue(room).length-1;
+  if(moon&&m.willardRevision>=5){
+    if(m.canteenPhase==='offer'){
+      if(key!=='accept'&&key!=='decline')return;
+      m.canteenPhase=key==='accept'?'accepted':'decline';m.warningLine=0;
+      log(key==='accept'?'Signed · Research convoy escort, 3,000 cr on delivery.':'Declined · Kade will hold the escort roster at Copper Reach.');
+      openWarningRoom();return;
+    }
+    if(key==='next'&&(m.warningLine||0)===last){
+      if(m.canteenPhase==='decline'){m.canteenPhase='reoffer';key='later'}
+      else if(m.canteenPhase!=='accepted'){m.canteenPhase='offer';m.warningLine=0;openWarningRoom();return}
+    }
+    if(key==='later'&&m.canteenPhase&&m.canteenPhase!=='reoffer')return;
+  }
   if(key==='later'&&moon){
-    p.willardBookmark={step:m.step,line:m.warningLine||0};p.mission=null;objectiveId=null;routeEnd=null;
+    p.willardBookmark={step:m.step,line:m.warningLine||0,revision:m.willardRevision,phase:m.canteenPhase};p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }
   if(key==='work'&&room==='bar'&&m.willardRevision>=4&&m.warningLine===last){

@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## Suspension checkpoint
+
+The Sunward interception and Copper Reach offer are committed. On resume, check the full test run and GitHub Pages deployment, then play the published offer through decline, reoffer and acceptance. Local Chrome and Canvas flights passed. Continue with the prelaunch map briefing and border-control flight below. The remaining parity backlog is in [TASKS.md](TASKS.md).
+
+## December 2 Copper Reach contract and canteen television
+
+The playthrough shows a written offer with a high-risk assessment and a 3,000-credit delivery fee at 1:24:54. Rook can now accept it or decline and return later. An unfinished conversation resumes at the same line. A declined contract gets a new offer. Acceptance leads into the bulletin, with the Concord Security image projected into the four corners of the canteen television. The conversation then hands control back at the port. The four new lines are prerecorded with Rook’s and Kade’s cast voices. [Offer and subsequent broadcast](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5093s) · [Original repeatable offer](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m003_s014d_li02_02_reoffer.ini)
+
+New contracts pay 3,000 credits upon delivery to Pale Reach. The relief engagement pays a further 3,000 when the protected ships survive or 2,000 when one is lost. Existing third-chapter assignments and older bookmarks retain their prior terms. Check credits across a save between the two payments. The repository and live gallery contain the offer and bulletin. [First landing payment](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2191-L2199) · [Relief payments](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L3000-L3023)
+
+Next restore the prelaunch map briefing and the flight with Kade to border control. Original rings 42 through 51 run from (2180, 37775) to (−60881, 60741) in the system survey. Read each ring’s position as the spacing varies near the endpoints. The launch radio names the permitted lane. The mission orders trigger reminders at 30 and 60 seconds and a final deadline at 290 seconds. [Launch and lane orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1412-L1518)
+
 ## December 2 Sunward patrol interception
 
 New encounters restore the four ships at jump-in. Rook follows the lighter at up to 54 m/s. The patrol starts 5.72 km away and closes in the original three-ship formation. Crossing 500 m cues Rell’s sighting. The camera cuts behind the interceptors two seconds into their arrest call. Two actual missile hits destroy the lighter. Rell’s mayday and the patrol’s warning play before the survivors turn back through the gate. Rook can take manual control, defend Rell or attack the departing patrol. Pilots already inside an older encounter keep its positions and timing. The gallery records the missile volley on deployment. [Playthrough from gate exit](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=4684s) · [Flight orders and encounter triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1214-L1365) · [Formation slots](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/formations.ini#L523-L531)

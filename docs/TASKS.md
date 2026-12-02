@@ -16,7 +16,8 @@
 - [x] Restore the four surveyed trade lanes from Hearth to Copper Reach, the bartender interaction, the launch exchange for pilots on or off a contract and the 26 km and 4 km approach calls. Verify that the bulletin starts in the canteen.
 - [x] Restore the patrol leader’s class-three laser turret as persistent salvage. Check tractor recovery, fitting and firing.
 - [x] Rebuild the survivor interception from the original position and formation orders. Check the 500 m trigger, the pilot’s follow order and an independent job still active on crossing.
-- [ ] Compare the Copper Reach canteen broadcast, Kade’s briefing and the flight to the research convoy with the playthrough and mission orders.
+- [x] Restore the Copper Reach canteen’s written contract, decline, reoffer, acceptance, subsequent broadcast and separate delivery and relief payments.
+- [ ] Restore the launch map briefing, ten-ring route to border control, lane-entry reminders and research convoy’s full flight legs.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

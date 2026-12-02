@@ -23060,6 +23060,79 @@
     "scene": "copper-road"
   },
   {
+    "key": "Elias Rook\nI’ll take the escort. Give me the flight numbers. I want to know who’s on the other end when I call.",
+    "line": "I’ll take the escort. Give me the flight numbers. I want to know who’s on the other end when I call.",
+    "speaker": "Elias Rook",
+    "text": "I’ll take the escort. Give me the flight numbers. I want to know who’s on the other end when I call.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    },
+    "scene": "canteen-offer"
+  },
+  {
+    "key": "Kade\nAlder has the lead transport. Iona has the second. They asked me to keep their names off the public manifest. Wait a second. Turn up that screen.",
+    "line": "Alder has the lead transport. Iona has the second. They asked me to keep their names off the public manifest. Wait a second. Turn up that screen.",
+    "speaker": "Kade",
+    "text": "Alder has the lead transport. Iona has the second. They asked me to keep their names off the public manifest. Wait a second. Turn up that screen.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "canteen-offer"
+  },
+  {
+    "key": "Kade\nI’ll hold the flight plan here. If you change your mind, come back to this table before you go looking for those ships.",
+    "line": "I’ll hold the flight plan here. If you change your mind, come back to this table before you go looking for those ships.",
+    "speaker": "Kade",
+    "text": "I’ll hold the flight plan here. If you change your mind, come back to this table before you go looking for those ships.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "canteen-offer"
+  },
+  {
+    "key": "Kade\nAlder checked in while you were away. Both transports are loaded. I still have an empty line on the escort roster. Is it yours?",
+    "line": "Alder checked in while you were away. Both transports are loaded. I still have an empty line on the escort roster. Is it yours?",
+    "speaker": "Kade",
+    "text": "Alder checked in while you were away. Both transports are loaded. I still have an empty line on the escort roster. Is it yours?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "canteen-offer"
+  },
+  {
     "key": "Silas Lonner\nHands on the side of the ship, Rook. I need you to listen a minute.",
     "line": "Hands on the side of the ship, Rook. I need you to listen a minute.",
     "speaker": "Silas Lonner",

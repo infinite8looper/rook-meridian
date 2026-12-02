@@ -23,7 +23,7 @@ async function preparePreview(scene){
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='copper'){
   const apron=scene.shot==='apron';mission(2,'willardMeeting',apron?'hearth':'moon');
-  p.mission.willardRevision=4;p.copperSurvey=1;p.ashbyQuestion='windows';spawnLocal();
+  p.mission.willardRevision=5;p.copperSurvey=1;p.ashbyQuestion='windows';spawnLocal();
   if(scene.shot==='flight'){
    enterFlight();const moon=laneRoutePort('California Minor'),b=berthFrame(moon);
    flight.pos=mountToWorld([95,38,480],b.mouth,b.basis,1);pointShip(V.unit(V.sub(b.mouth,flight.pos)));
@@ -31,10 +31,18 @@ async function preparePreview(scene){
    p.mission.copperComms={heard:['outer'],queue:[]};radio=null;copperComms(p.mission);
    paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
   }else{
-   p.mission.warningLine=apron?warningDialogue('apron').findIndex(line=>line[1]===warningMemory.windows[1]):
-    warningDialogue('moon').findIndex(line=>line[2]);
-   if(p.mission.warningLine<0)throw Error('Missing rendezvous dialogue');
-   openWarningRoom();paint=()=>{};
+   if(apron){
+    p.mission.warningLine=warningDialogue('apron').findIndex(line=>line[1]===warningMemory.windows[1]);openWarningRoom();
+   }else{
+    openWarningRoom();
+    for(let i=0;i<20&&p.mission.canteenPhase!=='offer';i++)warningAction('next');
+    if(p.mission.canteenPhase!=='offer')throw Error('Missing escort offer');
+    if(scene.shot==='news'){
+     warningAction('accept');for(let i=0;i<12&&!p.lonnerBulletin;i++)warningAction('next');
+     if(!p.lonnerBulletin)throw Error('Missing canteen bulletin');
+    }
+   }
+   paint=()=>{};
   }
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;

@@ -174,7 +174,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(p.mission.step!==before)completedSteps++;continue;
   }if(atWillardMeeting()){
    warningAction('open');const atStep=p.mission.step,room=step().willardMeeting==='moon'?'moon':p.mission.warningRoom||'apron';
-   for(let i=0;i<warningDialogue(room).length;i++)warningAction('next');
+   for(let i=0,n=warningDialogue(room).length;i<n&&p.mission.step===atStep;i++)warningAction(p.mission.canteenPhase==='offer'?'accept':'next');
    if(p.mission.step!==atStep)completedSteps++;
    continue;
   }if(ashbyAtHearth()){
@@ -1845,11 +1845,33 @@ test('Lonner recalls the pilot’s question, the bartender redirects the flight,
  for(let i=0;i<warningDialogue('bar').length;i++)warningAction('next');const crossing=step().kind==='witness';
  p.mission.step++;p.system='California';p.port='California Minor';spawnLocal();openWarningRoom();
  const quiet=!p.lonnerBulletin;for(let i=0;i<3;i++)warningAction('next');warningAction('later');
- const free=!p.mission&&p.willardBookmark.line===3;startMission('story',2);const voiced=ui.innerHTML.includes('Meridian Wire');
- for(let i=3;i<warningDialogue('moon').length;i++)warningAction('next');`);
+ const free=!p.mission&&p.willardBookmark.line===3;startMission('story',2);const voiced=ui.innerHTML.includes('Willard')||ui.innerHTML.includes('Pale Reach');
+ for(let i=0;i<24&&atWillardMeeting();i++)warningAction(p.mission.canteenPhase==='offer'?'accept':'next');`);
  assert.ok(run("stayed&&remembered&&resumed&&atCounter&&crossing&&quiet&&free&&voiced&&p.lonnerBulletin&&step().kind==='escort'&&p.port==='California Minor'"));
 });
 
+test('the canteen offer can be declined, offered again, accepted and paid in two installments',()=>{
+ for(const guardLost of [false,true]){
+  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:'California Minor',copperSurvey:1});
+  p.mission={source:'story',index:2,step:2,system:p.system,n:0,willardRevision:5};spawnLocal();stationPage('bar');warningAction('open');
+  const untilOffer=()=>{for(let i=0;i<20&&p.mission.canteenPhase!=='offer';i++)warningAction('next')};
+  untilOffer();const offer=ui.innerHTML.includes('3,000 credits')&&ui.innerHTML.includes('High risk')&&ui.innerHTML.includes('warning:decline');
+  warningAction('next');const unsigned=p.mission.canteenPhase==='offer'&&!p.lonnerBulletin;
+  warningAction('decline');const response=ui.innerHTML.includes('flight plan here');warningAction('next');save();
+  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');stationPage('bar');
+  const available=!p.mission&&ui.innerHTML.includes('Return to Kade');startMission('story',2);
+  const reoffer=ui.innerHTML.includes('Alder checked in');untilOffer();warningAction('accept');warningAction('later');
+  const signed=p.mission.canteenPhase==='accepted'&&!p.lonnerBulletin;save();stored=JSON.stringify(p);startPilot('classic');warningAction('open');
+  for(let i=0;i<20&&atWillardMeeting();i++)warningAction('next');
+  const briefed=step().barrera&&p.lonnerBulletin;
+  p.mission.step=ClassicStory[2].steps.findIndex(st=>st.convoyStop);const initial=p.credits;
+  progressStage();const delivered=p.credits-initial===3000;save();stored=JSON.stringify(p);startPilot('classic');
+  const restored=p.credits-initial===3000&&p.mission.advancePaid===3000;
+  p.mission.step=ClassicStory[2].steps.length-1;p.mission.defense={lost:${guardLost?"['guard']":"[]"}};
+  progressStage();const paid=p.credits-initial===${guardLost?5000:6000};`);
+  for(const check of ['offer','unsigned','response','available','reoffer','signed','briefed','delivered','restored','paid'])assert.ok(run(check),check);
+ }
+});
 test('the Copper road has four surveyed corridors, two saved radio distances and a separate canteen meeting',()=>{
  const run=game(true);
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'New York',port:'Manhattan'});
@@ -1863,7 +1885,7 @@ test('the Copper road has four surveyed corridors, two saved radio distances and
  flight.pos=V.add(moon.pos,[3999,0,0]);copperComms(s);const final=radio.copper==='inner';radio.time=0;copperComms(s);
  dockAt(moon);const room=lastPortTab==='concourse'&&ui.innerHTML.includes('terraformers’ canteen')&&!p.lonnerBulletin;
  stationPage('bar');const contact=ui.innerHTML.includes('Meet Kade');warningAction('open');
- const before=!p.lonnerBulletin;while(!p.lonnerBulletin)warningAction('next');`);
+ const before=!p.lonnerBulletin;for(let i=0;i<24&&!p.lonnerBulletin;i++)warningAction(p.mission.canteenPhase==='offer'?'accept':'next');`);
  assert.deepEqual(Array.from(run('west')),[8,7]);assert.deepEqual(Array.from(run('east')),[6,9]);
  assert.ok(run("ring&&silent&&first&&final&&room&&contact&&before&&dist(gate.pos,moon.pos)>100000&&p.lonnerBulletin"));
 });

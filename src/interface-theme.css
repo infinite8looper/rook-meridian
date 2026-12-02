@@ -60,6 +60,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-top nav{display:flex;gap:.5rem}
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
+.canteen-camera{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.canteen-set{position:absolute;top:0;right:0;width:max(180vw,245vh);aspect-ratio:1672/941;background-size:100% 100%}
+.canteen-camera~.hearth-dialogue,.hearth-meeting:has(.canteen-camera) .hearth-top{position:relative;z-index:1}
+.hearth-meeting:has(.canteen-camera) .hearth-top{flex-direction:column;align-items:flex-start;gap:4px}
+@media(max-width:600px) and (orientation:portrait){.canteen-set{top:12vh}.hearth-meeting:has(.canteen-camera){background:#09131b}.hearth-meeting:has(.canteen-camera) .hearth-top{flex-direction:row;align-items:flex-start}.hearth-meeting:has(.canteen-camera) .hearth-top nav{flex-wrap:wrap;justify-content:flex-end}}
+.canteen-wire{position:absolute;left:0;top:0;width:480px;height:280px;margin:0;transform-origin:0 0;overflow:hidden;border-radius:9px;background:#12212c;color:#eaf5f7}
+.canteen-wire-image{height:229px;position:relative;background-size:215% auto;background-position:83% 7%;filter:saturate(.57);box-shadow:inset 0 0 27px #09131aad}
+.canteen-wire:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 2px,#0512192b 3px);pointer-events:none}
+.canteen-wire-image span{position:absolute;top:10px;left:11px;background:#842e27;padding:4px 9px;font:700 20px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.canteen-wire figcaption{display:flex;align-items:center;justify-content:space-between;height:51px;padding:0 13px;background:linear-gradient(100deg,#652d29,#142a36 75%);font:700 30px var(--sans)}
+.canteen-wire figcaption small{font:14px var(--mono)}
 .hearth-dialogue .actions{display:flex;flex-wrap:wrap;gap:.55rem}
 
 .port-news{display:grid;grid-template-columns:minmax(195px,.88fr) minmax(0,2fr);gap:clamp(16px,3vw,48px);max-width:1150px;align-items:start}

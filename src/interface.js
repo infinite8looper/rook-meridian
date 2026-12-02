@@ -103,7 +103,7 @@ function stationPage(tab){mode='station';page='station';lastPortTab=tab;sendAshb
  if(atDeparturePad()&&['concourse','dispatch'].includes(tab))body='<article class="leftcard section"><h2>Kade is waiting on the apron</h2>'+button('Return to the ship','departure:open','act primary')+'</article>'+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.port==='Manhattan'&&tab==='concourse'&&!waitingForDeparture())body=departureDispatch()+body;
  if(atCaptainTable()&&['bar','concourse','dispatch'].includes(tab))body=captainInvitation()+body;
- if(atWillardMeeting()&&['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
+ if(['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?'bar':'dock');
