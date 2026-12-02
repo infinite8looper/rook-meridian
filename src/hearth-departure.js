@@ -39,9 +39,34 @@ const departureTalk={
 };
 function atDeparturePad(){return step()?.briefing==='departure'&&p.port==='Manhattan'&&p.system==='New York'}
 function waitingForDeparture(){return p.slot==='classic'&&p.chapter===3&&!p.departureInvited&&!p.departureBookmark&&belowDispatchRank(7)}
-function sendDepartureInvitation(){
- if(p.slot!=='classic'||p.chapter!==3||p.mission||p.departureInvited||radio?.time>0||waitingForDeparture())return;
- Art.cache('art/hearth-casualty-roll.webp');p.departureInvited=true;log('Private dispatch · Kade asked me to meet her by the ship on the Hearth landing apron.');say(ClassicStory[3].steps[0].radio,undefined,1);save();
+function plotDepartureCourse(){
+ p.departureCourse=true;
+ routeEnd=p.system==='New York'?null:'New York';
+ if(routeEnd&&!chartedPath(p.system,routeEnd).length){
+  const path=systemPath(p.system,routeEnd);
+  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
+ }
+ const destination=routeTarget()||invitedPort();
+ if(destination)focusId=objectiveId=destination.id;
+}
+function updateDepartureInvitation(dt){
+ if(mode!=='flight'||p.slot!=='classic'||p.chapter!==3||p.mission||p.departureBookmark||p.departureCourse)return;
+ if(!p.departureInvited){
+  if(p.rank<7)return;
+  p.departureWait=Math.min(7,(p.departureWait||0)+dt);
+  if(p.departureWait<7||radio?.time>0||waitingForDeparture())return;
+  delete p.departureWait;
+  p.departureInvited=true;
+  log('Private dispatch · Kade asked me to meet her by the ship on the Hearth landing apron.');
+ }
+ if(radio?.hearthPilot===p){
+  if(radio.voiced?AudioDeck.isSpeaking():radio.time>0)return;
+  plotDepartureCourse();notify('Course plotted · Hearth landing apron');save();return;
+ }
+ if(radio?.time>0)return;
+ Art.cache('art/hearth-casualty-roll.webp');
+ say(ClassicStory[3].steps[0].radio,undefined,1);
+ radio.hearthPilot=p;radio.voiced=AudioDeck.isSpeaking();save();
 }
 function departureDispatch(){
  if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Local contracts, cargo sales and salvage count toward pilot rank 7.</p><p>'+esc(progressionSummary())+'</p></article>';

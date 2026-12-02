@@ -26,6 +26,8 @@
 - [x] Stage the Copper Reach introduction, reverse shots, commissioning offer, captain’s exit and route chart on desktop and portrait screens.
 - [ ] Animate character movement and speech between the canteen’s dialogue poses.
 - [x] Fly an independent pilot through the 7,000-credit gain, hear Kade’s summons in space and land on Hearth for the casualty report.
+- [x] Time Kade’s summons from rank-seven flight and put the Hearth waypoint on the HUD when the call finishes. Verify a mid-call save and an open contract slot.
+- [ ] Restore the written 7,000-credit apron offer, decline, reoffer and acceptance scenes before Kez appears. Preserve the separate Greyhaven payment.
 - [ ] Compare both apron dialogue branches and the escape flight under human steering to the recorded departure.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.

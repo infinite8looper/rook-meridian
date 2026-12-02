@@ -2340,10 +2340,28 @@ test('Pale Reach grants rank six and the rank-seven invitation leaves independen
  const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.system='California';p.port='Willard Research Station';spawnLocal();
  stationPage('dispatch');const locked=pilotRank()===6&&ui.innerHTML.includes('pilot rank 7');
  startMission('story',3);const stayed=!p.mission&&!p.departureInvited;
- p.credits=rankThresholds[6];radio=null;sendDepartureInvitation();sendDepartureInvitation();
- startMission('story',3);const independent=!p.mission&&p.departureCourse&&routeEnd==='New York'&&p.port==='Willard Research Station';
+ p.credits=rankThresholds[6];pilotRank();enterFlight();radio=null;
+ updateDepartureInvitation(6.9);const quiet=!p.departureInvited;
+ updateDepartureInvitation(.11);const heard=p.departureInvited&&!p.departureCourse&&radio.speaker==='Kade';
+ updateRadio(20);updateDepartureInvitation(.1);const independent=!p.mission&&p.departureCourse&&routeEnd==='New York'&&obj()?.destination==='New York';
+ p.port='Willard Research Station';stationPage('dispatch');
  const job=jobs()[0];p.rep[job.employer]=50;startMission('job',0,job);`);
- assert.ok(run("locked&&stayed&&independent&&p.mission.source==='job'"));
+ assert.ok(run("locked&&stayed&&quiet&&heard&&independent&&p.mission.source==='job'"));
+ assert.equal(run("p.log.filter(s=>s.includes('Private dispatch · Kade asked')).length"),1);
+});
+
+test('Kade waits for free airtime and restores the Hearth course after a mid-call save',()=>{
+ const run=game(true);run(`const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)??null;
+ p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,system:'New York',port:null});spawnLocal();enterFlight();
+ let speaking=false;AudioDeck.isSpeaking=()=>speaking;AudioDeck.speak=()=>{speaking=true};
+ radio={speaker:'Port control',time:2};updateDepartureInvitation(7);const queued=!p.departureInvited;
+ updateRadio(2);updateDepartureInvitation(.1);const talking=radio.speaker==='Kade'&&!p.departureCourse;
+ save();radio=null;speaking=false;startPilot('classic');updateDepartureInvitation(.1);
+ const replay=radio.speaker==='Kade'&&speaking&&!p.departureCourse;
+ updateRadio(25);updateDepartureInvitation(.1);const held=!p.departureCourse;
+ speaking=false;updateDepartureInvitation(.1);const plotted=p.departureCourse&&obj()?.name==='Manhattan';
+ save();startPilot('classic');updateDepartureInvitation(10);`);
+ assert.ok(run("queued&&talking&&replay&&held&&plotted&&obj()?.name==='Manhattan'&&!p.mission"));
  assert.equal(run("p.log.filter(s=>s.includes('Private dispatch · Kade asked')).length"),1);
 });
 

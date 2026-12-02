@@ -295,8 +295,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  }
  if(d.steps[0]?.briefing==='departure'&&waitingForDeparture()){notify('Independent flight · next dispatch at pilot rank 7.');return false}
  if(d.steps[0]?.briefing==='departure'&&(p.system!=='New York'||p.port!=='Manhattan')){
-  p.departureInvited=true;p.departureCourse=true;routeEnd=p.system==='New York'?null:'New York';
-  const destination=routeTarget()||laneRoutePort('Manhattan');if(destination)focusId=objectiveId=destination.id;
+  p.departureInvited=true;delete p.departureWait;plotDepartureCourse();
   log('Course plotted · Kade is waiting on the Hearth apron.');notify('Kade will meet you on Hearth.');save();return;
  }
  if(d.steps[0]?.briefing==='wager'&&!atWager()){plotWagerCourse();return}
@@ -718,6 +717,7 @@ function updateFlight(dt){
  const firePressed=mouse.firePressed;mouse.firePressed=false;
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}
  updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
+ updateDepartureInvitation(dt);
  if((flightBroadcastName()&&!departureCameraActive())||wagerIsRunning()&&wagerState().phase==='countdown'){flight.vel=V.mul(flight.vel,Math.exp(-3*dt));flight.pos=V.add(flight.pos,V.mul(flight.vel,dt));flight.speed=V.len(flight.vel);updateLocalWorld(dt);return}
  updateLaneRepairs();if(!transit&&flight.localCourse?.nextLane&&(!getE(flight.localCourse.nextLane)||laneOffline(getE(flight.localCourse.nextLane))))advanceLocalCourse();const transitWorld=world;if(updateTransit(dt)){if(world===transitWorld&&mode==='flight'){flight.missileCD=Math.max(0,flight.missileCD-dt);flight.fireCD=Math.max(0,flight.fireCD-dt);flight.energy=clamp(flight.energy+dt*(13+4*p.up.reactor),0,100);updateShieldRecovery(dt);updateLocalWorld(dt);if(transit?.lane&&laneOffline(transit.e))releaseDisruptedLane();updateEnvironment(dt);updateDiscoveries();}return}ambient(dt);
  if(warp){warp.age+=dt;if(warp.age>=warp.dur){const w=warp;warp=null;if(w.to)arrive(w.to);else{flight.pos=V.add(w.lane,[0,20,110]);flight.auto=null;flight.cam=null;flight.vel=[0,0,0];save()}}return}
@@ -780,7 +780,7 @@ function updateFlight(dt){
  for(const code of keys){const mount=triggerNumber(code);if(mount!==null)firePrimary(mount)}
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
- if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();sendDepartureInvitation();contactFromWayfarer();sendWagerInvitation();sendYardInvitation();save()}
+ if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();sendWagerInvitation();sendYardInvitation();save()}
 }
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.

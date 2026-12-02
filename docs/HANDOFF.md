@@ -14,7 +14,9 @@ A starter Waylark continued through independent flight. The pilot recovered the 
 
 The Copper Reach meeting now has seven camera setups. Kade calls Rook from the window, introduces him to Strider, gives her testimony and stays at the table after the captain rises to leave. Both new Kade lines are prerecorded. Four portrait compositions keep the group and its props visible on phones. The offer, Strider’s Haven story and Kade’s route chart have automatic gallery captures. A save taken at the table restores its current line. Leaving for the concourse preserves the pilot’s choice. Both replies were flown through the rescue, independent salvage sales and the next conversation on Hearth. [Canteen meeting in the original](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6010s) · [Shot list and art direction](CAMPAIGN-REBUILD.md#copper-reach-to-the-relief-of-pale-reach)
 
-Next compare the actions on the Hearth apron and the escape flight with the original. Check the two witness questions, the officer’s entrance, what Rook keeps, the route closure and the cruisers’ intervention. The canteen uses dialogue-driven stills. Character motion and lip sync remain on the presentation backlog. The full backlog remains in [TASKS.md](TASKS.md).
+Kade waits seven seconds into rank-seven flight and for a free radio channel. Finishing her message marks the gate to Meridian or the Hearth landing approach on the HUD. A saved pilot who was listening gets the call again and retains the independent contract slot.
+
+Next restore the written 7,000-credit offer and the separate decline, reoffer and acceptance scenes on the Hearth apron. Check the two witness questions, the officer’s entrance and what Rook keeps. The original pursuit includes two cruiser screens, a lane closure and the relief squadron’s intervention. Compare the distance triggers under manual steering. The canteen uses dialogue-driven stills. Character motion and lip sync remain on the presentation backlog. [Campaign comparison](CAMPAIGN-REBUILD.md) · [Full backlog](TASKS.md)
 
 ## December 2 Copper Reach shortcut
 
