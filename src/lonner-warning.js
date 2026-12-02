@@ -88,8 +88,20 @@ function warningAction(key){
 function awaitingKade(){
   return p.slot==='classic'&&p.chapter===2&&!p.willardBookmark&&!p.willardInvited&&belowDispatchRank(5);
 }
+function kadeMeeting(){
+  return ClassicStory[2].steps[p.willardBookmark?.step||0];
+}
+function plotKadeMeeting(){
+  const meeting=kadeMeeting();p.willardCourse=true;
+  routeEnd=p.system===meeting.system?null:meeting.system;
+  if(routeEnd&&!chartedPath(p.system,routeEnd).length){
+    const path=systemPath(p.system,routeEnd);
+    learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
+  }
+  const dest=routeTarget()||invitedPort();if(dest)focusId=objectiveId=dest.id;
+}
 function contactFromKade(){
   if(p.slot!=='classic'||p.chapter!==2||p.mission||p.willardInvited||p.willardBookmark||radio?.time>0||awaitingKade())return;
   p.willardInvited=true;log('Private dispatch · Kade asked me to meet her at the Hearth arrivals bar.');
-  say(ClassicStory[2].steps[0].radio,undefined,1);save();
+  plotKadeMeeting();say(ClassicStory[2].steps[0].radio,undefined,1);save();
 }

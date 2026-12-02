@@ -1,12 +1,18 @@
 # Rook Meridian handoff
 
+## December 2 independent flight and Kade’s summons
+
+At 1:05:15 in the playthrough, landing promotes the pilot to rank four. The player repairs the ship, visits the equipment and commodity dealers, and finishes an independent fight. At 1:06:21 the commander calls and the HUD marks the meeting planet. The campaign requires a gain of 5,200 credits in net worth from the post-payment baseline for rank five. Pilots can earn it by trading, salvage or a board job. The next news bulletin about Lonner belongs to the later meeting on California Minor.
+
+The completion receipt shows the promotion. Kade’s radio invitation now plots the route home. Rook can still take work before the meeting. Returning to Hearth opens Lonner’s encounter on the apron. A bookmarked meeting at the terraforming station keeps its own location and line. Next review the physical arrival, the bar exchange and the road to the terraforming station against the start of Mission Three. [Independent flight and dispatch footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3915s)
+
 ## December 2 Slate Reach clearance and custody receipt
 
 After the ten-ring ride the carrier exchanges identification and clears bay three. Ward calls out the 3 km limit and the escort bonus. Foundry dispatch then diverts him to a convoy with a disabled tug. Pilots can land on clearance or watch him leave on the reverse naval lane. Unfinished calls follow an early-arriving pilot onto the receiving deck. The officer’s route, lane entry, lane time and onward berth survive a flight save. Crossing the 3 km limit after Ward finishes the warning fails the assignment. The flight recorder restores the pilot, cargo and equipment at the lane exit.
 
 Kade explains the guard detail, the extra 800 credits, Ashby’s interview and her reassignment. The receipt releases Concord gate codes and deducts the advance from the outstanding payment. A handoff already in progress when the update ships keeps its saved lines and camera. The receipt gallery captures Kade signing the docket. The carrier approach has its own horn, strings and harp cadence.
 
-Next compare the intermission after Ashby with the reference through Kade’s summons to the research convoy. The final leg of Ward’s background route to Foundry still needs a survey of the second corridor and a witnessed docking. Track that flight and remaining campaign work in the [work tracker](TASKS.md). [Original handoff footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3826s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M02/m02.ini#L2330-L2430)
+The final leg of Ward’s background route to Foundry still needs a survey of the second corridor and a witnessed docking. Track that flight and remaining campaign work in the [work tracker](TASKS.md). [Original handoff footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=3826s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M02/m02.ini#L2330-L2430)
 
 ## December 2 Juniper retrieval and Slate Reach escort
 

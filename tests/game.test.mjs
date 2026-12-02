@@ -108,7 +108,7 @@ for(const campaign of ['classic','register'])test(campaign+' campaign completes 
  run(`takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=()=>{mode='station'};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
@@ -1830,6 +1830,24 @@ test('Lonner recalls the pilot’s question, the bartender redirects the flight,
  const free=!p.mission&&p.willardBookmark.line===3;startMission('story',2);const voiced=ui.innerHTML.includes('Meridian Wire');
  for(let i=3;i<warningDialogue('moon').length;i++)warningAction('next');`);
  assert.ok(run("stayed&&remembered&&resumed&&crossing&&quiet&&free&&voiced&&p.lonnerBulletin&&step().kind==='escort'&&p.port==='California Minor'"));
+});
+
+test('Kade’s summons marks the return across systems while keeping independent contracts available',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,rank:5,system:'Colorado',port:null});
+ spawnLocal();enterFlight();radio=null;contactFromKade();const summoned=p.willardInvited&&!p.mission&&obj()?.destination==='New York';
+ save();var stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');
+ const restored=!p.mission&&obj()?.destination==='New York';
+ const job={source:'job',def:{steps:[{kind:'dock',count:1}],reward:350,title:'Tail escort'},step:0,n:0,system:p.system};
+ p.mission=JSON.parse(JSON.stringify(job));routeEnd=null;abandonContract();const afterAbandon=routeEnd==='New York'&&obj()?.destination==='New York';
+ p.mission=JSON.parse(JSON.stringify(job));routeEnd=null;failContract('Left the patrol');const afterFail=routeEnd==='New York';
+ p.mission=JSON.parse(JSON.stringify(job));routeEnd=null;progressStage();const afterPay=routeEnd==='New York'&&obj()?.destination==='New York';
+ arrive('New York');const marker=obj()===laneRoutePort('Manhattan');
+ dockAt(receivingShip());startMission('story',2);const independent=!p.mission&&p.willardCourse;
+ launch();if(mode==='approach')finishApproach();dockAt(laneRoutePort('Manhattan'));
+ `);
+ assert.ok(run('summoned&&restored&&afterAbandon&&afterFail&&afterPay&&marker&&independent&&atWillardMeeting()&&!p.willardCourse'));
+ assert.ok(run("ui.innerHTML.includes(warningRooms.apron[0][1])"));
 });
 
 test('Sunward interception restores surviving ships and resolves through tracking missiles',()=>{
