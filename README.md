@@ -1,6 +1,6 @@
 # Rook Meridian
 
-A single-player spaceflight, trading, and combat game for the browser, inspired by Freelancer. Fly with mouse and keyboard, a gamepad, or touch and tilt. Dock at ports, trade cargo, refit your ship, and follow two campaigns or take independent contracts.
+A single-player spaceflight, trading, and combat game for the browser, based on Digital Anvil’s 2003 game [Freelancer](https://www.mobygames.com/game/8565/freelancer/). Fly with mouse and keyboard, a gamepad, or touch and tilt. Dock at ports, trade cargo, refit your ship, and follow two campaigns or take independent contracts.
 
 Created by [infinite8looper studios](https://infinite8looper.github.io/). Rook Meridian is open source under the [MIT license](LICENSE). The [contributing guide](CONTRIBUTING.md) includes example prompts for designing materials, ships, missions, and locations.
 
