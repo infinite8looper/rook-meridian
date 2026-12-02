@@ -2,6 +2,10 @@
   "name": "rook-meridian",
   "version": "0.2.0",
   "private": true,
+  "author": {
+    "name": "infinite8looper studios",
+    "url": "https://infinite8looper.github.io/"
+  },
   "description": "A browser spaceflight, trading and combat game",
   "scripts": {
     "test": "node --test tests/*.test.mjs",

@@ -3900,3 +3900,52 @@ test('a surviving escort can tow the original evidence, lose it under fire, or d
   }
  }
 });
+
+function openDisposal(run,variant){
+ run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Contraband destruction'&&j.steps[0].variant===${variant});
+ startMission('job',0,offer);finishApproach();if(offer.system!==p.system)arrive(offer.system);
+ const s=p.mission.disposal,initial=obj(),contracts=p.contracts;
+ flight.pos=s.sites[0].slice();updateDisposal(.1);updateDisposal(20);
+ flight.pos=s.sites[1].slice();updateDisposal(80);
+ if(s.trace!==20||s.phase!=='hold')throw Error('Trace advanced outside relay coverage');
+ buildStage(false);flight.pos=s.sites[0].slice();updateDisposal(44);
+ const picket=disposalShip('picket0');if(picket.dead||s.phase!=='intercept')throw Error('Missing lookout');
+ flight.pos=s.sites[1].slice();updateDisposal(.1);const carrier=disposalShip('carrier');
+ function shootHull(e){hurt(e,1e6,1e6,'laser')}
+ function inspect(e){focusId=e.id;flight.pos=V.add(e.pos,[0,20,0]);scanTarget()}
+ function shootCase(e){const axis=[0,0,1],start=V.sub(e.pos,[0,0,12]);fireBeam(start,axis,{range:24,damage:100,beamLife:.3,beamWidth:.1,color:'#fff'},0)}
+ `);
+}
+test('relay sweep unlocks a second site, then ship and physical freight must be destroyed separately',()=>{
+ const run=game();openDisposal(run,0);
+ assert.equal(run('offer.system'),run('origin'));assert.ok(run('dist(...s.sites)')>8000);
+ run("inspect(carrier)");assert.equal(run('carrier.scanReport.cargo[disposalFreight[0]]'),1);
+ run('shootHull(carrier);const cache=obj(),pay=p.credits;flight.pos=cache.pos.slice();collect(true)');
+ assert.equal(run('p.contracts'),run('contracts'));assert.equal(run('cache.dead'),undefined);
+ run('updateDisposal(.75);damageDisposalCase(cache,9,true);rememberDisposal();const old=cache.pos.slice();buildStage(false);const loose=obj()');
+ assert.ok(run('loose.health===23&&dist(loose.pos,old)<.001&&!disposalShip("carrier")'));
+ run('shootCase(loose)');assert.ok(run('p.contracts===contracts+1&&p.credits===pay+offer.reward&&mode==="flight"'));
+ assert.ok(run('world.some(e=>e.name==="Relay lookout"&&!e.dead&&isHostile(e)&&!e.mission)'));
+});
+test('clinic seals govern recovery and destroying a verified carton fails the order',()=>{
+ for(const breakSeal of [false,true]){
+  const run=game();openDisposal(run,1);run(`shootHull(carrier);
+  const real=disposalLoose().find(e=>s.cases[e.disposalCase].protected),fake=disposalLoose().find(e=>e!==real);
+  const inventory=p.cargo.Pharmaceuticals||0;flight.pos=real.pos.slice();interact(real);if(real.dead)throw Error('Unscanned carton recovered');
+  inspect(real);damageDisposalCase(real,50,false);if(real.dead)throw Error('Escort fire lost the clinic carton');`);
+  if(breakSeal){run('shootCase(real)');assert.ok(run('!p.mission&&p.contracts===contracts'));continue}
+  run('interact(real);buildStage(false);const carton=obj();inspect(carton);const b={age:0,ttl:1,who:"player",damage:50,vel:[0,0,100],col:"#fff"};const hit=projectileImpact(b,V.sub(carton.pos,[0,0,9]),V.add(carton.pos,[0,0,9]));applyProjectileImpact(b,hit)');
+  assert.ok(run('p.cargo.Pharmaceuticals===inventory+1&&!p.mission&&p.contracts===contracts+1'));
+ }
+});
+test('archive tractor preserves position through rebuild and follows the ship holding the archive',()=>{
+ for(const interrupt of [null,'carrier','runner']){
+  const run=game();openDisposal(run,2);
+  run(`let r=disposalShip('runner');for(let i=0;i<800&&s.handover<4;i++)moveDisposalShip(r,.05);const at=disposalLoadPoint();buildStage(false);r=disposalShip('runner')`);
+  assert.ok(run('s.handover>=4&&dist(at,disposalLoadPoint())<.001'));
+  if(interrupt){run(`shootHull(disposalShip("${interrupt}"));`);assert.ok(run('dist(obj().pos,at)<7'))}
+  else{run("for(let i=0;i<200&&s.owner==='carrier';i++)moveDisposalShip(r,.05);shootHull(disposalShip('carrier'));");assert.ok(run('s.owner==="runner"&&s.phase==="carrier"&&obj()===r'));run('shootHull(r)')}
+  run('const archive=obj();shootCase(archive)');assert.ok(run('!p.mission&&p.contracts===contracts+1'));
+ }
+});

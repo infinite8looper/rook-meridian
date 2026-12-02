@@ -23393,6 +23393,125 @@
     "scene": "board-warrant"
   },
   {
+    "key": "Lane control\nThe carrier ran dark. Keep those fighters busy near the relay. I need a full sweep to trace the ship.",
+    "line": "The carrier ran dark. Keep those fighters busy near the relay. I need a full sweep to trace the ship.",
+    "speaker": "Lane control",
+    "text": "The carrier ran dark. Keep those fighters busy near the relay. I need a full sweep to trace the ship.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nI have the carrier’s position. The new coordinates are on your nav display. Those fighters can still follow you.",
+    "line": "I have the carrier’s position. The new coordinates are on your nav display. Those fighters can still follow you.",
+    "speaker": "Lane control",
+    "text": "I have the carrier’s position. The new coordinates are on your nav display. Those fighters can still follow you.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nCargo has separated. The ship was only carrying it. I need the marked freight destroyed before I can close the order.",
+    "line": "Cargo has separated. The ship was only carrying it. I need the marked freight destroyed before I can close the order.",
+    "speaker": "Lane control",
+    "text": "Cargo has separated. The ship was only carrying it. I need the marked freight destroyed before I can close the order.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nSome of those cartons came from a real pharmacy. Read the seals before you fire. Pull the genuine medicine aboard.",
+    "line": "Some of those cartons came from a real pharmacy. Read the seals before you fire. Pull the genuine medicine aboard.",
+    "speaker": "Lane control",
+    "text": "Some of those cartons came from a real pharmacy. Read the seals before you fire. Pull the genuine medicine aboard.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nThere is a second ship under the carrier. They are moving the archive across on a tractor.",
+    "line": "There is a second ship under the carrier. They are moving the archive across on a tractor.",
+    "speaker": "Lane control",
+    "text": "There is a second ship under the carrier. They are moving the archive across on a tractor.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nTransfer complete. The receiving ship has the archive. I have switched your target.",
+    "line": "Transfer complete. The receiving ship has the archive. I have switched your target.",
+    "speaker": "Lane control",
+    "text": "Transfer complete. The receiving ship has the archive. I have switched your target.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
+    "key": "Lane control\nDestruction confirmed. Your payment is through. Watch your tail on the way home.",
+    "line": "Destruction confirmed. Your payment is through. Watch your tail on the way home.",
+    "speaker": "Lane control",
+    "text": "Destruction confirmed. Your payment is through. Watch your tail on the way home.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "board-disposal"
+  },
+  {
     "key": "Lane control\nFirst get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
     "line": "First get me the freight log. The ship lost her drives, but the register runs on a separate cell.",
     "speaker": "Lane control",

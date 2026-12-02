@@ -42,8 +42,9 @@ function observeContact(e,source,system=p.system){
  if(e.strikeCore){
   return recordObservation('installation',[system,e.name],e.name,source,{variant:e.variant,result:e.resultText},system);
  }
- if(e.warrantDrum||e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.rescuePod||e.prisoner){
-  const name=e.name.split(' · seal ')[0],shape=e.warrantDrum?'drum':e.surveyRecorder?'timing':e.rescuePod||e.prisoner?'pod':'case';
+ if(e.disposalCase!==undefined&&p.mission?.disposal?.cases[e.disposalCase]?.medical&&!p.mission.disposal.cases[e.disposalCase].read)return false;
+ if(e.disposalCase!==undefined||e.warrantDrum||e.strikeEvidence||e.courierPacket||e.recoveryCase!==undefined||e.surveyRecorder||e.rescuePod||e.prisoner){
+  const name=e.name.split(' · seal ')[0],shape=e.disposalCase!==undefined?'disposal':e.warrantDrum?'drum':e.surveyRecorder?'timing':e.rescuePod||e.prisoner?'pod':'case';
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
@@ -84,7 +85,7 @@ function notebookReconcile(){
 function notebookNote(e){
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
- if(e.type==='consignment')return e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
+ if(e.type==='consignment')return e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
  const item=wares(e.type)?.[e.id];
  if(e.type==='ship'){
   if(e.scan)return 'I got a clean read on '+e.scan.name+' in '+e.scan.system+'. The scanner picked out '+e.scan.weapon+'. I copied the manifest before the contact slipped astern: '+e.scan.cargo+'.';
@@ -128,7 +129,7 @@ function notebookModel(e,r){
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
- else if(e.type==='consignment')mesh=e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
+ else if(e.type==='consignment')mesh=e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);

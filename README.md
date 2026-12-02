@@ -101,6 +101,14 @@ The **Combat** page lets a touch pilot hold the gun bank on a selected contact, 
 
 ![The touch combat console firing the gun bank on Gannet 1 during the Dead reckoning bounty](docs/screenshots/bounty-touch-combat.webp)
 
+## Contraband destruction
+
+At rank three, look for **Burn the cache**, **Contraband purge**, or **Evidence disposal** on a station’s job board. Fly to the last relay contact and cover the sweep. After 64 seconds in range, Dispatch transmits the carrier’s coordinates. You can leave the lookouts behind and follow the new course. Destroying the carrier releases its cargo. The payment arrives in flight when you finish the cargo order, and any surviving escorts can still engage you.
+
+The pharmacy run carries two nearly identical cartons. Scan their seals within 700 m, tractor the genuine medicine into one free cargo unit, and destroy the counterfeit. On the archive run, watch the transfer ship’s tractor. If it completes the handover, follow the archive to its new carrier. Shooting either ship during the transfer drops the spindle where the beam broke.
+
+![A cockpit view of the witness archive crossing between two freighters under tractor power](docs/screenshots/disposal-transfer.webp)
+
 ## Warrant contracts
 
 At pilot rank six, Dispatch can issue a warrant for a named commander in a neighboring system. Plot the warrant course from **Controls → Nav**. A ferry purser, a repair tender or a packet relay holds the drive registration. Use **Hail** for the purser and **Scan** for the other two. The pilot log keeps the registration and the results of your close scans.
@@ -212,7 +220,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,390 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
+- 1,405 prerecorded Qwen3 dialogue clips across 50 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 

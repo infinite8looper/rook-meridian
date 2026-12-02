@@ -96,6 +96,11 @@ for(const [speaker,line] of warrantLines){
  add(line,speaker);
  lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='board-warrant';
 }
+const disposalLines=vm.runInNewContext(fs.readFileSync('src/board-disposal.js','utf8')+'\nObject.values(disposalTalk)');
+for(const line of disposalLines){
+ add(line,'Lane control');
+ lines.find(entry=>entry.key===VoiceBank.key(line,'Lane control')).scene='board-disposal';
+}
 const recoveryLines=vm.runInNewContext(fs.readFileSync('src/freight-recovery.js','utf8')+'\nObject.values(recoveryRadio)');
 for(const line of recoveryLines){
  add(line,'Lane control');

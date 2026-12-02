@@ -140,6 +140,10 @@ function sensorAction(e,d){
   const action=warrantCases[step().variant].action;
   return ['sensorcmd:'+(action==='hail'?'KeyP':'KeyO'),action==='hail'?'Hear witness':action==='scan'?'Read service log':'Read transmission',locked||d>700+e.r];
  }
+ if(e.disposalCase!==undefined){
+  const c=p.mission.disposal.cases[e.disposalCase];
+  if(!c.read||!c.protected)return ['sensorcmd:KeyO',c.medical?'Read carton seal':'Inspect freight',locked||d>700+e.r];
+ }
  if(e.warrantRole==='wing'&&p.mission?.warrant?.phase==='inspect')return ['sensorcmd:KeyO','Read drive serial',locked||!canScanShip(e)];
  if(e.strikeRole==='support'&&p.mission?.strike?.variant===0&&!p.mission.strike.cleared)return ['sensorcmd:KeyP','Call shift launch',locked||d>700];
  if(e.strikeCore&&e.variant===1&&p.mission?.strike?.phase==='clearance'&&!p.mission.strike.cleared)return ['sensorcmd:KeyO','Designate depot',locked||d>550];

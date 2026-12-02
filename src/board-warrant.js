@@ -39,7 +39,6 @@ function warrantState(st){
 }
 function warrantInDanger(){return ['inspect','engage','escape','drum'].includes(p?.mission?.warrant?.phase)&&step()?.kind==='boardWarrant'}
 function warrantActor(role){return world.find(e=>!e.dead&&e.warrantRole===role)}
-function warrantObjective(e){if(e){objectiveId=focusId=e.id;flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0}return e}
 function warrantCommandHull(variant){
  const fleet=localProfile.hostileModels.filter(i=>U.ships[i]);
  const rating=i=>{const h=U.ships[i];return variant===1?h.speed+h.turn*10:variant===2?h.hull+h.shield+35*(h.turrets||0):h.hull+14*h.mounts};
@@ -89,7 +88,7 @@ function readWarrantLead(e,action){
  if(dist(flight.pos,e.pos)>700+e.r||warp||transit){notify('Approach within 700 m');return true}
  s.phase='travel';log(detail.record+' · '+st.commander+' · '+st.serial);
  e.mission=false;delete e.warrantRole;
- warrantObjective(buildWarrant(st));warrantCall(['witness','service','relay'][st.variant]);save();return true;
+ focusContractTarget(buildWarrant(st));warrantCall(['witness','service','relay'][st.variant]);save();return true;
 }
 function scanWarrantShip(e){
  if(e.warrantRole==='lead')return readWarrantLead(e,'scan');
@@ -102,7 +101,7 @@ function scanWarrantShip(e){
   notify(e.name+' · drive '+serial+' cleared');const next=world.find(q=>q.warrantRole==='wing'&&!q.dead&&!s.scans.includes(q.warrantSlot));if(next)objectiveId=next.id;
  }else{
   s.phase='engage';for(const q of world)if(q.warrantRole==='wing'||q.warrantRole==='pickup')q.freightTruce=false;
-  e.name=st.commander;warrantObjective(e);warrantCall('marked');log(st.commander+' identified · '+serial);
+  e.name=st.commander;focusContractTarget(e);warrantCall('marked');log(st.commander+' identified · '+serial);
  }
  save();return true;
 }
@@ -111,7 +110,7 @@ function updateWarrant(dt){
  const s=p.mission.warrant;if(!s)return;
  if(s.phase==='travel'&&dist(flight.pos,s.sites[1])<=2150){
   const fix=warrantActor('sector');if(fix)fix.dead=true;
-  s.phase='inspect';warrantObjective(buildWarrant(st));save();
+  s.phase='inspect';focusContractTarget(buildWarrant(st));save();
  }else if(s.phase==='inspect'){s.holding+=dt}
  else if(s.phase==='engage'){
   s.engaged+=dt;const e=world.find(q=>!q.dead&&q.warrantRole==='wing'&&q.warrantSlot===s.marked);
@@ -165,7 +164,7 @@ function warrantLoss(e,playerCredit){
   s.noPickup=true;delete s.pickup;
   if(s.phase==='escape'){
    s.phase='engage';const lead=world.find(q=>q.warrantRole==='wing'&&q.warrantSlot===s.marked&&!q.dead);
-   if(lead){lead.fleeing=false;lead.cruise=false;lead.cruiseCharge=0;warrantObjective(lead)}
+   if(lead){lead.fleeing=false;lead.cruise=false;lead.cruiseCharge=0;focusContractTarget(lead)}
   }
   notify('Pickup lost · command flight stranded');save();return true;
  }
@@ -180,7 +179,7 @@ function warrantLoss(e,playerCredit){
   s.phase='drum';s.drumAt=e.pos.slice();
   const survivor=world.filter(q=>!q.dead&&q.warrantRole==='wing').sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
   s.haulSlot=survivor?.warrantSlot??null;s.tow=0;
-  warrantObjective(spawnWarrantDrum(s));warrantCall('drum');log('Recall dispatch drum ejected · recover the original');save();
+  focusContractTarget(spawnWarrantDrum(s));warrantCall('drum');log('Recall dispatch drum ejected · recover the original');save();
  }else{releaseWarrantWing();progressStage();warrantCall('clear')}
  return true;
 }

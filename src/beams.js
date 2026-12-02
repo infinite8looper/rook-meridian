@@ -65,7 +65,8 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
  if(hit&&strikeImpact(hit,spec.damage))return;
- if(hit?.warrantDrum)damageWarrantDrum(hit,spec.damage);
+ if(hit?.disposalCase!==undefined)damageDisposalCase(hit,spec.damage,true);
+ else if(hit?.warrantDrum)damageWarrantDrum(hit,spec.damage);
  else if(hit?.courierPacket)damageCourierPacket(hit,spec.damage);
  else if(hit?.recoveryCase!==undefined)damageRecoveryCase(hit,spec.damage);
  if(hit?.surveySite||hit?.surveyRecorder)damageSurveyHardware(hit,spec.damage);
