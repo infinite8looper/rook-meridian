@@ -22271,6 +22271,112 @@
     }
   },
   {
+    "key": "Alder\nThere she is. I can make out the collars on the rock.",
+    "line": "There she is. I can make out the collars on the rock.",
+    "speaker": "Alder",
+    "text": "There she is. I can make out the collars on the rock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Alder",
+      "slot": 63345638,
+      "direction": "A woman in her fifties, dry low alto, quick familiar English, slight coastal lilt. A working captain checking on people she knows. Speak to someone across the table."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Lane control\nIncoming freight and escort, this is Pale Reach. Identify your flight.",
+    "line": "Incoming freight and escort, this is Pale Reach. Identify your flight.",
+    "speaker": "Lane control",
+    "text": "Incoming freight and escort, this is Pale Reach. Identify your flight.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nCommander Kade, Concord Security. I have the research shipment under seal. Alder has the transfer numbers.",
+    "line": "Commander Kade, Concord Security. I have the research shipment under seal. Alder has the transfer numbers.",
+    "speaker": "Kade",
+    "text": "Commander Kade, Concord Security. I have the research shipment under seal. Alder has the transfer numbers.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nRook, I need a private line to headquarters. Somebody knew exactly which buoy those ships would pass. I want to know who signed out the route.",
+    "line": "Rook, I need a private line to headquarters. Somebody knew exactly which buoy those ships would pass. I want to know who signed out the route.",
+    "speaker": "Kade",
+    "text": "Rook, I need a private line to headquarters. Somebody knew exactly which buoy those ships would pass. I want to know who signed out the route.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nRook, put in for repairs. I can see the scoring on your hull from here. I’ll call when we’re ready to lift.",
+    "line": "Rook, put in for repairs. I can see the scoring on your hull from here. I’ll call when we’re ready to lift.",
+    "speaker": "Kade",
+    "text": "Rook, put in for repairs. I can see the scoring on your hull from here. I’ll call when we’re ready to lift.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
+    "key": "Kade\nTake a look at the station outfitter while I make that call. We’ll be back in the air soon.",
+    "line": "Take a look at the station outfitter while I make that call. We’ll be back in the air soon.",
+    "speaker": "Kade",
+    "text": "Take a look at the station outfitter while I make that call. We’ll be back in the air soon.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    },
+    "scene": "sable-passage"
+  },
+  {
     "key": "Kade\nRook, come back to the transports. Keep Alder’s marker inside your escort radius.",
     "line": "Rook, come back to the transports. Keep Alder’s marker inside your escort radius.",
     "speaker": "Kade",

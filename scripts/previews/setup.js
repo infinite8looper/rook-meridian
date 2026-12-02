@@ -15,7 +15,30 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='sableConvoy'){
+ if(scene.kind==='passageReceipt'){
+  mission(2,'kind','returnPatrol');Object.assign(p,{port:'Willard Research Station',passageArrival:'both',passageScanned:true,borderSurvey:1,copperSurvey:1});
+  spawnLocal();stationPage('bar');passageDeskAction('read');passageDeskAction('continue');
+  if(passageDeskKey()!=='proof'||!ui.innerText.includes('optical chips'))throw Error('Missing countersigned freight receipt');
+  paint=()=>{};
+ }else if(scene.kind==='palePatrol'){
+  mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:null});p.mission.willardRevision=6;spawnLocal();enterFlight();
+  const s=passageState();Object.assign(s,{phase:'travel',mark:6,entrance:true,convoyOrders:true,relief:true,mineGone:true,thanked:true});buildStage(false);
+  const lab=defenseStation(),lead=passageShip('lead'),out=V.unit(V.sub(passageMark(5).pos,lab.pos));
+  lead.pos=V.add(lab.pos,V.mul(out,3490));const axis=V.unit(V.sub(passagePoint(-11906,0,49992),lead.pos));
+  lead.yaw=Math.atan2(axis[0],axis[2]);lead.pitch=Math.asin(axis[1]);const basis=V.basis(lead.yaw,lead.pitch);
+  for(const [role,slot] of Object.entries(passageWingSlots))passageShip(role).pos=mountToWorld(slot,lead.pos,basis,1);
+  for(let i=0;i<500&&s.stationAir!=='identify';i++){
+   flight.pos=mountToWorld([-65,40,-95],lead.pos,basis,1);
+   for(const e of world.filter(q=>q.passageRole))movePassageShip(e,.05);
+   updateRadio(.05);updatePassage(.05);
+  }
+  const patrol=passageShip('station0');
+  if(s.stationAir!=='identify'||!patrol)throw Error('Station patrol missed the convoy');
+  const toward=V.unit(V.sub(lab.pos,patrol.pos)),view=V.basis(Math.atan2(toward[0],toward[2]),Math.asin(toward[1]));
+  flight.pos=mountToWorld([-9,8,-50],patrol.pos,view,1);pointShip(V.unit(V.sub(V.add(patrol.pos,[0,-4,0]),flight.pos)));
+  flight.view='cockpit';focusId=patrol.id;objectiveId=lab.id;flight.vel=V.mul(toward,80);flight.speed=80;
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='sableConvoy'){
   mission(2,'barrera',true);Object.assign(p,{borderSurvey:1,copperSurvey:1,port:null});p.mission.willardRevision=6;spawnLocal();enterFlight();
   Object.assign(passageState(),{phase:'travel',convoyOrders:true,entrance:true,mark:4});buildStage(false);
   const lead=passageShip('lead'),axis=V.unit(V.sub(passagePoint(-34010,-200,62219),passageMark(3).pos));

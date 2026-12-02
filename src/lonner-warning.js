@@ -239,7 +239,12 @@ function rememberCopperRide(){
  else delete m.copperRide;
 }
 function resumeCopperRide(){
+ if(step()?.convoyStop&&p.mission.passage?.resumeDock){maneuver('dock',defenseStation());return}
  const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m)return;
+ if(surveyedBorder()&&m.passage?.pendingBerth){
+  if(m.passage.phase==='travel'&&m.passage.approachCall)maneuver('formation',passageShip('lead'));
+  flight.berthQueued=true;return;
+ }
  const r=m.copperRide,c=m.copperCourse;
  const dest=c?.system===p.system&&world.find(e=>e.name===c.name);
  const entry=r?.system===p.system&&(r.gate?laneRoutePort('gate:'+r.gate):gridRing(r.ring));

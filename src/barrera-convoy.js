@@ -1,6 +1,12 @@
 'use strict';
 
 const barreraRadio={
+ landfall:['Alder','There she is. I can make out the collars on the rock.'],
+ challenge:['Lane control','Incoming freight and escort, this is Pale Reach. Identify your flight.'],
+ identify:['Kade','Commander Kade, Concord Security. I have the research shipment under seal. Alder has the transfer numbers.'],
+ farewell:['Kade','Rook, I need a private line to headquarters. Somebody knew exactly which buoy those ships would pass. I want to know who signed out the route.'],
+ repair:['Kade','Rook, put in for repairs. I can see the scoring on your hull from here. I’ll call when we’re ready to lift.'],
+ outfit:['Kade','Take a look at the station outfitter while I make that call. We’ll be back in the air soon.'],
  distance:['Kade','Rook, come back to the transports. Keep Alder’s marker inside your escort radius.'],
  entrance:['Alder','That little lamp is where the border pilots turn back. Sign us in, Rook. From here on we keep each other in sight.'],
  ice:['Kade','The ice will take your long-range picture. Keep Alder’s stern light in the glass.'],
@@ -55,6 +61,8 @@ const passageMarks=[
 const borderRings=[[2180,37775],[-4740,40253],[-11785,42826],[-18830,45399],[-25875,47971],[-32920,50544],[-39965,53117],[-47010,55689],[-54055,58262],[-60881,60741]];
 const passageSurvey=[[-58875,-35,63567],[-49523,-150,69520],[-44513,-150,67197],[-39078,-150,64701],[-29654,-150,59680],[-22314,-150,55901]];
 const convoyBuoys=['Carrier rendezvous','Passage entrance','First buoy','Second buoy','Third buoy','Fourth buoy'];
+// Recorded line lengths also pace subtitles when voice playback is muted.
+const stationCallSeconds={landfall:3.68,challenge:4.08,identify:7.52,hold:5.36,farewell:8.24,open:4.8,repair:6.08,outfit:4.4,both:5.04,solo:3.68};
 const passageRaiderFixes=[[-30641,62148],[-30740,60896],[-31286,59958],[-32080,59749],[-32824,59593],[-31299,65165],[-31350,65165],[-31400,65165]];
 const passageWingSlots={wing:[50,-50,0],kade:[-25,50,100],linden0:[75,50,100],linden1:[-75,50,75],linden2:[125,50,75]};
 function passagePoint(x,y,z){return V.add(copperSurveyPoint(x,z),[0,y,0])}
@@ -91,8 +99,17 @@ function borderBriefingBody(){
  return '<article class="leftcard section border-brief"><span class="eyebrow">Concord Security · Mission briefing</span><h2>Research convoy</h2><svg viewBox="0 0 520 260" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach"><g fill="#b8eade">'+line+freight+rings.map(e=>dot(e)).join('')+[moon,border,convoy,lab].map(e=>dot(e,5)).join('')+'</g><g fill="#eef8f5" font-size="12">'+label(moon,DisplayNames.text(moon.name),0,-12,'end')+label(border,DisplayNames.text(border.name),-15,-27)+label(lab,DisplayNames.text(lab.name),12,4)+label(convoy,'Carrier rendezvous',0,39)+'</g></svg><p>Join Kade above Copper Reach. Couple to ring 42 and ride all ten rings to border control. Pick up Alder and Iona beyond ring 51, then escort their artifact shipments to Pale Reach.</p><div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
- if(!surveyedBorder()||!['border','clearance'].includes(passageState().phase))return false;
- const s=passageState();if(s.phase==='clearance'){notify('Border control is clearing the convoy');return true}
+ if(step()?.convoyStop&&p.mission.passage?.stationOrders){
+  if(e===defenseStation())return false;
+  notify('Docking clearance is for Pale Reach Station');return true;
+ }
+ if(!surveyedBorder())return false;
+ const s=passageState();
+ if(s.phase!=='border'&&s.phase!=='clearance'){
+  if(!(s.convoyOrders||s.phase==='meet')||e===defenseStation())return false;
+  notify('Assigned to the research convoy · remain with the carriers');return true;
+ }
+ if(s.phase==='clearance'){notify('Border control is clearing the convoy');return true}
  if(e===borderEntry()||s.boarded&&e.laneRoute===passageRoute&&e.throughRelay&&coupledExit(e,V.sub(e.pos,flight.pos))===getE(borderEntry().mate))return false;
  flight.auto=null;flight.autoMode=null;flight.localCourse=null;notify('Escort clearance · use the marked border lane');return true;
 }
@@ -122,6 +139,7 @@ function passageTarget(){
   return entry.find(e=>dist(e.pos,border.pos)<dist(flight.pos,border.pos)+350&&dist(e.pos,border.pos)>650)||border;
  }
  if(s.phase==='fight')return world.find(e=>e.passageFoe&&!e.dead)||lead;
+ if(s.stationOrders&&s.approachCall)return laneRoutePort('Willard Research Station');
  return lead;
 }
 function passageOrders(){
@@ -132,6 +150,7 @@ function passageOrders(){
  if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Close to 2.5 km of Alder · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
  if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km from the lead transport · limit '+(s.phase==='fight'?'1.5':'1.2')+' km'];
  if(s.phase==='fight'&&lead)return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · R selects a hostile'];
+ if(s.stationOrders&&s.approachCall)return s.phase==='hold'?['Stand by for landing clearance.','Keep the station channel open.']:['Proceed to Pale Reach Station.','Close to 1.5 km while Kade identifies the convoy.'];
  if(s.phase==='hold')return ['Hold outside the research station.','Wait for the freight collars to reopen.'];
  return ['Escort Alder through Sable Passage.',(s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach')+' · select Alder and press F4 to follow'];
 }
@@ -143,6 +162,7 @@ function passageActor(role,name,model,pos,hull,options={}){
  const carrier=role==='lead'||role==='wing',foe=role.startsWith('raider');
  const e=foe?makeEnemy(pos,true,options.passSlot,{enemyName:name,model}):add('traffic',name,pos,{mission:true,scale:carrier?(role==='lead'?19:16):3,r:carrier?39:7});
  Object.assign(e,{passageRole:role,model,maxHealth:hull,health:hull,shield:carrier?120:45,passageFoe:foe,
+  vesselClass:carrier?'Research transport':foe?'Passage raider':role.startsWith('station')?'Station patrol':role==='kade'?'Security escort':'Naval escort',
   faction:foe?'Liberty Rogues':carrier?'Universal Shipping':'Liberty Navy',yaw:1.4,...options,...s.poses[role]});
  return e;
 }
@@ -160,6 +180,14 @@ function buildPassage(){
   if(entry&&exit)kade.npcLane={...s.kadeRide,entry:entry.id,exit:exit.id};
  }
  if(s.convoyOrders){
+  if(s.phase==='travel'&&s.mark>=5&&!s.approachCall)s.stationOrders=true;
+  if(s.stationOrders){
+   const origin=passagePoint(-10599,0,49370);
+   for(const [i,offset] of [[0,[0,0,0]],[1,[-45,0,14]],[2,[45,0,14]]])
+    passageActor('station'+i,'Pale Reach patrol '+['Lead','Two','Three'][i],5,V.add(origin,offset),200,{gunIndex:4,passSlot:i});
+   buildStationGuard();
+   restorePassageRadio(s);
+  }
   if(s.phase==='fight')passageRaiderFixes.forEach(([x,z],i)=>passageActor('raider'+i,'Passage raider '+(i+1),i%2?27:28,copperSurveyPoint(x,z),i===0||i===5?90:65,{passSlot:i}));
   if(s.relief){
    const origin=copperSurveyPoint(-33916,59801);
@@ -175,12 +203,33 @@ function buildPassage(){
  return passageTarget();
 }
 function savePassage(){
+ if(step()?.convoyStop&&p.mission.passage?.stationOrders&&!p.port&&flight.paleTrafficLoaded){
+  const s=p.mission.passage,port=defenseStation();
+  s.berthShips=world.filter(e=>e.paleArrivalRole&&!e.dead&&(e.routeDestination===port.id||e.npcPort?.port===port.id)).map(e=>{
+   const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole}=e;
+   return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,...escortShipPose(e),berth:escortPortVisit(e)};
+  });
+  s.resumeDock=flight.auto===port.id&&flight.autoMode==='dock'||flight.portRequest?.port===port.id&&flight.portRequest.kind==='dock';
+ }
  if(!step()?.barrera||p.system!=='California'||!p.mission.passage)return;
  const s=passageState(),kade=passageShip('kade');
+ if(s.stationOrders&&flight.berthQueued!==undefined)s.pendingBerth=flight.berthQueued;
  if(surveyedBorder()&&kade){const lane=kade.npcLane;
   if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
  }
  for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield,scanned:e.scanned,scanReport:e.scanReport};
+}
+function restorePaleTraffic(s){
+ if(flight.paleTrafficLoaded||p.port||!s.berthShips)return;
+ const port=defenseStation();
+ for(const {name,berth,...pose} of s.berthShips.slice().sort((a,b)=>(a.berth?.ticket||0)-(b.berth?.ticket||0))){
+  const e=add('traffic',name,pose.pos,{...pose,routeDestination:port.id});
+  if(berth){
+   e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
+   if(berth.phase==='approach'||berth.phase==='launch')reserveShutters(port,Math.max(0,berth.duration-berth.age));
+  }
+ }
+ flight.paleTrafficLoaded=true;
 }
 function passageOpponent(e){
  const s=passageState();if(s.phase!=='fight')return null;
@@ -206,6 +255,18 @@ function movePassageShip(e,dt){
   }else followWingSlot(e,dt,[45,14,-58]);return true;
  }
  if(!lead)return true;
+ if(s.stationOrders&&e.passageRole.startsWith('station')){
+  const front=passageShip('station0'),kade=passageShip('kade');
+  if(!s.approachCall||!front||!kade){e.vel=[0,0,0];return true}
+  if(e===front){
+   const axis=V.unit(V.sub(e.pos,kade.pos));steerPatrol(e,V.add(kade.pos,V.mul(axis,200)),220,dt);
+  }else steerPatrol(e,mountToWorld([e.passSlot===1?-45:45,0,14],front.pos,V.basis(front.yaw,front.pitch),1),240,dt);
+  return true;
+ }
+ if(s.stationOrders&&s.phase==='hold'&&e.passageRole==='kade'){
+  const berth=berthFrame(laneRoutePort('Willard Research Station'));
+  steerPatrol(e,mountToWorld([-85,65,265],berth.mouth,berth.basis,1),160,dt);return true;
+ }
  if(s.convoyOrders&&e!==lead&&passageWingSlots[e.passageRole]){
   const slot=mountToWorld(passageWingSlots[e.passageRole],lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
   steerPatrol(e,slot,330,dt);return true;
@@ -214,7 +275,13 @@ function movePassageShip(e,dt){
   if(s.convoyOrders&&s.phase==='fight'&&s.mineGone&&s.age-s.mineAt<8){
    steerPatrol(e,passageMark(5).pos,65,dt);return true;
   }
-  if(s.phase!=='travel'||dist(flight.pos,lead.pos)>(s.convoyOrders&&s.mark===1?800:980)){e.vel=[0,0,0];return true}
+  if(s.phase!=='travel'||!(s.stationOrders&&s.approachCall)&&dist(flight.pos,lead.pos)>(s.convoyOrders&&s.mark===1?800:980)){e.vel=[0,0,0];return true}
+  if(s.stationOrders&&s.mark===6){
+   const point=s.innerFix?passagePoint(-10057,-31,49024):passagePoint(-11906,0,49992);
+   if(dist(e.pos,point)>500)steerPatrol(e,point,s.innerFix?80:300,dt);
+   else if(!s.innerFix){s.innerFix=true;save()}else e.vel=[0,0,0];
+   return true;
+  }
   const station=laneRoutePort('Willard Research Station'),finish=V.add(station.pos,V.mul(V.unit(V.sub(passageMark(5).pos,station.pos)),station.r+185));
   const dest=s.convoyOrders&&s.mark===4?passagePoint(-34010,-200,62219):passageMark(s.mark)?.pos||finish;
   if(steerPatrol(e,dest,surveyedBorder()?300:78,dt))s.arrived=true;
@@ -240,6 +307,7 @@ function passageLoss(e,credit){
    Object.assign(flight,{pos:s.restartPose.pos.slice(),yaw:s.restartPose.yaw,pitch:s.restartPose.pitch,roll:0,vel:[0,0,0],speed:0,throttle:0,auto:null,autoMode:null,cruise:false,charge:0});
    flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;flight.energy=100;
   }
+  if(s.stationOrders)delete p.mission.defense;
   delete p.mission.passage;if(checkpoint){Object.assign(passageState(),JSON.parse(checkpoint));passageState().checkpoint=checkpoint}
   buildStage(false);save();notify((role==='lead'?'Transport leader':'Kade’s escort')+' lost · checkpoint restored.',4500);return true;
  }
@@ -255,8 +323,17 @@ function passageLoss(e,credit){
  save();return true;
 }
 function queuePassageBerth(port){
- if(!step()?.barrera||port.name!=='Willard Research Station'||passageState().phase!=='hold')return false;
+ if(!step()?.barrera||port.name!=='Willard Research Station')return false;
+ const s=passageState();
+ if(surveyedBorder()&&s.phase!=='hold'){
+  if(s.stationOrders&&s.approachCall){
+   maneuver('formation',passageShip('lead'));flight.berthQueued=true;save();notify('Berth request queued · follow the convoy to the station');
+  }else notify('Research berth reserved · complete the escort assignment');
+  return true;
+ }
+ if(s.phase!=='hold')return false;
  flight.berthQueued=true;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+ if(s.stationOrders)save();
  notify('Berth request queued · carriers have first clearance');return true;
 }
 function recordPassageCheckpoint(s){
@@ -266,7 +343,7 @@ function recordPassageCheckpoint(s){
 }
 function updatePassageConvoy(s,lead){
  const lab=laneRoutePort('Willard Research Station'),wing=passageShip('wing');
- if(s.entrance){
+ if(s.entrance&&!s.approachCall){
   const gap=dist(flight.pos,lead.pos),limit=s.phase==='fight'?1500:1200;
   if(gap>limit&&!s.outside){s.outside=true;passageCall('distance');save()}
   else if(s.outside&&gap<limit-100){s.outside=false;s.calls=s.calls.filter(key=>key!=='distance');save()}
@@ -285,7 +362,7 @@ function updatePassageConvoy(s,lead){
    s.relief=true;buildPassage();passageCall('relief');save();
   }
   if(s.relief&&s.mineGone&&!world.some(e=>e.passageFoe&&!e.dead)){
-   s.mark=5;s.arrived=false;passageCall('clear');passagePhase('travel');
+   s.mark=5;s.arrived=false;passageCall('clear');passagePhase('travel');buildPassage();save();
   }
   return;
  }
@@ -309,6 +386,16 @@ function updatePassageConvoy(s,lead){
  }else{
   const d=dist(lead.pos,lab.pos);
   if(d<=8000&&!s.thanked){s.thanked=true;if(passageShip('linden0'))passageCall('thanks','receive');save()}
+  if(s.stationOrders){
+   if(d<=3500&&!s.approachCall){
+    s.approachCall=true;s.outside=false;s.calls=s.calls.filter(key=>key!=='distance');objectiveId=lab.id;
+    passageCall('landfall','challenge','identify','hold');save();
+   }
+   if(s.approachCall&&!s.calls.length&&!s.delay&&dist(flight.pos,lab.pos)<=1500){
+    passageCall('farewell','open');passagePhase('hold');
+   }
+   return;
+  }
   if(d<=3500&&!s.approachCall){s.approachCall=true;passageCall('exit');save()}
   if(s.arrived&&dist(flight.pos,lab.pos)<=1500){s.arrived=false;passageCall('hold');passagePhase('hold')}
   return;
@@ -329,12 +416,26 @@ function passageReminders(s,meeting){
  if(s.age>=30&&!s.reminded){s.reminded=true;passageCall(meeting?'find':'remind')}
  if(s.age>=60*(1+(s.hurryCount||0))){s.hurryCount=(s.hurryCount||0)+1;passageCall(meeting?'waiting':'hurry')}
 }
-function updatePassage(dt){
- const s=passageState(),lead=passageShip('lead');
- s.age+=dt;s.delay=Math.max(0,s.delay-dt);
+function restorePassageRadio(s){
+ if(s.stationAir&&radio?.line!==barreraRadio[s.stationAir][1]){
+  s.calls.unshift(s.stationAir);delete s.stationAir;s.delay=0;
+ }
+}
+function updatePassageRadio(s,dt){
+ s.delay=Math.max(0,s.delay-dt);
+ if(s.stationAir&&!s.delay){
+  if(AudioDeck.isSpeaking()&&radio?.line===barreraRadio[s.stationAir][1])s.delay=.12;
+  else delete s.stationAir;
+ }
  if(s.calls.length&&!s.delay&&(!(radio?.time>0)||(radio?.priority||0)<=1)){const key=s.calls.shift(),[speaker,line]=barreraRadio[key];say(line,speaker,1);
   if(s.convoyOrders&&s.phase==='fight'){if(key==='contact')s.mineReported=true;if(key==='attack')s.requestSent=true}
- s.delay=Math.max(8.5,line.length*.066+2)}
+  if(s.stationOrders&&stationCallSeconds[key]){s.stationAir=key;s.delay=stationCallSeconds[key]+.35;radio.time=s.delay}
+  else s.delay=Math.max(8.5,line.length*.066+2)}
+ if(s.landingRadio&&!s.calls.length&&!s.delay)delete s.landingRadio;
+}
+function updatePassage(dt){
+ const s=passageState(),lead=passageShip('lead');
+ s.age+=dt;updatePassageRadio(s,dt);
  if(surveyedBorder()&&s.phase==='border'){
   if(s.boarded&&!transit){objectiveId=passageTarget().id}
   if(!s.boarded)passageReminders(s,false);
@@ -377,16 +478,26 @@ function updatePassage(dt){
   if(!s.relief&&s.age>=19){s.relief=true;passageCall('relief');buildPassage();save()}
   if(s.wave===1&&(foes.length<=1||s.age>=33)){s.wave=2;buildPassage();save()}
   else if(s.wave===2&&!foes.length&&s.relief){passageCall('clear');passagePhase('travel')}
- }else if(s.phase==='hold'&&s.age>=12&&!s.calls.length&&!s.delay&&close){
-  if(!s.clearance){s.clearance=true;passageCall('open',passageShip('wing')?'both':'solo');save();return}
+ }else if(s.phase==='hold'&&!s.calls.length&&!s.delay&&(s.stationOrders||s.age>=12&&close)){
+  if(!s.clearance){
+   s.clearance=true;
+   if(s.stationOrders){s.landingRadio=true;passageCall(p.hull<.99*maxHull()?'repair':'outfit')}
+   else passageCall('open');
+   passageCall(passageShip('wing')?'both':'solo');
+   if(!s.stationOrders){save();return}
+  }
   const port=laneRoutePort('Willard Research Station');p.passageArrival=passageShip('wing')?'both':'leader';
+  const queued=flight.berthQueued,kadeAtBerth=passageShip('kade');
   for(const e of world.filter(q=>q.passageRole&&!q.dead)){
-   const carrier=e===lead||e.passageRole==='wing';if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;delete e.passageRole;e.mission=false;e.routeDestination=port.id;
-   if(carrier)startNpcPortVisit(e,port);
+   const carrier=e===lead||e.passageRole==='wing';if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;
+   if(s.stationOrders)e.paleArrivalRole=e.passageRole;
+   delete e.passageRole;e.mission=false;e.routeDestination=port.id;
+   if(carrier||s.stationOrders&&e===kadeAtBerth)startNpcPortVisit(e,port);
   }
   log(p.passageArrival==='both'?'Sable Passage · Alder and Iona delivered both artifact shipments.':'Sable Passage · Alder delivered the lead shipment. Iona’s carrier was lost.');
-  const queued=flight.berthQueued;flight.berthQueued=false;progressStage();
+  flight.paleTrafficLoaded=!!s.stationOrders;flight.berthQueued=false;progressStage();
   if(queued)maneuver('dock',port);
+  if(s.landingRadio){updatePassageRadio(s,0);save()}
  }
 }
 

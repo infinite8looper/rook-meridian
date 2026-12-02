@@ -25,7 +25,7 @@ function selectContact(id){
  for(const row of ui.querySelectorAll('.contact-returns button'))row.setAttribute('aria-pressed',String(row.dataset.action==='contact:'+id));
 }
 function contactSummary(e){
- return '<span class="eyebrow">'+esc(localLabels(e.kind))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(e.pos,flight.pos))+' from your ship.</p>'+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||['lane','planet','station'].includes(e.kind)?button(e.destination?'Use passage':'Dock','contactdock:'+e.id,'smallBtn'):'')+
  (['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -33,7 +33,7 @@ function contactSummary(e){
 function contactsPage(){
  const list=bandContacts(contactBand),e=list.find(q=>q.id===navChoice)||list[0];if(e)navChoice=e.id;
  const tabs=contactBands.map(name=>'<button type="button" data-action="contactband:'+name+'" aria-pressed="'+(name===contactBand)+'">'+name+'</button>').join('');
- const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(localLabels(c.kind))+' · '+displayDistance(dist(c.pos,flight.pos))+(objectiveId===c.id?' · objective':'')+'</span></button>').join('');
+ const rows=list.map(c=>'<button class="listitem" aria-pressed="'+(c===e)+'" data-action="contact:'+c.id+'">'+esc(c.name)+' <span class="small">'+esc(contactClass(c))+' · '+displayDistance(dist(c.pos,flight.pos))+(objectiveId===c.id?' · objective':'')+'</span></button>').join('');
  shell('Neural net / '+p.system,'Contacts','<div class="split"><div><h2>Sensor returns</h2><nav class="contact-bands" aria-label="Contact filters">'+tabs+'</nav><div class="listbox contact-returns">'+(rows||'<p>No matching returns.</p>')+'</div></div><article class="card contact-summary">'+(e?contactSummary(e):'')+'</article></div>');
 }
 function openTargetStatus(id){
@@ -64,7 +64,7 @@ function targetStatusPage(){
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within 700 m',!canScanShip(e)):'');
  const details=report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
- shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||localLabels(e.kind))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within 700 m to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
+ shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within 700 m to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
 }
 

@@ -29,13 +29,18 @@ function defenseShip(role,name,model,offset,options){
   shield:48,t0:options.passSlot*1.7,fire:2,slow:0,gunIndex:4,maxHealth:hull,faction:options.defenseFoe?'Rheinland Military':'Liberty Navy',...options,...d.ships[role]});
  return e;
 }
+function buildStationGuard(){
+ const surveyed=p.mission.passage?.stationOrders;
+ const offset=surveyed?V.sub(passagePoint(-8467,54,49192),defenseStation().pos):[-220,65,115];
+ return defenseShip('guard','CNS Bellwether · station guard',36,offset,{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+}
 function buildDefense(){
  const d=defenseState(),port=defenseStation();port.reachDamage=clamp(1-d.hull/1200,0,1);
  const {axis,side}=returnPorts(),flightState=sunwardFlight();
  // Old pilots can resume directly at the former three-fighter objective.
  for(let i=0;i<3;i++)if(!flightState.poses['cruiser'+i])flightState.poses['cruiser'+i]={pos:V.add(port.pos,V.add(V.mul(axis,420),V.mul(side,(i-1)*190)))};
  buildSunwardFlight();
- defenseShip('guard','CNS Bellwether · station guard',36,[-220,65,115],{capital:true,vesselClass:'Station guard battleship',gunIndex:reliefGunIndex(),scale:25,r:55,health:720,shield:0,passSlot:0});
+ buildStationGuard();
  if(d.phase==='inbound'||step().kind==='standDown')return port;
  for(let i=0;i<defenseSlots.fighters;i++)defenseShip('fighter'+i,'Directorate wing · '+(i+1),15,[(i%2?-1:1)*(245+35*i),35*i-85,160-i*85],{defenseFoe:true,health:94,passSlot:i});
  for(let i=0;i<defenseSlots.gunboats;i++)defenseShip('gunboat'+i,'Directorate gunboat · '+(i+1),35,[-390+i*275,130+i*35,300-i*245],
@@ -60,12 +65,12 @@ function defenseVictim(e){
  return defenseHostiles().sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
 }
 function defenseLoss(e,credit){
- if(!e.defenseRole||!step()?.stationDefense)return false;
+ if(!e.defenseRole||!step()?.stationDefense&&!(e.defenseRole==='guard'&&p.mission?.passage?.stationOrders))return false;
  const d=defenseState();if(!d.lost.includes(e.defenseRole))d.lost.push(e.defenseRole);
  delete d.ships[e.defenseRole];if(e.defenseFoe&&credit&&!d.paid.includes(e.defenseRole)){
   d.paid.push(e.defenseRole);p.kills++;p.credits+=90;dropShipEquipment(e);dropRepairSupplies(e);dropNpcCargo(e);
  }
- if(e.id===focusId||e.id===objectiveId)focusId=objectiveId=defenseTarget()?.id||defenseStation().id;
+ if(e.id===focusId||e.id===objectiveId){if(step()?.stationDefense)focusId=objectiveId=defenseTarget()?.id||defenseStation().id;else focusId=objectiveId}
  save();return true;
 }
 function defenseImpact(port,damage){

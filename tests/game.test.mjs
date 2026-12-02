@@ -2154,6 +2154,43 @@ test('surveyed convoy triggers at physical buoys, takes one mine hit and retains
  `);
  for(const key of ['entranceHeld','checkpoint','firstHeld','secondHeld','quiet','deployed','responded','oneHit','limit','retry','clear','escorts'])assert.ok(run(key),key);
 });
+test('Pale Reach patrol challenges at 3.5 km and clearance waits for identification and the pilot’s 1.5 km crossing',()=>{
+ for(const damaged of [false,true]){
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+  p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+  spawnLocal();enterFlight();Object.assign(passageState(),{phase:'travel',mark:6,convoyOrders:true,entrance:true,relief:true});buildStage(false);
+  let lab=defenseStation(),lead=passageShip('lead'),s=passageState();
+  const near=(pos,n)=>V.add(pos,[-n,0,0]);
+  const patrol=passageShip('station0'),anchor=patrol.pos.slice();
+  const stationed=dist(anchor,passagePoint(-10599,0,49370))<.01&&!!passageShip('station2')&&dist(defenseVessel('guard').pos,passagePoint(-8467,54,49192))<.01;
+  flight.pos=near(lab.pos,1501);lead.pos=near(lab.pos,3501);updatePassage(.1);
+  const waiting=!s.approachCall&&queuePassageBerth(lab)&&!flight.berthQueued;
+  lead.pos=near(lab.pos,3499);updatePassage(.1);movePassageShip(patrol,1);
+  const challenged=s.approachCall&&dist(patrol.pos,anchor)>5&&passageTarget()===lab;
+  maneuver('dock',lab);const queued=flight.auto===lead.id&&flight.berthQueued;
+  let heardCalls=[];function tick(){updateRadio(.1);updatePassage(.1);if(s.stationAir&&heardCalls.at(-1)!==s.stationAir)heardCalls.push(s.stationAir)}
+  for(let i=0;i<350&&s.stationAir!=='challenge';i++)tick();
+  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);radio=null;startPilot('classic');
+  s=passageState();lead=passageShip('lead');lab=defenseStation();
+  const resumed=flight.berthQueued&&flight.auto===lead.id&&s.calls[0]==='challenge';
+  for(let i=0;i<350;i++)tick();
+  const outer=s.phase==='travel'&&heardCalls.includes('identify')&&heardCalls.includes('hold');
+  flight.pos=near(lab.pos,1499);p.hull=maxHull()*${damaged ? .8 : 1};tick();
+  const inner=s.phase==='hold';for(let i=0;i<500&&step().barrera;i++)tick();
+  const landedOrder=step().convoyStop&&heardCalls.includes('farewell')&&heardCalls.includes('open')&&heardCalls.includes('${damaged?'repair':'outfit'}');
+  const guard=defenseVessel('guard'),guardCount=world.filter(q=>q.defenseRole==='guard'&&!q.dead).length;
+  const permitted=checkDocking(lab)&&!checkDocking(laneRoutePort('California Minor'))&&!checkDocking(borderEntry());
+  const released=p.passageArrival==='both'&&guardCount===1&&!!world.find(q=>q.name.startsWith('Nami Kade')&&q.npcPort?.port===lab.id);
+  const berthed=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
+  save();const dispatch=JSON.stringify(p);readStore=()=>JSON.parse(dispatch);radio=null;startPilot('classic');lab=defenseStation();
+  const restored=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
+  const queueRestored=JSON.stringify(berthed)===JSON.stringify(restored)&&berthed.length===3&&flight.auto===lab.id&&flight.autoMode==='dock';
+  hurt(defenseVessel('guard'),1e5,1e5,'laser',false);buildStage(false);const casualty=!defenseVessel('guard')&&p.mission.defense.lost.includes('guard');
+  `);
+  for(const key of ['stationed','waiting','challenged','queued','resumed','outer','inner','landedOrder','permitted','released','queueRestored','casualty'])assert.ok(run(key),key);
+ }
+});
 test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=2;p.system='California';p.port=null;p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:2};

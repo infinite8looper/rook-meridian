@@ -16228,5 +16228,65 @@
     "text": "Rook, come back to the transports. Keep Alder\u2019s marker inside your escort radius.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "67bb43a05c20f820edc0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1740325792,
+    "speaker": "Alder",
+    "text": "There she is. I can make out the collars on the rock.",
+    "reference_sha256": "1e54182e76668041e8efb22963dfc241125717a31ad1c90cad49d2464cd571bb",
+    "reference_text": "Cargo is intact. Ward, our agreement ends at the landing pad."
+  },
+  "2b6fc3e2c2518d33787d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 728744930,
+    "speaker": "Lane control",
+    "text": "Incoming freight and escort, this is Pale Reach. Identify your flight.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "d3ad12f4321630e96a79.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3551335156,
+    "speaker": "Nami Kade",
+    "text": "Commander Kade, Concord Security. I have the research shipment under seal. Alder has the transfer numbers.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "21ae371b83315fdb5caa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 565065499,
+    "speaker": "Nami Kade",
+    "text": "Rook, I need a private line to headquarters. Somebody knew exactly which buoy those ships would pass. I want to know who signed out the route.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "aa838b4dd0d20e380fe6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2860747597,
+    "speaker": "Nami Kade",
+    "text": "Rook, put in for repairs. I can see the scoring on your hull from here. I\u2019ll call when we\u2019re ready to lift.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a25556bdcc735d273d71.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2723501757,
+    "speaker": "Nami Kade",
+    "text": "Take a look at the station outfitter while I make that call. We\u2019ll be back in the air soon.",
+    "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

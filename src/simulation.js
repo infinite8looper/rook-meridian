@@ -24,7 +24,10 @@ const systemByName=n=>systems.find(s=>s.name===n),sys=()=>systemByName(p?.system
 const maxHull=()=>ship().hull*(1+.22*p.up.armor),maxShield=()=>ship().shield*(1+.26*p.up.shield)*hardwareSpec('shield').capacity,holdSize=()=>ship().cargo+6*p.up.hold,load=()=>Object.values(p.cargo).reduce((a,b)=>a+b,0)+(p.mission?.border?.aboard?1:0)+(p.mission?.prisoner?1:0)+(p.mission?.fieldSurvey?.recorder?1:0)+recoveryLoad()+courierLoad()+(p.mission?.strike?.book?1:0)+(p.mission?.warrant?.aboard?1:0);
 const getE=id=>world.find(e=>e.id===id&&!e.dead&&!e.docked),target=()=>getE(focusId),obj=()=>getE(objectiveId),nearest=arr=>arr.slice().sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
 function notify(text,time=2600){if(flight?.view==='cockpit')flight.deckNotice={text:DisplayNames.text(text),until:Date.now()+time};let e=$('#toast');e.textContent=DisplayNames.text(text);e.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>e.classList.remove('show'),time)}
-function updateRadio(dt){if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt)}
+function updateRadio(dt){
+ if(radio)radio.time=Math.max(AudioDeck.isSpeaking()?.25:0,radio.time-dt);
+ if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
+}
 function say(line,speaker='Flight control',priority=0){if(!line||(radio?.priority||0)>priority&&radio.time>0)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
 function newPilot(slot){return {slot,...(slot==='free'?{foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
@@ -169,7 +172,7 @@ function buildStage(announce=true){
  if(step()?.kind==='witness')saveWitness();
  if(step()?.barrera)savePassage();
  if(flightOfStrider())rememberReturnShips();
- if(step()?.stationDefense)saveDefense();
+ if(step()?.stationDefense||p.mission?.passage?.stationOrders)saveDefense();
  if(step()?.escapeFlight)snapshotEscape();
  snapshotOutlaws();snapshotExpedition();snapshotBell();
  if(step()?.patrol&&p.mission.patrol?.checkpointStep===p.mission.step)savePatrol();
@@ -192,6 +195,9 @@ function buildStage(announce=true){
  if(st.kind==='custody')e=custodyRouteTarget();
  if(st.kind==='witness')e=buildWitness();
  if(st.barrera)e=buildPassage();
+ if(!st.barrera&&!st.stationDefense&&m.passage?.stationOrders&&p.system==='California')buildStationGuard();
+ if(st.convoyStop&&m.passage?.stationOrders)restorePaleTraffic(m.passage);
+ if(st.convoyStop&&m.passage?.landingRadio)restorePassageRadio(m.passage);
  if(st.stationDefense)e=buildDefense();else if(flightOfStrider())e=buildSunwardFlight();
  if(st.kind==='hunt')e=buildHunt();
  if(st.kind==='crossing'){
@@ -224,7 +230,7 @@ function buildStage(announce=true){
  if(st.kind==='dock'){if(st.fieldHandoff&&m.fieldSurvey)buildFieldSurvey(st);e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
  if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
- if(announce){if(!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness')say(st.radio||st.text);notify(st.text,3500)}
+ if(announce){if(!(st.convoyStop&&m.passage?.stationOrders)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness')say(st.radio||st.text);notify(st.text,3500)}
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def,port=world.find(e=>e.name===p.port);
  if(source==='story'&&index===2&&p.copperWork){
@@ -386,6 +392,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  if(st.convoyStop&&m.willardRevision>=5&&!m.advancePaid){
   m.advancePaid=3000;p.credits+=m.advancePaid;log('Pale Reach · Convoy delivered. Escort payment received, 3,000 cr.');
  }
+ if(st.convoyStop&&m.passage){delete m.passage.landingRadio;delete m.passage.berthShips;delete m.passage.resumeDock}
  if(st.landingBrief){
   m.landingBrief=st.landingBrief;
   m.advancePaid=st.installment;

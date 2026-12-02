@@ -19,7 +19,8 @@
 - [x] Restore the Copper Reach canteen’s written contract, decline, reoffer, acceptance, subsequent broadcast and separate delivery and relief payments.
 - [x] Restore the launch map, the ten surveyed border rings, flight with Kade, separate clearance and pickup timers, and the 2.5 km transport rendezvous. Test the missed slots and a mid-lane reload.
 - [x] Fly the surveyed research convoy from the passage entrance through the eight-raider mine engagement and three-ship relief wing. Verify distance triggers, checkpoint recovery, cockpit visibility and the delivery fee.
-- [ ] Restore the Pale Reach patrol greeting and cargo identification, the 1.5 km docking order and the full sequence of calls on relaunch. Review the subsequent cruiser diversion and relief engagement against the original.
+- [x] Restore the Pale Reach patrol greeting, cargo identification, station guard, 1.5 km docking order and hull-dependent landing advice. Check early docking requests and reload during identification.
+- [ ] Restore the shortcut after the first Pale Reach landing, Kade’s private report of the arrests, the two unanswered patrol hails and the diversion to the cruiser force. Fly the full return and relief against the original.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

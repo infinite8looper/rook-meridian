@@ -10,6 +10,8 @@ export const scenes={
  'sunward-interception':{kind:'witness'},
  'sable-passage':{kind:'sableConvoy',shot:'scan'},
  'pale-reach-berth':{kind:'approach',system:'California',port:'Willard Research Station',progress:.87},
+ 'pale-reach-patrol':{kind:'palePatrol'},
+ 'sable-receipt':{kind:'passageReceipt'},
  'sable-passage-convoy':{kind:'sableConvoy'},
  'border-lane-briefing':{kind:'borderBrief'},
  'copper-escort-offer':{kind:'copper',shot:'offer'},

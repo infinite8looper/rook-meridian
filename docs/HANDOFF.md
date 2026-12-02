@@ -1,12 +1,18 @@
 # Rook Meridian handoff
 
+## December 2 Pale Reach arrival
+
+The three station patrol fighters and guard battleship appear when the passage raiders fall. The guard’s damage or loss carries into the relief fight. Follow Alder or request a berth after his 3.5 km transmission to stay with the convoy. Rook’s 1.5 km crossing and the flight identification must both finish before Kade breaks off. Control then opens the collars. The freight crews and Kade use the station traffic queue, and a saved player berth request resumes during the approach. Reloading after clearance restores their place in the corridor and Rook’s docking order. The new patrol and freight-desk gallery images render on deployment. [Playthrough arrival](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5632s) · [Station orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2074-L2199)
+
+Next follow the first relaunch, Kade’s private call, the two hails and the cruiser diversion. In the recording the launch clearance starts at 1:36:01, Kade switches channels at 1:36:15 and the two unanswered challenges run from 1:36:53 to 1:37:05. Fly both a peaceful hail and an early player shot. [Original return flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5761s)
+
 ## December 2 Sable Passage convoy
 
 New departures follow the carrier formation through the charted ice cloud. The entrance checkpoint uses Rook’s 700 m crossing. Alder calls at the 600 m and 300 m buoy thresholds. Eight raiders converge at the 1.9 km encounter trigger. The mine damages the lead ship’s port drive. Kade requests help, the three Linden ships arrive from their surveyed position, and surviving pilots flank the carriers on the final leg. The convoy warns when Rook leaves the 1.2 km escort radius or the 1.5 km combat radius. Alder calls at 80% and 30% hull, and reports Larch falling to 30%. The entrance and ambush checkpoints restore the escort, pilot position and combat stores on a critical loss. Saved flights already past pickup retain their former orders. [Convoy orders and encounter](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L1663-L1954) · [Buoy and station approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=5378s)
 
 Both graphics backends use distance fog. The surveyed cloud’s visibility ranges from 1.75 km to 9 km in cleared pockets. Cargo pods now have recessed doors, cooling grilles, lifting hardware and marker lights. Alder’s damaged drive vents coolant on the way in. The browser flight used the starter ship’s guns and missiles, crossed the mine engagement with both captains alive, and collected the 3,000-credit delivery fee. The cockpit, external cargo scan and asteroid docking views regenerate in the Pages gallery as `sable-passage-convoy`, `sable-passage` and `pale-reach-berth`. [Cloud and pockets](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/SOLAR/NEBULA/li02_tahoe_ice_crystal_cloud.ini)
 
-Next restore Pale Reach’s outbound patrol greeting, the carrier identification, Kade’s clearance and the docking order inside 1.5 km. Then verify the first landing, relaunch conversation and the two hails of the unidentified fighters against the recording. The broader backlog remains in [TASKS.md](TASKS.md).
+The first station approach is recorded above. The broader backlog remains in [TASKS.md](TASKS.md).
 
 ## December 2 border lane and research convoy rendezvous
 
