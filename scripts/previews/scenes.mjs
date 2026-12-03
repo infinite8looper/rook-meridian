@@ -63,6 +63,7 @@ export const scenes={
  'cockpit-lintel':{kind:'cockpit',ship:'Lintel'},
  'target-status':{kind:'cockpit',panel:'status'},
  'cockpit-schematic':{kind:'cockpit',panel:'schematic'},
+ 'wager-terms':room(5,'wager','offer','offer'),
  'wager-announcement':room(5,'wager','offer','announce'),
  'wager-circuit':{kind:'race'},
  'wager-timing-heads':{kind:'race',chase:true},

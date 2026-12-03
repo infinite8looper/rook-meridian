@@ -18228,5 +18228,45 @@
     "text": "Kept the sleeve you burned on my soldering iron, too. I thought she might like to know what a careful pilot she\u2019d hired.",
     "reference_sha256": "93b37adf833a25b5a6a324a22aa9684c04726c68ac704275ec5d0fda68e8bd76",
     "reference_text": "Young Elias. Last time you came home I had to tow the instructor's ship back myself."
+  },
+  "abc24354dc06c8ae42db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2881635156,
+    "speaker": "Elias Rook",
+    "text": "Leave my name off the board. If I put my ship in that field, I want to know I can bring her out again.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "63a51f51238c0389cf31.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1671765841,
+    "speaker": "Elias Rook",
+    "text": "You kept that other place on the grid for me?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "4a242b90380df99975c9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1243884432,
+    "speaker": "Denny Hollis",
+    "text": "I told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "3f575c9a64536c460f5d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1062689946,
+    "speaker": "Bartender",
+    "text": "Denny kept your glass. There, under the clock. I nearly put it through the wash twice.",
+    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
   }
 }

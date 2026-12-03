@@ -3166,6 +3166,31 @@ test('Senet’s Greyhaven investigation opens at rank eleven and preserves the i
  run("p.rank=11");assert.equal(run("waitingForHollis()"),false);
 });
 
+test('Hollis holds the other berth through refusal, independent flight and a repeat visit',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:5,rank:11,system:'Dublin',port:'Battleship Wager',senetSheltered:true,hollisCalled:true,storyWork:{chapter:5,earned:true}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ const cue=()=>wagerLines('offer')[p.mission.wagerLine||0],accepted=()=>p.log.filter(row=>row.startsWith('Accepted · ')).length;
+ spawnLocal();stationPage('bar');
+ while(cue()!=='offer')wagerRoomAction(cue()==='door'?'watch':'next');
+ `);
+ assert.ok(run("ui.innerHTML.includes('Unknown')&&ui.innerHTML.includes('bring him back to Greyhaven')&&!accepted()"));
+ run("wagerRoomAction('later');startPilot('classic')");
+ assert.ok(run("lastPortTab==='wager'&&cue()==='decline'&&!accepted()"));
+ run("wagerRoomAction('next');wagerRoomAction('next');startPilot('classic')");
+ assert.ok(run("!p.mission&&dispatchBody().includes('Your place on the grid is open')"));
+ run("launch();finishApproach();");
+ assert.ok(run("!p.mission&&p.wagerCourse&&invitedPort().name==='Battleship Wager'&&!p.wagerDispatch"));
+ run("dockAt(invitedPort());stationPage('bar')");
+ assert.equal(run("cue()"),'returnTender');
+ run("while(cue()!=='offer')wagerRoomAction('next');wagerRoomAction('later');wagerRoomAction('next');wagerRoomAction('next');p.hollisBookmark=7;stationPage('bar');");
+ assert.equal(run("cue()"),'returnTender');
+ run("while(cue()!=='offer')wagerRoomAction('next');wagerRoomAction('sign');startPilot('classic');");
+ assert.ok(run("cue()==='sign'&&accepted()===1&&p.hollisQuestion==='watch'&&p.hollisBookmark==null"));
+ run("wagerRoomAction('next');wagerRoomAction('next');");
+ assert.ok(run("step().kind==='wagerRace'&&accepted()===1"));
+});
+
 test('Voll’s two wing ships fire three spaced pairs and a saved volley continues from its current rail',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{system:'Cambridge',port:null,chapter:4,mission:{source:'story',index:4,step:7,n:0,system:'Cambridge',quillRevision:1}});
  spawnLocal();enterFlight();let s=expeditionState();s.phase='attack';s.defectorFix=expeditionAnchor();buildStage(false);

@@ -15,6 +15,10 @@ const wagerTalk={
  sign:['Elias Rook','You have a race. When I bring the ship back, you meet me on the landing deck and tell me where to go.'],
  announce:['Bartender','Another glass on the board for Elias Rook. He’s flying against Hollis. Anyone at the forward windows, leave room for the mechanics.'],
  wait:['Denny Hollis','All right. I keep the watch here until you want to take the start.'],
+ decline:['Elias Rook','Leave my name off the board. If I put my ship in that field, I want to know I can bring her out again.'],
+ returnTender:['Bartender','Denny kept your glass. There, under the clock. I nearly put it through the wash twice.'],
+ returnRook:['Elias Rook','You kept that other place on the grid for me?'],
+ returnHollis:['Denny Hollis','I told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.'],
  grid:['Denny Hollis','I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.'],
  atGrid:['Elias Rook','I can see the first three gates. That fourth one looks like it’s down in the slag. You built this out of a freight line?'],
  rules:['Lane control','Both transponders received. One lap. Pass each gate in order. No weapons, no contact. We score the nose of the ship at the final gate.'],
@@ -51,7 +55,7 @@ function plotWagerCourse(){
  }
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
  routeEnd=p.system==='Dublin'?null:'Dublin';const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
- notify('Meet Hollis in the observation lounge of the Battleship Wager.');save();
+ notify(p.hollisBookmark!=null?'Return to Hollis when you are ready to race.':'Meet Hollis in the observation lounge of the Battleship Wager.');save();
 }
 function wagerRouteLanes(){
  if(!p.wagerCourse||p.mission||routeEnd&&routeEnd!=='Dublin'||!p.wagerPath?.includes(p.system))return [];
@@ -77,7 +81,9 @@ function beginWagerCall(fromPort){
  p.wagerDispatch={fromPort,delay:fromPort?12:0,calls:['summons'],heard:[]};
 }
 function prepareWagerCall(atLaunch){
- if(p.slot!=='classic'||p.chapter!==5||p.mission||p.wagerDispatch||p.wagerCourse||p.hollisBookmark!=null||waitingForHollis())return;
+ if(p.slot!=='classic'||p.chapter!==5||p.mission||p.wagerDispatch||waitingForHollis())return;
+ if(p.hollisBookmark!=null){if(atLaunch||!p.wagerCourse)plotWagerCourse();return}
+ if(p.wagerCourse)return;
  if(p.hollisCalled){plotWagerCourse();return}
  beginWagerCall(atLaunch);
 }
@@ -99,6 +105,8 @@ function holdWagerCall(e){
 }
 function wagerLines(room){
  if(room==='winner')return ['private',p.hollisQuestion==='watch'?'paidClock':'paidFare','address','why','reason'];
+ if(p.mission.wagerDeclining)return ['decline','wait'];
+ if(p.mission.wagerReoffer)return ['returnTender','returnRook','returnHollis','offer','sign','announce'];
  return ['bar','tender','watch','passenger','door',...(p.hollisQuestion==='watch'?['clock','partner']:['money','fare']),'offer','sign','announce'];
 }
 const wagerWindows={grid:'Starting grid',turn:'First gate',finish:'Finish line'};
@@ -123,14 +131,16 @@ function renderWagerWindow(dt){
 function showWagerRoom(){
  const room=wagerRoom();if(!room)return;
  const i=p.mission.wagerLine||0,lines=wagerLines(room),key=lines[i],[speaker,line]=wagerTalk[key];
- mode='station';page='station';lastPortTab='wager';const art=room==='winner'?'wager-payout':key==='announce'?'hovis':i<2?'wager-bar':'wager-deck';
+ const atBar=['bar','tender','returnTender'].includes(key);
+ mode='station';page='station';lastPortTab='wager';const art=room==='winner'?'wager-payout':key==='announce'?'hovis':atBar?'wager-bar':'wager-deck';
  setStoryBackdrop(art);
  const act=(label,k,primary=false)=>button(label,'wager:'+k,primary?'act primary':'act');
- let buttons=act(i===lines.length-1?'Return to the landing deck':key==='tender'?'Walk to the observation windows':'Continue','next',true);
+ let buttons=act(i===lines.length-1?'Return to the landing deck':['tender','returnTender'].includes(key)?'Walk to the observation windows':'Continue','next',true);
  if(key==='door')buttons=act('Offer the fare','fare',true)+act('Ask about the watch','watch');
  if(key==='offer')buttons=act('Take the wager','sign',true)+act('Leave the table','later');
- if(room!=='winner'&&i>=2)buttons+=button('Look out at the course','dock:wagerWindow-grid','act');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':i<2?'The lounge bar':'Observation deck')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ if(room!=='winner'&&!atBar&&key!=='offer')buttons+=button('Look out at the course','dock:wagerWindow-grid','act');
+ const terms=key==='offer'?'<h2>Hollis’s wager</h2><dl><dt>Assignment</dt><dd>Beat Denny Hollis in one lap. Find Rowan Quill and bring him back to Greyhaven.</dd><dt>Difficulty</dt><dd>Unknown</dd><dt>Reward</dt><dd>Quill’s lead on the artifact</dd></dl>':'';
+ ui.className=terms?'hearth-meeting apron-offer wager-terms':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':atBar?'The lounge bar':'Observation deck')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function wagerRoomAction(action){
@@ -138,11 +148,18 @@ function wagerRoomAction(action){
  const m=p.mission,i=m.wagerLine||0,lines=wagerLines(room),key=lines[i];
  if(key==='door'){if(!['watch','fare'].includes(action))return;p.hollisQuestion=action}
  else if(key==='offer'){
-  if(action==='later'){p.hollisBookmark=i;p.mission=null;stationPage('concourse');wagerSay('wait');save();return}
-  if(action!=='sign')return;delete p.hollisBookmark;
+  if(action==='later'){m.wagerDeclining=true;m.wagerLine=0;showWagerRoom();return}
+  if(action!=='sign')return;delete p.hollisBookmark;learnMissionRoutes();
+  const entry='Accepted · '+currentDef().title;if(!p.log.includes(entry))log(entry);
  }else if(action!=='next')return;
  if(i+1<lines.length){m.wagerLine=i+1;showWagerRoom();return}
- delete m.wagerLine;AudioDeck.stopVoice();if(room==='winner')log('Hollis’s passenger · Quill is at Bellwether Mine, beyond the tailings.');
+ delete m.wagerLine;AudioDeck.stopVoice();
+ if(m.wagerDeclining){
+  p.hollisBookmark=true;p.mission=null;
+  log('Hollis kept a place on the grid. I can return to the Wager’s lounge when I’m ready.');
+  stationPage('concourse');save();return;
+ }
+ if(room==='winner')log('Hollis’s passenger · Quill is at Bellwether Mine, beyond the tailings.');
  progressStage();stationPage('concourse');save();
 }
 

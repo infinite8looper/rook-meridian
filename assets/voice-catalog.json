@@ -19657,6 +19657,74 @@
     }
   },
   {
+    "key": "Elias Rook\nLeave my name off the board. If I put my ship in that field, I want to know I can bring her out again.",
+    "line": "Leave my name off the board. If I put my ship in that field, I want to know I can bring her out again.",
+    "speaker": "Elias Rook",
+    "text": "Leave my name off the board. If I put my ship in that field, I want to know I can bring her out again.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nDenny kept your glass. There, under the clock. I nearly put it through the wash twice.",
+    "line": "Denny kept your glass. There, under the clock. I nearly put it through the wash twice.",
+    "speaker": "Bartender",
+    "text": "Denny kept your glass. There, under the clock. I nearly put it through the wash twice.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nYou kept that other place on the grid for me?",
+    "line": "You kept that other place on the grid for me?",
+    "speaker": "Elias Rook",
+    "text": "You kept that other place on the grid for me?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nI told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.",
+    "line": "I told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.",
+    "speaker": "Denny Hollis",
+    "text": "I told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
     "key": "Denny Hollis\nI’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
     "line": "I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
     "speaker": "Denny Hollis",

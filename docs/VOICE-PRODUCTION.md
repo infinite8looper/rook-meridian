@@ -233,3 +233,7 @@ Ten new local Qwen3 performances cover the plan, first sight of the battleship, 
 ## Greyhaven homecoming
 
 Eight new flight recordings join Voll’s existing surrender call. Sixteen new workshop performances join five existing lines for Senet’s return to Tobin. The source dialogue informed the changes in speaker, the route to the shop and the parting joke. The words and character histories belong to Rook Meridian. A browser run played the nine flight calls and all 21 shop turns to their media endings with device speech disabled. The bank now contains 1,763 recordings across 55 identities.
+
+### Wager refusal and return visit
+
+Four new Qwen3 recordings give Rook his refusal and the bartender, Rook and Hollis their return exchange. Hollis’s existing reply closes the refusal. In Chrome, all five clips reached their media endings at normal speed with device speech disabled. These additions bring the bank to 1,767 recordings across 55 identities.

@@ -312,7 +312,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='quill'&&(p.system!=='Cambridge'||p.port!=='Cambridge')){plotQuillInvitation();return}
  if(source==='job'){const restriction=contractRestriction(d);if(restriction){notify(restriction);return false}}
  if(source==='story'&&index===3&&p.paleRepairs){delete p.paleRepairs;world=world.filter(e=>!e.paleRepairRole)}
- p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=3;learnMissionRoutes();if(d.steps[0]?.briefing!=='departure')log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
+ p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=3;if(d.steps[0]?.briefing!=='wager')learnMissionRoutes();if(!['departure','wager'].includes(d.steps[0]?.briefing))log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
  if(d.steps[0]?.briefing==='evac'){
   p.mission.evacRevision=1;p.mission.sphereRevision=1;p.evacFerryMoored=true;p.mission.evacLine='sign';delete p.evacBookmark;delete p.evacCourse;routeEnd=null;stationFerry(p.system);evacuationSector();showEvacuationRoom();save();return;
  }
@@ -329,7 +329,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='yard'){p.mission.yardRevision=1;p.mission.yardLine=yardLines('offer').indexOf('toast');delete p.yardBookmark;delete p.yardCourse;showYardRoom();return}
  if(d.steps[0]?.briefing==='krell'){p.mission.krellRevision=1;p.mission.krellLine=3;delete p.krellBookmark;delete p.krellCourse;showKrellRoom();return}
  if(d.steps[0]?.briefing==='wager'){
-  p.mission.wagerRevision=1;p.mission.wagerLine=p.hollisBookmark||0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
+  p.mission.wagerRevision=1;p.mission.wagerReoffer=p.hollisBookmark!=null;p.mission.wagerLine=0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
  }
  if(d.steps[0]?.briefing==='quill'){
   p.mission.quillRevision=1;p.mission.universityOffer=true;p.mission.quillReoffer=p.quillBookmark!=null;p.mission.quillLine=0;delete p.quillCourse;delete p.quillPath;delete p.quillPlotPending;showExpeditionRoom();return;
@@ -541,6 +541,7 @@ function startPilot(slot){let stored=readStore(slotKey(slot),null);p=Registry.pi
  if(recoveringAshby()&&p.mission.hunt.recoveryFailed){podLossPage();return}
  if(p.mission?.slateDiverted){slateDiversionPage();return}
  if(stored&&restoreBeckfordClearance())return;
+ if(p.port&&wagerRoom()&&p.mission.wagerLine!=null){showWagerRoom();return}
  if(p.port){if(expeditionRoom()==='shop'&&p.mission.shopVisit){showTobinHome();return}if(expeditionRoom()==='darkroom'&&p.mission.wickVisit){showWickScene();return}if(expeditionRoom()==='dig'&&p.mission.goldenVisit){showGoldenScene();return}if(p.mission?.universityAtTable&&expeditionRoom()==='pub'){showExpeditionRoom();return}if(greyhavenApproach()?.counter){stationPage('outfit');return}if(greyhavenApproach()?.entered){showOutlawRoom();return}if(atDeparturePad()&&p.mission.departure?.onApron){showDeparturePad();return}if(atCaptainTable()&&p.mission.captainSeated){showCaptainTable();return}if(atBeckford()){showBeckford();return}if(step()?.ashbyHandoff&&p.mission.transferDeck&&p.port===step().targetName){beginCustodyHandoff();return}stationPage('concourse');return}enterFlight();if(stored){if(p.paleRepairs?.dock&&p.system==='California')maneuver('dock',defenseStation());resumeFieldFlight();resumeAshbyRide();resumeCopperRide();resumeReturnShortcut();resumeWitnessFollow();resumeHomebound();resumeWatchReceiver();resumePatrolFormation();resumeBorderTrail();resumeCourierFormation();resumeBoardEscort();resumeFoundryFormation();resumeEscapeLane();resumeCollectorHelm();resumeIceHelm();resumeExpeditionLane();restoreArchRoute();resumeBellLane();restoreWagerMotion()}if(!stored){say('Manhattan traffic welcomes you. Dock at a station for contracts, or plot your own course.');save()}else if(p.mission){say('Flight log restored. '+step().text)}
 }
 function gateTravel(dest){if(warp)return;flight.auto=null;flight.cruise=false;sound('jump');warp={age:0,dur:1.25,to:dest};notify('Jump clearance · '+dest)}

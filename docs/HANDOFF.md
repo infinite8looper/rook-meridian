@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 3 · Hollis’s written wager
+
+The earned rank 11 pilot has reached the Wager. The agreement in the lounge names the one-lap race, Quill’s return to Greyhaven and the artifact information at stake. Rook can leave the table, take other work and come back. The bartender keeps his glass and Hollis holds the second berth. The log records acceptance when Rook signs. Saved conversations resume at the current line, including on the second visit. The existing watch and fare branches carry through to the payout.
+
+Resume at launch. Restore the surveyed 20.53 km circuit beside the expanded event, the seven range platforms, the exterior introduction and spectators, the preparation briefing and the false-start conditions. The first of 21 physical rings also scores the finish. The original player grid is 5.97 km from the ship. [Original departure and starting orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L609-L825) · [Recorded offer and launch](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12118s)
+
 ## December 3 · Greenwater race visibility
 
 The live race uses a dark emerald dust field drawn from the Hovis illustration. Each frame has eight metal timing heads and an illuminated lip. The pulse follows the current objective. Inactive ore-lane markers clear from the windshield during a lap. The four range platforms change from friendly to hostile when they start firing and stand down at the finish. Twelve deterministic spoil shapes use the same fractured rock mesh for rendering, weapons and collision. A new chase-camera capture joins the cockpit, approach and observation-window recipes.
