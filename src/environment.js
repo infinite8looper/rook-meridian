@@ -139,6 +139,7 @@ function scatterIce(rand,stretches,cloud){
  }
 }
 function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);
+ if(z.star){if(dist(pos,z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
   const far=passageVisibility(z,pos);
@@ -180,7 +181,7 @@ function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.m
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
 function updateEnvironment(dt){environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
  // Radiation leaks through shields; stronger active shielding reduces exposure.
- hullExposure(environment.radiation*dt*(1-.45*clamp(p.shield/maxShield(),0,1)));
+ hullExposure(dt*((environment.stellarDamage||0)+environment.radiation*(1-.45*clamp(p.shield/maxShield(),0,1))));
  if(mode!=='flight')return;
  for(const e of world){if(e.kind!=='hazard'||e.dead)continue;if(dist(e.pos,flight.pos)<e.trigger||world.some(q=>q.kind==='enemy'&&!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
  if(target()&&!sensorVisible(target()))focusId=null;

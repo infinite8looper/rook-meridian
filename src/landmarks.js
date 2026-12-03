@@ -2007,6 +2007,27 @@
       for(let i=0;i<6;i++)box(m,[.35+i*.14,.085,0],[.045,.035,.21],amber,.65);
       box(m,[1.08,.23,0],[.48,.35,.55],titanium);
       box(m,[1.08,.26,.285],[.34,.12,.018],'#688b98',.35);
+      // Service apron, retractable umbilicals and a sheltered walkway to the hatch.
+      box(m,[1.09,-.065,.92],[1.24,.065,1.45],steel);
+      for(let j=0;j<14;j++){
+        const z=.26+j*.10;box(m,[1.09,-.029,z],[1.19,.006,.008],dark);
+        for(const side of [-1,1]){
+          box(m,[1.09+side*.43,-.022,z],[.015,.006,.064],amber,.14);
+          if(j%3===0)box(m,[1.09+side*.57,-.013,z],[.024,.016,.025],ice,.8);
+        }
+      }
+      for(let j=0;j<4;j++){
+        const z=.36+j*.32;tube(m,[.52,-.07,z],[.33,-.38,z-.20],.023,.035,titanium,6);
+        tube(m,[1.64,-.07,z],[1.1,-.29,z-.08],.018,.036,steel,6);
+      }
+      for(const x of [.48,1.69]){
+        tube(m,[x,.074,.22],[x,.074,.66],.009,.009,amber,6);
+        for(const z of [.22,.44,.66])tube(m,[x,-.025,z],[x,.074,z],.007,.007,titanium,6);
+      }
+      // The observation gallery also looks across the eastern berth toward the Rift star.
+      box(m,[1.331,.255,0],[.023,.24,.48],dark);
+      for(const z of [-.154,0,.154])box(m,[1.344,.258,z],[.012,.17,.137],'#728c9c',.32);
+      for(const y of [.14,.37])tube(m,[1.331,y,-.25],[1.331,y,.25],.014,.014,titanium,6);
     }
     if(part===null||part===2){
       tube(m,[-.30,.03,0],[-.78,.20,0],.09,.10,titanium,8);

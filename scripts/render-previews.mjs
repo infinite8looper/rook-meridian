@@ -17,7 +17,7 @@ for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown prev
 if(values.list){console.log(names.join('\n'));process.exit(0)}
 const root=path.resolve('dist');
 await access(path.join(root,'index.html'));
-const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
+const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));

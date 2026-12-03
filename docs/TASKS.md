@@ -45,7 +45,8 @@
 - [x] Restore the canyon, dig and evacuation pad as separate visits. Verify the beacon, work light, inspection, headcount, rescue cargo and reload before relaunch.
 - [ ] Animate the approach on foot, crew evacuation and the panel rack crossing the hatch. Check the acting and physical movement against the Golden Anchor playthrough.
 - [x] Restore the departure briefing, orbital breakup camera, eight ship assignments, reserve wave, launch retry, pursuit limits, radar check and formation approach to Wick Sound. Verify the fourteen radio cues and a reload while on Kade’s wing.
-- [ ] Compare Wick Sound’s room staging and pad exit with the original. Restore the station assault’s broadcasts, attackers, station destruction fuse, checkpoint, docking restrictions and route to the hidden passage.
+- [x] Stage Wick Sound’s darkroom, live observation gallery, perimeter alarm and launch deck. Preserve the six fighters and gunboat between the receiver, deck reload and departure.
+- [ ] Restore the station assault’s broadcasts, attackers, station destruction fuse, checkpoint, docking restrictions and route to the hidden passage.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.

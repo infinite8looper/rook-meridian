@@ -160,6 +160,7 @@ globalThis.SIRIUS_ART={
   "art/sphere-district.webp": "assets/art/sphere-district.webp",
   "art/sky-dyson.webp": "assets/art/sky-dyson.webp",
   "art/material-canyon.webp": "assets/art/material-canyon.webp",
+  "art/wick-observation-gallery.webp": "assets/art/wick-observation-gallery.webp",
   "art/sky-golden-canyon.webp": "assets/art/sky-golden-canyon.webp",
   "art/sky-rift.webp": "assets/art/sky-rift.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",

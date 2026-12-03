@@ -98,5 +98,8 @@ export const scenes={
  'slate-night-shift':room(7,'yard','offer','choice'),
  'tobin-inquiry':room(5,'bell','home','refuse'),
  'voss-interview':room(4,'quill','pub','empty'),
- 'wick-darkroom':room(4,'quill','darkroom','reason')
+ 'wick-darkroom':{kind:'wickGallery',cue:'photo'},
+ 'wick-launch-deck':{kind:'wickGallery',cue:'deck'},
+ 'wick-observation':{kind:'wickGallery',cue:'reason'},
+ 'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}
 };

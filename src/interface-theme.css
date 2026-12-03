@@ -318,3 +318,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #ui.golden-briefing{align-items:center;justify-content:center;overflow:auto}
 .golden-briefing .border-brief{width:min(620px,98%);max-height:100%;overflow:auto;margin:auto;background:linear-gradient(130deg,#091823f2,#132329ec)}
+
+#game:has(.wick-visit) :is(#backdrop,#space,.wick-instruments){
+ inset:auto;top:50%;left:50%;width:min(100%,177.69vh);height:min(100%,56.28vw);transform:translate(-50%,-50%)
+}
+.wick-frame{width:100%;height:100%;display:block}
+.wick-bench{mask:url("../assets/art/wick-darkroom-mask.svg") center/100% 100% no-repeat}
+#backdrop.wick-room{background:none}
+#backdrop.wick-alarm:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 10% 3%,#f2391980,transparent 60%);animation:wick-pressure 1.85s ease-in-out infinite alternate}
+@keyframes wick-pressure{from{opacity:.12}to{opacity:.88}}
+@media(max-aspect-ratio:3/4){#game:has(.wick-visit) :is(#backdrop,#space,.wick-instruments){top:42%}}
+@media(prefers-reduced-motion:reduce){#backdrop.wick-alarm:after{animation:none;opacity:.4}}
+
+.wick-instruments{position:absolute;pointer-events:none}
+.wick-control{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#061015aa 18%,transparent 69%);color:#ffe4a4;font-size:18px;cursor:pointer}
+.wick-control:focus-visible,.wick-control:hover{outline:1px solid #ffca70}
+.wick-receive{left:79.6%;top:60%}
+.wick-print{left:67%;top:51%}

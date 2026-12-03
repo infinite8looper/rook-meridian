@@ -55,7 +55,7 @@ function renderDetonations(r){
 }
 function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
  g.save();g.globalCompositeOperation='screen';
- const sunny=renderer.project(V.add(renderer.cam.eye,V.mul([-.52,.68,-.49],10000)));
+ const sunny=renderer.project(renderer.stellar?.pos||V.add(renderer.cam.eye,V.mul([-.52,.68,-.49],10000)));
  if(sunny.z>0&&sunny.x>-.22&&sunny.x<1.22&&sunny.y>-.25&&sunny.y<1.25){const sx=sunny.x*w,sy=sunny.y*h,sz=.2*h;g.globalAlpha=.42;g.drawImage(Art.glow('#ffe4b0'),sx-sz,sy-sz,sz*2,sz*2);g.globalAlpha=.12;for(let i=0;i<3;i++){let n=.49+i*.42,x=sx+(cx-sx)*n,y=sy+(cy-sy)*n,r=sz*(i+1)*.25;g.drawImage(Art.glow(i%2?'#a3dfff':'#eb9d62'),x-r,y-r,r*2,r*2)}}
  for(let f of eventsFX){if(f.type==='detonation')continue;const p=renderer.project(f.pos),t=f.age/f.ttl;if(p.z<1||t>1)continue;const s=clamp(f.size*h/(renderer.lens[1]*p.z)*(.5+Math.sin(Math.min(1,t*1.3)*Math.PI*.52)),12,h*.65);let im=Art.glow(f.type==='shield'?'#6eeaff':'#ff883d');
  g.save();g.translate(p.x*w,p.y*h);g.rotate(f.roll+t*.09);g.globalAlpha=(1-t)**.64;g.drawImage(im,-s/2,-s/2,s,s);g.strokeStyle=f.type==='shield'?'#95e9fa':'#ddaf72';g.lineWidth=Math.max(1,s*.009);g.globalAlpha=.4*(1-t);g.beginPath();g.ellipse(0,0,s*(.23+.45*t),s*(.13+.25*t),-.29,0,Math.PI*2);g.stroke();g.restore()}

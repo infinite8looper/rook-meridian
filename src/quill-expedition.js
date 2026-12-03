@@ -155,12 +155,13 @@ function expeditionLines(room){
   return [...opening,'offer',...(p.mission.universityOffer?['acceptInterview']:[]),'cover','late','pilot','empty',...(p.vossQuestion==='paper'?['askPaper','paper']:['askPilot','trust']),'found','warning','destination','museum','leave'];
  }
  case 'dig':if(p.mission.goldenVisit)return goldenLines();return ['descent','beacon','shelf','dig','voss','alone','stone','identify',p.havenStone?.evidence==='ticket'?'ticket':'ladder','plate','ink','alphabet','letters','prior','doubtCloak','insist','shock','away'];
- case 'darkroom':return ['photo','shipper','theft','why','map','window','reason','still','siren','run'];
+ case 'darkroom':return wickLines;
  case 'shop':return ['host','intro','notes','shelter','thanks'];
  }
 }
 function showExpeditionRoom(){
  const room=expeditionRoom();if(!room)return;
+ if(room==='darkroom'&&beginWickVisit()){showWickScene();return}
  if(room==='dig'&&beginGoldenVisit()){showGoldenScene();return}
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const d=quillRooms[room],lines=expeditionLines(room),i=p.mission.quillLine||0,key=lines[i];
@@ -183,6 +184,7 @@ function showExpeditionRoom(){
 }
 function expeditionRoomAction(action){
  const room=expeditionRoom();if(!room||mode!=='station'||lastPortTab!=='expedition')return;
+ if(room==='darkroom'&&p.mission.wickVisit){wickSceneAction(action);return}
  if(room==='dig'&&p.mission.goldenVisit){goldenAction(action);return}
  const m=p.mission,i=m.quillLine||0,lines=expeditionLines(room),key=lines[i];
  if(key==='offer'){
@@ -360,7 +362,8 @@ function buildExpedition(){
   for(let i=0;i<3;i++)expeditionActor('gunboat'+i,'Directorate picket '+(i+1),35,V.add(at,[i*260-360,420,740+i*90]),800,true,{capital:true,gunboat:true,scale:13,r:29,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(4,V.add(at,[100,400,450]));
  }
- if(leg==='breakout'&&s.phase!=='hole'){
+ if(leg==='breakout'&&s.phase!=='hole'&&p.mission.wickPrint)buildWickPickets();
+ else if(leg==='breakout'&&s.phase!=='hole'){
   expeditionActor('gunboat','Directorate survey gunboat',35,V.add(at,[410,90,420]),590,true,{capital:true,gunboat:true,scale:13,r:29,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(6,at);
  }

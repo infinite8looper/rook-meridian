@@ -1,5 +1,6 @@
 'use strict';
 
+const riftSun={pos:[0,0,0],radius:2000,atmosphere:8000,lethalRadius:7000};
 const riftPorts=[
  ['gate:Omega-7',42213,3623,50],['gate:Cambridge',-40927,-1070,-70],
  ['hole:Omega-5',-3731,42230,0],['hole:Cambridge',-37564,15860,-50,157],
@@ -20,6 +21,7 @@ function placeRiftSurvey(){
 function wickSite(){return p.riftSurvey?[-32093,0,5607]:[29600,-760,-26700]}
 function wickIcePocket(){return p.riftSurvey?[-27473,14,6664]:[20900,-420,-32600]}
 function placeWickCloud(){
+ hazardZones.push({name:'Rift blue sun',kind:'stellar atmosphere',pos:riftSun.pos,r:riftSun.atmosphere,star:riftSun});
  const cloud=hazardZones.find(zone=>zone.name==='Wick Sound ice cloud'),angle=-65*Math.PI/180;
  Object.assign(cloud,{pos:[-38660,0,5199],r:26000,axes:[26000,6000,14000],cos:Math.cos(angle),sin:Math.sin(angle),
   color:'#3c4664',visibility:1400,pockets:[{pos:wickSite(),r:3000,edge:.2,visibility:3000}]});

@@ -423,6 +423,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
   waypoint=V.add(center,V.mul(normal,safe+Math.min(55,12+radius*.12)));first=entry;
  }
+ if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
  for(const e of world){
   if(e.dead||e===auto&&goal===auto.pos)continue;
   if(isFlightVessel(e)&&plannedSpeed>1){

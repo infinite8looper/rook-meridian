@@ -281,6 +281,16 @@ async function preparePreview(scene){
    }
    paint=()=>{};
   }
+ }else if(scene.kind==='wickGallery'){
+  mission(4,'quillRoom','darkroom');p.riftSurvey=1;p.mission.escapeCollar=true;spawnLocal();beginWickVisit();
+  if(scene.cue==='deck'){
+   p.mission.quillLine=wickLines.indexOf('run');wickSceneAction('deck');paint=()=>renderWickDeck(0);
+  }else{
+  p.mission.quillLine=wickLines.indexOf(scene.cue);p.mission.wickVisit.age=15;
+  showWickScene();await backdrop.querySelector('.wick-frame').decode();
+  if(scene.cue==='photo'){const mask=new Image();mask.src='assets/art/wick-darkroom-mask.svg';await mask.decode()}
+  paint=()=>renderWickGlass(0);
+  }
  }else if(scene.kind==='goldenEscape'){
   mission(4,'expedition','ice');Object.assign(p,{riftSurvey:1,port:'Sprague',senetPanels:'aboard'});
   p.mission.escapeCollar=true;spawnLocal();launch();finishApproach();

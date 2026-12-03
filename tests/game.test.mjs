@@ -163,7 +163,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(expeditionRoom()){
    const before=p.mission.step;showExpeditionRoom();
    for(let i=0;i<60&&expeditionRoom();i++){
-    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(p.mission.goldenVisit?.briefing?'depart':({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
+    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(p.mission.wickVisit?(wickActions[key]?.[1]||'next'):p.mission.goldenVisit?.briefing?'depart':({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
    }
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(outlawRoom()){
@@ -5769,4 +5769,37 @@ test('Golden Anchor evacuation restores the live fuse, assigned pursuit and repl
  const reset=collarCameraActive()&&!p.digRingLost&&p.senetPanels==='aboard'&&expeditionHostiles().length===0;
  updateExpedition(12);const helm=!collarCameraActive()&&expeditionHostiles().length===8;`);
  for(const expr of ['before','intact','fleet','visible','restored','safe','reserves','same','released','reset','helm'])assert.ok(run(expr),expr);
+});
+
+test('Wick Sound returns the field print and perimeter contacts to the launch deck after reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ const i=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='darkroom');
+ p.mission={source:'story',index:4,step:i,n:0,system:p.system,quillRevision:1,escapeCollar:true};
+ spawnLocal();showExpeditionRoom();const bench=!!p.mission.wickVisit&&ui.innerHTML.includes('wick-print');
+ wickSceneAction('next');const requiresPrint=p.mission.quillLine===0;
+ for(const action of ['print','next','next','next','window'])wickSceneAction(action);
+ startPilot('classic');const glass=p.mission.quillLine===5&&lastPortTab==='expedition';
+ wickSceneAction('next');wickSceneAction('next');wickSceneAction('receive');startPilot('classic');
+ const alarm=p.mission.wickVisit.alarm&&world.filter(e=>e.wickPicket!=null).length===7;
+ const contacts=world.filter(e=>e.wickPicket!=null).map(e=>[e.wickPicket,e.pos.slice()]);
+ wickSceneAction('next');wickSceneAction('deck');startPilot('classic');
+ const sameTracks=contacts.every(([i,pos])=>dist(world.find(e=>e.wickPicket===i).pos,pos)<.001);
+ const deck=lastPortTab==='wickDeck'&&p.mission.wickPrint&&expeditionHostiles().length===7;
+ launch();finishApproach();const sortie=mode==='flight'&&expeditionHostiles().length===7;
+ p.mission={escapeCollar:true,quillLine:3};const legacy=!beginWickVisit()&&!p.mission.wickVisit;`);
+ for(const key of ['bench','requiresPrint','glass','alarm','sameTracks','deck','sortie','legacy'])assert.ok(run(key),key);
+});
+
+test('surveyed Rift stellar atmosphere warns before its lethal boundary and diverts autopilot',()=>{
+ const run=game();
+ run(`p.system='Omega-3';p.riftSurvey=true;spawnLocal();world=[];
+ const edge=environmentAt([7800,0,0]),outside=environmentAt([8001,0,0]);
+ flight.pos=[8400,0,0];flight.speed=120;const dest={pos:[-15000,0,0]};
+ const detour=autopilotObstacle(dest,flight);const miss=segmentGap(flight.pos,detour,riftSun.pos);
+ flight.pos=[6999,0,0];updateEnvironment(.2);const lethal=mode==='dead';
+ p.riftSurvey=false;setupEnvironment();const old=environmentAt([4000,0,0]);`);
+ assert.ok(run("edge.labels.some(s=>s.includes('stellar atmosphere'))&&!edge.stellarDamage&&!outside.labels.some(s=>s.includes('stellar'))"));
+ assert.ok(run('miss>=riftSun.atmosphere&&lethal&&!old.stellarDamage'));
 });
