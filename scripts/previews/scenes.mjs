@@ -70,6 +70,7 @@ export const scenes={
  'wager-formation':{kind:'wagerDeparture'},
  'wager-start-signal':{kind:'wagerDeparture',briefing:true},
  'wager-flag':{kind:'wagerFlag'},
+ 'wager-flyback':{kind:'wagerFlag',rematch:true},
  'wager-timing-heads':{kind:'race',chase:true},
  'wager-starboard':{kind:'approach'},
  'wager-finish-window':{kind:'window'},

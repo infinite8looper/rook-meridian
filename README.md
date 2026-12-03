@@ -610,6 +610,10 @@ On launch, the flight computer takes you to the grid with Hollis on your wing. F
 
 Bring your ship alongside Hollis on the grid. The starting ship can win either race. Start turning before you clear each ring to keep your speed through the bends. The gallery settles its bets after the flag. Hollis flies back to the Wager ahead of you. Request Dock on the carrier to follow him in. When he calls from the shutters, the crew brings your ship down to the landing deck for his side of the bargain.
 
+If Hollis takes the first flag, race control marks an outside turn for the flight back. Go To flies both legs for you. Select **Return to flight** to take the helm yourself. The second heat has a shorter countdown. Crossing before its signal closes your entry. Losing both heats lets you retry from the signed flight deck with your original supplies.
+
+![Hollis flying back to the starting grid between heats](https://infinite8looper.github.io/rook-meridian/previews/wager-flyback.webp)
+
 ![Race control follows Rook and Hollis across the finish line](https://infinite8looper.github.io/rook-meridian/previews/wager-flag.webp)
 
 ![Rook approaching gate sixteen in the Greenwater copper tailings](https://infinite8looper.github.io/rook-meridian/previews/wager-circuit.webp)

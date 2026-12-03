@@ -3272,6 +3272,20 @@ test('Wager no-show and gate clocks use flight time and survive reload',()=>{
  run("s.time=s.gateStart+29.95;cross(wagerGate(1),.2)");
  assert.ok(run("s.failure==='expired'&&s.attempt===2&&s.passed===1"));
 });
+test('Hollis and Rook fly back from the first loss, restore guidance by leg and get one rematch signal',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);wagerLose();const turn=wagerObjective().pos.slice(),h=wagerRival(),before=h.pos.slice();
+ updateWagerRace(2.1);save();startPilot('classic');s=wagerState();`);
+ assert.ok(run("dist(before,wagerRival().pos)>10&&getE(flight.auto)?.wagerTurn&&wagerRematchCameraActive()"));
+ run("flight.pos=turn;updateWagerRace(.1);save();startPilot('classic');s=wagerState()");
+ assert.ok(run("getE(flight.auto)?.wagerGrid&&!world.some(e=>e.wagerTurn)&&!checkDocking(laneRoutePort('Battleship Wager'))"));
+ run("leaveFlightBroadcast();save();startPilot('classic');s=wagerState()");
+ assert.ok(run("!flight.auto&&!wagerRematchCameraActive()&&s.regrid.manual"));
+ run(`flight.pos=wagerGrid();wagerRival().pos=hollisGrid();for(let i=0;i<1600&&s.phase==='retry';i++){updateRadio(.1);updateWagerRace(.1)}
+ const linedUp=s.phase==='countdown'&&!s.regrid&&!wagerGridCameraActive();
+ updateWagerRace(3.1);cross(wagerGate(0),.1);`);
+ assert.ok(run("linedUp&&s.attempt===3&&s.failure==='rematchEarly'&&wagerObjective().wagerShip"));
+});
 test('Hollis calls a pair of range pilots from the firing mark and recalls surviving ships when the heat ends',()=>{
  const run=loadWagerHeat();run(`startWagerLap(s);s.passed=19;s.rivalPassed=19;s.rangeChecks={16:true,18:true};
  s.passed=20;updateFoundersBatteries(s,wagerRival());const wing=()=>world.filter(e=>e.wagerWing);
@@ -3284,6 +3298,15 @@ test('Hollis calls a pair of range pilots from the firing mark and recalls survi
  run("stageWagerGrid();startWagerLap(s);s.rivalPassed=11;updateFoundersBatteries(s,wagerRival());const gunsOnly=s.rangeLive&&wing().length===1;"+
   "s.passed=13;updateFoundersBatteries(s,wagerRival());");
  assert.ok(run("gunsOnly&&wing().filter(isHostile).length===2&&wing().filter(isFriendly).length===1"));
+});
+test('losing the rematch closes the entry and restores the signed flight deck and launch stores after reload',()=>{
+ const run=loadWagerHeat();
+ run(`const initial=s.entry.stores,crew=s.entry.wrecks.slice();s.attempt=2;startWagerLap(s);p.bots=0;p.cm=0;p.wagerRangeWrecks=['founders-1'];
+ wagerLose();const closing=s.closed.calls.slice();for(let i=0;i<1200&&mode!=='dead';i++){updateRadio(.1);updateWagerRace(.1)}
+ const failed=s.closed.failed&&s.closed.heard.join()===closing.join();startPilot('classic');const retry=mode==='dead'&&ui.innerHTML.includes('Wager flight deck');respawn();`);
+ assert.ok(run("failed&&retry&&p.port==='Battleship Wager'&&mode==='station'&&p.bots===initial.bots&&p.cm===initial.cm&&p.wagerRangeWrecks.join()===crew.join()"));
+ run("launch();finishApproach();s=wagerState()");
+ assert.ok(run("s.phase==='grid'&&s.attempt===1&&getE(flight.auto)?.wagerGrid&&s.gallery&&!s.closed"));
 });
 
 test('a missed Wager return restores the winning crossing, with the crew, position and earned time intact',()=>{

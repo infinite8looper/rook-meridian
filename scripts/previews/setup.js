@@ -397,12 +397,19 @@ async function preparePreview(scene){
   p.port=null;spawnLocal();enterFlight();
   const gate=wagerGate(21),s=wagerState(),h=wagerRival();
   Object.assign(s,{phase:'lap',time:72,gateStart:68,passed:21,rivalPassed:21,rangeLive:true});
-  callWagerWing(s,20);s.previous=V.sub(gate.pos,V.mul(gate.gateAxis,3));flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,3));
+  if(!scene.rematch)callWagerWing(s,20);
+  s.previous=V.sub(gate.pos,V.mul(gate.gateAxis,3));flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,3));
   pointShip(gate.gateAxis);flight.vel=V.mul(gate.gateAxis,285);flight.speed=285;flight.cruise=true;
   const lastLeg=foundersRivalLeg(21);s.rivalArc=lastLeg.lengths[20]-110;
-  h.pos=V.sub(lastLeg.end,V.mul(gate.gateAxis,110));updateWagerRace(.02);
-  for(let frame=0;frame<48;frame++)updateFlight(1/60);
-  if(!wagerFinishCameraActive())throw Error('Missing finish-line broadcast');
+  h.pos=V.sub(lastLeg.end,V.mul(gate.gateAxis,110));
+  if(scene.rematch){
+   s.gallery={calls:[],heard:[]};s.rivalArc=lastLeg.lengths[20]-1;h.pos=V.sub(lastLeg.end,gate.gateAxis);
+   flight.pos=V.sub(gate.pos,V.mul(gate.gateAxis,430));s.previous=flight.pos.slice();
+   flight.vel=V.mul(gate.gateAxis,110);flight.speed=110;flight.cruise=false;
+  }
+  updateWagerRace(.02);
+  for(let frame=0;frame<(scene.rematch?475:48);frame++)updateFlight(1/60);
+  if(!(scene.rematch?wagerRematchCameraActive():wagerFinishCameraActive()))throw Error('Missing finish-line broadcast: '+[s.phase,s.time,s.attempt,!!s.regrid,!!s.gallery,mode,surveyedWagerStart(),s.failure].join(' '));
   paint=()=>{renderWorld(flightCamera(1/60),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='wagerDeparture'){
   mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});

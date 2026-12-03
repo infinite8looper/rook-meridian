@@ -58,7 +58,8 @@
 - [x] Restore the 20.53 km surveyed Wager circuit beside the 36.83 km long event, including shared start/finish, both grid positions, the rival’s curves and seven firing platforms. Fly and reload both laps through the cockpit controls.
 - [x] Restore the Wager departure flight, spectator channel, start signal, false starts, gate timeout and two range pilots. Check manual takeover and saved flight at the grid.
 - [x] Restore the winning finish camera, first-heat and rematch reactions, Hollis’s return flight, clearance at the carrier and a recoverable missed rendezvous. Fly an earned pilot from the finish to Hollis’s landing-deck meeting.
-- [ ] Rebuild the first-loss flyback and gallery reactions between heats. Compare race balance and range fire with a human pilot on desktop and a physical phone.
+- [x] Fly the outside turn after a first loss, follow Hollis back to the grid and restore either leg from a save. Play the gallery exchange, shorter second start and final refusal. Restore the signed flight deck after a second loss.
+- [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Compare Hollis’s private payout, departure from the carrier and approach to Bellwether with the original mission.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.

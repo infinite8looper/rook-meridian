@@ -20417,6 +20417,246 @@
     }
   },
   {
+    "key": "Lane control\nHollis takes the first flag. Timing lamps are out. Both ships clear the frame.",
+    "line": "Hollis takes the first flag. Timing lamps are out. Both ships clear the frame.",
+    "speaker": "Lane control",
+    "text": "Hollis takes the first flag. Timing lamps are out. Both ships clear the frame.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Meridian Wire\nThat makes fourteen years with the same name at the top of that board.",
+    "line": "That makes fourteen years with the same name at the top of that board.",
+    "speaker": "Meridian Wire",
+    "text": "That makes fourteen years with the same name at the top of that board.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Equipment clerk\nPencil, mind. There’s a reason we keep it in pencil.",
+    "line": "Pencil, mind. There’s a reason we keep it in pencil.",
+    "speaker": "Equipment clerk",
+    "text": "Pencil, mind. There’s a reason we keep it in pencil.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nSecond heat is open. Take the outside turn and come back to your starting lamps.",
+    "line": "Second heat is open. Take the outside turn and come back to your starting lamps.",
+    "speaker": "Lane control",
+    "text": "Second heat is open. Take the outside turn and come back to your starting lamps.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Freeport survivor\nMae hung her coat on that peg before her last race. Nobody’s moved it.",
+    "line": "Mae hung her coat on that peg before her last race. Nobody’s moved it.",
+    "speaker": "Freeport survivor",
+    "text": "Mae hung her coat on that peg before her last race. Nobody’s moved it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Freeport survivor\nBet you the other watch is still in the pocket.",
+    "line": "Bet you the other watch is still in the pocket.",
+    "speaker": "Freeport survivor",
+    "text": "Bet you the other watch is still in the pocket.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Equipment clerk\nI sewed that pocket shut. She kept losing things down the back of her seat.",
+    "line": "I sewed that pocket shut. She kept losing things down the back of her seat.",
+    "speaker": "Equipment clerk",
+    "text": "I sewed that pocket shut. She kept losing things down the back of her seat.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Bartender\nSomebody take these two glasses down to the starters.",
+    "line": "Somebody take these two glasses down to the starters.",
+    "speaker": "Bartender",
+    "text": "Somebody take these two glasses down to the starters.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Meridian Wire\nThe gallery’s full. There’s one seat at the front that they leave empty.",
+    "line": "The gallery’s full. There’s one seat at the front that they leave empty.",
+    "speaker": "Meridian Wire",
+    "text": "The gallery’s full. There’s one seat at the front that they leave empty.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Bartender\nThat’s Mae’s. Here come the lamps. Give them the channel.",
+    "line": "That’s Mae’s. Here come the lamps. Give them the channel.",
+    "speaker": "Bartender",
+    "text": "That’s Mae’s. Here come the lamps. Give them the channel.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Lane control\nYou crossed before the rematch signal, Rook. The entry is closed. Return to the Wager.",
+    "line": "You crossed before the rematch signal, Rook. The entry is closed. Return to the Wager.",
+    "speaker": "Lane control",
+    "text": "You crossed before the rematch signal, Rook. The entry is closed. Return to the Wager.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Meridian Wire\nBoth flags for Denny Hollis. They’re taking the names down from the board.",
+    "line": "Both flags for Denny Hollis. They’re taking the names down from the board.",
+    "speaker": "Meridian Wire",
+    "text": "Both flags for Denny Hollis. They’re taking the names down from the board.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Freeport survivor\nKeep the slip. I’d have put my name there again.",
+    "line": "Keep the slip. I’d have put my name there again.",
+    "speaker": "Freeport survivor",
+    "text": "Keep the slip. I’d have put my name there again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Equipment clerk\nGive me that pencil. Mae always left it on the sill.",
+    "line": "Give me that pencil. Mae always left it on the sill.",
+    "speaker": "Equipment clerk",
+    "text": "Give me that pencil. Mae always left it on the sill.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nThat was our last heat, Rook. I gave Rowan my word I’d keep him out of sight. I’m taking the watch back inside.",
+    "line": "That was our last heat, Rook. I gave Rowan my word I’d keep him out of sight. I’m taking the watch back inside.",
+    "speaker": "Denny Hollis",
+    "text": "That was our last heat, Rook. I gave Rowan my word I’d keep him out of sight. I’m taking the watch back inside.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
     "key": "Lane control\nRed flag. Weapons fire or ship contact invalidates the lap. Return to the starting grid.",
     "line": "Red flag. Weapons fire or ship contact invalidates the lap. Return to the starting grid.",
     "speaker": "Lane control",

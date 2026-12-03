@@ -66,6 +66,7 @@ function flightBroadcastName(){
  if(strikeCameraActive())return 'Kiln flight · demolition camera';
  if(sphereCameraActive())return 'Alpha flight · hypergate coupling';
  if(wagerFinishCameraActive())return 'Wager race control · finish line';
+ if(wagerRematchCameraActive())return 'Wager race control · rematch';
  if(wagerDepartureCameraActive())return 'Wager forward gallery · formation flight';
  if(wagerGridCameraActive())return 'Wager race control · starting grid';
  if(rescueCameraActive())return expeditionState().phase==='sacrifice'?'Greyfin · last transmission':'Night Ferry · recovery channel';
@@ -91,6 +92,10 @@ function leaveFlightBroadcast(){
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerFinishCameraActive())p.mission.wagerRace.payout.manualCamera=true;
+ else if(wagerRematchCameraActive()){
+  p.mission.wagerRace.regrid.manual=true;
+  manualFlight();
+ }
  else if(wagerDepartureCameraActive()||wagerGridCameraActive()){
   const outbound=wagerDepartureCameraActive();p.mission.wagerRace.manualCamera=true;
   if(outbound&&getE(flight.auto)?.wagerGrid)manualFlight();
@@ -121,6 +126,7 @@ function flightCamera(dt){
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);
  if(wagerFinishCameraActive())return wagerFinishCamera(chase);
+ if(wagerRematchCameraActive())return wagerRematchCamera(chase);
  if(wagerDepartureCameraActive())return wagerDepartureCamera(chase);
  if(wagerGridCameraActive())return wagerGridCamera(chase);
  if(rescueCameraActive())return rescueCamera(chase);

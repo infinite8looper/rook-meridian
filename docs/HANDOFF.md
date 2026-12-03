@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 3 · Hollis wins the first heat
+
+FoxTwo’s recording shows both laps. After the first flag the camera follows the player, cuts to Hovis and returns to the player before the shorter start. In Greenwater both ships fly the turn. Go To brings Rook back to the grid and Return to flight releases the helm. Between heats, the gallery talks about Mae’s coat and the seat beside the window. The starters give the channel back to Hollis when both ships are ready. A second loss closes the entry after Hollis speaks. The retry restores the signed flight deck with the pilot’s supplies. [Two-heat playthrough at the first finish](https://www.youtube.com/watch?v=TxfOXkFjsKw&t=634s) · [Turnaround and rematch orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L2206-L2435)
+
+An earned starter lost the first race on track, reloaded during both legs of the flyback, won the second heat and met Hollis on the landing deck. A separate portrait Canvas run lost both races and relaunched from the retry control. An earlier armed-range run won in 71.8 seconds with decoys and backup thrust. A portrait pilot steering only through emulated motion and touch won in 73.5 seconds. Physical-phone handling and human difficulty still need review.
+
+**Resume at the private payout and departure for Bellwether.** Compare the boarding and departure shots, mine coordinates, ore lane, approach radio and the encounter outside the mine against the original. The larger campaign and art backlog remains in [the task list](TASKS.md). [Private payout and mine approach](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12346s)
+
 ## December 3 · The flag and the flight home
 
 The earned starter pilot flew the full course, took the flag and landed on the Wager after both a first-heat win and a timed-out first attempt followed by a rematch. Both runs reloaded in formation, at the signal, at crossing twelve and on the way home. The gallery settles the bet differently on each heat. Hollis acknowledges the result, releases his range flight if he called it, and returns to the starboard shutters. A pilot who requests Dock early follows him home on Go To and receives clearance after his recorded call. A pilot can cancel the request. Missing the rendezvous restores the winning crossing and ship stores. The landing-deck conversation then opens the Bellwether sortie.

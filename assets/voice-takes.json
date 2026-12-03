@@ -18528,5 +18528,155 @@
     "text": "I\u2019m at the shutters. Landing crew knows your ship now. Bring her into the Wager and I\u2019ll meet you below.",
     "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
     "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "d48f29cc4cd195840603.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3566152140,
+    "speaker": "Lane control",
+    "text": "Hollis takes the first flag. Timing lamps are out. Both ships clear the frame.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "b042ac1ea31a4041068e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2957159454,
+    "speaker": "Lane control",
+    "text": "Second heat is open. Take the outside turn and come back to your starting lamps.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "6cc908766a028d84dbee.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1825114230,
+    "speaker": "Lane control",
+    "text": "You crossed before the rematch signal, Rook. The entry is closed. Return to the Wager.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "f53c1b9861e67210e66c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4114357144,
+    "speaker": "Bartender",
+    "text": "Somebody take these two glasses down to the starters.",
+    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "2e457fe81d9e4e6fc340.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 776306664,
+    "speaker": "Bartender",
+    "text": "That\u2019s Mae\u2019s. Here come the lamps. Give them the channel.",
+    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "55bcaad260601a1db011.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1438427858,
+    "speaker": "Equipment clerk",
+    "text": "Pencil, mind. There\u2019s a reason we keep it in pencil.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "8d1d10d9be61df1401b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2367492313,
+    "speaker": "Equipment clerk",
+    "text": "I sewed that pocket shut. She kept losing things down the back of her seat.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "4a6e8f743f45a3f452ce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1248759668,
+    "speaker": "Freeport survivor",
+    "text": "Mae hung her coat on that peg before her last race. Nobody\u2019s moved it.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "d2b990d11f01a5a5cd7f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3535376593,
+    "speaker": "Freeport survivor",
+    "text": "Bet you the other watch is still in the pocket.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "7990b019755c85cd59fd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2039525401,
+    "speaker": "Meridian Wire",
+    "text": "That makes fourteen years with the same name at the top of that board.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "d209613a48f462ab3d43.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3523830074,
+    "speaker": "Meridian Wire",
+    "text": "The gallery\u2019s full. There\u2019s one seat at the front that they leave empty.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "a7bd0ea709ba9e231251.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2814185127,
+    "speaker": "Equipment clerk",
+    "text": "Give me that pencil. Mae always left it on the sill.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "341a029c6b56d730ec33.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 874119836,
+    "speaker": "Freeport survivor",
+    "text": "Keep the slip. I\u2019d have put my name there again.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "257b204e5e72efb94a5c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 628826190,
+    "speaker": "Meridian Wire",
+    "text": "Both flags for Denny Hollis. They\u2019re taking the names down from the board.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "05852182a8dddf3a1505.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 92610946,
+    "speaker": "Denny Hollis",
+    "text": "That was our last heat, Rook. I gave Rowan my word I\u2019d keep him out of sight. I\u2019m taking the watch back inside.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   }
 }
