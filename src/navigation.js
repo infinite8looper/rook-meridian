@@ -388,8 +388,20 @@ function manualFlight(){if(wagerIsRunning()&&wagerState().regrid)wagerState().re
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
  if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
  if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+// Place a flight fix on the near limb. The whole segment to the fix must
+// clear the surface, including when the ship starts only metres above it.
+function tangentFlightPoint(center,radius,from,forward,padding,globe){
+ const offset=V.sub(from,center),distance=V.len(offset),radial=V.unit(offset);
+ const tangent=V.sub(forward,V.mul(radial,V.dot(forward,radial)));
+ const side=V.len(tangent)>.002?V.unit(tangent):V.unit(V.cross(radial,Math.abs(radial[1])>.9?[1,0,0]:[0,1,0]));
+ const safe=radius+padding,nearAngle=Math.acos(clamp(safe/distance,0,1));
+ const stand=safe+(globe?Math.max(150,radius*.045):Math.min(55,12+radius*.12));
+ const turn=globe?Math.min(.7,.85*(nearAngle+Math.acos(safe/stand))):Math.max(.28,nearAngle);
+ const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
+ return V.add(center,V.mul(normal,stand));
+}
 function autopilotObstacle(auto,f,goal=auto.pos){
- const held=f.trafficHold;f.trafficHold=null;
+ const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
  if(step()?.sphere){const approach=sphereApproach(auto,f.pos);if(approach)return approach;}
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
@@ -406,25 +418,19 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   return nearSweep;
  }
- function skirt(center,radius,contact,fitted){
+ function skirt(center,radius,contact,fitted,globe=false){
   const fromCenter=V.sub(f.pos,center),distance=V.len(fromCenter),along=-V.dot(fromCenter,forward);
   if((along<=0&&!contact)||distance<.001)return;
   const safe=radius+padding,entry=raySphere(f.pos,forward,center,safe);
-  if(entry===null||entry>horizon||entry>=first)return;
+  if(entry===null||entry>(globe?d:horizon)||entry>=first)return;
   if(contact){
    const [right,up]=lookAt([0,0,0],forward).basis;
    const clearance=Math.min(9,padding*.45);
    const origins=[f.pos,...[right,up].flatMap(v=>[-1,1].map(sign=>V.add(f.pos,V.mul(v,sign*clearance))))];
    if(!origins.some(origin=>contact(origin,forward,horizon))&&!(fitted&&fitted(fittedPath())))return;
   }
-  // Fly to the tangent on the near side. A waypoint abeam of a large
-  // planet can be on its far side from the pilot's point of view.
-  const radial=V.mul(fromCenter,1/distance);
-  const tangent=V.sub(forward,V.mul(radial,V.dot(forward,radial)));
-  const side=V.len(tangent)>.002?V.unit(tangent):V.unit(V.cross(forward,Math.abs(forward[1])>.9?[1,0,0]:[0,1,0]));
-  const turn=Math.max(.28,Math.acos(clamp(safe/distance,0,1)));
-  const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
-  waypoint=V.add(center,V.mul(normal,safe+Math.min(55,12+radius*.12)));first=entry;
+  waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
+  first=entry;f.orbitalDetour=globe;
  }
  if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
  for(const e of world){
@@ -450,14 +456,14 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
-  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
+  }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r,null,null,e.kind==='planet'&&e.r>10000);
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
- if(crossing){f.trafficHold=crossing.id;return waypoint||goal;}
+ if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
  return waypoint;
 }
 const wreckRegistry={

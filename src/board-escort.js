@@ -85,7 +85,7 @@ function moveEscortTender(e,dt){
  if(e.npcPort){updateNpcPort(e,dt);return}
  if(leader.npcPort){
   const port=escortBerth(step().destination);
-  if(dist(e.pos,port.pos)<port.r+480&&queueNpcBerth(e,port,true))return;
+  if(dist(e.pos,contactFix(port))<(port.landingRing?480:port.r+480)&&queueNpcBerth(e,port,true))return;
  }
  followWingSlot(e,dt,[105,20,-105],leader);
 }
@@ -166,7 +166,7 @@ function moveBoardEscort(h,dt){
  if(s.phase==='inbound'&&checkpoint&&!h.npcLane&&dist(h.pos,checkpoint.pos)<150){
   s.phase='inspection';h.vel=[0,0,0];h.cruise=false;h.cruiseCharge=0;if(flight.auto===h.id)manualFlight();objectiveId=focusId=h.id;escortCall('inspect');save();return;
  }
- if(s.phase==='inbound'&&!checkpoint&&!h.npcLane&&dist(h.pos,port.pos)<port.r+3000){
+ if(s.phase==='inbound'&&!checkpoint&&!h.npcLane&&dist(h.pos,contactFix(port))<(port.landingRing?3000:port.r+3000)){
   s.phase='approach';if(st.variant!==1)spawnEscortRaider(h,2);escortCall(st.variant===1?'clinic':'pursuit');save();
  }
  if(h.npcPort){

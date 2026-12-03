@@ -94,8 +94,9 @@ function drawContact(e,r,camera,t){
  case 'kesselFrame':r.mesh('slip-frame-'+e.size.join('-')+'-'+e.r,()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
- case 'planet':{const large=r.gl&&e.r>10000;
-  r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,V.basis(e.spin+t*.001),1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
+ case 'planet':{const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*.001);
+  const globe=e.polarBasis?daily.map(axis=>mountToWorld(axis,[0,0,0],e.polarBasis,1)):daily;
+  r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
  case 'beckfordDebris':r.mesh('beckford-fragment-'+e.part,()=>Landmarks.collectionStation(e.part),e.pos,e.scale,rot);break;
  case 'station':if(e.lanternMine){visitLanternMine(e,r,rot);break}if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.collectorBattery)drawDefenseBattery(e,r,t);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0,r);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'){

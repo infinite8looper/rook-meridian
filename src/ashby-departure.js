@@ -23,7 +23,8 @@ const juniperRoutes=['Manhattan → Fort Bush','gate:Colorado → Fort Bush'];
 function meridianPoint(x,z){
  // Rotate the survey so the first entry lies beyond Hearth’s launch corridor.
  const angle=2.43,c=Math.cos(angle),s=Math.sin(angle);
- return V.add(laneRoutePort('Manhattan').pos,[x*c+z*s,0,z*c-x*s]);
+ const home=laneRoutePort('Manhattan');
+ return V.add(home.orbitalChart?.origin||home.pos,[x*c+z*s,0,z*c-x*s]);
 }
 function placeJuniperPorts(){
  if(p.system!=='New York'||!p.juniperGrid)return;

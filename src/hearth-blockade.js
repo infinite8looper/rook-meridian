@@ -81,6 +81,20 @@ function placeHearthOrbit(){
   const berth=laneRoutePort(berths[i%berths.length]);e.pos=V.add(berth.pos,e.home);e.home=e.pos.slice();
  });
 }
+function placeHearthHorizon(restore,arrival){
+ if(p.system!=='New York')return;
+ if(!p.hearthHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ p.hearthHorizon=1;
+ const home=laneRoutePort('Manhattan'),frame=berthFrame(home);
+ // Hearth traffic uses surveyed bearings from the old chart datum. The
+ // independent ring has its own orientation and approach, like a station.
+ home.orbitalChart={origin:home.pos.slice(),axis:frame.axis.slice(),mouthRadius:frame.mouthRadius,body:home.r};
+ home.landingRing=frame.mouth;
+ const radius=42000;
+ home.pos=V.add(home.orbitalChart.origin,[0,-radius-1800,0]);
+ home.r=home.scale=radius;
+ home.polarBasis=V.basis(0,.83,.24);
+}
 function startHearthSurvey(){
  if(p.hearthSurvey||!step()?.escapeFlight||p.port!=='Manhattan'||p.mission.escapeFlight)return;
  p.cressetSurvey=p.hearthSurvey=p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=p.copperSurvey=1;
@@ -144,7 +158,7 @@ function resumeEscapeLane(){
  transit={...t.motion,e:entry,gate:entry.id,...(leader?{formation:leader.id,path:leader.npcLane,follow:escapeShip(t.follow)?.id}:{})};
 }
 function escapeGeometry(){
- const home=laneRoutePort('Manhattan'),ring=escapeLane(escapeRoutes[0]),axis=V.unit(V.sub(ring.pos,home.pos)),side=V.unit(V.cross(axis,[0,1,0]));
+ const home=laneRoutePort('Manhattan'),ring=escapeLane(escapeRoutes[0]),axis=V.unit(V.sub(ring.pos,home.orbitalChart?.origin||home.pos)),side=V.unit(V.cross(axis,[0,1,0]));
  const at=(out,lateral,up=0)=>V.add(ring.pos,V.add(V.mul(axis,out),V.add(V.mul(side,lateral),[0,up,0])));
  return {at,ring};
 }

@@ -15,7 +15,25 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='twinWorld'){
+ if(scene.kind==='hearthHorizon'){
+  p.system='New York';p.port=null;spawnLocal();enterFlight();
+  const body=laneRoutePort('Manhattan'),ring=world.find(e=>e.laneForward&&e.laneRoute===juniperRoutes[0]);
+  const along=V.basis(ring.yaw,ring.pitch)[2];
+  flight.pos=V.add(ring.pos,V.add(V.mul(along,-220),[0,96,0]));
+  const inward=V.unit(V.sub(body.pos,flight.pos)),toPort=V.sub(berthFrame(body).mouth,flight.pos);
+  const tangent=V.unit(V.sub(toPort,V.mul(inward,V.dot(toPort,inward))));
+  const limb=Math.asin(body.r/dist(flight.pos,body.pos))-.09;
+  pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
+  flight.view='cockpit';focusId=body.id;
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='orbitalApproach'){
+  p.system='New York';p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort(scene.port),b=berthFrame(port);
+  flight.pos=mountToWorld([26,14,scene.distance],b.mouth,b.basis,1);
+  pointShip(V.unit(V.sub(b.mouth,flight.pos)));flight.view='cockpit';focusId=port.id;
+  maneuver('dock',port);
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='twinWorld'){
   p.system=scene.system||'Unknown Gamma';p.port=null;
   if(scene.rear)p.ship=U.ships.findIndex(h=>cockpitFit(h).frame===scene.rear);
   spawnLocal();enterFlight();

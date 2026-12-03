@@ -1,5 +1,23 @@
 # Rook Meridian handoff
 
+## December 3 · Hearth’s opening horizon
+
+Hearth has a 42 km radius. Its north is tilted toward the temperate sea visible from the Juniper lane. Its physical centre stays below the chart datum through the blockade. The landing ring has its own position and orientation. The simulator uses the chart datum for authored flights and the actual globe for terrain collisions, flight around the far side and lighting. The prior layout remains available for older pilots partway through a flight or mission. Hold V after launch for the aft view of the world and ring.
+
+Chrome flew these routes in WebGL at 1240 × 775 and Canvas at 390 × 844. The time column gives simulated seconds for each flight. Both radii gave the same time on every row. The two apparent diameters are measured at departure, except for the opening rendezvous, which is measured as the Waylark clears the ring.
+
+| Flight | Earlier diameter | New diameter | Flight time |
+| --- | ---: | ---: | ---: |
+| Launch, join Ward and receive his next order | 119° | 144° | 51.6 s |
+| Waystation Nine to Hearth | 36° | 139° | 13.9 s |
+| Juniper Reach to Hearth | 3° | 86° | 88.9 s |
+| Red Mesa gate to Hearth | 2° | 76° | 102.3 s |
+| Academy to Hearth after the blockade | 7° | 68° | 115.2 s |
+
+The opening pilot joined Ward at 19.65 seconds and kept full hull. The real-time WebGL return from Waystation Nine took 13.86 seconds with the larger globe and 13.83 seconds at the old radius. Both runs had a 16.7 ms median frame interval. A manually flown Waylark fought under the cordon until the Academy lane opened. From another starting point 69.2 km from the entry, Go To rounded the far hemisphere at normal cruise speed, stayed at least 87 m above ground, and finished within 20 m of the entry in 141.4 s. Market traffic used to target the centre and reserve a slot from above a remote part of a large planet. Merchants and their tenders now approach the orbital fix. A merchant starting 300 m above the opposite hemisphere flew the entire way around Hearth and docked in 247.35 s, with 234.05 s in cruise and at least 66 m ground clearance. All three images in the README’s Hearth docking row come from the running build.
+
+A static survey of the other 44 primary worlds in the free-flight charts tested a 42 km globe centred 43.8 km below each current chart origin. In all 44, the ring, sampled ports, rocks, wrecks, gates, trade-lane segments and straight jump-to-ring approaches cleared the ground by more than 1 km. Copper Reach had 1,895 m of clearance at its nearest sampled object and 1,856 m on its tightest direct jump approach. At Greyhaven those figures were 2,146 m and 1,817 m. These figures cover the free-flight layouts. Before changing either world, fly its story formations and saved mid-mission sites, check surface texture, and measure the landing at normal playback speed. Foundry is a secondary planet and still needs its own broken-tower survey.
+
 ## December 3 · Golden Hollow, Amber Beacon and Quill’s departure
 
 Golden Hollow in Hollow Crown and Amber Beacon in Uncharted Dawn now have 42 km radii. Their rings retain the previous position, orientation and 80 m altitude. Old pilots can finish a saved flight or accepted mission in its earlier geometry. The Chrome pilot flew all four approaches with both the 1.14 km reference globe and the new ground. Arrival from Rift-41 or Hollow Dawn took 10.7 simulated seconds at either radius. From Hollow Lantern or Uncharted Crown it took 16.5 seconds. The apparent diameter at those longer arrivals rose from 24° to 132°. At the shorter arrivals it rose from 78° to 161°. The regression also checks surrounding ports, hazards with physical bodies, and 12 survey and bounty seeds per planet.

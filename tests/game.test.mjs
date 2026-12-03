@@ -2485,8 +2485,8 @@ test('the Hearth escape climbs through the surveyed ring with both cruiser scree
  const inside=world.filter(e=>e!==home&&!e.dead&&dist(home.pos,e.pos)<home.r+e.r).map(e=>e.name);
  const flightCount=escapeShips().filter(e=>e.cordonWing).length;
  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
- assert.equal(run('earlierRadius'),1140);assert.equal(run('home.r'),4000);
- assert.equal(run('Math.round(dist(home.pos,berth.mouth))'),4229);assert.equal(run('Math.round(Math.min(...radii))'),4189);
+ assert.equal(run('earlierRadius'),42000);assert.equal(run('home.r'),42000);
+ assert.equal(run('Math.round(dist(home.orbitalChart.origin,berth.mouth))'),4229);assert.ok(run('Math.min(...radii)>home.r+1500'));
  assert.ok(run('ringClear<.001&&dist(launchPos,slateSurveyPoint(-33375,0,-28512))<.001'));
  assert.deepEqual(Array.from(run('inside')),[]);assert.equal(run('flightCount'),11);
  assert.equal(run('Math.round(dist(kade.pos,screen.pos))'),4892);
@@ -4115,6 +4115,29 @@ test('the two outer horizons retain their docking fixes, open routes and off-wor
   })()`));
  }
 });
+test('Hearth keeps its physical ring, traffic chart and docking duration as its horizon grows',()=>{
+ const run=game(true);run(`p=newPilot('classic');delete p.hearthHorizon;p.loc={pos:[200,240,60]};spawnLocal(true);
+ const oldHome=laneRoutePort('Manhattan'),frame=berthFrame(oldHome),earlier=oldHome.r;
+ const earlierRings=world.filter(e=>e.kind==='lane').map(e=>e.pos.slice());
+ const craft={pos:V.add(frame.mouth,[25,50,75]),vel:[-12,-15,0]},arrival=dockingRoute(oldHome,craft);
+ p.port='Manhattan';spawnLocal(true);const home=laneRoutePort('Manhattan'),now=berthFrame(home),route=dockingRoute(home,craft);
+ const lanes=world.filter(e=>e.kind==='lane'),solids=world.filter(e=>e!==home&&['station','planet','gate','hole','wreck','rock','lane'].includes(e.kind));`);
+ assert.ok(run("earlier===1140&&home.r===42000&&dist(frame.exit,now.exit)<.001&&dist(frame.mouth,now.mouth)<.001&&V.dot(frame.axis,now.axis)>.999999"));
+ assert.ok(run("lanes.length===earlierRings.length&&lanes.every((e,i)=>dist(e.pos,earlierRings[i])<.001)&&solids.every(e=>dist(e.pos,home.pos)>home.r+e.r)"));
+ assert.ok(run("Math.abs(route.duration-arrival.duration)<1e-8&&dist(dockingRoutePose(route,route.duration/2).pos,dockingRoutePose(arrival,arrival.duration/2).pos)<.001"));
+});
+test('a merchant cruises around the far hemisphere and requests a slot only at the ring',()=>{
+ const run=game(true);run(`const body=laneRoutePort('Manhattan'),b=berthFrame(body),merchant=world.find(e=>e.kind==='traffic');
+ world=[body,laneRoutePort('Newark Station'),merchant];const axis=V.unit(V.sub(b.mouth,body.pos));
+ merchant.pos=V.sub(body.pos,V.mul(axis,body.r+300));merchant.vel=[0,0,0];merchant.routeWait=0;
+ let slotRange=Infinity,clearance=Infinity,tookCruise=false;
+ for(let i=0;i<3500&&!merchant.docked;i++){
+  updateNpcRoute(merchant,.1,body);tookCruise||=merchant.cruise;
+  clearance=Math.min(clearance,dist(merchant.pos,body.pos)-body.r);
+  if(merchant.npcPort&&slotRange===Infinity)slotRange=dist(merchant.pos,b.exit);
+ }`);
+ assert.ok(run("merchant.docked&&tookCruise&&clearance>25&&slotRange<22&&dist(merchant.pos,b.inside)<.001"));
+});
 test('the cockpit sphere projector uses the same saved switch on the console and keyboard',()=>{
  const run=game(true);run(`updateFlightConsole=()=>{};const savedPrefs=new Map();localStorage.setItem=(k,v)=>savedPrefs.set(k,v);
  consoleCommand('Backslash');const enabled=prefs.sphereProjector&&JSON.parse(savedPrefs.get(prefsKey)).sphereProjector;
@@ -4231,10 +4254,18 @@ test('civilian and player dock through the same fixed aperture from either side 
     maxEntryError=Math.max(maxEntryError,dist(route.final.end,trader.npcPort.end),dist(route.final.end,b.inside));
     const origin=dockingRoutePose(route,0);maxEntryError=Math.max(maxEntryError,dist(origin.pos,craft.pos),dist(origin.vel,craft.vel));
     let prev=origin.pos;
-    for(let j=1;j<=240;j++){
-     const age=route.duration*j/240,pose=dockingRoutePose(route,age),delta=V.sub(pose.pos,prev),at=V.sub(pose.pos,b.mouth);
+    // Check the aperture at flight-frame intervals even after a long orbital arc.
+    const times=new Set(Array.from({length:240},(_,j)=>route.duration*(j+1)/240));
+    for(let remain=.05;remain<Math.min(2,route.duration);remain+=.05)times.add(route.duration-remain);
+    if(route.transfer){
+     const endOfArc=route.transfer.duration+route.brake+route.hold+route.arcTime;
+     for(let age=endOfArc;age<route.duration;age+=.05)times.add(age);
+    }
+    let j=0;
+    for(const age of [...times].sort((a,b)=>a-b)){
+     j++;const pose=dockingRoutePose(route,age),delta=V.sub(pose.pos,prev),at=V.sub(pose.pos,b.mouth);
      if(V.len(delta)>1e-5&&berthSurface(port,prev,V.unit(delta),V.len(delta)))strike=[i,j,age];
-     if(age>route.brake+route.arcTime&&V.dot(at,b.axis)<9&&V.dot(at,b.axis)>-12){
+     if(age>(route.transfer?.duration||0)+route.brake+route.hold+route.arcTime&&V.dot(at,b.axis)<9&&V.dot(at,b.axis)>-12){
       const heading=dockingAttitude(route,age,craft.yaw,craft.pitch,craft.roll).basis[2];alignment=Math.min(alignment,-V.dot(heading,b.axis));
       maxSide=Math.max(maxSide,V.len(V.sub(at,V.mul(b.axis,V.dot(at,b.axis)))));crossings++;
      }
@@ -4380,7 +4411,8 @@ test('Go To approaches the station berth and planetary ring from the far side',(
  for(const kind of ['station','planet']){
   const run=game();run(`const port=world.find(e=>e.kind==='${kind}'),frame=berthFrame(port);
    world=[port];spawnClock=1e6;flight.pos=V.sub(port.pos,V.mul(frame.axis,frame.body+1700));
-   maneuver('goto',port);for(let i=0;i<3600&&flight.auto;i++)updateFlight(1/30);
+   const deadline=120+Math.PI*port.r/565;
+   maneuver('goto',port);for(let seconds=0;seconds<deadline&&flight.auto;seconds+=.05)updateFlight(.05);
    const gap=dist(flight.pos,frame.exit);maneuver('dock',port);`);
   assert.ok(run("gap<25&&flight.lastHit<0&&mode==='approach'&&flight.sequence.port===port"));
  }

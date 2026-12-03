@@ -76,7 +76,9 @@ function updateNotebookSightings(){
  for(const e of world){
   if(e.dead||e.docked||!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
   const range=e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
-  if(dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange)&&sensorVisible(e))observeContact(e,'Visual identification');
+  const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
+  const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
+  if((inRange||atRing)&&sensorVisible(e))observeContact(e,'Visual identification');
  }
 }
 function notebookReconcile(){

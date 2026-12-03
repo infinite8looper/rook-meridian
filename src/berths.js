@@ -28,8 +28,10 @@ function berthFrame(port){
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
  if(planet){
-  const axis=port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
-  basis=lookAt([0,0,0],axis).basis;mouthRadius=port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
+  const chart=port.orbitalChart;
+  if(chart)origin=chart.origin;
+  const axis=chart?chart.axis:port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
+  basis=lookAt([0,0,0],axis).basis;mouthRadius=chart?chart.mouthRadius:port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
   if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
  }else if(port.lanternMine){
   mouthRadius=160;
@@ -261,6 +263,15 @@ function yardEscapeLeg(port,frame,start,craft){
 }
 function dockingRoute(port,craft){
  const frame=berthFrame(port),from=craft.pos.slice(),velocity=craft.vel?.slice()||[0,0,0],speed=V.len(velocity),axis=frame.axis;
+ // A free-standing ring can face along the traffic lane. A ship arriving
+ // from the far hemisphere first rounds the physical globe to the outer fix.
+ if(port.orbitalChart&&dist(from,frame.exit)>700){
+  const outward=V.unit(V.sub(frame.exit,port.pos));
+  const approach={...port,orbitalChart:null,landingRing:V.add(frame.exit,V.mul(outward,40))};
+  const transfer=dockingRoute(approach,craft);
+  const local=dockingRoute(port,{...craft,pos:frame.exit,vel:[0,0,0]});
+  local.transfer=transfer;local.duration+=transfer.duration;return local;
+ }
  // Capture existing momentum before turning. If metal is just ahead, shorten
  // the braking distance so the orbit starts on the same side of that surface.
  let brake=.46;
@@ -281,7 +292,8 @@ function dockingRoute(port,craft){
  const side=V.len(V.sub(radial,V.mul(axis,V.dot(radial,axis))));
  const onAxis=cos>0&&side<.0001&&radius<frame.mouthRadius+45;
  const close=cos>0&&side<(frame.planet?20:12)&&radius<frame.mouthRadius+45;
- const orbit=Math.max(frame.mouthRadius+45,frame.body+dist(frame.origin,port.pos)+24);
+ const approachClearance=port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
+ const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
  const stand=onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=onAxis?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
  const startFinal=onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
@@ -293,7 +305,9 @@ function dockingRoute(port,craft){
   origin:frame.origin.slice(),duration:brake+hold+(escape?.duration||0)+arcTime+lastTime};
 }
 function dockingRoutePose(route,age){
- const s=route,t=Math.max(0,age);
+ const s=route;
+ if(s.transfer&&age<s.transfer.duration)return dockingRoutePose(s.transfer,age);
+ const t=Math.max(0,age-(s.transfer?.duration||0));
  if(t<s.brake){
   const q=t/s.brake;
   return {pos:V.add(s.from,V.mul(s.velocity,t*(1-q*.5))),vel:V.mul(s.velocity,1-q)};
@@ -320,6 +334,12 @@ function dockingRoutePose(route,age){
  return {pos:V.add(s.origin,V.mul(normal,r)),vel:V.add(V.mul(normal,dr),V.mul(across,r*omega))};
 }
 function dockingAttitude(route,age,startYaw,startPitch,startRoll){
+ if(route.transfer&&age<route.transfer.duration)return dockingAttitude(route.transfer,age,startYaw,startPitch,startRoll);
+ if(route.transfer){
+  const end=dockingAttitude(route.transfer,route.transfer.duration,startYaw,startPitch,startRoll);
+  const {transfer,...local}=route;local.duration-=transfer.duration;
+  return dockingAttitude(local,age-transfer.duration,end.yaw,end.pitch,end.roll);
+ }
  const s=route,b=s.frame.basis,inward=[V.mul(b[0],-1),b[1],V.mul(b[2],-1)];
  const initial=V.basis(startYaw,startPitch,startRoll),arc=t=>smoothStep(clamp(t,0,1));
  const forward=dockingRoutePose(s,Math.min(s.duration,age+.14)).vel;
