@@ -2,7 +2,8 @@
 
 ## Cockpit visibility, planetary variety and exploration after the campaign
 
-- [ ] Prototype a pilot-toggleable spherical sensor projection around the cockpit eye. Show bearings and silhouettes of exterior objects hidden behind hardware. Keep the clear windshield usable, cockpit switches legible and touch controls reachable. Give the projection a consistent emitter colour, scan pattern and edge fade. Follow a contact across a window frame while turning to check registration, and compare the same approach with the projector off.
+- [x] Prototype a pilot-toggleable spherical sensor projection around the cockpit eye. Show bearings and silhouettes of exterior objects hidden behind hardware. Keep the clear windshield usable, cockpit switches legible and touch controls reachable. Give the projection a consistent emitter colour, scan pattern and edge fade. Follow a contact across a window frame while turning to check registration, and compare the same approach with the projector off.
+- [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [ ] Give each hull an aft cockpit interior with its own rear glazing, structural frame, controls and sightlines. Check the turn from forward to aft and back during flight, combat and docking on desktop and mobile.
 - [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.
 - [x] Generate ten geographies for each general planet class, assign stable identities, match the notebook model and animate separate cloud systems. Check the same stationary globe at two times in WebGL and Canvas.

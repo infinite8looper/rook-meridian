@@ -27,6 +27,7 @@ async function preparePreview(scene){
    pointShip(V.unit(V.add(along,V.mul(daylight,-.47))));
   }else pointShip(heading);
 flight.view='cockpit';focusId=body.id;
+  if(scene.projector)consoleCommand('Backslash');
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='hearthApron'){
   Object.assign(p,{chapter:3,system:'New York',port:'Manhattan'});delete p.havenStone;spawnLocal();startMission('story',3);

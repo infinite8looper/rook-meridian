@@ -92,7 +92,8 @@ function cockpitConsole(g,hull,fit){
  const bg=g.createLinearGradient(0,0,0,120);
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
- deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',210);
+ deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',160);
+ if(prefs.sphereProjector)deckText(g,'SPHERE PROJ',172,14,9,'#80ffdb','left',64);
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
@@ -399,10 +400,90 @@ function windshieldBox(w,h,frame){
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
  };
 }
+const projectorMasks=new WeakMap(),projectorArcs=[];
+function projectorGraticule(){
+ if(projectorArcs.length)return projectorArcs;
+ const direction=(az,el)=>{
+  const yaw=az*Math.PI/180,pitch=el*Math.PI/180,level=Math.cos(pitch);
+  return [level*Math.sin(yaw),Math.sin(pitch),level*Math.cos(yaw)];
+ };
+ for(let az=0;az<360;az+=20)projectorArcs.push(Array.from({length:37},(_,i)=>direction(az,i*5-90)));
+ for(let el=-75;el<90;el+=15)projectorArcs.push(Array.from({length:73},(_,i)=>direction(i*5-180,el)));
+ return projectorArcs;
+}
+let projectorLayer=null;
+function projectorMask(frame){
+ const {im,fit}=frame;
+ if(projectorMasks.has(im))return projectorMasks.get(im);
+ const mask=document.createElement('canvas');mask.width=700;mask.height=394;
+ const g=mask.getContext('2d'),deck=flightDecks[fit.frame];
+ g.drawImage(im,0,0,700,394);
+ // Keep a narrow unlit gasket around each aperture when the low-resolution
+ // phosphor image is magnified to the full windshield.
+ g.globalCompositeOperation='destination-in';
+ for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
+ // The canopy alpha locates the metal. Leave the actual displays, switches,
+ // lever and lamps clear, even when the pilot leans down to operate them.
+ g.globalCompositeOperation='destination-out';
+ for(const name of ['center','port','starboard','rail']){
+  g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
+  g.closePath();g.fill();g.lineWidth=6;g.stroke();
+ }
+ for(const [x,y] of deck.lamps){g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
+ g.beginPath();g.ellipse(deck.lever[0]*700,deck.lever[1]*394,20,28,0,0,Math.PI*2);g.fill();
+ projectorMasks.set(im,mask);return mask;
+}
+function drawCockpitProjector(w,h,frame){
+ if(!prefs.sphereProjector||!renderer.canvas.width)return;
+ projectorLayer??=document.createElement('canvas');
+ const factor=Math.min(1,640/w),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
+ if(projectorLayer.width!==width||projectorLayer.height!==height){projectorLayer.width=width;projectorLayer.height=height}
+ const g=projectorLayer.getContext('2d'),scene=renderer.canvas;
+ g.save();g.clearRect(0,0,width,height);
+ // Difference between neighbouring samples picks out the live terrain limb,
+ // hull edges, tracers and silhouettes without painting a second opaque scene.
+ g.filter='grayscale(1)';g.drawImage(scene,0,0,width,height);
+ g.globalCompositeOperation='difference';g.drawImage(scene,1,0,width,height);
+ g.globalCompositeOperation='lighter';g.globalAlpha=.64;g.drawImage(scene,0,0,width,height);
+ g.filter='none';g.globalAlpha=1;
+ g.globalCompositeOperation='multiply';g.fillStyle='#2dffcb';g.fillRect(0,0,width,height);
+ // A fixed phosphor raster identifies the projection on the cockpit metal.
+ g.fillStyle='rgba(8,71,64,.56)';for(let y=0;y<height;y+=4)g.fillRect(0,y,width,1);
+ g.globalCompositeOperation='screen';g.fillStyle='#03201c';g.fillRect(0,0,width,height);
+ g.globalCompositeOperation='source-over';g.scale(width/w,height/h);
+ // Directions on a sphere centred on the pilot. Use the same lens and
+ // orientation as the exterior, so turning the head never shifts the bearing.
+ const [right,up,forward]=renderer.cam.basis,[sx,sy]=renderer.lens;
+ g.strokeStyle='rgba(89,236,204,.61)';g.lineWidth=1/factor;g.setLineDash([2/factor,5/factor]);
+ for(const arc of projectorGraticule()){
+  g.beginPath();let drawing=false;
+  for(const dir of arc){
+   const z=V.dot(dir,forward);
+   if(z<.24){drawing=false;continue}
+   const x=(.5+.5*V.dot(dir,right)/(sx*z))*w,y=(.5-.5*V.dot(dir,up)/(sy*z))*h;
+   g[drawing?'lineTo':'moveTo'](x,y);drawing=true;
+  }g.stroke();
+ }
+ g.setLineDash([]);
+ // A selected transponder remains visible against dark ground and hull metal.
+ const locked=target();
+ if(locked&&sensorVisible(locked)){
+  const q=renderer.project(contactFix(locked));
+  if(q.z>0){const x=q.x*w,y=q.y*h,rad=12/factor;g.strokeStyle='#80ffdb';g.lineWidth=1.3/factor;
+   g.beginPath();g.moveTo(x,y-rad);g.lineTo(x+rad,y);g.lineTo(x,y+rad);g.lineTo(x-rad,y);g.closePath();g.stroke();}
+ }
+ g.globalCompositeOperation='destination-in';g.translate(w/2,h/2);g.rotate(frame.roll);
+ g.drawImage(projectorMask(frame),frame.left,frame.top,frame.width,frame.height);
+ g.restore();
+ pen.save();pen.globalAlpha=.34;pen.drawImage(projectorLayer,0,0,w,h);
+ pen.globalCompositeOperation='screen';pen.globalAlpha=.90;pen.drawImage(projectorLayer,0,0,w,h);pen.restore();
+}
 function paintPilot(w,h,frame){
  if(!frame){leaveDeck();return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
- g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
- g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit,w<h);g.restore();
+ const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
+ g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
+ if(prefs.sphereProjector){g.restore();drawCockpitProjector(w,h,frame);g.save();seat();}
+ cockpitHardware(g,fit,w<h);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);
 }

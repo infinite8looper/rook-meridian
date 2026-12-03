@@ -4047,6 +4047,13 @@ test('docking on a large world requires its ring and an old in-flight save retai
  const opposite=V.sub(body.pos,V.mul(frame.axis,body.r+80));`);
  assert.ok(run("preserved&&p.twinWorldSurvey&&!inInteractionRange(body,opposite)&&inInteractionRange(body,frame.exit)"));
 });
+test('the cockpit sphere projector uses the same saved switch on the console and keyboard',()=>{
+ const run=game(true);run(`updateFlightConsole=()=>{};const savedPrefs=new Map();localStorage.setItem=(k,v)=>savedPrefs.set(k,v);
+ consoleCommand('Backslash');const enabled=prefs.sphereProjector&&JSON.parse(savedPrefs.get(prefsKey)).sphereProjector;
+ keyFlight('Backslash',{shiftKey:false})`);
+ assert.ok(run("enabled&&!prefs.sphereProjector&&!JSON.parse(savedPrefs.get(prefsKey)).sphereProjector"));
+});
+
 test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
  for(const side of [-1,1]){
   const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');

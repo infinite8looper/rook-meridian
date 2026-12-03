@@ -43,6 +43,10 @@ In chase view, amber marks the active maneuver on the flight-mode strip. In the 
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
+Open **Ship → Sphere projector** or press the backslash key to see terrain, ships and weapon fire that pass behind the cockpit frame. A green raster and a curved bearing grid mark the projected image. The clear windshield, switches and displays stay readable. The switch remembers your choice.
+
+![The cockpit projector tracing a planetary horizon across the roof and instrument surround](https://infinite8looper.github.io/rook-meridian/previews/cockpit-sphere-projector.webp)
+
 In the cockpit, drag the throttle grip to set thrust. Tap the green navigation lamp to approach the selected contact or return to manual flight. The amber lamp engages or cancels cruise. The red lamp opens ship status and acknowledges a caution. An active fault keeps the lens lit.
 
 ## Flying on a phone

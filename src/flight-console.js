@@ -6,7 +6,7 @@ const consolePages={
  Helm:[['Boost','Tab',true],['Reverse','KeyX',true],['Engine kill','KeyZ'],['Strafe left','KeyA',true],['Strafe right','KeyD',true],['Lift','KeyI',true],['Descend','KeyK',true],['Cruise','KeyC'],['Free flight','manual']],
  Combat:[['Fire bank','KeyJ',true],['Launcher','KeyQ'],['Mine','KeyH'],['Decoy','KeyY'],['Shield battery','KeyF'],['Nanobots','KeyG'],['Nearest hostile','KeyR'],['Turret view','KeyU']],
  Nav:[['Sight contact','sight'],['Next contact','KeyT'],['Objective','KeyN'],['Go To','F2'],['Dock','F3'],['Formation','F4'],['Interact','KeyE'],['Scan','KeyO'],['Hail','KeyP'],['Signal lamp','BracketRight'],['Tractor target','tractorone'],['Tractor all','KeyB']],
- Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
+ Ship:[['Contacts','KeyL'],['Nav map','KeyM'],['Cargo','cargo'],['Change view','F5'],['Look back','rear'],['Sphere projector','Backslash'],['Mouse flight','Space'],['Pilot log','log'],['Notebook','notebook'],['Flight manual','Slash'],['Pause','F1']],
  Mounts:[]
 };
 const consoleHolds=new Map(),consoleShots=new Map();
@@ -121,7 +121,7 @@ function updateFlightConsole(){
  const throttle=host.querySelector('[data-helm-throttle]');
  if(throttle){const percent=Math.round(flight.throttle*100);if(throttle.valueAsNumber!==percent)throttle.value=percent;throttle.nextElementSibling.textContent=percent+'%';throttle.disabled=!!(transit||warp||flight.sequence)}
  const stocks={KeyQ:p.missiles,KeyH:p.mines,KeyY:p.cm,KeyF:p.bats,KeyG:p.bots};
- const selected={BracketRight:simTime<(flight.signalUntil||0),KeyZ:flight.engineKill,KeyU:flight.view==='turret',rear:lookingBack()};
+ const selected={Backslash:!!prefs.sphereProjector,BracketRight:simTime<(flight.signalUntil||0),KeyZ:flight.engineKill,KeyU:flight.view==='turret',rear:lookingBack()};
  const maneuvers={manual:'manual',F2:'goto',F3:'dock',F4:'wing',KeyC:'cruise',Space:'mouse'};
  const selection=target(),active=currentManeuver();
  for(const control of host.querySelectorAll('.console-grid button[data-action^="flight"]')){

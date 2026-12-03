@@ -4,6 +4,7 @@ const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ 'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',projector:true},
  'twin-world-ice':{kind:'twinWorld',port:'Gammu'},
  'twin-world-highlands':{kind:'twinWorld',port:'Primus'},
  'foundry-orbital-approach':{kind:'custody',shot:'foundry'},

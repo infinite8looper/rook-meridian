@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 3 · The cockpit sphere projector
+
+The Ship panel’s Sphere projector switch and the backslash key operate the same saved preference. The projector samples the live outside camera. A green phosphor raster, edge image and spherical bearing grid carry the horizon and contacts across the opaque cockpit frame. The plate’s transparent windshield, the three instruments, switch rail, lever and lamps are masked. The cockpit console indicates when projection is active. The automatic gallery includes the projector over Slate Beacon.
+
+At 1240 × 775 in WebGL and 390 × 844 in Canvas at device pixel ratio two, a Chrome pilot operated the on-screen switch and then turned it off from the keyboard. Comparing the same frame in both states showed zero changed pixels in the sampled clear glass at least three pixels inside the upper windshield. The plate and surround changed visibly. Under a yaw sweep in a courier, scout, fighter and hauler, the selected return crossed from clear glass onto the sensor-covered frame at the projected bearing. The centre of every display and the switch rail remained masked. Physical handset performance, sustained combat and hull-specific rear interiors are the next cockpit checks.
+
 ## December 3 · Orbital scale and the worlds beyond the outer hole
 
 Slate Beacon (Gammu) and Lantern Beacon (Primus) occupy the optional Unknown Gamma system beyond Omicron Gamma. The two orbital rings and reciprocal hole now use their original surveyed positions. The 56 km ice-world radius and 42 km highland radius expand away from those rings. Their clearances above the ground and the travel distances between the playable navigation fixes remain intact. Existing pilots in flight in the old layout can finish their leg before the survey takes effect. [Original system, planets and rings](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/EW06/ew06.ini)
