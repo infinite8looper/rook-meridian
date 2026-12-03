@@ -18678,5 +18678,125 @@
     "text": "That was our last heat, Rook. I gave Rowan my word I\u2019d keep him out of sight. I\u2019m taking the watch back inside.",
     "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
     "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "2ea7a0cbaed95fee647e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 782737611,
+    "speaker": "Denny Hollis",
+    "text": "Look at that. I\u2019ve worn a hole in the toe of my boot. Haven\u2019t had my foot that hard on a pedal since Mae flew.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "4e739081ea12a251d66e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1316196481,
+    "speaker": "Denny Hollis",
+    "text": "He was here one night. Asked me where a man could go without having to write his name in a book.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "ac930fa7a49ab3c8f30e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2895318951,
+    "speaker": "Denny Hollis",
+    "text": "Bellwether. Company walked away when the copper ran out. The people who took the mine kept the air running. That counted for more than papers with Rowan.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "8c9f2c9bc8977798a3d2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2359241883,
+    "speaker": "Denny Hollis",
+    "text": "Here. A corner of the old shift map. Put your thumb on the ore tip. That\u2019s the bend you want.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "13eabf3627de2198dbc8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 334151478,
+    "speaker": "Denny Hollis",
+    "text": "Five rings out from the Wager. The coils won\u2019t carry a ship now. Rocks can drift right through the openings. Take the channel light off the tip, then turn for the mine.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "77e46f006d5efb5bd7e0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2011459328,
+    "speaker": "Denny Hollis",
+    "text": "Two nights ago a Directorate gunboat went out that way with its running lights down. Had company tucked in tight behind it.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "6eb58e4d84e706bfa855.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1857392205,
+    "speaker": "Denny Hollis",
+    "text": "I held up the watch. Fellow on their bridge shut the blind in my face.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "0c317f14cf4cf5ad5ac5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 204570388,
+    "speaker": "Denny Hollis",
+    "text": "If you ever find yourself between jobs, come back. You\u2019ve got a berth on my grid whenever you like.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "ae176093c4d2582b61e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2920767635,
+    "speaker": "Elias Rook",
+    "text": "Is Rowan still aboard? I\u2019ve got room for him in my ship. We could be off this deck before the crowd gets downstairs.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "7d06ca755917b13212f5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2097597045,
+    "speaker": "Elias Rook",
+    "text": "He wanted to disappear. You were the man who could give him a lift.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "12cdf02d30080c37dba4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 315486253,
+    "speaker": "Elias Rook",
+    "text": "Did you put the race to them before you let them go?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "7b8438d520532e82664b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2072262869,
+    "speaker": "Elias Rook",
+    "text": "Leave the pencil on the sill, Denny. I may want to put my own name up next time.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

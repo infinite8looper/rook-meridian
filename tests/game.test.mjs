@@ -3250,6 +3250,20 @@ function loadWagerHeat(){
  const cross=(gate,dt)=>{s.previous=V.sub(gate.pos,V.mul(gate.gateAxis,5));flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,5));updateWagerRace(dt)};`);
  return run;
 }
+test('Hollis gives Rook a chart of the physical ore lane that survives reload and can mark each fix',()=>{
+ const run=loadWagerHeat();run(`p.mission.wagerRevision=4;s.phase='won';s.finish=73;dockAt(laneRoutePort('Battleship Wager'));
+ const opening=lastPortTab==='wager'&&wagerLines('winner').length===16;
+ const cue=()=>wagerLines('winner')[p.mission.wagerLine];
+ while(cue()!=='fix')wagerRoomAction('next');
+ updateHollisPayout(200);const waiting=cue()==='fix'&&!p.notebook[hollisChartKey]&&ui.innerHTML.includes('Copy the route');
+ startPilot('classic');wagerRoomAction('next');const fixes=p.notebook[hollisChartKey].oreChart;
+ const match=fixes.every((pos,i)=>dist(pos,hollisChartFixes()[i])<.001);startPilot('classic');
+ const restored=cue()==='gap';while(wagerRoom())wagerRoomAction('next');
+ notebookGroup='station';notebookChoice=hollisChartKey;openPage('notebook');const catalog=ui.innerHTML.includes('Mark Channel light')&&ui.innerHTML.includes('Denny drew');
+ AudioDeck.unlock=()=>{};doAction('hollispin:2');doAction('hollispin:2');const pinned=waypointRecords().length===1&&dist(getE(focusId).pos,bellLamp)<.001;
+ p.mission.wagerRevision=3;`);
+ assert.ok(run("opening&&waiting&&match&&restored&&catalog&&pinned&&wagerLines('winner').length===5"));
+});
 test('Wager formation can be flown manually, recalled and disqualified across a save',()=>{
  const run=loadWagerHeat();
  assert.ok(run("dist(flight.pos,wagerGrid())>5000&&dist(flight.pos,wagerRival().pos)<400&&getE(flight.auto)?.wagerGrid&&wagerDepartureCameraActive()"));

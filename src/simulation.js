@@ -329,7 +329,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='yard'){p.mission.yardRevision=1;p.mission.yardLine=yardLines('offer').indexOf('toast');delete p.yardBookmark;delete p.yardCourse;showYardRoom();return}
  if(d.steps[0]?.briefing==='krell'){p.mission.krellRevision=1;p.mission.krellLine=3;delete p.krellBookmark;delete p.krellCourse;showKrellRoom();return}
  if(d.steps[0]?.briefing==='wager'){
-  p.mission.wagerRevision=3;p.mission.wagerTrack='founders';p.mission.wagerReoffer=p.hollisBookmark!=null;p.mission.wagerLine=0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
+  p.mission.wagerRevision=4;p.mission.wagerTrack='founders';p.mission.wagerReoffer=p.hollisBookmark!=null;p.mission.wagerLine=0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
  }
  if(d.steps[0]?.briefing==='quill'){
   p.mission.quillRevision=1;p.mission.universityOffer=true;p.mission.quillReoffer=p.quillBookmark!=null;p.mission.quillLine=0;delete p.quillCourse;delete p.quillPath;delete p.quillPlotPending;showExpeditionRoom();return;
@@ -573,6 +573,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  if(step()?.krell&&e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg())&&krellArrived(e.pos,e.r+850))finishExpeditionLeg();
  if(step()?.krellRoom&&krellRoom()){stationPage('concourse');save();return}
  if(bellRoom()){stationPage('concourse');save();return}
+ if(wagerRoom()==='winner'&&p.mission.wagerRevision>=3){showWagerRoom();return}
  if(wagerRoom()){stationPage('concourse');save();return}
  if(expeditionRoom()==='darkroom'&&beginWickVisit()){showWickScene();return}
  if(expeditionRoom()==='dig'&&beginGoldenVisit()){showGoldenScene();return}

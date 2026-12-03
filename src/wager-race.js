@@ -80,7 +80,19 @@ const wagerTalk={
  paidFare:['Elias Rook','If the professor’s brought another crate of pears, I’ll see that it gets back to your mechanics. Where do I find him?'],
  address:['Denny Hollis','Bellwether, an old mine taken over by pirates. A tug took his cases across from here. The second fix is in the shadow of an ore stack. Go to the first one before you turn.'],
  why:['Elias Rook','Why make me do all that before you’d help him? You knew who’d been looking.'],
- reason:['Denny Hollis','You came back through my door alone. The other two were too fond of having each other at their backs. I’m trusting you now. Tell Rowan he still has my good coat.']
+ reason:['Denny Hollis','You came back through my door alone. The other two were too fond of having each other at their backs. I’m trusting you now. Tell Rowan he still has my good coat.'],
+ lapPraise:['Denny Hollis','Look at that. I’ve worn a hole in the toe of my boot. Haven’t had my foot that hard on a pedal since Mae flew.'],
+ aboard:['Elias Rook','Is Rowan still aboard? I’ve got room for him in my ship. We could be off this deck before the crowd gets downstairs.'],
+ passage:['Denny Hollis','He was here one night. Asked me where a man could go without having to write his name in a book.'],
+ miners:['Denny Hollis','Bellwether. Company walked away when the copper ran out. The people who took the mine kept the air running. That counted for more than papers with Rowan.'],
+ offBook:['Elias Rook','He wanted to disappear. You were the man who could give him a lift.'],
+ fix:['Denny Hollis','Here. A corner of the old shift map. Put your thumb on the ore tip. That’s the bend you want.'],
+ gap:['Denny Hollis','Five rings out from the Wager. The coils won’t carry a ship now. Rocks can drift right through the openings. Take the channel light off the tip, then turn for the mine.'],
+ uniform:['Denny Hollis','Two nights ago a Directorate gunboat went out that way with its running lights down. Had company tucked in tight behind it.'],
+ sport:['Elias Rook','Did you put the race to them before you let them go?'],
+ answerSport:['Denny Hollis','I held up the watch. Fellow on their bridge shut the blind in my face.'],
+ openBerth:['Denny Hollis','If you ever find yourself between jobs, come back. You’ve got a berth on my grid whenever you like.'],
+ parting:['Elias Rook','Leave the pencil on the sill, Denny. I may want to put my own name up next time.']
 };
 // Keep the caption-only channel on the same timing as the recorded takes.
 const wagerSeconds={
@@ -154,6 +166,7 @@ function holdWagerCall(e){
  notify('Incoming dispatch · docking clearance will follow');return true;
 }
 function wagerLines(room){
+ if(room==='winner'&&p.mission.wagerRevision>=4)return ['private','lapPraise',p.hollisQuestion==='watch'?'paidClock':'paidFare','aboard','passage','miners','offBook','why','reason','fix','gap','uniform','sport','answerSport','openBerth','parting'];
  if(room==='winner')return ['private',p.hollisQuestion==='watch'?'paidClock':'paidFare','address','why','reason'];
  if(p.mission.wagerDeclining)return ['decline','wait'];
  if(p.mission.wagerReoffer)return ['returnTender','returnRook','returnHollis','offer','sign','announce'];
@@ -180,7 +193,9 @@ function renderWagerWindow(dt){
 }
 function showWagerRoom(){
  const room=wagerRoom();if(!room)return;
+ if(room==='winner'&&p.mission.wagerRevision===3&&p.mission.wagerLine==null)p.mission.wagerRevision=4;
  const i=p.mission.wagerLine||0,lines=wagerLines(room),key=lines[i],[speaker,line]=wagerTalk[key];
+ if(room==='winner'&&p.mission.wagerRevision>=4){showHollisPayout(speaker,key);return}
  const atBar=['bar','tender','returnTender'].includes(key);
  mode='station';page='station';lastPortTab='wager';const art=room==='winner'?'wager-payout':key==='announce'?'hovis':atBar?'wager-bar':'wager-deck';
  setStoryBackdrop(art);
@@ -209,6 +224,7 @@ function wagerRoomAction(action){
   if(action!=='sign')return;delete p.hollisBookmark;p.wagerHomeTrack=m.wagerTrack||'long';learnMissionRoutes();
   const entry='Accepted · '+currentDef().title;if(!p.log.includes(entry))log(entry);
  }else if(action!=='next')return;
+ if(room==='winner'&&key==='fix')copyHollisChart();
  if(i+1<lines.length){m.wagerLine=i+1;showWagerRoom();return}
  delete m.wagerLine;AudioDeck.stopVoice();
  if(m.wagerDeclining){

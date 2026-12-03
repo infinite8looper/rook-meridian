@@ -369,7 +369,8 @@ async function preparePreview(scene){
    krell:[krellLines,showKrellRoom],lair:[lairLines,showLairRoom,true],quill:[expeditionLines,showExpeditionRoom],
    rescue:[rescueLines,showPresidentialRoom,true],wager:[wagerLines,showWagerRoom],yard:[yardLines,showYardRoom]
   };
-  mission(chapter,field+'Room',location);spawnLocal();stationPage('concourse');
+  mission(chapter,field+'Room',location);if(scene.revision)p.mission[field+'Revision']=scene.revision;
+  spawnLocal();stationPage('concourse');
   const [lines,show,keyed]=rooms[field],index=lines(location).indexOf(cue);
   if(index<0)throw Error('Unknown dialogue '+location+' '+cue);
   p.mission[field+'Line']=keyed?cue:index;show();
