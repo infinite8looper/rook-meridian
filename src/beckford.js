@@ -33,6 +33,10 @@ function beckfordLines(){
 function atBeckford(){return !!step()?.labMeeting&&p.system==='New York'&&p.port==='Beckford Research Station'}
 function showBeckford(){
  if(!atBeckford())return;
+ const survivors=p.mission.escapeFlight?.boats?.filter(boat=>boat.aboard).length;
+ if(survivors&&!p.resoluteBoatCrews){
+  p.resoluteBoatCrews=survivors;log('Beckford infirmary · handed over '+survivors+' lifeboat crew'+(survivors===1?'':'s')+' from the Resolute.');
+ }
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  mode='station';page='station';lastPortTab='beckford';const lines=beckfordLines(),i=p.mission.labLine||0,[speaker,line]=lines[i];
  setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/beckford-lab.webp')+'")';ui.className='hearth-meeting';

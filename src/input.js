@@ -154,10 +154,12 @@ function nearbyEngine(){
 }
 function tickSoundtrack(dt){
  const airborne=mode==='flight',room=portMusicRoom(),heading=airborne&&flightBroadcastName();
- const engaged=airborne&&(step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
+ const cordon=airborne&&p.hearthSurvey&&step()?.escapeFlight&&p.mission.escapeFlight;
+ const chase=cordon?.chase&&['siege','rescue'].includes(cordon.phase);
+ const engaged=airborne&&(cordon?.pursuit&&['launch','siege','rescue'].includes(cordon.phase)||step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
     (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
  AudioDeck.tick(dt,{mode:airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',
-  room,clearedBerth:!!(step()?.ashbyHandoff&&p.mission.slateDispatch&&(airborne||mode==='approach')),passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot:mode==='cine'?cinema?.frames[cinema.index]?.shot:null,port:p?.port,homeward:!!(step()?.custodyCrossing&&homeboundState()?.checkIn),combat:engaged,victory:airborne&&step()?.kind==='standDown'&&!!p.mission.sunwardFlight?.squadron,flyby:mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),
+  room,clearedBerth:!!(step()?.ashbyHandoff&&p.mission.slateDispatch&&(airborne||mode==='approach')),passing:nearbyEngine(),picture:mode==='station'?storyBackdrop:null,shot:mode==='cine'?cinema?.frames[cinema.index]?.shot:null,port:p?.port,homeward:!!(step()?.custodyCrossing&&homeboundState()?.checkIn),combat:engaged,chase:!!chase,victory:airborne&&step()?.kind==='standDown'&&!!p.mission.sunwardFlight?.squadron,flyby:mode==='approach'||mode==='cine'&&['battle','ship','convoy','gate'].includes(cinema?.frames[cinema.index]?.shot),
   speed:flight?.speed||0,maxSpeed:p?ship().speed:94,mass:p?clamp(((ship().cargo||20)-20)/160,0,1):0,
   boost:airborne&&flight.boost,cruise:airborne&&flight.cruise,coast:airborne&&flight.engineKill,cinematic:!!heading});
 }

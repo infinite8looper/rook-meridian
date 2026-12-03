@@ -28,6 +28,20 @@ async function preparePreview(scene){
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
   paint=()=>{};
+ }else if(scene.kind==='hearthCordon'){
+  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
+  const screen=scene.ship==='screen3',state=escapeState();
+  for(let i=0;i<1000&&(screen?!state.closing:state.phase!=='rescue');i++){
+   for(const ship of escapeShips())moveEscapeShip(ship,.12);
+   updateRadio(.12);updateEscapeFlight(.12);
+  }
+  if(screen?!state.closing:state.phase!=='rescue')throw Error('Cordon did not reach '+scene.ship);
+  const subject=escapeShip(scene.ship),home=laneRoutePort('Manhattan');
+  const out=V.unit(V.sub(subject.pos,home.pos)),right=V.unit(V.cross(out,[0,1,0]));
+  flight.pos=V.add(subject.pos,V.add(V.mul(out,screen?185:255),V.add(V.mul(right,screen?115:140),[0,screen?65:90,0])));
+  pointShip(V.unit(V.sub(V.add(subject.pos,V.mul(right,screen?22:32)),flight.pos)));
+  flight.view='cockpit';focusId=subject.id;
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='captainOffer'){
   mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
   const cue=scene.cue||'offer';

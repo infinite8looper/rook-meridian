@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 2 Hearth orbital blockade
+
+Resume chapter four at the academy lane. The signed apron launch now climbs through the 4,229 m ring into the original opening formation above the 4,000 m planet. The Resolute, two screening cruisers and eleven fighters are already in space. A saved pilot still on the apron receives the new survey. A pilot already flying an older escape keeps that flight. F4 joins Kade, and Rook can fly ahead or break away. Crossing 6.6 km from the academy ring during the engagement allows a retry from the orbital checkpoint. [Original launch and cruiser orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L1904-L2296)
+
+Kade's distance to the blocking cruiser determines the diversion. Greyfin starts 9.21 km from the Resolute. Its approach triggers the chase score, the incoming squadron report and Ward's identification. At one fifth hull the bridge calls an emergency. After the alarm the crew launches three drifting lifeboats. Rook can tractor them before entering the academy lane. Beckford's infirmary registers the survivors on landing. The ship's position, wing orders and evacuation state survive reload.
+
+In Chrome a starter Waylark joined Kade, reloaded in formation, used batteries and nanobots, recovered a crew at 114 m and flew both lanes to Beckford with 77% hull. Van Esch opened the laboratory meeting. A second pilot scouted ahead and then rejoined. Holding station under fire cost the ship. The outer berth now waits for Kade's clearance, including recovery for old pilots saved inside the station early. The gallery renders both cruiser encounters from the game. [Cruiser screen](https://infinite8looper.github.io/rook-meridian/previews/hearth-cruiser-screen.webp) · [Relief flight](https://infinite8looper.github.io/rook-meridian/previews/hearth-blockade.webp)
+
+Next compare the original patrol flyby camera and the academy-to-Cresset regroup, pursuers, escort departures and approach to the research station against the playthrough. The two lanes and laboratory meeting are already playable. Compare their surveys, ship orders and dialogue pacing before building further. Character animation, cockpit work, and the larger parity and content backlog remain open. [Original escape flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7300s) · [Campaign comparison](CAMPAIGN-REBUILD.md) · [Full backlog](TASKS.md)
+
 ## December 2 cruiser rendezvous and Pale Reach relief
 
 Resume at the end of chapter three. From the Copper Reach canteen, the next launch places Kade at the orbital ring and three cruisers and three fighters beyond the moon. Ward calls within 10 km of Greyfin. Strider opens his private channel after Ward signs off and Rook reaches 1 km. F4 on Greyfin takes the slot 275 m astern and 50 m above the flagship. The first distress report sets the station fires and the diversion brings in the combat score. The automatic gallery view is `strider-squadron`. [Canteen and next launch](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=6033s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M03/m03.ini#L2397-L2829)
@@ -28,7 +38,7 @@ The launch survey puts the current Waylark 1,325 m from Hearth’s center and 4,
 
 A second launch in an isolated browser used the original positions for both planets, the ten fixed stations, the gates and the intersystem holes. Hearth’s ring moved to its surveyed position. The Waylark cleared the ring 221 m from the original launch point. All stations, gates, lane rings and wrecks cleared the planet. Nineteen asteroids and three ambient traffic ships still spawned inside it. The two chapter-four test pilots both predate `foundryReturnSurvey`, so include that save generation alongside a fresh pilot when testing the permanent layout.
 
-Next rebuild the launch from Hearth with both cruiser screens, the lane closure and the relief squadron’s intervention. Compare the approach distances under manual steering with Rook ahead of Kade and trailing her. The canteen uses dialogue-driven stills. Character motion and lip sync remain on the presentation backlog. [Campaign comparison](CAMPAIGN-REBUILD.md) · [Full backlog](TASKS.md)
+The subsequent orbital rebuild and comparison flights are recorded above. The canteen uses dialogue-driven stills. Character motion and lip sync remain on the presentation backlog. [Campaign comparison](CAMPAIGN-REBUILD.md) · [Full backlog](TASKS.md)
 
 ## December 2 Copper Reach shortcut
 

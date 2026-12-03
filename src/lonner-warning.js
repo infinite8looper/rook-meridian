@@ -182,7 +182,7 @@ function copperSurveyPoint(x,z){
 function placeCopperRoad(){
  if(!p.copperSurvey)return;
  if(p.system==='New York'){
-  laneRoutePort('West Point Military Academy').pos=copperSurveyPoint(-35488,28321);
+  if(!p.hearthSurvey)laneRoutePort('West Point Military Academy').pos=copperSurveyPoint(-35488,28321);
   laneRoutePort('gate:California').pos=copperSurveyPoint(-83176,44831);
  }else if(p.system==='California'){
   Object.assign(laneRoutePort('gate:New York'),{pos:copperSurveyPoint(60762,-43411),yaw:125*Math.PI/180,pitch:0,roll:0});

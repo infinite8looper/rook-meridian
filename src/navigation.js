@@ -254,7 +254,16 @@ function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
 const smoothStep=t=>t*t*(3-2*t);
 function approachPose(s,q){
- const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0);
+ const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0)-(s.orbitClimb?.duration||0);
+ if(s.orbitClimb){
+  const age=q*s.duration;
+  if(age>=movingTime){
+   const pose=playerLanePose(s.orbitClimb,age-movingTime),axis=V.unit(pose.vel);
+   Object.assign(f,pose,{yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1)),speed:V.len(pose.vel)});
+   f.direction=V.basis(f.yaw,f.pitch,f.roll);return;
+  }
+  q=age/movingTime;
+ }
  if(s.launchDelay)q=clamp((q*s.duration-s.launchDelay)/movingTime,0,1);
  const t=smoothStep(q);
  if(s.berthRoute){
@@ -303,6 +312,9 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  }
  f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
+ if(!dock&&p.hearthSurvey&&step()?.escapeFlight&&port.name==='Manhattan'&&!p.mission.escapeFlight){
+  f.sequence.orbitClimb=hearthLaunchClimb(far,axis);f.sequence.duration+=f.sequence.orbitClimb.duration;
+ }
  if(route){f.sequence.berthRoute=route;f.sequence.duration=route.duration;}
  if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  reserveShutters(port,f.sequence.duration);

@@ -10,6 +10,9 @@ const escapeRadio={
  greyfin:['Strider','Greyfin to the Resolute. You have fired into civilian traffic. Clear that ring. All batteries, you may return fire.'],
  freedom:['Strider','Rook, this is the civilian frequency I gave you at supper. You can use it to tell me when you’re clear.'],
  duty:['Strider','Rook, you asked who signed my orders. The entry in the ship’s book will have my own name under it. Get your ship out.'],
+ incoming:['Kade','Another group on the scope, coming down from high orbit. Wait. Listen to the channel they’re using.'],
+ codeRed:['Resolute bridge','Code red. We have a breach on deck six. Engineering, answer the bridge.'],
+ abandon:['Resolute bridge','All hands to the boats. Leave the launch doors open. There are still people coming up from six.'],
  clear:['Strider','The Resolute is breaking up. The academy ring is live. Ellis, stay with them. I’ll keep the rest of this flight busy.'],
  answer:['Ward','Kade, I’ve got two more pilots with me. Larch Four, Larch Five, take the outside positions. We’re going through the academy.'],
  relay:['Kade','The old Cresset line still has power. Go straight across the academy approach to its entry. I’ll take point on the far side.'],
@@ -26,6 +29,52 @@ function wantedByConcord(faction){
  return p.slot==='classic'&&p.chapter===3&&p.havenWarrant&&['Liberty Navy','Liberty Police, Inc.','Liberty Security Force'].includes(faction);
 }
 const escapeRoutes=['Manhattan → West Point Military Academy','West Point Military Academy → Cresset Relay'];
+// The orbital survey uses the same rotation as the Juniper and Slate corridors.
+const hearthPorts={
+ 'Newark Station':[-35763,0,-25450],'Trenton Outpost':[-30642,0,-29671],
+ 'Norfolk Shipyard':[47551,-50,5517],'Baltimore Shipyard':[5752,0,-52385],
+ 'Detroit Munitions':[-92447,0,-12925],'Buffalo Base':[25390,0,74163],
+ 'Rochester Base':[-30763,0,-60916],'West Point Military Academy':[-35488,-300,28321],
+ 'gate:Texas':[68666,0,60396],'hole:Texas':[15425,0,83760],
+ 'gate:Alaska':[80632,0,12299],'hole:Colorado':[-55281,0,-61828],
+ 'gate:Magellan':[-16055,0,85125]
+};
+function placeHearthOrbit(){
+ if(!p.hearthSurvey||p.system!=='New York')return;
+ for(const [name,coords] of Object.entries(hearthPorts)){
+  const e=laneRoutePort(name);if(e)e.pos=slateSurveyPoint(...coords);
+ }
+ const home=laneRoutePort('Manhattan');
+ home.r=home.scale=4000;home.landingRing=slateSurveyPoint(-33267,0,-28810);
+ flight.pos=berthFrame(home).exit.slice();
+ const fields=[[-44666,0,-60261],[47675,0,-63380],[-7460,0,63000]];
+ const rocks=world.filter(e=>e.kind==='rock');
+ rocks.forEach((e,i)=>{e.pos=V.add(slateSurveyPoint(...fields[i%fields.length]),e.pos)});
+ // Ambient traffic works the port districts outside the Navy's exclusion zone.
+ const berths=['Baltimore Shipyard','Detroit Munitions','Norfolk Shipyard','Rochester Base','Buffalo Base'];
+ world.filter(e=>e.kind==='traffic'&&e.home).forEach((e,i)=>{
+  const berth=laneRoutePort(berths[i%berths.length]);e.pos=V.add(berth.pos,e.home);e.home=e.pos.slice();
+ });
+}
+function startHearthSurvey(){
+ if(p.hearthSurvey||!step()?.escapeFlight||p.port!=='Manhattan'||p.mission.escapeFlight)return;
+ p.hearthSurvey=p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=p.copperSurvey=1;
+ spawnLocal();
+ // Keep discovered hole and wreck fixes registered to their new chart positions.
+ for(const e of world.filter(discoveryContact)){
+  const known=p.localDiscoveries?.[locationKey(e)];if(known)known.position=e.pos.slice();
+ }
+ for(const record of waypointRecords().filter(validWaypoint)){
+  const body=world.find(e=>['station','planet'].includes(e.kind)&&dist(e.pos,record.pos)<e.r+10);if(!body)continue;
+  const axis=V.unit(V.sub(record.pos,body.pos));record.pos=V.add(body.pos,V.mul(V.len(axis)?axis:[0,1,0],body.r+120));
+  const mark=world.find(e=>e.waypointKey===record.key);if(mark)mark.pos=record.pos.slice();
+ }
+}
+function hearthLaunchClimb(exit,axis){
+ const end=slateSurveyPoint(-33375,0,-28512);
+ const forward=V.unit(V.sub(slateSurveyPoint(-28645,5,-29915),end));
+ return {from:exit,end,axis,startVelocity:V.mul(axis,35),finishVelocity:V.mul(forward,35),duration:7.2};
+}
 function escapeState(){return p.mission.escapeFlight??={phase:'launch',age:0,cue:0,leg:0,ships:{},lost:[],paid:[]}}
 function escapeShip(role){return world.find(e=>e.escapeRole===role&&!e.dead)}
 function escapeLane(route,leg=0){return world.find(e=>e.laneForward&&e.laneRoute===route&&e.laneLeg===leg)}
@@ -35,6 +84,11 @@ function snapshotEscape(){
  for(const e of escapeShips())s.ships[e.escapeRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,
   health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,departureRing:e.departureRing,
   lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
+ if(flight.cordonHelm&&mode==='flight'&&!p.port&&!transit&&p.hearthSurvey){
+  const leader=getE(flight.auto);
+  s.helm={role:leader?.escapeRole,route:leader?.laneRoute,leg:leader?.laneLeg,forward:leader?.laneForward,boat:leader?.boatIndex,
+   mode:flight.autoMode,queued:!!flight.berthQueued,vel:flight.vel.slice(),throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge};
+ }
  if(transit?.lane&&!transit.formation&&['academy','relay'].includes(s.phase)){
   const {e,gate,...motion}=transit;s.transit={route:e.laneRoute,leg:e.laneLeg,motion};
  }else delete s.transit;
@@ -48,7 +102,15 @@ function escapeActor(role,name,model,pos,health,options={}){
  return e;
 }
 function resumeEscapeLane(){
- const t=p.mission?.escapeFlight?.transit;if(!t||!step()?.escapeFlight)return;
+ const s=p.mission?.escapeFlight;if(!s||!step()?.escapeFlight)return;
+ flight.cordonHelm=!!p.hearthSurvey;
+ const h=s.helm,t=s.transit;
+ if(h&&!t){
+  const goal=h.role?escapeShip(h.role):h.route?world.find(e=>e.laneRoute===h.route&&e.laneLeg===h.leg&&!!e.laneForward===!!h.forward):h.boat!==undefined?world.find(e=>e.boatIndex===h.boat):null;
+  if(goal)maneuver(h.mode,goal);
+  Object.assign(flight,{berthQueued:h.queued,vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,cruise:h.cruise,charge:h.charge});
+ }
+ if(!t)return;
  const entry=escapeLane(t.route,t.leg);if(!entry||!t.motion?.lane)return;
  transit={...t.motion,e:entry,gate:entry.id};
 }
@@ -56,6 +118,47 @@ function escapeGeometry(){
  const home=laneRoutePort('Manhattan'),ring=escapeLane(escapeRoutes[0]),axis=V.unit(V.sub(ring.pos,home.pos)),side=V.unit(V.cross(axis,[0,1,0]));
  const at=(out,lateral,up=0)=>V.add(ring.pos,V.add(V.mul(axis,out),V.add(V.mul(side,lateral),[0,up,0])));
  return {at,ring};
+}
+// First positions and the four flight-path controls are from the original launch survey.
+const cordonFlights=[
+ ['Kite',5,[-29306,30,-30715]],['Red',3,[-35431,-210,-24008]],['Blue',3,[-37255,-38,-25963]],
+ ['Gold',3,[-27139,79,-27533],'Kite'],['Gold reserve',5,[-27139,79,-27533],'Gold'],
+ ['Red reserve',6,[-35431,-210,-24008],'Red'],['Blue reserve',6,[-37255,-38,-25963],'Blue']
+];
+const cordonFlyby=[[-29306,30,-30715],[-29977,30,-29425],[-31502,30,-28472],[-32981,30,-27998]];
+function buildSurveyedCordon(s){
+ const flag=slateSurveyPoint(-33289,57,-26486);
+ escapeActor('flag','CNS Resolute',36,flag,820,{capital:true,blockadeFoe:true,escapeBattery:true,vesselClass:'Concord battleship',r:70,scale:28,gunIndex:reliefGunIndex(),shield:240});
+ for(const [role,name,xyz] of [['screen2','Steadfast',[-35409,-196,-27838]],['screen3','Northwind',[-28645,5,-29915]]]){
+  escapeActor(role,'CNS '+name,35,slateSurveyPoint(...xyz),1500,{capital:true,blockadeFoe:true,escapeBattery:true,vesselClass:'Naval screening cruiser',r:40,scale:17,gunIndex:reliefGunIndex(),shield:200});
+ }
+ for(const [wing,count,coords,replaces] of cordonFlights){
+  if(replaces&&!s.reserves?.includes(wing))continue;
+  const origin=slateSurveyPoint(...coords);
+  for(let i=0;i<count;i++){
+   const row=Math.ceil(i/2),offset=[(i%2?1:-1)*row*66,row*9,-row*90];
+   escapeActor(wing+i,wing+' '+(i+1),6,V.add(origin,offset),[110,135,95][i%3],{blockadeFoe:true,cordonWing:wing,passSlot:i,wingOffset:offset,vesselClass:'Naval heavy fighter'});
+  }
+ }
+}
+function moveCordonFlight(e,s,dt){
+ if(e.cordonWing==='Kite'){
+  // A smooth pass along the four surveyed fixes carries the patrol over the launch.
+  const t=clamp(((s.orbitAge||0)-1)/15,0,1);
+  if(t<1||!s.pursuit){
+   e.flyby??=cordonFlyby.map(xyz=>V.add(slateSurveyPoint(...xyz),e.wingOffset));
+   const [a,b,c,d]=e.flyby,ab=V.mix(a,b,t),bc=V.mix(b,c,t),cd=V.mix(c,d,t);
+   const point=V.mix(V.mix(ab,bc,t),V.mix(bc,cd,t),t);
+   steerPatrol(e,point,600,dt);return true;
+  }
+ }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:30)&&!e.aggressed){
+  e.vel=[0,0,0];return true;
+ }
+ // Only two of the closing flight peel off toward Rook. The others cover their leader.
+ if(e.cordonWing==='Kite'&&e.passSlot>=2&&s.phase==='launch'){
+  const leader=escapeShip('Kite0');if(leader){depotCourse(e,V.add(leader.pos,e.wingOffset),280,dt);return true}
+ }
+ return false;
 }
 function escapeObjective(){
  const s=escapeState();
@@ -66,24 +169,31 @@ function escapeObjective(){
 }
 function buildEscape(){
  const s=escapeState(),{at}=escapeGeometry(),academy=laneRoutePort('West Point Military Academy');
- escapeActor('kade','Nami Kade',6,s.origin||V.add(flight.pos,[60,32,68]),480,{vesselClass:'Security escort'});
+ if(p.hearthSurvey&&s.phase==='launch'&&!s.launchPilot){
+  s.launchPilot=shortcutCheckpoint();flight.cordonHelm=true;
+ }
+ escapeActor('kade','Nami Kade',6,s.origin||(p.hearthSurvey?slateSurveyPoint(-33342,0,-28549):V.add(flight.pos,[60,32,68])),480,{vesselClass:'Security escort'});
  if(!['relay','dust'].includes(s.phase)){
-  escapeActor('flag','CNS Resolute',36,at(65,145,105),820,{blockadeFoe:true,capital:true,escapeBattery:true,vesselClass:'Concord battleship',r:70,scale:28,gunIndex:reliefGunIndex(),shield:240});
-  if(s.phase!=='launch'){
+  if(p.hearthSurvey)buildSurveyedCordon(s);
+  else escapeActor('flag','CNS Resolute',36,at(65,145,105),820,{blockadeFoe:true,capital:true,escapeBattery:true,vesselClass:'Concord battleship',r:70,scale:28,gunIndex:reliefGunIndex(),shield:240});
+  if(!p.hearthSurvey&&s.phase!=='launch'){
    for(let i=0;i<(s.reinforced?6:3);i++)escapeActor('interceptor'+i,'Hearth cordon · '+(i+1),i%2?5:6,at(170+i*50,(i%2?-1:1)*(220+i*27),i*13),105,{blockadeFoe:true,passSlot:i});
   }
   if(s.relieved)for(let i=0;i<3;i++){
    if(i&&p.reliefSurvivors&&!p.reliefSurvivors.includes('cruiser'+i))continue;
-   escapeActor('cruiser'+i,'CNS '+cruiserNames[i],35,at(1200+i*90,320+i*160,80+i*95),1500,
+   escapeActor('cruiser'+i,'CNS '+cruiserNames[i],35,p.hearthSurvey?V.add(slateSurveyPoint(-31415,5778,-33458),[i*195,i*110,-i*145]):at(1200+i*90,320+i*160,80+i*95),1500,
     {capital:true,escapeBattery:true,vesselClass:'Concord cruiser',gunIndex:reliefGunIndex(),r:40,scale:17,passSlot:i});
   }
  }
  if(s.relieved&&s.phase!=='dust'){
-  escapeActor('ward','Ellis Ward',6,s.phase==='relay'?V.add(academy.pos,[65,90,80]):at(810,-210,140),460,{vesselClass:'Ward’s escort fighter'});
-  for(let i=0;i<2;i++)escapeActor('flank'+i,'Larch '+(i?'Five':'Four'),5,s.phase==='relay'?V.add(academy.pos,[180*(i?1:-1),80,150]):at(910+i*65,-350+i*90,160),110,{passSlot:i});
+  const reliefStart=p.hearthSurvey?slateSurveyPoint(-31415,5778,-33458):null;
+  if(reliefStart&&['siege','rescue'].includes(s.phase))for(let i=0;i<3;i++)escapeActor('lambda'+i,'Larch '+(i+1),5,V.add(reliefStart,[-110-i*55,20,100+i*45]),110,{passSlot:i,vesselClass:'Relief escort'});
+  escapeActor('ward','Ellis Ward',6,s.phase==='relay'?V.add(academy.pos,[65,90,80]):reliefStart?V.add(reliefStart,[130,40,35]):at(810,-210,140),460,{vesselClass:'Ward’s escort fighter'});
+  for(let i=0;i<2;i++)escapeActor('flank'+i,'Larch '+(i?'Five':'Four'),5,s.phase==='relay'?V.add(academy.pos,[180*(i?1:-1),80,150]):reliefStart?V.add(reliefStart,[220+i*50,35,-45]):at(910+i*65,-350+i*90,160),110,{passSlot:i});
  }
  if(s.phase==='relay'&&s.pursued)for(let i=0;i<4;i++)escapeActor('academy'+i,'Academy pursuit · '+(i+1),6,V.add(academy.pos,[(i-1)*120,160+i*22,-340-i*45]),120,{blockadeFoe:true,passSlot:i});
  if(s.phase==='dust'&&!s.wardAway)escapeActor('ward','Ellis Ward',6,V.add(flight.pos,[-65,90,80]),460);
+ if(s.boats&&['rescue','academy'].includes(s.phase))restoreResoluteBoats(s);
  return escapeObjective();
 }
 function selectEscapeObjective(){const e=escapeObjective();objectiveId=e?.id;if(!target()||!isHostile(target()))focusId=e?.id}
@@ -107,7 +217,9 @@ function holdBlockadeLane(e){
  flight.auto=null;flight.cruise=false;notify(e.laneRoute==='Manhattan → Fort Bush'?'Juniper lane sealed by the Navy':'Naval blockade · coupling authorization denied');return true;
 }
 function escapeVictim(e){
- const s=escapeState();if(s.phase==='launch')return null;
+ const s=escapeState();if(s.phase==='launch'&&!(p.hearthSurvey&&s.pursuit))return null;
+ if(p.hearthSurvey&&e.escapeRole.startsWith('screen'))return escapeShip('kade');
+ if(p.hearthSurvey&&e.cordonWing)return e.passSlot<2&&e.cordonWing==='Kite'?null:escapeShip('kade');
  if(e.escapeRole==='flag')return escapeShip('cruiser0')||escapeShip('kade');
  if(e.escapeRole.startsWith('cruiser'))return escapeShip('flag')||escapeShips().find(q=>q.blockadeFoe&&!q.capital);
  if(e.blockadeFoe)return e.passSlot%3===0?null:(s.phase==='relay'?escapeShip('flank'+(e.passSlot%2)):null)||escapeShip('kade');
@@ -116,6 +228,35 @@ function escapeVictim(e){
 }
 function moveEscapeShip(e,dt){
  const s=escapeState(),victim=escapeVictim(e);
+ if(p.hearthSurvey&&['launch','siege','rescue'].includes(s.phase)){
+  const flag=escapeShip('flag'),lead=escapeShip('cruiser0');
+  if(e.cordonWing&&moveCordonFlight(e,s,dt))return true;
+  if(e.escapeRole.startsWith('screen')){
+   if(s.closing&&dist(e.pos,flight.pos)>600)depotCourse(e,flight.pos,10,dt);
+   else e.vel=[0,0,0];
+   if(s.pursuit&&victim)updateDefenseBattery(e,victim,dt);return true;
+  }
+  if(e.escapeRole==='kade'&&s.phase==='launch'){
+   if(s.pursuit)depotCourse(e,slateSurveyPoint(-28645,5,-29915),300,dt);
+   else e.vel=[0,0,0];
+   return true;
+  }
+  if(e.escapeRole==='kade'&&s.phase==='siege'&&flag){
+   if(dist(e.pos,flag.pos)>1950)depotCourse(e,flag.pos,230,dt);
+   else if(victim)updateNpcEquipment(e,V.unit(V.sub(victim.pos,e.pos)),dt,victim);
+   else e.vel=[0,0,0];
+   return true;
+  }
+  if(e.escapeRole.startsWith('cruiser')&&flag){
+   const slot=e.passSlot||0,goal=V.add(flag.pos,[slot*150,140+slot*90,270+slot*50]);
+   if(dist(e.pos,goal)>30)steerPatrol(e,goal,dist(e.pos,flag.pos)>1500?295:110,dt);
+   else e.vel=[0,0,0];
+   if(s.phase==='rescue')updateDefenseBattery(e,flag,dt);return true;
+  }
+  if(lead&&s.phase==='siege'&&(e.escapeRole==='ward'||e.escapeRole.startsWith('flank')||e.escapeRole.startsWith('lambda'))){
+   const i=e.passSlot||0;steerPatrol(e,V.add(lead.pos,[e.escapeRole==='ward'?100:e.escapeRole.startsWith('lambda')?-140-i*55:190+i*55,40,45-i*50]),330,dt);return true;
+  }
+ }
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.departureRing){
   const ring=escapeLane(e.departureRing.route,e.departureRing.leg);
@@ -134,6 +275,68 @@ function moveEscapeShip(e,dt){
  const slot=e.escapeRole==='kade'?[50,17,70]:e.escapeRole==='ward'?[-48,20,-60]:[e.passSlot?95:-95,34,-110];
  followWingSlot(e,dt,slot);return true;
 }
+function protectCordonHull(e){
+ const s=p.mission?.escapeFlight;
+ if(!s||!['launch','siege','rescue'].includes(s.phase))return;
+ if(e.escapeRole==='kade'||e.escapeRole==='ward'||e.escapeRole==='cruiser0'||e.escapeRole.startsWith('screen')){
+  e.health=Math.max(e.health,e.maxHealth*.10);return;
+ }
+ if(e.escapeRole!=='flag'||s.distress==='finished')return;
+ if(s.phase!=='rescue'){e.health=Math.max(e.health,e.maxHealth*.25);return}
+ if(e.health<=e.maxHealth*.20){
+  e.health=e.maxHealth*.20;
+  if(!s.distress){s.distress='hit';save()}
+ }
+}
+function rescueResoluteBoat(e){
+ const s=p.mission?.escapeFlight,boat=s?.boats?.[e.boatIndex];
+ if(!boat||e.dead||boat.aboard||dist(flight.pos,e.pos)>fieldRange(e))return;
+ boat.aboard=true;e.dead=true;flight.auto=null;tractorEffect(e);sound('tractor');
+ log('Resolute · recovered the crew of boat '+(e.boatIndex+1)+'.');notify('Survivors aboard');save();
+}
+function restoreResoluteBoats(s){
+ for(const [i,boat] of (s.boats||[]).entries()){
+  if(!boat.aboard&&!world.some(e=>e.boatIndex===i&&!e.dead)){
+   add('salvage','Resolute · lifeboat '+(i+1),boat.pos.slice(),{boatIndex:i,rescuePod:true,mission:true,r:4,scale:2.6});
+  }
+ }
+}
+function updateResoluteDistress(s,dt){
+ const flag=escapeShip('flag');if(!flag||!s.distress||s.cue<2)return;
+ const busy=radio?.time>0;
+ if(s.distress==='hit'){
+  if(busy)return;
+  s.distress='codeRed';escapeCall('codeRed');radio.orbitPilot=p;radio.orbitOrder='codeRed';save();return;
+ }
+ if(s.distress==='codeRed'||s.distress==='abandon'){
+  if(busy)return;
+  // A reload opens a fresh channel. Replay the order before advancing the fuse.
+  if(radio?.orbitPilot!==p||radio.orbitOrder!==s.distress){escapeCall(s.distress);radio.orbitPilot=p;radio.orbitOrder=s.distress;return}
+  if(s.distress==='codeRed'){s.distress='boats';s.fuse=3;save();return}
+  s.distress='finished';hurt(flag,flag.health+flag.shield+100,undefined,undefined,false);return;
+ }
+ if(s.distress==='boats'){
+  s.fuse=Math.max(0,s.fuse-dt);if(s.fuse||busy)return;
+  s.distress='abandon';s.boats=[[-1,.3,0],[1,.16,-.3],[.3,.6,1]].map(dir=>{
+   const axis=V.unit(dir);return {pos:V.add(flag.pos,V.mul(axis,flag.r+8)),vel:V.mul(axis,21)};
+  });
+  restoreResoluteBoats(s);effect3D('detonation',V.add(flag.pos,[0,25,-44]),28);
+  soundAt('alert',flag.pos);escapeCall('abandon');radio.orbitPilot=p;radio.orbitOrder='abandon';save();
+ }
+}
+function cordonCheckpoint(){
+ const s=p?.mission?.escapeFlight;
+ return p?.hearthSurvey&&step()?.escapeFlight&&s?.launchPilot&&['launch','siege','rescue'].includes(s.phase);
+}
+function retryCordon(){
+ const {launchPilot,paid}=escapeState();
+ world=world.filter(e=>!e.escapeRole&&e.boatIndex===undefined&&!e.mission);
+ bolts=[];beamShots=[];eventsFX=[];transit=null;radio=null;AudioDeck.stopVoice();
+ delete p.mission.escapeFlight;delete flight.leftCordon;delete p.havenWarrant;
+ flight.localCourse=null;restoreShortcutPilot(launchPilot);enterFlight();
+ const s=escapeState();s.launchPilot=launchPilot;s.paid=paid;flight.cordonHelm=true;
+ buildStage(false);selectEscapeObjective();save();notify('Hearth launch restored');
+}
 function escapeLoss(e,credit){
  if(!e.escapeRole||!step()?.escapeFlight)return false;
  const role=e.escapeRole,s=escapeState();
@@ -145,6 +348,12 @@ function escapeLoss(e,credit){
   buildEscape();selectEscapeObjective();save();notify(e.name+' lost · escort checkpoint restored.');return true;
  }
  if(!s.lost.includes(role))s.lost.push(role);delete s.ships[role];
+ if(p.hearthSurvey&&e.cordonWing&&!escapeShips().some(ship=>ship.cordonWing===e.cordonWing)){
+  const next=cordonFlights.find(row=>row[3]===e.cordonWing);
+  if(next&&!(s.reserves||[]).includes(next[0])){
+   (s.reserves??=[]).push(next[0]);buildSurveyedCordon(s);
+  }
+ }
  if(e.blockadeFoe&&credit&&!s.paid.includes(role)){
   s.paid.push(role);p.kills++;dropShipEquipment(e);dropRepairSupplies(e);
  }
@@ -159,10 +368,19 @@ function releaseEscapeGroup(keep){
 function holdBeckfordBerth(port){
  if(!port?.beckford||!step()?.escapeFlight)return false;
  if(escapeState().phase==='dust'){
-  if(dist(flight.pos,port.pos)>fieldRange(port))return false;
+  if(dist(flight.pos,port.pos)>fieldRange(port)&&!nearBerthEntry(port,flight.pos))return false;
   flight.berthQueued=true;
  }
- flight.auto=null;flight.throttle=0;notify('Beckford · awaiting Kade’s private identification.');return true;
+ flight.auto=null;flight.autoMode=null;flight.throttle=0;flight.cruise=false;flight.charge=0;clearPortRequest();notify('Beckford · awaiting Kade’s private identification.');return true;
+}
+function restoreBeckfordClearance(){
+ // Earlier saves could enter the outer berth before Kade finished identification.
+ if(p.port!=='Beckford Research Station'||p.system!=='New York'||!step()?.escapeFlight||p.mission.escapeFlight?.phase!=='dust')return false;
+ const lab=laneRoutePort(p.port);
+ if(!lab)return false;
+ enterFlight();flight.cordonHelm=!!p.hearthSurvey;
+ flight.pos=navigationPoint(lab).slice();flight.berthQueued=true;
+ selectEscapeObjective();save();return true;
 }
 function followEscapeLane(entry){
  if(!step()?.escapeFlight||!entry?.laneForward)return;
@@ -179,13 +397,49 @@ function exitEscapeLane(entry){
  const s=escapeState(),stage=s.phase,route=stage==='academy'?escapeRoutes[0]:stage==='relay'?escapeRoutes[1]:null;
  if(!route||!entry.laneForward||entry.laneRoute!==route||entry.laneLeg!==s.leg)return false;
  if(escapeLane(route,++s.leg)){selectEscapeObjective();save();return true}
- if(stage==='academy'){releaseEscapeGroup(['kade','ward','flank0','flank1']);escapePhase('relay');escapeCall('relay')}
+ if(stage==='academy'){
+  if(s.boats){
+   const aboard=s.boats.filter(b=>b.aboard).length;
+   if(aboard)log('Academy lane · '+aboard+' Resolute lifeboat crew'+(aboard===1?'':'s')+' aboard for Beckford.');
+   world=world.filter(e=>e.boatIndex===undefined);
+  }
+  releaseEscapeGroup(['kade','ward','flank0','flank1']);escapePhase('relay');escapeCall('relay')}
  else{releaseEscapeGroup(['kade','ward']);Art.cache('art/beckford-lab.webp');escapePhase('dust');escapeCall('mist')}
  return true;
 }
 function updateEscapeFlight(dt){
  const s=escapeState();s.age+=dt;
- if(s.phase==='launch'){
+ if(s.boats&&['rescue','academy'].includes(s.phase)){
+  for(const e of world)if(e.boatIndex!==undefined&&!e.dead){const boat=s.boats[e.boatIndex];boat.pos=V.add(boat.pos,V.mul(boat.vel,dt));e.pos=boat.pos}
+ }
+ if(cordonCheckpoint()){
+  s.orbitAge=(s.orbitAge||0)+dt;
+  const radius=dist(flight.pos,escapeLane(escapeRoutes[0]).pos);
+  if(radius>6600){
+   flight.leftCordon=true;mode='dead';AudioDeck.stopVoice();deathPage();return;
+  }
+  if(radius>5100&&!s.warned){s.warned=true;notify('Return to Kade · leaving the blockade engagement area',4500)}
+  if(radius<4800)s.warned=false;
+ }
+ if(p.hearthSurvey&&s.phase==='launch'){
+  escapeSequence([[0,'depart'],[3,'arrest']]);
+  const kade=escapeShip('kade'),cruiser=escapeShip('screen3');
+  if(s.cue===2&&!s.pursuit&&!radio?.time){
+   s.pursuit=true;p.havenWarrant=true;log('Hearth warrant · naval and police berths are closed to my transponder.');save();
+  }
+  if(s.pursuit&&kade&&cruiser){
+   const range=dist(kade.pos,cruiser.pos);
+   if(range<=2500&&!s.closing){s.closing=true;save()}
+   if(range<=2000){s.relieved=true;escapePhase('siege');escapeCall('divert')}
+  }
+ }else if(p.hearthSurvey&&s.phase==='siege'){
+  const flag=escapeShip('flag'),lead=escapeShip('cruiser0'),kade=escapeShip('kade');
+  if(flag&&kade&&dist(kade.pos,flag.pos)<=3000)s.sawFlag=true;
+  if(flag&&lead&&dist(lead.pos,flag.pos)<=4000)s.chase=true;
+  if(flag&&lead&&dist(lead.pos,flag.pos)<=2500)s.incoming=true;
+  if(s.sawFlag&&s.cue<2||s.incoming&&s.cue===2)escapeSequence([[0,'ship'],[0,'circle'],[0,'incoming']]);
+  if(s.cue===3&&flag&&lead&&dist(lead.pos,flag.pos)<=1500&&!radio?.time){escapePhase('rescue');escapeCall('ward')}
+ }else if(s.phase==='launch'){
   escapeSequence([[0,'depart'],[10,'arrest']]);
   if(s.cue===2&&!p.havenWarrant){p.havenWarrant=true;log('Hearth warrant · naval and police berths are closed to my transponder.');save()}
   if(s.cue===2&&s.age>=26){escapePhase('siege');escapeCall('divert')}
@@ -195,7 +449,8 @@ function updateEscapeFlight(dt){
   if(s.age>=55&&s.cue===2){s.relieved=true;escapePhase('rescue');escapeCall('ward')}
  }else if(s.phase==='rescue'){
   escapeSequence([[9,'greyfin'],[22,p.striderReply==='duty'?'duty':'freedom']]);
-  if(s.cue===2&&!escapeShip('flag')&&s.age>=35){escapePhase('academy');escapeCall('clear')}
+  if(p.hearthSurvey)updateResoluteDistress(s,dt);
+  if(s.cue===2&&!escapeShip('flag')&&(p.hearthSurvey?!radio?.time:s.age>=35)){escapePhase('academy');escapeCall('clear')}
  }else if(s.phase==='academy'){
   escapeSequence([[9,'answer']]);
  }else if(s.phase==='relay'){
@@ -213,7 +468,8 @@ function updateEscapeFlight(dt){
  }
 }
 function escapeOrders(){
- const phase=escapeState().phase;
+ const s=escapeState(),phase=s.phase;
+ if(cordonCheckpoint()&&s.warned)return ['Return to Kade’s wing.','Blockade limit · '+displayDistance(Math.max(0,6600-dist(flight.pos,escapeLane(escapeRoutes[0]).pos)))+' remaining'];
  if(phase==='launch')return ['Depart Hearth with Kade.','Head for the Juniper trade lane.'];
  if(phase==='siege')return ['Survive the naval cordon.','The Resolute is blocking the academy ring.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];

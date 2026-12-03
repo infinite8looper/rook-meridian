@@ -429,7 +429,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.escapeFlight){
    for(let i=0;i<300&&step()===stage;i++){
-    updateRadio(1);updateEscapeFlight(1);const phase=escapeState().phase;
+    updateRadio(1);
+    if(p.hearthSurvey)for(const e of escapeShips())if(!e.cordonWing)moveEscapeShip(e,1);
+    updateEscapeFlight(1);const phase=escapeState().phase;
     if(phase==='rescue'&&escapeShip('flag'))hurt(escapeShip('flag'),1e6);
     if(['academy','relay'].includes(phase))exitEscapeLane(escapeObjective());
     if(phase==='dust')flight.pos=V.add(laneRoutePort('Beckford Research Station').pos,[0,300,0]);
@@ -718,7 +720,7 @@ test('map waypoint coordinates invert pan and zoom and preserve flight altitude'
  const run=game();run(`chart.zoom=2;chart.offset=[80,-30];flight.pos[1]=77;let point=chartWaypointPosition(580,270,1000,600)`);assert.equal(run('point.join()'),'0,77,0');run('point=chartWaypointPosition(580+948,270-522,1000,600)');assert.equal(run('point.join()'),'3700,77,3700');
 });
 test('waypoint limits and invalid save records cannot create nonfinite contacts',()=>{
- const run=game();assert.equal(run('createWaypoint([NaN,0,0])'),null);assert.equal(run('createWaypoint([60000,0,0])'),null);run('for(let i=0;i<8;i++)createWaypoint([i*100,0,0])');assert.equal(run('createWaypoint([900,0,0])'),null);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),8);
+ const run=game();assert.equal(run('createWaypoint([NaN,0,0])'),null);assert.equal(run('createWaypoint([1e100,0,0])'),null);run('for(let i=0;i<8;i++)createWaypoint([i*100,0,0])');assert.equal(run('createWaypoint([900,0,0])'),null);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),8);
  run(`p.waypoints[p.system]=[{key:10,pos:[0,0,Infinity]},{key:11,pos:[5,6,7]}];spawnLocal()`);assert.equal(run(`world.filter(e=>e.kind==='waypoint').length`),1);assert.equal(run(`world.find(e=>e.kind==='waypoint').pos.join()`),'5,6,7');
 });
 test('removing a waypoint cancels its active course and removes its saved marker',()=>{
@@ -2413,6 +2415,71 @@ function blockadePilot(run,phase){
  s.relieved=${!['siege','launch'].includes(phase)};escapePhase('${phase}');`);
 }
 
+test('the Hearth escape climbs through the surveyed ring with both cruiser screens and no solid inside the planet',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();const earlierRadius=laneRoutePort('Manhattan').r;launch();
+ const home=laneRoutePort('Manhattan'),seq=flight.sequence,berth=berthFrame(home),radii=[],climb=seq.orbitClimb;
+ for(let i=0;i<=22;i++){approachPose(seq,i/22);radii.push(dist(flight.pos,home.pos))}
+ approachPose(seq,3.8/seq.duration);const ringClear=dist(flight.pos,climb.from);
+ finishApproach();const launchPos=flight.pos.slice(),kade=escapeShip('kade'),screen=escapeShip('screen3');
+ const inside=world.filter(e=>e!==home&&!e.dead&&dist(home.pos,e.pos)<home.r+e.r).map(e=>e.name);
+ const flightCount=escapeShips().filter(e=>e.cordonWing).length;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
+ assert.equal(run('earlierRadius'),1140);assert.equal(run('home.r'),4000);
+ assert.equal(run('Math.round(dist(home.pos,berth.mouth))'),4229);assert.equal(run('Math.round(Math.min(...radii))'),4189);
+ assert.ok(run('ringClear<.001&&dist(launchPos,slateSurveyPoint(-33375,0,-28512))<.001'));
+ assert.deepEqual(Array.from(run('inside')),[]);assert.equal(run('flightCount'),11);
+ assert.equal(run('Math.round(dist(kade.pos,screen.pos))'),4892);
+ assert.ok(run("dist(flight.pos,launchPos)<.001&&escapeShip('screen2')&&escapeShip('flag')&&p.foundryReturnSurvey"));
+});
+
+test('Kade closes the lane at two kilometres and relief orders follow the ships through the cordon',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();
+ let s=escapeState(),kade=escapeShip('kade'),screen=escapeShip('screen3'),flag=escapeShip('flag');
+ const call=()=>{updateRadio(20);updateEscapeFlight(.1)};
+ flight.pos=screen.pos.slice();for(let i=0;i<55;i++)call();
+ const held=s.phase==='launch'&&s.pursuit&&!s.closing;
+ hurt(screen,1e5);hurt(flag,1e5);kade.pos=V.add(screen.pos,[2400,0,0]);call();
+ const first=s.phase==='launch'&&s.closing;kade.pos=V.add(screen.pos,[1990,0,0]);call();
+ let lead=escapeShip('cruiser0');const initial=dist(flag.pos,lead.pos);
+ kade.pos=V.add(flag.pos,[2980,0,0]);call();call();
+ lead.pos=V.add(flag.pos,[3950,0,0]);call();const score=s.chase&&!s.incoming;
+ lead.pos=V.add(flag.pos,[2400,0,0]);call();const report=radio.line;
+ save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');s=escapeState();flag=escapeShip('flag');lead=escapeShip('cruiser0');
+ lead.pos=V.add(flag.pos,[1450,0,0]);call();const rescue=s.phase;
+ s.age=30;call();call();hurt(flag,1e6);const limit=flag.health/flag.maxHealth;
+ call();const mayday=radio.line;call();updateEscapeFlight(3.1);const order=radio.line;
+ const boats=world.filter(e=>e.boatIndex!==undefined);flight.pos=boats[0].pos.slice();interact(boats[0]);
+ save();const secondSave=JSON.stringify(p);readStore=()=>JSON.parse(secondSave);startPilot('classic');s=escapeState();call();
+ const replay=radio.line;call();call();`);
+ assert.ok(run('held&&first&&score'));assert.equal(run('Math.round(initial)'),9211);
+ assert.equal(run('report'),run('escapeRadio.incoming[1]'));assert.equal(run('rescue'),'rescue');
+ assert.equal(run('limit'),.2);assert.equal(run('mayday'),run('escapeRadio.codeRed[1]'));assert.equal(run('order'),run('escapeRadio.abandon[1]'));
+ assert.ok(run("boats.length===3&&s.boats[0].aboard&&world.filter(e=>e.boatIndex!==undefined&&!e.dead).length===2"));
+ assert.equal(run('replay'),run('escapeRadio.abandon[1]'));assert.ok(run("!escapeShip('flag')&&s.phase==='academy'"));
+});
+
+test('a lost wing brings reserves, and leaving the orbital engagement supports a clean retry',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();const home=laneRoutePort('Manhattan');createWaypoint(home.pos.slice());launch();finishApproach();
+ const entry=escapeState().launchPilot.pos.slice();const safe=dist(home.pos,waypointRecords()[0].pos)>4000;
+ const far=createWaypoint(laneRoutePort('gate:Texas').pos);const targetMark=far.pos.slice();
+ for(let i=0;i<5;i++)hurt(escapeShip('Kite'+i),1e5);
+ const replacements=escapeShips().filter(q=>q.cordonWing==='Gold').length;
+ for(let i=0;i<3;i++)hurt(escapeShip('Gold'+i),1e5);
+ const reserve=escapeShips().filter(q=>q.cordonWing==='Gold reserve').length;
+ const kills=p.kills;const wing=escapeShip('kade');maneuver('formation',wing);
+ flight.vel=[63,-5,7];flight.throttle=.78;save();const snapshot=JSON.stringify(p);readStore=()=>JSON.parse(snapshot);startPilot('classic');
+ const held=flight.auto===escapeShip('kade').id&&flight.throttle===.78&&flight.vel[0]===63;
+ flight.pos=V.add(escapeLane(escapeRoutes[0]).pos,[7000,0,0]);updateEscapeFlight(.1);const lost=mode==='dead'&&flight.leftCordon;
+ respawn();const again=escapeShip('Kite0');hurt(again,1e5);`);
+ assert.ok(run('safe&&lost&&held'));assert.equal(run('replacements'),3);assert.equal(run('reserve'),5);
+ assert.ok(run("!p.havenWarrant&&mode==='flight'&&dist(flight.pos,entry)<.001&&p.kills===kills&&escapeState().phase==='launch'"));
+ assert.ok(run('waypointRecords().some(w=>dist(w.pos,targetMark)<.001)'));
+});
+
 test('Resolute blocks coupling until the ship is destroyed and the same damaged fleet reloads',()=>{
  const run=game(true);blockadePilot(run,'siege');run(`const ring=escapeGeometry().ring;flight.pos=ring.pos.slice();transitStart(ring);
  const locked=!transit;hurt(escapeShip('interceptor0'),1e5);const flagship=escapeShip('flag');flagship.health=340;save();
@@ -2438,10 +2505,20 @@ test('Cresset survivors and personal evidence reach Beckford without exposing a 
  const run=game();blockadePilot(run,'relay');run(`const hidden=!availablePortReports().some(r=>r.id==='hearth-warrant');p.havenWarrant=true;
  const port=laneRoutePort('Manhattan'),blocked=!dockingAllowed(port);const report=availablePortReports().find(r=>r.id==='hearth-warrant');
  hurt(escapeShip('flank0'),10000);exitEscapeLane(escapeObjective());const lab=laneRoutePort('Beckford Research Station');
- flight.pos=V.add(lab.pos,[0,4000,0]);maneuver('dock',lab);const approach=flight.auto===lab.id;flight.pos=V.add(lab.pos,[0,120,0]);const queued=holdBeckfordBerth(lab);escapeState().age=60;escapeState().cue=4;updateEscapeFlight(.1);
+ flight.pos=V.add(lab.pos,[0,4000,0]);maneuver('dock',lab);const approach=flight.auto===lab.id;flight.pos=navigationPoint(lab).slice();const queued=dist(flight.pos,lab.pos)>fieldRange(lab)&&!checkDocking(lab)&&flight.berthQueued;escapeState().age=60;escapeState().cue=4;updateEscapeFlight(.1);
  if(mode==='approach')finishApproach();else dockAt(lab);
  const mentions=beckfordLines().some(row=>row[1]===beckfordTalk.ticket[1]);`);
  assert.ok(run("hidden&&blocked&&reportNote(report).includes('Kez Marr')&&approach&&queued&&atBeckford()&&mentions"));
+});
+
+test('a pilot berthed early at Beckford restores at the intake with unfinished dialogue and crew intact',()=>{
+ const run=game(true);blockadePilot(run,'dust');run(`escapeState().cue=2;escapeState().age=35;
+ escapeState().boats=[{aboard:true}];p.port='Beckford Research Station';
+ const stuck=JSON.stringify(p);readStore=()=>JSON.parse(stuck);startPilot('classic');
+ const lab=laneRoutePort('Beckford Research Station'),waiting=mode==='flight'&&flight.berthQueued&&nearBerthEntry(lab,flight.pos)&&escapeState().cue===2;
+ radio=null;updateEscapeFlight(2);const departure=escapeState().cue===3&&p.mission.step===1;
+ radio=null;updateEscapeFlight(23);if(mode==='approach')finishApproach();else dockAt(lab);`);
+ assert.ok(run("waiting&&departure&&atBeckford()&&p.resoluteBoatCrews===1"));
 });
 
 test('old Chapter Four saves keep their patrol kills or their existing escape progress',()=>{

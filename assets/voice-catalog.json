@@ -13862,6 +13862,55 @@
     }
   },
   {
+    "key": "Kade\nAnother group on the scope, coming down from high orbit. Wait. Listen to the channel they’re using.",
+    "line": "Another group on the scope, coming down from high orbit. Wait. Listen to the channel they’re using.",
+    "speaker": "Kade",
+    "text": "Another group on the scope, coming down from high orbit. Wait. Listen to the channel they’re using.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Resolute bridge\nCode red. We have a breach on deck six. Engineering, answer the bridge.",
+    "line": "Code red. We have a breach on deck six. Engineering, answer the bridge.",
+    "speaker": "Resolute bridge",
+    "text": "Code red. We have a breach on deck six. Engineering, answer the bridge.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    }
+  },
+  {
+    "key": "Resolute bridge\nAll hands to the boats. Leave the launch doors open. There are still people coming up from six.",
+    "line": "All hands to the boats. Leave the launch doors open. There are still people coming up from six.",
+    "speaker": "Resolute bridge",
+    "text": "All hands to the boats. Leave the launch doors open. There are still people coming up from six.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    }
+  },
+  {
     "key": "Strider\nThe Resolute is breaking up. The academy ring is live. Ellis, stay with them. I’ll keep the rest of this flight busy.",
     "line": "The Resolute is breaking up. The academy ring is live. Ellis, stay with them. I’ll keep the rest of this flight busy.",
     "speaker": "Strider",

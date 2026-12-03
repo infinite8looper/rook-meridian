@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 435820830,
+  "record": {
+    "key": "Resolute bridge\nCode red. We have a breach on deck six. Engineering, answer the bridge.",
+    "line": "Code red. We have a breach on deck six. Engineering, answer the bridge.",
+    "speaker": "Resolute bridge",
+    "text": "Code red. We have a breach on deck six. Engineering, answer the bridge.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Resolute bridge",
+      "slot": 1258970464,
+      "direction": "A woman in her fifties with a low New England alto and fine grain in the voice. A watch officer speaking over a ship intercom. Clipped first call, then a firm quiet voice giving people time to get out."
+    },
+    "audition_seed": 435820830
+  }
+}

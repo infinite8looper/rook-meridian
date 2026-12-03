@@ -464,9 +464,13 @@ Fly around Copper Reach to meet **Greyfin**, **Downriver** and **Mercer** and th
 
 [Kez at the ship’s ladder in portrait view](https://infinite8looper.github.io/rook-meridian/previews/kez-at-the-ladder.webp)
 
-The **Resolute** holds the academy trade lane. You can engage its fighters or make a run at the battleship when Strider brings his cruisers in. Once the ring opens, fly through with Ward and Kade, then cross to the Cresset Relay lane under cover from Larch Four and Five. Their fate changes Ward’s report.
+Two cruisers screen Hearth’s orbital lanes, with the **Resolute** beyond them. Take Kade’s wing with **F4** or fly ahead to scout. She turns back when the first cruiser closes to two kilometres. Watch above the battleship for Greyfin and listen for Ward before committing to a run. When the Resolute orders its crew to abandon ship, you can recover its lifeboats with **B** and take the survivors to Beckford.
 
-![Rook approaching the battleship with Ward on the radio](docs/screenshots/hearth-blockade.webp)
+Once the ring opens, fly through with Ward and Kade, then cross to the Cresset Relay lane under cover from Larch Four and Five. Their fate changes Ward’s report.
+
+![The Resolute over Hearth as Ward arrives with the relief formation](https://infinite8looper.github.io/rook-meridian/previews/hearth-blockade.webp)
+
+[First cruiser screen above Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-cruiser-screen.webp)
 
 Beyond Cresset, follow Kade into the dust cloud and dock at **Beckford Research Station**. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room.
 

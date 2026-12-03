@@ -319,11 +319,11 @@ function coatedCanopy(im,fit){
  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);
  cachedCanopy={fit,image:im,plate};return plate;
 }
-function paintPilot(w,h){
- const f=flight;if(f.view!=='cockpit'||lookingBack()){leaveDeck();return}
+function pilotPlateFrame(w,h){
+ const f=flight;if(f.view!=='cockpit'||lookingBack())return null;
  const hull=ship(),fit=cockpitFit(hull),im=Art.image(fit.path);
- if(!im){leaveDeck();return}
- const g=pen,roll=(f.controlBank||0)*.023;
+ if(!im)return null;
+ const roll=(f.controlBank||0)*.023;
  const aspect=clamp(w/h,1.48,2.05);
  let width=Math.max(w,h*aspect)*fit.zoom,height=width/aspect;
  let left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
@@ -341,6 +341,42 @@ function paintPilot(w,h){
   top+=(Math.max(instrumentTop,h*.5-height*zoom)-top)*t;
   width*=1+(zoom-1)*t;height*=1+(zoom-1)*t;
  }
+ return {fit,im,width,height,left,top,roll};
+}
+// Summed opacity on the painted plate lets labels find clear glass without
+// reading the flight canvas or testing every character on every frame.
+const windshieldMasks=new WeakMap();
+function windshieldBox(w,h,frame){
+ if(!frame)return null;
+ const {im,width,height,left,top,roll}=frame,cols=160,rows=90,stride=cols+1;
+ let mask=windshieldMasks.get(im);
+ if(!mask){
+  const canvas=document.createElement('canvas');canvas.width=cols;canvas.height=rows;
+  const g=canvas.getContext('2d');g.drawImage(im,0,0,cols,rows);
+  const alpha=g.getImageData(0,0,cols,rows)?.data;if(!alpha)return null;
+  mask=new Uint16Array(stride*(rows+1));
+  for(let y=0;y<rows;y++){
+   let solid=0;for(let x=0;x<cols;x++){
+    if(alpha[(y*cols+x)*4+3]>100)solid++;
+    mask[(y+1)*stride+x+1]=mask[y*stride+x+1]+solid;
+   }
+  }
+  windshieldMasks.set(im,mask);
+ }
+ const cos=Math.cos(roll),sin=Math.sin(roll);
+ return (x,y,half,tall)=>{
+  if(x-half<2||x+half>w-2||y-tall<2||y+tall>h-2)return false;
+  const u=((x-w/2)*cos+(y-h/2)*sin-left)*cols/width;
+  const v=(-(x-w/2)*sin+(y-h/2)*cos-top)*rows/height;
+  const dx=(Math.abs(cos)*half+Math.abs(sin)*tall)*cols/width,dy=(Math.abs(sin)*half+Math.abs(cos)*tall)*rows/height;
+  const x0=clamp(Math.floor(u-dx),0,cols),x1=clamp(Math.ceil(u+dx),0,cols);
+  const y0=clamp(Math.floor(v-dy),0,rows)*stride,y1=clamp(Math.ceil(v+dy),0,rows)*stride;
+  return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
+ };
+}
+function paintPilot(w,h,frame){
+ if(!frame){leaveDeck();return}
+ const {fit,im,width,height,left,top,roll}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
  g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);

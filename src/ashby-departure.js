@@ -50,6 +50,7 @@ function juniperLanePath(route){
  if(!p.juniperGrid||p.system!=='New York')return null;
  if(p.foundryReturnSurvey&&route==='Fort Bush → Pittsburgh')return [slateSurveyPoint(8145,0,-53071),slateSurveyPoint(47207,0,-75413)];
  if(p.slateSurvey&&route===prisonerLanes[1])return [slateSurveyPoint(5929,0,-49085),slateSurveyPoint(46237,0,5058)];
+ if(p.hearthSurvey&&route==='Manhattan → Detroit Munitions')return [slateSurveyPoint(-38557,0,-26255),slateSurveyPoint(-89518,0,-13639)];
  if(route===juniperRoutes[0])return [meridianPoint(5003,2935),meridianPoint(36804,-16939)];
  if(route===juniperRoutes[1])return [meridianPoint(22107,-45430),meridianPoint(36898,-19330)];
  return null;

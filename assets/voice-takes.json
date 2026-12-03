@@ -16598,5 +16598,35 @@
     "text": "Put me down as your second ship. If anyone asks who saw Greyfin, send them to me.",
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "10a3818fab07f4ce60f9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 279150991,
+    "speaker": "Resolute bridge",
+    "text": "Code red. We have a breach on deck six. Engineering, answer the bridge.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "7223f78b4c7aad2a62a4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1914959755,
+    "speaker": "Resolute bridge",
+    "text": "All hands to the boats. Leave the launch doors open. There are still people coming up from six.",
+    "reference_sha256": "024384c714ae6d7dd4f9ae071e952008ded5c7637283c5d7bfb2c68d2faf802c",
+    "reference_text": "Code red. We have a breach on deck six. Engineering, answer the bridge."
+  },
+  "5ef6dd87c7dd8282ac16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1593236871,
+    "speaker": "Nami Kade",
+    "text": "Another group on the scope, coming down from high orbit. Wait. Listen to the channel they\u2019re using.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

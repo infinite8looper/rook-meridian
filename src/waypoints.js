@@ -1,11 +1,12 @@
 'use strict';
 const MAX_PLAYER_WAYPOINTS=8;
 function waypointRecords(){return Array.isArray(p.waypoints?.[p.system])?p.waypoints[p.system]:[]}
-function validWaypoint(w){return w&&Number.isSafeInteger(w.key)&&w.key>0&&Array.isArray(w.pos)&&w.pos.length===3&&w.pos.every(v=>Number.isFinite(v)&&Math.abs(v)<=50000)}
+function waypointPositionValid(pos){return Array.isArray(pos)&&pos.length===3&&pos.every(v=>Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER)}
+function validWaypoint(w){return w&&Number.isSafeInteger(w.key)&&w.key>0&&waypointPositionValid(w.pos)}
 function waypointEntity(w){return add('waypoint','Waypoint '+w.key,w.pos.slice(),{r:5,waypointKey:w.key})}
 function restoreWaypoints(){for(const record of waypointRecords().filter(validWaypoint).slice(0,MAX_PLAYER_WAYPOINTS))if(!world.some(e=>e.kind==='waypoint'&&e.waypointKey===record.key))waypointEntity(record)}
 function createWaypoint(position){
- if(!p||!Array.isArray(position)||position.length!==3||!position.every(v=>Number.isFinite(v)&&Math.abs(v)<=50000))return null;
+ if(!p||!waypointPositionValid(position))return null;
  const records=waypointRecords().filter(validWaypoint);if(records.length>=MAX_PLAYER_WAYPOINTS){notify('Waypoint limit reached · remove a marker first');return null;}
  const existing=Object.values(p.waypoints||{}).flat().filter(validWaypoint).map(w=>w.key),used=new Set(existing);let key=1;while(used.has(key))key++;const record={key,pos:position.slice()};
  if(!p.waypoints||typeof p.waypoints!=='object'||Array.isArray(p.waypoints))p.waypoints={};p.waypoints[p.system]=[...records,record];const entity=waypointEntity(record);save();return entity;
