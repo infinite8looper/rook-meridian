@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Afternoon suspend checkpoint
+
+Jeremy requested a pause. The tested Greyhaven convoy is committed at `e3f0d95` on `expansion/beams-and-discoveries`. All 626 tests passed, the static build passed, and Chrome flew the landing with and without Pike. The fresh Greyhaven documentation screenshot shows Quill’s transport and a surviving escort through the cockpit window. Local verification servers are closed.
+
+On resume, fetch both branches and check [the wireframe release on Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/47198817224). At suspension, `main` was at `ffa14a6` and GitHub was generating the gallery. The convoy is backed up separately so the in-progress capture can finish. Verify the published capture receipt against the game bundle and media, merge any automated README update from `origin/main`, then publish the convoy and verify its fresh Greyhaven screenshot and Frostline movie. Preserve the pre-existing local README whitespace change and the two untracked voice audition WAVs.
+
+Then resume chapter seven at Tobin’s shop using the [campaign comparison](CAMPAIGN-REBUILD.md) and [parity tracker](TASKS.md). The [Galaxy on Fire 2 expansion research](https://github.com/infinite8looper/rook-meridian/issues/1) stays queued after Freelancer parity.
+
 ## Current work
 
 The Bellwether convoy now reports its first interceptor loss and Quill’s steering recovery two seconds after three of the four original ambush ships are down. The two reinforcement fighters still take part. The Greyhaven arrival gives the player Quill’s lane order after his transmission. His memories of Senet’s upstairs window and the letters in his map drawer follow 12 and 10 seconds after the preceding transmissions finish. Pike’s arrival calls depend on her survival.
