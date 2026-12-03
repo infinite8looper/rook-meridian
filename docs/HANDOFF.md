@@ -16,6 +16,10 @@ The Copper Reach meeting now has seven camera setups. Kade calls Rook from the w
 
 Kade waits seven seconds into rank-seven flight and for a free radio channel. Finishing her message marks the gate to Meridian or the Hearth landing approach on the HUD. A saved pilot who was listening gets the call again and retains the independent contract slot.
 
+Two Chrome pilots deferred the apron offer, returned through Dispatch and saved after choosing a question for Kez. One kept the buyer’s torn ticket. The other kept the ladder identification. All nine lines in the officer exchange played at recorded speed on both paths. The original focuses on the witness before showing the stone in his hand, then brings the officer into the scene. Rook currently reveals the stone and the outcome of the standoff too early in its artwork. [Apron footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7150s)
+
+Two further launches used the Waylark and keyboard throttle without firing. At 30 seconds, the stationary pilot was 23 m from the launch point and the accelerating pilot was 2.77 km away. Both received the diversion at the same time. Neither reached the relief squadron. Use these as comparison flights when replacing the clock with Kade’s approach to the first cruiser. At an 800 × 520 cockpit viewport, a side bearing label could also straddle a windshield pillar. Keep the caption on visible glass while preserving its arrow’s direction and full-screen steering.
+
 Next restore the written 7,000-credit offer and the separate decline, reoffer and acceptance scenes on the Hearth apron. Check the two witness questions, the officer’s entrance and what Rook keeps. The original pursuit includes two cruiser screens, a lane closure and the relief squadron’s intervention. Compare the distance triggers under manual steering. The canteen uses dialogue-driven stills. Character motion and lip sync remain on the presentation backlog. [Campaign comparison](CAMPAIGN-REBUILD.md) · [Full backlog](TASKS.md)
 
 ## December 2 Copper Reach shortcut
