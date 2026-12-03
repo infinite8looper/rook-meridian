@@ -113,3 +113,48 @@ function renderWickDeck(dt){
   renderPlayerEquipment({pos,direction:basis});
  });
 }
+
+// Offsets are on Wick Sound's own model. The ten-second fuse uses the survey station's original event times.
+const wickFuseMounts=[[1.12,.22,.04],[.12,.18,-.27],[-.77,.72,0],[.49,-.04,.33],[1.58,-.03,.51],[-.39,.06,.18],[.92,.25,-.13],[.1,-.27,.19]];
+const wickFuseCues=[
+ [0,0,36],[1.96,1,52],[2.96,2,46],[4.2,3,0],[4.84,3,46],[4.84,4,43],
+ [5,5,65],[5,6,76],[6,0,0],[6.6,0,0],[7,0,0],[7.5,0,0],[8,0,0],
+ [8.3,0,0],[9,0,0],[9.5,3,0],[9.95,7,110]
+];
+function wickBreakupCameraActive(){
+ const s=p?.mission?.expeditionState;
+ return !!(s?.wickAssault&&s.leg==='breakout'&&s.phase==='start'&&s.age<11&&!s.manualCamera&&p.mission.system===p.system);
+}
+function wickBreakupCamera(chase){
+ const center=wickSite(),age=expeditionState().age,ratio=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
+ const travel=smoothStep(clamp(age/10,0,1));
+ const eye=V.add(center,V.mul([-92-travel*48,48+travel*12,157+travel*43],1/Math.min(1,ratio+.12)));
+ return blendCamera(chase,lookAt(eye,V.add(center,[12,4,0]),.95),smoothStep(clamp(age/.55,0,1))*smoothStep(clamp((11-age)/1.1,0,1)));
+}
+function saveWickDeparture(){
+ const s=p.mission?.expeditionState;
+ if(!s?.wickAssault||s.wickCheckpoint||expeditionLeg()!=='breakout'||p.wickDestroyed)return;
+ save();s.wickCheckpoint=JSON.parse(JSON.stringify(p));save();
+}
+function wickAssaultTarget(e){
+ const wing=expeditionHostiles().filter(q=>q.wickPicket!=null&&!q.gunboat).sort((a,b)=>a.wickPicket-b.wickPicket);
+ const count=prefs.difficulty==='Ace'?3:2;
+ if(wing.slice(0,count).includes(e)){
+  if(wickBreakupCameraActive()&&!p.wickDestroyed)return laneRoutePort('Wick Sound Survey Station');
+  return null;
+ }
+ return expeditionShip(e.wickPicket%2?'kade':'senet');
+}
+function updateWickFuse(s){
+ const run=s.wickAssault,port=laneRoutePort('Wick Sound Survey Station');
+ if(!port||p.wickDestroyed)return;
+ while(run.cue<wickFuseCues.length&&s.age>=wickFuseCues[run.cue][0]){
+  const [time,mount,size]=wickFuseCues[run.cue++];
+  const pos=wickGalleryPoint(port,wickFuseMounts[mount]);
+  if(size){effect3D('detonation',pos,size);burst(pos,'#ffab71',Math.round(size/4),size*.7)}
+  soundAt('explosion',pos,{size:size||34+time*5});
+ }
+ if(s.age<10)return;
+ port.dead=true;p.wickDestroyed=true;p.wickFractureAge=0;
+ addWickGallery();save();
+}

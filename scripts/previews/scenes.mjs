@@ -99,6 +99,7 @@ export const scenes={
  'tobin-inquiry':room(5,'bell','home','refuse'),
  'voss-interview':room(4,'quill','pub','empty'),
  'wick-darkroom':{kind:'wickGallery',cue:'photo'},
+ 'wick-breakup':{kind:'wickBreakup'},
  'wick-launch-deck':{kind:'wickGallery',cue:'deck'},
  'wick-observation':{kind:'wickGallery',cue:'reason'},
  'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}

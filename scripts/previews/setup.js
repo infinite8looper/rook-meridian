@@ -291,6 +291,12 @@ async function preparePreview(scene){
   if(scene.cue==='photo'){const mask=new Image();mask.src='assets/art/wick-darkroom-mask.svg';await mask.decode()}
   paint=()=>renderWickGlass(0);
   }
+ }else if(scene.kind==='wickBreakup'){
+  mission(4,'expedition','breakout');Object.assign(p,{riftSurvey:1,port:'Wick Sound Survey Station',senetPanels:'aboard'});
+  p.mission.wickPrint=true;spawnLocal();launch();finishApproach();
+  for(let i=0;i<170;i++)updateFlight(1/30);
+  if(!wickBreakupCameraActive()||p.wickDestroyed||expeditionState().wickAssault.cue!==8)throw Error('Missing gallery detonation '+JSON.stringify([mode,p.hull,expeditionState().age,expeditionState().wickAssault?.cue,p.wickDestroyed]));
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='goldenEscape'){
   mission(4,'expedition','ice');Object.assign(p,{riftSurvey:1,port:'Sprague',senetPanels:'aboard'});
   p.mission.escapeCollar=true;spawnLocal();launch();finishApproach();

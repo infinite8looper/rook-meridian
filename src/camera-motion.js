@@ -53,6 +53,7 @@ function digCamera(chase){
  return blendCamera(chase,shot,smoothStep(clamp(s.age/.85,0,1)));
 }
 function flightBroadcastName(){
+ if(wickBreakupCameraActive())return 'Wick Sound · perimeter camera';
  if(collarCameraActive())return 'Golden Anchor · evacuation';
  if(digCameraActive())return 'Golden Anchor · landing-ring contact';
  const collector=collectorCameraShot(p?.mission?.outlaw);
@@ -86,7 +87,7 @@ function leaveFlightBroadcast(){
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
- else if(collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive()){
@@ -99,6 +100,7 @@ function leaveFlightBroadcast(){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt),collector=collectorCameraShot(p?.mission?.outlaw);
+ if(wickBreakupCameraActive())return wickBreakupCamera(chase);
  if(collarCameraActive())return collarCamera(chase);
  if(digCameraActive())return digCamera(chase);
  if(collector)return collectorCamera(chase,collector);

@@ -288,6 +288,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='breakout'&&m.wickPrint)m.expeditionState.wickAssault={cue:0};
   if(leg==='ice'&&m.escapeCollar)m.expeditionState.escapeCollar={calls:[],heard:[]};
   if(p.scholarsReachSurvey&&m.universityOffer){
    if(leg==='yards')m.expeditionState.departure={calls:[],heard:[],cleared:-1};
@@ -451,6 +452,7 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
+ if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
  if((expeditionState().departure||expeditionState().glassContact)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
  }
@@ -549,12 +551,16 @@ function expeditionVictim(e){
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ if(e.wickPicket!=null&&expeditionState().wickAssault)return wickAssaultTarget(e);
  if(e.collarPursuit)return e.collarPursuit==='pilot'?null:expeditionShip(e.collarPursuit);
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
  return null;
 }
 function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.wickAssault&&e.gunboat&&!p.wickDestroyed){
+  const port=laneRoutePort('Wick Sound Survey Station');if(port)updateDefenseBattery(e,port,dt);return true;
+ }
  if(s.escapeCollar&&(e.collarPursuit||role==='senet'||role==='kade'))return moveCollarShip(e,s,dt);
  if(e.digInterdictor&&s.phase==='reveal'){
   e.cloak=clamp(1-(s.age-2)/1.7,0,1);return true;
@@ -731,10 +737,11 @@ function updateDigApproach(state){
   delete state.digCheckpoint;queueExpedition('land');finishExpeditionLeg();
  }
 }
-function retryDigApproach(){
- const point=p.mission.expeditionState.digCheckpoint;
+function retryDigApproach(){retryExpeditionFlight('digCheckpoint')}
+function retryExpeditionFlight(key){
+ const point=p.mission.expeditionState[key];
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
- p.mission.expeditionState.digCheckpoint=point;
+ p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();selectExpedition();save();
 }
@@ -784,11 +791,15 @@ function updateExpedition(dt){
    expeditionPhase('shelter');
   }else if(s.phase==='shelter'&&dist(flight.pos,wickSite())<1150&&dist(expeditionShip('senet').pos,wickSite())<1450)finishExpeditionLeg();
  }else if(s.leg==='breakout'){
-  if(!p.wickDestroyed){
+  if(s.wickAssault){queueExpedition('brawl');updateWickFuse(s)}
+  else if(!p.wickDestroyed){
    const port=laneRoutePort('Wick Sound Survey Station');if(port)port.dead=true;
    p.wickDestroyed=true;p.wickFractureAge=0;effect3D('detonation',wickSite(),155);burst(wickSite(),'#ff965e',50,90);soundAt('explosion',wickSite(),{size:155});addWickGallery();queueExpedition('brawl');save();
   }
-  if(s.phase!=='hole'&&!expeditionHostiles().length){queueExpedition('back');expeditionPhase('hole')}
+  if(s.phase!=='hole'&&p.wickDestroyed&&!expeditionHostiles().length){
+   if(s.wickAssault){for(const role of ['kade','senet']){const ally=expeditionShip(role);if(ally)ally.health=Math.max(ally.health,.7*ally.maxHealth)}}
+   queueExpedition('back');expeditionPhase('hole');
+  }
  }else if(s.leg==='defectors'){
   if(s.phase==='start'){
    queueExpedition('explain','doctor');const ring=expeditionObjective();

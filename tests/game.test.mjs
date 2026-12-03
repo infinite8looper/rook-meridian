@@ -79,7 +79,7 @@ test('Sable Passage fog follows the rotated ice cloud, thins in navigable pocket
  assert.equal(run('deep.sensorRange'),1750);assert.equal(run('depot.sensorRange'),5000);
  assert.ok(run('depot.density<deep.density&&zoneDepth(cloud,nearEdge)>0&&zoneDepth(cloud,nearEdge)<.001&&zoneDepth(cloud,outside)===0&&clear&&!old.axes'));
 });
-test('hazard zones have valid systems and leave initial launch position safe',()=>{const run=game();assert.equal(run(`Object.keys(EnvironmentZones).every(name=>{p.system=name;spawnLocal();return systemByName(name)&&!environmentAt([0,0,0]).labels.length&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,[0,0,0])>e.trigger)})`),true);});
+test('hazard zones have valid systems and leave initial launch position safe',()=>{const run=game();assert.equal(run(`Object.keys(EnvironmentZones).every(name=>{p.system=name;spawnLocal();return systemByName(name)&&!environmentAt(flight.pos).labels.length&&world.filter(e=>e.kind==='hazard').every(e=>dist(e.pos,flight.pos)>e.trigger)})`),true);});
 test('turret fitting respects hardpoints, class and physical inventory',()=>{const run=game();run(`let ti=U.guns.findIndex(g=>g.turret),high=U.guns.findIndex(g=>g.turret&&g.tier===9);p.gunStock={[ti]:1,[high]:1,0:1};p.gunOwned=[0,ti,high]`);assert.equal(run('refitTurret(ti)'),false);run('p.ship=7');assert.equal(run('refitBank(ti,1)'),false);assert.equal(run('refitTurret(high)'),false);assert.equal(run('refitTurret(ti)'),true);assert.equal(run('refitTurret(ti)'),false);assert.equal(run('mountedGuns().filter(i=>i===ti).length'),1);});
 test('turret mode fires aft without permitting forward guns to shoot through the hull',()=>{const run=game();run(`p.ship=7;let ti=U.guns.findIndex(g=>g.turret&&!g.beam);p.turretMounts=[ti];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);mouse.inside=false;world=[];updatePlayerEquipment(.5);firePrimary();`);assert.equal(run('bolts.length'),1);assert.ok(run('V.dot(V.unit(bolts[0].vel),flight.direction[2])')<-.9);run(`bolts=[];flight.view='chase';p.turretMounts=[];flight.gunTimers=[];firePrimary()`);assert.equal(run('bolts.length'),0);assert.equal(run('weaponArcAllows([0,-1,0],true,0)'),false);assert.equal(run('weaponArcAllows([0,-1,0],true,1)'),true);});
 test('turrets obey cooldown, energy and cruise and keep mouse orbit separate from steering',()=>{const run=game();run(`p.ship=7;p.turretMounts=[U.guns.findIndex(g=>g.turret)];flight.view='turret';flight.turretYaw=Math.PI;renderer.cam=chaseCam(0);world=[];mouse.inside=false;updatePlayerEquipment(.5);firePrimary();let energy=flight.energy;firePrimary()`);assert.equal(run('bolts.length'),1);assert.equal(run('flight.energy===energy'),true);run('flight.gunTimers=[];flight.energy=0;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.energy=100;flight.cruise=true;firePrimary()');assert.equal(run('bolts.length'),1);run('flight.cruise=false;flight.mouseFlight=true;mouse.inside=true;mouse.x=.5;mouse.y=0;let oldYaw=flight.yaw;updateFlight(.1)');assert.equal(run('flight.yaw===oldYaw'),true);assert.ok(run('flight.turretYaw')>Math.PI);});
@@ -5795,11 +5795,36 @@ test('Wick Sound returns the field print and perimeter contacts to the launch de
 test('surveyed Rift stellar atmosphere warns before its lethal boundary and diverts autopilot',()=>{
  const run=game();
  run(`p.system='Omega-3';p.riftSurvey=true;spawnLocal();world=[];
+ delete p.riftStellarSurvey;p.loc={pos:[100,0,0]};spawnLocal(true);const migrated=dist(flight.pos,riftSun.pos)>8000;
+ spawnLocal(true);const exact=dist(flight.pos,p.loc.pos)===0;world=[];
  const edge=environmentAt([7800,0,0]),outside=environmentAt([8001,0,0]);
  flight.pos=[8400,0,0];flight.speed=120;const dest={pos:[-15000,0,0]};
  const detour=autopilotObstacle(dest,flight);const miss=segmentGap(flight.pos,detour,riftSun.pos);
  flight.pos=[6999,0,0];updateEnvironment(.2);const lethal=mode==='dead';
  p.riftSurvey=false;setupEnvironment();const old=environmentAt([4000,0,0]);`);
  assert.ok(run("edge.labels.some(s=>s.includes('stellar atmosphere'))&&!edge.stellarDamage&&!outside.labels.some(s=>s.includes('stellar'))"));
- assert.ok(run('miss>=riftSun.atmosphere&&lethal&&!old.stellarDamage'));
+ assert.ok(run('migrated&&exact&&miss>=riftSun.atmosphere&&lethal&&!old.stellarDamage'));
+});
+
+test('Wick Sound assault keeps its ten-second fuse, sealed berth, attackers and launch retry across saves',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port='Wick Sound Survey Station';p.senetPanels='aboard';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
+ spawnLocal();launch();finishApproach();
+ const checkpoint=!!expeditionState().wickCheckpoint&&wickBreakupCameraActive();
+ const shut=!checkDocking(laneRoutePort('Wick Sound Survey Station'));
+ updateExpedition(2);const vents=expeditionState().wickAssault.cue===2&&!p.wickDestroyed;
+ save();startPilot('classic');updateExpedition(2.83);const restored=expeditionState().wickAssault.cue===4;
+ updateExpedition(.02);const doors=expeditionState().wickAssault.cue===6;
+ leaveFlightBroadcast();const helm=!wickBreakupCameraActive();
+ const assigned=()=>expeditionHostiles().filter(e=>!wickAssaultTarget(e)).length;
+ prefs.difficulty='Pilot';const two=assigned()===2;prefs.difficulty='Ace';const three=assigned()===3;
+ hurt(expeditionShip('fighter0'),1e6);const replaced=assigned()===3;
+ hurt(expeditionShip('senet'),1e6);const survived=expeditionShip('senet').health===80;
+ updateExpedition(5.14);const lastFlash=!p.wickDestroyed&&expeditionState().wickAssault.cue===17;
+ updateExpedition(.02);const fractured=p.wickDestroyed&&world.filter(e=>e.wickPart!=null).length===3;
+ save();startPilot('classic');const gone=world.filter(e=>e.wickPart!=null).length===3&&expeditionHostiles().length===6;
+ respawn();const fresh=!p.wickDestroyed&&expeditionState().wickAssault.cue===0&&expeditionHostiles().length===7&&p.senetPanels==='aboard';`);
+ for(const k of ['checkpoint','shut','vents','restored','doors','helm','two','three','replaced','survived','lastFlash','fractured','gone','fresh'])assert.ok(run(k),k);
 });
