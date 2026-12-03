@@ -355,18 +355,39 @@
   }
   function sounder(stripe='#be8050') {
     const m=mesh(),hull='#b4b6a6';
-    body(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],hull,'steel','gun');
+    body(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],hull,'steel','gun',true);
     cockpit(m,0,.37,1.26,.91);
     // The port sponson carries the interferometer. Its folding mast spans the baseline to the starboard receiver.
     for(const side of [-1,1]){
       for(const z of [-1.28,.25])box(m,[side*.93,.01,z],[.79,.19,.27],'gun');
       body(m,side*1.29,[[-1.93,.26,.28,-.02],[-1.46,.35,.32,0],[.42,.34,.30,0],[.78,.21,.22,0]],stripe,'steel');
       engine(m,side*1.29,0,-1.99,.26,hull,'amber');gun(m,side*.68,.41,.53);
-      for(let i=0;i<5;i++)box(m,[side*.89,.10,-1.62+i*.42],[.04,.39,.075],'dark');
+      // Each armored boom encloses an exposed return line and cooling fins.
+      tube(m,[side*1.29,.345,-1.5],[side*1.29,.345,.38],.05,.05,'dark',12);
+      for(let i=0;i<5;i++){
+        const z=-1.61+i*.42;
+        box(m,[side*.89,.10,z],[.04,.39,.075],'dark');
+        box(m,[side*1.29,.335,z],[.41,.065,.075],i===3?'amber':'steel');
+      }
+      for(let i=0;i<10;i++)box(m,[side*1.57,.03,-1.37+i*.125],[.14,.30,.04],'gun');
+      const x=side*.42;
+      tube(m,[x,.53,-1.52],[x,.52,-.34],.075,.075,'steel',12);
+      for(const z of [-1.37,-.56])ring(m,.079,.021,.07,12,'gun','z',[x,.53,z]);
     }
     tube(m,[-1.28,.25,-1.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
     tube(m,[-1.28,.25,.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
-    ring(m,.47,.075,.08,20,'edge','z',[-1.55,1.14,-.76]);
+    // Six removable curved reflector panels surround a recessed feed. Narrow
+    // gaps and the rear ribs expose the mounting spider behind the dish.
+    const lip=[-1.55,1.14,-.76];
+    for(let i=0;i<30;i++){
+      const a=TAU*(i+.05)/30,b=TAU*(i+.95)/30;
+      const face=(r,angle)=>[lip[0]+r*Math.cos(angle),lip[1]+r*Math.sin(angle),lip[2]-.14+.14*(r/.47)**2];
+      for(const [inner,outer] of [[.08,.24],[.25,.45]])
+        quad(m,face(inner,a),face(outer,a),face(outer,b),face(inner,b),i%5===0?'gun':mix('steel','edge',.24+.06*(i%5)));
+    }
+    ring(m,.47,.045,.068,36,'edge','z',lip);
+    cylinderZ(m,lip[0],lip[1],-.92,-.55,.073,.045,'dark',14);
+    cylinderZ(m,lip[0],lip[1],-.56,-.53,.046,.034,'ice',14,.65);
     for(let i=0;i<4;i++){const a=TAU*i/4;tube(m,[-1.55,1.14,-.56],[-1.55+Math.cos(a)*.46,1.14+Math.sin(a)*.46,-.76],.022,.017,'steel',5)}
     box(m,[1.28,.41,.15],[.30,.18,.38],'dark');box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
     gun(m,0,.41,1.78);return m;

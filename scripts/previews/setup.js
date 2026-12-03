@@ -16,19 +16,19 @@ async function preparePreview(scene){
  }
  let paint;
  if(scene.kind==='twinWorld'){
-  p.system='Unknown Gamma';p.port=null;
+  p.system=scene.system||'Unknown Gamma';p.port=null;
   if(scene.rear)p.ship=U.ships.findIndex(h=>cockpitFit(h).frame===scene.rear);
   spawnLocal();enterFlight();
   const body=laneRoutePort(scene.port),berth=berthFrame(body),axis=berth.axis;
   const tangent=berth.basis[0],lift=berth.basis[1];
   flight.pos=V.add(berth.mouth,V.add(V.mul(axis,4500),V.mul(lift,1100)));
   const heading=V.unit(V.add(V.mul(axis,-.39),V.add(V.mul(tangent,.90),V.mul(lift,.15))));
-  if(scene.port==='Primus'){
+  if(scene.sunlit||scene.port==='Primus'){
    const daylight=V.unit([.15,.81,-.61]),along=V.unit(V.cross([0,1,0],daylight));
    flight.pos=V.add(body.pos,V.mul(daylight,body.r+3700));
    pointShip(V.unit(V.add(along,V.mul(daylight,-.47))));
   }else pointShip(heading);
-flight.view='cockpit';focusId=body.id;
+  flight.view='cockpit';focusId=body.id;
   if(scene.rear){
    pointShip(V.mul(flight.direction[2],-1));consoleCommand('rear');
   }
@@ -413,6 +413,13 @@ flight.view='cockpit';focusId=body.id;
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='bellConvoy'){
+  mission(5,'bellFlight','convoy');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;
+  spawnLocal();enterFlight();const transport=bellShip('quill');
+  for(let i=0;i<240;i++)for(const escort of world.filter(e=>e.bellRole?.startsWith('pike')))moveBell(escort,1/60);
+  flight.pos=V.add(transport.pos,[-32,14,30]);pointShip(V.unit(V.sub(transport.pos,flight.pos)));
+  flight.view='cockpit';focusId=transport.id;
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='bellBerth'){
   mission(5,'bellFlight',scene.freighter?'convoy':'station');p.mission.wagerRevision=4;p.bellSurvey=true;
   if(scene.freighter){p.port='Bellwether Mine';p.quillAgreed=true;spawnLocal()}

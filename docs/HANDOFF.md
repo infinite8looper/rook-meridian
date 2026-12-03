@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 3 · Golden Hollow, Amber Beacon and Quill’s departure
+
+Golden Hollow in Hollow Crown and Amber Beacon in Uncharted Dawn now have 42 km radii. Their rings retain the previous position, orientation and 80 m altitude. Old pilots can finish a saved flight or accepted mission in its earlier geometry. The Chrome pilot flew all four approaches with both the 1.14 km reference globe and the new ground. Arrival from Rift-41 or Hollow Dawn took 10.7 simulated seconds at either radius. From Hollow Lantern or Uncharted Crown it took 16.5 seconds. The apparent diameter at those longer arrivals rose from 24° to 132°. At the shorter arrivals it rose from 78° to 161°. The regression also checks surrounding ports, hazards with physical bodies, and 12 survey and bounty seeds per planet.
+
+Hearth’s chart coordinates currently take their origin from its physical centre in `meridianPoint`. Separate that survey datum from the ground before growing the starting planet. Check the two Juniper legs, authored blockading ships and flight camera, clearance along the launch climb, and player or job positions in existing saves.
+
+Quill’s recorded meeting opens on touchdown, waits for the player’s proof and returns to the apron. The old outer five-ring route and a convoy already saved mid-flight retain their rules. Chrome reloaded at the evidence choice and during Quill’s opening hail. After the launch shutter cleared, the call came at 9.02 s, and Pike handed over the route at 18.38 s with the pilot 90 m from Quill. All three watch pilots held formation on his transport. At the surveyed ambush, the gunboat and first escorts emerged a second after arrival. Quill evaded on main engines. A Courser with two guns earned during the campaign fought through both encounters, crossed into Greyhaven and brought all three escorts home to the system. One arrived with less than 20 hull. Its damage and the transport’s damage persisted on arrival.
+
+Compare the original convoy tether, the two late-pilot warnings and their failure branches, the gunboat-dependent exchanges and the return from the Greyhaven landing ring to the shop. See the chapter comparison and tracker for the remaining campaign, gameplay and visual work. [Original convoy orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L3159-L3536) · [Recorded departure](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12742s)
+
 ## December 3 · Rear observation windows and the next planetary approaches
 
 Hold V or use the Ship panel’s Look back command to turn aft from the same cockpit seat. The courier has a strapped metal frame, the fighter has armored glazing, the scout has a panoramic optic, and the hauler looks past hydraulic lines. Each sill shows the ship name and tracks an aft contact. Tap ↶ FWD there to return to the forward instruments. The warning lamps respond to hostile contacts and hull hits. The four README views are captured from the running game on deployment.

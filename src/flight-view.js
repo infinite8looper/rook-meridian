@@ -25,6 +25,10 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
    r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.side>0?'#67e4ab':'#ff7663',scale*(signal?.9:strobe?.24:.065));
   }
  }
+ if(index===41&&!importedMesh&&dist(r.cam.eye,pos)<scale*180){
+  const reading=.5+.5*Math.cos(worldClock*2.4);
+  r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
+ }
  if(plume<=0)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  for(let s of sockets){if(portDriveOut&&s.x<0)continue;let base=V.add(pos,V.add(V.mul(basis[0],s.x*scale),V.add(V.mul(basis[1],s.y*scale),V.mul(basis[2],s.z*scale))));for(let i=0;i<4;i++){let tail=V.add(base,V.mul(basis[2],-i*.15*scale*plume));r.glow(tail,i?'#fc8145':'#fff0bd',scale*(s.r||.12)*(6-i*.8)*Math.min(1,Math.sqrt(plume)))}}
 }

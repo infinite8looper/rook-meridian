@@ -10,6 +10,7 @@
 - [x] Generate ten geographies for each general planet class, assign stable identities, match the notebook model and animate separate cloud systems. Check the same stationary globe at two times in WebGL and Canvas.
 - [ ] Audit poles and seams across all fifty maps, close-orbit detail on a physical handset, and atmosphere and storms unique to individual worlds.
 - [x] Pilot larger planetary horizons at the twin inhabited worlds with the docking rings fixed in space. Measure actual jump arrival to touchdown at both radii and check survey and bounty objectives for ground clearance.
+- [x] Enlarge Golden Hollow and Amber Beacon. Compare cockpit horizons and jump-to-touchdown times on every neighboring route. Check existing flight positions, fixed hardware and generated contract sites.
 - [ ] Carry the scale treatment into more systems. Measure active minutes per route alongside horizon curvature. Keep missions, lanes, orbital hardware, saved positions and nearby bodies clear of the expanded ground.
 - [x] Fly the closing reunion through seven outbound jumps to the twin inhabited worlds, buy and sell cargo, retain both notebook discoveries across reloads, and fly back to Hearth in Chrome.
 - [ ] Inventory the original systems and routes outside the mandatory campaign against Rook Meridian’s reachable map. For each, track ports, jump holes, factions, markets, hazards, encounters and discoveries. Fly a pilot from the closing scene into optional regions, earn and spend money there, recover a discovery, save, reload and return home. Record gaps by system so that a working free-flight transition alone cannot close this task.
@@ -76,7 +77,8 @@
 - [x] Restore the private payout, chart handoff, gunboat warning and invitation to race again. Preserve the pilot’s four physical fixes in the notebook.
 - [x] Restore the surveyed mine approach beside the expanded ore lane, including the three damaged structures, 150 m navigation fix, 6 km hail, four mine defenders and radio-triggered battle.
 - [x] Restore the surviving mine watch’s regroup, hold and individual landings. Follow the returning pilots from the cockpit and weighhouse, reload during approach and verify each outcome in Pike’s shift roll.
-- [ ] Compare the private meeting with Quill and the full convoy departure with the playthrough. Check the return of flight controls, launch order and radio exchanges.
+- [x] Restore the private meeting with Quill, the return to the flight deck, the transport rendezvous, the surveyed ambush and the staggered interceptors at the hole. Fly the crossing with a campaign loadout and retain survivor damage in Greyhaven.
+- [ ] Compare convoy separation warnings and failure timing, the gunboat survival branches, the remaining departure radio and the Greyhaven landing handoff against the original orders.
 - [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Give returning pilots a repeatable event on Hollis’s grid after the campaign leaves Greenwater.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.

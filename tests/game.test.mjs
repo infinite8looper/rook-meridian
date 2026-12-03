@@ -294,7 +294,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(bellCrossing(goal)){flight.pos=V.add(goal.pos,[0,45,0]);interact(goal);while(transit)updateTransit(.2);continue}
     if(goal)flight.pos=V.add(goal.pos,[0,70,0]);
     const transport=bellShip('quill');if(transport)transport.pos=V.add(flight.pos,[65,0,0]);
-    if(['ambush','screen','battle'].includes(s.phase))for(const foe of bellFoes())hurt(foe,1e5);
+    if(['ambush','screen','battle'].includes(s.phase))for(const foe of bellFoes()){moveBell(foe,0);if(sensorVisible(foe))hurt(foe,1e5)}
     updateBell(1);
    }
    if(step()===stage)throw Error('Mine stalled '+stage.bellFlight+' / '+bellState().phase);
@@ -3404,6 +3404,53 @@ test('the Directorate battery traverses onto the closed freight lock and damages
  assert.ok(run("shutterHits>=2&&mine.shield+mine.health<initial&&shutterOpening(mine)===0"));
 });
 
+test('the Bellwether meeting opens on landing, waits for evidence and resumes the same line after a reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,havenStone:{evidence:'ticket'},mission:{source:'story',index:5,step:4,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);mountViewer=()=>{};
+  spawnLocal();enterFlight();dockAt(bellPort());`);
+ assert.equal(run("lastPortTab==='bell'&&bellRoom()==='mine'"),true);
+ run("for(let i=0;i<6;i++)updateBellMeeting(15);save();startPilot('classic');updateBellMeeting(60)");
+ assert.ok(run("lastPortTab==='bell'&&bellLines('mine')[p.mission.bellLine]==='stop'"));
+ run("bellRoomAction('receipt');for(let i=0;i<6;i++)updateBellMeeting(15)");
+ assert.ok(run("p.quillProof==='receipt'&&p.quillAgreed&&lastPortTab==='concourse'&&bellLeg()==='convoy'"));
+});
+test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, then reveals the gunboat at the ambush fix',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();let q=bellShip('quill'),s=bellState();radio=null;
+  flight.pos=V.add(q.pos,[450,0,0]);updateBell(8.9);`);
+ assert.ok(run("s.surveyConvoy&&!s.heard.includes('rendezvous')&&bellFoes().length===6&&bellFoes().every(e=>!sensorVisible(e)&&!isHostile(e))"));
+ run("updateBell(.11);updateBell(.02);updateRadio(3);updateBell(3);save();startPilot('classic');q=bellShip('quill');s=bellState();updateBell(.02)");
+ assert.ok(run("s.phase==='start'&&radio.line===bellTalk.rendezvous[1]&&dist(q.pos,bellRallyPoint())<1"));
+ run("flight.pos=V.add(q.pos,[502,0,0]);updateRadio(12);updateBell(12)");
+ assert.equal(run("s.phase"),'start');
+ run("flight.pos=V.add(q.pos,[498,0,0]);updateBell(.02);moveBell(bellShip('pike1'),.1);const fix=bellConvoyFix(s)");
+ assert.ok(run("s.phase==='run'&&s.heard.indexOf('oil')<s.heard.indexOf('phase')&&bellShip('pike1').slotLeader===q.id&&dist(obj().pos,fix)<1"));
+ run("flight.pos=V.add(fix,[1510,0,0]);updateBell(.1);const outside=s.phase;flight.pos=V.add(fix,[1490,0,0]);updateBell(.1);const hidden=bellFoes().every(e=>!sensorVisible(e));updateBell(2);for(const e of bellFoes())moveBell(e,.01)");
+ assert.ok(run("outside==='run'&&s.phase==='ambush'&&hidden&&bellFoes().filter(sensorVisible).length===4&&dist(bellShip('ambush-gun').pos,V.add(fix,[0,125,0]))<2"));
+ run("updateBell(5);for(const e of bellFoes())moveBell(e,.01);const before=q.pos.slice();moveBell(q,1)");
+ assert.ok(run("bellFoes().filter(sensorVisible).length===6&&q.driveOut&&Math.abs(dist(q.pos,before)-50)<.01"));
+});
+
+test('the three hole interceptors arrive three seconds apart, including after a reload between arrivals',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
+  for(const e of bellFoes()){moveBell(e,.01);hurt(e,1e5)}updateBell(.05);
+  const hole=bellHole(),origin=hole.pos.slice();flight.pos=V.add(origin,[3250,0,0]);updateBell(.05);
+  const outside=bellState().phase;flight.pos=V.add(origin,[3150,0,0]);updateBell(.05);
+  const first=bellShip('screen-0').pos.slice();hurt(bellShip('screen-0'),1e5);updateBell(1.25);save();startPilot('classic');
+  let s=bellState();const between=s.phase==='screen'&&!bellFoes().length;updateBell(1.76);
+  const second=bellShip('screen-1').pos.slice();hurt(bellShip('screen-1'),1e5);updateBell(3.01);
+  const third=bellShip('screen-2').pos.slice();hurt(bellShip('screen-2'),1e5);updateBell(.05);updateBell(2.01);
+  const open=bellCrossing(bellHole()),track=dist(origin,bellSurveyPoint(3756,0,-21246));
+  const wing=bellShip('pike1');wing.health=96;wing.shield=12;bellShip('quill').health=770;
+  finishBellLeg();p.system='Leeds';p.mission.system='Leeds';spawnLocal();`);
+ assert.ok(run("outside==='approach'&&between&&open&&track<.001"));
+ assert.ok(run("[first,second,third].every((pos,i)=>dist(pos,V.add(origin,[[229,100,226],[47,200,-230],[-280,-150,119]][i]))<.001)"));
+ assert.ok(run("bellShip('pike1').health===96&&bellShip('pike1').shield===12&&bellShip('quill').health===770"));
+});
+
 test('Quill needs the gunboat cleared and his transport at the hole, and lost pilots are remembered at home',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:5,n:0,wagerRevision:1,system:'Dublin'}});
  spawnLocal();enterFlight();const s=bellState();s.contact=bellAmbush.slice();setBellPhase('ambush');
@@ -4046,6 +4093,27 @@ test('docking on a large world requires its ring and an old in-flight save retai
  p.port='Primus';spawnLocal(true);const body=laneRoutePort('Primus'),frame=berthFrame(body);
  const opposite=V.sub(body.pos,V.mul(frame.axis,body.r+80));`);
  assert.ok(run("preserved&&p.twinWorldSurvey&&!inInteractionRange(body,opposite)&&inInteractionRange(body,frame.exit)"));
+});
+test('the two outer horizons retain their docking fixes, open routes and off-world contract sites',()=>{
+ const run=game(true);
+ for(const [system,port] of [['Omicron Gamma','Crete'],['Unknown Alpha','Survey 01']]){
+  run(`p.system=${JSON.stringify(system)};p.port=null;p.loc={pos:[30,60,90]};delete p.outerHorizonSurvey;spawnLocal(true)`);
+  const ring=run(`berthFrame(laneRoutePort(${JSON.stringify(port)})).mouth`);
+  assert.equal(run(`laneRoutePort(${JSON.stringify(port)}).r`),1140);
+  run(`p.port=${JSON.stringify(port)};spawnLocal(true)`);
+  assert.ok(run(`(()=>{
+   const body=laneRoutePort(p.port),ring=${JSON.stringify(ring)};
+   if(body.r!==42000||dist(berthFrame(body).mouth,ring)>1e-7||Math.abs(dist(ring,body.pos)-body.r-80)>1e-7)return false;
+   const ports=world.filter(e=>['planet','station','gate','hole','wreck','rock','lane'].includes(e.kind)&&e!==body);
+   if(ports.some(e=>dist(e.pos,body.pos)<=body.r+e.r))return false;
+   for(let seed=0;seed<12;seed++){
+    const survey=fieldSurveyLayout({def:{fieldSeed:seed,steps:[{targetName:p.port}]}});
+    const sites=[...Object.values(survey.sites),...contractFlightSites(p.port,seed,3)];
+    if(sites.some(pos=>dist(pos,body.pos)<body.r+1300))return false;
+   }
+   return true;
+  })()`));
+ }
 });
 test('the cockpit sphere projector uses the same saved switch on the console and keyboard',()=>{
  const run=game(true);run(`updateFlightConsole=()=>{};const savedPrefs=new Map();localStorage.setItem=(k,v)=>savedPrefs.set(k,v);
