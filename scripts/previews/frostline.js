@@ -1,31 +1,52 @@
 // Loaded only in the capture tab. Both takes fly the same Waylark through the same gate.
 async function frostlineFlight(){
- p=newPilot('free');p.system='New York';p.port=null;p.concordClearance=true;spawnLocal();enterFlight();
- const gate=laneRoutePort('gate:Alaska'),b=V.basis(gate.yaw,gate.pitch,gate.roll);
- flight.pos=mountToWorld([15,2,-gate.scale*10],gate.pos,b,1);
- flight.direction=b;flight.yaw=gate.yaw;flight.pitch=gate.pitch;flight.roll=0;flight.cam=null;
- flight.vel=V.mul(b[2],80);flight.throttle=.85;flight.speed=80;flight.view='cockpit';focusId=gate.id;
- showHUD();updateHUD();loadFlightArt();Art.cache('art/transit-filaments.webp');
+ p=newPilot('free');p.system='New York';p.port=null;p.concordClearance=true;p.hearthSurvey=1;
+ spawnLocal();enterFlight();
+ const gate=laneRoutePort('gate:Alaska'),hearth=laneRoutePort('Manhattan');
+ const gateBasis=V.basis(gate.yaw,gate.pitch,gate.roll);
+ flight.pos=mountToWorld([15,12,-gate.scale*14],gate.pos,gateBasis,1);
+ // Look across Hearth’s limb toward the gate on the surveyed orbital route.
+ const towardGate=V.unit(V.sub(gate.pos,flight.pos)),towardPlanet=V.unit(V.sub(hearth.pos,flight.pos));
+ const across=V.unit(V.sub(towardPlanet,V.mul(towardGate,V.dot(towardPlanet,towardGate))));
+ const tilt=24*Math.PI/180,forward=V.add(V.mul(towardGate,Math.cos(tilt)),V.mul(across,Math.sin(tilt)));
+ flight.yaw=Math.atan2(forward[0],forward[2]);flight.pitch=Math.asin(forward[1]);flight.roll=0;
+ flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;flight.vel=[0,0,0];flight.throttle=0;flight.speed=0;
+ flight.view='cockpit';focusId=hearth.id;showHUD();
+ if(!prefs.sphereProjector)keyFlight('Backslash');
+ updateHUD();loadFlightArt();Art.cache('art/transit-filaments.webp');
  gameLoop(lastRender+1000/30);
  await Promise.all([...Art.images.values()].map(im=>im.decode()));await document.fonts.ready;
  gameLoop(lastRender+1000/30);
- if(!renderer.gl)throw Error('WebGL must be active for the flight recording');
- if(!ui.deck)throw Error('The current cockpit controls must be visible in the recording');
+ if(!renderer.gl||!ui.deck||!prefs.sphereProjector||!projectorLayer?.width)throw Error('Active holographic WebGL cockpit required');
+ const offset=V.sub(hearth.pos,renderer.cam.eye),distance=Math.hypot(...offset);
+ const diameter=2*Math.asin(hearth.r/distance)*180/Math.PI;
+ // Sample the clear windshield. Both terrain and sky must appear inside the glass.
+ const [right,up,ahead]=renderer.cam.basis;
+ let terrain=0,rays=0;
+ for(const x of [.3,.37,.44,.51,.58,.65,.72])for(const y of [.23,.31,.39,.47,.55]){
+  const ray=V.unit(V.add(ahead,V.add(V.mul(right,(2*x-1)*renderer.lens[0]),V.mul(up,(1-2*y)*renderer.lens[1]))));
+  const along=V.dot(ray,offset);rays++;
+  if(along>0&&distance*distance-along*along<hearth.r*hearth.r)terrain++;
+ }
+ if(diameter<35||terrain<7||terrain===rays)throw Error('Hearth missed the opening windshield: '+JSON.stringify({diameter,terrain,rays}));
  let frames=0,entered=false,exited=false,tunnel=false;
  return {
   step(draw){
-   if(frames===19){
+   if(frames===63){
+    focusId=gate.id;updateHUD();
     const dock=ui.querySelector('[data-mode=dock]');if(!dock)throw Error('No Dock control on the HUD');dock.click();
     if(flight.auto!==gate.id&&transit?.e!==gate)throw Error('Frostline dock request failed');
    }
    if(draw)gameLoop(lastRender+1000/30);
    else{for(let i=0;i<4;i++)updateFlight(1/120);tickSoundtrack(1/30)}
-   entered||=transit?.e===gate;
-   tunnel||=(jumpPresentation()?.opacity||0)>.8;
-   exited||=p.system==='Alaska'&&!transit;
+   const inTunnel=(jumpPresentation()?.opacity||0)>.95;
+   const still=frames===45?'frostline-gate':inTunnel&&!tunnel?'jump-tunnel':null;
+   entered||=transit?.e===gate;tunnel||=inTunnel;exited||=p.system==='Alaska'&&!transit;
+   if(!prefs.sphereProjector)throw Error('Sphere projector turned off during crossing');
    frames++;
+   return still;
   },
-  result(){return {entered,tunnel,exited,system:p.system,frames}}
+  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays}}
  };
 }
 async function recordGameSound(frames,step,configure){
@@ -65,9 +86,9 @@ async function recordGameSound(frames,step,configure){
  return btoa(text);
 }
 
-async function frostlineSound(){
+async function frostlineSound(frames){
  const flight=frostlineAudioFlight;
- const sound=await recordGameSound(180,()=>flight.step(false),()=>AudioDeck.setVoice(true));
+ const sound=await recordGameSound(frames,()=>flight.step(false),()=>AudioDeck.setVoice(true));
  if(!flight.result().exited)throw Error('Audio pilot never reached Frostline');
  return sound;
 }

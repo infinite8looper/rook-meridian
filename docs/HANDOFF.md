@@ -2,7 +2,7 @@
 
 ## December 3 · Live documentation media
 
-The README, browser QA notes and handoff link to captures from the current game. Run `npm run previews` for a fresh build, screenshots, the six-second Frostline crossing and both audio recordings. The preview browser blocks old media URLs. The workflow uses the capture hashes from the published build to refresh documentation links. The [contributing guide](../CONTRIBUTING.md#capture-the-published-game-previews) covers adding and checking a shot.
+The README, browser QA notes and handoff link to captures from the current game. Run `npm run previews` for a fresh build, screenshots, the Frostline crossing with cockpit holograms and Hearth in view and both audio recordings. The preview browser blocks old media URLs. The workflow uses the capture hashes from the published build to refresh documentation links. The [contributing guide](../CONTRIBUTING.md#capture-the-published-game-previews) covers adding and checking a shot.
 
 ## December 3 · Software-rendered orbital approaches
 

@@ -11,7 +11,8 @@ import {scenes} from './previews/scenes.mjs';
 
 const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
-const filmStills=new Map([[25,'frostline-gate'],[138,'jump-tunnel']]);
+const movieSeconds=12,movieFrames=30*movieSeconds;
+const filmStills=['frostline-gate','jump-tunnel'];
 const names=values.video||values.audio?[]:values.only?.split(',')??Object.keys(scenes);
 for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown preview '+name);
 if(values.list){console.log(names.join('\n'));process.exit(0)}
@@ -74,21 +75,24 @@ async function capture(name,url,take){
    }else if(take==='sound'){
     // The audio pass plays back at wall-clock speed, independent of GPU speed.
     await evaluate('frostlineFlight().then(f=>globalThis.frostlineAudioFlight=f)');
-    const data=await evaluate('frostlineSound()');await writeFile(path.join(drafts,'audio.webm'),Buffer.from(data,'base64'));
+    const data=await evaluate('frostlineSound('+movieFrames+')');await writeFile(path.join(drafts,'audio.webm'),Buffer.from(data,'base64'));
    }else{
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
-    const samples=new Set();
-    for(let i=0;i<180;i++){
-     await evaluate('previewFlight.step(true)');
+    const samples=new Set(),stills=new Set();
+    for(let i=0;i<movieFrames;i++){
+     const moment=await evaluate('previewFlight.step(true)');
+     if(moment)stills.add(moment);
      const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:95});
      if(i%15===0)samples.add(data);
      await writeFile(path.join(drafts,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
-     if(values.stills&&filmStills.has(i)){
+     if(values.stills&&moment){
       const still=await send('Page.captureScreenshot',{format:'webp',quality:90});
-      await writeFile(path.join(drafts,filmStills.get(i)+'.webp'),Buffer.from(still.data,'base64'));
+      await writeFile(path.join(drafts,moment+'.webp'),Buffer.from(still.data,'base64'));
      }
     }
     const state=await evaluate('previewFlight.result()');
+    if(filmStills.some(name=>!stills.has(name)))throw Error('Recording missed a featured moment');
+    console.log('Frostline flight',state);
     if(samples.size<8)throw Error('The flight recording did not capture moving frames');
     if(!state.entered||!state.tunnel||!state.exited)throw Error('Incomplete crossing '+JSON.stringify(state));
    }
@@ -136,14 +140,14 @@ try{
  }
  if(values.video){
   await capture('frostline-crossing',url,'frames');await capture('frostline-crossing',url,'sound');
-  execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.webm','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t','6','-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
+  execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.webm','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t',String(movieSeconds),'-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
   if(values.stills){
    await mkdir(values.stills,{recursive:true});
-   for(const name of filmStills.values())await rename(path.join(drafts,name+'.webp'),path.join(values.stills,name+'.webp'));
+   for(const name of filmStills)await rename(path.join(drafts,name+'.webp'),path.join(values.stills,name+'.webp'));
   }
   await mkdir(values.output,{recursive:true});
   await rename(path.join(drafts,'frostline-crossing.mp4'),path.join(values.output,'frostline-crossing.mp4'));
-  console.log('Recorded six seconds of cockpit flight and game audio');
+  console.log('Recorded '+movieSeconds+' seconds of cockpit flight and game audio');
  }
  const failed=[];
  for(const name of names){try{await capture(name,url)}catch(error){console.error(error.message);failed.push(name)}}
