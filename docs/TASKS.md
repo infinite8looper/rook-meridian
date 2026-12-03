@@ -29,7 +29,10 @@
 - [x] Time Kade’s summons from rank-seven flight and put the Hearth waypoint on the HUD when the call finishes. Verify a mid-call save and an open contract slot.
 - [x] Restore the written 7,000-credit apron offer, decline, reoffer and acceptance scenes before Kez appears. Preserve the separate Greyhaven payment.
 - [x] Stage Kez’s introduction, the stone reveal, the officer’s entrance and the aftermath against the apron footage. Fly both witness choices and check the evidence.
-- [ ] Restore the cruiser screens and distance triggers for the Hearth escape, then fly the complete engagement under manual steering.
+- [x] Restore both cruiser screens, the five-ship flyby, the eleven initial fighters, Kade's distance-driven diversion and Greyfin's high-orbit intervention. Verify the complete engagement with manual helm and weapon inputs and with F4 formation.
+- [x] Follow the Resolute's bridge alarm through the three lifeboat launches. Verify tractor recovery and handover at Beckford.
+- [x] Restore the seven Cresset rings, the three Badlands approach fixes, the visibility clearings and the lower collar. Verify a mid-approach reload, the laboratory handoff, the collector wreck and the Wayfarer crossing.
+- [ ] Restore the twelve academy fighters and their reserve wings, Greyfin's covering station, Kade and Ward's formation slots, the two flank pilots' diversion and loss exchanges, Ward's in-lane farewell and Van Esch granting clearance over the radio. Compare the baseline with a pilot choosing to protect the flanks.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 
