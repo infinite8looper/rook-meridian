@@ -31,6 +31,8 @@ Sable Passage now uses its surveyed ice-cloud boundary, eight cleared pockets, t
 
 ## Mobile flight and interactive cockpit controls
 
+Each flight deck has an amber optical signal switch. The Nav console and **]** operate the same lamps on the ship’s exterior. Inside Lantern Anchor’s western cloud, the lookout answers a returning pilot’s flash from the hoist bridge. Rook records the number of survivors in the station’s notebook entry.
+
 The completion target is a phone-only playthrough. A pilot should be able to start a campaign on a phone, fly a mission, fight, loot, navigate, dock, trade, save and resume using the device alone.
 
 The center glass has three touch targets aligned with the radar, hull diagram and hull-specific readout. They follow the instrument layout when a hull swaps the radar and hull positions. The radio transcript and open console take over the glass while displayed.

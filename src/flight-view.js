@@ -3,13 +3,26 @@ const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRend
 function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
 function skinFor(e){return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i)}
-function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+const signalSockets=new WeakMap();
+function hullSignalSockets(mesh){
+ if(mesh.runningLights?.length)return mesh.runningLights;
+ if(!signalSockets.has(mesh)){
+  // Imported hulls can lack lamp metadata. Seat the flash on each outermost wing vertex.
+  const sides=[{side:-1,pos:null},{side:1,pos:null}];
+  for(let i=0;i<mesh.p.length;i+=3)for(const lamp of sides){
+   if(!lamp.pos||lamp.side*(mesh.p[i]-lamp.pos[0])>0)lamp.pos=[mesh.p[i],mesh.p[i+1],mesh.p[i+2]];
+  }
+  signalSockets.set(mesh,sides.filter(lamp=>lamp.pos));
+ }
+ return signalSockets.get(mesh);
+}
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined),pos,scale,basis);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
-  for(const lamp of cached.runningLights||[]){
+  for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((worldClock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
-   r.glow(mountToWorld(lamp.pos,pos,basis,scale),lamp.side>0?'#67e4ab':'#ff7663',scale*(strobe?.24:.065));
+   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.side>0?'#67e4ab':'#ff7663',scale*(signal?.9:strobe?.24:.065));
   }
  }
  if(plume<=0)return;let sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
@@ -17,7 +30,7 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
 }
 const pilotHullScale=2.25;
 function drawPilotHull(r){
- drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle);renderPlayerEquipment();
+ drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle,r,false,simTime<(flight.signalUntil||0));renderPlayerEquipment();
   const approach=flight.sequence;
   if(approach&&isCustodyBerth(approach.port)){
     const pad=approach.berthRoute?.frame.inside||approach.start;

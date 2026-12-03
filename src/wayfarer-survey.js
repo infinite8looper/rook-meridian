@@ -18,6 +18,24 @@ function placeWayfarerPorts(){
   if(port&&name==='Mactan Base'){port.lanternMine=true;port.r=200}
  }
 }
+function lanternWatchLamp(t,u){
+ if(u?.signalAt==null)return t%6<.22?.4:0;
+ const count=6-(p.lanternMissing?.length||0),age=u.homeAge-u.signalAt;
+ const reply=u.homeAge-u.replyAt;
+ if(reply>=0&&reply<2.5)return reply>=.6&&reply<=1.9?1:0;
+ const elapsed=reply>=2.5?reply-2.5:age;
+ const phase=elapsed%(count*.7+2.8);
+ return phase<count*.7&&phase%.7<.29?1:0;
+}
+function flashPilotSignal(){
+ if(mode!=='flight'||transit||warp||simTime<(flight.signalUntil||0))return;
+ flight.signalUntil=simTime+.8;
+ const u=p.mission?.outlaw?.ice,port=step()?.refugeRoom==='lantern'&&laneRoutePort('Mactan Base');
+ if(u?.signalAt!=null&&port&&dist(flight.pos,port.pos)<=2000&&u.replyAt==null){
+  u.replyAt=u.homeAge;p.lanternAcknowledged=6-(p.lanternMissing?.length||0);
+  observeContact(port,'Signal lamp');log('Lantern lookout · answered the count of '+p.lanternAcknowledged+' returning ships.');save();
+ }
+}
 function visitLanternMine(port,r,basis,t=worldClock){
  const core=mountToWorld([0,-10,15],port.pos,basis,1);
  r.mesh('lantern-ice-core',()=>Models.rock(80,true),core,137,basis,10,'#ffffff','art/orbital-ice.webp');
@@ -25,6 +43,10 @@ function visitLanternMine(port,r,basis,t=worldClock){
  const cycle=t%38,travel=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
  const lift=mountToWorld([-43,10+78*travel,-136],port.pos,basis,1);
  r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,lift,1,basis);
+ if(r.glow){
+  const u=step()?.refugeRoom==='lantern'?p.mission?.outlaw?.ice:null,lit=lanternWatchLamp(t,u);
+  if(lit)r.glow(mountToWorld([-43,97,-136],port.pos,basis,1),'#ffda90',lit*10);
+ }
  if(r.glow&&cycle%1.6<.35&&travel>0&&travel<1)r.glow(V.add(lift,[0,6,0]),'#ffb567',1.8);
 }
 function configureWayfarerIce(){

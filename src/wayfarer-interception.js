@@ -145,6 +145,19 @@ function updateIceInterception(s,dt){
  playFlightOrders(u,wayfarerTalk,iceLineSeconds);s.cue=u.heard.length;
 }
 
+function steerLanternApproach(e,goal,speed,dt){
+ const delta=V.sub(goal,e.pos),range=V.len(delta);
+ if(range>1){
+  const direction=V.mul(delta,1/range),conflict=trafficConflict(flight,e,direction,speed,Math.min(range,320),false,45);
+  if(conflict){
+   if(conflict.yield){e.vel=[0,0,0];return}
+   const offset=V.sub(conflict.center,e.pos),closest=V.add(e.pos,V.mul(direction,V.dot(offset,direction)));
+   const lateral=V.sub(closest,conflict.center),side=V.len(lateral)>1?V.unit(lateral):V.basis(e.yaw,e.pitch)[0];
+   goal=V.add(conflict.center,V.mul(side,conflict.radius+65));speed=Math.min(speed,160);
+  }
+ }
+ steerPatrol(e,goal,speed,dt);
+}
 function guideSurveyedLantern(e,port,dt){
  const u=p.mission.outlaw.ice;if(u.homeAge<7){e.vel=V.mul(e.vel,Math.exp(-dt));e.pos=V.add(e.pos,V.mul(e.vel,dt));return}
  const frame=berthFrame(port),gap=dist(e.pos,frame.exit);
@@ -152,13 +165,13 @@ function guideSurveyedLantern(e,port,dt){
   const side=e.lanternGuide==='cutter0'?1:-1;
   const guard=V.add(frame.exit,V.add(V.mul(frame.axis,260),V.mul(frame.basis[0],side*450)));
   if(dist(e.pos,guard)<45){e.vel=V.mul(e.vel,Math.exp(-dt));return}
-  steerPatrol(e,guard,Math.min(215,dist(e.pos,guard)),dt);return;
+  steerLanternApproach(e,guard,Math.min(215,dist(e.pos,guard)),dt);return;
  }
  // Keep the arrival corridor clear for a pilot already holding at the approach light.
  const playerInbound=u.waiting||flight.auto===port.id&&flight.autoMode==='dock';
  if(playerInbound&&gap<950&&dist(flight.pos,frame.exit)<650){
   const slot=e.guideSlot,hold=mountToWorld([slot%2?240:-240,100+slot*28,330+slot*80],frame.exit,frame.basis,1);
-  steerPatrol(e,hold,Math.min(170,dist(e.pos,hold)),dt);return;
+  steerLanternApproach(e,hold,Math.min(170,dist(e.pos,hold)),dt);return;
  }
  if(u.berthOpen&&gap<110){startNpcPortVisit(e,port);return}
  const lead=world.find(q=>q.lanternGuide==='cutter0'&&!q.dead&&!q.docked);
@@ -172,7 +185,7 @@ function guideSurveyedLantern(e,port,dt){
  const delta=V.sub(goal,e.pos),range=V.len(delta);
  const detour=range>1&&npcSceneryDetour(e,null,V.unit(delta),range);
  const speed=detour?110:u.berthOpen?Math.min(350,90+gap*.25):lead===e?330:390;
- steerPatrol(e,detour?V.add(e.pos,V.mul(detour,250)):goal,speed,dt);
+ steerLanternApproach(e,detour?V.add(e.pos,V.mul(detour,250)):goal,speed,dt);
 }
 function updateLanternClearance(dt){
  const u=p.mission?.outlaw?.ice;
@@ -180,7 +193,7 @@ function updateLanternClearance(dt){
  u.homeAge=(u.homeAge||0)+dt;
  const port=laneRoutePort('Mactan Base'),kade=world.find(e=>e.lanternGuide==='kade'&&!e.dead);
  if(!port||!kade)return;
- if(dist(kade.pos,port.pos)<3000)queueFlightOrders(u,'mineLight','mineClear');
+ if(dist(kade.pos,port.pos)<3000){u.signalAt??=u.homeAge;queueFlightOrders(u,'mineLight','mineClear')}
  playFlightOrders(u,wayfarerTalk,iceLineSeconds);
  if(!u.berthOpen&&u.heard.includes('mineClear')){
   u.berthOpen=true;save();

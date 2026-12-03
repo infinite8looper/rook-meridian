@@ -8,19 +8,19 @@ const flightDecks={
  courier:{
   center:[[238,270],[463,270],[466,353],[233,353]],
   port:[[113,286],[208,278],[205,347],[101,352]],starboard:[[492,278],[585,285],[596,352],[495,347]],
-  rail:[[236,365],[463,365],[463,382],[235,382]],lever:[.082,.842],lamps:[[100,376],[121,375],[142,374]],light:[.211,.082]},
+  rail:[[236,365],[463,365],[463,382],[235,382]],lever:[.082,.842],lamps:[[100,376],[121,375],[142,374],[163,373]],light:[.211,.082]},
  fighter:{
   center:[[241,258],[459,258],[460,336],[241,336]],
   port:[[122,270],[214,261],[214,321],[112,327]],starboard:[[486,261],[579,269],[589,326],[486,321]],
-  rail:[[242,349],[458,349],[457,366],[241,366]],lever:[.207,.902],lamps:[[209,347],[208,366],[487,347]],light:[.258,.035]},
+  rail:[[242,349],[458,349],[457,366],[241,366]],lever:[.207,.902],lamps:[[209,347],[208,366],[487,347],[487,366]],light:[.258,.035]},
  hauler:{
   center:[[237,269],[466,269],[466,342],[236,342]],
   port:[[70,278],[184,270],[191,329],[65,334]],starboard:[[517,272],[630,279],[634,333],[508,329]],
-  rail:[[237,357],[461,357],[462,375],[236,375]],lever:[.844,.922],lamps:[[210,291],[210,306],[210,322]],light:[.501,.061]},
+  rail:[[237,357],[461,357],[462,375],[236,375]],lever:[.844,.922],lamps:[[210,291],[210,306],[210,322],[210,338]],light:[.501,.061]},
  scout:{
   center:[[237,255],[463,255],[463,342],[237,342]],
   port:[[103,277],[211,267],[211,328],[98,335]],starboard:[[488,267],[595,275],[602,335],[487,328]],
-  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[529,363]],light:[.501,.039]}
+  rail:[[242,357],[458,357],[456,376],[242,376]],lever:[.243,.923],lamps:[[148,361],[148,374],[529,363],[529,379]],light:[.501,.039]}
 };
 const deckFittings=new WeakMap();
 function cockpitFit(hull){
@@ -138,7 +138,7 @@ function cockpitConsole(g,hull,fit){
 function cockpitLamps(){
  const caution=flight.energy<20||p.shield<.25*maxShield();
  if(!caution)flight.cautionAcknowledged=false;
- return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution];
+ return [currentManeuver()!=='manual',!!(flight.cruise||flight.charge>0),caution,simTime<(flight.signalUntil||0)];
 }
 function setCockpitThrottle(percent){
  if(mode!=='flight'||transit||warp||flight.sequence||!Number.isFinite(percent))return;
@@ -148,6 +148,7 @@ function setCockpitThrottle(percent){
 function pressCockpitLamp(id){
  if(mode!=='flight')return;
  if(id==='nav')pilotCommand(currentManeuver()==='manual'?'goto':'manual');
+ if(id==='signal')flashPilotSignal();
  if(id==='drive')pilotCommand('cruise');
  if(id==='caution'){
   const caution=cockpitLamps()[2];flight.cautionAcknowledged=caution;
@@ -165,7 +166,7 @@ function cockpitHardware(g,fit){
  const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
  for(const [i,[x,y]] of frame.lamps.entries()){
-  const color=['#8af6cf','#ffc67b','#ff7354'][i],lit=lights[i];
+  const color=['#8af6cf','#ffc67b','#ff7354','#ffda90'][i],lit=lights[i];
   g.fillStyle='#1a201e';g.beginPath();g.ellipse(x,y,4.7,4.8,0,0,Math.PI*2);g.fill();
   const lens=g.createRadialGradient(x-1,y-1,0,x,y,4.1);
   lens.addColorStop(0,lit?'#e9f5db':'#525951');lens.addColorStop(.38,lit?color:'#39433b');lens.addColorStop(1,lit?'#5b5741':'#171e1c');
@@ -175,6 +176,10 @@ function cockpitHardware(g,fit){
   if(i===0){g.moveTo(x-10,y+2);g.lineTo(x-8,y-2);g.lineTo(x-6,y+2);g.lineTo(x-8,y+1);g.closePath()}
   if(i===1){g.moveTo(x-11,y+2);g.lineTo(x-8,y-2);g.moveTo(x-8,y+2);g.lineTo(x-5,y-2)}
   if(i===2){g.moveTo(x-10,y-2);g.lineTo(x-6,y-2);g.lineTo(x-6,y);g.lineTo(x-8,y+2);g.lineTo(x-10,y);g.closePath()}
+  if(i===3){
+   g.arc(x-10,y,1.4,0,Math.PI*2);
+   for(const dy of [-2.5,0,2.5]){g.moveTo(x-7,y+dy*.5);g.lineTo(x-5,y+dy)}
+  }
   g.stroke();
  }
  g.restore();
@@ -227,9 +232,9 @@ function installDeck(){
  const throttle=document.createElement('input');throttle.type='range';throttle.min='0';throttle.max='100';
  throttle.className='deck-throttle';throttle.title='Throttle';throttle.setAttribute('aria-label','Engine throttle');
  throttle.addEventListener('input',()=>setCockpitThrottle(throttle.valueAsNumber));stage.appendChild(throttle);
- const lamps=['nav','drive','caution'].map((id,i)=>{
+ const lamps=['nav','drive','caution','signal'].map((id,i)=>{
   const lamp=document.createElement('button');lamp.type='button';lamp.dataset.action='decklamp:'+id;lamp.className='deck-lamp';
-  lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution'][i];
+  lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution','Flash the ship’s signal lamp (])'][i];
   lamp.setAttribute('aria-label',lamp.title);stage.appendChild(lamp);return lamp;
  });
  ui.appendChild(stage);
@@ -295,7 +300,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  for(let i=0;i<deck.lamps.length;i++){
   const lamp=deck.lamps[i],command=i===1?'cruise':active==='manual'?'goto':'manual';
   lamp.disabled=mode!=='flight'||i<2&&!pilotControlState(command,selection,active).available;
-  if(i<2)lamp.setAttribute('aria-pressed',String(lights[i]));
+  if(i!==2)lamp.setAttribute('aria-pressed',String(lights[i]));
  }
  const roleLabel=deckRoleAction(fit.role)[1];
  if(deck.roleKey.title!==roleLabel){deck.roleKey.title=roleLabel;deck.roleKey.setAttribute('aria-label',roleLabel)}

@@ -66,7 +66,7 @@ async function preparePreview(scene){
  }else if(scene.kind==='lanternMine'){
   p.system='Magellan';p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort('Mactan Base'),berth=berthFrame(port);
-  worldClock=11;flight.pos=mountToWorld([142,72,206],berth.mouth,berth.basis,1);
+  worldClock=12.1;flight.pos=mountToWorld([142,72,206],berth.mouth,berth.basis,1);
   pointShip(V.unit(V.sub(V.mix(berth.mouth,port.pos,.40),flight.pos)));
   flight.view='cockpit';focusId=port.id;updateEnvironment(0);
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};

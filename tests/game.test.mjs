@@ -2840,6 +2840,29 @@ test('Lantern holds an early docking request through reload and keeps two cutter
  for(const check of ['queued','restored','dark','released','guarding',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
 });
 
+test('a cutter bound for the Lantern berth steers around a pilot holding on its approach line',()=>{
+ const run=wayfarerWarrantPilot();run(`const e=outlawShip('cutter1'),goal=V.add(flight.pos,[0,0,350]);
+ e.pos=V.add(flight.pos,[0,0,-240]);let minimum=1000;
+ for(let i=0;i<180;i++){steerLanternApproach(e,goal,250,.05);minimum=Math.min(minimum,dist(flight.pos,e.pos))}
+ const reached=dist(goal,e.pos)<1;`);
+ assert.ok(run('reached&&minimum>trafficClearance(flight)+vesselReach(e)'));
+});
+
+test('Lantern flashes once per survivor, accepts a cockpit signal inside the cloud and keeps the lookout in the notebook',()=>{
+ const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ hurt(outlawShip('cutter3'),1e5,1e5,'laser',false);for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+ for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
+ const port=laneRoutePort('Mactan Base'),guide=world.find(e=>e.lanternGuide==='kade');
+ guide.pos=V.add(port.pos,[2990,0,0]);updateLanternClearance(.1);
+ let pulses=0,previous=0;for(let i=0;i<625;i++){u.homeAge=u.signalAt+i/100;const lit=lanternWatchLamp(0,u);if(lit&&!previous)pulses++;previous=lit}
+ flight.pos=V.add(port.pos,[2001,0,0]);pressCockpitLamp('signal');const outside=!p.lanternAcknowledged&&cockpitLamps()[3];
+ simTime+=1;flight.pos[0]-=2;keyFlight('BracketRight',{});const acknowledged=p.lanternAcknowledged===5;
+ const first=u.replyAt;u.homeAge+=1;const reply=lanternWatchLamp(0,u);simTime+=1;pressCockpitLamp('signal');
+ const once=u.replyAt===first,entry=Object.values(p.notebook).find(e=>e.name===port.name);
+ const book=notebookNote(entry),surface=hullSignalSockets({p:[-2,1,5,-1,0,9,4,3,-1]});`);
+ for(const check of ['pulses===5','outside','acknowledged','reply===1','once',"book.includes('5 flashes')","surface[0].pos.join() === '-2,1,5' && surface[1].pos.join() === '4,3,-1'"])assert.ok(run(check),check);
+});
+
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;
  p.mission={index:3,source:'story',step:3,n:0,system:'New York',departureRevision:2};spawnLocal();enterFlight();

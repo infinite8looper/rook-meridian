@@ -101,12 +101,12 @@ function resolveMovingTraffic(records,playerFrom,dt){
 
 // Predict when the two courses would occupy the same space. Transverse
 // traffic gets time to cross. A stopped or oncoming vessel must be skirted.
-function trafficConflict(e,pilot,course,speed,horizon,held=false){
+function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  const offset=V.sub(e.pos,pilot.pos),along=V.dot(offset,course);
  if(along<=0||along>horizon+vesselReach(e))return null;
  const velocity=e.vel||[0,0,0],closing=V.sub(V.mul(course,speed),velocity),rate=V.dot(closing,closing);
  if(rate<1)return null;
- const radius=trafficClearance(e)+trafficClearance(pilot)+8;
+ const radius=trafficClearance(e)+trafficClearance(pilot)+margin;
  const transverse=V.sub(velocity,V.mul(course,V.dot(velocity,course))),across=V.len(transverse);
  if(held&&across>15){
   const lateral=V.sub(offset,V.mul(course,along)),crossTime=-V.dot(lateral,transverse)/(across*across);

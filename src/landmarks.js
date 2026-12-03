@@ -83,6 +83,10 @@
     for(const x of [-47,-39])tube(m,[x,8,-132],[x,92,-132],.6,.6,titanium,8);
     box(m,[-43,93,-124],[19,4,27],hull);tube(m,[-43,95,-118],[-43,113,-118],.7,.3,rib,10);
     box(m,[-43,113,-118],[1.4,.9,1.4],amber,1);
+    // The lookout keys a hooded signal lamp on the front of the hoist bridge.
+    box(m,[-43,95.5,-134],[5,3,4],hull);
+    tube(m,[-43,97,-132],[-43,97,-136],2.8,2.4,rib,16);
+    tube(m,[-43,97,-136],[-43,97,-136.2],1.8,1.8,'#826746',16);
     return m;
   }
   function lanternOreLift(){
