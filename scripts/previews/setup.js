@@ -64,11 +64,19 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='lanternMine'){
+  if(scene.signal){
+   mission(3,'refugeRoom','lantern');
+   p.mission.outlaw={leg:'hunters',lost:[],ships:{},ice:{calls:[],heard:[],homeAge:48}};
+  }
   p.system='Magellan';p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort('Mactan Base'),berth=berthFrame(port);
   worldClock=12.1;flight.pos=mountToWorld([142,72,206],berth.mouth,berth.basis,1);
   pointShip(V.unit(V.sub(V.mix(berth.mouth,port.pos,.40),flight.pos)));
   flight.view='cockpit';focusId=port.id;updateEnvironment(0);
+  if(scene.signal){
+   const kade=world.find(e=>e.lanternGuide==='kade');kade.pos=mountToWorld([150,-30,2450],port.pos,berth.basis,1);
+   updateLanternClearance(.1);
+  }
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='beckfordSiege'){
   mission(3,'wayfarer','siege');p.cressetSurvey=true;p.hearthSurvey=true;p.mission.collectorSurvey=true;
@@ -254,4 +262,13 @@ async function preparePreview(scene){
  await document.fonts.ready;
  await Promise.all([...Art.images.values()].map(im=>im.decode()));
  paint();await document.fonts.ready;
+ if(scene.signal){
+  for(const control of [...ui.deck.lamps,ui.deck.throttle]){
+   const b=control.getBoundingClientRect();
+   if(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==control)throw Error('Portrait flight control is covered: '+control.title);
+  }
+  ui.querySelector('[data-action="decklamp:signal"]').click();
+  if(p.lanternAcknowledged!==6||!cockpitLamps()[3])throw Error('No signal exchange on the portrait deck');
+  updateLanternClearance(.65);paint();
+ }
 }

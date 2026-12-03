@@ -29,6 +29,7 @@ export const scenes={
  'lantern-repair':room(3,'refuge','lantern','bolt'),
  'tobin-reunion':room(3,'refuge','tobin','case'),
  'lantern-ice-berth':{kind:'lanternMine'},
+ 'lantern-signal-portrait':{kind:'lanternMine',signal:true,viewport:portrait},
  'beckford-broadside':{kind:'beckfordSiege',shot:'final'},
  'beckford-approach':{kind:'beckfordApproach'},
  'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:portrait},

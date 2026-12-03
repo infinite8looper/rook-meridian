@@ -155,9 +155,24 @@ function pressCockpitLamp(id){
   deckPage('ship');notify(caution?'Caution acknowledged · '+(p.shield<.25*maxShield()?'Shields low':'Weapon charge low'):'Ship status');
  }
 }
-function cockpitHardware(g,fit){
- const frame=flightDecks[fit.frame],f=flight;
- const [lx,ly]=frame.lever;
+function cockpitControls(frame,portrait){
+ if(!portrait)return frame;
+ const y=frame.center[0][1]-21;
+ return {lamps:[[313,y],[343,y],[373,y],[403,y]],lever:[282/700,y/394]};
+}
+function cockpitHardware(g,fit,portrait){
+ const frame=flightDecks[fit.frame],controls=cockpitControls(frame,portrait),f=flight;
+ if(portrait){
+  const y=controls.lamps[0][1];g.save();g.scale(1/700,1/394);
+  const metal=g.createLinearGradient(0,y-12,0,y+13);
+  metal.addColorStop(0,'#72766e');metal.addColorStop(.12,'#484f49');metal.addColorStop(.88,'#2a302e');metal.addColorStop(1,'#171e20');
+  g.fillStyle=metal;g.fillRect(271,y-13,146,26);g.strokeStyle='#171d1b';g.lineWidth=1.3;g.strokeRect(271,y-13,146,26);
+  for(const x of [275,413])for(const dy of [-9,9]){g.fillStyle='#919088';g.beginPath();g.arc(x,y+dy,1.2,0,Math.PI*2);g.fill();g.fillStyle='#262b2a';g.fillRect(x-.8,y+dy-.3,1.6,.6)}
+  g.font='4px ui-monospace, monospace';g.textAlign='center';g.fillStyle='#e2ddc6';
+  controls.lamps.forEach(([x],i)=>g.fillText(['NAV','CRS','CHK','SIG'][i],x,y+10));
+  g.restore();
+ }
+ const [lx,ly]=controls.lever;
  g.save();g.translate(lx,ly);g.scale(1/900,1/500);g.rotate(fit.frame==='hauler'?-.10:.14);
  const rail=g.createLinearGradient(-7,0,7,0);rail.addColorStop(0,'#737b7a');rail.addColorStop(.2,'#0b141a');rail.addColorStop(.7,'#0a0f12');rail.addColorStop(1,'#646a68');
  g.fillStyle=rail;g.fillRect(-6,-18,12,39);g.fillStyle='#b2a793';
@@ -165,7 +180,7 @@ function cockpitHardware(g,fit){
  g.translate(0,15-f.throttle*30);const grip=g.createLinearGradient(0,-5,0,6);grip.addColorStop(0,'#c6b8a6');grip.addColorStop(.28,'#68635a');grip.addColorStop(.68,'#25282a');grip.addColorStop(1,'#0d1012');g.fillStyle=grip;g.fillRect(-10,-5,20,11);g.fillStyle=fit.accent;g.fillRect(-6,-2,12,1.4);g.restore();
  const lights=cockpitLamps();
  g.save();g.scale(1/700,1/394);g.lineWidth=.8;
- for(const [i,[x,y]] of frame.lamps.entries()){
+ for(const [i,[x,y]] of controls.lamps.entries()){
   const color=['#8af6cf','#ffc67b','#ff7354','#ffda90'][i],lit=lights[i];
   g.fillStyle='#1a201e';g.beginPath();g.ellipse(x,y,4.7,4.8,0,0,Math.PI*2);g.fill();
   const lens=g.createRadialGradient(x-1,y-1,0,x,y,4.1);
@@ -271,6 +286,14 @@ function deckPage(key){
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
+ const portrait=w<h;
+ if(deck.fit!==fit||deck.portrait!==portrait){
+  deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);
+  const {lamps,lever}=cockpitControls(flightDecks[fit.frame],portrait);
+  deck.throttle.style.left=lever[0]*100+'%';deck.throttle.style.top=lever[1]*100+'%';
+  deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
+  lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
+ }
  if(deck.clock&&deck.clockPortrait!==(w<h)){
   deck.clockPortrait=w<h;
   if(deck.clockPortrait)deck.center.appendChild(deck.clock);
@@ -283,12 +306,9 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll){
    const points=quad.map(([x,y])=>[x*1000,y*600]);
    deck[key].style.transform='matrix3d('+deckProjection(points,...logical).join(',')+')';
   }
-  const frame=flightDecks[fit.frame],glass=corners.center;
+  const glass=corners.center;
   deck.glassWidth=Math.max(...glass.map(q=>q[0]))-Math.min(...glass.map(q=>q[0]));
   deck.glassHeight=Math.max(...glass.map(q=>q[1]))-Math.min(...glass.map(q=>q[1]));
-  deck.throttle.style.left=frame.lever[0]*100+'%';deck.throttle.style.top=frame.lever[1]*100+'%';
-  deck.throttle.style.transform='translate(-50%,-50%) rotate('+(fit.frame==='hauler'?-.10:.14)+'rad)';
-  frame.lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
   deck.center.dataset.radar=fit.handed?'right':'left';
   deck.fit=fit;deck.stage.dataset.frame=fit.frame;deck.stage.dataset.switch=fit.switchType;deck.stage.style.setProperty('--deck-ink',fit.accent);
   deckPage(deck.pages.port);deckPage(deck.pages.starboard);
@@ -383,6 +403,6 @@ function paintPilot(w,h,frame){
  if(!frame){leaveDeck();return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height);
- g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit);g.restore();
+ g.drawImage(coatedCanopy(im,fit),0,0,1,1);cockpitHardware(g,fit,w<h);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);
 }

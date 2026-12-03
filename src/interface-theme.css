@@ -138,6 +138,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .deck-stage .deck-throttle,.deck-stage .deck-lamp{position:absolute;pointer-events:auto;touch-action:none;margin:0;padding:0;border:0;min-width:0;min-height:0;opacity:0}
 .deck-stage .deck-throttle{writing-mode:vertical-lr;direction:rtl;width:30px;height:56px;cursor:ns-resize}
 .deck-stage .deck-lamp{width:22px;height:20px;transform:translate(-50%,-50%);border-radius:50%}
+.deck-stage[data-portrait="true"] .deck-lamp{width:35px;height:32px}
 .deck-stage :is(.deck-throttle,.deck-lamp):focus-visible{opacity:.8;outline:2px solid var(--deck-ink)}
 .deck-terminal,.deck-center,.deck-keys{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden}
 .deck-terminal{width:224px;height:145px;background:linear-gradient(133deg,#122326ed,#061115f5 65%);border-radius:3px}
