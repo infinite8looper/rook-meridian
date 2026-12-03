@@ -21276,6 +21276,111 @@
     }
   },
   {
+    "key": "Elias Rook\nKeep my name off the flight plan for now. I have a ship to look after too.",
+    "line": "Keep my name off the flight plan for now. I have a ship to look after too.",
+    "speaker": "Elias Rook",
+    "text": "Keep my name off the flight plan for now. I have a ship to look after too.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nAll right. I’ll be here until the shift changes. If you come back, come straight to the apron.",
+    "line": "All right. I’ll be here until the shift changes. If you come back, come straight to the apron.",
+    "speaker": "Kade",
+    "text": "All right. I’ll be here until the shift changes. If you come back, come straight to the apron.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI called the berth office again. Someone picked up, heard my name, and put the receiver down.",
+    "line": "I called the berth office again. Someone picked up, heard my name, and put the receiver down.",
+    "speaker": "Kade",
+    "text": "I called the berth office again. Someone picked up, heard my name, and put the receiver down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nLet me see that flight plan again. Where did they last have Greyfin?",
+    "line": "Let me see that flight plan again. Where did they last have Greyfin?",
+    "speaker": "Elias Rook",
+    "text": "Let me see that flight plan again. Where did they last have Greyfin?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nPut me down as your second ship. If anyone asks who saw Greyfin, send them to me.",
+    "line": "Put me down as your second ship. If anyone asks who saw Greyfin, send them to me.",
+    "speaker": "Elias Rook",
+    "text": "Put me down as your second ship. If anyone asks who saw Greyfin, send them to me.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nI’d forgotten what it was like to have somebody else sign one of these. Here. That copy’s yours.",
+    "line": "I’d forgotten what it was like to have somebody else sign one of these. Here. That copy’s yours.",
+    "speaker": "Kade",
+    "text": "I’d forgotten what it was like to have somebody else sign one of these. Here. That copy’s yours.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nI’ll get my flight bag. Watch the ships for me a minute.",
     "line": "I’ll get my flight bag. Watch the ships for me a minute.",
     "speaker": "Kade",

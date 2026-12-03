@@ -1,4 +1,10 @@
 globalThis.SIRIUS_ART={
+  "art/hearth-kade-reaction.webp": "assets/art/hearth-kade-reaction.webp",
+  "art/hearth-private-plan.webp": "assets/art/hearth-private-plan.webp",
+  "art/hearth-kez-arrival.webp": "assets/art/hearth-kez-arrival.webp",
+  "art/hearth-officer-entrance.webp": "assets/art/hearth-officer-entrance.webp",
+  "art/hearth-apron-aftermath.webp": "assets/art/hearth-apron-aftermath.webp",
+  "art/hearth-stone-reveal.webp": "assets/art/hearth-stone-reveal.webp",
   "art/nebula-filaments.webp": "assets/art/nebula-filaments.webp",
   "art/orbital-land.webp": "assets/art/orbital-land.webp",
   "art/orbital-weather.webp": "assets/art/orbital-weather.webp",

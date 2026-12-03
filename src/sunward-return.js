@@ -410,14 +410,14 @@ function showCaptainTable(){
  const m=p.mission,keys=captainSequence(),i=m.captainLine||0,key=i<0?'arrival':keys[i],[speaker,line]=key==='brief'&&p.mission.firstShot?defenseCalls.firstFire:captainLines[key];
  const shot=captainShots[key],art='strider-'+shot,portrait=globalThis.matchMedia?.('(orientation: portrait)').matches;
  const source=captainPortraitShots.has(shot)?'<source media="(orientation: portrait)" srcset="'+Art.url(captainArt(shot,true))+'">':'';
- const frame='<picture class="captain-picture">'+source+'<img class="captain-frame" data-shot="'+shot+'" src="'+Art.url(captainArt(shot))+'" alt="'+esc(captainShotDescriptions[shot])+'"></picture>';
+ const frame='<picture class="captain-picture">'+source+'<img class="captain-frame dialogue-frame" data-shot="'+shot+'" src="'+Art.url(captainArt(shot))+'" alt="'+esc(captainShotDescriptions[shot])+'"></picture>';
  mode='station';page='station';lastPortTab='captain';m.captainSeated=true;
  if(storyBackdrop!==art){
   setBackdrop('bar');storyBackdrop=art;
   Art.cache(captainArt(shot,portrait));
  }
  for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
- ui.className='hearth-meeting captain-table';
+ ui.className='hearth-meeting captain-table dialogue-stage';
  const actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Copper Reach</span><h1>Terraforming canteen</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();

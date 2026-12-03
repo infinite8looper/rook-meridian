@@ -11,6 +11,18 @@ const departureTalk={
   ],
   captainDuty:['Elias Rook','I asked him whose orders I’d have to follow. How do you strike a whole ship off the books and still get orders to her bridge?'],
   captainFreedom:['Elias Rook','Strider gave me a civilian frequency. I tried it this morning. All I got was a little click like somebody had picked up.'],
+  decline:[
+    ['Elias Rook','Keep my name off the flight plan for now. I have a ship to look after too.'],
+    ['Kade','All right. I’ll be here until the shift changes. If you come back, come straight to the apron.']
+  ],
+  reoffer:[
+    ['Kade','I called the berth office again. Someone picked up, heard my name, and put the receiver down.'],
+    ['Elias Rook','Let me see that flight plan again. Where did they last have Greyfin?']
+  ],
+  accepted:[
+    ['Elias Rook','Put me down as your second ship. If anyone asks who saw Greyfin, send them to me.'],
+    ['Kade','I’d forgotten what it was like to have somebody else sign one of these. Here. That copy’s yours.']
+  ],
   witness:[
     ['Kade','I’ll get my flight bag. Watch the ships for me a minute.'],
     ['Freeport survivor','You kept a place on the bench for a man with a bad leg. I stood up the whole way in. Remember? Kez Marr. I worked the Haven cargo lifts.'],
@@ -73,6 +85,7 @@ function departureDispatch(){
  return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(ClassicStory[3].steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
 }
 function departureDialogue(s){
+ if(s.room==='offer')return [];
  const lines=departureTalk[s.room].slice();
  if(s.room==='ledger'&&p.striderReply)lines.splice(2,0,p.striderReply==='duty'?departureTalk.captainDuty:departureTalk.captainFreedom);
  if(s.room==='witness'&&s.question){
@@ -81,23 +94,54 @@ function departureDialogue(s){
  }
  return lines;
 }
+function departureShot(room,line){
+ if(room==='offer'||room==='decline'||room==='accepted')return 'private-plan';
+ if(room==='officer'){
+  if(line===0)return 'officer-entrance';
+  if(line<4)return 'pad-standoff';
+  return line<7?'kade-reaction':'apron-aftermath';
+ }
+ if(room==='witness'&&line>0)return line===4?'stone-reveal':'kez-arrival';
+ return 'casualty-roll';
+}
+const apronShotDescription={
+ 'private-plan':'The two pilots review the flight plan beneath the hangar canopy.',
+ 'casualty-roll':'Kade shows Rook the casualty ledger beside their ship.',
+ 'kez-arrival':'Kez Marr speaks to Rook beside the ship’s ladder.',
+ 'stone-reveal':'Kez opens his coat lining and shows Rook the violet stone in his palm.',
+ 'officer-entrance':'A uniformed patrol officer steps out of the hangar and raises his hand.',
+ 'kade-reaction':'Kade looks down beside the landing gear as Rook checks on Kez.',
+ 'pad-standoff':'Rook kneels beside Kez while Kade faces the patrol officer.',
+ 'apron-aftermath':'Kade and Rook crouch beside the landing gear with the stone.'
+};
 function showDeparturePad(){
  if(!atDeparturePad())return;
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
- const s=p.mission.departure,lines=departureDialogue(s),[speaker,line]=lines[s.line],last=s.line===lines.length-1;
- const ledger=s.room==='ledger',witness=s.room==='witness';
- const artwork=ledger?'hearth-casualty-roll':witness?'hearth-artifact':'hearth-pad-standoff';
- if(s.line===0&&(ledger||witness))Art.cache('art/'+(ledger?'hearth-artifact':'hearth-pad-standoff')+'.webp');
+ const s=p.mission.departure,lines=departureDialogue(s),[speaker,line]=lines[s.line]||[],last=s.line===lines.length-1;
+ const witness=s.room==='witness',officer=s.room==='officer',offer=s.room==='offer';
+ const shot=departureShot(s.room,s.line),art=Art.url('art/hearth-'+shot+'.webp');
+ if((s.room==='ledger'||s.room==='reoffer')&&last)Art.cache('art/hearth-private-plan.webp');
+ if(s.room==='accepted'&&last)Art.cache('art/hearth-kez-arrival.webp');
+ if(witness||officer){
+  const upcoming=departureShot(s.room,s.line+1);
+  if(upcoming!==shot)Art.cache('art/hearth-'+upcoming+'.webp');
+  if(witness&&s.question)Art.cache('art/hearth-officer-entrance.webp');
+ }
  let actions=button('Continue','departure:next','act primary');
- if(ledger&&last)actions=button('Fly with Kade','departure:join','act primary')+button('Finish business here first','departure:later');
+ if((s.room==='ledger'||s.room==='reoffer')&&last)actions=button('Read Kade’s flight plan','departure:review','act primary');
+ if(offer)actions=button('Sign the flight plan','departure:join','act primary')+button('Decline','departure:later');
+ if(s.room==='decline'&&last)actions=button('Return to the concourse','departure:next','act primary');
  if(witness&&last&&!s.question)actions=button(departureTalk.ledgerQuestion[1],'departure:ledger')+button(departureTalk.buyerQuestion[1],'departure:buyer');
- if(!ledger&&!witness&&last)actions=button('Stow the stone and return to the ship','departure:leave','act primary');
+ if(officer&&last)actions=button('Stow the stone and return to the ship','departure:leave','act primary');
+ s.onApron=true;
  mode='station';page='station';lastPortTab='departure';setBackdrop('dock');
- backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+artwork+'.webp')+'")';
- ui.className='hearth-meeting';
+ if(offer)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+art+'")';
+ ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage';
+ const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
  const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
- ensurePadFocus();AudioDeck.speak(line,speaker);save();
+ const details=offer?'<span class="eyebrow">Private flight plan · Nami Kade</span><h2>Trace the Greyfin</h2><dl><dt>Objective</dt><dd>Fly with Kade to Sunward. Trace the cruiser from its last recorded berth near Copper Reach.</dd><dt>Flight intelligence</dt><dd>Threat level unknown. Concord Security has issued no briefing for this flight.</dd><dt>Proposed fee</dt><dd>7,000 credits</dd></dl>':'<span class="eyebrow">'+esc(name)+'</span><p>'+esc(line)+'</p>';
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>Landing apron</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+frame+'<section class="hearth-dialogue">'+details+'<div class="actions">'+actions+'</div></section>';
+ ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
 }
 function departureAction(key){
  if(mode!=='station'||!atDeparturePad())return;
@@ -105,10 +149,15 @@ function departureAction(key){
  if(lastPortTab!=='departure')return;
  const s=p.mission.departure,last=s.line===departureDialogue(s).length-1;
  if(key==='next'&&s.room==='officer'&&[0,3].includes(s.line))sound('laser');
- if(key==='next'&&!last)s.line++;
- else if(key==='later'&&s.room==='ledger'&&last){
-  p.departureBookmark={...s};p.mission=null;routeEnd=null;objectiveId=null;AudioDeck.stopVoice();stationPage('concourse');save();return;
- }else if(key==='join'&&s.room==='ledger'&&last){s.room='witness';s.line=0}
+ if(key==='review'&&last&&['ledger','reoffer'].includes(s.room)){s.room='offer';s.line=0}
+ else if(key==='join'&&s.room==='offer'){
+  s.room='accepted';s.line=0;log('Signed · Kade’s private flight plan to trace Greyfin in Sunward. Proposed fee 7,000 cr.');
+ }else if(key==='later'&&s.room==='offer'){
+  s.room='decline';s.line=0;log('Declined · Kade will hold the flight plan on the Hearth apron.');
+ }else if(key==='next'&&s.room==='decline'&&last){
+  p.departureBookmark={room:'reoffer',line:0};p.mission=null;routeEnd=null;objectiveId=null;AudioDeck.stopVoice();stationPage('concourse');save();return;
+ }else if(key==='next'&&s.room==='accepted'&&last){s.room='witness';s.line=0}
+ else if(key==='next'&&s.room!=='offer'&&!last)s.line++;
  else if(['buyer','ledger'].includes(key)&&s.room==='witness'&&!s.question&&last){s.question=key;s.line++}
  else if(key==='next'&&s.room==='witness'&&s.question&&last){s.room='officer';s.line=0}
  else if(key==='leave'&&s.room==='officer'&&last){

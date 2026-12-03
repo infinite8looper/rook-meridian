@@ -60,24 +60,33 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-top nav{display:flex;gap:.5rem}
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
-#ui.captain-table{isolation:isolate;background:#0a1319;gap:12px}
+#ui.apron-offer .hearth-dialogue{width:min(100%,600px);margin:auto;border:1px solid #79aeb18a;border-top:3px solid var(--amber);background:linear-gradient(125deg,#0c2028f7,#08121cf2)}
+.apron-offer h2{font:650 clamp(22px,3vw,34px) var(--display);margin:.35rem 0 1rem}
+.apron-offer dl{margin:0 0 1rem}.apron-offer dt{font:600 12px var(--mono);color:var(--signal);margin-top:.65rem}.apron-offer dd{margin:.15rem 0 0;line-height:1.4}
+@media(max-width:650px){.apron-offer .hearth-top{flex-wrap:wrap}.apron-offer .hearth-top nav{flex-wrap:wrap}}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.apron-offer{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:12px}
+ .apron-offer .hearth-top{align-self:start;flex-direction:column;gap:6px}.apron-offer .hearth-top nav{flex-wrap:wrap}
+ #ui.apron-offer .hearth-dialogue{padding:12px 16px}.apron-offer h2{margin:.25rem 0 .5rem}.apron-offer dl{margin-bottom:.65rem}
+}
+#ui.dialogue-stage{isolation:isolate;background:#0a1319;gap:12px}
 .captain-picture{display:contents}.captain-picture source{display:none}
-.captain-frame{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.captain-table .hearth-top{align-items:flex-start}.captain-table .hearth-top h1{text-shadow:0 1px 6px #000,0 1px 20px #000}
+.dialogue-frame{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dialogue-stage .hearth-top{align-items:flex-start}.dialogue-stage .hearth-top h1{text-shadow:0 1px 6px #000,0 1px 20px #000}
 @media(orientation:portrait){
- #ui.captain-table{display:grid;grid-template-rows:auto minmax(120px,1fr) auto;padding:clamp(12px,4vw,32px);gap:12px}
- .captain-table .hearth-top{flex-wrap:wrap}
- .captain-table .captain-frame{position:static;z-index:auto;min-height:0;object-fit:contain}
- .captain-table .captain-frame:is([data-shot=rook],[data-shot=captain],[data-shot=kade]){object-fit:cover}
- .captain-table .hearth-dialogue{width:100%;padding:14px}
+ #ui.dialogue-stage{display:grid;grid-template-rows:auto minmax(120px,1fr) auto;padding:clamp(12px,4vw,32px);gap:12px}
+ .dialogue-stage .hearth-top{flex-wrap:wrap}
+ .dialogue-stage .dialogue-frame{position:static;z-index:auto;min-height:0;object-fit:contain}
+ .dialogue-stage .dialogue-frame:is([data-shot=rook],[data-shot=captain],[data-shot=kade],[data-shot=kez-arrival],[data-shot=kade-reaction],[data-shot=officer-entrance],[data-shot=stone-reveal]){object-fit:cover}
+ .dialogue-stage .hearth-dialogue{width:100%;padding:14px}
 }
 @media(orientation:landscape) and (max-height:520px){
- #ui.captain-table{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(242px,1fr);grid-template-rows:auto 1fr;align-items:center;padding:10px;gap:8px 14px}
- .captain-table .captain-frame{position:static;z-index:auto;grid-area:1/1/3/2;min-height:0;object-fit:contain}
- .captain-table .hearth-top{grid-area:1/2;flex-wrap:wrap;gap:3px}
- .captain-table .hearth-top h1{font-size:19px;margin:0}
- .captain-table .hearth-dialogue{grid-area:2/2;padding:10px 12px}
- .captain-table .hearth-dialogue p{font-size:15px;line-height:1.32;margin-bottom:8px}
+ #ui.dialogue-stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(242px,1fr);grid-template-rows:auto 1fr;align-items:center;padding:10px;gap:8px 14px}
+ .dialogue-stage .dialogue-frame{position:static;z-index:auto;grid-area:1/1/3/2;min-height:0;object-fit:contain}
+ .dialogue-stage .hearth-top{grid-area:1/2;flex-wrap:wrap;gap:3px}
+ .dialogue-stage .hearth-top h1{font-size:19px;margin:0}
+ .dialogue-stage .hearth-dialogue{grid-area:2/2;padding:10px 12px}
+ .dialogue-stage .hearth-dialogue p{font-size:15px;line-height:1.32;margin-bottom:8px}
 }
 .canteen-camera{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .canteen-set{position:absolute;top:0;right:0;width:max(180vw,245vh);aspect-ratio:1672/941;background-size:100% 100%}

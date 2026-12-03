@@ -15,7 +15,20 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='captainOffer'){
+ if(scene.kind==='hearthApron'){
+  Object.assign(p,{chapter:3,system:'New York',port:'Manhattan'});delete p.havenStone;spawnLocal();startMission('story',3);
+  const state=p.mission.departure;
+  while(state.line<departureDialogue(state).length-1)departureAction('next');
+  departureAction('review');
+  if(scene.room==='witness'){
+   departureAction('join');
+   while(state.room==='accepted')departureAction('next');
+   while(state.line<scene.line)departureAction('next');
+   await ui.querySelector('.dialogue-frame').decode();
+  }
+  if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
+  paint=()=>{};
+ }else if(scene.kind==='captainOffer'){
   mission(2,'captainMeeting',true);spawnLocal();stationPage('bar');captainAction('open');
   const cue=scene.cue||'offer';
   while(p.mission.captainLine<captainSequence().indexOf(cue)){

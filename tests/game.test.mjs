@@ -178,7 +178,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    departureAction('open');let s=p.mission.departure,before=p.mission.step;
    for(let i=0;i<50&&atDeparturePad();i++){
     const last=s.line===departureDialogue(s).length-1;
-    departureAction(!last?'next':s.room==='ledger'?'join':s.room==='officer'?'leave':s.question?'next':'buyer');
+    departureAction(s.room==='offer'?'join':!last?'next':s.room==='ledger'?'review':s.room==='officer'?'leave':s.room==='witness'&&!s.question?'buyer':'next');
    }
    if(p.mission.step!==before)completedSteps++;continue;
   }if(atCaptainTable()){
@@ -2370,16 +2370,41 @@ test('Kez’s evidence survives deferral, visiting the equipment counter, and re
   const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.rank=7;p.system='New York';p.port='Manhattan';p.striderReply='duty';p.sunwardWitness='saved';spawnLocal();startMission('story',3);
    const state=()=>p.mission.departure;while(state().line<departureDialogue(state()).length-1)departureAction('next');
    const remembered=departureDialogue(state()).some(row=>row[1]===departureTalk.captainDuty[1]);
-   departureAction('later');stationPage('outfit');startMission('story',3);departureAction('join');
+   departureAction('review');const terms=ui.innerHTML.includes('7,000 credits')&&ui.innerHTML.includes('Trace the Greyfin');
+   departureAction('later');while(p.mission)departureAction('next');
+   stationPage('outfit');startMission('story',3);const returned=state().room==='reoffer';
+   departureAction('next');departureAction('review');departureAction('join');departureAction('join');
+   while(state().room==='accepted')departureAction('next');
    while(state().line<departureDialogue(state()).length-1)departureAction('next');departureAction('${q}');
    const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');departureAction('open');
    const kept=state().question==='${q}'&&departureDialogue(state()).at(-1)[1]===departureTalk.milo[1];
    while(state().room==='witness')departureAction('next');
    while(state().line<departureDialogue(state()).length-1)departureAction('next');
    departureAction('leave');departureAction('leave');cargoPage();`);
-  assert.ok(run("remembered&&kept&&p.mission.step===1&&ui.innerHTML.includes('Haven stone')"));
+  assert.ok(run("terms&&returned&&remembered&&kept&&p.mission.step===1&&ui.innerHTML.includes('Haven stone')"));
   assert.equal(run('p.havenStone.evidence'),q==='buyer'?'ticket':'ladder');
  }
+});
+
+test('the Hearth plan can be declined repeatedly while the pilot takes independent work',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)??null;
+ p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',departureBookmark:{room:'ledger',line:5}});
+ spawnLocal();startMission('story',3);const cash=p.credits,room=()=>p.mission?.departure?.room;
+ const previousSave=room()==='reoffer';departureAction('next');departureAction('review');startPilot('classic');
+ const restored=room()==='offer'&&lastPortTab==='departure'&&ui.innerHTML.includes('Proposed fee');
+ for(let i=0;i<2;i++){
+  departureAction('later');departureAction('next');departureAction('next');
+  if(p.mission||!p.departureBookmark)throw Error('Contract slot still occupied');
+  const job=jobs()[0];p.rep[job.employer]=50;startMission('job',0,job);const active=p.mission;
+  if(active?.source!=='job'||startMission('story',3)!==false||p.mission!==active)throw Error('Independent contract replaced');
+  abandonContract();enterFlight();dockAt(laneRoutePort('Manhattan'));if(room()!=='reoffer')throw Error('Missing arrival reoffer');
+  departureAction('next');departureAction('review');
+ }
+ departureAction('join');departureAction('join');startPilot('classic');
+ const signed=room()==='accepted'&&p.log.filter(line=>line.includes('Signed · Kade')).length===1&&p.credits===cash;
+ stationPage('concourse');startPilot('classic');const ashore=lastPortTab==='concourse';departureAction('open');
+ departureAction('next');departureAction('next');`);
+ assert.ok(run("previousSave&&restored&&signed&&ashore&&room()==='witness'&&p.mission.step===0"));
 });
 
 function blockadePilot(run,phase){
