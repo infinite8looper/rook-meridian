@@ -313,9 +313,13 @@ async function preparePreview(scene){
  }else if(['vollTorpedoes','margravineBreakup'].includes(scene.kind)){
   mission(4,'expedition','defectors');p.port=null;p.mission.wickPassage=true;spawnLocal();enterFlight();
   const s=expeditionState();s.margravineSurvey=true;s.margravineRun={calls:[],heard:['margravineAlarm'],revealed:true};s.phase='attack';s.defectorFix=margravineFix.slice();buildStage(false);
-  const flag=expeditionShip('flag');flight.pos=V.add(flag.pos,[250,90,-430]);
+  const flag=expeditionShip('flag');flight.pos=[60693,25,-57100];
   for(const [i,role] of ['defector0','defector1'].entries())expeditionShip(role).pos=V.add(flag.pos,[i?80:-80,60,-380]);
-  for(let i=0;i<262;i++)updateFlight(1/30);
+  for(let n=0;n<1350;n++){
+   updateFlight(1/30);
+   const shots=Object.values(s.salvo||{});
+   if(s.pass&&s.age-s.pass.start>=4.25&&shots.length>=2&&shots.some(shot=>!shot.hit))break;
+  }
   if(!vollCameraActive()||!Object.values(s.salvo||{}).some(shot=>!shot.hit))throw Error('Missing tracked torpedoes');
   if(scene.kind==='margravineBreakup'){
    for(let n=0;n<1500;n++){
