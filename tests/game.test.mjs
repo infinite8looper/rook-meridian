@@ -5854,3 +5854,21 @@ test('Wick clearances use the 2.5 km mouth, surveyed return relay and two-second
  r.heard.push('defect');hurt(lead,1e6,1e6,'laser',false);const friendly=isFriendly(lead)&&lead.health===lead.maxHealth*.1;leaveFlightBroadcast();const skipped=!vollHailCameraActive();`);
  for(const k of ['closed','open','arrival','quiet','radioStarted','outside','hidden','held','revealing','clipped','friendly','skipped'])assert.ok(run(k),k);
 });
+
+test('Margravine’s twelve-kilometre checkpoint restores the approach, five escorts and four allies',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;p.senetPanels='aboard';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();const s=expeditionState();s.margravineSurvey=true;expeditionPhase('guide');
+ const flag=expeditionShip('flag'),screen=expeditionHostiles().filter(e=>e.margravineGuard);
+ const fixed=dist(flag.pos,margravineFix)===0&&screen.length===5&&dist(screen[0].pos,margravineScreen)===0;
+ flight.pos=V.add(flag.pos,[12001,0,0]);updateExpedition(.01);const outside=!s.margravineCheckpoint;
+ flight.pos=V.add(flag.pos,[11999,0,0]);updateExpedition(.01);const captured=!!s.margravineCheckpoint;
+ hurt(expeditionShip('fighter0'),1e6);p.senetPanels=null;save();startPilot('classic');const resumed=expeditionHostiles().length===5;
+ takeHit(1e6,'laser',1e6);const lost=mode==='dead';respawn();
+ const reset=mode==='flight'&&p.senetPanels==='aboard'&&expeditionState().margravineRetry&&expeditionHostiles().length===6;
+ const staged=dist(flight.pos,[67434,74,-45322])===0&&dist(expeditionShip('kade').pos,[64523,-140,-49422])===0&&dist(expeditionShip('senet').pos,[64316,-136,-49240])===0;
+ const simple=!JSON.stringify(expeditionState().margravineCheckpoint).includes('margravineCheckpoint');`);
+ for(const k of ['fixed','outside','captured','resumed','lost','reset','staged','simple'])assert.ok(run(k),k);
+});

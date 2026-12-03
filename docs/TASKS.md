@@ -48,7 +48,8 @@
 - [x] Stage Wick Sound’s darkroom, live observation gallery, perimeter alarm and launch deck. Preserve the six fighters and gunboat between the receiver, deck reload and departure.
 - [x] Restore Wick Sound’s ten-second fuse, exterior camera, locked berth, launch retry, escort hull protection and simultaneous-attack limit. Verify the battle with a starter ship and a mid-fight reload.
 - [x] Restore the combat and departure radio, 3 km escort warning, formation, 2.5 km passage unlock, surveyed arrival and first 22 km defector encounter. Preserve the two-second concealment, onboard conversations and release to Voll’s lead.
-- [ ] Rebuild the flight from Voll’s coordinates to the Margravine against the original 12 km checkpoint, escort positions, pursuit timing and torpedo approach. Compare the battle and subsequent flight to Greyhaven with a human-steered ship.
+- [x] Place the Margravine and five escorts at the original fixes. Restore the 12 km approach checkpoint and source recovery positions. Verify the actual retry control with the cargo aboard.
+- [ ] Restore the 9.5 km approach call, cloak and pursuit timing, torpedo run, battleship destruction fuse and second five-ship screen. Compare the battle and subsequent flight to Greyhaven with a human-steered ship.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.

@@ -566,7 +566,7 @@ Follow Kade through the ice while Senet asks why you came looking for her. She m
 
 ![Two Directorate ships breaking radio silence near Amber Crossing](https://infinite8looper.github.io/rook-meridian/previews/amber-crossing-hail.webp)
 
-On the way home, Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
+Approach the battleship with Voll. The flight recorder sets a retry point 12 km out. Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
 
 ![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](https://infinite8looper.github.io/rook-meridian/previews/voll-torpedo-run.webp)
 

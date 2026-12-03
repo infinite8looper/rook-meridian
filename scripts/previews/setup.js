@@ -311,8 +311,8 @@ async function preparePreview(scene){
    ui.style.visibility='hidden';overlay.style.visibility='hidden';paint=()=>renderWorld(lookAt(eye,car.pos,.74),true);
   }
  }else if(scene.kind==='vollTorpedoes'){
-  mission(4,'expedition','defectors');p.port=null;spawnLocal();enterFlight();
-  const s=expeditionState();s.phase='attack';s.defectorFix=expeditionAnchor();buildStage(false);
+  mission(4,'expedition','defectors');p.port=null;p.mission.wickPassage=true;spawnLocal();enterFlight();
+  const s=expeditionState();s.margravineSurvey=true;s.phase='attack';s.defectorFix=margravineFix.slice();buildStage(false);
   const flag=expeditionShip('flag');flight.pos=V.add(flag.pos,[250,90,-430]);
   for(const [i,role] of ['defector0','defector1'].entries())expeditionShip(role).pos=V.add(flag.pos,[i?80:-80,60,-380]);
   for(let i=0;i<262;i++)updateFlight(1/30);

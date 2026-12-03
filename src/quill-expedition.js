@@ -401,7 +401,8 @@ function buildExpedition(){
    expeditionActor('defector'+i,i?'Voll’s wingman':'Hanne Voll',15,fix,390,false,{yaw:entry?.yaw||0,pitch:entry?.pitch||0,faction:'Rheinland Military',hiddenDefector:!!s.wickReturn,cloak:s.phase==='decloak'?1:0});
   }
  }
- if(leg==='defectors'&&['attack','battle','hole'].includes(s.phase)){
+ if(s.margravineSurvey&&['guide','attack','battle','hole'].includes(s.phase))buildMargravineScreen();
+ else if(leg==='defectors'&&['attack','battle','hole'].includes(s.phase)){
   expeditionActor('flag','IDS Margravine',36,V.add(at,[430,190,330]),1050,true,{capital:true,escapeBattery:true,blockadeFoe:true,scale:25,r:60,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(5,V.add(at,[40,110,140]));
  }
@@ -591,6 +592,9 @@ function expeditionVictim(e){
 }
 function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.margravineSurvey&&s.phase==='guide'&&(e.margravineGuard||role==='flag')){
+  e.vel=[0,0,0];return true;
+ }
  if(moveWickPassageShip(e,s,dt))return true;
  if(moveHailingDefector(e,s,dt))return true;
  if(s.wickAssault&&e.gunboat&&!p.wickDestroyed){
@@ -831,12 +835,13 @@ function updateExpedition(dt){
    queueExpedition('back');expeditionPhase('hole');
   }
  }else if(s.leg==='defectors'){
+  if(s.margravineSurvey&&s.phase==='guide')saveMargravineApproach(s);
   if(s.wickReturn&&['start','decloak','hail'].includes(s.phase))return updateWickReturn(s,dt);
   if(s.phase==='start'){
    queueExpedition('explain','doctor');const ring=expeditionObjective();
    if(s.age>22&&dist(flight.pos,ring.pos)<9000){s.defectorFix=flight.pos.slice();expeditionPhase('hail');queueExpedition('defect','doubt','choose')}
   }else if(s.phase==='hail'&&s.age>=26&&!p.mission.expeditionCalls.length)expeditionPhase('guide');
-  else if(s.phase==='guide'&&dist(flight.pos,expeditionAnchor())<2200&&
+  else if(s.phase==='guide'&&(!s.margravineRetry||s.age>=3)&&dist(flight.pos,expeditionAnchor())<2200&&
    (!s.wickReturn||['defector0','defector1'].every(role=>{const ship=expeditionShip(role);return ship&&dist(ship.pos,expeditionAnchor())<2400}))){expeditionPhase('attack');queueExpedition('ambush')}
   else if(s.phase==='attack'){
    if(s.age>4)expeditionSalvo(s);advanceExpeditionSalvo(s,dt);

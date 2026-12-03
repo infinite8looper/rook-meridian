@@ -100,7 +100,7 @@ function updateWickReturn(s,dt){
    if(!s.manualCamera)flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
    run.helm=true;save();
   }
-  if(run.heard.includes('vollFix'))expeditionPhase('guide');
+  if(run.heard.includes('vollFix')){s.margravineSurvey=true;expeditionPhase('guide')}
  }
  playFlightOrders(run,quillTalk);
 }
