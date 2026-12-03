@@ -161,13 +161,13 @@ On **Command interception**, the command ship ejects the original recall drum. A
 
 Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
 
-![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](docs/screenshots/pilot-notebook.webp)
+![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp)
 
 Waystation Nine runs a passenger car between platforms on its outer gallery. The lit compartments, access hatches, wing lights and engine lines are part of the live flight models.
 
 | Approaching Waystation Nine | Detail of the operating gallery car |
 | --- | --- |
-| ![Waylark in chase view above the station’s passenger gallery](docs/screenshots/gallery-car-approach.webp) | ![Window frames, roof vents and rail bogies on a moving passenger car](docs/screenshots/gallery-car.webp) |
+| ![Waylark in chase view above the station’s passenger gallery](https://infinite8looper.github.io/rook-meridian/previews/gallery-car-approach.webp) | ![Window frames, roof vents and rail bogies on a moving passenger car](https://infinite8looper.github.io/rook-meridian/previews/gallery-car.webp) |
 
 ## Board races
 
@@ -256,7 +256,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,709 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
+- 1,729 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -562,9 +562,13 @@ The gunboat opens fire as you clear the deck. The gallery and aerial go first. W
 
 ![The service apron and observation gallery under fire during the station breakup](https://infinite8looper.github.io/rook-meridian/previews/wick-breakup.webp)
 
+Follow Kade through the ice while Senet asks why you came looking for her. She marks the mouth of the passage when you come within 2.5 km. On the far side, take the lead toward Amber Crossing. Two ships appear off your starboard side. Voll says her own squadron fired on her when she refused an order. Senet recognizes her voice from Wick Sound.
+
+![Two Directorate ships breaking radio silence near Amber Crossing](https://infinite8looper.github.io/rook-meridian/previews/amber-crossing-hail.webp)
+
 On the way home, Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
 
-![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](docs/screenshots/voll-torpedo-run.webp)
+![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](https://infinite8looper.github.io/rook-meridian/previews/voll-torpedo-run.webp)
 
 ### Hollis’s Wager
 

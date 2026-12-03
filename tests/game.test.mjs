@@ -413,7 +413,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Krell stalled '+expeditionLeg()+'/'+expeditionState().phase);
   }
   else if(stage.expedition){
-   for(let i=0;i<260&&step()===stage;i++){
+   // The Cambridge return includes the full radio exchange plus a 45 km escort to the hole.
+   const flightSeconds=stage.expedition==='defectors'?600:260;
+   for(let i=0;i<flightSeconds&&step()===stage;i++){
     const s=expeditionState(),goal=expeditionObjective();updateRadio(1);
     if(expeditionEntrance()){const entry=expeditionEntrance();boardExpeditionLane(entry);exitExpeditionLane(entry);continue}
     if(goal)flight.pos=V.add(goal.pos,[0,75,0]);
@@ -5827,4 +5829,28 @@ test('Wick Sound assault keeps its ten-second fuse, sealed berth, attackers and 
  save();startPilot('classic');const gone=world.filter(e=>e.wickPart!=null).length===3&&expeditionHostiles().length===6;
  respawn();const fresh=!p.wickDestroyed&&expeditionState().wickAssault.cue===0&&expeditionHostiles().length===7&&p.senetPanels==='aboard';`);
  for(const k of ['checkpoint','shut','vents','restored','doors','helm','two','three','replaced','survived','lastFlash','fractured','gone','fresh'])assert.ok(run(k),k);
+});
+
+test('Wick clearances use the 2.5 km mouth, surveyed return relay and two-second cloak hold',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');p.chapter=4;p.system='Omega-3';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
+ spawnLocal();const s=expeditionState();s.phase='hole';s.wickAssault={cue:17,calls:[],heard:['back'],formation:true};p.wickDestroyed=true;p.mission.wickPassage=true;
+ const h=expeditionPortal('hole','Cambridge');flight.pos=V.add(h.pos,[2501,0,0]);updateExpedition(.1);const closed=!expeditionCrossing(h);
+ flight.pos=V.add(h.pos,[2499,0,0]);updateExpedition(.1);const open=expeditionCrossing(h)&&s.wickAssault.clearanceRange===2499;
+ finishExpeditionLeg();arrive('Cambridge',{e:h,previous:'Omega-3',axis:[0,0,1]});
+ const r=expeditionState().wickReturn,ring=wickReturnRing();
+ const arrival=dist(flight.pos,[67162,78,-49450])<.001&&dist(ring.pos,[77096,0,-16835])<.001&&r.calls.includes('wickFirst')&&!expeditionCrossing(expeditionPortal('hole','Omega-3'));
+ r.calls=[];updateExpedition(2.9);const quiet=!r.calls.length;updateExpedition(.11);const radioStarted=r.calls.includes('wickAcross');
+ r.calls=[];r.heard.push('wickLead','wickOrigin');flight.pos=V.add(ring.pos,[0,0,22001]);updateExpedition(.1);
+ const outside=!expeditionShip('defector0');flight.pos=V.add(ring.pos,[0,0,21999]);updateExpedition(.1);
+ const lead=expeditionShip('defector0'),hidden=lead.cloak===1&&!sensorVisible(lead)&&!isFriendly(lead)&&Math.abs(dist(flight.pos,lead.pos)-500)<.01;
+ updateExpedition(1.99);const held=expeditionState().phase==='decloak';updateExpedition(.02);moveExpedition(lead,.1);
+ updateExpedition(.55);moveExpedition(lead,.55);
+ const revealing=lead.cloak>0&&lead.cloak<1&&vollHailCameraActive()&&flightCamera(.1).eye.every(Number.isFinite);
+ const rays=[];drawPhasingShip(lead,{cache:new Map(),mesh:(...a)=>rays.push(a),glow(){}},V.basis());
+ const mesh=rays[0][1],cut=rays[0][9],bounds=contactTree(mesh);
+ const clipped=bounds.lo[2]<cut&&cut<bounds.hi[2];
+ r.heard.push('defect');hurt(lead,1e6,1e6,'laser',false);const friendly=isFriendly(lead)&&lead.health===lead.maxHealth*.1;leaveFlightBroadcast();const skipped=!vollHailCameraActive();`);
+ for(const k of ['closed','open','arrival','quiet','radioStarted','outside','hidden','held','revealing','clipped','friendly','skipped'])assert.ok(run(k),k);
 });

@@ -291,6 +291,41 @@ async function preparePreview(scene){
   if(scene.cue==='photo'){const mask=new Image();mask.src='assets/art/wick-darkroom-mask.svg';await mask.decode()}
   paint=()=>renderWickGlass(0);
   }
+ }else if(scene.kind==='scanNotebook'){
+  p=newPilot('free');spawnLocal();enterFlight();
+  const planet=world.find(e=>e.kind==='planet');flight.pos=V.add(planet.pos,[planet.r+400,0,0]);updateDiscoveries();
+  const trader=add('traffic','Outer watch',V.add(flight.pos,[60,0,0]),{model:7,hullIndex:7,cargo:{Water:2}});
+  prepareNpc(trader);scanShip(trader);openPage('notebook');
+  if(!counter.view||!notebookRows.some(([,e])=>e.type==='goods'&&e.name==='Water'))throw Error('Missing scanned cargo in the pilot notebook');
+  clearTimeout(notify.timer);$('#toast').classList.remove('show');
+  counter.heading=.8;counter.tilt=.28;counter.zoom=.90;counter.spin=false;paint=()=>viewerFrame(0);
+ }else if(scene.kind==='galleryCar'){
+  p=newPilot('free');spawnLocal();enterFlight();const port=world.find(e=>galleryCarPose(e,1));
+  worldClock=scene.shot==='close'?13:0;const car=galleryCarPose(port,worldClock),out=V.unit(V.sub(car.pos,port.pos)),up=V.basis(port.yaw,port.pitch,port.roll)[1];
+  if(scene.shot==='approach'){
+   flight.pos=V.add(car.pos,V.add(V.mul(out,46),V.mul(up,21)));pointShip(V.unit(V.sub(car.pos,flight.pos)));
+   flight.view='chase';focusId=port.id;radio=null;flight.throttle=0;flight.vel=[0,0,0];updateDiscoveries();
+   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  }else{
+   const eye=V.add(car.pos,V.add(V.mul(out,port.scale*.62),V.add(V.mul(up,port.scale*.26),V.mul(car.basis[2],port.scale*.36))));
+   ui.style.visibility='hidden';overlay.style.visibility='hidden';paint=()=>renderWorld(lookAt(eye,car.pos,.74),true);
+  }
+ }else if(scene.kind==='vollTorpedoes'){
+  mission(4,'expedition','defectors');p.port=null;spawnLocal();enterFlight();
+  const s=expeditionState();s.phase='attack';s.defectorFix=expeditionAnchor();buildStage(false);
+  const flag=expeditionShip('flag');flight.pos=V.add(flag.pos,[250,90,-430]);
+  for(const [i,role] of ['defector0','defector1'].entries())expeditionShip(role).pos=V.add(flag.pos,[i?80:-80,60,-380]);
+  for(let i=0;i<262;i++)updateFlight(1/30);
+  if(!vollCameraActive()||!Object.values(s.salvo||{}).some(shot=>!shot.hit))throw Error('Missing tracked torpedoes');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
+ }else if(scene.kind==='vollHail'){
+  mission(4,'expedition','defectors');p.port=null;p.mission.wickPassage=true;
+  spawnLocal();enterFlight();const ring=wickReturnRing();
+  flight.pos=V.add(ring.pos,[-8000,78,-19900]);pointShip(V.unit(V.sub(ring.pos,flight.pos)));
+  const run=expeditionState().wickReturn;run.route=true;run.heard.push('wickAcross','wickLead','wickOriginAsk','wickOrigin','wickRegroup');
+  for(let i=0;i<122;i++)updateFlight(1/30);
+  if(!vollHailCameraActive()||expeditionShip('defector0').cloak>0)throw Error('Missing Amber Crossing contact');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='wickBreakup'){
   mission(4,'expedition','breakout');Object.assign(p,{riftSurvey:1,port:'Wick Sound Survey Station',senetPanels:'aboard'});
   p.mission.wickPrint=true;spawnLocal();launch();finishApproach();

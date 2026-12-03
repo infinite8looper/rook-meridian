@@ -220,3 +220,8 @@ The three rooms add eighteen Qwen3 recordings shared by Kade, Elias Rook, Mara S
 
 
 Nine more recorded lines cover the route out of Golden Anchor, the five-kilometre ice warning, the radar check and Senet’s final docking call. Kade, Rook and Senet use their established references. The completed evacuation flight plays fourteen recordings. This brings the installed bank to 1,709 clips across 55 identities.
+
+
+### Wick Sound and the two defectors
+
+Twenty new recordings cover Kade’s station warning, the three-kilometre recall, Senet’s passage through the ice and the two pilots’ offer at Amber Crossing. Kade uses her conversational reference. Senet and Voll use their supporting-cast references. Rook’s earlier account of Van Esch now plays when Senet asks how the stone reached him. A browser pilot played all 25 calls on the main route to their recorded ends. The optional distance warning has its own take. The recording bank contains 1,729 clips across 55 identities.

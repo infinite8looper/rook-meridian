@@ -116,7 +116,8 @@ function placeJumpArrival({e,previous,axis}){
  if(!reciprocal)return;
  const inward=V.unit(V.mul(reciprocal.pos,-1));
  const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
- flight.pos=portalReleasePosition(reciprocal,direction);
+ const wickReturn=previous==='Omega-3'&&p.system==='Cambridge'&&e.kind==='hole'&&p.mission?.wickPassage&&expeditionLeg()==='defectors';
+ flight.pos=wickReturn?[67162,78,-49450]:portalReleasePosition(reciprocal,direction);
  flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);
  flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
  placeWitnessArrival(previous);

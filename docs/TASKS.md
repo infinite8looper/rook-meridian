@@ -47,11 +47,12 @@
 - [x] Restore the departure briefing, orbital breakup camera, eight ship assignments, reserve wave, launch retry, pursuit limits, radar check and formation approach to Wick Sound. Verify the fourteen radio cues and a reload while on Kade’s wing.
 - [x] Stage Wick Sound’s darkroom, live observation gallery, perimeter alarm and launch deck. Preserve the six fighters and gunboat between the receiver, deck reload and departure.
 - [x] Restore Wick Sound’s ten-second fuse, exterior camera, locked berth, launch retry, escort hull protection and simultaneous-attack limit. Verify the battle with a starter ship and a mid-fight reload.
-- [ ] Restore the full Wick Sound combat and departure radio, escort warning, 2.5 km passage unlock, formation and arrival exchanges. Check the 22 km approach to the defectors.
+- [x] Restore the combat and departure radio, 3 km escort warning, formation, 2.5 km passage unlock, surveyed arrival and first 22 km defector encounter. Preserve the two-second concealment, onboard conversations and release to Voll’s lead.
+- [ ] Rebuild the flight from Voll’s coordinates to the Margravine against the original 12 km checkpoint, escort positions, pursuit timing and torpedo approach. Compare the battle and subsequent flight to Greyhaven with a human-steered ship.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
-- [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build.
+- [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build. The December 3 audit found 87 remaining README references under `docs/screenshots/`.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 
