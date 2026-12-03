@@ -53,6 +53,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();
  if(p.system==='Cambridge'&&p.scholarsReachSurvey)placeScholarsClouds();
+ if(p.system==='Omega-3'&&p.riftSurvey)placeWickCloud();
  if(p.system==='New York'&&p.cressetSurvey){
   const pos=slateSurveyPoint(-7460,0,63000),axis=V.unit(V.sub(slateSurveyPoint(-7459,0,63000),pos));
   const cloud=hazardZones.find(z=>z.name==='Cresset dust cloud');
@@ -105,10 +106,14 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
 }
 function populateWickIce(zone){
  const rand=seeded(zone.name);
+ if(p.riftSurvey&&p.system==='Omega-3'){
+  const pocket=wickIcePocket(),site=wickSite(),hole=laneRoutePort('hole:Cambridge');
+  scatterIce(rand,[[pocket,site,90,2200],[site,hole.pos,100,4200],[zone.pos,pocket,65,3300]],zone);return;
+ }
  for(let i=0;i<85;i++){
-  const center=V.mix(icePocket,wickPosition,rand()),a=rand()*Math.PI*2,d=180+rand()*1500,r=15+rand()*45;
+  const center=V.mix(wickIcePocket(),wickSite(),rand()),a=rand()*Math.PI*2,d=180+rand()*1500,r=15+rand()*45;
   const pos=V.add(center,[Math.sin(a)*d,(rand()-.5)*650,Math.cos(a)*d]);
-  if(dist(pos,wickPosition)>220&&dist(pos,icePocket)>130)add('rock','Wick ice '+(i+1),pos,{ice:true,model:i%12,scale:r,r,yaw:rand()*6,spin:rand()*.02,good:'Water',ore:2});
+  if(dist(pos,wickSite())>220&&dist(pos,wickIcePocket())>130)add('rock','Wick ice '+(i+1),pos,{ice:true,model:i%12,scale:r,r,yaw:rand()*6,spin:rand()*.02,good:'Water',ore:2});
  }
 }
 function populateLanternIce(){
@@ -170,7 +175,7 @@ function drawPassageIce(r,camera,t){
   r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
  }
 }
-function sensorVisible(e){if(!e||e.dead||e.docked||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+function sensorVisible(e){if(!e||e.dead||e.docked||e.digInterdictor&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
 function updateEnvironment(dt){environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}

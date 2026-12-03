@@ -17338,5 +17338,85 @@
     "text": "Rook, I\u2019ve sent you the landing fix from Voss\u2019s docket. You should have Golden Anchor on your chart now.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "9980c9428189ec0ead95.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2575354178,
+    "speaker": "Nami Kade",
+    "text": "Would you look at the reverse of that blue slip? There\u2019s a second signature under Voss\u2019s. I know that hand.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a2068d43329ff2c596df.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2718338371,
+    "speaker": "Nami Kade",
+    "text": "Quill signed the field permit himself. If Mara hands over her finds, it\u2019ll be his name on the receipt. Even now somebody could use it.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e8e263fc282b1187d696.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3907150844,
+    "speaker": "Nami Kade",
+    "text": "Golden Anchor survey, this is the university flight. Mara, Voss sent us. Come back on the field channel if you can hear me.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e2e161cdd1af75cf471b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3806421453,
+    "speaker": "Nami Kade",
+    "text": "Still nothing. On my first posting we kept a lamp burning over the landing desk when our set went out. Look for a light below the ring.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "809c3c6cf44c3619f6bb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2157722732,
+    "speaker": "Nami Kade",
+    "text": "There. I have the collar against the limb. Take us in first, Elias. I\u2019ll keep calling the ground.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "63d823eef3881d3dea77.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1675109358,
+    "speaker": "Nami Kade",
+    "text": "The outside pair are turning toward us. I\u2019ll take the one on your left. Keep the ring clear so we can get down.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "683058d5e99fa43e8a08.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1747998933,
+    "speaker": "Nami Kade",
+    "text": "Count them for me. Four wakes, four gone. I\u2019ve got a hole through my port panel, but my gear still shows green.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "155d5fcac1b5e23ea51d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 358440906,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m back on your wing. See that narrow light down in the cut? Somebody on the ground is still there.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

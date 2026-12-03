@@ -130,6 +130,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
+  if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
@@ -435,6 +436,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));
   }else if(e.surveySite||e.surveyRecorder){
    skirt(e.pos,e.scale*3.5,(from,axis,limit)=>surveyRayContact(e,from,axis,limit),sweep=>surveyHardwareContact(e,sweep.mesh));
+  }else if(fracturedDigCollar(e)){
+   skirt(e.pos,45,(from,axis,limit)=>digQuarterContact(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit)),
+    sweep=>digQuarterContact(e,sweep.mesh));
   }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
@@ -443,7 +447,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet')skirt(e.pos,hasFixedBerth(e)?berthBodyRadius(e):e.r);
-  if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthBodyRadius(e)+140){
+  if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));

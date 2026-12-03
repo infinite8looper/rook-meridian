@@ -26,10 +26,10 @@ const greyhavenLanes=[
  {from:'Stokes Mining Station',to:'LD-14',rings:[[34803,-20002],[28391,-23892],[21979,-27781],[15566,-31671],[9154,-35561],[2742,-39451],[-3671,-43341],[-10083,-47231],[-16496,-51121]]}
 ];
 function placeSurveyPorts(ports){
- for(const [name,x,z,yaw] of ports){
+ for(const [name,x,z,yaw,y=0] of ports){
   const port=laneRoutePort(name);
   if(!port)continue;
-  port.pos=[x,0,z];port.yaw=yaw*Math.PI/180;
+  port.pos=[x,y,z];port.yaw=yaw*Math.PI/180;
  }
 }
 function placeGreyhavenPorts(){

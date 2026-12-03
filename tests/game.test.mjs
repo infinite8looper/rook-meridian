@@ -3075,6 +3075,54 @@ test('Glass Anchor calls inward freight to berth at three kilometres and Kade se
   "contact.heard.join()==='glass,glassHail,glassHold,glassCargo,glassAnswer,glassAck,glassCoordinates'"])assert.ok(run(expr),expr);
 });
 
+test('the Rift survey keeps the planet calls separate from the collar ambush and restores the held formation',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const port=laneRoutePort('Sprague'),s=expeditionState(),c=s.glassContact;
+ const lane=expeditionEntrance;updateExpedition(2);const entry=lane();
+ const inbound=entry.gridRings.map(getE),metres=dist(inbound[0].pos,inbound.at(-1).pos);
+ const cloud=hazardZones.find(z=>z.name==='Wick Sound ice cloud');
+ const corridor=world.filter(e=>e.ice).every(e=>dist(e.pos,wickSite())>3000+e.r);
+ s.phase='approach';c.calls=[];c.heard=['glass'];radio=null;
+ const cross=r=>{flight.pos=V.add(port.pos,[r,0,0]);updateExpedition(.1)};
+ cross(19001);const silent=!c.calls.length;cross(19000);const pair=c.calls.join();
+ cross(14000);cross(10000);cross(5000);const all=c.calls.join();
+ const ring=port.landingRing;flight.pos=V.add(ring,[0,0,3001]);updateExpedition(.1);const outside=s.phase==='approach';
+ flight.pos[2]-=2;updateExpedition(.1);const wing=expeditionHostiles(),poses=wing.map(e=>e.pos.join()).join('|');
+ updateExpedition(1.99);wing.forEach(e=>moveExpedition(e,.1));
+ const hidden=wing.every(e=>!sensorVisible(e)&&!isHostile(e)&&e.cloak===1);
+ hurt(wing[0],9999);const intact=wing[0].health===145;snapshotExpedition();spawnLocal(true);
+ const restored=expeditionHostiles().map(e=>e.pos.join()).join('|')===poses;
+ updateExpedition(1);expeditionHostiles().forEach(e=>moveExpedition(e,.1));const phasing=expeditionHostiles().every(e=>e.cloak>0&&e.cloak<1&&!isHostile(e));
+ const camera=digCameraActive();leaveFlightBroadcast();const skipped=!digCameraActive()&&s.phase==='reveal';
+ for(let i=0;i<1000&&s.phase==='reveal';i++){updateRadio(.2);updateExpedition(.2);expeditionHostiles().forEach(e=>moveExpedition(e,.2))}
+ const live=expeditionHostiles().every(isHostile)&&s.phase==='fight';`);
+ for(const expr of ["inbound.length===4&&Math.abs(metres-22500)<2","cloud.visibility===1400&&corridor&&silent&&outside",
+ "pair==='fieldPaper,fieldName'&&all==='fieldPaper,fieldName,fieldCarrier,fieldSilence,fieldDock'",
+ "wing.length===4&&hidden&&intact&&restored&&phasing&&camera&&skipped&&live","c.heard.slice(-2).join()==='reveal,fieldBreak'"])assert.ok(run(expr),expr);
+});
+
+test('losing the dig fight restores the flight recorder at Glass Anchor, including supplies and the paid kill ledger',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const s=expeditionState();s.phase='clearance';s.glassContact={open:true,hailed:true,heard:['glassCoordinates'],calls:[]};
+ flight.pos=V.add(laneRoutePort('Freeport 1').pos,[125,30,-340]);const where=flight.pos.join(),ammo=p.missiles;
+ updateExpedition(.1);const point=s.digCheckpoint;s.digWing=true;expeditionPhase('fight');
+ hurt(expeditionShip('fighter0'),1e5);p.missiles=1;p.bots=0;flight.pos=[0,0,0];mode='dead';respawn();
+ const reset=expeditionState();`);
+ assert.ok(run("point&&mode==='flight'&&flight.pos.join()===where&&reset.phase==='approach'&&p.missiles===ammo&&p.bots===5"));
+ assert.ok(run("!reset.digWing&&reset.digCheckpoint===point&&!point.mission.expeditionState.digCheckpoint&&!p.mission.expeditionPaid?.length&&!expeditionHostiles().length"));
+});
+
+test('a surveyed landing collar intercepts a grazing shot outside the planet and follows its broken quarters',()=>{
+ const run=game();run(`p=newPilot('free');p.system='Omega-3';spawnLocal();const planet=laneRoutePort('Sprague'),b=berthFrame(planet);
+ const v=[38,0,65],origin=mountToWorld(v,b.mouth,b.basis,1),toward=V.mul(b.axis,-1),impact=berthSurface(planet,origin,toward,90);
+ const clear=berthSurface(planet,V.add(b.mouth,V.mul(b.axis,65)),toward,90);
+ p.digRingLost=true;p.digFractureAge=15;const piece=world.find(e=>e.digQuarter===0);positionDigCollar(piece);
+ const basis=V.basis(piece.yaw,piece.pitch,piece.roll),ray=mountToWorld(v,piece.pos,basis,1),hit=entityRayHit(ray,V.mul(basis[2],-1),piece);`);
+ assert.ok(run('impact&&impact.distance<90&&!clear&&!berthFrame(planet).mesh&&hit>0&&hit<90'));
+});
+
 test('Quill expedition restores the pilot and escort halfway through the first trade lane',()=>{
  const run=game(true);
  run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);

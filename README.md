@@ -256,7 +256,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,674 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
+- 1,682 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -524,7 +524,11 @@ The watch at Amber Crossing has no confirmed Directorate contacts in Rift-3. At 
 
 ![Glass Anchor holding commercial traffic while Kade calls from the university flight](https://infinite8looper.github.io/rook-meridian/previews/glass-anchor-hold.webp)
 
-Beyond Glass Anchor, four ships appear over the dig. Once the sky is clear, follow a weak signal down into the canyon and find the western trench. Senet recognizes the stone. Her field print shows why she wants another look at it, and the evidence you brought from Hearth changes what Rook can show her.
+Four rings carry you 22.5 km into Glass Anchor. Beyond the station, Kade reads the handwriting on Voss’s docket and tries to raise the excavation. Three kilometres from the landing ring, four Directorate fighters appear against the planet. You can follow their decloak on the exterior camera or return to your cockpit. If you lose the fight, the flight recorder can take you back to Kade’s landing fix.
+
+![Four Directorate fighters emerging above Golden Anchor’s orbital landing ring](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-decloak.webp)
+
+Once the sky is clear, follow a weak signal down into the canyon and find the western trench. Senet recognizes the stone. Her field print shows why she wants another look at it, and the evidence you brought from Hearth changes what Rook can show her.
 
 ![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp)
 

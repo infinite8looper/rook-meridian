@@ -1866,15 +1866,16 @@
     return m;
   }
   function surveyCollar(quarter){
+    const key='survey-collar-'+(quarter??'whole');if(cache[key])return cache[key];
     const m=mesh(),point=(angle,radius,z)=>[radius*Math.cos(angle),radius*Math.sin(angle),z];
-    for(let i=quarter*4;i<(quarter+1)*4;i++){
+    for(let i=quarter==null?0:quarter*4;i<(quarter==null?16:(quarter+1)*4);i++){
       const a=TAU*i/16,b=TAU*(i+1)/16;
       tube(m,point(a,1,0),point(b,1,0),.105,.105,steel,8);
       tube(m,point(a,1,-.29),point(b,1,-.29),.048,.048,titanium,6);
       tube(m,point(a,1,-.29),point(b,1,0),.026,.026,amber,5);
       box(m,point(a,.91,.06),[.065,.065,.08],ice,.9);
     }
-    return m;
+    return cache[key]=m;
   }
   function wickSurvey(part=null){
     const m=mesh();

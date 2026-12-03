@@ -47,6 +47,14 @@ const quillTalk={
  riftClear:['Kade','There’s the Rift gate. I’m leaving your wing for the crossing. See you on the other side.'],
  glass:['Kade','Take the lane to Glass Anchor. The dig is beyond the last serviced ring. Voss marked the landing shelf in pencil.'],
  warningPort:['Lane control','Outbound traffic, Directorate patrols are operating across the survey boundary. Glass Anchor cannot send an escort beyond this point.'],
+ fieldPaper:['Kade','Would you look at the reverse of that blue slip? There’s a second signature under Voss’s. I know that hand.'],
+ fieldName:['Kade','Quill signed the field permit himself. If Mara hands over her finds, it’ll be his name on the receipt. Even now somebody could use it.'],
+ fieldCarrier:['Kade','Golden Anchor survey, this is the university flight. Mara, Voss sent us. Come back on the field channel if you can hear me.'],
+ fieldSilence:['Kade','Still nothing. On my first posting we kept a lamp burning over the landing desk when our set went out. Look for a light below the ring.'],
+ fieldDock:['Kade','There. I have the collar against the limb. Take us in first, Elias. I’ll keep calling the ground.'],
+ fieldBreak:['Kade','The outside pair are turning toward us. I’ll take the one on your left. Keep the ring clear so we can get down.'],
+ fieldClear:['Kade','Count them for me. Four wakes, four gone. I’ve got a hole through my port panel, but my gear still shows green.'],
+ fieldRejoin:['Kade','I’m back on your wing. See that narrow light down in the cut? Somebody on the ground is still there.'],
  quiet:['Elias Rook','I can see the shelf. There’s a bright patch above it where the stars keep disappearing.'],
  reveal:['Kade','Four fighters! They’re coming out of cloak between us and the landing shelf. Break right.'],
  land:['Kade','That’s the last fighter. Bring your ship down. I want to speak to Senet before another flight comes through.'],
@@ -194,26 +202,30 @@ const expeditionLanes={
  yards:['Cambridge → Battleship Broadland','Battleship Broadland → gate:Omega-3'],
  field:['gate:Cambridge → Freeport 1'],homeward:['Glasgow Outpost → Leeds']
 };
-const wickPosition=[29600,-760,-26700],icePocket=[20900,-420,-32600];
 function addWickGallery(){
  if(world.some(e=>e.wickPart===0))return;
  for(let i=0;i<3;i++){
-  const piece=add(i===1?'wreck':'wickDebris',['Wick Sound foundations','Wick Sound gallery','Wick Sound aerial'][i],wickPosition.slice(),
+  const piece=add(i===1?'wreck':'wickDebris',['Wick Sound foundations','Wick Sound gallery','Wick Sound aerial'][i],wickSite().slice(),
    {wickPart:i,scale:48,r:i===1?27:24,entry:i===1?'Omega-3/Wick Sound gallery':null,loot:'Scrap Metal',amount:5,salvaged:!!p.discovered?.['Omega-3/Wick Sound gallery']});
   positionWickFragment(piece);
  }
 }
 function positionWickFragment(piece){
  const age=Math.min(18,p.wickFractureAge??18),i=piece.wickPart;
- piece.pos=V.add(wickPosition,V.mul([[0,-.35,0],[3.7,.8,.7],[-3.2,1.1,-.5]][i],age));piece.yaw=age*.009*(i+1);piece.roll=age*(i===2?-.024:.008);
+ piece.pos=V.add(wickSite(),V.mul([[0,-.35,0],[3.7,.8,.7],[-3.2,1.1,-.5]][i],age));piece.yaw=age*.009*(i+1);piece.roll=age*(i===2?-.024:.008);
 }
 function addDigCollar(){
  if(world.some(e=>e.digQuarter===0))return;
- const planet=laneRoutePort('Sprague'),axis=V.unit(V.sub(laneRoutePort('Freeport 1').pos,planet.pos)),center=V.add(planet.pos,V.mul(axis,planet.r+84));
+ const planet=laneRoutePort('Sprague'),axis=V.unit(V.sub(planet.landingRing||laneRoutePort('Freeport 1').pos,planet.pos));
+ const center=planet.landingRing||V.add(planet.pos,V.mul(axis,planet.r+84));
  for(let i=0;i<4;i++){
   const piece=add('surveyCollar','Golden Anchor orbital collar',center.slice(),{digQuarter:i,center,collarAxis:axis,scale:38,r:3});
   positionDigCollar(piece);
  }
+}
+function fracturedDigCollar(e){return e.digQuarter!==undefined&&p.digRingLost}
+function digQuarterContact(piece,against){
+ return against(Landmarks.surveyCollar(piece.digQuarter),piece.pos,V.basis(piece.yaw,piece.pitch,piece.roll),piece.scale);
 }
 function positionDigCollar(piece){
  const t=Math.min(16,p.digFractureAge||0),angle=(piece.digQuarter+.5)*Math.PI/2,basis=lookAt([0,0,0],piece.collarAxis).basis;
@@ -230,11 +242,14 @@ function expeditionSector(){
   relocate('Battleship Broadland',[-35000,780,46500]);relocate('gate:Omega-3',[-82500,620,86500]);
   const hole=world.find(e=>e.kind==='hole'&&e.destination==='Leeds');if(hole)hole.pos=[-21500,120,-16800];
  }else if(s==='Omega-3'){
-  relocate('gate:Cambridge',[41000,780,53400]);relocate('Freeport 1',[6900,-380,8400]);relocate('Sprague',[4500,-1250,-15500]);
-  const h=world.find(e=>e.kind==='hole'&&e.destination==='Cambridge');if(h)h.pos=[40700,-420,-31700];
-  if(p.digRingLost||p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===4)addDigCollar();
+  if(p.riftSurvey)placeRiftSurvey();
+  else{
+   relocate('gate:Cambridge',[41000,780,53400]);relocate('Freeport 1',[6900,-380,8400]);relocate('Sprague',[4500,-1250,-15500]);
+   const h=world.find(e=>e.kind==='hole'&&e.destination==='Cambridge');if(h)h.pos=[40700,-420,-31700];
+  }
+  if(p.riftSurvey||p.digRingLost||p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===4)addDigCollar();
   if(p.wickDestroyed)addWickGallery();
-  else if(p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===4&&p.mission.step>=4)add('station','Wick Sound Survey Station',wickPosition.slice(),{wick:true,r:74,scale:29,model:2});
+  else if(p.slot==='classic'&&p.mission?.source==='story'&&p.mission.index===4&&p.mission.step>=4)add('station','Wick Sound Survey Station',wickSite().slice(),{wick:true,r:74,scale:29,model:2});
  }else if(s==='Leeds')relocate('Glasgow Outpost',[-14900,380,-16500]);
 }
 function expeditionLeg(){return step()?.expedition}
@@ -257,7 +272,7 @@ function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)|
 function expeditionAnchor(){
  const leg=expeditionLeg();
  if(leg==='field')return laneRoutePort('Sprague').pos;
- if(leg==='ice'||leg==='breakout')return leg==='ice'?laneRoutePort('Sprague').pos:wickPosition;
+ if(leg==='ice'||leg==='breakout')return leg==='ice'?laneRoutePort('Sprague').pos:wickSite();
  return expeditionPortal('hole','Leeds')?.pos||flight.pos;
 }
 function snapshotExpedition(){
@@ -287,7 +302,7 @@ function spawnExpeditionWing(count,center,cloak=false){
 function expeditionOrigin(){
  const s=expeditionState(),port=(kind,dest)=>expeditionPortal(kind,dest)?.pos;
  if(s.origin)return s.origin;
- const place=({yards:laneRoutePort('Cambridge')?.pos,ice:laneRoutePort('Sprague')?.pos,breakout:wickPosition,
+ const place=({yards:laneRoutePort('Cambridge')?.pos,ice:laneRoutePort('Sprague')?.pos,breakout:wickSite(),
   field:port('gate','Cambridge'),defectors:port('hole','Omega-3'),homeward:port('hole','Cambridge')})[s.leg]||flight.pos;
  return s.origin=dist(flight.pos,place)<2500?flight.pos.slice():place.slice();
 }
@@ -301,11 +316,13 @@ function buildExpedition(){
  if(step()?.yard)return buildYardFlight();
  if(step()?.krell)return buildKrellFlight();
  const s=expeditionState(),leg=s.leg,at=expeditionAnchor(),start=expeditionOrigin(),people=p.mission.expeditionHull||{};
- if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickPosition.slice(),{wick:true,r:74,scale:29,model:2});
+ if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickSite().slice(),{wick:true,r:74,scale:29,model:2});
  const kade=expeditionActor('kade','Nami Kade',6,s.departure?[-8048,10,36765]:V.add(start,[70,85,130]),640,false,{health:people.kade??640});
  if(s.departure?.crossed&&kade)kade.docked=true;
  if(['ice','breakout','defectors','homeward'].includes(leg))expeditionActor('senet','Senet · Dapple Mare',10,V.add(start,[-120,110,170]),800,false,{health:people.senet??800,scale:4.8,r:15});
- if(leg==='field'&&s.phase==='fight')spawnExpeditionWing(4,s.contact,true);
+ if(leg==='field'&&['reveal','fight'].includes(s.phase)){
+  if(s.digWing)buildDigInterdictors(s);else spawnExpeditionWing(4,s.contact,true);
+ }
  if(leg==='ice'&&s.phase!=='shelter'){
   for(let i=0;i<3;i++)expeditionActor('gunboat'+i,'Directorate picket '+(i+1),35,V.add(at,[i*260-360,420,740+i*90]),800,true,{capital:true,gunboat:true,scale:13,r:29,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(4,V.add(at,[100,400,450]));
@@ -338,12 +355,13 @@ function expeditionObjective(){
  if(leg==='yards')return s.departure&&s.departure.cleared<s.route?null:expeditionEntrance()||expeditionPortal('gate','Omega-3');
  if(leg==='homeward')return expeditionEntrance()||laneRoutePort('Leeds');
  if(leg==='field'){
+  if(s.phase==='reveal'||s.phase==='regroup')return null;
   if(s.phase==='clearance')return s.glassContact.hailed?null:laneRoutePort('Freeport 1');
   if(s.phase==='start')return expeditionEntrance();
   if(s.phase==='fight')return expeditionHostiles()[0]||laneRoutePort('Sprague');
   return laneRoutePort('Sprague');
  }
- if(leg==='ice')return s.phase==='shelter'?laneRoutePort('Wick Sound Survey Station'):expeditionMark('Quiet pocket',icePocket);
+ if(leg==='ice')return s.phase==='shelter'?laneRoutePort('Wick Sound Survey Station'):expeditionMark('Quiet pocket',wickIcePocket());
  if(leg==='breakout')return s.phase==='hole'?expeditionPortal('hole','Cambridge'):expeditionHostiles()[0]||expeditionShip('senet');
  if(s.phase==='start'){
   const arrival=expeditionPortal('hole','Omega-3');
@@ -492,12 +510,16 @@ function expeditionVictim(e){
   return n%3===1?yardShip('onda'):n%3===2?yardShip('kade'):null;
  }
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
+ if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
  return null;
 }
 function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(e.digInterdictor&&s.phase==='reveal'){
+  e.cloak=clamp(1-(s.age-2)/1.7,0,1);return true;
+ }
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
@@ -567,7 +589,7 @@ function expeditionLoss(e,credit){
   if(step()?.yard)return yardCasualty(e);
  if(step()?.krell)return krellCasualty(e);
   // Restore the encounter, including its vulnerable freighter, at the last navigation fix.
-  const point=s.phase==='fight'?s.contact:s.leg==='defectors'&&['attack','battle'].includes(s.phase)?V.add(expeditionAnchor(),[0,250,1100]):s.leg==='ice'&&s.phase==='listen'?icePocket:expeditionOrigin();
+  const point=s.phase==='fight'?(s.contact||flight.pos):s.leg==='defectors'&&['attack','battle'].includes(s.phase)?V.add(expeditionAnchor(),[0,250,1100]):s.leg==='ice'&&s.phase==='listen'?wickIcePocket():expeditionOrigin();
   const savedPhase=s.phase;world=world.filter(q=>!q.expeditionRole);bolts=[];flight.auto=null;flight.pos=V.add(point,[0,280,330]);flight.vel=[0,0,0];
   s.ships={};if(savedPhase!=='hole')s.lost=[];delete s.salvo;delete s.pass;s.age=0;
   if(s.leg==='defectors'&&savedPhase==='battle')s.phase='attack';
@@ -638,6 +660,45 @@ function drawPhasingShip(e,r,b){
  }
  if(e.cloak<.99)r.glow(e.pos,'#a5dafa',5*Math.sin(Math.PI*e.cloak));
 }
+function buildDigInterdictors(state){
+ const formation=surveyFormation([-16442,-33,2907],[.998859,.046037,.003736,-.012130],(x,y,z)=>[x,y,z]);
+ const slots=[[0,0,0],[-45,0,14],[45,0,14],[-90,0,26]];
+ for(const [i,offset] of slots.entries()){
+  expeditionActor('fighter'+i,'Directorate survey wing '+(i+1),15,formation.position(offset),145,true,
+   {digInterdictor:true,yaw:formation.yaw,pitch:formation.pitch,cloak:state.phase==='reveal'?clamp(1-(state.age-2)/1.7,0,1):0});
+ }
+}
+function updateDigApproach(state){
+ const contact=state.glassContact,planet=laneRoutePort('Sprague');
+ if(state.phase==='approach'){
+  const range=dist(flight.pos,planet.pos);
+  for(const [radius,...keys] of [[19000,'fieldPaper','fieldName'],[14000,'fieldCarrier'],[10000,'fieldSilence'],[5000,'fieldDock']]){
+   if(range<=radius)queueFlightOrders(contact,...keys);
+  }
+  if(dist(flight.pos,planet.landingRing)<=3000){
+   state.digWing=true;manualFlight();flight.throttle=0;flight.cruise=false;sound('alert');
+   expeditionPhase('reveal');
+  }
+ }else if(state.phase==='reveal'&&state.age>=2){
+  queueFlightOrders(contact,'reveal','fieldBreak');
+  if(contact.heard.includes('fieldBreak')){
+   if(digCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
+   expeditionPhase('fight');
+  }
+ }else if(state.phase==='fight'&&!expeditionHostiles().length){
+  const kade=expeditionShip('kade');if(kade)kade.health=Math.max(kade.health,kade.maxHealth*.7);
+  queueFlightOrders(contact,'fieldClear','fieldRejoin');expeditionPhase('regroup');
+ }else if(state.phase==='regroup'&&contact.heard.includes('fieldRejoin')){
+  delete state.digCheckpoint;queueExpedition('land');finishExpeditionLeg();
+ }
+}
+function retryDigApproach(){
+ const point=p.mission.expeditionState.digCheckpoint;
+ p=Registry.pilot(JSON.parse(JSON.stringify(point)));
+ p.mission.expeditionState.digCheckpoint=point;
+ radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
+ spawnLocal(true);enterFlight();selectExpedition();save();
+}
 function updateGlassContact(state){
  const contact=state.glassContact;
  if(!contact.open&&state.age>=2){
@@ -649,6 +710,7 @@ function updateGlassContact(state){
  playFlightOrders(contact,quillTalk);
  if(state.phase==='clearance'&&contact.heard.includes('glassCoordinates')){
   state.phase='approach';state.age=0;selectExpedition();save();
+  if(p.riftSurvey){state.digCheckpoint=JSON.parse(JSON.stringify(p));save()}
  }
 }
 function updateExpedition(dt){
@@ -666,7 +728,8 @@ function updateExpedition(dt){
   queueExpedition('launch');if(s.age>12)queueExpedition(p.vossQuestion==='paper'?'radioPaper':'radioPilot');if(s.age>27)queueExpedition('border');
  }else if(s.leg==='field'){
   if(s.glassContact)updateGlassContact(s);else if(s.phase==='start')queueExpedition('glass');
-  if(s.phase==='approach'&&dist(flight.pos,expeditionAnchor())<3700){
+  if(p.riftSurvey&&s.glassContact&&(s.digWing||s.phase!=='fight'))updateDigApproach(s);
+  else if(s.phase==='approach'&&dist(flight.pos,expeditionAnchor())<3700){
    queueExpedition('quiet','reveal');s.contact=V.mix(flight.pos,expeditionAnchor(),.18);expeditionPhase('fight');
   }else if(s.phase==='fight'&&!expeditionHostiles().length){queueExpedition('land');finishExpeditionLeg()}
  }else if(s.leg==='ice'){
@@ -675,15 +738,15 @@ function updateExpedition(dt){
     const collar=world.find(e=>e.digQuarter===0);if(collar){effect3D('detonation',collar.center,75);burst(collar.center,'#ffb076',30,50);soundAt('explosion',collar.center,{size:75})}
     p.digRingLost=true;p.digFractureAge=0;queueExpedition('ringLost','pressure','cloud');save();
    }
-   if(dist(flight.pos,icePocket)<800&&dist(expeditionShip('senet').pos,icePocket)<1200){queueExpedition('listen');expeditionPhase('listen')}
+   if(dist(flight.pos,wickIcePocket())<800&&dist(expeditionShip('senet').pos,wickIcePocket())<1200){queueExpedition('listen');expeditionPhase('listen')}
   }else if(s.phase==='listen'&&s.age>=14){
    queueExpedition('hidden','believe');for(const e of expeditionHostiles()){e.mission=false;delete e.expeditionRole;e.fleeing=true}
    expeditionPhase('shelter');
-  }else if(s.phase==='shelter'&&dist(flight.pos,wickPosition)<1150&&dist(expeditionShip('senet').pos,wickPosition)<1450)finishExpeditionLeg();
+  }else if(s.phase==='shelter'&&dist(flight.pos,wickSite())<1150&&dist(expeditionShip('senet').pos,wickSite())<1450)finishExpeditionLeg();
  }else if(s.leg==='breakout'){
   if(!p.wickDestroyed){
    const port=laneRoutePort('Wick Sound Survey Station');if(port)port.dead=true;
-   p.wickDestroyed=true;p.wickFractureAge=0;effect3D('detonation',wickPosition,155);burst(wickPosition,'#ff965e',50,90);soundAt('explosion',wickPosition,{size:155});addWickGallery();queueExpedition('brawl');save();
+   p.wickDestroyed=true;p.wickFractureAge=0;effect3D('detonation',wickSite(),155);burst(wickSite(),'#ff965e',50,90);soundAt('explosion',wickSite(),{size:155});addWickGallery();queueExpedition('brawl');save();
   }
   if(s.phase!=='hole'&&!expeditionHostiles().length){queueExpedition('back');expeditionPhase('hole')}
  }else if(s.leg==='defectors'){
@@ -717,7 +780,7 @@ function expeditionOrders(){
  if(s.leg==='yards')return [s.route<2?'Fly the Scholar’s Reach trade lanes.':'Take the Rift-3 jump gate.',e?.name||'Keep Kade in sight.'];
  if(s.glassContact&&!s.glassContact.open)return ['Form up with Kade at the gate.','Stand by for the Glass Anchor lane.'];
  if(s.phase==='clearance'&&s.glassContact)return [s.glassContact.hailed?'Listen to Glass Anchor traffic control.':'Approach Glass Anchor for traffic information.','Kade has the university cargo papers.'];
- if(s.leg==='field')return [({start:'Take the lane to Glass Anchor.',approach:'Fly to the excavation’s landing shelf.',fight:'Destroy the four Directorate fighters.'})[s.phase],s.phase==='fight'?expeditionHostiles().length+' hostile contacts':'Escort Kade to Golden Anchor.'];
+ if(s.leg==='field')return [({start:'Take the lane to Glass Anchor.',approach:'Fly to the excavation’s landing shelf.',reveal:'Identify the contacts near the landing ring.',fight:'Destroy the four Directorate fighters.',regroup:'Rejoin Kade above the landing ring.'})[s.phase],s.phase==='fight'?expeditionHostiles().length+' hostile contacts':'Escort Kade to Golden Anchor.'];
  if(s.leg==='ice')return [({start:'Escape with Senet into the ice.',listen:'Stay with Senet in the quiet pocket.',shelter:'Fly to Wick Sound Survey Station.'})[s.phase],'Keep the Dapple Mare with you.'];
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];

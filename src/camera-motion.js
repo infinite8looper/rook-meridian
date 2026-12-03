@@ -31,7 +31,22 @@ function cordonCamera(chase){
  const weight=smoothStep(clamp(age/1.3,0,1))*smoothStep(clamp((7-age)/1.4,0,1));
  return blendCamera(chase,lookAt(eye,aim,.86),weight);
 }
+function digCameraActive(){
+ const s=p?.mission?.expeditionState;
+ return s?.leg==='field'&&s.phase==='reveal'&&s.digWing&&!s.manualCamera&&p.mission.system===p.system;
+}
+function digCamera(chase){
+ const s=p.mission.expeditionState,wing=expeditionShip('fighter1');
+ if(!wing)return chase;
+ const aim=V.add(wing.pos,[20,0,5]),outside=V.unit(V.sub(aim,laneRoutePort('Sprague').pos));
+ const drift=Math.min(s.age,18);
+ const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
+ const range=Math.max(134-drift,92/aspect);
+ const eye=V.add(aim,V.add(V.mul(outside,range),[48-drift*2,12+drift*.35,0]));
+ return blendCamera(chase,lookAt(eye,aim,.92),smoothStep(clamp(s.age/.85,0,1)));
+}
 function flightBroadcastName(){
+ if(digCameraActive())return 'Golden Anchor · landing-ring contact';
  const collector=collectorCameraShot(p?.mission?.outlaw);
  if(collector)return collector==='final'?'Beckford · pressure hull':'Beckford · inspection channel';
  if(departureCameraActive())return 'Gamma Six · Hearth departure';
@@ -63,7 +78,7 @@ function leaveFlightBroadcast(){
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
- else if(sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
  else if(witnessCameraActive()){
@@ -76,6 +91,7 @@ function leaveFlightBroadcast(){
 }
 function flightCamera(dt){
  const chase=chaseCam(dt),collector=collectorCameraShot(p?.mission?.outlaw);
+ if(digCameraActive())return digCamera(chase);
  if(collector)return collectorCamera(chase,collector);
  if(departureCameraActive())return departureCamera(chase);
  if(cordonCameraActive())return cordonCamera(chase);

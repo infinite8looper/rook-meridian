@@ -19,6 +19,10 @@ function berthBodyRadius(port){
  if(port.yardGantry)return port.scale*6.15;
  return port.scale*(isFerryBerth(port)?2.4:2.22);
 }
+function berthOuterRadius(port){
+ const body=berthBodyRadius(port);
+ return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+50):body+140;
+}
 function berthFrame(port){
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
@@ -26,6 +30,7 @@ function berthFrame(port){
  if(planet){
   const axis=port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
   basis=lookAt([0,0,0],axis).basis;mouthRadius=port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
+  if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
  }else if(port.lanternMine){
   mouthRadius=160;
  }else if(port.collectorBerth){
@@ -120,9 +125,10 @@ function shutterContact(port,b,against){
 }
 function renderBerth(port,r,t){
  const b=berthFrame(port);
+ if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
  if(isFerryBerth(port)&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal')return;
- if(b.mesh)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+ if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
  if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
@@ -190,7 +196,7 @@ function berthBodyContact(port,against,includeHoists=true){
 }
 function berthSurface(port,from,axis,limit=Infinity){
  // Reject remote ports before constructing their local coordinate system.
- const body=berthBodyRadius(port),outer=raySphere(from,axis,port.pos,body+135);
+ const outer=raySphere(from,axis,port.pos,berthOuterRadius(port));
  if(outer===null||outer>limit)return null;
  const b=berthFrame(port);let solid=null;
  const bound=raySphere(from,axis,port.pos,b.body);

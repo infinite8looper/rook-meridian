@@ -157,6 +157,7 @@ globalThis.SIRIUS_ART={
   "art/sky-bretonia.webp": "assets/art/sky-bretonia.webp",
   "art/sphere-district.webp": "assets/art/sphere-district.webp",
   "art/sky-dyson.webp": "assets/art/sky-dyson.webp",
+  "art/sky-rift.webp": "assets/art/sky-rift.webp",
   "art/sky-frostline.webp": "assets/art/sky-frostline.webp",
   "art/hearth-private-number.webp": "assets/art/hearth-private-number.webp",
   "art/transit-filaments.webp": "assets/art/transit-filaments.webp",

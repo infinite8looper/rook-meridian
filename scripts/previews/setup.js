@@ -63,6 +63,14 @@ async function preparePreview(scene){
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='digWing'){
+  mission(4,'expedition','field');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
+  const s=expeditionState(),planet=laneRoutePort('Sprague');
+  s.phase='approach';s.glassContact.open=true;s.glassContact.heard.push('fieldPaper','fieldName','fieldCarrier','fieldSilence','fieldDock');
+  flight.pos=V.add(planet.landingRing,[0,0,-2950]);updateFlight(.05);
+  for(let i=0;i<84;i++)updateFlight(.05);
+  if(!digCameraActive()||expeditionHostiles().length!==4)throw Error('Missing landing-ring formation');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='glassHold'){
   mission(4,'expedition','field');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
   for(let i=0;i<50&&!expeditionEntrance();i++){updateRadio(.1);updateExpedition(.1)}

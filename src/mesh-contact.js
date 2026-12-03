@@ -304,9 +304,9 @@ function sweepFlightSolids(from,to,dt=0){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
   const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder;
-  const trial=e.trialGate!==undefined||e.wagerGate!==undefined;
-  if(!e.supplyArm&&!trial&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isBorderHardware(e)&&!isFreightCase(e))continue;
-  const bound=e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:port?berthBodyRadius(e)+140:ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
+  const trial=e.trialGate!==undefined||e.wagerGate!==undefined,collar=fracturedDigCollar(e);
+  if(!e.supplyArm&&!trial&&!collar&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isBorderHardware(e)&&!isFreightCase(e))continue;
+  const bound=e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
   if(moving)sweep??=fittedPilotSweep(from,to);
@@ -319,6 +319,7 @@ function sweepFlightSolids(from,to,dt=0){
   else if(ring)hit=transitPilotContact(e,sweep);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.recoveryLog||isFreightCase(e))hit=sweep.mesh(e.recoveryLog?shipMesh(e.model):freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(collar)hit=digQuarterContact(e,sweep.mesh);
   else if(receiver)hit=surveyHardwareContact(e,sweep.mesh);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);
   else hit=sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r);
