@@ -180,14 +180,18 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
   r.glow(q.pos,q.col,q.size*fade*2.2);
  }
  if(flight.speed>155&&!cinematic){const b=flight.direction,seed=simTime*(flight.cruise?2:1);for(let i=0;i<44;i++){let angle=i*2.39994,rad=6+(i*7.17)%32,z=(70-((i*4.39+seed*63)%96));let q=V.add(flight.pos,V.add(V.mul(b[0],Math.sin(angle)*rad),V.add(V.mul(b[1],Math.cos(angle)*rad),V.mul(b[2],z))));for(let j=0;j<3;j++)r.glow(V.add(q,V.mul(b[2],j*1.2)),'#91b4cf',.15)}}
- const external=mode!=='station'&&(flight.view!=='cockpit'||lookingBack()||cinematic&&dist(camera.eye,flight.pos)>8);
+ const external=mode!=='station'&&(flight.view!=='cockpit'||cinematic&&dist(camera.eye,flight.pos)>8);
  const jump=jumpPresentation();
  if(external&&!(jump?.opacity>0))drawPilotHull(r);
  if(foreground)foreground(r);
  r.finish();r.jumpDrawn=r.drawJumpSpace?.(jump)||false;
  if(external&&r.jumpDrawn){r.beginJumpForeground();drawPilotHull(r);r.finish()}
 }
-function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'&&!rear){
+function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.pitch,f.roll-bank),rear=lookingBack(),forward=base[2];if(f.view==='turret'){const yaw=f.turretYaw||0,pitch=f.turretPitch||0,dir=V.unit(V.add(V.mul(base[2],Math.cos(yaw)*Math.cos(pitch)),V.add(V.mul(base[0],Math.sin(yaw)*Math.cos(pitch)),V.mul(base[1],Math.sin(pitch)))));const eye=V.add(f.pos,V.add(V.mul(dir,-17),V.mul(base[1],4)));return lookAt(eye,V.add(f.pos,V.mul(dir,100)),1.08,base[1])}if(f.view==='cockpit'){
+ if(rear){
+  const [right,up,nose]=V.basis(f.yaw,f.pitch,f.roll-bank*.5);
+  return {eye:V.add(f.pos,V.add(V.mul(forward,3),V.mul(base[1],.9))),basis:[V.mul(right,-1),up,V.mul(nose,-1)],fov:1.08};
+ }
  const basis=V.basis(f.yaw,f.pitch,f.roll-bank*.5),fov=1.08;
  // Looking down at the center instrument raises the actual forward line in the windshield.
  const angle=(f.consoleLean||0)*Math.atan((overlay.clientWidth<overlay.clientHeight?.20:.64)*Math.tan(fov/2)),c=Math.cos(angle),s=Math.sin(angle);
@@ -300,14 +304,14 @@ function exposeWindshield(w,h){
  pen.globalAlpha=.96;pen.drawImage(layer,0,0,w,h);pen.restore();
 }
 function overlayFlight(){
- const [w,h]=resizeOverlay(),cx=w/2,cy=h/2,canopy=flight.view==='cockpit'&&!lookingBack();
+ const [w,h]=resizeOverlay(),cx=w/2,cy=h/2,canopy=flight.view==='cockpit',aft=canopy&&lookingBack();
  if(!w||!h)return;
  screenEffects(w,h);portalVFX(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null,visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen;
  drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);
- if(!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
- drawSteeringCue(g,w,h);
+ if(!aft&&!flight.cruise&&!flight.charge&&!transit)drawLead(w,h,g);
+ if(!aft)drawSteeringCue(g,w,h);
  const label=(s,x,y,col,size=11,align='center')=>{
   g.save();g.translate(x,y);
   if(canopy){const edge=clamp((x-cx)/cx,-1,1);g.transform(1-.045*edge*edge,.048*edge,0,1,0,0);}
@@ -328,8 +332,8 @@ function overlayFlight(){
  }
  drawEdgeContactLabels(edgeContacts,w,label,visible);
  drawCourseGuide(w,h,g);drawManeuverDirector(w,h,g);
- const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}
- if(w>660&&(flight.view!=='cockpit'||lookingBack())){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
+ if(!aft){const aim=aimAt(renderer,gun(),flight.pos),ax=aim.x*w,ay=aim.y*h;const under=world.find(e=>{if(!sensorVisible(e)||e.kind==='rock')return false;const pp=renderer.project(e.pos);return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44)});g.strokeStyle=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0cb';g.lineWidth=1;g.beginPath();g.arc(ax,ay,9,0,Math.PI*2);g.moveTo(ax-16,ay);g.lineTo(ax-6,ay);g.moveTo(ax+6,ay);g.lineTo(ax+16,ay);g.moveTo(ax,ay-16);g.lineTo(ax,ay-6);g.stroke();if(aim.assist){g.save();g.translate(ax,ay);g.rotate(simTime*2.7);g.strokeRect(-6,-6,12,12);g.restore()}}
+ if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;let rel=V.sub(e.pos,flight.pos),d=V.len(rel),scale=Math.min(1,1000/(d||1));g.fillStyle=isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=V.dot(rel,flight.direction[0])*scale/1000*rad*1.6,sy=-V.dot(rel,flight.direction[2])*scale/1000*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();if(canopy)exposeWindshield(w,h);paintPilot(w,h,frame);drawFlightFlash(w,h);
 }
 // Keep every bearing arrow on its true heading. Share a caption when a flight is clustered.

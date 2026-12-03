@@ -187,6 +187,9 @@ globalThis.SIRIUS_ART={
   "art/traffic-shuttle.webp": "assets/art/traffic-shuttle.webp",
   "art/traffic-tug.webp": "assets/art/traffic-tug.webp"
 };
+for(const frame of ['courier','fighter','hauler','scout']){
+ const file='art/cockpit-aft-'+frame+'.webp';SIRIUS_ART[file]='assets/'+file;
+}
 for(const family of ['terran','ice','desert','volcanic','gas','weather']){
  for(let variant=0;variant<10;variant++){
   const file='art/worlds/'+family+'-'+variant+'.webp';SIRIUS_ART[file]='assets/'+file;

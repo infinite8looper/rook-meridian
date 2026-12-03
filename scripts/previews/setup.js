@@ -16,7 +16,9 @@ async function preparePreview(scene){
  }
  let paint;
  if(scene.kind==='twinWorld'){
-  p.system='Unknown Gamma';p.port=null;spawnLocal();enterFlight();
+  p.system='Unknown Gamma';p.port=null;
+  if(scene.rear)p.ship=U.ships.findIndex(h=>cockpitFit(h).frame===scene.rear);
+  spawnLocal();enterFlight();
   const body=laneRoutePort(scene.port),berth=berthFrame(body),axis=berth.axis;
   const tangent=berth.basis[0],lift=berth.basis[1];
   flight.pos=V.add(berth.mouth,V.add(V.mul(axis,4500),V.mul(lift,1100)));
@@ -27,6 +29,9 @@ async function preparePreview(scene){
    pointShip(V.unit(V.add(along,V.mul(daylight,-.47))));
   }else pointShip(heading);
 flight.view='cockpit';focusId=body.id;
+  if(scene.rear){
+   pointShip(V.mul(flight.direction[2],-1));consoleCommand('rear');
+  }
   if(scene.projector)consoleCommand('Backslash');
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='hearthApron'){

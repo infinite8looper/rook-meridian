@@ -55,7 +55,7 @@ function setConsolePage(page){
 function consoleCommand(code){
  if(mode!=='flight')return;
  if(code==='trail')trailBorder();
- else if(code==='rear')flight.rearLook=!flight.rearLook;
+ else if(code==='rear'){flight.rearLook=!flight.rearLook;setConsolePage('close');}
  else if(code==='sight'){const q=fireFrame().project(forwardPoint(gun().range||800));if(q.z>0)pickUnderPointer(q.x,q.y)}
  else if(code==='intercept'){
   const destination=contractCourseTarget();if(!destination)return;

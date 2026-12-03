@@ -4054,6 +4054,19 @@ test('the cockpit sphere projector uses the same saved switch on the console and
  assert.ok(run("enabled&&!prefs.sphereProjector&&!JSON.parse(savedPrefs.get(prefsKey)).sphereProjector"));
 });
 
+test('looking aft in the cockpit turns around the pilot seat and keeps each hull’s own rear glass',()=>{
+ const run=game();run(`flight.pos=[15,108,90];flight.yaw=.42;flight.pitch=.23;flight.roll=-.31;
+ flight.view='cockpit';const front=chaseCam(0);flight.rearLook=true;const aft=chaseCam(0);
+ const frames=new Map();
+ for(const [i,hull] of U.ships.entries()){
+  const fit=cockpitFit(hull),path='art/cockpit-aft-'+fit.frame+'.webp';
+  if(frames.has(fit.frame))continue;
+  p.ship=i;Art.images.set(path,{complete:true,naturalWidth:1672});frames.set(fit.frame,pilotPlateFrame(1280,800).im===Art.image(path));
+ }
+ flight.view='chase';flight.cam=null;const exterior=chaseCam(0);`);
+ assert.ok(run("dist(front.eye,aft.eye)<1e-8&&V.dot(front.basis[2],aft.basis[2])<-.9999&&V.dot(front.basis[1],aft.basis[1])>.9999"));
+ assert.ok(run("frames.size===4&&[...frames.values()].every(Boolean)&&dist(exterior.eye,aft.eye)>10"));
+});
 test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
  for(const side of [-1,1]){
   const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');

@@ -29,6 +29,7 @@ const Art={
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
  if(!p)return;
+ Art.cache('art/cockpit-aft-'+cockpitFit(ship()).frame+'.webp');
  for(const body of world)if(body.kind==='planet'){
   const path=planetSurfacePath(body,p.system),mat=orbitalMaterials[path];
   Art.cache(path);if(mat){Art.cache(mat[0]);if(mat[2])Art.cache(mat[2]);}

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 3 · Rear observation windows and the next planetary approaches
+
+Hold V or use the Ship panel’s Look back command to turn aft from the same cockpit seat. The courier has a strapped metal frame, the fighter has armored glazing, the scout has a panoramic optic, and the hauler looks past hydraulic lines. Each sill shows the ship name and tracks an aft contact. Tap ↶ FWD there to return to the forward instruments. The warning lamps respond to hostile contacts and hull hits. The four README views are captured from the running game on deployment.
+
+Chrome checked the Waylark, Breakwater, Oathkeeper and Broadback in WebGL at 1240 × 775 and Canvas at 390 × 844 with device pixel ratio two. The forward and aft eyes coincided and their sightlines faced exactly opposite ways. The return plaque received pointer input on all four hulls. The keyboard and rear window worked through docking and launch. The next cockpit check is a sustained dogfight on a physical phone.
+
+Before extending planetary scale, a free-flight survey tested a 42 km radius at eight other ports, holding each landing ring fixed along its existing normal. At Hearth it would cover the first trade-lane leg toward Brass Reach. At Foundry it would swallow two broken tower sites. At Copper Reach it would cover eight mapped objects and one lane leg. Scholar’s Reach would cover Slate Crossing Station. Golden Hollow in Hollow Crown and Amber Beacon in Uncharted Dawn cleared the sampled stations, planets, gates, holes, wrecks and straight trade-lane legs. Those two are good candidates for actual approach, mission-placement and saved-pilot trials. For Hearth, survey a different direction for the planet centre and preserve the approach and lane timing before changing the starting experience.
+
+The next campaign comparison remains Quill’s private meeting at Bellwether and the convoy departure. The [tracker](TASKS.md) also lists the post-campaign route inventory and the model review.
+
 ## December 3 · The cockpit sphere projector
 
 The Ship panel’s Sphere projector switch and the backslash key operate the same saved preference. The projector samples the live outside camera. A green phosphor raster, edge image and spherical bearing grid carry the horizon and contacts across the opaque cockpit frame. The plate’s transparent windshield, the three instruments, switch rail, lever and lamps are masked. The cockpit console indicates when projection is active. The automatic gallery includes the projector over Slate Beacon.

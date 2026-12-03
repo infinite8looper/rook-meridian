@@ -346,13 +346,19 @@ function coatedCanopy(im,fit){
  cachedCanopy={fit,image:im,plate};return plate;
 }
 function pilotPlateFrame(w,h){
- const f=flight;if(f.view!=='cockpit'||lookingBack())return null;
- const hull=ship(),fit=cockpitFit(hull),im=Art.image(fit.path);
+ const f=flight;if(f.view!=='cockpit')return null;
+ const hull=ship(),fit=cockpitFit(hull),aft=lookingBack(),im=Art.image(aft?'art/cockpit-aft-'+fit.frame+'.webp':fit.path);
  if(!im)return null;
  const roll=(f.controlBank||0)*.023;
  const aspect=clamp(w/h,1.48,2.05);
  let width=Math.max(w,h*aspect)*fit.zoom,height=width/aspect;
  let left=-width*(.5+fit.seat),top=h/2-height*(.5+.5/fit.zoom);
+ if(aft){
+  const ratio=(im.naturalWidth||1672)/(im.naturalHeight||941);
+  const height=Math.max(h,w/ratio)*1.015,width=height*ratio;
+  const seatShift=clamp(width*fit.seat,-(width-w)*.45,(width-w)*.45);
+  return {fit,im,aft,width,height,left:-width*.5+seatShift,top:h*.5-height*.992,roll:-roll};
+ }
  // Lean toward the instrument while keeping its painted bezel and hit targets
  // in the same projection. Leave the upper windshield visible in combat.
  const now=Date.now(),elapsed=Math.min(.15,(now-(f.consoleFrame||now))/1000);
@@ -425,6 +431,7 @@ function projectorMask(frame){
  // The canopy alpha locates the metal. Leave the actual displays, switches,
  // lever and lamps clear, even when the pilot leans down to operate them.
  g.globalCompositeOperation='destination-out';
+ if(frame.aft){projectorMasks.set(im,mask);return mask;}
  for(const name of ['center','port','starboard','rail']){
   g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
   g.closePath();g.fill();g.lineWidth=6;g.stroke();
@@ -478,8 +485,54 @@ function drawCockpitProjector(w,h,frame){
  pen.save();pen.globalAlpha=.34;pen.drawImage(projectorLayer,0,0,w,h);
  pen.globalCompositeOperation='screen';pen.globalAlpha=.90;pen.drawImage(projectorLayer,0,0,w,h);pen.restore();
 }
+function paintAftSeat(w,h,frame){
+ leaveDeck();
+ const {fit,im,width,height,left,top,roll}=frame,g=pen;
+ g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
+ if(prefs.sphereProjector)drawCockpitProjector(w,h,frame);
+ const nose=flight.direction[2];
+ const selected=target();
+ let contact=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
+ let closest=2700;
+ for(const e of world){
+  if(!isHostile(e)||!sensorVisible(e))continue;
+  const delta=V.sub(e.pos,flight.pos),range=V.len(delta);
+  if(range<closest&&V.dot(delta,nose)<0){closest=range;contact=e;}
+ }
+ const risk=!!(contact&&isHostile(contact)),y=({scout:.956,fighter:.92,hauler:.926,courier:.923})[fit.frame];
+ if(risk||flight.lastHit>simTime-1.4){
+  const lamps={scout:[.008,.456],fighter:[.10,.11],hauler:[.105,.077],courier:[.053,.134]};
+  const [lx,ly]=lamps[fit.frame],size=height*(fit.frame==='scout'?.034:.08);
+  g.save();g.translate(w/2,h/2);g.rotate(roll);g.globalCompositeOperation='screen';
+  g.globalAlpha=.38+.55*(.5+.5*Math.cos(simTime*6));
+  for(const u of [lx,1-lx])g.drawImage(Art.glow('#ff854a'),left+width*u-size/2,top+height*ly-size/2,size,size);
+  g.restore();
+ }
+ const x=w/2+(left+width*.5)*Math.cos(roll)-(top+height*y)*Math.sin(roll);
+ const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
+ const scale=clamp(height/720,.72,1.45);
+ g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
+ g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
+ g.fillStyle=risk?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
+ deckText(g,'AFT  /  '+ship().name.toUpperCase(),-55,-1,8,'#c2d6d1','left',112);
+ const state=contact?(risk?'THREAT  ':'CONTACT  ')+displayDistance(dist(flight.pos,contactFix(contact))):Math.round(flight.speed)+' m/s  ·  NO LOCK';
+ deckText(g,state,-55,7,7,risk?'#ffab7b':'#8ea9a4','left',83);
+ deckText(g,'↶ FWD',60,7,7,'#bad6ca','right',29);g.restore();
+ let button=ui.aftReturn;
+ if(!button?.isConnected){
+  button=document.createElement('button');button.type='button';button.className='aft-return';
+  button.setAttribute('aria-label','Face forward');button.title='Face forward';
+  button.addEventListener('click',()=>{flight.rearLook=false;keys.delete('KeyV');setConsolePage('close');});
+  ui.appendChild(button);ui.aftReturn=button;
+ }
+ button.style.left=x+'px';button.style.top=py+'px';button.style.width=134*scale+'px';
+ button.style.transform='translate(-50%,-50%) rotate('+roll+'rad)';
+
+}
 function paintPilot(w,h,frame){
+ if(!frame?.aft&&ui.aftReturn){ui.aftReturn.remove();delete ui.aftReturn;}
  if(!frame){leaveDeck();return}
+ if(frame.aft){paintAftSeat(w,h,frame);return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);

@@ -4,6 +4,10 @@ const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ 'aft-courier':{kind:'twinWorld',port:'Gammu',rear:'courier'},
+ 'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
+ 'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
+ 'aft-hauler':{kind:'twinWorld',port:'Primus',rear:'hauler'},
  'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',projector:true},
  'twin-world-ice':{kind:'twinWorld',port:'Gammu'},
  'twin-world-highlands':{kind:'twinWorld',port:'Primus'},
