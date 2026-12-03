@@ -1,5 +1,17 @@
 # Work tracker
 
+## Cockpit visibility, planetary variety and exploration after the campaign
+
+- [ ] Prototype a pilot-toggleable spherical sensor projection around the cockpit eye. Show bearings and silhouettes of exterior objects hidden behind hardware. Keep the clear windshield usable, cockpit switches legible and touch controls reachable. Give the projection a consistent emitter colour, scan pattern and edge fade. Follow a contact across a window frame while turning to check registration, and compare the same approach with the projector off.
+- [ ] Give each hull an aft cockpit interior with its own rear glazing, structural frame, controls and sightlines. Check the turn from forward to aft and back during flight, combat and docking on desktop and mobile.
+- [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.
+- [x] Generate ten geographies for each general planet class, assign stable identities, match the notebook model and animate separate cloud systems. Check the same stationary globe at two times in WebGL and Canvas.
+- [ ] Audit poles and seams across all fifty maps, close-orbit detail on a physical handset, and atmosphere and storms unique to individual worlds.
+- [x] Pilot larger planetary horizons at the twin inhabited worlds with the docking rings fixed in space. Measure actual jump arrival to touchdown at both radii and check survey and bounty objectives for ground clearance.
+- [ ] Carry the scale treatment into more systems. Measure active minutes per route alongside horizon curvature. Keep missions, lanes, orbital hardware, saved positions and nearby bodies clear of the expanded ground.
+- [x] Fly the closing reunion through seven outbound jumps to the twin inhabited worlds, buy and sell cargo, retain both notebook discoveries across reloads, and fly back to Hearth in Chrome.
+- [ ] Inventory the original systems and routes outside the mandatory campaign against Rook Meridian’s reachable map. For each, track ports, jump holes, factions, markets, hazards, encounters and discoveries. Fly a pilot from the closing scene into optional regions, earn and spend money there, recover a discovery, save, reload and return home. Record gaps by system so that a working free-flight transition alone cannot close this task.
+
 ## Next Chapter Two flight review
 
 - [x] Compare the Hearth departure with the reference recording and system survey. Fly both lane changes and check the reverse route with a live prisoner.

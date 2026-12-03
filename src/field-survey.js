@@ -44,7 +44,7 @@ function fieldSurveyLayout(m){
  for(let attempt=0;attempt<16;attempt++){
   const [right,up,forward]=V.basis(heading+attempt*Math.PI/8,.12);
   const sites=Object.fromEntries(Object.entries(offsets).map(([key,[x,y,z]])=>[key,
-   V.add(port.pos,V.add(V.mul(forward,range+z),V.add(V.mul(right,x),V.mul(up,y))))]));
+   V.add(contactFix(port),V.add(V.mul(forward,range+z),V.add(V.mul(right,x),V.mul(up,y))))]));
   let clearance=Infinity;
   for(const pos of Object.values(sites))for(const body of bodies){
    const radius=hasFixedBerth(body)?berthBodyRadius(body):Math.max(body.r,body.scale*2);

@@ -73,7 +73,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
 
 function npcLanePlan(e,destination){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
- const nodes=[{pos:e.pos},destination,...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
+ const start=contactFix(e),end=contactFix(destination);
+ const nodes=[{pos:start},{pos:end},...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
  const index=new Map(lanes.map((o,i)=>[o.id,i+2]));
  for(let step=0;step<nodes.length;step++){
   let current=-1;for(let i=0;i<nodes.length;i++)if(!visited.has(i)&&(current<0||cost[i]<cost[current]))current=i;
@@ -87,7 +88,7 @@ function npcLanePlan(e,destination){
   }
  }
  const entries=[];for(let at=1;previous[at];){const edge=previous[at];if(edge.lane)entries.unshift(nodes[edge.from].id);at=edge.from;}
- return cost[1]<dist(e.pos,destination.pos)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(e.pos,destination.pos)};
+ return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
 }
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
 function startNpcLane(e,entry){

@@ -15,7 +15,20 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='hearthApron'){
+ if(scene.kind==='twinWorld'){
+  p.system='Unknown Gamma';p.port=null;spawnLocal();enterFlight();
+  const body=laneRoutePort(scene.port),berth=berthFrame(body),axis=berth.axis;
+  const tangent=berth.basis[0],lift=berth.basis[1];
+  flight.pos=V.add(berth.mouth,V.add(V.mul(axis,4500),V.mul(lift,1100)));
+  const heading=V.unit(V.add(V.mul(axis,-.39),V.add(V.mul(tangent,.90),V.mul(lift,.15))));
+  if(scene.port==='Primus'){
+   const daylight=V.unit([.15,.81,-.61]),along=V.unit(V.cross([0,1,0],daylight));
+   flight.pos=V.add(body.pos,V.mul(daylight,body.r+3700));
+   pointShip(V.unit(V.add(along,V.mul(daylight,-.47))));
+  }else pointShip(heading);
+flight.view='cockpit';focusId=body.id;
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='hearthApron'){
   Object.assign(p,{chapter:3,system:'New York',port:'Manhattan'});delete p.havenStone;spawnLocal();startMission('story',3);
   const state=p.mission.departure;
   while(state.line<departureDialogue(state).length-1)departureAction('next');

@@ -21,19 +21,20 @@ function bountyLayout(def){
 function contractFlightSites(issuer,seed,count){
  const origin=world.find(e=>e.name===issuer),rand=seeded(seed);
  if(!origin)return null;
+ const portFix=contactFix(origin);
  const lanes=world.filter(e=>e.kind==='lane'&&getE(e.mate));
- const exits=lanes.filter(e=>dist(origin.pos,e.pos)>dist(origin.pos,getE(e.mate).pos)+600)
-  .sort((a,b)=>dist(origin.pos,b.pos)-dist(origin.pos,a.pos));
+ const exits=lanes.filter(e=>dist(portFix,e.pos)>dist(portFix,getE(e.mate).pos)+600)
+  .sort((a,b)=>dist(portFix,b.pos)-dist(portFix,a.pos));
  const exit=exits[Math.floor(rand()*Math.min(exits.length,3))];
- let heading=exit?Math.atan2(exit.pos[0]-origin.pos[0],exit.pos[2]-origin.pos[2]):rand()*Math.PI*2;
+ let heading=exit?Math.atan2(exit.pos[0]-portFix[0],exit.pos[2]-portFix[2]):rand()*Math.PI*2;
  const solids=world.filter(e=>['planet','station','gate','rock','lane','installation'].includes(e.kind));
- const sites=[];let start=exit?.pos||origin.pos;
+ const sites=[];let start=exit?.pos||portFix;
  for(let i=0;i<count;i++){
   const range=(sites.length?8500:exit?11500:18500)+rand()*4500,pitch=(rand()-.5)*.4;
   let best,clearance=-Infinity;
   for(let n=0;n<16;n++){
    const axis=V.basis(heading+Math.ceil(n/2)*(n%2?1:-1)*Math.PI/8,pitch)[2],pos=V.add(start,V.mul(axis,range));
-   if(!sites.length&&dist(origin.pos,pos)<range*.85)continue;
+   if(!sites.length&&dist(portFix,pos)<range*.85)continue;
    const gap=Math.min(...solids.map(e=>dist(pos,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))));
    if(gap>clearance){best=pos;clearance=gap}
    if(clearance>2200)break;
@@ -50,7 +51,7 @@ function bountyBrief(def){
 }
 function contractRouteBrief(issuer,sites,destination,detail){
  const home=world.find(e=>e.name===issuer),entries=npcLanePlan(home,{pos:sites[0]}).entries;
- const route=[home.pos,...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
+ const route=[contactFix(home),...entries.flatMap(id=>{const ring=getE(id);return [ring.pos,getE(ring.mate).pos]}),...sites];
  const km=route.slice(1).reduce((meters,pos,i)=>meters+dist(route[i],pos),0)/1000;
  return '<figure class="bounty-chart"><canvas width="600" height="156" aria-label="Outbound contract route" data-bounty-route="'+
   JSON.stringify(route.map(pos=>[pos[0],pos[2]]))+'" data-sites="'+sites.length+'"></canvas><figcaption>'+

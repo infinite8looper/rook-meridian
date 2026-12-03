@@ -153,7 +153,7 @@ function updateArrest(dt){
  const st=arrestJob();
  if(s.phase==='aboard'){
   if(st.variant!==0&&p.system===st.origin&&!s.ambush){
-   const base=world.find(e=>e.name===st.issuer);if(base&&dist(base.pos,flight.pos)<8500){
+   const base=world.find(e=>e.name===st.issuer);if(base&&dist(contactFix(base),flight.pos)<8500){
     s.ambush=[forwardPoint(1300,-260,60),forwardPoint(1580,320,-25)];arrestReturnTraffic();arrestCall('ambush');save();
    }
   }

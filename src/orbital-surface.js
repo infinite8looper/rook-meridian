@@ -7,6 +7,26 @@ const orbitalMaterials={
  'art/planet-volcanic.webp':['art/orbital-stone.webp',3],
  'art/planet-gas.webp':['art/orbital-weather.webp',4]
 };
+const planetWeatherOpacity={terran:.65,ice:.35,desert:.24,volcanic:.23,gas:.36};
+for(const [kind,opacity] of Object.entries(planetWeatherOpacity)){
+ const material=orbitalMaterials['art/planet-'+kind+'.webp'];
+ for(let i=0;i<10;i++)orbitalMaterials['art/worlds/'+kind+'-'+i+'.webp']=
+  [...material,'art/worlds/weather-'+i+'.webp',opacity,.00009+i*.000009];
+}
+function planetSurfacePath(body,system){
+ const kind=body.texture||'terran';
+ if(kind==='greyhaven'||kind==='dyson')return 'art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp';
+ const variant=hash(system+'|'+body.name)%10;
+ return 'art/worlds/'+kind+'-'+variant+'.webp';
+}
+// Limit decoded maps in long free-flight sessions and on memory-constrained devices.
+function trimOrbitalCache(cache,path,release){
+ if(!path.startsWith('art/worlds/'))return;
+ const maps=[];
+ for(const key of cache.keys())if(key.startsWith('art/worlds/'))maps.push(key);
+ if(maps.length<12)return;
+ const first=maps[0];release?.(cache.get(first),first);cache.delete(first);
+}
 // Retain full image resolution when the software renderer looks down through
 // an orbital ring. Subdivide the visible spherical cap around the observer,
 // then project longitude and local material coordinates onto each triangle.
@@ -23,7 +43,7 @@ function orbitalPaint(renderer,path,mirrored){
   }
  }
  const paint={pattern:renderer.ctx.createPattern(tile,'repeat'),width:image.width,height:image.height};
- if(path==='art/planet-terran.webp'){
+ if(orbitalMaterials[path]?.[1]===0){
   // Project the sea mask with the map itself, so the shoreline stays smooth
   // even where a single projection triangle contains both land and ocean.
   const sea=document.createElement('canvas');sea.width=1024;sea.height=512;
@@ -37,7 +57,7 @@ function orbitalPaint(renderer,path,mirrored){
   g.putImageData(pixels,0,0);
   paint.sea={pattern:renderer.ctx.createPattern(sea,'repeat'),width:sea.width,height:sea.height};
  }
- renderer.orbitalPaints.set(path,paint);return paint;
+ trimOrbitalCache(renderer.orbitalPaints,path);renderer.orbitalPaints.set(path,paint);return paint;
 }
 function orbitalTriangle(ctx,paint,points,coords,alpha){
  if(alpha<.005)return;
@@ -51,12 +71,13 @@ function orbitalTriangle(ctx,paint,points,coords,alpha){
 }
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
- const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5)return;
+ const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5&&!mat[2])return;
  const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
- if(!base||!terrain)return;
+ if(!base)return;
  const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
- const opacity=mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
+ const atmosphere=mat[2]?orbitalPaint(renderer,mat[2],false):null;
+ const opacity=mat[2]||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
  if(opacity<.005)return;
  const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
  const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio),sun=V.unit([-.52,.68,-.49]);
@@ -76,18 +97,23 @@ function drawCanvasPlanetSurface(renderer,o){
   orbitalTriangle(c,base,p,uv,opacity);
   const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
   const layers=[[2,1],[0,2],[0,1]];
-  for(let j=0;j<3&&detail>0;j++){
+  for(let j=0;j<3&&detail>0&&terrain;j++){
    const weight=weights[j]/(sum||1);if(weight<.03)continue;
    const [u,v]=layers[j],drift=worldClock*.008;
    const coords=(freq,advect)=>p.map(s=>[s.l[u]*freq+(advect ? .22*drift : 0),s.l[v]*freq+(advect ? .07*drift : 0)]);
    c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
-   orbitalTriangle(c,terrain,p,coords(10,mat[1]===4),opacity*weight*(mat[1]===0?.65:.77));
+   orbitalTriangle(c,terrain,p,coords(10,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
    c.globalCompositeOperation='soft-light';
-   orbitalTriangle(c,terrain,p,coords(31.7,mat[1]===4),opacity*weight*.36);
-   if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*weight*.22);
+   orbitalTriangle(c,terrain,p,coords(31.7,mat[1]===4),opacity*detail*weight*.36);
+   if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*detail*weight*.22);
    c.globalCompositeOperation='source-over';
   }
-  if(base.sea)orbitalTriangle(c,base.sea,p,uv,opacity*.91);
+  if(base.sea&&detail>0)orbitalTriangle(c,base.sea,p,uv,opacity*detail*.91);
+  if(atmosphere){
+   const phase=(worldClock*mat[4])%1;
+   const cloudUV=uv.map(([u,v])=>[u+phase+.014*Math.sin(2*Math.PI*phase+v*11),v]);
+   orbitalTriangle(c,atmosphere,p,cloudUV,opacity*mat[3]);
+  }
   // Interpolate light through the triangle for a continuous terminator.
   const light=p.map(v=>clamp(V.dot(v.n,sun),0,1)),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
   if(Math.abs(area)<.01)return;

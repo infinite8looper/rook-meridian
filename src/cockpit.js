@@ -76,7 +76,7 @@ function cockpitRadar(g,x,y,r,fit){
  const locked=target(),range=1000;
  for(const e of world){
   if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==locked)continue;
-  const rel=V.sub(e.pos,flight.pos),scale=r/Math.max(range,V.len(rel));
+  const rel=V.sub(contactFix(e),flight.pos),scale=r/Math.max(range,V.len(rel));
   const dx=V.dot(rel,flight.direction[0])*scale,dy=-V.dot(rel,flight.direction[2])*scale;
   g.fillStyle=isHostile(e)?'#ff9377':e===locked?'#ffcb7c':'#82bdb4';g.fillRect(dx-1.3,dy-1.3,2.6,2.6);
   if(e===locked){g.strokeStyle=g.fillStyle;g.strokeRect(dx-3,dy-3,6,6)}
@@ -110,7 +110,7 @@ function cockpitConsole(g,hull,fit){
   const water=p.cargo.Water||0;value=water+' / '+holdSize();detail='WATER ABOARD';fraction=water/holdSize();
  }else if(fit.role==='tow'){
   const beam=beamShots.find(s=>s.tractor&&simTime-s.born<s.life),e=target(),recoverable=e&&['salvage','wreck'].includes(e.kind);
-  value=beam?'HAULING':recoverable?displayDistance(dist(e.pos,f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
+  value=beam?'HAULING':recoverable?displayDistance(dist(contactFix(e),f.pos)):'STANDBY';detail='HOLD FREE '+(holdSize()-load());fraction=beam?1-clamp((simTime-beam.born)/beam.life,0,1):load()/holdSize();
  }else if(fit.role==='race'){
   value=Math.round(f.speed)+' m/s';detail=wagerIsRunning()?'GATES '+wagerState().passed+' / 22':'THRUST RESERVE '+Math.round(f.thruster)+'%';fraction=clamp(f.speed/hull.speed,0,1);
   if(p.mission?.trial){const s=p.mission.trial;value=(s.finish??s.elapsed).toFixed(1)+' s';detail='GATES '+s.passed+' / '+s.gates.length;fraction=s.passed/s.gates.length}
@@ -125,7 +125,7 @@ function cockpitConsole(g,hull,fit){
   const worn=mounts.find(m=>gunSocketWear(m)>0);
   detail=worn?worn.label.toUpperCase()+' · '+Math.ceil(100*(1-gunSocketWear(worn)/fittingStrength(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
-  const contact=target();value=contact?displayDistance(dist(contact.pos,f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
+  const contact=target();value=contact?displayDistance(dist(contactFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
   value=Math.round(f.speed)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }

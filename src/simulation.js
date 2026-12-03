@@ -35,6 +35,29 @@ function save(){if(!p||mode==='dead')return;const arrival=greyhavenApproach();if
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
 function add(kind,name,pos,extra={}){let o=Object.assign({id:++entityId,kind,name,pos,vel:[0,0,0],yaw:0,pitch:0,roll:0,scale:1,r:5},extra);world.push(o);return o}
 function systemPath(a,b,allows=null){if(a===b)return [a];let prev=new Map([[a,null]]),queue=[a];for(let i=0;i<queue.length;i++){let cur=queue[i];for(let n of systemByName(cur)?.links||[]){if(prev.has(n)||!systemByName(n)||allows&&!allows(cur,n))continue;prev.set(n,cur);if(n===b){let path=[b];while(prev.get(path[0])!==null)path.unshift(prev.get(path[0]));return path}queue.push(n)}}return []}
+function placeTwinWorlds(restore,arrival){
+ if(p.system!=='Unknown Gamma')return;
+ if(p.twinWorldSurvey==null&&restore&&p.loc&&!p.port)p.twinWorldSurvey=false;
+ if(p.twinWorldSurvey===false&&!arrival&&!p.port)return;
+ p.twinWorldSurvey=true;
+ // EW06's two inhabited worlds and their actual orbital docking fixes.
+ const ports=[
+  ['Primus',[-11286,0,9603],[-9076,0,10497],'desert',42000],
+  ['Gammu',[20162,0,13301],[17796,0,13150],'ice',56000]
+ ];
+ for(const [name,referenceCentre,landingRing,texture,radius] of ports){
+  // Grow inward from the old sub-ring surface. The approaches, flight times
+  // and clearance between the hull and the ground retain their surveyed scale.
+  const normal=V.unit(V.sub(landingRing,referenceCentre));
+  const pos=V.sub(referenceCentre,V.mul(normal,radius-2000));
+  const body=world.find(e=>e.kind==='planet'&&e.name===name);
+  if(body)Object.assign(body,{pos,landingRing,texture,scale:radius,r:radius});
+ }
+ const hole=world.find(e=>e.destination==='Omicron Gamma');
+ if(hole)hole.pos=[3882,0,19991];
+ const depot=world.find(e=>e.name==='Gammu Orbital');
+ if(depot)depot.pos=[16900,2610,13100];
+}
 function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
  const typeFor=i=>['terran','gas','ice','volcanic','desert'][(i+hash(s.name)%5)%5];
  const ports=[...(s.ports?.length?s.ports:[{name:s.planet,type:'planet'},{name:s.base,type:'station'}]),...campaignPortRecords()].filter(o=>o.name);
@@ -69,7 +92,7 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
- spawnWrecks();
+ placeTwinWorlds(restore,arrival);spawnWrecks();
  if(s.name==='New York'){
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
@@ -90,7 +113,7 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
  if(arrival)placeJumpArrival(arrival);
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);buildStage(false);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
  if(p.copperWork&&witnessAssignment()===p.copperWork)buildWitness();
- restoreRepairShips();warmFlightContacts(flight);
+ restoreRepairShips();warmFlightContacts(flight);loadFlightArt();
 }
 function currentDef(){if(!p?.mission)return null;return p.mission.source==='story'?allStory()[p.mission.index]:p.mission.def}
 function step(){
@@ -637,6 +660,10 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  }
  saveCollarDeparture();saveWickDeparture();
  if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
+function inInteractionRange(e,pos){
+ if(e.landingRing)return dist(pos,e.landingRing)<=150||nearBerthEntry(e,pos);
+ return dist(pos,e.pos)<=fieldRange(e)||nearBerthEntry(e,pos);
+}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){if(!e)return;if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
 function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
@@ -649,7 +676,7 @@ function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify(
  if(e.recoveryLog){readRecoveryLog(e);return}
  if(e.surveySite){operateSurvey(e,true);return}
  if(e.yardWatch&&d<=650){signalYardWatch(e);return}
- if(d>fieldRange(e)&&!nearBerthEntry(e,flight.pos)&&e.kind!=='traffic'&&e.kind!=='escort'&&e.kind!=='enemy'){if(!auto)navigate(e);return}
+ if(!inInteractionRange(e,flight.pos)&&e.kind!=='traffic'&&e.kind!=='escort'&&e.kind!=='enemy'){if(!auto)navigate(e);return}
  switch(e.kind){
  case 'planet':case 'station':stationTransition('dock',e,()=>dockAt(e));break;
  case 'gate':case 'hole':case 'lane':transitStart(e);break;

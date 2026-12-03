@@ -31,8 +31,8 @@ function strikeSteps(variant,issuer,system,seed){
  const sites=contractFlightSites(issuer,seed,2),home=world.find(e=>e.name===issuer);
  if(sites&&home){
   steps[0].sites=sites;
-  const outbound=dist(home.pos,sites[0])+dist(sites[0],sites[1]);
-  const work=outbound+(variant===2?dist(sites[1],home.pos):0);
+  const outbound=dist(contactFix(home),sites[0])+dist(sites[0],sites[1]);
+  const work=outbound+(variant===2?dist(sites[1],contactFix(home)):0);
   steps[0].allowance=[2000,2600,1900][variant]+work/45;
  }
  if(variant===2)steps.push({kind:'dock',targetName:issuer,system,text:'Return the Tally recorder to '+issuer+'.',radio:strikeTalk.record.join(' — ')});

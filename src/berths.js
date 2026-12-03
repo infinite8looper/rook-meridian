@@ -62,6 +62,8 @@ function berthFrame(port){
  const axis=basis[2],at=radius=>V.add(origin,V.mul(axis,radius));
  return {planet,axis,basis,body,origin,mouthRadius,mouth:at(mouthRadius),inside:at(mouthRadius-depth),exit:at(mouthRadius+105),scale,mesh,key,bound};
 }
+// A planet broadcasts the range and bearing to its orbital landing ring.
+function contactFix(e){return e.landingRing||e.pos}
 function navigationPoint(e){
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
  if(e.strikeCore){

@@ -107,7 +107,7 @@ function updateFlightConsole(){
  if(page==='Target'){
   const e=target();if(sensorVisible(e)){
    updateLiveSchematic(host,e);
-   const range=host.querySelector('.console-target-range'),text=displayDistance(dist(flight.pos,e.pos));
+   const range=host.querySelector('.console-target-range'),text=displayDistance(dist(flight.pos,contactFix(e)));
    if(range.textContent!==text)range.textContent=text;
   }
   return;

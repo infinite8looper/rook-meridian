@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 
 function game(withSaving=false,preferences=null){
  const nodes=new Map(),noop=()=>{},pen=new Proxy({},{get:()=>noop,set:()=>true});
@@ -284,7 +285,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.kind==='dock'){if(stage.refugeRoom==='lantern'&&p.mission.outlaw?.ice){
    const guide=world.find(e=>e.lanternGuide==='kade');guide.pos=V.add(objective.pos,[0,0,2200]);
    for(let i=0;i<90&&!p.mission.outlaw.ice.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
-  }flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
+  }flight.pos=objective.landingRing?navigationPoint(objective):V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.bellFlight){
    for(let i=0;i<100&&step()===stage;i++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
@@ -854,8 +855,12 @@ test('late planet artwork fades from fallback to full texture without restarting
  const run=game();run(`let path='art/planet-ice.webp';Art.images.set(path,{complete:false,naturalWidth:0});let absent=Art.opacity(path,1000);Art.images.set(path,{complete:true,naturalWidth:512});let first=Art.opacity(path,1000),middle=Art.opacity(path,1225),last=Art.opacity(path,1450),again=Art.opacity(path,2000)`);
  assert.equal(run('absent'),0);assert.equal(run('first'),0);assert.equal(run('middle'),.5);assert.equal(run('last'),1);assert.equal(run('again'),1);
 });
-test('flight preload includes each planetary texture and matching software-rendered disc',()=>{
- const run=game();run('loadFlightArt()');assert.equal(run(`['terran','ice','desert','gas','volcanic'].every(type=>['planet-','disc-'].every(prefix=>Art.images.has('art/'+prefix+type+'.webp')))`),true);
+test('entering a system preloads its spherical surfaces and cloud maps for both renderers',()=>{
+ const run=game();run("Art.images.clear();p.system='Unknown Gamma';p.port=null;spawnLocal();");
+ assert.equal(run(`world.filter(e=>e.kind==='planet').every(body=>{
+  const path=planetSurfacePath(body,p.system),material=orbitalMaterials[path];
+  return Art.images.has(path)&&Art.images.has(material[0])&&Art.images.has(material[2]);
+ })&&!Art.images.has('art/disc-terran.webp')&&Art.images.size<24`),true);
 });
 
 
@@ -3995,6 +4000,53 @@ test('the private offer resumes at the selected reply and the reunion pays once 
  }
 });
 
+test('planet classes have ten distinct surfaces and the notebook uses the same geography as flight',()=>{
+ const run=game(true);
+ for(const family of ['terran','ice','desert','volcanic','gas']){
+  const paths=run(`Array.from(new Set(Array.from({length:200},(_,i)=>planetSurfacePath({name:'World '+i,texture:'${family}'},'Sample'))))`);
+  assert.equal(paths.length,10);
+  const contents=new Set();
+  for(const path of paths)contents.add(createHash('sha256').update(fs.readFileSync('assets/'+path)).digest('hex'));
+  assert.equal(contents.size,10);
+ }
+ run(`p.system='Unknown Gamma';p.port=null;spawnLocal();const body=laneRoutePort('Gammu');observeContact(body,'Visual identification');
+ const entry=Object.values(p.notebook).find(e=>e.type==='planet'&&e.name==='Gammu');
+ const livePath=planetSurfacePath(body,p.system),bookPath=notebookModel(entry,{sphere:sphereMesh()}).texture;`);
+ assert.ok(run("livePath===bookPath&&orbitalMaterials[bookPath][2].includes('weather-')"));
+});
+test('a returning campaign pilot can cross the optional hole, dock at both surveyed worlds and go home',()=>{
+ const run=game(true);
+ run(`const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);mountViewer=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:13,pardonGranted:true,solitaryStar:true,port:null,system:'New York',mission:null});
+ spawnLocal();enterFlight();
+ function flyLeg(to){
+  const door=world.find(e=>e.destination===to);flight.pos=door.pos.slice();transitStart(door);
+  if(!transit)throw Error('Crossing refused '+p.system+' → '+to);
+  updateTransit(transit.align+transit.duration+.01);if(p.system!==to)throw Error('Wrong arrival');
+ }
+ const route=systemPath(p.system,'Unknown Gamma');for(const to of route.slice(1))flyLeg(to);
+ const homeHole=world.find(e=>e.destination==='Omicron Gamma'),first=laneRoutePort('Primus'),second=laneRoutePort('Gammu');
+ const entryRanges=[first,second].map(e=>dist(homeHole.pos,berthFrame(e).mouth));
+ const groundClear=[first,second].map(e=>dist(e.pos,berthFrame(e).mouth)-e.r);
+ const large=first.r===42000&&second.r===56000;
+ const measured=dist(first.pos,second.pos),clear=dist(first.pos,berthFrame(first).mouth)>first.r&&dist(second.pos,berthFrame(second).mouth)>second.r;
+ for(const name of ['Primus','Gammu']){
+  const body=laneRoutePort(name);dockAt(body);save();startPilot('classic');
+  if(p.port!==name||!p.pardonGranted)throw Error('Lost planetary berth after reload');
+  launch();if(flight.sequence)approachFrame(flight.sequence.duration+.01);
+ }
+ for(const to of route.slice(0,-1).reverse())flyLeg(to);`);
+ assert.ok(run("route.includes('Omicron Gamma')&&dist(homeHole.pos,[3882,0,19991])===0&&measured>100000&&large&&clear&&entryRanges.every(d=>d>15000&&d<17000)&&groundClear.every(d=>d>350&&d<400)"));
+ assert.ok(run("p.system==='New York'&&!p.mission&&['Primus','Gammu'].every(n=>Object.values(p.notebook).some(e=>e.name===n&&e.landed))"));
+});
+test('docking on a large world requires its ring and an old in-flight save retains its local layout',()=>{
+ const run=game(true);
+ run(`p.system='Unknown Gamma';p.port=null;p.loc={pos:[600,0,350]};spawnLocal(true);
+ const preserved=!p.twinWorldSurvey&&dist(flight.pos,p.loc.pos)===0&&!laneRoutePort('Primus').landingRing;
+ p.port='Primus';spawnLocal(true);const body=laneRoutePort('Primus'),frame=berthFrame(body);
+ const opposite=V.sub(body.pos,V.mul(frame.axis,body.r+80));`);
+ assert.ok(run("preserved&&p.twinWorldSurvey&&!inInteractionRange(body,opposite)&&inInteractionRange(body,frame.exit)"));
+});
 test('both gate faces align to the bore and keep the arrival tunnel continuous',()=>{
  for(const side of [-1,1]){
   const run=game();run(`const gate=world.find(e=>e.kind==='gate'&&e.destination==='California');

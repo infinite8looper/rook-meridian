@@ -20,7 +20,7 @@ function escortSpeaker(key){return ['muster','recall','inspect','cleared'].inclu
 function escortCall(key){say(escortCalls[key],escortSpeaker(key),2)}
 function boardEscortStep(origin,variant){
  const ports=world.filter(e=>e!==origin&&hasFixedBerth(e)&&!e.prisonWard&&!e.yardGantry);
- const routes=ports.map(port=>({port,range:dist(origin.pos,port.pos)})).sort((a,b)=>b.range-a.range);
+ const routes=ports.map(port=>({port,range:dist(contactFix(origin),contactFix(port))})).sort((a,b)=>b.range-a.range);
  const longHauls=routes.filter(route=>route.range>=8000),available=longHauls.length?longHauls:routes;
  const index=variant===2?0:variant===1?available.length-1:Math.min(1,available.length-1);
  const stop=available[index]?.port;

@@ -63,6 +63,10 @@ function observeContact(e,source,system=p.system){
  }
  if(e.artifact||!['planet','station','wreck','gate','hole','lane'].includes(e.kind))return false;
  const details={model:e.model||0};
+ if(e.kind==='planet'){
+  const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
+  if(known&&e.texture)known.texture=e.texture;
+ }
  for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
@@ -103,6 +107,10 @@ function notebookNote(e){
  if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
+ if(e.type==='planet'&&e.system==='Unknown Gamma'){
+  if(e.name==='Gammu')return 'Ice and cloud all the way to the horizon. Traffic control spoke first, then sent the same clearance again as a column of figures. I kept the figures for the return trip.';
+  if(e.name==='Primus')return 'Rust-coloured highlands. There was a light in the landing office long before anybody answered the radio. Across the gap the other world looks almost white.';
+ }
  if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
  if(isLanternNotebookEntry(e)&&p.lanternAcknowledged)return 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.';
@@ -152,7 +160,7 @@ function notebookModel(e,r){
  else if(e.type==='installation')mesh=e.iceBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
- else if(e.type==='planet'){mesh=r.sphere;mode=1;texture='art/planet-'+(e.texture==='dyson'?'volcanic':e.texture||'terran')+'.webp'}
+ else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
  else if(e.type==='wreck')mesh=e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=Models.tradeLane();

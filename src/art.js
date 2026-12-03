@@ -2,7 +2,7 @@
 const Art={
  images:new Map(),faults:new Set(),readyAt:new Map(),
  url(path){return globalThis.SIRIUS_ART?.[path]||path},
- image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
+ image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
  panoramas:new Map(),
@@ -26,7 +26,15 @@ const Art={
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;
  let v=typeof color==='string'?rgb(color):color,cs=v.map(i=>Math.round(255*i)).join(',');bitmap=document.createElement('canvas');bitmap.width=bitmap.height=60;let ctx=bitmap.getContext('2d'),g=ctx.createRadialGradient(30,30,0,30,30,30);g.addColorStop(0,'rgba(255,252,239,1)');g.addColorStop(.11,'rgba('+cs+',.97)');g.addColorStop(.29,'rgba('+cs+',.65)');g.addColorStop(.58,'rgba('+cs+',.18)');g.addColorStop(1,'rgba('+cs+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,60,60);this.glowCache.set(key,bitmap);return bitmap},
 };
-function loadFlightArt(){const a=['cockpit-courier','disc-terran','sky-liberty','planet-terran','material-hull','material-rock','material-hull-surface','material-rock-surface'];for(const type of ['terran','ice','desert','gas','volcanic'])a.push('planet-'+type,'disc-'+type);for(const n of new Set(a))Art.cache('art/'+n+'.webp')}
+function loadFlightArt(){
+ for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
+ if(!p)return;
+ for(const body of world)if(body.kind==='planet'){
+  const path=planetSurfacePath(body,p.system),mat=orbitalMaterials[path];
+  Art.cache(path);if(mat){Art.cache(mat[0]);if(mat[2])Art.cache(mat[2]);}
+  if(body.texture==='dyson')Art.cache('art/disc-volcanic.webp');
+ }
+}
 let eventsFX=[];
 function effect3D(type,pos,size){
  const blast=type==='detonation',large=size>=80,ttl=blast?(large?4.2:size>45?2.35:1.28):.55;

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 3 · Orbital scale and the worlds beyond the outer hole
+
+Slate Beacon (Gammu) and Lantern Beacon (Primus) occupy the optional Unknown Gamma system beyond Omicron Gamma. The two orbital rings and reciprocal hole now use their original surveyed positions. The 56 km ice-world radius and 42 km highland radius expand away from those rings. Their clearances above the ground and the travel distances between the playable navigation fixes remain intact. Existing pilots in flight in the old layout can finish their leg before the survey takes effect. [Original system, planets and rings](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/EW06/ew06.ini)
+
+Chrome flew from jump arrival through docking under the same conditions with the 2 km reference radii and the larger bodies. Slate Beacon took 36.1 seconds over 15.45 km and Lantern Beacon took 36.8 seconds over 15.92 km at either size. Both landings ended at full hull. A separate Chrome flight started in the closing bar scene. The pardoned pilot flew seven jumps on autopilot, bought optical chips for 106 credits at Slate Beacon, sold them for 85 at Lantern Beacon, reloaded at each port and flew all seven jumps back to land on Hearth. The return through the radiation fields left 28% hull. Independent survey and bounty jobs place objectives relative to the ring and check clearance from the full body.
+
+The five general planet classes now have ten seeded 2048 × 1024 maps apiece. Named worlds retain the same map in flight and in the notebook. Ten separate cloud atlases move under independent winds. The named Greyhaven surface and the campaign sphere keep their authored treatments. The two outer worlds were checked in WebGL and Canvas with geography and camera held fixed. Changing the weather clock changed the cloud cover, and resetting it reproduced the original pixels. The deployment captures both horizons from the running cockpit.
+
+**Continue with the spherical cockpit projector and hull-specific aft views, then extend the measured scale pass.** Check the close horizon through real cockpit hardware on a handset. The wider visual and post-campaign audits are at the top of [the tracker](TASKS.md). The next campaign comparison remains the private meeting with Quill and the convoy departure.
+
 ## December 3 · Bellwether’s watch comes home
 
 Three seconds after the last attacker falls, the surviving watch pilots receive their return order. They regroup one kilometre off Bellwether, hold for twenty seconds and land individually through the working freight doors. Damage, losses and the berth queue survive a reload. Quill uses the same berth. The weighhouse lookout follows arriving fighters and the departing transport. Its apron lamps signal green for arrivals and blue for departures. [Original regroup and landing orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L2905-L2933)

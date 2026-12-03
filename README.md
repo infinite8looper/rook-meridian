@@ -796,6 +796,16 @@ Destroy the four generators around the well. Once the shield falls, line up on t
 
 Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log, the pardon appears in the news archive, and your ship and equipment carry forward into free flight.
 
+### Exploring beyond the story
+
+From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and Lantern Beacon share its sky. One is an ice world, the other a rocky highland world. Their landing rings are about 16 km from jump arrival. Select a planet and engage Dock to follow its ring beacon. Rook keeps a model of each world he visits in his notebook.
+
+| Low orbit over Slate Beacon | Lantern Beacon’s sunlit highlands |
+| --- | --- |
+| ![Cloud moving over a blue ice world outside the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-ice.webp) | ![The horizon of Lantern Beacon from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-highlands.webp) |
+
+Terran, desert, ice, volcanic and gas planets each draw from ten procedurally generated surface maps. Each world keeps its geography between visits. Winds carry a separate cloud layer across the terrain.
+
 ### Earlier gameplay captures
 
 ![Flight in the Meridian system](docs/screenshots/flight.png)

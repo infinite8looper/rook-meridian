@@ -23,7 +23,7 @@ npm run build
 | Change | Where to start |
 | --- | --- |
 | A hull, fitting, or cargo model | Inspect the builders in `src/ship-models.js` and `src/equipment-models.js`. The transforms in `src/ship-equipment.js` position the fitted gun, muzzle, and launcher in flight. |
-| A material or planet surface | Follow a material from `src/renderer.js` to its image under `assets/art/`. Inspect the same surface at grazing angles, in sunlight and shadow, and in Canvas. |
+| A material or planet surface | Follow a material from `src/renderer.js` to its image under `assets/art/`. For a procedural world, edit `scripts/generate-planets.py`. Rebuild one map with `python3 scripts/generate-planets.py --type ice --variant 7` using NumPy, SciPy, FFmpeg and ImageMagick. Inspect the same surface at grazing angles, in sunlight and shadow, and in Canvas. |
 | An independent mission | Trace an existing offer through `jobs()` in `src/interface.js`, its mission module, and `src/simulation.js`. Check acceptance, flight, failure, reload, touch controls, and settlement. |
 | A discovery | Follow an existing entry through `src/notebook.js`. Record when the pilot could first identify it, its in-world model, and what Rook would actually know at that point. |
 | A campaign chapter | Read the route and scene ledger in [the campaign audit](docs/CAMPAIGN-REBUILD.md). Preserve the travel, encounters, and character exchanges around any new material. |
