@@ -256,7 +256,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,700 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
+- 1,709 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -544,7 +544,11 @@ Nell Ives hears twelve drives on the repeater. Senet gives the crew her seats, a
 
 ![Nell and Senet with the panel rack at the evacuation pad](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-loading.webp)
 
-Give her time to check for pursuit. An abandoned survey station still has a working darkroom, and Senet has a reason of her own for wanting to find Quill. The flight home takes you through two jump holes. Tobin keeps a room for her while she works on the prints.
+The launch briefing shows Golden Anchor’s position on the Rift-3 chart. Two seconds outside the port, the collar comes apart. You can watch the breakup or take the helm immediately. Two gunboats and a cruiser pursue your ship while fighters split off after Kade and Senet. If the escape goes wrong, retry from launch with the crew and panels aboard.
+
+![The orbital collar breaking apart beside Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-collar.webp)
+
+Senet knows where the ice can hide the freighter. When Kade confirms you have shaken the patrol, form up and follow her to Wick Sound. An abandoned survey station still has a working darkroom, and Senet has a reason of her own for wanting to find Quill. The flight home takes you through two jump holes. Tobin keeps a room for her while she works on the prints.
 
 ![Senet answering Kade’s question at the light table in Wick Sound](https://infinite8looper.github.io/rook-meridian/previews/wick-darkroom.webp)
 

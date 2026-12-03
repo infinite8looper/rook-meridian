@@ -51,7 +51,7 @@ async function capture(name,url,take){
    if(r.exceptionDetails)throw Error(name+' '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text));
    return r.result.value;
   };
-  await send('Page.enable');await send('Runtime.enable');
+  await send('Page.enable');await send('Runtime.enable');await send('Emulation.setFocusEmulationEnabled',{enabled:true});
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false,...scenes[name]?.viewport});
   if(scenes[name]?.viewport?.mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.requestAnimationFrame=()=>0;
@@ -88,6 +88,7 @@ async function capture(name,url,take){
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
+  if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
   const shot=await send('Page.captureScreenshot',{format:'webp',quality:90,...(clip?{clip}:{})});

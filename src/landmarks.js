@@ -1974,7 +1974,18 @@
     const m=mesh(),point=(angle,radius,z)=>[radius*Math.cos(angle),radius*Math.sin(angle),z];
     for(let i=quarter==null?0:quarter*4;i<(quarter==null?16:(quarter+1)*4);i++){
       const a=TAU*i/16,b=TAU*(i+1)/16;
-      tube(m,point(a,1,0),point(b,1,0),.105,.105,steel,8);
+      for(let j=0;j<4;j++){
+        const u=a+j*(b-a)/4,v=u+(b-a)/4;
+        tube(m,point(u,.993,-.014),point(v,.993,-.014),.081,.081,j%2?'#535e63':'#6d787b',8);
+        tube(m,point(u,1.061,-.04),point(v,1.061,-.04),.017,.017,'#cba47f',6);
+        tube(m,point(u,.925,.025),point(v,.925,.025),.013,.013,'#929e9e',6);
+        tube(m,point(u,1.02,-.075),point(v,.995,-.25),.011,.011,titanium,5);
+        if(j%2===0)tube(m,point(u,1.002,-.01),point(u+.012,1.002,-.01),.092,.092,'#909b9d',8);
+      }
+      if(i%4===1){
+        tube(m,point(a,1.066,-.06),point(a,1.16,-.08),.045,.029,steel,8);
+        tube(m,point(a,1.16,-.08),point(a,1.27,-.11),.006,.004,titanium,5);
+      }
       tube(m,point(a,1,-.29),point(b,1,-.29),.048,.048,titanium,6);
       tube(m,point(a,1,-.29),point(b,1,0),.026,.026,amber,5);
       box(m,point(a,.91,.06),[.065,.065,.08],ice,.9);

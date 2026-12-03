@@ -623,6 +623,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  if(leavingPale){
   const s=sunwardFlight();flight.shortcutHelm=true;s.departurePilot=shortcutCheckpoint();shortcutRadio(s,0);
  }
+ saveCollarDeparture();
  if(freightCallback&&!leavingPale){p.heardFreightReceipt=true;const [speaker,line]=passageDeskLines[p.passageStatement==='read'?'filed':'kept'];say(line,speaker,1)}if(sunwardCall){roadCall.heardSunward=true;roadCall.copperOnContract=p.mission?.source==='job';say(ClassicStory[2].steps[1].radio,undefined,1)}if(p.launchTarget){focusId=world.find(e=>e.name===p.launchTarget)?.id||focusId;p.launchTarget=null}save();sound('dock')}
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){if(!e)return;if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
@@ -689,6 +690,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
  if(p.riftSurvey&&p.mission?.expeditionState?.leg==='field'&&p.mission.expeditionState.glassContact&&e.expeditionRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
+ if(p.mission?.expeditionState?.escapeCollar&&['kade','senet'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.1);
  if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e);
  if((e.witnessRole==='navy0'||e.witnessDeparture==='navy0')&&e.health<=e.maxHealth*.98){e.health=0;if(e.witnessDeparture)dropRellTurret(e)}
  if(e.health>0){effect3D('shield',e.pos,12);burst(e.pos,'#9ee4ff',3,18);return}

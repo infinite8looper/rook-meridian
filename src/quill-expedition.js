@@ -85,6 +85,15 @@ const quillTalk={
  letters:['Mara Senet','Different hands. The crew who carved the lintel dropped a stroke on the third sign. Somebody noticed and put it back. That correction gave me my first sound. The stone might give me the rest.'],
  doubtCloak:['Mara Senet','A ship you couldn’t see? I can measure a stone. I can’t measure a frightened pilot’s impression. Rowan used to go quiet for a month just to get his work done.'],
  insist:['Kade','We spoke to their museum delegation’s last contact. Then four armed ships came out of empty space above this site. There are people outside your trench who need a decision from you.'],
+ collarFlash:['Kade','That flash was the collar. The section with the approach lights on it just came past my canopy. Keep the freighter moving.'],
+ collarWhere:['Elias Rook','Nell’s rack is holding. Where can we take eight people with a cruiser sitting on the way back to Glass Anchor?'],
+ collarAsk:['Kade','Mara, you flew survey here before there was a landing ring. Where did Voss take you when the weather closed in?'],
+ collarRun:['Kade','I have the fix. Elias, keep that freighter on your glass. All three of us go into the cloud together.'],
+ collarEdge:['Kade','Five kilometres. I can still see two drives in the mirror. Give me another few seconds before you cut power.'],
+ collarClear:['Kade','There. One sweep, then another. Nobody came through behind us.'],
+ collarDestination:['Kade','Mara, this ice won’t keep eight people warm. Where did the survey crew sleep out here?'],
+ collarThanks:['Kade','You got eight people off the hill, Doctor. You can thank us when they’ve got somewhere warm to sit.'],
+ collarBerth:['Mara Senet','There’s the old survey dock. The lights beside the pressure hatch are green. Bring the panels in with you, Elias.'],
  ringLost:['Mara Senet','The ring is coming apart behind us. All my field books were in the office under that arm. Look at it, Rook. The whole side of the hill.'],
  believe:['Mara Senet','I saw the last ship disappear. The stars came back through it. I owe you both an answer for what I said down there.'],
  window:['Elias Rook','Cold enough in here for frost on the inside. You know the chair by that window hasn’t moved in ten years?'],
@@ -277,6 +286,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='ice'&&m.escapeCollar)m.expeditionState.escapeCollar={calls:[],heard:[]};
   if(p.scholarsReachSurvey&&m.universityOffer){
    if(leg==='yards')m.expeditionState.departure={calls:[],heard:[],cleared:-1};
    if(leg==='field')m.expeditionState.glassContact={calls:[],heard:[]};
@@ -298,6 +308,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
@@ -305,6 +316,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
  const e=resolveEscortLane(t);if(e)transit={...t.motion,e,gate:e.id};
 }
@@ -337,13 +349,14 @@ function buildExpedition(){
  if(step()?.krell)return buildKrellFlight();
  const s=expeditionState(),leg=s.leg,at=expeditionAnchor(),start=expeditionOrigin(),people=p.mission.expeditionHull||{};
  if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickSite().slice(),{wick:true,r:74,scale:29,model:2});
- const kade=expeditionActor('kade','Nami Kade',6,s.departure?[-8048,10,36765]:V.add(start,[70,85,130]),640,false,{health:people.kade??640});
+ const kade=expeditionActor('kade','Nami Kade',6,s.escapeCollar?[-16080,5,4646]:s.departure?[-8048,10,36765]:V.add(start,[70,85,130]),640,false,{health:people.kade??640});
  if(s.departure?.crossed&&kade)kade.docked=true;
- if(['ice','breakout','defectors','homeward'].includes(leg))expeditionActor('senet','Senet · Dapple Mare',10,V.add(start,[-120,110,170]),800,false,{health:people.senet??800,scale:4.8,r:15});
+ if(['ice','breakout','defectors','homeward'].includes(leg))expeditionActor('senet','Senet · Dapple Mare',10,s.escapeCollar?[-15986,14,4707]:V.add(start,[-120,110,170]),800,false,{health:people.senet??800,scale:4.8,r:15});
  if(leg==='field'&&['reveal','fight'].includes(s.phase)){
   if(s.digWing)buildDigInterdictors(s);else spawnExpeditionWing(4,s.contact,true);
  }
- if(leg==='ice'&&s.phase!=='shelter'){
+ if(s.escapeCollar)buildCollarFleet(s);
+ else if(leg==='ice'&&s.phase!=='shelter'){
   for(let i=0;i<3;i++)expeditionActor('gunboat'+i,'Directorate picket '+(i+1),35,V.add(at,[i*260-360,420,740+i*90]),800,true,{capital:true,gunboat:true,scale:13,r:29,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(4,V.add(at,[100,400,450]));
  }
@@ -381,6 +394,7 @@ function expeditionObjective(){
   if(s.phase==='fight')return expeditionHostiles()[0]||laneRoutePort('Sprague');
   return laneRoutePort('Sprague');
  }
+ if(s.escapeCollar&&!s.escapeCollar.route)return null;
  if(leg==='ice')return s.phase==='shelter'?laneRoutePort('Wick Sound Survey Station'):expeditionMark('Quiet pocket',wickIcePocket());
  if(leg==='breakout')return s.phase==='hole'?expeditionPortal('hole','Cambridge'):expeditionHostiles()[0]||expeditionShip('senet');
  if(s.phase==='start'){
@@ -532,11 +546,13 @@ function expeditionVictim(e){
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ if(e.collarPursuit)return e.collarPursuit==='pilot'?null:expeditionShip(e.collarPursuit);
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
  return null;
 }
 function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.escapeCollar&&(e.collarPursuit||role==='senet'||role==='kade'))return moveCollarShip(e,s,dt);
  if(e.digInterdictor&&s.phase==='reveal'){
   e.cloak=clamp(1-(s.age-2)/1.7,0,1);return true;
  }
@@ -753,6 +769,7 @@ function updateExpedition(dt){
    queueExpedition('quiet','reveal');s.contact=V.mix(flight.pos,expeditionAnchor(),.18);expeditionPhase('fight');
   }else if(s.phase==='fight'&&!expeditionHostiles().length){queueExpedition('land');finishExpeditionLeg()}
  }else if(s.leg==='ice'){
+  if(s.escapeCollar){updateCollarEscape(s,dt);return}
   if(s.phase==='start'){
    if(s.age>=2&&!p.digRingLost){
     const collar=world.find(e=>e.digQuarter===0);if(collar){effect3D('detonation',collar.center,75);burst(collar.center,'#ffb076',30,50);soundAt('explosion',collar.center,{size:75})}
@@ -801,6 +818,7 @@ function expeditionOrders(){
  if(s.glassContact&&!s.glassContact.open)return ['Form up with Kade at the gate.','Stand by for the Glass Anchor lane.'];
  if(s.phase==='clearance'&&s.glassContact)return [s.glassContact.hailed?'Listen to Glass Anchor traffic control.':'Approach Glass Anchor for traffic information.','Kade has the university cargo papers.'];
  if(s.leg==='field')return [({start:'Take the lane to Glass Anchor.',approach:'Fly to the excavation’s landing shelf.',reveal:'Identify the contacts near the landing ring.',fight:'Destroy the four Directorate fighters.',regroup:'Rejoin Kade above the landing ring.'})[s.phase],s.phase==='fight'?expeditionHostiles().length+' hostile contacts':'Escort Kade to Golden Anchor.'];
+ if(s.escapeCollar&&!s.escapeCollar.route)return ['Clear the orbital collar with Senet.','Stand by for a course into the ice.'];
  if(s.leg==='ice')return [({start:'Escape with Senet into the ice.',listen:'Stay with Senet in the quiet pocket.',shelter:'Fly to Wick Sound Survey Station.'})[s.phase],'Keep the Dapple Mare with you.'];
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];

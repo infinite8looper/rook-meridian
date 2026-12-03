@@ -217,3 +217,6 @@ The academy pursuit adds separate Larch Four and Larch Five voices. Their cover 
 ### Golden Anchor excavation and evacuation
 
 The three rooms add eighteen Qwen3 recordings shared by Kade, Elias Rook, Mara Senet and field technician Nell Ives. Nell’s original synthetic VoiceDesign reference and its direction are under `docs/voice-auditions/supporting-cast/nell-ives` with MP3 and JSON extensions. Her first report is the reference line. Further takes use the same reference through the Qwen3 base model. The shipped bank contains 1,700 recordings across 55 identities.
+
+
+Nine more recorded lines cover the route out of Golden Anchor, the five-kilometre ice warning, the radar check and Senet’s final docking call. Kade, Rook and Senet use their established references. The completed evacuation flight plays fourteen recordings. This brings the installed bank to 1,709 clips across 55 identities.

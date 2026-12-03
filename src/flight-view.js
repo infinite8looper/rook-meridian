@@ -114,7 +114,7 @@ function drawContact(e,r,camera,t){
    const pulse=.5+.5*Math.cos(t*2.8-i*.55);r.glow(mountToWorld([side*(.58+.07*Math.sin(i)),.14,-1.52+i*.36],e.pos,rot,e.scale),'#76d5fc',e.scale*(.028+.022*pulse));
   }
   if(e.health<e.maxHealth*.5)r.glow(mountToWorld([-.57,.29,-1.14],e.pos,rot,e.scale),'#f28853',e.scale*(.16+.06*Math.sin(t*7)));break}
- if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);break}
+ if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){drawShip(e.model,e.pos,e.scale,rot,'#8e715d',.25,r);drawDefenseBattery(e,r,t);break}
  if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,rot);drawDefenseBattery(e,r,t);break}if(e.expeditionRole==='flag'||e.krellFlag){
    r.mesh(e.krellFlag?'sundial-battleship':'ids-margravine',e.krellFlag?Landmarks.sundial:Landmarks.margravine,e.pos,e.scale,rot);
    if(e.krellFlag&&e.health<e.maxHealth*.8){

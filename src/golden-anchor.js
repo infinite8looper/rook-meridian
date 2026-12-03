@@ -30,7 +30,9 @@ function goldenBackdrop(room,key){
  return goldenRooms.trench.lines.indexOf(key)<goldenRooms.trench.lines.indexOf('ink')||key==='ticket'||key==='ladder'?'senet-field':'golden-anchor-lintel';
 }
 function showGoldenScene(){
- const m=p.mission,s=m.goldenVisit,key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
+ const m=p.mission,s=m.goldenVisit;
+ if(s.briefing){mode='station';page='station';lastPortTab='expedition';goldenEscapeBrief();return}
+ const key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
  const [actor,line]=quillTalk[key==='beacon'&&s.ridge?'ridge':key],action=goldenStops[key]||['Continue','next'];
  mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');
  if(art){
@@ -51,6 +53,11 @@ function showGoldenScene(){
 }
 function goldenAction(action){
  const m=p.mission,s=m.goldenVisit,key=goldenCue(),stop=goldenStops[key];
+ if(s.briefing){
+  if(action!=='depart')return;
+  m.escapeCollar=true;p.senetPrint=true;delete m.goldenVisit;delete m.quillLine;
+  progressStage();launch();return;
+ }
  if(key==='beacon'&&action==='ridge'&&!s.ridge){s.ridge=true;s.time=0;showGoldenScene();return}
  if(key==='panelCut'&&action==='light'){
   s.rakingLight=!s.rakingLight;if(counter.view)counter.view.raking=s.rakingLight;
@@ -63,8 +70,8 @@ function goldenAction(action){
  if(key==='rackCall'&&p.senetPanels!=='aboard'){p.senetPanels='aboard';log('Golden Anchor · two research panels secured to the service rails.');sound('dock')}
  if(key==='trenchReply'||key==='shock')sound('explosion',{size:65});
  if(key==='rackRelease'){
-  p.senetPrint=true;delete m.goldenVisit;delete m.quillLine;AudioDeck.stopVoice();
-  log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');progressStage();launch();return;
+  s.briefing=true;AudioDeck.stopVoice();
+  log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');goldenEscapeBrief();return;
  }
  if(key==='beacon')s.travel=Math.max(s.travel||0,525);
  if(key==='canyonGear')s.travel=895;
@@ -74,6 +81,7 @@ function goldenAction(action){
 }
 function updateGoldenScene(dt){
  const s=p.mission.goldenVisit,key=goldenCue();
+ if(s.briefing)return;
  s.time+=dt;
  if(s.room==='canyon'&&key!=='beacon'){
   const inbound=p.mission.quillLine<4,remaining=895-(s.travel||0);
@@ -109,4 +117,22 @@ function renderGoldenCanyon(s){
  for(const hull of [wing,pilot])drawCustodyGear(hull.pos,hull.basis,gear);
  renderPlayerEquipment({pos:pilot.pos,direction:pilot.basis});
  r.finish();
+}
+
+// Departure orders are available while docked and remain readable until the pilot launches.
+function goldenEscapeBrief(){
+ const pos=(x,z)=>[250+x*.0047,138+z*.0047],lanes=riftLanes.map(lane=>
+  '<polyline points="'+lane.rings.map(([x,z])=>pos(x,z).join(',')).join(' ')+'" fill="none" stroke="#7da6ab" stroke-width="2"/>').join('');
+ const ports=riftPorts.filter(([id])=>!id.startsWith('hole:')).map(([id,x,z])=>{
+  const [cx,cy]=pos(x,z),here=id==='Sprague',label=here?'Golden Anchor':id==='Freeport 1'?'Glass Anchor':'';
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(here?6:3)+'" fill="'+(here?'#ffc57c':'#a8cfd0')+'"/>'+
+   (label?'<text x="'+(cx+10)+'" y="'+(cy+4)+'" fill="#f4e5cb" font-size="14">'+label+'</text>':'');
+ }).join('');
+ setStoryBackdrop('golden-anchor-loading-cut');ui.className='hearth-meeting golden-visit golden-briefing';
+ ui.innerHTML='<article class="leftcard section border-brief"><span class="eyebrow">Rift-3 · Mission briefing</span><h2>Escape from Golden Anchor</h2>'+
+  '<svg viewBox="0 0 500 300" role="img" aria-label="Golden Anchor and Glass Anchor on the Rift-3 trade-lane chart">'+lanes+ports+'</svg>'+
+  '<p>The Directorate has found the excavation. Get Doctor Senet and her crew clear of the planet. Their freighter has eight passengers. The two research panels are aboard your ship.</p>'+
+  '<p><b>Expected contact</b> · Armed ships above the landing ring<br><b>Reward</b> · Survival</p>'+
+  button('Continue to launch','expedition:depart','act primary')+'</article>';
+ ensurePadFocus();save();
 }

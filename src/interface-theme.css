@@ -315,3 +315,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(prefers-reduced-motion:reduce){
  .golden-ground-art .story-camera{transition:none}
 }
+
+#ui.golden-briefing{align-items:center;justify-content:center;overflow:auto}
+.golden-briefing .border-brief{width:min(620px,98%);max-height:100%;overflow:auto;margin:auto;background:linear-gradient(130deg,#091823f2,#132329ec)}

@@ -163,7 +163,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(expeditionRoom()){
    const before=p.mission.step;showExpeditionRoom();
    for(let i=0;i<60&&expeditionRoom();i++){
-    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
+    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(p.mission.goldenVisit?.briefing?'depart':({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
    }
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(outlawRoom()){
@@ -198,8 +198,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&['yards','field'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact)){
-   for(let t=0;t<450&&!obj();t++)updateFlight(.1);
+  if(!obj()&&['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar)){
+   for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
@@ -5736,8 +5736,8 @@ test('Golden Anchor keeps the inspected cut and loaded rack through reload, incl
  const capacity=load();expeditionRoomAction('stow');startPilot('classic');expeditionRoomAction('stow');
  const secured=p.senetPanels==='aboard'&&load()===capacity&&goldenCue()==='rackSeat';
  const notes=Object.values(p.notebook).filter(e=>e.id==='golden-anchor-panels');
- for(let i=0;i<8&&goldenCue()!=='rackRelease';i++)advance();expeditionRoomAction('board');`);
- for(const expr of ['locked','lamp','waiting','secured','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
+ for(let i=0;i<8&&goldenCue()!=='rackRelease';i++)advance();expeditionRoomAction('board');startPilot('classic');const brief=p.mission.goldenVisit.briefing&&ui.innerHTML.includes('Survival');expeditionRoomAction('depart');`);
+ for(const expr of ['locked','lamp','waiting','secured','brief','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
 });
 
 test('a legacy excavation save retains its dialogue cursor',()=>{
@@ -5746,4 +5746,27 @@ test('a legacy excavation save retains its dialogue cursor',()=>{
  p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:i,system:p.system,n:0,universityOffer:true,quillLine:9};
  spawnLocal();showExpeditionRoom();`);
  assert.ok(run("!p.mission.goldenVisit&&expeditionLines('dig')[p.mission.quillLine]==='plate'"));
+});
+
+test('Golden Anchor evacuation restores the live fuse, assigned pursuit and replacement fighters',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.senetPanels='aboard';p.port='Sprague';p.system='Omega-3';
+ const i=ClassicStory[4].steps.findIndex(st=>st.expedition==='ice');
+ p.mission={source:'story',index:4,step:i,n:0,system:p.system,quillRevision:1,escapeCollar:true};
+ spawnLocal();launch();finishApproach();const before=collarCameraActive()&&expeditionHostiles().length===0;
+ updateExpedition(1.99);const intact=!p.digRingLost;updateExpedition(.02);
+ const targets=expeditionHostiles().map(e=>e.collarPursuit);
+ const fleet=targets.length===8&&targets.filter(t=>t==='pilot').length===4&&targets.filter(t=>t==='senet').length===2;
+ const cam=flightCamera(.1);const visible=cam.eye.every(Number.isFinite);
+ save();startPilot('classic');const restored=p.digRingLost&&collarCameraActive()&&expeditionHostiles().length===8;
+ for(const role of ['senet','kade'])hurt(expeditionShip(role),100000,100000,'laser',false);
+ const safe=['senet','kade'].every(role=>expeditionShip(role).health===expeditionShip(role).maxHealth*.1);
+ for(const foe of expeditionHostiles())hurt(foe,100000,100000,'laser',false);
+ updateExpedition(.1);const reserves=expeditionHostiles().length===5&&expeditionState().escapeCollar.wave===1;
+ save();startPilot('classic');const same=expeditionHostiles().every(e=>e.expeditionRole.startsWith('reserve1-'));
+ leaveFlightBroadcast();const released=!collarCameraActive();retryDigApproach();
+ const reset=collarCameraActive()&&!p.digRingLost&&p.senetPanels==='aboard'&&expeditionHostiles().length===0;
+ updateExpedition(12);const helm=!collarCameraActive()&&expeditionHostiles().length===8;`);
+ for(const expr of ['before','intact','fleet','visible','restored','safe','reserves','same','released','reset','helm'])assert.ok(run(expr),expr);
 });

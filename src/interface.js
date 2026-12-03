@@ -198,7 +198,8 @@ function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural ne
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function deathPage(){if(p.mission?.expeditionState?.digCheckpoint){
- page='loss';shell('Flight recorder','Ship lost on the Golden Anchor approach',button('Retry from Glass Anchor','respawn','act primary'));return
+ const departure=p.mission.expeditionState.escapeCollar;
+ page='loss';shell('Flight recorder',departure?'Ship lost during the evacuation':'Ship lost on the Golden Anchor approach',button(departure?'Retry from the Golden Anchor launch':'Retry from Glass Anchor','respawn','act primary'));return
  }if(outlawStage()==='raid'&&p.mission.outlaw?.raid){page='loss';shell('Flight recorder',flight.iceFailure||'Ship lost at Lantern Anchor',button('Retry from Lantern Anchor','respawn','act primary'));return}if(outlawStage()==='hunters'&&p.mission.outlaw?.ice?.checkpoint){
  page='loss';shell('Flight recorder',flight.iceFailure||'Ship lost in the ice field',button('Retry from the survey gate','respawn','act primary'));return
  }if(outlawStage()==='siege'&&p.mission.outlaw?.collector?.checkpoint){

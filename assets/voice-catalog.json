@@ -17581,6 +17581,161 @@
     }
   },
   {
+    "key": "Kade\nThat flash was the collar. The section with the approach lights on it just came past my canopy. Keep the freighter moving.",
+    "line": "That flash was the collar. The section with the approach lights on it just came past my canopy. Keep the freighter moving.",
+    "speaker": "Kade",
+    "text": "That flash was the collar. The section with the approach lights on it just came past my canopy. Keep the freighter moving.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nNell’s rack is holding. Where can we take eight people with a cruiser sitting on the way back to Glass Anchor?",
+    "line": "Nell’s rack is holding. Where can we take eight people with a cruiser sitting on the way back to Glass Anchor?",
+    "speaker": "Elias Rook",
+    "text": "Nell’s rack is holding. Where can we take eight people with a cruiser sitting on the way back to Glass Anchor?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nMara, you flew survey here before there was a landing ring. Where did Voss take you when the weather closed in?",
+    "line": "Mara, you flew survey here before there was a landing ring. Where did Voss take you when the weather closed in?",
+    "speaker": "Kade",
+    "text": "Mara, you flew survey here before there was a landing ring. Where did Voss take you when the weather closed in?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI have the fix. Elias, keep that freighter on your glass. All three of us go into the cloud together.",
+    "line": "I have the fix. Elias, keep that freighter on your glass. All three of us go into the cloud together.",
+    "speaker": "Kade",
+    "text": "I have the fix. Elias, keep that freighter on your glass. All three of us go into the cloud together.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nFive kilometres. I can still see two drives in the mirror. Give me another few seconds before you cut power.",
+    "line": "Five kilometres. I can still see two drives in the mirror. Give me another few seconds before you cut power.",
+    "speaker": "Kade",
+    "text": "Five kilometres. I can still see two drives in the mirror. Give me another few seconds before you cut power.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere. One sweep, then another. Nobody came through behind us.",
+    "line": "There. One sweep, then another. Nobody came through behind us.",
+    "speaker": "Kade",
+    "text": "There. One sweep, then another. Nobody came through behind us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nMara, this ice won’t keep eight people warm. Where did the survey crew sleep out here?",
+    "line": "Mara, this ice won’t keep eight people warm. Where did the survey crew sleep out here?",
+    "speaker": "Kade",
+    "text": "Mara, this ice won’t keep eight people warm. Where did the survey crew sleep out here?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nYou got eight people off the hill, Doctor. You can thank us when they’ve got somewhere warm to sit.",
+    "line": "You got eight people off the hill, Doctor. You can thank us when they’ve got somewhere warm to sit.",
+    "speaker": "Kade",
+    "text": "You got eight people off the hill, Doctor. You can thank us when they’ve got somewhere warm to sit.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nThere’s the old survey dock. The lights beside the pressure hatch are green. Bring the panels in with you, Elias.",
+    "line": "There’s the old survey dock. The lights beside the pressure hatch are green. Bring the panels in with you, Elias.",
+    "speaker": "Mara Senet",
+    "text": "There’s the old survey dock. The lights beside the pressure hatch are green. Bring the panels in with you, Elias.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
     "key": "Mara Senet\nThe ring is coming apart behind us. All my field books were in the office under that arm. Look at it, Rook. The whole side of the hill.",
     "line": "The ring is coming apart behind us. All my field books were in the office under that arm. Look at it, Rook. The whole side of the hill.",
     "speaker": "Mara Senet",

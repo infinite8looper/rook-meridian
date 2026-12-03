@@ -281,10 +281,16 @@ async function preparePreview(scene){
    }
    paint=()=>{};
   }
+ }else if(scene.kind==='goldenEscape'){
+  mission(4,'expedition','ice');Object.assign(p,{riftSurvey:1,port:'Sprague',senetPanels:'aboard'});
+  p.mission.escapeCollar=true;spawnLocal();launch();finishApproach();
+  for(let i=0;i<78;i++)updateFlight(1/30);
+  if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='goldenGround'){
   mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
   beginGoldenVisit();const visit=p.mission.goldenVisit;
-  Object.assign(visit,{room:scene.room,travel:scene.travel||0,shotTime:7,rakingLight:scene.cue==='panelCut'});
+  Object.assign(visit,{room:scene.room,travel:scene.travel||0,shotTime:7,rakingLight:scene.cue==='panelCut',briefing:!!scene.briefing});
   p.mission.quillLine=goldenLines().indexOf(scene.cue);
   if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
   showGoldenScene();

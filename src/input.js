@@ -157,9 +157,10 @@ function tickSoundtrack(dt){
  const cordon=airborne&&p.hearthSurvey&&step()?.escapeFlight&&p.mission.escapeFlight;
  const collector=airborne&&outlawStage()==='siege'&&p.mission.outlaw?.collector;
  const ice=airborne&&outlawStage()==='hunters'&&p.mission.outlaw?.ice;
- const chase=ice&&ice.hail&&!ice.battle||collector&&p.mission.outlaw.pursuit&&!collector.gaveUp||cordon?.chase&&['siege','rescue'].includes(cordon.phase)||cordon?.academyRun&&cordon.phase==='relay'&&!cordon.academyRun.secondRide;
+ const evacuation=airborne&&p.mission?.expeditionState?.escapeCollar;
+ const chase=evacuation?.route&&p.mission.expeditionState.phase==='start'||ice&&ice.hail&&!ice.battle||collector&&p.mission.outlaw.pursuit&&!collector.gaveUp||cordon?.chase&&['siege','rescue'].includes(cordon.phase)||cordon?.academyRun&&cordon.phase==='relay'&&!cordon.academyRun.secondRide;
  const dig=airborne&&p.mission?.expeditionState?.digWing&&p.mission.system===p.system&&p.mission.expeditionState.phase;
- const engaged=airborne&&(dig==='fight'||dig==='reveal'||cordon?.academyRun?.firstRide&&cordon.phase==='academy'||cordon?.pursuit&&['launch','siege','rescue'].includes(cordon.phase)||step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
+ const engaged=airborne&&(evacuation?.attack&&!evacuation.route||dig==='fight'||dig==='reveal'||cordon?.academyRun?.firstRide&&cordon.phase==='academy'||cordon?.pursuit&&['launch','siege','rescue'].includes(cordon.phase)||step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
     (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
  const ground=mode==='station'&&lastPortTab==='expedition'&&p.mission?.goldenVisit;
  const descending=ground?.room==='canyon'&&(ground.travel||0)<895;
