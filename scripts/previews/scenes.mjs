@@ -20,6 +20,7 @@ export const scenes={
  'kez-marr':{kind:'hearthApron',room:'witness',line:4},
  'hearth-blockade':{kind:'hearthCordon',ship:'flag'},
  'hearth-cruiser-screen':{kind:'hearthCordon',ship:'screen3'},
+ 'hearth-patrol-flyby':{kind:'cordonFlyby'},
  'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:portrait},
  'strider-haven':{kind:'captainOffer',cue:'haven'},
  'copper-rendezvous-chart':{kind:'captainOffer',cue:'chart'},

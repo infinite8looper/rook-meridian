@@ -28,6 +28,12 @@ async function preparePreview(scene){
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
   paint=()=>{};
+ }else if(scene.kind==='cordonFlyby'){
+  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
+  const state=escapeState();
+  for(let i=0;i<700&&(state.flybyAt==null||state.age-state.flybyAt<3.2);i++)updateFlight(.05);
+  if(!cordonCameraActive())throw Error('Patrol flyby did not begin');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='hearthCordon'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const screen=scene.ship==='screen3',state=escapeState();

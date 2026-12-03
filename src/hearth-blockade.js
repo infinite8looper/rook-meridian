@@ -379,7 +379,7 @@ function restoreBeckfordClearance(){
  const lab=laneRoutePort(p.port);
  if(!lab)return false;
  enterFlight();flight.cordonHelm=!!p.hearthSurvey;
- flight.pos=navigationPoint(lab).slice();flight.berthQueued=true;
+ flight.pos=navigationPoint(lab).slice();flight.throttle=0;flight.berthQueued=true;
  selectEscapeObjective();save();return true;
 }
 function followEscapeLane(entry){
@@ -422,7 +422,8 @@ function updateEscapeFlight(dt){
   if(radius<4800)s.warned=false;
  }
  if(p.hearthSurvey&&s.phase==='launch'){
-  escapeSequence([[0,'depart'],[3,'arrest']]);
+  if(s.cue===1&&s.flybyAt==null&&!radio?.time){s.flybyAt=s.age;save()}
+  escapeSequence([[0,'depart'],[s.flybyAt==null?Infinity:s.flybyAt+1,'arrest']]);
   const kade=escapeShip('kade'),cruiser=escapeShip('screen3');
   if(s.cue===2&&!s.pursuit&&!radio?.time){
    s.pursuit=true;p.havenWarrant=true;log('Hearth warrant · naval and police berths are closed to my transponder.');save();

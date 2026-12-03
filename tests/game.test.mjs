@@ -2434,6 +2434,19 @@ test('the Hearth escape climbs through the surveyed ring with both cruiser scree
  assert.ok(run("dist(flight.pos,launchPos)<.001&&escapeShip('screen2')&&escapeShip('flag')&&p.foundryReturnSurvey"));
 });
 
+test('the patrol flyby waits for Kade, leaves the helm live and remembers a dismissed camera',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();const s=escapeState();updateEscapeFlight(.1);
+ updateEscapeFlight(4);const silent=!cordonCameraActive();updateRadio(20);updateEscapeFlight(.1);
+ const intro=cordonCameraActive()&&s.cue===1;updateEscapeFlight(1.1);
+ const origin=flight.pos.slice();keys.add('KeyW');for(let i=0;i<40;i++)updateFlight(.05);keys.delete('KeyW');
+ const shot=flightCamera(.05),lead=escapeShip('Kite0'),planet=laneRoutePort('Manhattan');
+ const airborne=dist(shot.eye,planet.pos)>planet.r&&dist(shot.eye,lead.pos)<300&&dist(origin,flight.pos)>10;
+ leaveFlightBroadcast();save();const saved=JSON.stringify(p);readStore=()=>JSON.parse(saved);startPilot('classic');`);
+ assert.ok(run("silent&&intro&&airborne&&!cordonCameraActive()&&escapeState().manualCamera"));
+});
+
 test('Kade closes the lane at two kilometres and relief orders follow the ships through the cordon',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
  spawnLocal();launch();finishApproach();

@@ -18,8 +18,22 @@ function custodyCameraActive(){
  if(s?.phase!=='statement'||p.mission.system!==p.system||s.manualCamera||s.time>=16)return false;
  const craft=watchShip('survey');return !!craft&&dist(craft.pos,flight.pos)<1200;
 }
+function cordonCameraActive(){
+ const s=p?.mission?.escapeFlight;
+ return !!(p?.hearthSurvey&&s?.phase==='launch'&&!s.manualCamera&&s.flybyAt!=null&&s.age-s.flybyAt<7&&escapeShip('Kite0'));
+}
+function cordonCamera(chase){
+ const s=escapeState(),age=s.age-s.flybyAt,lead=escapeShip('Kite0'),home=laneRoutePort('Manhattan');
+ const outward=V.unit(V.sub(lead.pos,home.pos)),along=V.basis(lead.yaw,lead.pitch)[2];
+ // Track from outside the wing so the fighters cross the illuminated limb of Hearth.
+ const eye=V.add(lead.pos,V.add(V.mul(outward,150),V.add(V.mul(along,72-age*13),[0,36,0])));
+ const aim=V.sub(lead.pos,V.mul(along,18+age*4));
+ const weight=smoothStep(clamp(age/1.3,0,1))*smoothStep(clamp((7-age)/1.4,0,1));
+ return blendCamera(chase,lookAt(eye,aim,.86),weight);
+}
 function flightBroadcastName(){
  if(departureCameraActive())return 'Gamma Six · Hearth departure';
+ if(cordonCameraActive())return 'Hearth patrol · intercept channel';
  if(depotCameraActive())return 'Kiln wing · torpedo camera';
  if(strikeCameraActive())return 'Kiln flight · demolition camera';
  if(sphereCameraActive())return 'Alpha flight · hypergate coupling';
@@ -41,6 +55,7 @@ function leaveFlightBroadcast(){
   const s=p.mission.outbound;s.manualCamera=true;
   if(s.filmPilot&&getE(flight.auto)?.caseWing)manualFlight();
  }
+ else if(cordonCameraActive())p.mission.escapeFlight.manualCamera=true;
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
@@ -58,6 +73,7 @@ function leaveFlightBroadcast(){
 function flightCamera(dt){
  const chase=chaseCam(dt);
  if(departureCameraActive())return departureCamera(chase);
+ if(cordonCameraActive())return cordonCamera(chase);
  if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);
