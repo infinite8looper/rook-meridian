@@ -3094,12 +3094,15 @@ test('the Rift survey keeps the planet calls separate from the collar ambush and
  hurt(wing[0],9999);const intact=wing[0].health===145;snapshotExpedition();spawnLocal(true);
  const restored=expeditionHostiles().map(e=>e.pos.join()).join('|')===poses;
  updateExpedition(1);expeditionHostiles().forEach(e=>moveExpedition(e,.1));const phasing=expeditionHostiles().every(e=>e.cloak>0&&e.cloak<1&&!isHostile(e));
- const camera=digCameraActive();leaveFlightBroadcast();const skipped=!digCameraActive()&&s.phase==='reveal';
+ const camera=digCameraActive();renderer.canvas.clientWidth=390;renderer.canvas.clientHeight=844;
+ const shot=digCamera(chaseCam(0)),frustum=Math.tan(shot.fov/2)*390/844;
+ const visible=expeditionHostiles().every(e=>{const v=V.sub(e.pos,shot.eye);return Math.abs(V.dot(v,shot.basis[0]))+e.r<=V.dot(v,shot.basis[2])*frustum});
+ leaveFlightBroadcast();const skipped=!digCameraActive()&&s.phase==='reveal';
  for(let i=0;i<1000&&s.phase==='reveal';i++){updateRadio(.2);updateExpedition(.2);expeditionHostiles().forEach(e=>moveExpedition(e,.2))}
  const live=expeditionHostiles().every(isHostile)&&s.phase==='fight';`);
  for(const expr of ["inbound.length===4&&Math.abs(metres-22500)<2","cloud.visibility===1400&&corridor&&silent&&outside",
  "pair==='fieldPaper,fieldName'&&all==='fieldPaper,fieldName,fieldCarrier,fieldSilence,fieldDock'",
- "wing.length===4&&hidden&&intact&&restored&&phasing&&camera&&skipped&&live","c.heard.slice(-2).join()==='reveal,fieldBreak'"])assert.ok(run(expr),expr);
+ "wing.length===4&&hidden&&intact&&restored&&phasing&&camera&&visible&&skipped&&live","c.heard.slice(-2).join()==='reveal,fieldBreak'"])assert.ok(run(expr),expr);
 });
 
 test('losing the dig fight restores the flight recorder at Glass Anchor, including supplies and the paid kill ledger',()=>{

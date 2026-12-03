@@ -41,9 +41,16 @@ function digCamera(chase){
  const aim=V.add(wing.pos,[20,0,5]),outside=V.unit(V.sub(aim,laneRoutePort('Sprague').pos));
  const drift=Math.min(s.age,18);
  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
- const range=Math.max(134-drift,92/aspect);
- const eye=V.add(aim,V.add(V.mul(outside,range),[48-drift*2,12+drift*.35,0]));
- return blendCamera(chase,lookAt(eye,aim,.92),smoothStep(clamp(s.age/.85,0,1)));
+ const eye=V.add(aim,V.add(V.mul(outside,134-drift),[48-drift*2,12+drift*.35,0]));
+ const shot=lookAt(eye,aim,.92),[right,up,forward]=shot.basis,halfHeight=Math.tan(shot.fov/2);
+ let retreat=0;
+ for(const fighter of expeditionHostiles()){
+  const offset=V.sub(fighter.pos,eye),depth=V.dot(offset,forward);
+  const width=Math.abs(V.dot(offset,right))+fighter.r,height=Math.abs(V.dot(offset,up))+fighter.r;
+  retreat=Math.max(retreat,width/(halfHeight*aspect*.91)-depth,height/(halfHeight*.85)-depth);
+ }
+ shot.eye=V.sub(eye,V.mul(forward,retreat));
+ return blendCamera(chase,shot,smoothStep(clamp(s.age/.85,0,1)));
 }
 function flightBroadcastName(){
  if(digCameraActive())return 'Golden Anchor · landing-ring contact';

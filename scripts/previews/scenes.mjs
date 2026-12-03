@@ -28,6 +28,7 @@ export const scenes={
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-gallery-fire':{kind:'lanternRaid'},
  'lantern-repair':room(3,'refuge','lantern','bolt'),
+ 'golden-anchor-decloak-portrait':{kind:'digWing',viewport:portrait},
  'golden-anchor-decloak':{kind:'digWing'},
  'glass-anchor-hold':{kind:'glassHold'},
  'scholars-border-ice':{kind:'scholarsPatrol',gate:true},
