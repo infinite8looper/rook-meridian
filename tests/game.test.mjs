@@ -2702,6 +2702,60 @@ test('leaving the Beckford inspection wing beyond six kilometres restores the so
  assert.ok(run("lost&&!flight.collectorLost&&mode==='flight'&&dist(flight.pos,origin)<1&&fresh.hits===0&&outlawGroup().length===22"));
 });
 
+test('Wayfarer’s system survey places both ports and independent gate and hole exits at their flight coordinates',()=>{
+ const run=game();run(`p.system='Magellan';spawnLocal();const inlet=laneRoutePort('gate:New York'),shop=laneRoutePort('Freeport 4'),anchor=laneRoutePort('Mactan Base');
+ const survey=dist(inlet.pos,shop.pos),separation=dist(laneRoutePort('gate:Manchester').pos,laneRoutePort('hole:Manchester').pos);
+ const fog=environmentAt(anchor.pos),clear=environmentAt(shop.pos),east=environmentAt([58768,0,-4105]);
+ const chunks=world.filter(e=>e.name.startsWith('Lantern ice shelf'));
+ placeJumpArrival({e:{portalIndex:inlet.portalIndex},previous:'New York',axis:[0,0,1]});
+ const aligned=Math.abs(V.dot(V.unit(flight.vel),V.basis(inlet.yaw,inlet.pitch)[2]))>.999;
+ delete p.wayfarerSurvey;spawnLocal();const old=laneRoutePort('gate:New York');`);
+ assert.equal(run('Math.round(survey)'),20218);
+ assert.ok(run("separation>20000&&aligned&&fog.sensorRange===2000&&fog.barrier===1&&clear.density===0&&east.density===0&&east.crystals===1&&chunks.length===7"));
+ assert.ok(run("old.pos[0]===-25600&&!world.some(e=>e.surveyedPath)"));
+});
+
+test('Wayfarer’s eleven trade rings carry ships through every surveyed aperture in either direction',()=>{
+ const run=game();run(`p.system='Magellan';spawnLocal();
+ const entries=world.filter(e=>e.laneForward&&e.surveyedPath),gaps=[];
+ for(const head of entries){
+  const rings=head.gridRings.map(getE);
+  for(const path of [rings,rings.slice().reverse()]){
+   const entry=path[0],exit=path.at(-1),axis=V.unit(V.sub(exit.pos,entry.pos));
+   const ride=gridLaneRide(entry,V.sub(entry.pos,V.mul(axis,55)),[0,0,0],V.add(exit.pos,V.mul(axis,95)),axis,60);
+   for(const ring of path.slice(1)){let lo=0,hi=ride.duration;
+    for(let i=0;i<35;i++){const mid=(lo+hi)/2;if(V.dot(V.sub(gridLanePose(ride,mid).pos,ring.pos),axis)<0)lo=mid;else hi=mid}
+    gaps.push(dist(gridLanePose(ride,hi).pos,ring.pos));
+   }
+  }
+ }`);
+ assert.equal(run("entries.map(e=>e.gridRings.length).sort().join(',')"),'5,6');
+ assert.ok(run("gaps.length===18&&Math.max(...gaps)<.01"));
+});
+
+test('opening the pause menu replays an interrupted flight order when the pilot returns',()=>{
+ const run=surveyedCollectorFlight();run(`let speaking=true,plays=0;
+ AudioDeck.isSpeaking=()=>speaking;AudioDeck.speak=()=>{plays++;speaking=true};AudioDeck.stopVoice=()=>{speaking=false};
+ radio=null;queueFlightOrders(u,'identify','seize');playFlightOrders(u,wayfarerTalk);
+ openPage('pause');back();playFlightOrders(u,wayfarerTalk);
+ const repeated=plays===2&&u.heard.length===0&&radio.flightOrder==='identify';
+ speaking=false;playFlightOrders(u,wayfarerTalk);`);
+ assert.ok(run("repeated&&u.heard.join(',')==='identify'&&radio.flightOrder==='seize'"));
+});
+
+test('Lantern Anchor has a solid ice core, an accessible collar and a moving shutter',()=>{
+ const run=game();run(`p.system='Magellan';spawnLocal();enterFlight();const port=laneRoutePort('Mactan Base'),b=berthFrame(port);
+ const behind=V.sub(port.pos,V.mul(b.axis,290)),surface=berthSurface(port,behind,b.axis,290);
+ const from=V.add(b.mouth,V.mul(b.axis,100)),toward=V.mul(b.axis,-1),closed=berthSurface(port,from,toward,118);
+ releaseInputs();reserveShutters(port,20);worldClock+=4;
+ const open=berthSurface(port,from,toward,118);
+ mountViewer=()=>{};p.rep[portOwner(port)]=50;flight.pos=b.exit.slice();focusId=port.id;maneuver('dock',port);const approach=flight.sequence?.port===port;
+ if(approach)finishApproach();observeContact(port,'Landing clearance');
+ const entry=Object.values(p.notebook).find(e=>e.name==='Mactan Base'),meshes=[];
+ const viewer=notebookModel(entry,{mesh(key,build){if(build().p.length)meshes.push(key)}});viewer.extra();`);
+ for(const check of ["surface&&surface.distance<245","closed","!open","approach","p.port==='Mactan Base'","meshes.includes('lantern-ice-core')&&meshes.includes('lantern-ore-lift')&&meshes.includes('berth-gallery')"])assert.ok(run(check),check);
+});
+
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;
  p.mission={index:3,source:'story',step:3,n:0,system:'New York',departureRevision:2};spawnLocal();enterFlight();

@@ -41,9 +41,12 @@ function laneCorridor(from,to){
  return null;
 }
 function setupAuthoredLanes(){
- const routes=authoredLaneRoutes[p.system];if(!routes)return;
+ const surveyedIce=p.system==='Magellan'&&p.wayfarerSurvey;
+ const routes=surveyedIce?wayfarerLanes.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
- for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target,grid=copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
+ for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
+  const rings=surveyedIce?wayfarerLanes.find(lane=>lane.from===source).rings.map(([x,z])=>[x,0,z]):null;
+  const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
   if(!grid&&source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));
@@ -53,7 +56,8 @@ function setupAuthoredLanes(){
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
-   if(grid&&p.borderSurvey&&route===passageRoute)addLaneRelays(entry,exit,borderRings.length,borderRings.map(([x,z])=>copperSurveyPoint(x,z)));
+   if(rings){entry.surveyedPath=exit.surveyedPath=true;addLaneRelays(entry,exit,rings.length,rings)}
+   else if(grid&&p.borderSurvey&&route===passageRoute)addLaneRelays(entry,exit,borderRings.length,borderRings.map(([x,z])=>copperSurveyPoint(x,z)));
    else if(grid&&p.cressetSurvey&&route===escapeRoutes[1])addLaneRelays(entry,exit,cressetRings.length,cressetRings.map(([x,z])=>slateSurveyPoint(x,0,z)));
    else if(grid)addLaneRelays(entry,exit,1+Math.round(dist(start,end)/7500));
    // Debris should not occupy the newly authored transport corridor.

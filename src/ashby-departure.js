@@ -61,7 +61,7 @@ function addLaneRelays(entry,exit,count,positions){
  for(let i=1;i<count-1;i++){
   const relay=add('lane',entry.name.split(' · ')[0]+' · relay '+(i+1),positions?.[i]||V.mix(entry.pos,exit.pos,i/(count-1)),{
    r:entry.r,scale:entry.scale,yaw:entry.yaw,pitch:entry.pitch,laneRoute:entry.laneRoute,
-   gridIndex:i,throughRelay:true,mate:exit.id
+   gridIndex:i,throughRelay:true,surveyedPath:entry.surveyedPath,mate:exit.id
   });
   ids.push(relay.id);
  }
@@ -187,7 +187,7 @@ function gridLaneRide(entry,from,velocity,end,axis,releaseSpeed){
  const capture={from:from.slice(),end:line,startVelocity:velocity.slice(),finishVelocity:V.mul(axis,160),axis,duration:captureTime,brakeTime:.14};
  const cruise=2500,up=1.6,down=1.8,upDistance=(160+cruise)*up/2,downDistance=(cruise+releaseSpeed)*down/2;
  let legs,total=dist(line,end);
- if((p.borderSurvey&&entry.laneRoute===passageRoute)||(p.cressetSurvey&&entry.laneRoute===escapeRoutes[1])){
+ if(entry.surveyedPath||(p.borderSurvey&&entry.laneRoute===passageRoute)||(p.cressetSurvey&&entry.laneRoute===escapeRoutes[1])){
   const ids=entry.gridRings,index=entry.gridIndex,forward=V.dot(axis,V.sub(getE(ids.at(-1)).pos,getE(ids[0]).pos))>0;
   const remaining=forward?ids.slice(index+1):ids.slice(0,index).reverse();
   const points=[line,...remaining.map(id=>getE(id).pos),end];total=0;

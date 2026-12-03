@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Wayfarer system survey and Lantern Anchor
+
+The inlet, both ports and the six gate and hole positions now use the Magellan system survey. The two trade lanes contain five and six physical rings. Ships can couple in either direction. The western cloud has a two-kilometre visibility limit. Eastwatch’s ice is in clear space. Lantern Anchor’s collar, doors, mine workings, moving ore lift and ice core use the same surfaces for the renderer and collision checks. The discovered station also appears as a working model in the notebook. The chapter’s laboratory, ice flight and two workshop screenshots now come from the Pages build.
+
+Chrome flew from the Meridian gate to Lantern Anchor, docked under autopilot, restored a save inside, and launched with full hull. The recorded Beckford flight also exposed a radio line that could end early when a different tab took focus. Returning from the pause menu now restarts the interrupted order. Existing pilots spending time inside the old Wayfarer layout keep their coordinates. Free pilots acquire the new survey on their next jump into the system. Campaign pilots acquire it after the surveyed Beckford sortie.
+
+Resume with the **Wayfarer bounty interception**. The gate, stations and ice are now in place. Give the four pairs of warrant pilots their original starting formations, follow offsets and 2 km hail, then restore the arrival of both pairs of cutters, shelter flight, and docking alternatives. The current encounter still fields four warrant pilots and three cutters. [System positions](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/IW03/iw03.ini) · [Mission flight orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L3980-L4549) · [Recorded encounter](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=8070s)
+
 ## December 2 Beckford inspection and station loss
 
 A pilot finishing the surveyed laboratory meeting now launches into six inspection fighters. The three cruisers, six escorts and two reserve flights start in the original formations. The Inquest starts 4.75 km from the station. Its second shell impact starts the fifteen-second breakup. The station keeps its own two gun mounts, and Van Esch calls from behind the pressure door. Six kilometres is the escort limit while he is alive. Kade uses the gate first. A request made at the gate while she is crossing clears automatically unless the pilot disengages.

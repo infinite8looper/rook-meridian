@@ -50,6 +50,7 @@ function passageVisibility(z,pos){
  return visibility;
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='New York'&&p.cressetSurvey){
   const pos=slateSurveyPoint(-7460,0,63000),axis=V.unit(V.sub(slateSurveyPoint(-7459,0,63000),pos));
   const cloud=hazardZones.find(z=>z.name==='Cresset dust cloud');
@@ -95,7 +96,8 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:kesselYard,r:3600,dose:.095});
  if(p.system==='Chugoku'||p.system==='Honshu')populateYardRocks();
- for(const z of hazardZones){if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
+ for(const z of hazardZones){if(z.clearIce)continue;
+  if(z.barrier)populateWayfarerIce(z);else if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
  }
 }
@@ -122,7 +124,7 @@ function scatterIce(rand,stretches,cloud){
   for(let i=0;i<amount;i++){
    const center=V.mix(from,to,rand()),angle=rand()*Math.PI*2,rad=190+rand()*spread;
    const pos=V.add(center,[Math.cos(angle)*rad,(rand()-.5)*650,Math.sin(angle)*rad]),r=12+rand()**2*70;
-   if(cloud&&(zoneDepth(cloud,pos)<.3||cloud.pockets.some(p=>dist(pos,p.pos)<p.r+r)||
+   if(cloud&&(zoneDepth(cloud,pos)<.3||cloud.pockets?.some(p=>dist(pos,p.pos)<p.r+r)||
      stretches.some(([a,b])=>segmentGap(a,b,pos)<r+120)))continue;
    if(world.some(e=>['station','planet','gate','hole','rock'].includes(e.kind)&&dist(pos,e.pos)<r+e.r+85))continue;
    add('rock','Ice fragment '+(i+1),pos,{ice:true,fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.03,ore:1,good:'Water'});
@@ -130,12 +132,13 @@ function scatterIce(rand,stretches,cloud){
  }
 }
 function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;result.labels.push(z.name+' · '+z.kind);
+ if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
   const far=passageVisibility(z,pos);
   // Five per cent of a hull's contrast remains at the published fog limit.
   result.density=Math.max(result.density,depth*Math.log(20)/(.65*far));
   result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;
-  if(z.visibility)result.cressetDust=depth*z.visibility/far;else result.crystals=depth*1750/far;
+  if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility)result.cressetDust=depth*z.visibility/far;else result.crystals=depth*1750/far;
   continue;
  }
  if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.color||(z.kind==='gas'?'#4a3831':'#243b45')}if(z.kind==='mist'){result.density=Math.max(result.density,depth*.00032);result.color='#31595b';result.sensorRange=Math.min(result.sensorRange,8600-depth*3300)}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='haze'){result.density=Math.max(result.density,depth*.00037);result.color='#47405f';result.sensorRange=Math.min(result.sensorRange,7600-depth*2600)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(z.dose??(p.system==='Omega-41'?5:2.5))}return result}

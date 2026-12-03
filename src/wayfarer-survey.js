@@ -1,0 +1,65 @@
+'use strict';
+
+const wayfarerPorts=[
+ ['Freeport 4',6366,0,3462,10],['Mactan Base',-19724,0,-10073,0],
+ ['gate:New York',-7706,0,-11055,110],['gate:California',36660,0,-10170,115],
+ ['gate:Manchester',-33959,0,10625,-79],['hole:Manchester',-32638,0,-9385,-90],
+ ['hole:Leeds',-21579,75,-20000,-150],['hole:Cortez',-19131,0,-36708,180]
+];
+const wayfarerLanes=[
+ {from:'gate:California',to:'Freeport 4',rings:[[34828,-9369],[27956,-6364],[21084,-3360],[14212,-356],[7340,2648]]},
+ {from:'gate:Manchester',to:'Freeport 4',rings:[[-31676,10214],[-24306,8824],[-16936,7434],[-9565,6044],[-2195,4654],[5175,3265]]}
+];
+function placeWayfarerPorts(){
+ if(p.system!=='Magellan'||!p.wayfarerSurvey)return;
+ for(const [name,x,y,z,azimuth] of wayfarerPorts){
+  const port=laneRoutePort(name);
+  if(port){port.pos=[x,y,z];port.yaw=azimuth*Math.PI/180}
+  if(port&&name==='Mactan Base'){port.lanternMine=true;port.r=200}
+ }
+}
+function visitLanternMine(port,r,basis,t=worldClock){
+ const core=mountToWorld([0,-10,15],port.pos,basis,1);
+ r.mesh('lantern-ice-core',()=>Models.rock(80,true),core,137,basis,10,'#ffffff','art/orbital-ice.webp');
+ r.mesh('lantern-mining-works',Landmarks.lanternWorks,port.pos,1,basis);
+ const cycle=t%38,travel=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
+ const lift=mountToWorld([-43,10+78*travel,-136],port.pos,basis,1);
+ r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,lift,1,basis);
+ if(r.glow&&cycle%1.6<.35&&travel>0&&travel<1)r.glow(V.add(lift,[0,6,0]),'#ffb567',1.8);
+}
+function configureWayfarerIce(){
+ const zone=hazardZones.find(z=>z.name==='Lantern ice field');
+ Object.assign(zone,{pos:[-48554,0,-5636],axes:[45000,30000,80000],cos:1,sin:0,r:80000,
+  visibility:2000,color:'#4150a0',pockets:[],barrier:true});
+ hazardZones.push({name:'Eastwatch ice field',kind:'ice',pos:[58768,0,-4105],axes:[45000,10000,70000],r:70000,cos:1,sin:0,clearIce:true});
+}
+function populateWayfarerIce(zone){
+ const chunks=[[-31718,0,3567,90,40],[-26378,0,-3282,0,90],[-15944,200,-13601,50,0],[-33662,130,-10180,20,0],
+  [-33912,20,-8863,0,40],[-17803,-20,-25340,45,0],[-20508,220,-31572,2,20]];
+ for(const [i,[x,y,z,pitch,yaw]] of chunks.entries()){
+  const r=[134,110,118,128,142,116,126][i];
+  add('rock','Lantern ice shelf '+(i+1),[x,y,z],{ice:true,fieldRock:true,model:i%12,scale:r,r,
+   shelfPitch:pitch*Math.PI/180,yaw:yaw*Math.PI/180,good:'Water',ore:4});
+ }
+ const gate=laneRoutePort('gate:New York').pos,port=laneRoutePort('Mactan Base').pos,hole=laneRoutePort('hole:Leeds').pos;
+ scatterIce(seeded('Wayfarer western ice'),[[gate,port,115,4000],[port,hole,105,3800],[port,port,65,2500]],zone);
+ // The eastern mining field has no nebula. Keep the lane and the California gate approaches clear.
+ const east=hazardZones.find(z=>z.clearIce);
+ scatterIce(seeded('Wayfarer eastern ice'),[[[23248,180,-20020],east.pos,90,5500]],east);
+}
+const barrierPuffs=(()=>{
+ const rand=seeded('Wayfarer ice vapour');
+ return Array.from({length:15},()=>[rand()*1000,rand()*1000,rand()*1000,rand()*Math.PI*2]);
+})();
+function drawBarrierVapour(r,camera,t){
+ const depth=r.fog.barrier;if(!depth)return;
+ const wrap=v=>v-1000*Math.floor((v+500)/1000),eye=camera.eye;
+ const cycle=t%10.75,lightning=cycle<.75?Math.sin(Math.PI*cycle/.75)**2:0;
+ for(const [x,y,z,phase] of barrierPuffs){
+  const offset=[wrap(x-eye[0]+t),wrap(y-eye[1]+Math.sin(phase+t*.04)*3),wrap(z-eye[2])];
+  const range=V.len(offset),fade=smoothStep(clamp((range-125)/75,0,1))*smoothStep(clamp((500-range)/110,0,1));
+  if(!fade)continue;
+  const light=depth*fade*(.09+.025*Math.cos(phase+t*.2)+lightning*.045);
+  r.glow(V.add(eye,offset),[light*.82,light*.86,light],100);
+ }
+}

@@ -328,7 +328,7 @@ During the Frostline rescue, Kade docks first at Juniper Harbor. Select the pris
 
 Go To steers around intervening planets, asteroids and port hardware. The ship’s hull geometry determines whether its wingtip clears a ring or clips an outcrop. Rocky and icy fragments have individual shapes and surface relief.
 
-![The Waylark flying beside a fractured ice outcrop in the Wayfarer system](docs/screenshots/wayfarer-ice.webp)
+![The Waylark with Mair’s cutters on the approach to Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-ice.webp)
 
 ![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp)
 
@@ -476,7 +476,7 @@ Once the ring opens, take the academy lane with Ward and Kade. Twelve fighters a
 
 At the academy, cross 3.42 km between lane entrances. Seven rings carry you 45 km into Cresset. Select the outer dust fix and press **F2** to follow three navigation marks through the clouds. Visibility opens from one kilometre to five near **Beckford Research Station**. Select the station and press **F3** for its berth. Kade identifies both ships on the private channel and Van Esch clears them to the lower collar. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room. [Beckford from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/beckford-approach.webp)
 
-![Van Esch examining Kez’s stone in the collection laboratory](docs/screenshots/beckford-examination.webp)
+![Van Esch examining Kez’s stone in the collection laboratory](https://infinite8looper.github.io/rook-meridian/previews/beckford-examination.webp)
 
 Six inspection fighters are waiting outside Beckford. Behind them, the **Inquest** brings two sister cruisers and twelve more fighters through the dust. Take Kade’s wing with **F4**, or fly cover while she tries to reach Van Esch. Watch the collectors when the Inquest opens fire. Van Esch has time for one last call after her second shell hits.
 
@@ -484,15 +484,17 @@ Six inspection fighters are waiting outside Beckford. Behind them, the **Inquest
 
 You can leave either camera shot with **Esc**. Stay within six kilometres of Kade until the station breaks apart. If you reach the wreck, **B** recovers a log you can carry to Greyhaven. Follow Kade past the first buoy and listen for the gate figures. Select the Wayfarer gate and press **F3** to cross behind her. [Beckford’s pressure hull under fire](https://infinite8looper.github.io/rook-meridian/previews/beckford-broadside.webp)
 
-![Flying with the Lane Cutters in Wayfarer’s ice field](docs/screenshots/wayfarer-ice.webp)
+![Flying with the Lane Cutters in Wayfarer’s ice field](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-ice.webp)
 
-Warrant pilots intercept you on the way to Slate Anchor. Mair Vale brings her cutters out to help. At **Lantern Anchor**, she and Kade work on a bent ejector seat while the traffic desk counts the returning ships. You can repair, trade and change equipment before taking off again.
+From the survey gate, **Slate Anchor** is 20.22 km across Wayfarer. The five-ring eastern trade lane links its traffic to Sunward. Six rings carry freighters out toward Ironmere. Warrant pilots intercept you on the way to Slate Anchor. Mair Vale brings her cutters out to help. At **Lantern Anchor**, she and Kade work on a bent ejector seat while the traffic desk counts the returning ships. You can repair, trade and change equipment before taking off again.
 
-![Kade and Mair at the repair press aboard Lantern Anchor](docs/screenshots/lantern-repair.webp)
+Lantern Anchor is cut into the ice. Look for the ore lift above the paired galleries and approach the working collar beneath it. Visibility falls to two kilometres in the western cloud. After you discover the station, you can rotate its model in Rook’s notebook to inspect the mine face and collar. [Lantern Anchor from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/lantern-ice-berth.webp)
+
+![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp)
 
 After the Directorate attack, Kade takes a separate route to look for Quill. Land on **Greyhaven** and visit the equipment counter. Tobin has kept Rook’s tool tin and his share of their first engine job. You choose what to tell him and how to spend the 25,000 credits. Kade calls when she arrives. At rank 9 she has a lead for you.
 
-![Tobin asking Rook why he waited so long to come home](docs/screenshots/tobin-reunion.webp)
+![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp)
 
 ### Searching for Quill
 

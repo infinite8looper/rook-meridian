@@ -100,6 +100,7 @@ function notebookNote(e){
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
+ if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
  if(e.type==='wreck')return 'I kept the silhouette and the system fix. The empty hull will still be here after someone takes the cargo.';
@@ -123,7 +124,18 @@ function notebookPage(){
  (wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);mountViewer(e);
 }
+function isLanternNotebookEntry(e){
+ return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
+}
 function notebookModel(e,r){
+ if(isLanternNotebookEntry(e)){
+  const scale=.014,port={kind:'station',lanternMine:true,pos:[0,0,0],r:200,scale:18,yaw:0,pitch:0,roll:0},berth=berthFrame(port);
+  const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};
+  return {mesh:Landmarks.lanternWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
+   visitLanternMine(port,visitor,V.basis(),gameClock);visitor.mesh(berth.key,berth.mesh,berth.mouth,berth.scale,berth.basis);
+   shutterLeaves(port,berth,(mesh,pos,basis,size)=>visitor.mesh('lantern-book-shutter',()=>mesh,pos,size,basis));
+  }};
+ }
  const item=wares(e.type)?.[e.id];let mesh,mode=0,texture=null;
  if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);

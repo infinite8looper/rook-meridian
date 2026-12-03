@@ -34,7 +34,8 @@
 - [x] Restore the seven Cresset rings, the three Badlands approach fixes, the visibility clearings and the lower collar. Verify a mid-approach reload, the laboratory handoff, the collector wreck and the Wayfarer crossing.
 - [x] Restore the twelve academy fighters and their reserve wings, Greyfin's covering station, Kade and Ward's formation slots, the two flank pilots' diversion and loss exchanges, Ward's in-lane farewell and Van Esch granting clearance over the radio. A starter Waylark took the escape route and lost both escorts. A second flight stayed close under afterburner, drew patrol fire and saved both.
 - [x] Compare the Beckford ultimatum, cruiser formations, second hull hit, station breakup and pursuit to the Wayfarer gate with the footage and flight orders. Verify the final camera after reload and Kade’s crossing before the player.
-- [ ] Survey the arrival beyond the Wayfarer gate, the bounty ambush in the ice field and Mair’s flight to Lantern Anchor. Check the surviving pilots’ handoff, approach fixes, radio order and casualties against the original.
+- [x] Survey both Wayfarer ports, six portals, eleven physical trade rings and the ice fields. Verify docking and launch at the working ice mine.
+- [ ] Rebuild the bounty ambush in the ice field and Mair’s flight to Lantern Anchor. Check the surviving pilots’ handoff, approach fixes, radio order and casualties against the original.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

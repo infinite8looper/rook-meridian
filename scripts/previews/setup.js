@@ -38,6 +38,26 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
   queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='beckfordLab'){
+  mission(3,'labMeeting',true);p.port='Beckford Research Station';spawnLocal();
+  p.mission.labLine=beckfordTalk.door.length+1;showBeckford();
+  if(lastPortTab!=='beckford')throw Error('Laboratory meeting did not open');
+  paint=()=>{};
+ }else if(scene.kind==='lanternWing'){
+  mission(3,'refugeRoom','lantern');p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
+  const leader=world.find(e=>e.lanternGuide==='cutter0'),wing=world.find(e=>e.lanternGuide==='cutter1');
+  if(!leader||!wing)throw Error('Lantern rescue pilots missing');
+  const axis=V.unit(V.sub(laneRoutePort('Mactan Base').pos,leader.pos)),side=V.unit(V.cross(axis,[0,1,0]));
+  flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
+  pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='lanternMine'){
+  p.system='Magellan';p.wayfarerSurvey=1;p.port=null;spawnLocal();enterFlight();
+  const port=laneRoutePort('Mactan Base'),berth=berthFrame(port);
+  worldClock=11;flight.pos=mountToWorld([142,72,206],berth.mouth,berth.basis,1);
+  pointShip(V.unit(V.sub(V.mix(berth.mouth,port.pos,.40),flight.pos)));
+  flight.view='cockpit';focusId=port.id;updateEnvironment(0);
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='beckfordSiege'){
   mission(3,'wayfarer','siege');p.cressetSurvey=true;p.hearthSurvey=true;p.mission.collectorSurvey=true;
   p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(-10157,150,77236);
@@ -176,7 +196,7 @@ async function preparePreview(scene){
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={
-   arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
+   refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
    krell:[krellLines,showKrellRoom],lair:[lairLines,showLairRoom,true],quill:[expeditionLines,showExpeditionRoom],
    rescue:[rescueLines,showPresidentialRoom,true],wager:[wagerLines,showWagerRoom],yard:[yardLines,showYardRoom]
   };
