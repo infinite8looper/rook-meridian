@@ -19008,5 +19008,75 @@
     "text": "Tail guard, report. I saw the flash all the way up here. That was Three.",
     "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
     "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "0093309577ba9b71f5ee.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 9646229,
+    "speaker": "Orla Pike",
+    "text": "There goes one. Watch the transport\u2019s belly, Rook. That\u2019s where his partner will come in.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "75838707f023c4e1547e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1971554055,
+    "speaker": "Orla Pike",
+    "text": "Long Measure, I can see your running lights. That\u2019s us through. You can let go of the rail now, Doctor.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "4b35a8a43067d1fd6dfd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1261807780,
+    "speaker": "Orla Pike",
+    "text": "I\u2019ll take his port wing down the lane. Give us a call when you have the landing lights.",
+    "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
+    "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "ea9afe6e90d8aeb7f6b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3936026222,
+    "speaker": "Rowan Quill",
+    "text": "Rook, the helm answers again. I can hold a turn if you need to bring them across my bow.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "04783c7ef59d7a3d3372.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 74988670,
+    "speaker": "Rowan Quill",
+    "text": "Mara used to leave her lamp burning in the upstairs window. From the old approach you could almost convince yourself you could see it.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "d8ab8290eda7260883ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3635118736,
+    "speaker": "Rowan Quill",
+    "text": "I wrote to her from Bellwether. A dozen letters, perhaps. They\u2019re still in the map drawer behind my seat. I wonder what I thought I was waiting for.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "866c113b7cee60c58161.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2255229243,
+    "speaker": "Rowan Quill",
+    "text": "Bellwether watch, I have the landing lights. That first core you brought up is in the case beside me. I wanted you to know I kept it.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   }
 }

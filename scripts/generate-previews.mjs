@@ -13,15 +13,21 @@ const modes=[values.only,values.video,values.audio].filter(Boolean);
 if(modes.length>1||values.stills&&!values.video)throw Error('Choose one capture mode. --stills is used with --video.');
 const full=!modes.length;
 const tmp=await mkdtemp(path.join(tmpdir(),'rook-current-game-'));
+const revision=full?(process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()):undefined;
+const renderer=path.join(tmp,'render-previews.mjs');
 const build=path.join(tmp,'game'),media=path.join(tmp,'media'),gallery=path.join(media,'previews');
 const movie=path.join(media,'assets/previews'),audio=path.join(media,'assets/audio/previews');
 const run=(script,args=[])=>execFileSync(process.execPath,[script,...args],{stdio:'inherit',env:{...process.env,ROOK_CAPTURE_BUILD:build}});
 const hash=data=>createHash('sha256').update(data).digest('hex');
 try{
+ // Long captures may run across edits or a commit. Use the same recipes and
+ // source revision for the opening screenshot and the final audio take.
+ await copyFile('scripts/render-previews.mjs',renderer);
+ await cp('scripts/previews',path.join(tmp,'previews'),{recursive:true});
  run('scripts/build.mjs',['--output',build]);
- if(full||values.only)run('scripts/render-previews.mjs',[...(values.only?['--only',values.only]:[]),'--output',gallery]);
- if(full||values.video)run('scripts/render-previews.mjs',['--video','--output',movie,...(full||values.stills?['--stills',gallery]:[])]);
- if(full||values.audio)run('scripts/render-previews.mjs',['--audio','--output',audio]);
+ if(full||values.only)run(renderer,[...(values.only?['--only',values.only]:[]),'--output',gallery]);
+ if(full||values.video)run(renderer,['--video','--output',movie,...(full||values.stills?['--stills',gallery]:[])]);
+ if(full||values.audio)run(renderer,['--audio','--output',audio]);
  const files=[],outputs=[];
  function include(dir,name,destination){
   files.push(path.relative(media,path.join(dir,name)));outputs.push(path.join(destination,name));
@@ -38,6 +44,6 @@ try{
  const bundle=hash(await readFile(path.join(build,'src/rook-meridian.js')));
  if(full&&base==='dist')await cp(build,base,{recursive:true});
  for(const [i,file] of files.entries()){await mkdir(path.dirname(outputs[i]),{recursive:true});await copyFile(path.join(media,file),outputs[i])}
- if(full)await writeFile(path.join(base,'previews/captures.json'),JSON.stringify({revision:process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),bundleSha256:bundle,files:captures},null,2)+'\n');
+ if(full)await writeFile(path.join(base,'previews/captures.json'),JSON.stringify({revision,bundleSha256:bundle,files:captures},null,2)+'\n');
  console.log('Captured '+files.length+' files from browser build '+bundle.slice(0,16));
 }finally{await rm(tmp,{recursive:true,force:true})}

@@ -108,8 +108,8 @@ function npcLanePlan(e,destination){
  return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
 }
 function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
-function startNpcLane(e,entry){
- const exit=coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
+function startNpcLane(e,entry,assignedExit=null){
+ const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
  const axis=V.unit(V.sub(exit.pos,entry.pos)),end=V.add(exit.pos,V.mul(axis,70)),length=dist(e.pos,end);
  e.npcLane={entry:entry.id,exit:exit.id,start:e.pos.slice(),end,axis,age:0,duration:1+length/1200,startYaw:e.yaw||0,startPitch:e.pitch||0,startSpeed:clamp(V.dot(e.vel||[0,0,0],axis),0,90)};
  if(entry.gridRings){const ride=gridLaneRide(entry,e.pos,e.vel||[0,0,0],end,axis,90);e.npcLane.gridRide=ride;e.npcLane.duration=ride.duration}

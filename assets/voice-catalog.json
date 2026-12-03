@@ -21581,6 +21581,38 @@
     }
   },
   {
+    "key": "Orla Pike\nThere goes one. Watch the transport’s belly, Rook. That’s where his partner will come in.",
+    "line": "There goes one. Watch the transport’s belly, Rook. That’s where his partner will come in.",
+    "speaker": "Orla Pike",
+    "text": "There goes one. Watch the transport’s belly, Rook. That’s where his partner will come in.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nRook, the helm answers again. I can hold a turn if you need to bring them across my bow.",
+    "line": "Rook, the helm answers again. I can hold a turn if you need to bring them across my bow.",
+    "speaker": "Rowan Quill",
+    "text": "Rook, the helm answers again. I can hold a turn if you need to bring them across my bow.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
     "key": "Orla Pike\nTwo and Three, stay with the Long Measure. Rook, come around with me. I want that gunboat shooting at us.",
     "line": "Two and Three, stay with the Long Measure. Rook, come around with me. I want that gunboat shooting at us.",
     "speaker": "Orla Pike",
@@ -21919,10 +21951,90 @@
     }
   },
   {
+    "key": "Orla Pike\nLong Measure, I can see your running lights. That’s us through. You can let go of the rail now, Doctor.",
+    "line": "Long Measure, I can see your running lights. That’s us through. You can let go of the rail now, Doctor.",
+    "speaker": "Orla Pike",
+    "text": "Long Measure, I can see your running lights. That’s us through. You can let go of the rail now, Doctor.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nI’ll take his port wing down the lane. Give us a call when you have the landing lights.",
+    "line": "I’ll take his port wing down the lane. Give us a call when you have the landing lights.",
+    "speaker": "Orla Pike",
+    "text": "I’ll take his port wing down the lane. Give us a call when you have the landing lights.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara used to leave her lamp burning in the upstairs window. From the old approach you could almost convince yourself you could see it.",
+    "line": "Mara used to leave her lamp burning in the upstairs window. From the old approach you could almost convince yourself you could see it.",
+    "speaker": "Rowan Quill",
+    "text": "Mara used to leave her lamp burning in the upstairs window. From the old approach you could almost convince yourself you could see it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI wrote to her from Bellwether. A dozen letters, perhaps. They’re still in the map drawer behind my seat. I wonder what I thought I was waiting for.",
+    "line": "I wrote to her from Bellwether. A dozen letters, perhaps. They’re still in the map drawer behind my seat. I wonder what I thought I was waiting for.",
+    "speaker": "Rowan Quill",
+    "text": "I wrote to her from Bellwether. A dozen letters, perhaps. They’re still in the map drawer behind my seat. I wonder what I thought I was waiting for.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
     "key": "Rowan Quill\nGreyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
     "line": "Greyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
     "speaker": "Rowan Quill",
     "text": "Greyhaven traffic, survey transport on your board. Rook, take the approach lane. No more heroics if we can help it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nBellwether watch, I have the landing lights. That first core you brought up is in the case beside me. I wanted you to know I kept it.",
+    "line": "Bellwether watch, I have the landing lights. That first core you brought up is in the case beside me. I wanted you to know I kept it.",
+    "speaker": "Rowan Quill",
+    "text": "Bellwether watch, I have the landing lights. That first core you brought up is in the case beside me. I wanted you to know I kept it.",
     "profile": {
       "names": [
         "Moira"

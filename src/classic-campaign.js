@@ -135,7 +135,7 @@
         action("dock", "Land on Greyhaven and introduce Kade and Senet to Tobin.", "", {system:"Leeds",targetName:"Leeds",quillRoom:"shop"})
       ], []),
     mission(6, "Hollis's Wager", "Dublin", "Battleship Wager · Bellwether Mine",
-      "Kade’s inquiry leads to a former passenger pilot aboard a retired battleship in Greenwater.", 0, [],
+      "Kade’s inquiry leads to a former passenger pilot aboard a retired battleship in Greenwater.", 7000, [],
       [
         action("dock","Ask the bartender aboard the Wager about Denny Hollis.","",{targetName:"Battleship Wager",briefing:"wager",wagerRoom:"offer"}),
         action("wagerRace","Meet Hollis on the starting grid and beat him in one lap.",""),

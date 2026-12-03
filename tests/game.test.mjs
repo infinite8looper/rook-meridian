@@ -3482,6 +3482,76 @@ test('Quill’s ambush keeps the cover wing on the transport and calls the survi
  }
 });
 
+test('the first interception and delayed helm report use the original ambush wing and survive a reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();setBellPhase('run');flight.pos=bellConvoyFix(bellState());updateBell(.01);updateBell(7);for(const e of bellFoes())moveBell(e,.01);
+ let s=bellState();for(const role of ['ambush-4','ambush-3','ambush-0'])hurt(bellShip(role),1e6);
+ const early=s.driveReportAt;hurt(bellShip('ambush-1'),1e6);hurt(bellShip('ambush-2'),1e6);updateBell(1.75);
+ save();startPilot('classic');s=bellState();updateBell(.24);
+ const waiting=!s.heard.includes('driveReport');updateBell(.02);`);
+ assert.ok(run("!early&&waiting&&s.heard.filter(k=>k==='driveReport').length===1&&s.heard.filter(k=>k==='firstInterceptor').length===1"));
+ run("hurt(bellShip('quill'),1e6);updateBell(.1)");
+ assert.ok(run("!s.heard.includes('driveReport')&&!s.heard.includes('firstInterceptor')&&s.driveReportAt==null"));
+});
+
+test('Greyhaven assigns the lane after Quill speaks and preserves both reflection delays across save and landing approach',()=>{
+ for(const pikeAlive of [true,false]){
+  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:${pikeAlive?'[]':'[0]'}}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();let s=bellState();flight.pos=V.add(bellShip('quill').pos,[100,0,0]);radio=null;
+  const firstMarker=obj()===bellShip('quill'),calls=[],originalSay=bellSay;
+  bellSay=k=>{calls.push(k);originalSay(k)};
+  function tick(dt){updateRadio(dt);if(bellLeg())updateBell(dt);else speakBell(dt)}
+  for(let i=0;i<60&&!s.laneOrdered;i++)tick(.5);
+  const ordered=obj()===bellLane(),firstWait=s.reflection.wait;
+  tick(4);save();startPilot('classic');s=bellState();tick(7.99);
+  const waiting=!s.heard.includes('firstLetter');tick(.02);
+  for(let i=0;i<90&&s.completedCall!=='firstLetter';i++)tick(.25);
+  const secondWait=s.reflection.wait;exitBellLane(bellLane());tick(9.99);
+  const silent=!s.heard.includes('lastLetter');tick(.02);
+  for(let i=0;i<60&&!calls.includes('lastLetter');i++)tick(.5);`);
+  assert.ok(run("firstMarker&&ordered&&firstWait===12&&waiting&&secondWait===10&&silent&&calls.includes('lastLetter')"));
+  assert.equal(run("calls.filter(k=>['countHome','home','takeWing'].includes(k)).join()"),pikeAlive?'countHome,home,takeWing':'home');
+ }
+});
+
+test('Greyhaven keeps the escort’s lane exit independent of the pilot, pays on landing and remembers the departing ships',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[1]}});
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();let s=bellState(),entry=bellLane();s.laneOrdered=true;
+ boardBellLane(entry);for(const e of [bellShip('quill'),bellShip('pike0'),bellShip('pike2')]){
+  e.pos=V.add(entry.pos,[0,10,0]);moveBell(e,.1);moveBell(e,.1);
+ }
+ exitBellLane(entry);save();startPilot('classic');s=p.mission.bellFlight;
+ const arrival=resolveEscortLane(s.arrivalRelay);
+ const playerClear=step().bellRoom==='home'&&obj().name==='Leeds'&&!s.releaseCalled&&!bellShip('pike1');
+ const leader=bellShip('pike0'),riding=leader.npcLane.exit===arrival.id;
+ moveBell(leader,leader.npcLane.duration);moveBell(leader,.1);
+ const channel=p.mission.bellCalls.slice();moveBell(bellShip('quill'),300);moveBell(bellShip('pike2'),300);
+ for(let i=0;i<100&&!s.homeOrders;i++){updateRadio(.5);speakBell(.5)}
+ for(const role of ['pike0','pike2']){
+  const e=bellShip(role);for(let i=0;i<400&&!e.npcLane;i++)moveBell(e,.1);
+  if(getE(e.npcLane.exit)!==getE(arrival.gridRings[0]))throw Error('Escort entered the wrong outbound relay');
+  moveBell(e,e.npcLane.duration);moveBell(e,300);
+ }
+ save();startPilot('classic');const returned=!bellShip('pike0')&&!bellShip('pike2')&&!!bellShip('quill');
+ const port=laneRoutePort('Leeds'),credits=p.credits;dockAt(port);save();startPilot('classic');dockAt(laneRoutePort('Leeds'));
+ const delivered=p.credits-credits,home=bellRoom()==='home';showBellRoom();
+ for(let i=0;i<40&&bellRoom();i++)bellRoomAction('next');`);
+ assert.ok(run("playerClear&&riding&&channel.includes('watchRelease')&&channel.indexOf('pad')>channel.indexOf('watchRelease')&&returned"));
+ assert.ok(run("delivered===7000&&p.credits===credits+7000&&home&&p.quillReturned&&p.mineWatchLost.join()==='1'"));
+});
+
+test('losing Quill after lane release restores the Greyhaven entry roster and loadout on retry',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:5,system:'Leeds',greyhavenSurvey:1,credits:3250,mission:{source:'story',index:5,step:6,n:0,wagerRevision:4,bellTether:true,system:'Leeds',lostWatch:[2]}});
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();boardBellLane(bellLane());exitBellLane(bellLane());
+ p.credits+=200;hurt(bellShip('quill'),1e6);startPilot('classic');
+ const failed=mode==='dead'&&p.mission.bellFlight.transportLost;respawn();`);
+ assert.ok(run("failed&&mode==='flight'&&p.credits===3250&&p.mission.step===6&&bellShip('quill')&&!bellShip('pike2')&&dist(flight.pos,laneRoutePort('hole:Dublin').pos)<230"));
+});
+
 test('Quill’s repairs use surviving hulls, rearm after the departure call and persist across a reload',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);

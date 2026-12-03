@@ -443,6 +443,26 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='bellReturn'){
+  mission(5,'bellFlight','inbound');p.mission.wagerRevision=4;p.mission.bellTether=true;p.greyhavenSurvey=1;
+  spawnLocal();enterFlight();
+  const state=bellState(),entry=bellLane();
+  flight.pos=V.add(bellShip('quill').pos,[90,10,-20]);flight.throttle=0;
+  let following=false;
+  for(let i=0;i<2600&&!state.homeOrders;i++){
+   updateFlight(.05);
+   if(!following&&state.laneOrdered){maneuver('dock',entry);following=true;}
+   if(state.playerReleased)flight.throttle=0;
+  }
+  if(!state.playerReleased||!state.homeOrders||!state.atRelay.includes('pike0'))throw Error('Convoy missed the Greyhaven release');
+  const transport=bellShip('quill'),pike=bellShip('pike0'),planet=laneRoutePort('Leeds');
+  const group=V.mix(transport.pos,pike.pos,.5),separation=V.sub(pike.pos,transport.pos);
+  let across=V.unit(V.cross(separation,[0,1,0]));
+  if(V.dot(across,V.sub(planet.pos,group))<0)across=V.mul(across,-1);
+  const sight=lookAt(group,V.add(group,across)).basis;
+  flight.pos=mountToWorld([0,18,-Math.max(105,V.len(separation)*1.1)],group,sight,1);
+  pointShip(V.unit(V.sub(group,flight.pos)));flight.view='cockpit';focusId=transport.id;
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='bellConvoy'){
   mission(5,'bellFlight','convoy');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;
   spawnLocal();enterFlight();const transport=bellShip('quill');
