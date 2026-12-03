@@ -315,11 +315,27 @@ class SpaceRenderer{
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
    const paint=(image,city)=>{
+    // The orbital filament pattern is stationary in panorama coordinates. Bake it
+    // once at full resolution instead of soft-light blending it every camera frame.
+    const baked=!city&&filamentMix===1;
+    if(baked){
+     this.canvasSkies??=new Map();
+     if(!this.canvasSkies.has(image)){
+      const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
+      const g=layer.getContext('2d'),material=orbitalPaint(this,filamentPath,false);
+      g.drawImage(image,0,0);g.scale(layer.width/(14*material.width),layer.height/(7*material.height));
+      g.globalCompositeOperation='soft-light';g.globalAlpha=.87;g.fillStyle=material.pattern;
+      g.fillRect(0,0,14*material.width,7*material.height);
+      if(this.canvasSkies.size>=2)this.canvasSkies.delete(this.canvasSkies.keys().next().value);
+      this.canvasSkies.set(image,layer);
+     }
+     image=this.canvasSkies.get(image);
+    }
     const heading=Math.atan2(camera.basis[2][0],camera.basis[2][2])/(2*Math.PI)+.5,sw=image.width*.36,sh=sw*h/w,
      cy=clamp(image.height*(.5-Math.asin(clamp(camera.basis[2][1],-1,1))/Math.PI),sh/2,image.height-sh/2);
     const sx=image.width*w/sw,sy=image.height*h/sh,left=w/2-heading*sx,top=(sh/2-cy)*h/sh;
     for(let j=-1;j<2;j++)c.drawImage(image,left+j*sx,top,sx,sy);
-    if(!city&&filamentMix){
+    if(!city&&filamentMix&&!baked){
      const material=orbitalPaint(this,filamentPath,false),px=sx/(14*material.width),py=sy/(7*material.height);
      c.save();c.translate(left,top);c.scale(px,py);c.globalCompositeOperation='soft-light';c.globalAlpha=.87*filamentMix;
      c.fillStyle=material.pattern;c.fillRect(-left/px,-top/py,w/px,h/py);c.restore();
@@ -502,12 +518,24 @@ class SpaceRenderer{
   triangles.sort((a,b)=>b.depth-a.depth);
   for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)ctx.lineTo(t.xy[i],t.xy[i+1]);ctx.closePath();ctx.fill()}
  }
+ drawCanvasGlows(){
+  if(!this.particles.length)return;
+  const w=this.canvas.width,h=this.canvas.height;
+  const g=this.ctx;g.save();g.globalCompositeOperation='screen';
+  for(let i=0;i<this.particles.length;i+=7){
+   const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;
+   const size=clamp(this.particles[i+6]*h/(2*p.z),1.5,160),x=p.x*w-size/2,y=p.y*h-size/2;
+   if(x+size<=0||x>=w||y+size<=0||y>=h)continue;
+   g.drawImage(Art.glow(this.particles.slice(i+3,i+6)),x,y,size,size);
+  }
+  g.restore();
+ }
  finish(){const gl=this.gl;
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
   this.drawCanvasMesh(o)}
-  ctx.globalCompositeOperation='screen';for(let i=0;i<this.particles.length;i+=7){const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;let r=clamp(this.particles[i+6]*h/(2*p.z),1.5,160);ctx.drawImage(Art.glow(this.particles.slice(i+3,i+6)),p.x*w-r/2,p.y*h-r/2,r,r)}ctx.globalCompositeOperation='source-over';this.drawBeams();return}
+  this.drawCanvasGlows();this.drawBeams();return}
   this.drawFields();
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();

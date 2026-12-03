@@ -4,6 +4,8 @@
 
 The live race uses a dark emerald dust field drawn from the Hovis illustration. Each frame has eight metal timing heads and an illuminated lip. The pulse follows the current objective. Inactive ore-lane markers clear from the windshield during a lap. The four range platforms change from friendly to hostile when they start firing and stand down at the finish. Twelve deterministic spoil shapes use the same fractured rock mesh for rendering, weapons and collision. A new chase-camera capture joins the cockpit, approach and observation-window recipes.
 
+A 390 × 844 emulated Chrome run sampled 35 Canvas frames during a complete keyboard-steered lap. With a paint opportunity between samples, caching the stationary nebula pattern reduced median CPU time from 27.5 to 18.6 ms and the 95th percentile from 76.3 to 65.9 ms. Four sky seams differed from the prior compositor by at most three RGB levels. These are desktop emulation results. Physical phone performance and the slowest frames remain open.
+
 Continue with the Wager’s written offer, refusal, and room reoffer, then restore the surveyed race alongside the existing expanded circuit. The recorded offer appears at about 3:22:00 and names the one-lap race, bringing Quill home and the information at stake. The survey has 21 physical rings and scores the first again at the finish. The current 36.83 km circuit remains playable. An instrumented starter flew it through the keyboard controls in 68.8 seconds. The emerald sky follows the game’s Hovis illustration. The recorded Dublin sky is copper. [Recorded offer](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12118s) · [Measured course comparison](CAMPAIGN-REBUILD.md#chapter-six--holliss-wager)
 
 ## December 3 · From Tobin’s counter to the Wager
