@@ -314,27 +314,30 @@ function restoreResoluteBoats(s){
   }
  }
 }
+function resoluteOrder(order){
+ escapeCall(order);radio.orbitPilot=p;radio.orbitOrder=order;radio.orbitVoiced=AudioDeck.isSpeaking();
+}
 function updateResoluteDistress(s,dt){
  const flag=escapeShip('flag');if(!flag||!s.distress||s.cue<2)return;
- const busy=radio?.time>0;
+ const busy=radio?.priority>=1&&radio.time>0;
  if(s.distress==='hit'){
   if(busy)return;
-  s.distress='codeRed';escapeCall('codeRed');radio.orbitPilot=p;radio.orbitOrder='codeRed';save();return;
+  s.distress='codeRed';resoluteOrder('codeRed');save();return;
  }
  if(s.distress==='codeRed'||s.distress==='abandon'){
-  if(busy)return;
   // A reload opens a fresh channel. Replay the order before advancing the fuse.
-  if(radio?.orbitPilot!==p||radio.orbitOrder!==s.distress){escapeCall(s.distress);radio.orbitPilot=p;radio.orbitOrder=s.distress;return}
+  if(radio?.orbitPilot!==p||radio.orbitOrder!==s.distress){if(!busy)resoluteOrder(s.distress);return}
+  if(radio.orbitVoiced?AudioDeck.isSpeaking():busy)return;
   if(s.distress==='codeRed'){s.distress='boats';s.fuse=3;save();return}
   s.distress='finished';hurt(flag,flag.health+flag.shield+100,undefined,undefined,false);return;
  }
  if(s.distress==='boats'){
-  s.fuse=Math.max(0,s.fuse-dt);if(s.fuse||busy)return;
+  s.fuse=Math.max(0,s.fuse-dt);if(s.fuse)return;
   s.distress='abandon';s.boats=[[-1,.3,0],[1,.16,-.3],[.3,.6,1]].map(dir=>{
    const axis=V.unit(dir);return {pos:V.add(flag.pos,V.mul(axis,flag.r+8)),vel:V.mul(axis,21)};
   });
   restoreResoluteBoats(s);effect3D('detonation',V.add(flag.pos,[0,25,-44]),28);
-  soundAt('alert',flag.pos);escapeCall('abandon');radio.orbitPilot=p;radio.orbitOrder='abandon';save();
+  soundAt('alert',flag.pos);resoluteOrder('abandon');save();
  }
 }
 function cordonCheckpoint(){

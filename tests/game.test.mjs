@@ -2474,6 +2474,19 @@ test('Kade closes the lane at two kilometres and relief orders follow the ships 
  assert.equal(run('replay'),run('escapeRadio.abandon[1]'));assert.ok(run("!escapeShip('flag')&&s.phase==='academy'"));
 });
 
+test('the Resolute counts three seconds from the recorded emergency and launches boats during incidental warnings',()=>{
+ const run=game(true);blockadePilot(run,'rescue');run(`p.hearthSurvey=1;let speaking=false;
+ AudioDeck.isSpeaking=()=>speaking;AudioDeck.speak=()=>{speaking=true};
+ s.cue=2;s.distress='hit';radio=null;updateResoluteDistress(s,.1);
+ const started=radio.orbitVoiced&&radio.orbitOrder==='codeRed';updateResoluteDistress(s,5);
+ const waiting=s.distress==='codeRed';speaking=false;updateResoluteDistress(s,.05);
+ const armed=s.distress==='boats'&&s.fuse===3&&radio.time>0;
+ radio={priority:0,time:8,line:'Incoming missile. Deploy countermeasures.'};speaking=true;
+ updateResoluteDistress(s,2.95);const held=!s.boats;updateResoluteDistress(s,.06);
+ const order=radio.orbitOrder,launchCount=s.boats.length;speaking=false;updateResoluteDistress(s,.05);`);
+ assert.ok(run("started&&waiting&&armed&&held&&order==='abandon'&&launchCount===3&&!escapeShip('flag')"));
+});
+
 test('a lost wing brings reserves, and leaving the orbital engagement supports a clean retry',()=>{
  const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
  spawnLocal();const home=laneRoutePort('Manhattan');createWaypoint(home.pos.slice());launch();finishApproach();

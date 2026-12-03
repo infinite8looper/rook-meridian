@@ -151,7 +151,11 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
   const speed=disrupt?700:190,damage=disrupt?2:12+tier*1.8;
   launchBolt(e.pos,V.mul(axis,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',track:disrupt?2.6:.8,speed,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
-  if(!victim){say('Incoming missile. Deploy countermeasures.','Ship computer');sound('alert')}
+  if(!victim){
+   const warning='Incoming missile. Deploy countermeasures.';
+   if(radio?.line!==warning||radio.time<=0)say(warning,'Ship computer');
+   sound('alert');
+  }
   e.fire=pause();return;
  }
  const fired=fireNpcGuns(e,axis,victim,false,aimPoint,dt);
