@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='relayRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.hollowFlight={calls:[],heard:[]};
   if(leg==='iceRun'&&p.cedarSurvey&&m.krellRevision>=3)m.expeditionState.cedarFlight={calls:[],heard:[]};
   if(leg==='greyRun'&&p.greyhavenSurvey&&p.greyhavenHorizon&&m.krellRevision>=3)m.expeditionState.examinerFlight={calls:[],heard:[]};
   if(leg==='defectors'&&m.wickPassage){
@@ -387,6 +388,14 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.hollowFlight){
+  const q=expeditionShip('quill');s.hollowFlight.berth=q&&!q.docked?escortPortVisit(q):null;
+  if(mode==='flight'){
+   const r=s.hollowFlight;r.onApproach=flight.autoMode==='dock'&&getE(flight.auto)===krellPort();
+   if(r.waiting||r.onApproach)r.helm={vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
+   else delete r.helm;
+  }
+ }
  if(s.examinerFlight&&mode==='flight')s.examinerFlight.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
@@ -397,6 +406,11 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='relayRun'){
+  const r=p.mission.expeditionState?.hollowFlight;
+  if(r?.onApproach)maneuver('dock',krellPort());
+  if(r?.helm)Object.assign(flight,r.helm,{vel:r.helm.vel.slice(),speed:V.len(r.helm.vel)});
+ }
  if(expeditionLeg()==='greyRun'&&p.mission.expeditionState?.examinerFlight?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
@@ -583,6 +597,7 @@ function holdExpedition(e){
   }
  }
  if(step()?.krell){
+  if(p.mission.expeditionState?.hollowFlight&&e===krellPort())return holdHollowBerth(e);
   if(p.mission.expeditionState?.cedarFlight&&holdCedarRing(e))return true;
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
   if((berth||expeditionCrossing(e))&&dist(flight.pos,e.pos)<fieldRange(e)&&!['coastRun','coastLane'].includes(expeditionLeg())&&!krellArrived(e.pos,e.r+850)){
@@ -865,7 +880,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='hollowCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

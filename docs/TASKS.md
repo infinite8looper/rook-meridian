@@ -99,7 +99,8 @@
 - [x] Fly through the Cobalt lane, bring the four interceptors in from the gate line at the 10 km trigger, restore the exchange watch’s communications and test the two-loss withdrawal and gate-lane clearance.
 - [x] Reconstruct the simultaneous gate blockade and outpost attack. Fly Tobin and his tugs through the final relays, check the outpost repair stop and gate clearance, then cross into Drift-31 with both transports.
 - [x] Restore Drift-31’s surveyed arrival, Cedar Hollow’s unanswered hail and the hidden fleet. Compare the original 4.5 km and 3 km proximity triggers, escort breakaway and the flight to the unfinished lane. Verify the two science ships pass the disruption before the gunboats split the convoy.
-- [ ] Restore the Drift-29 arrival, the 2 km radio approach to Juniper Hollow, Quill’s physical docking and the post-launch split before the methane field. Verify station clearance and reloads before continuing to the Sundial encounter.
+- [x] Restore the Drift-29 arrival, the 2 km radio approach and Quill’s physical docking. Check the freighter’s shutter and the pilot’s queue across a reload, and verify both operator choices. See the [recorded flight comparison](CAMPAIGN-REBUILD.md).
+- [ ] Fly Juniper Hollow’s post-launch split. Send Tobin to the Drift-31 gate, give the four science and escort ships distinct positions, and check the 17 km, 3 km and 500 m triggers. Rebuild the staggered Sundial reveal, Shear’s intercept, torpedo-hit sequence and playable fleet battle.
 
 ## Required end state — original baseline plus expansion
 

@@ -98,6 +98,15 @@ const krellTalk={
  guard:['Tobin','Keep going, both of you. Elias and I will give these gunboats something to do until your engines are up.'],
  away:['Rowan Quill','Both transports clear. I’ve got a steady reading on a hole into Drift-29. Come on, Tobin. I owe you a hot meal.'],
  bye:['Tobin','You’ll have to owe me, Doctor. My lads are still on the ice side. I brought them out here. I’ll bring them home.'],
+ hollowArrival:['Tobin','Look at your wake. The ice has gone. Don’t scrape those grey flecks off your glass until they’ve had time to boil away.'],
+ hollowHeading:['Kade','The relay station is ahead, on the edge of the field. Everyone stay on the same side of the channel lights.'],
+ hollowWire:['Tobin','A private line on a mining station? At home the fellow who ran the switchboard knew when I was behind on rent.'],
+ hollowTape:['Mara Senet','Rowan, you kept the last envelope from that station in the back of your atlas. I wondered what it was doing there.'],
+ hollowHand:['Rowan Quill','My father wrote the address himself. His hand was shaking by then. Whoever took it at the counter waited for him to finish.'],
+ hollowApproach:['Kade','Leave the channel clear for Long Measure. If the operator is still there, I’d like her looking at Rowan’s face when he asks.'],
+ hollowMouth:['Tobin','Look below the two rows of lights. That’s the receiving gallery. They’ve still got the steps painted yellow.'],
+ hollowFirst:['Rowan Quill','I’ll land first. Let me see whether she remembers me before you bring the whole party up to her window.'],
+ hollowClear:['Kade','Long Measure has the first berth. Rook, you’re cleared straight in behind him. I’ll keep Senet company out here.'],
  station:['Rowan Quill','Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.'],
  counter:['Bartender','Rowan Quill. You used to send everything collect. Has a professorship finally taught you to buy a stamp?'],
  wire:['Rowan Quill','I still have the receipt for that last message to Dad, Anja. It’s the only bit of his last week I know the exact time of. I need your set again.'],
@@ -236,6 +245,7 @@ const krellPortals={greyRun:['gate','Tau-31'],iceRun:['hole','Tau-29'],fleetRun:
 const krellLanes={greyRun:['Leeds → Stokes Mining Station','Stokes Mining Station → gate:Tau-31'],iceRun:['gate:Leeds → Holman Outpost','Holman Outpost → gate:Tau-23'],coastLane:['hole:Tau-23 → Kyushu']};
 const krellFleetFix=[19500,580,22100],krellRally=[26200,260,18500],krellIceRally=[-26000,540,29200];
 function krellSector(){
+ if(p.system==='Tau-29'&&p.hollowSurvey){placeHollowSurvey();return}
  if(p.system==='Tau-31'&&p.cedarSurvey){placeCedarSurvey();return}
  const layouts={
  Leeds:{'Stokes Mining Station':[20600,460,-17200],'gate:Tau-31':[48400,760,-42000]},
@@ -328,7 +338,14 @@ function buildKrellFlight(){
    krellWing('wallWing',5,s.wall,1);
   }
   if(phase==='rearguard')for(let i=0;i<2;i++)krellHeavy('rearGun'+i,'Construction lane gunboat '+(i+1),V.add(at,[i?260:-180,60,260]),'gunboat');
- }else if(leg==='relayRun'||leg==='fleetRun'&&phase==='start'){krellTobin(start)}
+ }else if(leg==='relayRun'||leg==='fleetRun'&&phase==='start'){
+  krellTobin(start);
+  const run=s.hollowFlight,quill=expeditionShip('quill');
+  if(run&&quill){
+   if(run.docked)quill.docked=true;
+   else if(run.berth&&!quill.npcPort)quill.npcPort={...run.berth,port:krellPort().id,ticket:++portQueueTicket};
+  }
+ }
  else if(leg==='fleetRun'&&['fleet','rally','open'].includes(phase)){
   if(phase==='fleet'){
    krellHeavy('sundial','IDS Sundial',V.add(at,[0,100,450]),'flag');
@@ -343,6 +360,7 @@ function buildKrellFlight(){
 function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(phase==='open')return krellPortal();
+ if(s.hollowFlight&&!s.hollowFlight.marked)return expeditionShip('kade');
  if(leg==='greyRun'){
   if(s.examinerFlight&&(phase==='start'||phase==='challenge'||s.withdraw&&phase==='agents'))return expeditionShip('kade');
   if(phase==='start'){
@@ -364,10 +382,10 @@ function krellObjective(){
   return expeditionMark('Ice field rendezvous',cedarRallyPoint());
  }
  if(leg==='fleetRun'){
-  if(phase==='start')return expeditionMark('Juniper methane field',V.mix(laneRoutePort('Shinkaku Station').pos,krellFleetFix,.52));
-  if(phase==='clearing')return expeditionMark('Shear flight contact',krellFleetFix);
+  if(phase==='start')return expeditionMark('Juniper methane field',V.mix(laneRoutePort('Shinkaku Station').pos,hollowFleetFix(),.52));
+  if(phase==='clearing')return expeditionMark('Shear flight contact',hollowFleetFix());
   if(phase==='fleet')return expeditionShip('sundial')||expeditionHostiles()[0]||expeditionShip('shear0');
-  return expeditionMark('Shear survey fix',krellRally);
+  return expeditionMark('Shear survey fix',hollowRallyFix());
  }
  if(leg==='coastRun')return krellPortal();
  if(leg==='coastLane')return krellLane()||krellPort();
@@ -551,6 +569,7 @@ const cobaltClipSeconds={cobaltLedger:7.12,cobaltName:3.6,cobaltStamp:7.44,cobal
 function updateKrellFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();
  const phase=s.phase,leg=s.leg;
+ if(s.hollowFlight){updateHollowApproach(s);return}
  if(leg==='greyRun'){
   if(s.examinerFlight&&['start','challenge','agents'].includes(phase)){updateExaminerFlight(s);return}
   if(s.driftBlockade&&['secondLane','blockade','open'].includes(phase)){updateDriftBlockade(s,dt);return}
@@ -579,12 +598,12 @@ function updateKrellFlight(dt){
  }else if(leg==='fleetRun'){
   if(phase==='start'){
    queueExpedition('sail','bye','farewellCrew','cover');if(krellArrived(krellObjective().pos,900))krellPhase('clearing');
-  }else if(phase==='clearing'){if(krellArrived(krellFleetFix,1200)){queueExpedition('fleet','shear');krellPhase('fleet',krellFleetFix)}
+  }else if(phase==='clearing'){if(krellArrived(hollowFleetFix(),1200)){queueExpedition('fleet','shear');krellPhase('fleet',hollowFleetFix())}
   }else if(phase==='fleet'){
    shearBroadside(s,dt);
    if(!expeditionHostiles().length){queueExpedition('meet','pocket');krellPhase('rally')}
   }
-  else if(phase==='rally'&&krellArrived(krellRally,540))krellPhase('open');
+  else if(phase==='rally'&&krellArrived(hollowRallyFix(),540))krellPhase('open');
  }else if(leg==='coastRun'){
   queueExpedition('guide');if(s.age>8&&phase==='start'){queueExpedition('callBack');krellPhase('open')}
  }else if(leg==='coastLane')queueExpedition('coast');
@@ -615,6 +634,7 @@ function shearBroadside(s,dt){
 }
 function moveKrellShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.hollowFlight&&moveHollowTransport(e,s,dt))return true;
  if(s.cedarFlight&&moveCedarShip(e,s,dt))return true;
  if(s.driftBlockade&&moveDriftShip(e,s,dt))return true;
  if(s.examinerFlight&&moveExaminerFlight(e,s,dt))return true;
@@ -627,7 +647,7 @@ function moveKrellShip(e,dt){
  if(e.expeditionFoe)return false;
  if(role==='quill'||role==='senet'){
   const offset=role==='quill'?[-120,45,-160]:[120,35,-115];
-  const fix=s.leg==='iceRun'&&['rearguard','rally'].includes(s.phase)?cedarRallyPoint():s.leg==='fleetRun'&&['fleet','rally'].includes(s.phase)?krellRally:null;
+  const fix=s.leg==='iceRun'&&['rearguard','rally'].includes(s.phase)?cedarRallyPoint():s.leg==='fleetRun'&&['fleet','rally'].includes(s.phase)?hollowRallyFix():null;
   if(fix){const berth=V.add(fix,offset);if(dist(e.pos,berth)>85)steerPatrol(e,berth,390,dt);else e.vel=[0,0,0];return true}
   followWingSlot(e,dt,offset);return true;
  }
@@ -645,11 +665,12 @@ function krellCasualty(e){
  if(role.startsWith('tug')||role.startsWith('shear')&&role!=='shear0'){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
+ if(s.hollowCheckpoint){retryExpeditionFlight('hollowCheckpoint');notify(e.name+' lost · Juniper Hollow approach restored');return true}
  if(s.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');notify(e.name+' lost · construction approach restored');return true}
  if(s.driftBlockade&&s.driftCheckpoint){
   retryExpeditionFlight('driftCheckpoint');notify(e.name+' lost · Cobalt Crossing flight restored');return true;
  }
- const near=s.phase==='rally'?(s.leg==='iceRun'?cedarRallyPoint():krellRally):s.contact||krellEntry();
+ const near=s.phase==='rally'?(s.leg==='iceRun'?cedarRallyPoint():hollowRallyFix()):s.contact||krellEntry();
  for(const ally of expeditionShips().filter(a=>a.expeditionFoe))if(s.phase==='open')krellDepartShip(ally);
  world=world.filter(a=>!a.expeditionRole);bolts=[];transit=null;delete s.transit;s.ships={};
  // Reinstate only the current encounter, keeping earlier cleared and escaped waves retired.
@@ -683,6 +704,10 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.hollowFlight){
+  if(!s.hollowFlight.marked)return ['Stay with Kade.','Listen for the course to Juniper Hollow.'];
+  if(s.hollowFlight.landing)return ['Follow Long Measure to Juniper Hollow.','Quill has the first berth. Dock to queue behind him.'];
+ }
  if(s.cedarFlight){
   if(s.phase==='start'&&!s.cedarFlight.laneOpen)return ['Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.'];
   if(s.phase==='approach'&&!s.cedarFlight.outbound)return ['Wait for the pump watch.','Tobin is calling Cedar Hollow on the tow frequency.'];

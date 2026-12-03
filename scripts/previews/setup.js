@@ -443,6 +443,21 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='hollowBerth'){
+  mission(6,'expedition','relayRun');p.mission.krellRevision=3;p.port=null;
+  spawnLocal(false,{e:{kind:'hole',portalIndex:1},previous:'Tau-31',axis:[0,0,1]});enterFlight();
+  const run=expeditionState().hollowFlight,port=krellPort(),quill=expeditionShip('quill');
+  let requested=false;
+  for(let i=0;i<2400;i++){
+   updateFlight(.05);
+   if(run.marked&&!requested){maneuver('dock',port);requested=true}
+   if(quill.npcPort?.phase==='approach'&&quill.npcPort.age>1.1)break;
+  }
+  if(!run.waiting||quill.npcPort?.phase!=='approach')throw Error('Quill has not entered the receiving gallery');
+  const b=berthFrame(port);
+  flight.pos=mountToWorld([35,17,66],quill.pos,b.basis,1);
+  pointShip(V.unit(V.sub(V.mix(quill.pos,b.mouth,.16),flight.pos)));flight.view='cockpit';focusId=quill.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cedarFallow'){
   mission(6,'expedition','iceRun');p.cedarSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'iceRun',phase:'approach',age:0,route:0,section:0,ships:{},lost:[],heard:[],cedarFlight:{calls:[],heard:['quiet'],pumpWatch:true,outbound:true}};

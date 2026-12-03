@@ -132,6 +132,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
   if(t.e.destination==='Tau-31')p.cedarSurvey=1;
+  if(t.e.destination==='Tau-29')p.hollowSurvey=1;
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
@@ -369,6 +370,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
+ if(p.mission?.expeditionState?.hollowFlight?.waiting&&(kind!=='dock'||e!==krellPort()))delete p.mission.expeditionState.hollowFlight.waiting;
  if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.driftBlockade.waiting;
  if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
@@ -388,6 +390,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
+ if(p.mission?.expeditionState?.hollowFlight)delete p.mission.expeditionState.hollowFlight.waiting;
  if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
@@ -458,7 +461,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
-  }else if(e.yardGantry){
+  }else if(e.yardGantry||e.hollowRelay){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));

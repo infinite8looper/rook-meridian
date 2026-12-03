@@ -23938,6 +23938,155 @@
     }
   },
   {
+    "key": "Tobin\nLook at your wake. The ice has gone. Don’t scrape those grey flecks off your glass until they’ve had time to boil away.",
+    "line": "Look at your wake. The ice has gone. Don’t scrape those grey flecks off your glass until they’ve had time to boil away.",
+    "speaker": "Tobin",
+    "text": "Look at your wake. The ice has gone. Don’t scrape those grey flecks off your glass until they’ve had time to boil away.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nThe relay station is ahead, on the edge of the field. Everyone stay on the same side of the channel lights.",
+    "line": "The relay station is ahead, on the edge of the field. Everyone stay on the same side of the channel lights.",
+    "speaker": "Kade",
+    "text": "The relay station is ahead, on the edge of the field. Everyone stay on the same side of the channel lights.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nA private line on a mining station? At home the fellow who ran the switchboard knew when I was behind on rent.",
+    "line": "A private line on a mining station? At home the fellow who ran the switchboard knew when I was behind on rent.",
+    "speaker": "Tobin",
+    "text": "A private line on a mining station? At home the fellow who ran the switchboard knew when I was behind on rent.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Mara Senet\nRowan, you kept the last envelope from that station in the back of your atlas. I wondered what it was doing there.",
+    "line": "Rowan, you kept the last envelope from that station in the back of your atlas. I wondered what it was doing there.",
+    "speaker": "Mara Senet",
+    "text": "Rowan, you kept the last envelope from that station in the back of your atlas. I wondered what it was doing there.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMy father wrote the address himself. His hand was shaking by then. Whoever took it at the counter waited for him to finish.",
+    "line": "My father wrote the address himself. His hand was shaking by then. Whoever took it at the counter waited for him to finish.",
+    "speaker": "Rowan Quill",
+    "text": "My father wrote the address himself. His hand was shaking by then. Whoever took it at the counter waited for him to finish.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nLeave the channel clear for Long Measure. If the operator is still there, I’d like her looking at Rowan’s face when he asks.",
+    "line": "Leave the channel clear for Long Measure. If the operator is still there, I’d like her looking at Rowan’s face when he asks.",
+    "speaker": "Kade",
+    "text": "Leave the channel clear for Long Measure. If the operator is still there, I’d like her looking at Rowan’s face when he asks.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nLook below the two rows of lights. That’s the receiving gallery. They’ve still got the steps painted yellow.",
+    "line": "Look below the two rows of lights. That’s the receiving gallery. They’ve still got the steps painted yellow.",
+    "speaker": "Tobin",
+    "text": "Look below the two rows of lights. That’s the receiving gallery. They’ve still got the steps painted yellow.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI’ll land first. Let me see whether she remembers me before you bring the whole party up to her window.",
+    "line": "I’ll land first. Let me see whether she remembers me before you bring the whole party up to her window.",
+    "speaker": "Rowan Quill",
+    "text": "I’ll land first. Let me see whether she remembers me before you bring the whole party up to her window.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nLong Measure has the first berth. Rook, you’re cleared straight in behind him. I’ll keep Senet company out here.",
+    "line": "Long Measure has the first berth. Rook, you’re cleared straight in behind him. I’ll keep Senet company out here.",
+    "speaker": "Kade",
+    "text": "Long Measure has the first berth. Rook, you’re cleared straight in behind him. I’ll keep Senet company out here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Rowan Quill\nJuniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.",
     "line": "Juniper Hollow used to relay messages for survey crews. Its operator got a letter to my father the winter he was dying. She’ll know where to send this one.",
     "speaker": "Rowan Quill",

@@ -67,7 +67,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -90,6 +90,7 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
  if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
@@ -144,6 +145,14 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.hollowRelay){
+  const scale=.026,port={...e,kind:'station',pos:[0,0,0],r:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
+  const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};
+  return {mesh:Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
+   visitHollowRelay(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+   shutterLeaves(port,b,(mesh,pos,basis,size)=>visitor.mesh('juniper-book-shutter',()=>mesh,pos,size,basis,9));
+  }};
+ }
  if(isLanternNotebookEntry(e)){
   const scale=.014,port={kind:'station',lanternMine:true,pos:[0,0,0],r:200,scale:18,yaw:0,pitch:0,roll:0},berth=berthFrame(port);
   const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};

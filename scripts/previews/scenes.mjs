@@ -92,6 +92,7 @@ export const scenes={
  'bellwether-pressure-lock':{kind:'approach',port:'Bellwether Mine',progress:.48},
  'bellwether-freight-launch':{kind:'bellBerth',freighter:true},
  'quill-convoy-rendezvous':{kind:'bellConvoy'},
+ 'juniper-hollow-berth':{kind:'hollowBerth'},
  'cedar-fallow-reveal':{kind:'cedarFallow'},
  'silver-crossing-gallery':{kind:'driftGallery'},
  'cobalt-inbound-wing':{kind:'cobaltRelay'},

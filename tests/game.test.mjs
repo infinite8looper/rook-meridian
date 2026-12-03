@@ -405,6 +405,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    // for Sunday Best's actual exit and the following pump-watch exchange.
    for(let i=0;i<(stage.expedition==='iceRun'?480:180)&&step()===stage;i++){
     const s=expeditionState(),goal=krellObjective();if(!goal)throw Error('No objective in '+s.leg+'/'+s.phase);
+    if(s.hollowFlight){
+     const port=krellPort(),quill=expeditionShip('quill');
+     if(s.hollowFlight.marked)flight.pos=berthFrame(port).exit.slice();
+     if(s.hollowFlight.landing&&quill){if(!quill.npcPort)quill.pos=berthFrame(port).exit.slice();moveKrellShip(quill,1)}
+     updateKrellFlight(1);updateRadio(1);continue;
+    }
     if(krellLane()){
      const ring=krellLane();
      if(s.cedarFlight){
@@ -6803,4 +6809,51 @@ test('Cedar waits for its calls, conceals both flanks and remembers the convoy a
  `);
  for(const name of ['hidden','immune','held','first','outside','waited','rangeHeld','revealed','diversion','checkpoint','neutral','queued','cancelled','resumed','atBreak','firing','cleared','credited','recovery'])assert.ok(run(name),name);
  assert.equal(run('alliedHits'),0);
+});
+
+test('Drift-29 charts distinct commercial lanes, mining channels and recoverable minerals',()=>{
+ const run=game();
+ run("p.system='Tau-29';spawnLocal();const gate=laneRoutePort('gate:Tau-31'),hole=laneRoutePort('hole:Tau-31');");
+ assert.ok(run("dist(gate.pos,hole.pos)>14000&&dist(laneRoutePort('Shinkaku Station').pos,[-20505,0,2897])===0"));
+ assert.equal(run("hollowLanes.map(l=>escapeLane(l.from+' → '+l.to).gridRings.length).join()"),'5,4,5');
+ assert.ok(run("world.filter(e=>e.channelLamp).length===10&&world.some(e=>e.channelLamp&&e.pos[1]===143)"));
+ assert.ok(run("['Water','Oxygen','Hydrocarbons'].every(g=>world.some(e=>e.fieldRock&&e.good===g&&e.ore>0))"));
+ assert.ok(run("hazardZones.filter(z=>z.kind==='gas').length===3&&world.filter(e=>e.kind==='hazard').every(e=>hazardZones.some(z=>z.kind==='gas'&&dist(z.pos,e.pos)<z.r))"));
+ assert.ok(run("!world.some(e=>e.fieldRock&&e.good==='Hydrocarbons'&&insideHollowClearing(e.pos,e.r,hollowClearings.eastLights))"));
+ run(`const relay=laneRoutePort('Shinkaku Station'),rot=V.basis(relay.yaw,relay.pitch,relay.roll);
+ const visible=[],solid=[],frames=[];
+ visitHollowRelay(relay,{mesh:(key,make,pos,size,axes)=>visible.push(make())},rot);
+ berthBodyContact(relay,(mesh)=>{solid.push(mesh);return null});
+ for(const t of [0,5])visitHollowRelay(relay,{mesh:(key,make,pos,size,axes)=>{if(key==='juniper-wire-dish')frames.push(axes)}},rot,t);
+ const hullRay=berthSurface(relay,mountToWorld([51,-7,-160],relay.pos,rot,1),rot[2],210);
+ observeContact(relay,'Landing clearance');const entry=Object.values(p.notebook).find(e=>e.hollowRelay);
+ const parts=[];const viewer=notebookModel(entry,{mesh:(key,make)=>parts.push(make())});viewer.extra();`);
+ assert.ok(run("visible.every(m=>solid.includes(m)&&parts.includes(m))&&dist(frames[0][1],frames[1][1])>.15"));
+ assert.ok(run("hullRay.distance>60&&hullRay.distance<110"));
+ run("delete p.hollowSurvey;spawnLocal(true)");
+ assert.ok(run("!world.some(e=>e.channelLamp)&&dist(laneRoutePort('Shinkaku Station').pos,[-20505,0,2897])>1000"));
+});
+
+test('Juniper Hollow queues the pilot behind Quill, resumes the approach and lets the pilot cancel',()=>{
+ const run=game(true);
+ run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,mission:{source:'story',step:3,index:6,n:0,system:'Tau-29',krellRevision:3}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.hollowFlight,port=krellPort(),q=expeditionShip('quill');
+ const closed=holdHollowBerth(port)&&!r.waiting&&krellObjective()===expeditionShip('kade');
+ r.heard.push('hollowHeading');flight.pos=V.add(port.pos,[2150,0,0]);updateHollowApproach(s);
+ const marked=r.marked&&!r.hailed&&krellObjective()===port;
+ maneuver('dock',port);save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();q=expeditionShip('quill');
+ const approach=flight.auto===port.id&&flight.autoMode==='dock';flight.pos=V.add(port.pos,[1999,0,0]);updateHollowApproach(s);
+ const stationHailed=r.hailed&&r.calls.includes('hollowFirst')&&!r.landing;
+ flight.pos=berthFrame(port).exit.slice();holdHollowBerth(port);const queued=r.waiting;manualFlight();
+ const cancelled=!r.waiting;holdHollowBerth(port);r.heard.push('hollowFirst');updateHollowApproach(s);
+ const firstBerthHeld=!!s.hollowCheckpoint&&!r.landing&&!q.npcPort;
+ r.heard.push('hollowClear');updateHollowApproach(s);
+ q.pos=berthFrame(port).exit.slice();moveHollowTransport(q,s,.05);moveHollowTransport(q,s,.75);
+ const at=q.pos.slice(),age=q.npcPort.age;save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();q=expeditionShip('quill');
+ const restored=q.npcPort.port===port.id&&q.npcPort.age===age&&dist(at,q.pos)<.001&&r.waiting&&!!s.hollowCheckpoint;
+ moveHollowTransport(q,s,120);updateNpcPort(q,120);const berth=r.docked&&q.docked&&q.npcPort.phase==='docked'&&p.mission.step===3;
+ manualFlight();updateHollowApproach(s);const released=p.mission.step===4&&mode==='flight'&&!flight.sequence&&!s.hollowCheckpoint;
+ `);
+ for(const key of ['closed','marked','approach','stationHailed','queued','cancelled','firstBerthHeld','restored','berth','released'])assert.ok(run(key),key);
 });

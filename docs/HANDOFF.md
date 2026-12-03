@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Juniper Hollow
+
+All 631 tests passed on the Cedar Hollow checkpoint. The four Greyhaven-to-Cedar sections are on both branches at `880bc4a`. The [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47217251598) is regenerating the gallery. Verify the deployed receipt, bundle and media before publishing another change to main.
+
+Chapter seven continues from the Drift-29 hole to Juniper Hollow. The source survey now places three commercial relay chains and both Drift-31 passages separately. The station has an animated dish and a physical receiving gallery, also visible in the notebook. All 633 tests passed against the staged Juniper source. Nine new local recordings accompany the 14.5 km arrival. WebGL and Canvas both saw the station hail at 1,980 m and Quill land at 73.85 simulated seconds. Rook landed four seconds later. Canvas restored both ships during Quill’s approach and held Rook at 223 m. The field-reading and photograph branches both persisted after speaking to the operator and reloading. The reference is Sinatar’s original session-two recording at 2h13m–2h17m. Next compare Tobin’s post-launch gate departure, the two intermediate radio ranges and the fleet reveal. The larger parity backlog remains in [TASKS.md](TASKS.md).
+
 ## December 3 · Resumed at Tobin’s shop
 
 The wireframe Pages release completed. All 218 media files and the live bundle matched the published hashes. The Greyhaven convoy was merged with the documentation bot’s updates and pushed to both branches at `e11c8dc`. The [deployment succeeded](https://github.com/infinite8looper/rook-meridian/actions/runs/47207967744). All 219 published media files and the game bundle matched their receipt. The Greyhaven cockpit still shows Quill and the escort. The 360-frame Frostline recording shows Hearth, the crossing and the exit with 12 seconds of game audio. The documentation bot stamped the live captures at `2c3397a`.
