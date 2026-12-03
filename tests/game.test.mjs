@@ -5963,3 +5963,15 @@ test('a pilot who qualifies in space gets the Wager course with the call, includ
  for(const key of ['immediate','finished','migrated'])assert.ok(run(key),key);
  assert.equal(run('itinerary'),'Leeds/Dublin');
 });
+
+test('Greenwater directions from Edinburgh use the fourteen-ring inbound lane and resume the ride',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,system:'Edinburgh',port:null,knownPassages:{}});
+ spawnLocal();enterFlight();plotWagerCourse();arrive('Leeds');const entry=wagerApproachLane();
+ const source=entry.gridRings.length===14&&dist(entry.pos,[-86963,0,31867])<.01;
+ flight.pos=entry.pos.slice();transitStart(entry);updateTransit(.9);const at=flight.pos.slice(),age=transit.age;
+ save();startPilot('classic');const restored=transit.e===wagerApproachLane()&&transit.age===age&&dist(flight.pos,at)<.01;
+ updateTransit(transit.duration+1);const next=wagerApproachLane().laneRoute==='Leeds → gate:New London'&&!p.wagerRide;`);
+ for(const key of ['source','restored','next'])assert.ok(run(key),key);
+});

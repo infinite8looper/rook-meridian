@@ -44,14 +44,22 @@ function canMeetHollis(){return atWager()&&!p.mission&&!waitingForHollis()}
 function plotWagerCourse(){
  const path=dispatchItinerary(p.system,'Dublin');
  if(!path.length){notify('No charted route to Greenwater');return}
- p.wagerCourse=true;p.wagerPath=path;p.wagerLanes={};learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
+ p.wagerCourse=true;p.wagerPath=path;p.wagerLanes={};
+ const leeds=path.indexOf('Leeds');
+ if(p.greyhavenSurvey&&leeds>0&&path[leeds-1]==='Edinburgh'&&path[leeds+1]==='New London'){
+  p.wagerLanes.Leeds={route:0,leg:0,fromEdinburgh:true};
+ }
+ learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
  routeEnd=p.system==='Dublin'?null:'Dublin';const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
  notify('Meet Hollis in the observation lounge of the Battleship Wager.');save();
 }
 function wagerRouteLanes(){
  if(!p.wagerCourse||p.mission||routeEnd&&routeEnd!=='Dublin'||!p.wagerPath?.includes(p.system))return [];
  const viaCapital=p.wagerPath.includes('New London');
- if(p.system==='Leeds'&&viaCapital)return ['Leeds → gate:New London'];
+ if(p.system==='Leeds'&&viaCapital){
+  const outbound='Leeds → gate:New London';
+  return p.wagerLanes?.Leeds?.fromEdinburgh?['gate:Edinburgh → Leeds',outbound]:[outbound];
+ }
  if(p.system==='New London'&&p.wagerPath.includes('Leeds'))return ['gate:Leeds → Waterloo Station','Waterloo Station → gate:Dublin'];
  if(p.system==='Dublin'&&viaCapital)return ['gate:New London → Battleship Blackwater'];
  return [];
@@ -196,11 +204,18 @@ function buildWagerRace(){
 }
 function saveWagerMotion(){
  if(mode!=='flight')return;
+ if(p.wagerCourse&&!p.mission&&transit?.lane&&!transit.formation&&transit.e===wagerApproachLane()){
+  const {e,gate,...motion}=transit;p.wagerRide={system:p.system,entry:escortLaneMarker(e),motion};
+ }else delete p.wagerRide;
  const s=wagerIsRunning()&&wagerRival()?wagerState():step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial:null;
  if(!s)return;
  s.motion={vel:flight.vel.slice(),speed:flight.speed,throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge,roll:flight.roll};
 }
 function restoreWagerMotion(){
+ if(!p.mission&&p.wagerCourse&&p.wagerRide?.system===p.system){
+  const e=resolveEscortLane(p.wagerRide.entry);
+  if(e&&e===wagerApproachLane())transit={...p.wagerRide.motion,e,gate:e.id};
+ }
  const motion=wagerIsRunning()?p.mission.wagerRace.motion:step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial?.motion:null;if(motion){Object.assign(flight,motion,{vel:motion.vel.slice()});flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll)}
 }
 function wagerCrossing(from,to,gate){
