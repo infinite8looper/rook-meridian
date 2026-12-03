@@ -19725,6 +19725,230 @@
     }
   },
   {
+    "key": "Lane control\nWager flight deck to the gallery. Hollis and Rook are clear of the ship. The starting line is out past the spoil bank.",
+    "line": "Wager flight deck to the gallery. Hollis and Rook are clear of the ship. The starting line is out past the spoil bank.",
+    "speaker": "Lane control",
+    "text": "Wager flight deck to the gallery. Hollis and Rook are clear of the ship. The starting line is out past the spoil bank.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Bartender\nMind the glass, please. I still have to serve through that hatch.",
+    "line": "Mind the glass, please. I still have to serve through that hatch.",
+    "speaker": "Bartender",
+    "text": "Mind the glass, please. I still have to serve through that hatch.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Equipment clerk\nThat’s my regulator in the little ship. I know it by the whistle.",
+    "line": "That’s my regulator in the little ship. I know it by the whistle.",
+    "speaker": "Equipment clerk",
+    "text": "That’s my regulator in the little ship. I know it by the whistle.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Freeport survivor\nTwo drinks says the little ship takes the first bend.",
+    "line": "Two drinks says the little ship takes the first bend.",
+    "speaker": "Freeport survivor",
+    "text": "Two drinks says the little ship takes the first bend.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Equipment clerk\nYou still owe me for the last race.",
+    "line": "You still owe me for the last race.",
+    "speaker": "Equipment clerk",
+    "text": "You still owe me for the last race.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Meridian Wire\nWe’re live from the forward gallery. Two ships have left the Wager. Half the shift has come up to watch.",
+    "line": "We’re live from the forward gallery. Two ships have left the Wager. Half the shift has come up to watch.",
+    "speaker": "Meridian Wire",
+    "text": "We’re live from the forward gallery. Two ships have left the Wager. Half the shift has come up to watch.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Equipment clerk\nHere. Write your name on the back of that slip this time.",
+    "line": "Here. Write your name on the back of that slip this time.",
+    "speaker": "Equipment clerk",
+    "text": "Here. Write your name on the back of that slip this time.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Freeport survivor\nGive it here. And leave room for a second round.",
+    "line": "Give it here. And leave room for a second round.",
+    "speaker": "Freeport survivor",
+    "text": "Give it here. And leave room for a second round.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Meridian Wire\nThe line belongs to the starters now. Look for the lamps on the inside of the frame.",
+    "line": "The line belongs to the starters now. Look for the lamps on the inside of the frame.",
+    "speaker": "Meridian Wire",
+    "text": "The line belongs to the starters now. Look for the lamps on the inside of the frame.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Lane control\nHold it, Rook. You broke the line before the signal. Come back alongside Hollis.",
+    "line": "Hold it, Rook. You broke the line before the signal. Come back alongside Hollis.",
+    "speaker": "Lane control",
+    "text": "Hold it, Rook. You broke the line before the signal. Come back alongside Hollis.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nSecond early crossing. Your transponder is off the board. Return to the flight deck.",
+    "line": "Second early crossing. Your transponder is off the board. Return to the flight deck.",
+    "speaker": "Lane control",
+    "text": "Second early crossing. Your transponder is off the board. Return to the flight deck.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Denny Hollis\nStill racing, Rook? You have twenty seconds to bring that ship up beside me.",
+    "line": "Still racing, Rook? You have twenty seconds to bring that ship up beside me.",
+    "speaker": "Denny Hollis",
+    "text": "Still racing, Rook? You have twenty seconds to bring that ship up beside me.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Lane control\nThe starting berth is empty. We’re closing the course. Return to the Wager for another entry.",
+    "line": "The starting berth is empty. We’re closing the course. Return to the Wager for another entry.",
+    "speaker": "Lane control",
+    "text": "The starting berth is empty. We’re closing the course. Return to the Wager for another entry.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nGate time expired. We’ve closed the timing line.",
+    "line": "Gate time expired. We’ve closed the timing line.",
+    "speaker": "Lane control",
+    "text": "Gate time expired. We’ve closed the timing line.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Denny Hollis\nI’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
     "line": "I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.",
     "speaker": "Denny Hollis",

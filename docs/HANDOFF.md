@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 3 · Formation flight from the Wager
+
+New founders’ entries leave the Wager with Hollis alongside. The ship flies nearly six kilometres on Go To while race control and four people in the gallery share nine recorded transmissions. Return to flight hands the pilot the helm. Within 500 metres Hollis peels away to his own slot. Both racers wait for the pilot to acknowledge the first start. The rematch uses the shorter countdown. Older entries and the long circuit retain their starting sequence.
+
+The earned pilot reloaded in formation, at the written start signal and at crossing twelve, then beat Hollis in 72.9 simulation seconds. The nine launch transmissions played to their recorded ends in Chrome. The acknowledgement was reachable at 1440 × 900, 390 × 844 and 844 × 390. The new recordings also cover a missed start, the recall, disqualification and a gate timeout. The first recall sends Rook back to the grid. Gate deadlines use the instant the nose crosses the ring. Two range pilots can close on Rook if he reaches a firing mark ahead of Hollis. A rematch arms the platforms and tests the fighter call separately.
+
+Resume with the first finish, loss, rematch and return to the ship. Compare the camera cuts and radio after each result and the next leg to Bellwether. Human handling and physical-phone balance still need review. Keep the rest of the [task list](TASKS.md) active. [Original finish orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L1890-L2467) · [Race footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12147s)
+
 ## December 3 · Founders’ circuit
 
 New Wager signings default to the surveyed 20.53 km loop. The landing deck also offers the 36.83 km long circuit. Both occupy fixed, separate sites in Greenwater. Existing mid-race saves stay on their course. The original’s 21 physical rings and seven range platforms keep their relative positions around the Wager. Rook and Hollis take separate grid fixes and cross the opening ring again at the finish. The founders’ transponders limit forward speed to 300 m/s. The filmed pilot’s speed indicator reads 297 m/s at cruise. Hollis follows curves derived from the original flight orders and lifts on the eighteenth crossing. His first-lap gun call depends on position at three firing marks.

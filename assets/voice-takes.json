@@ -18268,5 +18268,145 @@
     "text": "Denny kept your glass. There, under the clock. I nearly put it through the wash twice.",
     "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
     "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "64ab9592670e0432d21c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1688966546,
+    "speaker": "Lane control",
+    "text": "Wager flight deck to the gallery. Hollis and Rook are clear of the ship. The starting line is out past the spoil bank.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "5af254ac89eff0d0cba4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1525830828,
+    "speaker": "Lane control",
+    "text": "Hold it, Rook. You broke the line before the signal. Come back alongside Hollis.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "28d4507693a53651a973.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 685002870,
+    "speaker": "Lane control",
+    "text": "Second early crossing. Your transponder is off the board. Return to the flight deck.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "a159de04172d77a7148c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2707021316,
+    "speaker": "Lane control",
+    "text": "The starting berth is empty. We\u2019re closing the course. Return to the Wager for another entry.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "8a4487f8b7a3dd1ad999.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2319747064,
+    "speaker": "Lane control",
+    "text": "Gate time expired. We\u2019ve closed the timing line.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "c0ce49b14c4e3d967028.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3234744753,
+    "speaker": "Bartender",
+    "text": "Mind the glass, please. I still have to serve through that hatch.",
+    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "87d2be2a56a5aae22d80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2278735402,
+    "speaker": "Equipment clerk",
+    "text": "That\u2019s my regulator in the little ship. I know it by the whistle.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "5f4a0c78ba1063abbace.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1598688376,
+    "speaker": "Equipment clerk",
+    "text": "You still owe me for the last race.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "7f1b5eaa039e50fb8253.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2132500138,
+    "speaker": "Equipment clerk",
+    "text": "Here. Write your name on the back of that slip this time.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "0c8b469798928705e51d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 210454167,
+    "speaker": "Freeport survivor",
+    "text": "Two drinks says the little ship takes the first bend.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "fca41847628b5c2b1a9a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4238612551,
+    "speaker": "Freeport survivor",
+    "text": "Give it here. And leave room for a second round.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "c7f0bd8cb89d17ddb4e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3354443148,
+    "speaker": "Meridian Wire",
+    "text": "We\u2019re live from the forward gallery. Two ships have left the Wager. Half the shift has come up to watch.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "1b0d877751307f53125a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 453871479,
+    "speaker": "Meridian Wire",
+    "text": "The line belongs to the starters now. Look for the lamps on the inside of the frame.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "4ec292a153dba397ef4c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1321374369,
+    "speaker": "Denny Hollis",
+    "text": "Still racing, Rook? You have twenty seconds to bring that ship up beside me.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   }
 }

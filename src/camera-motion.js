@@ -65,6 +65,7 @@ function flightBroadcastName(){
  if(depotCameraActive())return 'Kiln wing · torpedo camera';
  if(strikeCameraActive())return 'Kiln flight · demolition camera';
  if(sphereCameraActive())return 'Alpha flight · hypergate coupling';
+ if(wagerDepartureCameraActive())return 'Wager forward gallery · formation flight';
  if(wagerGridCameraActive())return 'Wager race control · starting grid';
  if(rescueCameraActive())return expeditionState().phase==='sacrifice'?'Greyfin · last transmission':'Night Ferry · recovery channel';
  if(kesselCameraActive())return expeditionLeg()==='kesselYard'?'Amber Rest · fitting slips':'Night Ferry · cloak recovery';
@@ -88,7 +89,10 @@ function leaveFlightBroadcast(){
  else if(cordonCameraActive())p.mission.escapeFlight.manualCamera=true;
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
- else if(wagerGridCameraActive())p.mission.wagerRace.manualCamera=true;
+ else if(wagerDepartureCameraActive()||wagerGridCameraActive()){
+  const outbound=wagerDepartureCameraActive();p.mission.wagerRace.manualCamera=true;
+  if(outbound&&getE(flight.auto)?.wagerGrid)manualFlight();
+ }
  else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
@@ -114,6 +118,7 @@ function flightCamera(dt){
  if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);
+ if(wagerDepartureCameraActive())return wagerDepartureCamera(chase);
  if(wagerGridCameraActive())return wagerGridCamera(chase);
  if(rescueCameraActive())return rescueCamera(chase);
  if(kesselCameraActive())return kesselCamera(chase);

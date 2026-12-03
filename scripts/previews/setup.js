@@ -392,6 +392,20 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='wagerDeparture'){
+  mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});
+  p.port=wager;spawnLocal();stationPage('concourse');launch();finishApproach();
+  for(let frame=0;frame<(scene.briefing?6500:500);frame++){
+   updateFlight(1/60);
+   if(mode!=='flight')break;
+  }
+  if(scene.briefing){
+   if(page!=='wagerStart')throw Error('Missing first-heat acknowledgement');
+   paint=renderWagerStart;
+  }else{
+   if(!wagerDepartureCameraActive())throw Error('Missing formation broadcast');
+   paint=()=>{renderWorld(flightCamera(1/60),true);resizeOverlay();updateHUD()};
+  }
  }else if(scene.kind==='race'){
   mission(5,'kind','wagerRace');p.mission.wagerTrack=scene.founders?'founders':'long';const s=wagerState();Object.assign(s,{phase:'lap',passed:15,rivalPassed:15,time:53.4});
   spawnLocal();enterFlight();const gate=wagerGate(15);pointShip(gate.gateAxis);

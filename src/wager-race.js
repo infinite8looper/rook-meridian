@@ -19,6 +19,20 @@ const wagerTalk={
  returnTender:['Bartender','Denny kept your glass. There, under the clock. I nearly put it through the wash twice.'],
  returnRook:['Elias Rook','You kept that other place on the grid for me?'],
  returnHollis:['Denny Hollis','I told the starters to leave it open. Same bargain, Rook. You cross the line ahead of me and we talk about Rowan.'],
+ outbound:['Lane control','Wager flight deck to the gallery. Hollis and Rook are clear of the ship. The starting line is out past the spoil bank.'],
+ window:['Bartender','Mind the glass, please. I still have to serve through that hatch.'],
+ wrench:['Equipment clerk','That’s my regulator in the little ship. I know it by the whistle.'],
+ bet:['Freeport survivor','Two drinks says the little ship takes the first bend.'],
+ price:['Equipment clerk','You still owe me for the last race.'],
+ wire:['Meridian Wire','We’re live from the forward gallery. Two ships have left the Wager. Half the shift has come up to watch.'],
+ book:['Equipment clerk','Here. Write your name on the back of that slip this time.'],
+ tab:['Freeport survivor','Give it here. And leave room for a second round.'],
+ marks:['Meridian Wire','The line belongs to the starters now. Look for the lamps on the inside of the frame.'],
+ early:['Lane control','Hold it, Rook. You broke the line before the signal. Come back alongside Hollis.'],
+ recalled:['Lane control','Second early crossing. Your transponder is off the board. Return to the flight deck.'],
+ distant:['Denny Hollis','Still racing, Rook? You have twenty seconds to bring that ship up beside me.'],
+ absent:['Lane control','The starting berth is empty. We’re closing the course. Return to the Wager for another entry.'],
+ expired:['Lane control','Gate time expired. We’ve closed the timing line.'],
  grid:['Denny Hollis','I’m holding short of the first gate. Bring your nose up beside mine on the grid. I want you to see the lamps from here.'],
  atGrid:['Elias Rook','I can see the first three gates. That fourth one looks like it’s down in the slag. You built this out of a freight line?'],
  rules:['Lane control','Both transponders received. One lap. Pass each gate in order. No weapons, no contact. We score the nose of the ship at the final gate.'],
@@ -144,6 +158,7 @@ function showWagerRoom(){
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function wagerRoomAction(action){
+ if(action==='start'){acceptWagerStart();return}
  if(action==='long'||action==='founders'){
   if(atWager()&&lastPortTab==='concourse'&&wagerIsRunning()&&wagerState().phase==='grid'){
    p.wagerHomeTrack=p.mission.wagerTrack=action;stationPage('concourse');save();
@@ -240,8 +255,37 @@ function wagerGate(i){
 }
 function wagerRival(){return world.find(e=>e.wagerRival)}
 function wagerIsRunning(){return step()?.kind==='wagerRace'&&p.mission.system===p.system}
+function surveyedWagerStart(){return wagerIsRunning()&&foundersRace()&&p.mission.wagerRevision>=3}
+function hollisGrid(){return wagerSurveyPosition([-10908,0,-11488])}
+function wagerDeparture(){
+ if(!surveyedWagerStart()||wagerState().phase!=='grid')return;
+ const s=wagerState(),h=wagerRival();
+ if(!h||s.gallery)return;
+ s.gallery={calls:['outbound','window','wrench','bet','price','wire','book','tab','marks'],heard:[]};
+ s.previous=flight.pos.slice();s.gridAway=0;
+ h.pos=wagerSurveyPosition([-5052,0,-12584]);h.vel=flight.vel.slice();h.yaw=flight.yaw;h.pitch=flight.pitch;
+ maneuver('goto',wagerObjective());
+}
+function flyWagerFormation(h,s,dt){
+ const grid=hollisGrid();
+ if(dist(flight.pos,grid)<500)s.detached=true;
+ if(s.detached)steerPatrol(h,grid,Math.min(300,Math.max(10,dist(h.pos,grid))),dt);
+ else followWingSlot(h,dt,[30,15,-30]);
+}
+function wagerDepartureCameraActive(){
+ const s=p?.mission?.wagerRace;
+ return surveyedWagerStart()&&s?.phase==='grid'&&!!s.gallery&&!s.manualCamera&&!s.falseStarts;
+}
+function wagerDepartureCamera(chase){
+ const s=wagerState(),h=wagerRival(),b=flight.direction,mid=V.mix(flight.pos,h.pos,.42);
+ const wingView=lookAt(mountToWorld([53,14,68],mid,b,1),mid,.71);
+ const ring=wagerGate(0),ringFrame=V.basis(ring.yaw,ring.pitch,ring.roll);
+ const gridView=lookAt(mountToWorld([86,28,95],ring.pos,ringFrame,1),mid,.72);
+ const near=1-smoothStep(clamp((dist(flight.pos,wagerGrid())-300)/800,0,1));
+ return blendCamera(chase,blendCamera(wingView,gridView,near),smoothStep(clamp(s.time/2,0,1)));
+}
 function wagerObjective(){
- const s=wagerState();return s.phase==='lap'?wagerGate(s.passed):s.phase==='won'?laneRoutePort('Battleship Wager'):world.find(e=>e.wagerGrid);
+ const s=wagerState();return s.phase==='lap'?wagerGate(s.passed):s.phase==='won'||s.phase==='retry'&&s.attempt>2?laneRoutePort('Battleship Wager'):world.find(e=>e.wagerGrid);
 }
 function selectWager(){const e=wagerObjective();if(e)focusId=objectiveId=e.id}
 function layWagerCourse(){
@@ -294,18 +338,34 @@ function buildWagerRace(){
   s.previous=flight.pos.slice();s.rivalPos=V.add(flight.pos,V.mul(b[0],42));s.rivalYaw=gate.yaw;s.rivalPitch=gate.pitch;
   delete p.mission.legacyRaceGates;
  }
- const loc=s.rivalPos||(foundersRace()?wagerSurveyPosition([-10908,0,-11488]):V.add(grid,[34,0,4]));
- add('racer','Denny Hollis',loc.slice(),{mission:true,wagerRival:true,model:40,hullIndex:U.ships.findIndex(ship=>ship.model===40),scale:2.6,r:8,yaw:s.rivalYaw||0,pitch:s.rivalPitch||0,health:240,shield:100});
- if(s.phase==='grid'&&!s.heard.includes('grid')){s.heard.push('grid');wagerSay('grid')}
+ const loc=s.rivalPos||(foundersRace()?hollisGrid():V.add(grid,[34,0,4]));
+ add('racer','Denny Hollis',loc.slice(),{mission:true,wagerRival:true,model:40,hullIndex:U.ships.findIndex(ship=>ship.model===40),scale:2.6,r:8,yaw:s.rivalYaw||0,pitch:s.rivalPitch||0,roll:s.rivalRoll||0,vel:s.rivalVel?.slice()||[0,0,0],health:240,shield:100});
+ if(s.phase==='grid'&&!surveyedWagerStart()&&!s.heard.includes('grid')){s.heard.push('grid');wagerSay('grid')}
  return wagerObjective()||mark;
+}
+function snapshotWagerWing(){
+ const wing=p.mission?.wagerRace?.rangeWing;
+ if(wing)for(const e of world)if(e.wagerWing&&wing[e.wagerWing]){
+  const slot=wing[e.wagerWing];
+  if(e.dead||e.docked)slot.gone=true;
+  else{
+   slot.ship=combatShipSnapshot(e);
+   if(e.npcPort)slot.berth=JSON.parse(JSON.stringify(e.npcPort));
+  }
+ }
 }
 function saveWagerMotion(){
  if(mode!=='flight')return;
+ snapshotWagerWing();
  if(p.wagerCourse&&!p.mission&&transit?.lane&&!transit.formation&&transit.e===wagerApproachLane()){
   const {e,gate,...motion}=transit;p.wagerRide={system:p.system,entry:escortLaneMarker(e),motion};
  }else delete p.wagerRide;
  const s=wagerIsRunning()&&wagerRival()?wagerState():step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial:null;
  if(!s)return;
+ if(s.gallery){
+  const h=wagerRival();s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;s.rivalRoll=h.roll;
+  if(s.phase==='grid')s.gridPilot=!!getE(flight.auto)?.wagerGrid;
+ }
  s.motion={vel:flight.vel.slice(),speed:flight.speed,throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge,roll:flight.roll};
 }
 function restoreWagerMotion(){
@@ -313,7 +373,9 @@ function restoreWagerMotion(){
   const e=resolveEscortLane(p.wagerRide.entry);
   if(e&&e===wagerApproachLane())transit={...p.wagerRide.motion,e,gate:e.id};
  }
+ if(surveyedWagerStart()&&wagerState().phase==='grid'&&wagerState().gridPilot)maneuver('goto',wagerObjective());
  const motion=wagerIsRunning()?p.mission.wagerRace.motion:step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial?.motion:null;if(motion){Object.assign(flight,motion,{vel:motion.vel.slice()});flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll)}
+ if(surveyedWagerStart()&&wagerState().phase==='clearance')showWagerStart();
 }
 function wagerCrossing(from,to,gate){
  const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
@@ -325,16 +387,63 @@ function wagerCrossing(from,to,gate){
 function wagerClaim(key){const s=wagerState();if(!s.heard.includes(key)){s.heard.push(key);wagerSay(key)}}
 function stageWagerGrid(){
  const s=wagerState(),grid=wagerGrid(),dir=V.unit(V.sub(wagerPoint(0),grid)),h=wagerRival();
- s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;delete s.manualCamera;delete s.rivalArc;
+ const show=surveyedWagerStart(),returning=s.phase==='retry';
+ flight.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera(chaseCam(0)):null;
+ s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;if(!show)delete s.manualCamera;delete s.rivalArc;
+ if(returning){delete s.falseStarts;delete s.failure}
+ s.gridAway=0;
  flight.auto=null;flight.throttle=0;flight.cruise=false;flight.charge=0;flight.vel=[0,0,0];flight.speed=0;
- h.pos=foundersRace()?wagerSurveyPosition([-10908,0,-11488]):V.add(grid,[36,0,0]);h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
+ h.pos=foundersRace()?hollisGrid():V.add(grid,[36,0,0]);h.vel=[0,0,0];h.roll=0;h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
  wagerClaim(s.attempt===1?'atGrid':'again');save();
 }
+function renderWagerStart(){
+ const center=V.mix(flight.pos,wagerRival().pos,.5),eye=mountToWorld([8,22,-98],center,flight.direction,1);
+ renderWorld(lookAt(eye,V.mix(center,wagerPoint(0),.53),.84),true);resizeOverlay();
+}
+function showWagerStart(){
+ releaseInputs();renderWagerStart();
+ mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise and fly through each lit frame. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ ensurePadFocus();
+}
+function acceptWagerStart(){
+ if(page!=='wagerStart'||!surveyedWagerStart()||wagerState().phase!=='clearance')return;
+ enterFlight(true,true);startWagerLap(wagerState());
+}
+function startWagerLap(s){
+ s.phase='lap';s.time=0;s.gateStart=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save();
+}
+function wagerStartViolation(s,key){
+ s.failure=key;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+ if(s.gallery)s.gallery.calls=[];
+ if(radio?.orderBook===s.gallery){AudioDeck.stopVoice();radio=null}
+ if(key==='early'){
+  s.falseStarts=1;s.phase='grid';s.time=0;s.gridAway=0;s.manualCamera=true;
+ }else {s.phase='retry';s.time=0;s.attempt=3}
+ wagerSay(key);selectWager();notify(wagerOrders().join(' · '),5500);save();
+}
+function checkWagerStart(s,dt){
+ const from=s.previous||flight.pos;s.previous=flight.pos.slice();
+ if(!(s.phase==='grid'&&s.falseStarts)&&wagerCrossing(from,flight.pos,wagerGate(0))!=null){
+  wagerStartViolation(s,s.falseStarts?'recalled':'early');return true;
+ }
+ if(s.phase==='grid'){
+  const before=s.gridAway||0;s.gridAway=dist(flight.pos,wagerGrid())>50?before+dt:0;
+  if(s.gridAway>=65){wagerStartViolation(s,'absent');return true}
+  if(before<45&&s.gridAway>=45){if(radio?.orderBook===s.gallery){AudioDeck.stopVoice();radio=null}wagerSay('distant');notify('Twenty seconds to report to the starting grid',5000)}
+ }
+ return false;
+}
+function holdWagerBerth(){
+ if(!surveyedWagerStart()||!['grid','countdown','clearance','lap'].includes(wagerState().phase))return false;
+ flight.auto=null;flight.autoMode=null;notify('Race control has closed docking until the heat ends.');return true;
+}
 function wagerWeaponDischarge(){interruptBoardTrial('Weapons discharge');if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true)}
-function wagerLose(foul=false){
+function wagerLose(foul=false,expired=false){
  const s=wagerState();if(s.phase!=='lap')return;
  s.phase='retry';s.time=0;s.attempt++;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
- wagerSay(foul?'foul':'lose');notify(s.attempt>2?'Second loss · return to the Wager to restart the event.':'Hollis offers a rematch · return to the grid.',5000);
+ if(expired)s.failure='expired';
+ wagerSay(expired?'expired':foul?'foul':'lose');notify((expired?'Gate time expired · ':'')+(s.attempt>2?'Second loss · return to the Wager to restart the event.':'Hollis offers a rematch · return to the grid.'),5000);
  selectWager();save();
 }
 function foundersSpline(leg,start,end,t){
@@ -388,15 +497,29 @@ function updateWagerRace(dt){
  s.time+=dt;
  if(s.phase==='grid'||s.phase==='retry'){
   if(s.phase==='retry'&&s.attempt>2){focusId=objectiveId=laneRoutePort('Battleship Wager').id;return}
+  if(surveyedWagerStart()&&s.phase==='grid'){
+   if(checkWagerStart(s,dt))return;
+   if(s.gallery){
+    flyWagerFormation(h,s,dt);playFlightOrders(s.gallery,wagerTalk,{outbound:6,window:4,wrench:4,bet:3,price:3,wire:6,book:4,tab:3,marks:5});
+    if(s.gallery.calls.length||dist(h.pos,hollisGrid())>8)return;
+   }
+  }
   if(dist(flight.pos,grid)<85&&s.time>1)stageWagerGrid();return;
  }
  if(s.phase==='countdown'){
+  const show=surveyedWagerStart(),previousTime=s.time-dt;
+  if(!show||previousTime<3){
   const dir=V.unit(V.sub(wagerPoint(0),grid)),q=smoothStep(clamp(s.time/3,0,1));flight.pos=V.mix(s.startPos,foundersRace()?wagerSurveyPosition([-10880,0,-11443]):V.add(grid,[-25,0,0]),q);flight.vel=[0,0,0];flight.speed=0;flight.cruise=false;flight.charge=0;
   flight.yaw=s.gridYaw+normAngle(Math.atan2(dir[0],dir[2])-s.gridYaw)*q;flight.pitch=s.gridPitch+(Math.asin(dir[1])-s.gridPitch)*q;flight.roll=s.gridRoll*(1-q);flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
-  const first=s.attempt===1,go=first?33:10;
-  if(first&&s.time>=7&&s.time<16)wagerClaim('rules');if(first&&s.time>=16&&s.time<go-7.2)wagerClaim('answer');
-  for(const [k,n] of [['three',3],['two',2],['one',1]])if(s.time>=go-2.4*n&&s.time<go-2.4*(n-1))wagerClaim(k);
-  if(s.time>=go){s.phase='lap';s.time=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save()}return;
+  }
+  if(show&&checkWagerStart(s,dt))return;
+  const first=s.attempt===1&&!s.falseStarts,go=first?33:show?15:10,beat=show?3:2.4;
+  if(first&&s.time>=7&&s.time<16)wagerClaim('rules');if(first&&s.time>=16&&s.time<go-3*beat)wagerClaim('answer');
+  for(const [k,n] of [['three',3],['two',2],['one',1]])if(s.time>=go-beat*n&&s.time<go-beat*(n-1))wagerClaim(k);
+  if(s.time>=go){
+   if(show&&s.attempt===1){s.phase='clearance';save();showWagerStart()}
+   else startWagerLap(s);
+  }return;
  }
  if(s.phase==='won'){
   if(s.time>=5)wagerClaim('promise');if(s.time>=13){progressStage();save()}return;
@@ -404,11 +527,12 @@ function updateWagerRace(dt){
  if(s.phase!=='lap')return;
  const relativeBefore=V.sub(s.previous||flight.pos,h.pos);flyWagerRival(h,s,dt);
  const gate=wagerGate(s.passed),from=s.previous||flight.pos,fraction=gate&&wagerCrossing(from,flight.pos,gate);s.previous=flight.pos.slice();
+ if(surveyedWagerStart()&&s.time-dt+(fraction??1)*dt-(s.gateStart||0)>30){wagerLose(false,true);return}
  if(gate&&fraction==null&&s.missed!==s.passed&&V.dot(V.sub(from,gate.pos),gate.gateAxis)<0&&V.dot(V.sub(flight.pos,gate.pos),gate.gateAxis)>=0){
   s.missed=s.passed;notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
  }
  if(fraction!=null){
-  s.passed++;delete s.missed;sound('scan');
+  s.passed++;s.gateStart=s.time-dt+fraction*dt;delete s.missed;sound('scan');
   if(s.passed===wagerGateCount&&(s.rivalFinish==null||s.time-dt+fraction*dt<=s.rivalFinish)){
    s.phase='won';s.finish=s.time-dt+fraction*dt;s.time=0;flight.auto=null;p.hollisTime=s.finish;wagerClaim('win');selectWager();save();return;
   }
@@ -422,6 +546,10 @@ function updateWagerRace(dt){
  if(s.rivalFinish!=null||segmentGap(relativeBefore,V.sub(flight.pos,h.pos),[0,0,0])<8)wagerLose(s.rivalFinish==null);
 }
 function updateFoundersBatteries(s,h){
+ if(surveyedWagerStart()&&s.attempt>1&&!s.rematchWingDecided){
+  if(s.passed>=13){s.rematchWingDecided=true;callWagerWing(s,13)}
+  else if(s.rivalPassed>=13||dist(h.pos,wagerGate(12).pos)<300)s.rematchWingDecided=true;
+ }
  if(s.rangeLive)return;
  if(s.attempt>1){
   if(s.passed<11&&s.rivalPassed<11)return;
@@ -431,12 +559,51 @@ function updateFoundersBatteries(s,h){
   const checks=s.rangeChecks??={};
   for(const passage of [16,18,20]){
    if(checks[passage])continue;
-   if(s.passed>=passage){s.rangeLive=true;break}
+   if(s.passed>=passage){s.rangeLive=true;if(surveyedWagerStart())callWagerWing(s,passage);break}
    if(s.rivalPassed>=passage||dist(h.pos,wagerGate(passage-1).pos)<300)checks[passage]=true;
   }
   if(!s.rangeLive)return;
  }
  s.rangeLive=true;wagerClaim('guns');save();
+}
+function callWagerWing(s,mark){
+ const far=mark===20,anchor=wagerSurveyPosition(far?[-8632,300,-12570]:[-12425,300,-13300]);
+ const wing=s.rangeWing??={};
+ for(let i=0;i<2;i++){
+  const key=s.attempt+'-'+i;
+  wing[key]??={heat:s.attempt,slot:i,pos:V.add(anchor,[i*65,0,i*45]),yaw:far?-Math.PI/2:Math.PI/2};
+ }
+ restoreWagerWing();save();
+}
+function restoreWagerWing(){
+ const wing=p.mission?.wagerRace?.rangeWing;
+ if(!wing||p.system!=='Dublin')return;
+ for(const [key,slot] of Object.entries(wing)){
+  if(slot.gone||world.some(e=>e.wagerWing===key))continue;
+  const e=makeEnemy(slot.pos.slice(),true,slot.slot,{enemyName:'Wager range flight '+(slot.slot+1),model:28});
+  Object.assign(e,{wagerWing:key,passSlot:slot.slot,yaw:slot.yaw},slot.ship);
+  if(slot.berth)e.npcPort={...slot.berth,port:laneRoutePort('Battleship Wager').id,ticket:++portQueueTicket};
+ }
+}
+function wagerWingHostile(e){
+ const s=p.mission?.wagerRace;
+ return !e.dead&&!e.docked&&wagerIsRunning()&&s.phase==='lap'&&s.rangeWing?.[e.wagerWing]?.heat===s.attempt;
+}
+function flyWagerWing(e,dt){
+ if(e.docked)return;
+ if(!wagerWingHostile(e)){
+  if(updateNpcPort(e,dt))return;
+  const port=laneRoutePort('Battleship Wager'),mouth=berthFrame(port).mouth;
+  if(dist(e.pos,mouth)>640)steerPatrol(e,mouth,300,dt);
+  else queueNpcBerth(e,port,true);
+  return;
+ }
+ const offset=V.mul(flight.direction[0],e.passSlot?48:-48);
+ const intercept=V.add(V.add(flight.pos,V.mul(flight.vel,1.2)),offset);
+ if(dist(e.pos,flight.pos)>750){steerPatrol(e,intercept,340,dt);return}
+ prepareNpc(e);e.fire-=dt;e.slow=Math.max(0,e.slow-dt);
+ flyCombatPass(e,flight.pos,dt,e.passSlot);
+ updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);fireCombatSalvo(e,flight.pos,null,dt);
 }
 function wagerRangeHot(platform){
  const race=p?.mission?.wagerRace;
@@ -455,13 +622,15 @@ function wagerGridCameraActive(){
 function wagerGridCamera(chase){
  const s=wagerState(),grid=wagerGrid(),sweep=clamp(s.time/23,0,1),target=V.mix(flight.pos,wagerRival().pos,.55);
  const eye=V.add(grid,[90-185*sweep,18+12*Math.sin(sweep*Math.PI),-69-30*Math.sin(sweep*Math.PI)]);
- const mix=smoothStep(clamp(s.time/2,0,1))*smoothStep(clamp((23-s.time)/2,0,1));
- return blendCamera(chase,lookAt(eye,target,.90),mix);
+ const shot=blendCamera(flight.gridCameraEntry||chase,lookAt(eye,target,.90),smoothStep(clamp(s.time/2,0,1)));
+ return blendCamera(chase,shot,smoothStep(clamp((23-s.time)/2,0,1)));
 }
 function wagerOrders(){
  const s=wagerState();
- if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),s.missed===s.passed?'Return to the approach side of the lit frame.':s.time.toFixed(1)+' s · cruise through the lit frame'];
- if(s.phase==='countdown')return ['Hold on the grid',s.time>=(s.attempt===1?25.8:2.8)?String(Math.max(1,Math.ceil(((s.attempt===1?33:10)-s.time)/2.4))):'Race control has the channel'];
+ if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?'Return to the approach side of the lit frame.':s.time.toFixed(1)+' s · cruise through the lit frame')+(surveyedWagerStart()?' · '+Math.max(0,Math.ceil(30-s.time+(s.gateStart||0)))+' s to gate':'')];
+ if(s.phase==='countdown'){const go=s.attempt===1&&!s.falseStarts?33:surveyedWagerStart()?15:10,beat=surveyedWagerStart()?3:2.4;return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
+ if(s.phase==='grid'&&s.falseStarts)return ['False start · return to the grid','A second early crossing disqualifies your ship.'];
+ if(s.phase==='grid'&&s.gallery)return ['Form up with Hollis',s.detached?'Hold at the starting grid.':'Follow the marked approach to the starting grid.'];
  if(s.phase==='retry')return s.attempt>2?['Return to the Wager','Dock to restart the event from the landing deck.']:['Hollis offers a rematch','Return to the starting grid.'];
  if(s.phase==='won')return ['Rook wins · '+s.finish.toFixed(1)+' s','Return to the Wager for the promised information.'];
  return ['Meet Hollis at the grid','Fly alongside his ship.'];
