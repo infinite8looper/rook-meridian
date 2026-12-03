@@ -62,7 +62,7 @@ function drawContact(e,r,camera,t){
  if(e.bellCharge){
   if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}return;
  }
- if(e.bellStation){visitBellHardware(e,r,rot);return}
+ if(e.bellStation){visitBellHardware(e,r,rot);bellApronLights(e,r,rot,t);return}
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
   const active=e.trialGate!==undefined?e.id===objectiveId:wagerIsRunning()&&wagerState().phase==='lap'&&e.id===objectiveId;
   if(range<8500||active){

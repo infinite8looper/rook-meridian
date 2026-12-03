@@ -1599,14 +1599,22 @@
       box(m,[x,.370,1.07],[.12,.018,.073],dark);
       for(let j=0;j<4;j++)box(m,[x-.035+j*.023,.382,1.08],[.012,.008,.015],j===3?amber:titanium,j===3?.4:0);
     }
-    for(const x of [.45,.65,.85])for(const z of [1.035,1.35])
-      box(m,[x,.43,z],[.017,.20,.017],titanium);
+    for(const x of [.45,.65,.85])for(const z of [1.035,1.35]){
+      // Flanged steel mullions leave the apron visible between the window seals.
+      box(m,[x,.43,z],[.0034,.20,.012],steel);
+      for(const face of [-1,1]){
+        const lip=z+face*.006;
+        box(m,[x,.43,lip],[.011,.20,.0028],titanium);
+        for(const y of [.37,.395,.45,.505])box(m,[x,y,lip+face*.0017],[.004,.003,.0015],charcoal);
+      }
+      box(m,[x,.387,z],[.014,.008,.015],oxide);
+    }
     for(const x of [.45,.85])box(m,[x,.36,1.19],[.02,.055,.34],oxide);
     box(m,[.65,.36,1.35],[.41,.055,.021],oxide);
     for(const sign of [-1,1]){
       tube(m,[sign*.48,-.18,1.74],[sign*.55,.11,1.74],.018,.014,steel,8);
       box(m,[sign*.55,.113,1.74],[.054,.022,.052],charcoal);
-      box(m,[sign*.55,.135,1.74],[.031,.025,.030],sign<0?'#ff9257':ice,.75);
+      box(m,[sign*.55,.135,1.74],[.031,.025,.030],'#65797b',.18);
     }
     tube(m,[.30,.14,.86],[.67,.32,1.19],.07,.06,steel,8);
     tube(m,[0,.69,-.5],[0,1.32,-.5],.15,.12,oxide,10);

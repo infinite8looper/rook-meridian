@@ -61,7 +61,8 @@
 - [x] Fly the outside turn after a first loss, follow Hollis back to the grid and restore either leg from a save. Play the gallery exchange, shorter second start and final refusal. Restore the signed flight deck after a second loss.
 - [x] Restore the private payout, chart handoff, gunboat warning and invitation to race again. Preserve the pilot’s four physical fixes in the notebook.
 - [x] Restore the surveyed mine approach beside the expanded ore lane, including the three damaged structures, 150 m navigation fix, 6 km hail, four mine defenders and radio-triggered battle.
-- [ ] Restore the surviving mine watch’s regroup, hold and individual landings, then compare the Quill meeting and convoy departure with the playthrough.
+- [x] Restore the surviving mine watch’s regroup, hold and individual landings. Follow the returning pilots from the cockpit and weighhouse, reload during approach and verify each outcome in Pike’s shift roll.
+- [ ] Compare the private meeting with Quill and the full convoy departure with the playthrough. Check the return of flight controls, launch order and radio exchanges.
 - [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Give returning pilots a repeatable event on Hollis’s grid after the campaign leaves Greenwater.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.

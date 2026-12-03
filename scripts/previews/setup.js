@@ -387,12 +387,34 @@ async function preparePreview(scene){
   if(lastPortTab!=='wagerWindow-finish')throw Error('No view of finish');
   paint=()=>renderWagerWindow(0);
  }else if(scene.kind==='approach'){
+  if(scene.port==='Bellwether Mine'){mission(5,'bellRoom','mine');p.mission.wagerRevision=4;p.bellSurvey=true}
   p.system=scene.system||'Dublin';p.ship=U.ships.findIndex(h=>h.model===45);p.port=null;if(p.system==='California'){p.copperSurvey=1;p.borderSurvey=1}spawnLocal();enterFlight();
   const port=laneRoutePort(scene.port||wager),b=berthFrame(port);flight.pos=mountToWorld([-45,11,109],b.mouth,b.basis,1);
   pointShip(lookAt(flight.pos,b.mouth).basis[2]);flight.view='chase';flight.vel=[0,0,0];focusId=port.id;updateHUD();
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='bellBerth'){
+  mission(5,'bellFlight',scene.freighter?'convoy':'station');p.mission.wagerRevision=4;p.bellSurvey=true;
+  if(scene.freighter){p.port='Bellwether Mine';p.quillAgreed=true;spawnLocal()}
+  else{
+   p.port=null;spawnLocal();enterFlight();flight.pos=V.add(bellPosition,[0,0,5800]);updateBell(.1);
+   setBellPhase('battle');bellState().weaponsFree=true;for(const e of bellFoes())hurt(e,1e5);
+   updateBell(.1);updateBell(2.1);dockAt(bellPort());
+  }
+  showBellWindow('berth');
+  let seen=false;
+  for(let i=0;i<16000&&!seen;i++){
+   updatePortDeparture(1/120);
+   if(scene.freighter){
+    const e=bellShip('quill'),d=e.npcPort;
+    seen=d?.phase==='launch'&&d.age>d.launchDelay+(d.duration-d.launchDelay)*.66;
+   }else{
+    seen=world.some(e=>e.mineWatchSlot!=null&&e.npcPort?.phase==='approach'&&dist(e.pos,berthFrame(bellPort()).mouth)<48);
+   }
+  }
+  if(!seen)throw Error('No ship on the freight apron');
+  paint=renderBellWindow;
  }else if(scene.kind==='bellSurvey'){
   mission(5,'bellFlight','station');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;spawnLocal();enterFlight();
   if(scene.battle){

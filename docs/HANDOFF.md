@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 3 · Bellwether’s watch comes home
+
+Three seconds after the last attacker falls, the surviving watch pilots receive their return order. They regroup one kilometre off Bellwether, hold for twenty seconds and land individually through the working freight doors. Damage, losses and the berth queue survive a reload. Quill uses the same berth. The weighhouse lookout follows arriving fighters and the departing transport. Its apron lamps signal green for arrivals and blue for departures. [Original regroup and landing orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L2905-L2933)
+
+Pike’s shift roll appears in the Bellwether notebook entry beside the interactive station model. It records all four watch pilots, their trades and who made it home. In Chrome, four surviving pilots landed in about 76 seconds from the weighhouse and 77 seconds from the cockpit. Reloading during the hold and final approach preserved their positions and queue. A separate flight lost Tavi Moss. Bea North, Ivo Page and Lena Vey landed in 67 seconds and appeared as back aboard on the shift roll. The README’s watch landing, pressure lock and freight launch are captured from the running game on deployment.
+
+**Resume inside Bellwether with Quill.** Compare the private meeting and convoy departure with the original playthrough. Check how the ground scene passes control back to the pilot, which ships actually leave and which characters speak on departure. The next campaign and human flight checks are in [the tracker](TASKS.md).
+
 ## December 3 · The mine watch at Bellwether
 
 Hollis’s chart now offers two itineraries to one mine. The surveyed fix lies 5.84 km from the Wager. Passing within 150 m changes the order to Bellwether and hands an engaged Go To over to the station. Three damaged coils have their own orientation, open fractures and collision meshes. The longer itinerary keeps the five forward crossings and offshore channel light. The watch answers a direct flight at 6 km on either itinerary. A pilot already underway on an older chart keeps the original coordinates. [Original flight and engagement](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12410s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L2557-L2618) · [Three damaged structures](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR05/br05.ini#L1015-L1038)

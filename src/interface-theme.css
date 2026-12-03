@@ -365,3 +365,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .tobin-inspection .vlabel{display:none}
 .tobin-inspection .viewCmd{top:22%;bottom:auto;right:3%}
 .tobin-inspection .hearth-dialogue,.tobin-inspection .hearth-top{pointer-events:auto}
+
+.mine-watch-roll{margin:.8rem 0;padding:.65rem .85rem;border:1px solid #47606a;border-radius:4px}
+.mine-watch-roll summary{cursor:pointer;color:#b5d8dd}
+.mine-watch-roll dt{font-weight:650;margin-top:.7rem}
+.mine-watch-roll dd{margin:.2rem 0;color:#b6c7cf}

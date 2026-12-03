@@ -345,7 +345,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
  if(s.kind==='dock'&&s.port.lanternMine&&step()?.refugeRoom==='lantern'&&p.mission.outlaw?.ice)p.mission.outlaw.ice.homeAge+=dt;
- for(const e of world)if(!e.dead){if(e.paleRepairRole&&!e.retaliating){moveRepairTraffic(e,dt);continue}
+ updateMineWatch(dt);
+ for(const e of world)if(!e.dead&&e.mineWatchSlot==null){if(e.paleRepairRole&&!e.retaliating){moveRepairTraffic(e,dt);continue}
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}

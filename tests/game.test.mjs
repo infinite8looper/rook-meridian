@@ -3562,6 +3562,35 @@ test('the ore survey fix hands Go To to the mine and combat waits for the record
  assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&guarded&&released&&lost&&persisted&&retry"));
 });
 
+test('the surviving mine watch regroups, holds for twenty seconds and takes separate berths across reloads',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,bellSurvey:true,mission:{source:'story',index:5,step:3,wagerRevision:4,n:0,system:'Dublin'}});
+  const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  spawnLocal();enterFlight();flight.pos=V.add(bellPosition,[0,0,5900]);updateBell(.1);
+  bellState().weaponsFree=true;setBellPhase('battle');hurt(bellShip('mine1'),1e5);
+  for(const e of bellFoes())hurt(e,1e5);updateBell(.1);updateBell(2.1);
+  const w=()=>p.mission.mineWatch,crew=()=>world.filter(e=>e.mineWatchSlot!=null&&!e.dead&&!e.docked);
+  const started=w().phase==='orders'&&crew().length===3&&crew().every(isFriendly)&&isFriendly(bellPort());
+  const tick=()=>{worldClock+=.05;updateMineWatch(.05)};
+  for(let i=0;i<58;i++)tick();const order=w().phase==='orders';
+  for(let i=0;i<1800&&w().phase!=='hold';i++)tick();
+  const slots=crew().map(e=>Math.round(dist(e.pos,bellPosition))),assembled=w().phase==='hold'&&slots.every(n=>n>=990&&n<1040);
+  for(let i=0;i<118;i++)tick();const before=w().age;save();startPilot('classic');
+  const wait=w().phase==='hold'&&w().age===before;
+  for(let i=0;i<270;i++)tick();const held=w().phase==='hold'&&crew().every(e=>!e.npcPort);
+  for(let i=0;i<450&&crew().every(e=>e.npcPort?.phase!=='approach');i++)tick();
+  const list=()=>crew().map(e=>[e.mineWatchSlot,e.npcPort?.phase,e.npcPort?.age,e.pos.slice()]).sort((a,b)=>a[0]-b[0]);
+  const approach=list();save();startPilot('classic');
+  const resumed=JSON.stringify(approach)===JSON.stringify(list());
+  let occupied=0;
+  for(let i=0;i<9000&&w().phase!=='landed';i++){tick();occupied=Math.max(occupied,crew().filter(e=>e.npcPort?.phase==='approach').length)}
+  const landed=w().phase==='landed'&&w().members.every(m=>m.landed)&&!crew().length;
+  save();startPilot('classic');const absent=crew().length===0;
+  mountViewer=()=>{};notebookGroup='station';notebookChoice=hollisChartKey;openPage('notebook');
+  const names=ui.innerHTML.includes('Bea North · Lost at Bellwether')&&ui.innerHTML.includes('Tavi Moss · Back aboard');`);
+ for(const check of ['started','order','assembled','wait','held','resumed','occupied===1','landed','absent','names'])assert.ok(run(check),check);
+});
+
 test('Krell keeps a deferred berth open and remembers the three homecoming visits across saves',()=>{
  const run=game(true);
  run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);

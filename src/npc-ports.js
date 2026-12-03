@@ -15,13 +15,13 @@ function clearPortRequest(){
 }
 function updatePortDeparture(dt){
  const request=flight.portRequest?.kind==='launch'?flight.portRequest:null;
- const mine=p.port==='Bellwether Mine'&&(bellLeg()==='convoy'||lastPortTab.startsWith('bellWindow-'));
+ const mine=p.port==='Bellwether Mine'&&(bellLeg()==='convoy'||p.mission?.mineWatch&&p.mission.mineWatch.phase!=='landed'||lastPortTab.startsWith('bellWindow-'));
  const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
  if(!request&&!mine&&!relief)return;
  const port=request?getE(request.port):relief?defenseStation():bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
- worldClock+=dt;
+ worldClock+=dt;updateMineWatch(dt);
  for(const npc of world){
-  if(npc.dead)continue;
+  if(npc.dead||npc.mineWatchSlot!=null)continue;
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);

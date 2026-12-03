@@ -77,6 +77,7 @@ function bellLines(room){
 const bellWindowViews={hoist:'Ore hoist',channel:'Channel light',berth:'Freight berth'};
 function showBellWindow(view){
  const port=bellPort();if(!port||p.port!==port.name||!Object.hasOwn(bellWindowViews,view))return;
+ delete flight.weighhouseCamera;
  showPortWindow('bellWindow-',view,bellWindowViews,'Bellwether Mine · Greenwater','Weighhouse',bellRoom()?'Return to Quill':'Landing deck',bellRoom()?'bell':'concourse');
  renderBellWindow();
 }
@@ -85,7 +86,7 @@ function renderBellWindow(){
  if(!port||!Object.hasOwn(bellWindowViews,view))return;
  const rot=V.basis(port.yaw,port.pitch,port.roll);
  const stationPoint=v=>mountToWorld(v,port.pos,rot,port.scale);
- const eye=stationPoint(view==='hoist'?[.815,.455,1.19]:view==='berth'?[.48,.45,1.31]:[.555,.445,1.06]);
+ const eye=stationPoint(view==='hoist'?[.815,.455,1.19]:view==='berth'?[.51,.50,1.335]:[.555,.445,1.06]);
  let subject=bellLamp;
  if(view==='hoist'){
   const hoist=bellHoistPose(port,rot,1);
@@ -93,9 +94,18 @@ function renderBellWindow(){
  }
  if(view==='berth'){
   const q=bellLeg()==='convoy'&&bellShip('quill');
-  subject=q&&!q.docked?q.pos:stationPoint([0,-.01,1.43]);
+  const crew=world.filter(e=>e.mineWatchSlot!=null&&!e.dead&&!e.docked);
+  const arriving=crew.find(e=>e.npcPort?.phase==='approach');
+  const vessel=arriving||(q&&!q.docked?q:null)||crew[0];
+  subject=vessel?vessel.pos:stationPoint([0,-.01,1.43]);
  }
- renderWorld(lookAt(eye,subject,1.04,rot[1]),true);
+ let camera=lookAt(eye,subject,1.04,rot[1]);
+ if(view==='berth'){
+  const prev=flight.weighhouseCamera;
+  if(prev)camera=blendCamera(prev.camera,camera,1-Math.exp(-4*Math.max(0,worldClock-prev.at)));
+  flight.weighhouseCamera={camera,at:worldClock};
+ }
+ renderWorld(camera,true);
 }
 function showBellRoom(){
  const room=bellRoom();if(!room)return;
@@ -136,6 +146,17 @@ function visitBellHardware(port,r,rot,includeHoists=true){
   const pose=bellHoistPose(port,rot,side);
   r.mesh('bell-trolley',Landmarks.bellTrolley,pose.trolley,port.scale,rot);
   r.mesh('bell-ore-skip',Landmarks.bellOreSkip,pose.skip,port.scale,rot);
+ }
+}
+function bellApronLights(port,r,rot,t){
+ const sequence=flight.sequence?.port===port&&flight.sequence.kind;
+ const npc=world.find(e=>!e.dead&&e.npcPort?.port===port.id&&['launch','approach'].includes(e.npcPort.phase));
+ const movement=sequence||npc?.npcPort.phase;
+ const color=movement==='launch'?'#a0e9ff':movement?'#9dffb4':'#edb467';
+ for(const side of [-1,1]){
+  const pulse=movement ? 0.65 + 0.35*Math.cos(t*5+side*.8) : 0.32;
+  const at=mountToWorld([side*.55,.15,1.74],port.pos,rot,port.scale);
+  r.glow(at,color,port.scale*.045*pulse);
  }
 }
 function bellHoistContact(port,from,to,dt,pilotBound){
@@ -270,6 +291,7 @@ function advanceBellDeparture(e,dt){
  return true;
 }
 function snapshotBell(){
+ rememberMineWatch();
  const s=p?.mission?.bellFlight;if(!s||s.leg!==bellLeg()||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
  for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
@@ -337,7 +359,7 @@ function buildBell(){
    if(p.bellSurvey)for(const foe of bellFoes())foe.cloak=bellRaidCloak(s);
    if(arrived){
     const watch=[[-132,-50,-304],[-87,-50,-290],[-177,-50,-290],[-42,-50,-278]];
-    for(let i=0;i<(p.bellSurvey?4:3);i++)bellActor('mine'+i,'Pike’s mine watch '+(i+1),27,V.add(bellPosition,p.bellSurvey?watch[i]:[i*110-100,45,-140]),160,{gunSlots:2,turretSlots:0,fitClass:2});
+    for(let i=0;i<(p.bellSurvey?4:3);i++)bellActor('mine'+i,p.bellSurvey?bellWatchRoster[i].name+' · Mine Watch '+(i+1):'Pike’s mine watch '+(i+1),27,V.add(bellPosition,p.bellSurvey?watch[i]:[i*110-100,45,-140]),160,{gunSlots:2,turretSlots:0,fitClass:2});
    }
   }
  }else{
@@ -384,6 +406,7 @@ function holdBell(e){
 }
 function finishBellLeg(){
  const m=p.mission,q=bellShip('quill');if(q)m.quillHull=Math.max(1,q.health);
+ if(p.bellSurvey&&bellLeg()==='station')releaseMineWatch();
  for(const e of world.filter(e=>e.bellRole&&!e.bellFoe&&!e.dead)){
   e.mission=false;e.pastBell=true;delete e.bellRole;const port=bellLeg()==='station'?bellPort():bellLeg()==='inbound'?laneRoutePort('Leeds'):null;
   if(port){e.routeDestination=port.id;e.routeWait=0}

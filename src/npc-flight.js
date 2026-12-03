@@ -21,7 +21,7 @@ function updateNpcEscape(e,dt){
 
 function npcSceneryDetour(e,destination,direction,distance){
  let obstacle=null,nearest=Infinity;
- for(const body of world){if(body===destination||body.dead||!body.supplyArm&&!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,body.r+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
+ for(const body of world){if(body===destination||body.dead||!body.supplyArm&&!['station','planet','rock'].includes(body.kind))continue;const hit=raySphere(e.pos,direction,body.pos,(body.bellStation?berthBodyRadius(body):body.r)+(e.r||6)+35);if(hit!==null&&hit<Math.min(distance,e.cruise?650:220)&&hit<nearest){nearest=hit;obstacle=body}}
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }

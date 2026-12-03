@@ -78,7 +78,7 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
   add('wreck','Cresset Relay',relaySite,{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
   if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordSite(),{beckford:true,collectorBerth:!!p.cressetSurvey,r:83,scale:32,model:2});
  }
- placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();setupAuthoredLanes();restoreRellTurret();restoreWaypoints();regionalTraffic();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();setupEnvironment();restoreIsarWreck();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
+ placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();setupAuthoredLanes();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();setupEnvironment();restoreIsarWreck();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0}
  if(s.name==='Omega-3'&&p.riftSurvey){
   // Pilots without a saved position used to spawn at the centre of this system.
@@ -826,7 +826,7 @@ function updateFlight(dt){
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.
 function updateLocalWorld(dt,playerFrom){
- const f=flight,scene=world,traffic=[];updateLanternClearance(dt);updateGreyhavenArrival();
+ const f=flight,scene=world,traffic=[];updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
   p.digFractureAge=Math.min(16,p.digFractureAge+dt);
   for(const e of world)if(e.digQuarter!==undefined)positionDigCollar(e);
@@ -861,6 +861,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.boardHauler){moveBoardEscort(e,dt);continue}
   if(e.boardTender){moveEscortTender(e,dt);continue}
   if(e.lanternGuide){guideToLantern(e,dt);continue}
+  if(e.mineWatchSlot!=null)continue;
   if(e.bellRole&&moveBell(e,dt))continue;
   if(e.bellCharge){if(!transit&&dist(e.pos,f.pos)<42)detonateBellCharge(e);continue}
   if(e.wagerWing){flyWagerWing(e,dt);continue}
