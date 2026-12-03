@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 3 · Software-rendered orbital approaches
+
+Chrome’s portrait Canvas fallback stalled while painting the old Greyhaven approach. The pilot advanced 5.65 simulated seconds in 110 seconds of real time. Mirrored terrain and cloud tiles now stay on the software raster path and become immutable images after the four quadrants are painted. The same 390 × 844 browser, at device pixel ratio two, landed from the last Highfell relay in 15.56 real seconds at the old radius and 13.75 seconds at the enlarged radius. The median frame intervals were 16.8 and 16.7 ms. Greyhaven, temperate land and sea, gas, ice, desert and volcanic close-ups matched the mutable-tile reference pixel for pixel in the final Canvas comparison. The older canvas path is available on browsers without transferable offscreen canvases. Physical handset timing remains open.
+
 ## December 3 · Greyhaven’s industrial orbit
 
 Greyhaven has a 48 km radius on its surveyed chart. The orbital ring, all 45 relays and the original 5 km clearance boundary occupy the same coordinates. Chrome flew all nine jump arrivals to the ring at both radii. Seven direct approaches took the same time. The others became shorter as the old surface no longer obstructed the route. From Wayfarer the apparent diameter grew from 16.3° to 124.9° and the 24.2 km jump-to-ring distance stayed fixed. From Greenwater it grew from 5.7° to 75.7°. The local chart’s best path took 68.9 s from the Highfell gate, 142.7 s from its hole and 88.3 s from Drift-31. Direct docking took 190.5, 216.7 and 208.7 s respectively. In a real-time WebGL landing from the last Highfell relay, the earlier layout took 13.86 seconds and the enlarged globe took 13.76 seconds. Median frame intervals were 16.7 and 16.6 ms.

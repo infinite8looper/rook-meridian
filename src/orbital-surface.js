@@ -30,23 +30,32 @@ function trimOrbitalCache(cache,path,release){
 // Retain full image resolution when the software renderer looks down through
 // an orbital ring. Subdivide the visible spherical cap around the observer,
 // then project longitude and local material coordinates onto each triangle.
+function orbitalTile(width,height){
+ if(typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap)return new OffscreenCanvas(width,height);
+ const tile=document.createElement('canvas');tile.width=width;tile.height=height;return tile;
+}
+function orbitalTilePattern(ctx,tile){
+ // The pixels are final. A pattern backed by a mutable canvas can snapshot
+ // the entire tile again for every projection triangle during presentation.
+ return ctx.createPattern(tile.transferToImageBitmap?.()||tile,'repeat');
+}
 function orbitalPaint(renderer,path,mirrored){
  if(!renderer.orbitalPaints)renderer.orbitalPaints=new Map();
  if(renderer.orbitalPaints.has(path))return renderer.orbitalPaints.get(path);
  const image=Art.image(path);if(!image)return null;
  let tile=image;
  if(mirrored){
-  tile=document.createElement('canvas');tile.width=image.width*2;tile.height=image.height*2;
-  const g=tile.getContext('2d');
+  tile=orbitalTile(image.width*2,image.height*2);
+  const g=tile.getContext('2d',{willReadFrequently:true});
   for(const x of [0,1])for(const y of [0,1]){
    g.save();g.translate(x*tile.width,y*tile.height);g.scale(x?-1:1,y?-1:1);g.drawImage(image,0,0);g.restore();
   }
  }
- const paint={pattern:renderer.ctx.createPattern(tile,'repeat'),width:image.width,height:image.height};
+ const paint={pattern:orbitalTilePattern(renderer.ctx,tile),width:image.width,height:image.height};
  if(orbitalMaterials[path]?.[1]===0){
   // Project the sea mask with the map itself, so the shoreline stays smooth
   // even where a single projection triangle contains both land and ocean.
-  const sea=document.createElement('canvas');sea.width=1024;sea.height=512;
+  const sea=orbitalTile(1024,512);
   const g=sea.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0,sea.width,sea.height);
   const pixels=g.getImageData(0,0,sea.width,sea.height),data=pixels.data;
   for(let i=0;i<data.length;i+=4){
@@ -55,7 +64,7 @@ function orbitalPaint(renderer,path,mirrored){
    data[i+3]=Math.round(255*Math.max(water,cloud*.64));
   }
   g.putImageData(pixels,0,0);
-  paint.sea={pattern:renderer.ctx.createPattern(sea,'repeat'),width:sea.width,height:sea.height};
+  paint.sea={pattern:orbitalTilePattern(renderer.ctx,sea),width:sea.width,height:sea.height};
  }
  trimOrbitalCache(renderer.orbitalPaints,path);renderer.orbitalPaints.set(path,paint);return paint;
 }

@@ -29,7 +29,11 @@ class SpaceRenderer{
   const options={alpha,antialias:true,powerPreference:'high-performance'};
   this.canvas=canvas;this.gl=canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
   this.cache=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
-  if(!this.gl){this.ctx=canvas.getContext('2d');return}
+  if(!this.gl){
+   // Keep the projected terrain tiles and the frame readback on the same
+   // software raster path when the browser cannot provide a WebGL context.
+   this.ctx=canvas.getContext('2d',{willReadFrequently:true});return;
+  }
   const gl=this.gl;
   this.planetGradients=!!(gl.getExtension('OES_standard_derivatives')&&gl.getExtension('EXT_shader_texture_lod'));
   const planetSampling=this.planetGradients?`vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x=fract(dx.x+.5)-.5;dy.x=fract(dy.x+.5)-.5;return texture2DGradEXT(source,uv,dx,dy);`:`return texture2D(source,uv);`;
