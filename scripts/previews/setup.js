@@ -443,6 +443,22 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='driftGallery'){
+  mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
+  p.mission.expeditionState={leg:'greyRun',phase:'secondLane',age:0,route:0,section:0,ships:{},lost:[],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};
+  spawnLocal();enterFlight();flight.pos=[36918,-72,-20125];
+  for(const [i,q] of expeditionShips().entries())q.pos=V.add(flight.pos,[i*68-70,30,80]);
+  const state=expeditionState(),outpost=laneRoutePort('Glasgow Outpost');maneuver('dock',krellLane());
+  for(let i=0;i<2500&&radio?.flightOrder!=='gateAlarm';i++)updateFlight(.05);
+  const wing=expeditionHostiles().filter(e=>e.driftGallery),fighter=nearest(wing,outpost.pos);
+  if(!fighter||!outpost.driftBreach||outpost.driftBreach.leaks.length<2)throw Error('Missing outpost assault');
+  const basis=V.basis(outpost.yaw,outpost.pitch,outpost.roll);
+  const vent=mountToWorld(outpost.driftBreach.leaks.at(-1),outpost.pos,basis,outpost.scale);
+  const offset=V.sub(vent,outpost.pos),flat=[offset[0],0,offset[2]];
+  const side=V.len(flat)>outpost.scale*.15?V.unit(flat):basis[2],midpoint=V.mix(outpost.pos,vent,.28);
+  flight.pos=V.add(midpoint,V.add(V.mul(side,outpost.r*2.4),[0,outpost.r*.9,0]));
+  pointShip(V.unit(V.sub(midpoint,flight.pos)));flight.view='chase';focusId=fighter.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cobaltRelay'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'greyRun',phase:'firstLane',age:0,route:0,section:0,ships:{},lost:['agent0','agent1'],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};

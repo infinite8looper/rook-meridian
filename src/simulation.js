@@ -986,7 +986,7 @@ function updateLocalWorld(dt,playerFrom){
    const laneVictim=getE(e.laneTarget);
    const freightTarget=e.pursuer!==undefined&&world.find(q=>q.freightSlot===e.pursuer&&!q.dead);
    const protecting=escort&&(e.mission&&escort.convoy||e.depotSlot>=4&&escort.bomber!==undefined);
-   const returningFire=e.wickPicket==null&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
+   const returningFire=e.wickPicket==null&&!(e.driftGallery&&e.health>e.maxHealth*.8&&!p.mission?.expeditionState?.driftBlockade?.diverted)&&isHostile(e)&&e.returnFireUntil>simTime&&range<680;
    const victim=returningFire?null:e.strikeRole==='lead'&&escort?escort:e.stationStriker?watchPort():e.rescueAttacker?rescueRaiderTarget(e,escort):freightTarget||(e.escortRaider!==undefined&&escortRaiderTarget(e.escortRaider))||(protecting&&escort)||supportTarget||
      (laneVictim&&!laneOffline(laneVictim)&&laneVictim)||(escort&&dist(escort.pos,e.pos)<range*.85&&escort);
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;

@@ -22984,6 +22984,236 @@
     }
   },
   {
+    "key": "Mara Senet\nI can see the gate through the bottom of my window, but the outpost beside it is all lit up on one side.",
+    "line": "I can see the gate through the bottom of my window, but the outpost beside it is all lit up on one side.",
+    "speaker": "Mara Senet",
+    "text": "I can see the gate through the bottom of my window, but the outpost beside it is all lit up on one side.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nThat’s a fire. See the little white flashes above it? Someone is making passes at the station.",
+    "line": "That’s a fire. See the little white flashes above it? Someone is making passes at the station.",
+    "speaker": "Kade",
+    "text": "That’s a fire. See the little white flashes above it? Someone is making passes at the station.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nComing up on the last hoop. Clear its mouth and stay close enough for me to count you.",
+    "line": "Coming up on the last hoop. Clear its mouth and stay close enough for me to count you.",
+    "speaker": "Kade",
+    "text": "Coming up on the last hoop. Clear its mouth and stay close enough for me to count you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nOutpost to approaching ships. We have a breach in the freight gallery. If any of you have a tug, we could use it here.",
+    "line": "Outpost to approaching ships. We have a breach in the freight gallery. If any of you have a tug, we could use it here.",
+    "speaker": "Lane control",
+    "text": "Outpost to approaching ships. We have a breach in the freight gallery. If any of you have a tug, we could use it here.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Directorate examiner\nThe gate is closed to both survey ships. Come alongside the Registry and leave your drives running.",
+    "line": "The gate is closed to both survey ships. Come alongside the Registry and leave your drives running.",
+    "speaker": "Directorate examiner",
+    "text": "The gate is closed to both survey ships. Come alongside the Registry and leave your drives running.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Kade\nNegative. Quill, keep your engines hot. Elias, those three in front of the cruiser are waiting for us to come closer.",
+    "line": "Negative. Quill, keep your engines hot. Elias, those three in front of the cruiser are waiting for us to come closer.",
+    "speaker": "Kade",
+    "text": "Negative. Quill, keep your engines hot. Elias, those three in front of the cruiser are waiting for us to come closer.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Directorate examiner\nLead section, break and take the freighters. The gallery section stays on the outpost.",
+    "line": "Lead section, break and take the freighters. The gallery section stays on the outpost.",
+    "speaker": "Directorate examiner",
+    "text": "Lead section, break and take the freighters. The gallery section stays on the outpost.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Lane control\nSomeone answered us on the old tow frequency. Three small drives and a big one, coming down the gate line.",
+    "line": "Someone answered us on the old tow frequency. Three small drives and a big one, coming down the gate line.",
+    "speaker": "Lane control",
+    "text": "Someone answered us on the old tow frequency. Three small drives and a big one, coming down the gate line.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nThe cruiser is breaking up. Mind the pieces rolling away from her keel.",
+    "line": "The cruiser is breaking up. Mind the pieces rolling away from her keel.",
+    "speaker": "Kade",
+    "text": "The cruiser is breaking up. Mind the pieces rolling away from her keel.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nI see her. My lads know how to work around a loose hull. Who’s still shooting at those transports?",
+    "line": "I see her. My lads know how to work around a loose hull. Who’s still shooting at those transports?",
+    "speaker": "Tobin",
+    "text": "I see her. My lads know how to work around a loose hull. Who’s still shooting at those transports?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThere are fighters left on the board. I’ll hold the gate mouth. Bring them across my bow.",
+    "line": "There are fighters left on the board. I’ll hold the gate mouth. Bring them across my bow.",
+    "speaker": "Tobin",
+    "text": "There are fighters left on the board. I’ll hold the gate mouth. Bring them across my bow.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Lane control\nThe gallery bulkhead held. I’ve got everybody on the safe side of it. Sunday Best, is that really you?",
+    "line": "The gallery bulkhead held. I’ve got everybody on the safe side of it. Sunday Best, is that really you?",
+    "speaker": "Lane control",
+    "text": "The gallery bulkhead held. I’ve got everybody on the safe side of it. Sunday Best, is that really you?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Tobin\nIt is. Put the two research boats and my apprentice on your flight sheet. They’re crossing with my people.",
+    "line": "It is. Put the two research boats and my apprentice on your flight sheet. They’re crossing with my people.",
+    "speaker": "Tobin",
+    "text": "It is. Put the two research boats and my apprentice on your flight sheet. They’re crossing with my people.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Lane control\nThey’re on the sheet. Your gate is open. Our repair berth can take a ship if anybody needs a minute first.",
+    "line": "They’re on the sheet. Your gate is open. Our repair berth can take a ship if anybody needs a minute first.",
+    "speaker": "Lane control",
+    "text": "They’re on the sheet. Your gate is open. Our repair berth can take a ship if anybody needs a minute first.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Tobin\nYou left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.",
     "line": "You left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.",
     "speaker": "Tobin",

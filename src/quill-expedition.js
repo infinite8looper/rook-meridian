@@ -541,6 +541,7 @@ function expeditionCrossing(e){
 }
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
+ if(expeditionState().driftBlockade&&expeditionState().phase==='open'&&e.name==='Glasgow Outpost')return false;
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
  if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
@@ -583,7 +584,11 @@ function holdExpedition(e){
  if(step()?.krell){
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
   if((berth||expeditionCrossing(e))&&dist(flight.pos,e.pos)<fieldRange(e)&&!['coastRun','coastLane'].includes(expeditionLeg())&&!krellArrived(e.pos,e.r+850)){
-   flight.auto=null;flight.throttle=0;notify('Waiting for the two science transports');return true;
+   flight.auto=null;flight.throttle=0;flight.cruise=false;
+   const blockade=p.mission.expeditionState.driftBlockade;
+   if(!blockade?.waiting)notify('Waiting for the two science transports');
+   if(blockade&&!blockade.waiting&&expeditionCrossing(e)){blockade.waiting=true;save()}
+   return true;
   }
   if(berth)return false;
  }
@@ -595,6 +600,9 @@ function holdExpedition(e){
 function boardExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return;
  const s=expeditionState();
+ if(s.examinerFlight&&s.phase==='secondLane'&&!s.driftBlockade){
+  s.driftBlockade={calls:[],heard:[],calledOff:[],arrivals:[],boarded:[]};buildDriftBlockade(s);save();
+ }
  if(s.examinerFlight&&s.phase==='firstLane'){
   const run=s.exchangeFlight??={calls:[],heard:[],losses:0,passage:{}};
   run.riding=true;queueFlightOrders(run,'cobaltLedger','cobaltName','cobaltStamp','cobaltGlass','cobaltWindow');
@@ -641,6 +649,7 @@ function expeditionVictim(e){
   const n=e.passSlot||0;if(expeditionLeg()==='yardConvoy'&&n%3!==0)return yardShip('heron');
   return n%3===1?yardShip('onda'):n%3===2?yardShip('kade'):null;
  }
+ if(step()?.krell&&p.mission.expeditionState?.driftBlockade)return driftGateVictim(e,p.mission.expeditionState);
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
@@ -665,6 +674,7 @@ function moveExpedition(e,dt){
  if(e.digInterdictor&&s.phase==='reveal'){
   e.cloak=clamp(1-(s.age-2)/1.7,0,1);return true;
  }
+ if(s.driftBlockade&&e.npcLane&&(role==='tobin'||role.startsWith('tug')))return moveDriftShip(e,s,dt);
  if(e.cobaltInterceptor&&moveCobaltInterceptor(e,s,dt))return true;
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
@@ -746,6 +756,7 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(s.driftBlockade)driftGateLoss(s,role);
  if(e.cobaltInterceptor)cobaltLoss(s);
  if(e.greyhavenExaminer&&s.phase==='agents'&&!s.withdraw){
   repairKrellConvoy();krellCloakExit('agent');selectExpedition();

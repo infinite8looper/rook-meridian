@@ -40,6 +40,20 @@ const krellTalk={
  cloaked:['Mara Senet','I watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.'],
  gate:['Kade','I saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.'],
  cruiser:['Rowan Quill','There’s a cruiser moored across the throat. I can see the gun crews turning toward us.'],
+ gateGlass:['Mara Senet','I can see the gate through the bottom of my window, but the outpost beside it is all lit up on one side.'],
+ gateFlare:['Kade','That’s a fire. See the little white flashes above it? Someone is making passes at the station.'],
+ gateClose:['Kade','Coming up on the last hoop. Clear its mouth and stay close enough for me to count you.'],
+ gateAlarm:['Lane control','Outpost to approaching ships. We have a breach in the freight gallery. If any of you have a tug, we could use it here.'],
+ gateTerms:['Directorate examiner','The gate is closed to both survey ships. Come alongside the Registry and leave your drives running.'],
+ gateReply:['Kade','Negative. Quill, keep your engines hot. Elias, those three in front of the cruiser are waiting for us to come closer.'],
+ gateBreak:['Directorate examiner','Lead section, break and take the freighters. The gallery section stays on the outpost.'],
+ gateSunday:['Lane control','Someone answered us on the old tow frequency. Three small drives and a big one, coming down the gate line.'],
+ gateHull:['Kade','The cruiser is breaking up. Mind the pieces rolling away from her keel.'],
+ gateRoll:['Tobin','I see her. My lads know how to work around a loose hull. Who’s still shooting at those transports?'],
+ gateFighters:['Tobin','There are fighters left on the board. I’ll hold the gate mouth. Bring them across my bow.'],
+ gateSafe:['Lane control','The gallery bulkhead held. I’ve got everybody on the safe side of it. Sunday Best, is that really you?'],
+ gateRoster:['Tobin','It is. Put the two research boats and my apprentice on your flight sheet. They’re crossing with my people.'],
+ gateSheet:['Lane control','They’re on the sheet. Your gate is open. Our repair berth can take a ship if anybody needs a minute first.'],
  help:['Tobin','You left your mug on the draining board. Brought a few Sunday regulars along to tell you in person.'],
  helpLock:['Elias Rook','I said close up. I might have known you’d bring the whole shop with you.'],
  helpCall:['Elias Rook','You actually made the call. Put their dinners on my account, Tobin.'],
@@ -273,7 +287,8 @@ function buildKrellFlight(){
   }else if(['agents','challenge'].includes(phase))krellWing('agent',2,at);
   if(s.exchangeFlight?.spawned&&['firstLane','pit'].includes(phase))buildCobaltWing(s.exchangeFlight);
   else if(phase==='pit'&&!s.exchangeFlight)krellWing('exchange',4,at);
-  if(['blockade','open'].includes(phase)){
+  if(s.driftBlockade&&['secondLane','blockade','open'].includes(phase))buildDriftBlockade(s);
+  else if(['blockade','open'].includes(phase)){
    krellHeavy('cruiser','IDS Registry',V.add(at,[50,65,170]),'cruiser');krellWing('gateWing',6,at);
    if(s.relief)krellTugs(V.add(at,[25,80,-280]));
   }
@@ -348,7 +363,7 @@ function exitKrellLane(e){
    if(!s.exchangeFlight)queueExpedition('stokesCall');
    krellPhase('pit',getE(e.mate).pos);
   }
-  else{queueExpedition('cruiser');krellPhase('blockade',V.add(krellPortal().pos,[80,180,-380]))}
+  else{if(!s.driftBlockade)queueExpedition('cruiser');krellPhase('blockade',V.add(krellPortal().pos,[80,180,-380]))}
  }else if(s.leg==='iceRun'){queueExpedition('ready','quiet');krellPhase('approach')}
  else if(s.leg==='coastLane'){finishExpeditionLeg()}
  return true;
@@ -452,7 +467,8 @@ function updateCobaltFlight(s,dt){
   run.engaged=true;selectExpedition();save();
  }
  if(s.phase==='pit'&&run.escapeAge>=5&&run.heard.includes('gate')&&!expeditionHostiles().some(e=>e.cobaltInterceptor)){
-  krellPhase('secondLane');return;
+  krellPhase('secondLane');
+  s.driftCheckpoint=JSON.parse(JSON.stringify(p));save();return;
  }
  playFlightOrders(run,krellTalk,cobaltClipSeconds);
 }
@@ -508,6 +524,7 @@ function updateKrellFlight(dt){
  const phase=s.phase,leg=s.leg;
  if(leg==='greyRun'){
   if(s.examinerFlight&&['start','challenge','agents'].includes(phase)){updateExaminerFlight(s);return}
+  if(s.driftBlockade&&['secondLane','blockade','open'].includes(phase)){updateDriftBlockade(s,dt);return}
   if(s.exchangeFlight&&['firstLane','pit'].includes(phase)){updateCobaltFlight(s,dt);return}
   if(phase==='start'){
    queueExpedition('launch','trace','stokes');const beacon=krellObjective();if(krellArrived(beacon.pos,480)){queueExpedition('agents','refuse');krellPhase('challenge',V.add(beacon.pos,[0,100,-360]))}
@@ -568,6 +585,7 @@ function shearBroadside(s,dt){
 }
 function moveKrellShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.driftBlockade&&moveDriftShip(e,s,dt))return true;
  if(s.examinerFlight&&moveExaminerFlight(e,s,dt))return true;
  if(s.withdraw&&(role.startsWith('agent')||role.startsWith('exchange'))){
   e.krellLeaving=true;e.cloak=Math.min(1,e.cloak+dt*.32);
@@ -596,11 +614,20 @@ function krellCasualty(e){
  if(role.startsWith('tug')||role.startsWith('shear')&&role!=='shear0'){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
+ if(s.driftBlockade&&s.driftCheckpoint){
+  retryExpeditionFlight('driftCheckpoint');notify(e.name+' lost · Cobalt Crossing flight restored');return true;
+ }
  const near=s.phase==='rally'?(s.leg==='iceRun'?krellIceRally:krellRally):s.contact||krellEntry();
  for(const ally of expeditionShips().filter(a=>a.expeditionFoe))if(s.phase==='open')krellDepartShip(ally);
  world=world.filter(a=>!a.expeditionRole);bolts=[];transit=null;delete s.transit;s.ships={};
  // Reinstate only the current encounter, keeping earlier cleared and escaped waves retired.
  const prefixes=({agents:['agent'],pit:['exchange'],blockade:['gateWing','cruiser'],rearguard:['rearGun'],fleet:['outerWing','patrolGun','sundial','cruiser']})[s.phase]||[];
+ if(s.driftBlockade&&s.phase==='blockade'){
+  const run=s.driftBlockade;
+  run.relief=run.engaging=run.diverted=run.cleared=run.reported=run.silent=false;run.arrivals=[];run.boarded=[];run.calledOff=[];run.delay=0;
+  run.calls=[];run.heard=run.heard.filter(key=>['gateGlass','gateFlare','gateClose'].includes(key));
+  if(radio?.orderBook===run){AudioDeck.stopVoice();radio=null}
+ }
  if(s.exchangeFlight&&s.phase==='pit'){
   const run=s.exchangeFlight;
   run.calls=[];run.heard=run.heard.filter(key=>['cobaltLedger','cobaltName','cobaltStamp','cobaltGlass','cobaltWindow'].includes(key));
@@ -624,6 +651,10 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.driftBlockade&&s.phase==='blockade'){
+  if(s.driftBlockade.cleared)return ['Hold near the gate.','The outpost is clearing your flight through.'];
+  if(!s.driftBlockade.engaging)return ['Approach the gate watch.','The outpost is transmitting on the convoy channel.'];
+ }
  if(s.exchangeFlight&&s.phase==='pit'){
   if(s.exchangeFlight.escapeAge!=null)return ['Hold at Cobalt Crossing.','Wait for the exchange watch to clear the gate line.'];
   if(!s.exchangeFlight.engaged)return ['Protect the transports at Cobalt Crossing.','Watch the inbound gate relay.'];

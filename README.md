@@ -698,6 +698,10 @@ At Cobalt Crossing, the station watch spots four fighters riding in on the gate 
 ![A Directorate interceptor emerging at Cobalt Crossing’s gate-line relay](https://infinite8looper.github.io/rook-meridian/previews/cobalt-inbound-wing.webp)
 
 
+The Drift gate has its own blockade. Three fighters guard the cruiser while three strafe Silver Crossing Station. Drawing a fighter off the freight gallery buys the station crew time. Tobin and his tug crews ride in on the last relay. After the fight you can dock at Silver Crossing for repairs or take the transports straight through the gate.
+
+![Silver Crossing’s damaged freight gallery under fire during the Drift gate blockade](https://infinite8looper.github.io/rook-meridian/previews/silver-crossing-gallery.webp)
+
 Kade asks Rook to take the other wing as Quill and Senet leave Greyhaven in separate ships. You can finish business at the port before accepting. Tobin stays behind. Choose what to ask him to do with the shop key, and listen for his answer when the Sunday tug crews arrive at the blockaded gate.
 
 The escape crosses five systems. Take the construction lane through the Cedar ice shelf, hold the gunboats with Tobin while the transports get clear, then follow Quill to **Juniper Hollow**. The relay operator remembers the last message he sent his father. Choose whose evidence she should put on the wire to reach Krell.

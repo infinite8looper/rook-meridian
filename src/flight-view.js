@@ -105,6 +105,7 @@ function drawContact(e,r,camera,t){
   }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);
+ if(e.driftBreach)drawDriftBreach(r,e,rot,t);
  const car=galleryCarPose(e,t);if(car)r.mesh('gallery-car',Models.galleryCar,car.pos,car.scale,car.basis);
  if(e.reachDamage!=null&&range<2800)drawReachFires(r,e,t);break;
  case 'hole':renderGateField(e,r,t);break;

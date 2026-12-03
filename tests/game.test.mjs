@@ -3039,6 +3039,51 @@ test('Cobalt watch tracks four inbound fighters through the reverse relay, a mid
  `);
 });
 
+test('the Drift blockade separates the gate watch and gallery flights and brings Tobin down the final relay',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ function beginGate(){
+  p=newPilot('classic');Object.assign(p,{chapter:6,system:'Leeds',greyhavenSurvey:1,port:null,tobinPromise:'call'});
+  p.mission={source:'story',index:6,n:0,system:'Leeds',step:1,krellRevision:3,expeditionState:{leg:'greyRun',phase:'secondLane',age:0,section:0,route:0,ships:{},lost:[],heard:[],examinerFlight:{calls:[],heard:[],launched:true}}};
+  flight=newFlight();radio=null;spawnLocal();enterFlight();const entry=krellLane();flight.pos=V.add(entry.pos,[0,30,55]);save();
+  const s=expeditionState();s.driftCheckpoint=JSON.parse(JSON.stringify(p));transitStart(entry);
+ }
+ function tick(){if(transit)updateTransit(.1);for(const e of expeditionShips())moveExpedition(e,.1);updateKrellFlight(.1);updateRadio(.1)}
+ function until(f,n=2100){for(let i=0;i<n&&!f();i++)tick();if(!f())throw Error('Gate stalled '+JSON.stringify(expeditionState().driftBlockade))}
+ for(const early of [true,false]){
+  beginGate();let s=expeditionState(),b=s.driftBlockade;
+  if(expeditionHostiles().length!==7||dist(expeditionShip('cruiser').pos,[40628,500,-68662])>.01||!laneRoutePort('Glasgow Outpost').driftBreach)throw Error('Wrong gate watch');
+  const gallery=expeditionShip('gateWing3'),port=laneRoutePort('Glasgow Outpost');
+  const basis=V.basis(port.yaw,port.pitch,port.roll);markDriftBreach(port,mountToWorld([0,-.8,.27],port.pos,basis,port.scale));
+  if(dist(b.leaks.at(-1),[0,-.8,.27])>.001)throw Error('Damage shifted away from the hull');
+  if(expeditionVictim(gallery)!==port)throw Error('Missed outpost assault');
+  gallery.health=.8*gallery.maxHealth;moveExpedition(gallery,.1);
+  if(expeditionVictim(gallery)===port||expeditionVictim(expeditionShip('gateWing4'))!==port)throw Error('Gallery wing switched together');
+  until(()=>!transit);if(s.phase!=='blockade'||b.engaging)throw Error('Wrong battle start');
+  if(early)flight.pos=V.add(expeditionShip('gateWing0').pos,[0,65,0]);
+  until(()=>b.engaging);
+  if(early?b.heard.includes('gateReply'):!b.heard.includes('gateReply')||b.delay<5)throw Error('Gate challenge timing');
+  hurt(expeditionShip('gateWing0'),1e5);hurt(expeditionShip('gateWing1'),1e5);
+  if(!b.diverted||expeditionVictim(expeditionShip('gateWing4'))===port)throw Error('Remaining gallery fighters held position');
+  until(()=>expeditionShip('tobin')?.npcLane);let tobin=expeditionShip('tobin');
+  if(getE(tobin.npcLane.entry).gridIndex!==5||getE(tobin.npcLane.exit).gridIndex!==6)throw Error('Relief used wrong relay');
+  save();startPilot('classic');s=expeditionState();b=s.driftBlockade;tobin=expeditionShip('tobin');
+  if(!tobin.npcLane||!b.calledOff.includes('gateWing3'))throw Error('Lost relief flight');
+  if(early){hurt(expeditionShip('quill'),1e5);if(expeditionState().phase!=='secondLane'||expeditionState().driftBlockade)throw Error('No Cobalt checkpoint');continue}
+  until(()=>b.arrivals.length===4);
+  hurt(expeditionShip('cruiser'),1e5);until(()=>b.heard.includes('gateFighters'));
+  for(const foe of expeditionHostiles())hurt(foe,1e5);
+  until(()=>b.cleared);if(expeditionCrossing(krellPortal()))throw Error('Early gate release');
+  until(()=>s.phase==='open');if(!b.heard.includes('helpCall')||!b.heard.includes('gateSheet')||!expeditionCrossing(krellPortal())||holdExpedition(laneRoutePort('Glasgow Outpost')))throw Error('Missing gate or outpost clearance');
+  let gate=krellPortal();flight.pos=gate.pos.slice();expeditionShip('quill').pos=V.add(gate.pos,[1900,0,0]);
+  transitStart(gate);if(!b.waiting||transit)throw Error('Missing convoy hold');
+  manualFlight();if(b.waiting)throw Error('Gate request survived manual cancellation');
+  transitStart(gate);save();startPilot('classic');s=expeditionState();b=s.driftBlockade;gate=krellPortal();
+  for(const role of ['quill','senet'])expeditionShip(role).pos=V.add(gate.pos,[200,50,-130]);
+  updateKrellFlight(.05);if(b.waiting||transit?.e!==gate)throw Error('Convoy clearance did not release on reload');
+ }`);
+});
+
 test('the Greyhaven departure is reachable with two scientists in an older flight slot and above the new globe',()=>{
  const run=game(true);run(`for(const previous of [true,false]){
   p=newPilot('classic');Object.assign(p,{chapter:6,greyhavenSurvey:1,system:'Leeds',port:null});
