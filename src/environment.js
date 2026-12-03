@@ -55,6 +55,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();
  if(p.system==='Cambridge'&&p.scholarsReachSurvey)placeScholarsClouds();
  if(p.system==='Kyushu'&&p.azureSurvey)placeAzureClouds();
+ if(p.system==='New Tokyo'&&p.hoshinSurvey)placeHoshinFields();
  if(p.system==='Tau-23'&&p.verdantSurvey)placeVerdantBelt();
  if(p.system==='Tau-29'&&p.hollowSurvey)placeHollowFields();
  if(p.system==='Tau-31'&&p.cedarSurvey)placeCedarIce(hazardZones[0]);

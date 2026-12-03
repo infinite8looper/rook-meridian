@@ -20328,5 +20328,45 @@
     "text": "The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "514102423b89d1119943.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1363214914,
+    "speaker": "Onda",
+    "text": "Sumi called again. The roll is in her pocket. If somebody misses the bell, she\u2019ll have a name to give me.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "6288e4cc119b6eadce5d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1653138636,
+    "speaker": "Onda",
+    "text": "I got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "3d56aa57ef3d8c0c62e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1029089879,
+    "speaker": "Onda",
+    "text": "The night office is still open. Can I give them your call sign?",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "3b2c5580bbc0be8130b9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 992761216,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s your bowl. He had them keep the broth on the back burner.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

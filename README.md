@@ -746,7 +746,11 @@ Tobin flies a **Capstan** tug. Greyhaven and the frontier yards sell the same hu
 
 ### The Glass Heron
 
-At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Slate Landing**. Onda brings the time card from his last shift at Quiet Landing. His old colleagues can get Kade aboard the governor’s transport, but they need somebody outside watching the pressure bridge. You can finish your business at the station before you commit.
+At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Slate Landing**. Onda brings the time card from his last shift at Quiet Landing. His old colleagues can get Kade aboard the governor’s transport, but they need somebody outside watching the pressure bridge. The course from Azure Coast crosses the Hoshin gate, passes through two relay junctions, and ends under the windows of the freight concourse. Look for the icy moon alongside the green giant on approach. If you defer, Onda checks back with the night watch about the warning signal or the roll call you requested.
+
+| Coming off the line at Slate Landing | Freight concourse above arrivals |
+| --- | --- |
+| ![The approach to Slate Landing through the pilot’s windshield](https://infinite8looper.github.io/rook-meridian/previews/hoshin-factory-flight.webp) | ![The freight trolley below the glazed concourse and two tall heat exchangers](https://infinite8looper.github.io/rook-meridian/previews/slate-freight-concourse.webp) |
 
 ![Rook asking Onda about the workers on the scaffolding](https://infinite8looper.github.io/rook-meridian/previews/slate-night-shift.webp?capture=2fe73e811d406d22)
 

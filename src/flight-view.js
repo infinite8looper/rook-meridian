@@ -45,7 +45,7 @@ function drawPilotHull(r){
    r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);
   }
 }
-function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Omega-3'&&p.riftSurvey?'rift':p.system==='Alaska'?'frostline':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Omega-3'&&p.riftSurvey?'rift':p.system==='Alaska'?'frostline':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function drawContact(e,r,camera,t){
  if(e.dead||e.docked||e.beckfordFix)return;
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
@@ -78,6 +78,7 @@ function drawContact(e,r,camera,t){
   if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}return;
  }
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
+ if(e.slateLanding){visitSlateLanding(e,r,rot);return}
  if(e.hollowRelay){visitHollowRelay(e,r,rot);return}
  if(e.bellStation){visitBellHardware(e,r,rot);bellApronLights(e,r,rot,t);return}
  if(e.wagerGate!==undefined||e.wagerSurveyGate!==undefined||e.trialGate!==undefined){
@@ -181,8 +182,8 @@ function drawContact(e,r,camera,t){
  }}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
- r.spaceDust=p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:null,p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
+ r.spaceDust=p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:null,p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  for(const e of world){

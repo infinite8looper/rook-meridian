@@ -174,6 +174,76 @@
     box(m,[48,44.4,-75],[1.5,1,1.5],amber,1);
     return m;
   }
+  function slateLandingWorks(){
+    const m=mesh(),plating='#7b8c87',ceramic='#abb3a4',oxide='#874d36',rim='#b78952',shadow='#29373c';
+    // Landing approaches from -Z. The concourse stretches above the lock
+    // and a freight trolley crosses under the windows on a separate rail.
+    box(m,[0,-4,-2],[58,43,152],plating);
+    tube(m,[0,0,-68],[0,0,-87],22,21,shadow,24);
+    for(const side of [-1,1]){
+      const x=side*52;
+      box(m,[x,-17,2],[35,5,116],shadow);
+      box(m,[x+side*18,-14,2],[4.5,2.2,121],oxide);
+      tube(m,[x+side*20,-10,-56],[x+side*20,-10,60],.46,.46,ceramic,7);
+      for(let z=-55;z<=60;z+=8)tube(m,[x+side*20,-15,z],[x+side*20,-9.8,z],.4,.4,plating,7);
+      for(const z of [-41,-13,15,43]){
+        tube(m,[x,-35,z],[x,-18,z],10,13,plating,20);
+        tube(m,[x,-18,z],[x,4,z],13,13,ceramic,20);
+        tube(m,[x,4,z],[x,8,z],13,6,shadow,20);
+        for(const y of [-28,-21,-12,1])tube(m,[x,y,z],[x,y+.9,z],13.1,13.1,rim,20);
+        tube(m,[x,7,z],[x+side*12,13,z],1.3,1.3,rim,9);
+        for(const dy of [-7,-5])tube(m,[x+side*13,dy,z-14],[x+side*13,dy,z+14],.62,.62,oxide,8);
+      }
+      for(const z of [-53,-25,3,31,58]){
+        tube(m,[side*23,-19,z],[side*76,-7,z],2.4,2.4,shadow,8);
+        tube(m,[side*23,16,z+10],[side*74,-7,z],1.8,1.8,ceramic,8);
+      }
+    }
+    for(const [x,z,height] of [[-29,56,87],[39,67,68]]){
+      tube(m,[x,-34,z],[x,-13,z],12,18,shadow,24);
+      tube(m,[x,-13,z],[x,height-17,z],18,13,plating,28);
+      for(let y=0;y<height-16;y+=11)tube(m,[x,y,z],[x,y+1.3,z],18-y*.055,18-y*.055,rim,28);
+      tube(m,[x,height-17,z],[x,height-10,z],14,9,ceramic,28);
+      tube(m,[x,height-10,z],[x,height,z],6,6,oxide,20);
+      for(let j=0;j<7;j++){
+        const a=j*TAU/7,dx=Math.cos(a),dz=Math.sin(a);
+        tube(m,[x+18.1*dx,-9,z+18.1*dz],[x+13.3*dx,height-18,z+13.3*dz],.74,.74,shadow,7);
+      }
+      for(const side of [-1,1])tube(m,[x+side*10,-10,z-14],[x+side*7,height-12,z-11],1,1,rim,8);
+    }
+    box(m,[0,25,-48],[144,13,32],shadow);
+    box(m,[0,33,-48],[151,3.4,37],ceramic);
+    // The covered arcade is glazed in short bays with shades and mullions.
+    for(let bay=-3;bay<=3;bay++){
+      const x=bay*20;
+      tube(m,[x-9.8,33,-49],[x+9.8,33,-49],6,6,plating,16);
+      box(m,[x,28,-64.8],[.7,10,1.6],oxide);
+      box(m,[x,20.6,-65.4],[18.5,.65,2.3],rim);
+    }
+    for(let x=-68;x<=68;x+=5){
+      const warm=x%3===0?'#bd885d':x%7===0?'#384348':'#57797c';
+      box(m,[x,25,-64.1],[3.7,5.6,.4],warm,.30);
+      box(m,[x,24,-31.8],[3.6,4,.4],warm,.24);
+      box(m,[x,25.8,-64.5],[3.7,.35,.5],shadow);
+      if(x%3===0)box(m,[x,24.1,-64.5],[.3,4,.5],oxide);
+      box(m,[x,17.4,-65],[.8,2,3.6],oxide);
+    }
+    for(const z of [-75,-68]){
+      tube(m,[-66,15,z],[66,15,z],.7,.7,ceramic,8);
+      for(const x of [-60,-30,0,30,60])tube(m,[x,16,z],[x,20,-60],.7,.7,shadow,8);
+    }
+    return m;
+  }
+  function slateFreightTrolley(){
+    const m=mesh();
+    box(m,[0,0,0],[9,2.8,9],'#333e43');
+    box(m,[0,-3.8,0],[7,4.8,6.8],'#bd7343');
+    for(const x of [-3,3]){
+      box(m,[x,-4,0],[.6,5.3,7],'#6c5744');
+      box(m,[x,.4,-4.6],[.9,.7,.4],'#f4d391',1);
+    }
+    return m;
+  }
   function hollowProcessingWorks(){
     const m=mesh(),shell='#64777b',rust='#975c3c',bronze='#bc9763',cream='#bcb8a4',navy='#343f4a';
     // The receiving tunnel seats in the front wall at z=-80. The wing
@@ -2312,5 +2382,5 @@
     }
     return m;
   }
-  globalThis.Landmarks=Object.freeze({goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},choirLair:()=>cache.choirLair??=choirLair(),lairEmitter,lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:()=>cache.brokenOreCoil??=brokenOreCoil(),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:()=>cache.wagerFrame??=wagerFrame(),surveyCollar,wickSurvey,collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),directorateGunboat,researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,landingGear,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckLimb,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
+  globalThis.Landmarks=Object.freeze({slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},choirLair:()=>cache.choirLair??=choirLair(),lairEmitter,lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:()=>cache.brokenOreCoil??=brokenOreCoil(),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:()=>cache.wagerFrame??=wagerFrame(),surveyCollar,wickSurvey,collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),directorateGunboat,researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,landingGear,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckLimb,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth,archCoil,archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

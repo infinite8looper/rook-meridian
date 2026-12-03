@@ -16,6 +16,10 @@ const yardTalk={
  roll:['Elias Rook','Have Sumi take the watch roll. Count every name across before she takes the bridge.'],
  rollReply:['Onda','She still keeps the roll on paper. A machine puts a time beside your name even if somebody else turns your key. Sumi insists on seeing your face.'],
  offer:['Onda','We have people inside the yard and three fighters outside it. Will you fly the other wing while they take the ship?'],
+ returnSeat:['Kade','There’s your bowl. He had them keep the broth on the back burner.'],
+ returnRoll:['Onda','Sumi called again. The roll is in her pocket. If somebody misses the bell, she’ll have a name to give me.'],
+ returnLamp:['Onda','I got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.'],
+ returnOffer:['Onda','The night office is still open. Can I give them your call sign?'],
  toast:['Kade','Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.'],
  launch:['Onda','Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.'],
  route:['Kade','The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.'],
@@ -128,6 +132,7 @@ function advanceYardVisit(){
  AudioDeck.stopVoice();stationPage('concourse');save();
 }
 function yardLines(room){
+ if(room==='offer'&&p.yardDeferred)return ['returnSeat',p.yardPromise==='roll'?'returnRoll':'returnLamp','returnOffer','toast'];
  if(room==='offer')return ['bowl','brass','law','glove','name','fired','ask','answer','choice',p.yardPromise||'warn',p.yardPromise==='roll'?'rollReply':'warnReply','offer','toast'];
  return ['academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
 }
@@ -137,22 +142,22 @@ function showYardRoom(){
  const act=(label,id,primary=false)=>button(label,'yard:'+id,primary?'act primary':'act');
  let actions=act(i+1===keys.length?'Return to the port':'Continue','next',true);
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
- if(key==='offer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
+ if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
  showPortDialogue('yard',d,yardTalk[key],actions);
 }
 function yardRoomAction(action){
  const room=yardRoom();if(!room||lastPortTab!=='yard'||mode!=='station')return;
  const m=p.mission,keys=yardLines(room),i=m?.yardLine??p.yardBookmark??0,key=keys[i];
- if(key==='offer'){
-  if(action==='later'){p.yardBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save();return}
+ if(key==='offer'||key==='returnOffer'){
+  if(action==='later'){p.yardDeferred=true;p.yardBookmark=0;log('Slate Landing · Onda will hold the night watch open. Return to the noodle counter when ready.');AudioDeck.stopVoice();stationPage('concourse');save();return}
   if(action==='sign'&&!m)startMission('story',7,{signed:true});return;
  }
  if(key==='choice'){if(!['warn','roll'].includes(action))return;p.yardPromise=action}
  else if(key==='choiceEnd'){if(!['lend','copy'].includes(action))return;p.yardSlip=action}
  else if(action!=='next')return;
  if(i+1<keys.length){if(m)m.yardLine=i+1;else p.yardBookmark=i+1;showYardRoom();return}
- delete m.yardLine;AudioDeck.stopVoice();
+ delete m.yardLine;if(room==='offer')delete p.yardDeferred;AudioDeck.stopVoice();
  if(room==='hold'){
   p.yardRescued=(m.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
   p.heronSecured=true;p.rank=Math.max(15,p.rank||1);p.yardWorth=pilotWorth()+currentDef().reward;
@@ -162,18 +167,26 @@ function yardRoomAction(action){
  progressStage();stationPage('concourse');save();
 }
 function plotYardInvitation(){
- p.yardCourse=true;const path=systemPath(p.system,'New Tokyo');learnPassagePath(path);p.yardRoute=path;p.yardLaneLegs={};
+ const continuing=p.yardCourse&&p.yardRoute?.includes(p.system);
+ p.yardCourse=true;const path=systemPath(p.system,'New Tokyo');learnPassagePath(path);
+ if(!continuing){p.yardRoute=path;p.yardLaneLegs={};plotHoshinLanes()}
  p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='New Tokyo'?null:'New Tokyo';
  const dest=routeTarget()||laneRoutePort('Shinagawa Station');if(dest)focusId=objectiveId=dest.id;notify('Meet Kade at Slate Landing Station in Hoshin.');save();
 }
 function sendYardInvitation(){
  if(p.slot!=='classic'||p.mission||radio?.time>0)return;
  const key=p.chapter===7&&p.metHasumi&&!waitingForHasumi()&&!p.yardCalled?'invitation':p.chapter===8&&p.heronSecured&&!waitingForOnda()&&!p.ondaCalled?'next':null;
- if(!key)return;p[key==='next'?'ondaCalled':'yardCalled']=true;const [who,line]=yardTalk[key];say(line,who,1);log(who+' · '+line);save();
+ if(!key)return;
+ if(key==='invitation'&&p.hoshinSurvey&&!p.yardCourse)plotYardInvitation();
+ p[key==='next'?'ondaCalled':'yardCalled']=true;const [who,line]=yardTalk[key];say(line,who,1);log(who+' · '+line);save();
 }
 
 function yardApproachLane(){
  if(!p.yardCourse||p.mission||routeEnd&&routeEnd!=='New Tokyo')return null;
+ if(p.system==='New Tokyo'&&p.hoshinSurvey){
+  const route=p.yardHoshinRoute||(p.yardRoute?.at(-2)==='Kyushu'?hoshinInbound:[]);
+  return gridRing(route[p.yardLaneLegs?.[p.system]||0]);
+ }
  const route=p.system==='Kyushu'&&p.yardRoute?.includes('New Tokyo')?'Kyushu → gate:New Tokyo':p.system==='New Tokyo'&&p.yardRoute?.at(-2)==='Kyushu'?'gate:Kyushu → Shinagawa Station':null;
  return route?escapeLane(route,p.yardLaneLegs?.[p.system]||0):null;
 }
@@ -188,9 +201,11 @@ const yardLayout={
  Honshu:{'hole:New Tokyo':[-34500,720,-20100],'Yukawa Shipyard':[20300,480,18400],'hole:Chugoku':[-7400,650,41200]},
  Chugoku:{'hole:Honshu':[25400,390,-28600],'Kyoto Base':[-6700,780,17800]}
 };
-const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardAssembly=[36500,550,18500],yardRally=[-2600,490,34500];
+const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardRally=[-2600,490,34500];
+function yardAssemblyPoint(){return p.hoshinSurvey?[62399,0,-2021]:[36500,550,18500]}
 function yardSector(){
  if(p.system==='Kyushu'&&p.azureSurvey)return;
+ if(p.system==='New Tokyo'&&p.hoshinSurvey){placeHoshinSurvey();return}
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
@@ -216,7 +231,7 @@ function yardFighters(prefix,count,center){
 function yardCrew(center,withWing){
  yardActor('onda','Lieutenant Onda',12,V.add(center,[90,42,110]),670);
  yardActor('kade','Nami Kade',6,V.add(center,[-80,30,-65]),690);
- const at=expeditionLeg()==='yardOutbound'?yardAssembly:center;
+ const at=expeditionLeg()==='yardOutbound'?yardAssemblyPoint():center;
  if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
 }
 function buildYardFlight(){
@@ -240,7 +255,7 @@ function yardObjective(){
  const s=expeditionState(),phase=s.phase;
  if(phase==='open')return yardPortal();
  switch(s.leg){
- case 'yardOutbound':return phase==='start'?yardLane():phase==='assembly'?expeditionMark('Serpent assembly point',yardAssembly):yardShip('onda');
+ case 'yardOutbound':return phase==='start'?yardLane():phase==='assembly'?expeditionMark('Serpent assembly point',yardAssemblyPoint()):yardShip('onda');
  case 'yardRaid':
   if(phase==='start')return expeditionMark('Night watch listening post',yardScoutFix);
   if(phase==='cover')return expeditionMark('Edge of the shipyard cloud',yardCloudLip);
@@ -334,7 +349,7 @@ function updateYardFlight(dt){
  if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
  if(leg==='yardOutbound'){
   if(phase==='start')queueExpedition('launch','route');
-  if(phase==='assembly'&&near(yardAssembly,800)){queueExpedition('wing','numbers','reply');yardCheckpoint('join')}
+  if(phase==='assembly'&&near(yardAssemblyPoint(),800)){queueExpedition('wing','numbers','reply');yardCheckpoint('join')}
   if(phase==='join'&&s.age>=10)expeditionPhase('open');
  }else if(leg==='yardRaid'){
   if(phase==='start'&&near(yardScoutFix,800)){queueExpedition('intel','approach');yardCheckpoint('cover')}

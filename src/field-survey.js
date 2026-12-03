@@ -39,7 +39,10 @@ function fieldSurveyLayout(m){
  const offsets=m.def.kind==='Recon sweep'?{
   north:[-5100,600,-1300],rim:[5800,-950,1000],deep:[-1100,2400,6900],source:[1100,850,2700]
  }:{standard:[0,0,0],west:[-4100,450,5700],east:[4700,-600,6800]};
- const bodies=world.filter(e=>!e.dead&&['planet','station','gate','lane','rock'].includes(e.kind));
+ const bodies=world.filter(e=>!e.dead&&['planet','station','gate','lane','rock'].includes(e.kind)).map(e=>({
+  pos:e.pos,radius:hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r||0,(e.scale||0)*2)
+ }));
+ for(const zone of hazardZones)if(zone.star)bodies.push({pos:zone.pos,radius:zone.r});
  const origin=contactFix(port);
  let best,gap=-Infinity;
  // Some issuing ports sit between a giant and a much larger settled world.
@@ -50,10 +53,7 @@ function fieldSurveyLayout(m){
   const sites=Object.fromEntries(Object.entries(offsets).map(([key,[x,y,z]])=>[key,
    V.add(origin,V.add(V.mul(forward,radius+z),V.add(V.mul(right,x),V.mul(up,y))))]));
   let clearance=Infinity;
-  for(const pos of Object.values(sites))for(const body of bodies){
-   const radius=hasFixedBerth(body)?berthBodyRadius(body):Math.max(body.r,body.scale*2);
-   clearance=Math.min(clearance,dist(pos,body.pos)-radius);
-  }
+  for(const pos of Object.values(sites))for(const body of bodies)clearance=Math.min(clearance,dist(pos,body.pos)-body.radius);
   if(clearance>gap){best=sites;gap=clearance}
 
  }

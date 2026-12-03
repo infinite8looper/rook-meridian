@@ -7014,3 +7014,39 @@ test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper a
  `);
  for(const k of ['map','gateApproach','clear','globe','surveyed','waiting','wake','tides','aboard','transfer','outside','harbourHail','hold','cancelled','approved'])assert.ok(run(k),k);
 });
+
+test('Hoshin’s surveyed factory network and freight concourse remain usable from either Azure passage',()=>{
+ const run=game(true);
+ run(`const saves=new Map();localStorage.getItem=key=>saves.get(key)||null;localStorage.setItem=(key,value)=>saves.set(key,value);
+ p=newPilot('classic');Object.assign(p,{system:'New Tokyo',chapter:7,rank:14,port:null,metHasumi:true,yardCourse:true,yardRoute:['Kyushu','New Tokyo'],yardLaneLegs:{}});
+ const inlet={e:{kind:'gate'},previous:'Kyushu',axis:[1,0,0]};spawnLocal(false,inlet);enterFlight();
+ const port=laneRoutePort('Shinagawa Station'),planet=laneRoutePort('New Tokyo'),bays=berthFrame(port),basis=V.basis(port.yaw,port.pitch,port.roll);
+ const grid=hoshinLanes.length===9&&world.filter(e=>e.gridIndex!=null).length===69&&world.filter(e=>e.uninhabited).length===3;
+ const scaled=planet.r===57000&&dist(planet.pos,planet.landingRing)>planet.r&&world.filter(e=>e.uninhabited).every(e=>!dockingAllowed(e));
+ const traffic=hazardZones.some(z=>z.kind==='stellar atmosphere')&&hazardZones.filter(z=>z.kind==='asteroids').length===2&&world.some(e=>e.name==='Winter Drift fragment');
+ const axes=hoshinInbound.map((_,i)=>{p.yardLaneLegs['New Tokyo']=i;return escortLaneMarker(yardApproachLane())});
+ const connections=axes.map(a=>a.index).join(',')==='0,8,0'&&axes[2].route==='New Tokyo → Shinagawa Station';
+ plotYardInvitation();const preserved=p.yardLaneLegs['New Tokyo']===2;
+ const crossing=yardApproachLane();transit={e:crossing,gate:crossing.id,lane:true,age:7,duration:27};save();startPilot('classic');
+ const resumed=transit?.e===yardApproachLane()&&transit.e.laneRoute===crossing.laneRoute&&transit.age===7;transit=null;
+ const clear=!berthBodyContact(port,(mesh,pos,rot,size)=>orientedMeshContact(mesh,pos,rot,size,bays.exit,V.mul(bays.axis,-1),dist(bays.exit,bays.inside)-.1));
+ const trolley=t=>{let car;visitSlateLanding(port,{mesh:(key,build,pos)=>{if(key==='slate-freight-trolley')car=pos}},basis,t);return car};
+ const carriage=dist(trolley(0),trolley(12))>40;
+ flight.pos=port.pos.slice();plotHoshinLanes({previous:'Kyushu',e:{kind:'hole'}});const local=!yardApproachLane()&&invitedPort().name===port.name;
+ `);
+ for(const k of ['grid','scaled','traffic','connections','preserved','resumed','clear','carriage','local'])assert.ok(run(k),k);
+});
+
+test('Onda remembers each night-watch request on a deferred or repeated offer',()=>{
+ for(const [promise,reply] of [['warn','returnLamp'],['roll','returnRoll']]){
+  const run=game(true);
+  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'New Tokyo',chapter:7,rank:14,credits:85000,metHasumi:true,port:'Shinagawa Station',yardPromise:'${promise}'});
+  spawnLocal();stationPage('bar');p.yardBookmark=yardLines('offer').indexOf('offer');showYardRoom();yardRoomAction('later');
+  const deferred=p.yardDeferred&&!p.mission&&p.yardBookmark===0;
+  stationPage('bar');showYardRoom();yardRoomAction('next');const branch=yardLines('offer')[p.yardBookmark]==='${reply}';yardRoomAction('next');yardRoomAction('later');
+  stationPage('bar');showYardRoom();yardRoomAction('next');yardRoomAction('next');yardRoomAction('sign');
+  const signed=p.mission.yardRevision&&yardLines('offer')[p.mission.yardLine]==='toast'&&factionStanding('Blood Dragons')===60;
+  yardRoomAction('next');const closed=p.mission.step===1&&!p.yardDeferred;`);
+  for(const k of ['deferred','branch','signed','closed'])assert.ok(run(k),promise+' '+k);
+ }
+});

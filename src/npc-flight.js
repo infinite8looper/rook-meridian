@@ -47,7 +47,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
    return true;
  }
- const ports=world.filter(o=>!o.dead&&['station','planet','gate'].includes(o.kind));
+ const ports=world.filter(o=>!o.dead&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
  if(ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}

@@ -26224,6 +26224,71 @@
     }
   },
   {
+    "key": "Kade\nThere’s your bowl. He had them keep the broth on the back burner.",
+    "line": "There’s your bowl. He had them keep the broth on the back burner.",
+    "speaker": "Kade",
+    "text": "There’s your bowl. He had them keep the broth on the back burner.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nSumi called again. The roll is in her pocket. If somebody misses the bell, she’ll have a name to give me.",
+    "line": "Sumi called again. The roll is in her pocket. If somebody misses the bell, she’ll have a name to give me.",
+    "speaker": "Onda",
+    "text": "Sumi called again. The roll is in her pocket. If somebody misses the bell, she’ll have a name to give me.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nI got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.",
+    "line": "I got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.",
+    "speaker": "Onda",
+    "text": "I got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThe night office is still open. Can I give them your call sign?",
+    "line": "The night office is still open. Can I give them your call sign?",
+    "speaker": "Onda",
+    "text": "The night office is still open. Can I give them your call sign?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Kade\nFinish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.",
     "line": "Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.",
     "speaker": "Kade",

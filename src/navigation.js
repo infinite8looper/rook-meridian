@@ -132,6 +132,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
   if(t.e.destination==='Tau-31')p.cedarSurvey=1;
+  if(t.e.destination==='New Tokyo')p.hoshinSurvey=1;
   if(t.e.destination==='Kyushu')p.azureSurvey=1;
   if(t.e.destination==='Tau-23')p.verdantSurvey=1;
   if(t.e.destination==='Tau-29')p.hollowSurvey=1;

@@ -4,13 +4,13 @@ function isFerryBerth(port){return port.carrier&&port.name==='Battleship Night F
 function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
- if(port.kind==='planet')return !port.gasGiant;
+ if(port.kind==='planet')return !port.gasGiant&&!port.uninhabited;
  if(port.kind!=='station')return false;
  return port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
  if(port.kind==='planet')return port.r;
- if(port.lanternMine||port.hollowRelay||port.verdantGate)return port.r;
+ if(port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate)return port.r;
  if(port.collectorBerth)return port.r*.82*1.42;
  if(isResearchBerth(port))return port.r*.68*1.65;
  if(port.prisonWard)return port.scale*2.82;
@@ -35,7 +35,7 @@ function berthFrame(port){
   if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
  }else if(port.verdantGate){
   mouthRadius=146;
- }else if(port.hollowRelay){
+ }else if(port.hollowRelay||port.slateLanding){
   mouthRadius=112;
  }else if(port.lanternMine){
   mouthRadius=160;
@@ -73,7 +73,7 @@ function contactFix(e){return e.landingRing||e.pos}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
- if(e.gasGiant){const radial=V.unit(V.sub(flight.pos,e.pos));return V.add(e.pos,V.mul(radial,e.r+1100))}
+ if(e.gasGiant||e.uninhabited){const radial=V.unit(V.sub(flight.pos,e.pos));return V.add(e.pos,V.mul(radial,e.r+1100))}
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
  if(e.strikeCore){
   const outward=V.sub(flight.pos,e.pos),axis=V.len(outward)>.001?V.unit(outward):[0,1,0];
@@ -93,7 +93,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.verdantGate||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.slateLanding||port.verdantGate||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -169,7 +169,7 @@ function berthHardwareContact(port,b,from,axis,limit){
  return orientedMeshContact(b.mesh(),b.mouth,b.basis,b.scale,from,axis,limit);
 }
 function galleryCarPose(port,t){
- if(port.kind!=='station'||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.hollowRelay||port.verdantGate||isResearchBerth(port))return null;
+ if(port.kind!=='station'||port.carrier||port.special||port.wick||port.beckford||port.yardGantry||port.prisonWard||port.bellStation||port.slateLanding||port.hollowRelay||port.verdantGate||isResearchBerth(port))return null;
  const kind=Math.abs(Math.floor(port.model)||0)%3;if(kind===1)return null;
  const span=Math.PI*2/(kind===2?6:8),phase=(t+hash(port.name)%27)%32;
  // Six seconds at each platform and ten seconds under way, with gentle braking.
@@ -182,13 +182,14 @@ function galleryCarPose(port,t){
 function berthBodyContact(port,against,includeHoists=true){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
- if(port.yardGantry||port.bellStation||port.lanternMine||port.hollowRelay||port.verdantGate){
+ if(port.yardGantry||port.bellStation||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate){
   let first=null;
   const visitor={mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
    if(hit&&(!first||hit.distance<first.distance))first=hit;
   }};
-  if(port.verdantGate)visitVerdantGate(port,visitor,basis);
+  if(port.slateLanding)visitSlateLanding(port,visitor,basis);
+  else if(port.verdantGate)visitVerdantGate(port,visitor,basis);
   else if(port.hollowRelay)visitHollowRelay(port,visitor,basis);
   else if(port.lanternMine)visitLanternMine(port,visitor,basis);
   else if(port.bellStation)visitBellHardware(port,visitor,basis,includeHoists);

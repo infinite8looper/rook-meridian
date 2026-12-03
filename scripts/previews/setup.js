@@ -443,6 +443,26 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='hoshinPassage'){
+  Object.assign(p,{system:'New Tokyo',port:null,chapter:7,rank:14,metHasumi:true,yardCalled:true,yardCourse:true,yardRoute:['Kyushu','New Tokyo'],yardLaneLegs:{}});
+  spawnLocal(false,{e:{kind:'gate',portalIndex:0},previous:'Kyushu',axis:[0,0,1]});enterFlight();
+  let prior=null,ready=false;
+  const port=laneRoutePort('Shinagawa Station');
+  for(let i=0;i<6500;i++){
+   updateFlight(.05);
+   const dest=routeTarget()||invitedPort();
+   if(!transit&&dest&&dest!==prior){prior=dest;maneuver('dock',dest)}
+   if(p.yardLaneLegs['New Tokyo']===3&&dist(flight.pos,port.pos)<800){ready=true;break}
+  }
+  if(!ready)throw Error('Missed the arrival below the freight concourse');
+  if(scene.inspection){
+   manualFlight();const basis=V.basis(port.yaw,port.pitch,port.roll);
+   flight.pos=mountToWorld([-161,79,-191],port.pos,basis,1);
+   pointShip(V.unit(V.sub(mountToWorld([0,12,0],port.pos,basis,1),flight.pos)));
+   flight.vel=[0,0,0];flight.view='chase';
+  }else flight.view='cockpit';
+  focusId=port.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='azureFlight'){
   mission(6,'expedition','coastLane');p.mission.krellRevision=3;p.port=null;
   spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Tau-23',axis:[0,0,1]});enterFlight();
