@@ -28,6 +28,7 @@ export const scenes={
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-gallery-fire':{kind:'lanternRaid'},
  'lantern-repair':room(3,'refuge','lantern','bolt'),
+ 'glass-anchor-hold':{kind:'glassHold'},
  'scholars-border-ice':{kind:'scholarsPatrol',gate:true},
  'scholars-border-patrol':{kind:'scholarsPatrol'},
  'greyhaven-approach':{kind:'greyhavenArrival'},

@@ -16690,6 +16690,155 @@
     }
   },
   {
+    "key": "Lane control\nAmber Crossing watch calling the two university ships. We have a border alert. Tell me where you’re bound before you enter the east lane.",
+    "line": "Amber Crossing watch calling the two university ships. We have a border alert. Tell me where you’re bound before you enter the east lane.",
+    "speaker": "Lane control",
+    "text": "Amber Crossing watch calling the two university ships. We have a border alert. Tell me where you’re bound before you enter the east lane.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nGolden Anchor, in Rift Three. We’re carrying instrument parts for a university dig. Have you had trouble out there?",
+    "line": "Golden Anchor, in Rift Three. We’re carrying instrument parts for a university dig. Have you had trouble out there?",
+    "speaker": "Kade",
+    "text": "Golden Anchor, in Rift Three. We’re carrying instrument parts for a university dig. Have you had trouble out there?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nNothing confirmed in Rift Three. I’ll put your destination in the watch book. You’re clear to cross.",
+    "line": "Nothing confirmed in Rift Three. I’ll put your destination in the watch book. You’re clear to cross.",
+    "speaker": "Lane control",
+    "text": "Nothing confirmed in Rift Three. I’ll put your destination in the watch book. You’re clear to cross.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nGlass Anchor, university flight inbound from Scholar’s Reach. I can see freighters stacked up beyond your docking lights. What’s happened?",
+    "line": "Glass Anchor, university flight inbound from Scholar’s Reach. I can see freighters stacked up beyond your docking lights. What’s happened?",
+    "speaker": "Kade",
+    "text": "Glass Anchor, university flight inbound from Scholar’s Reach. I can see freighters stacked up beyond your docking lights. What’s happened?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nA border alert. All commercial ships are to berth at Glass Anchor and stay here until the watch lifts the hold.",
+    "line": "A border alert. All commercial ships are to berth at Glass Anchor and stay here until the watch lifts the hold.",
+    "speaker": "Lane control",
+    "text": "A border alert. All commercial ships are to berth at Glass Anchor and stay here until the watch lifts the hold.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nWe have supplies for the excavators at Golden Anchor. Have your scopes picked up any Directorate ships near the site?",
+    "line": "We have supplies for the excavators at Golden Anchor. Have your scopes picked up any Directorate ships near the site?",
+    "speaker": "Kade",
+    "text": "We have supplies for the excavators at Golden Anchor. Have your scopes picked up any Directorate ships near the site?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nOur scopes are clear. The dig lies outside the line our patrols fly. If you run into trouble down there, we can’t get a ship to you.",
+    "line": "Our scopes are clear. The dig lies outside the line our patrols fly. If you run into trouble down there, we can’t get a ship to you.",
+    "speaker": "Lane control",
+    "text": "Our scopes are clear. The dig lies outside the line our patrols fly. If you run into trouble down there, we can’t get a ship to you.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nI understand. Thanks for keeping the channel open for us.",
+    "line": "I understand. Thanks for keeping the channel open for us.",
+    "speaker": "Kade",
+    "text": "I understand. Thanks for keeping the channel open for us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, I’ve sent you the landing fix from Voss’s docket. You should have Golden Anchor on your chart now.",
+    "line": "Rook, I’ve sent you the landing fix from Voss’s docket. You should have Golden Anchor on your chart now.",
+    "speaker": "Kade",
+    "text": "Rook, I’ve sent you the landing fix from Voss’s docket. You should have Golden Anchor on your chart now.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Lane control\nResearch flight, that puts you outside our patrol line. We can hear the rigs calling from the far side. We cannot reach them from here. You are cleared outbound.",
     "line": "Research flight, that puts you outside our patrol line. We can hear the rigs calling from the far side. We cannot reach them from here. You are cleared outbound.",
     "speaker": "Lane control",

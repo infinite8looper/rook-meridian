@@ -198,7 +198,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&expeditionLeg()==='yards'&&expeditionState().departure){
+  if(!obj()&&['yards','field'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact)){
    for(let t=0;t<450&&!obj();t++)updateFlight(.1);
   }
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
@@ -3057,7 +3057,22 @@ test('Kade clears the research lane, waits for the battleship reply and breaks f
  kade.pendingLane=null;kade.pos=gate.pos.slice();moveExpedition(kade,.01);
  `);
  for(const expr of ['held&&firstOpen&&checkpoint&&secondOpen&&closed&&open','dep.crossed&&kade.docked',
-  "dep.heard.join()==='launch,radioPilot,border,borderReply,patrol,reply,borderClear,secondLane,embargo,riftClear'"])assert.ok(run(expr),expr);
+  "dep.heard.join()==='launch,radioPilot,border,borderReply,researchHail,researchReply,watchReport,secondLane,embargo,riftClear'"])assert.ok(run(expr),expr);
+});
+
+test('Glass Anchor calls inward freight to berth at three kilometres and Kade sends the dig fix after the last transmission',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Omega-3',port:null,
+ mission:{source:'story',index:4,step:2,n:0,system:'Omega-3',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const station=laneRoutePort('Freeport 1'),state=expeditionState(),contact=state.glassContact;
+ updateExpedition(1.99);const waiting=!expeditionObjective();updateExpedition(.02);
+ const lane=expeditionEntrance();boardExpeditionLane(lane);flight.pos=V.add(station.pos,[3001,0,0]);updateExpedition(.1);
+ const quiet=!contact.hailed;flight.pos[0]-=2;updateExpedition(.1);const hailed=contact.hailed;
+ exitExpeditionLane(lane);const withheld=state.phase==='clearance'&&!expeditionObjective();
+ for(let i=0;i<500&&state.phase!=='approach';i++){updateRadio(.3);updateExpedition(.3)}
+ const plotted=state.phase==='approach'&&expeditionObjective()===laneRoutePort('Sprague');
+ `);
+ for(const expr of ['waiting&&quiet&&hailed&&withheld&&plotted',
+  "contact.heard.join()==='glass,glassHail,glassHold,glassCargo,glassAnswer,glassAck,glassCoordinates'"])assert.ok(run(expr),expr);
 });
 
 test('Quill expedition restores the pilot and escort halfway through the first trade lane',()=>{

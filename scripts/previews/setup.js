@@ -63,6 +63,16 @@ async function preparePreview(scene){
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='glassHold'){
+  mission(4,'expedition','field');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
+  for(let i=0;i<50&&!expeditionEntrance();i++){updateRadio(.1);updateExpedition(.1)}
+  const entry=expeditionEntrance();flight.pos=entry.pos.slice();transitStart(entry);
+  for(let i=0;i<1400&&(transit||radio?.flightOrder!=='glassHold');i++)updateFlight(.05);
+  if(radio?.flightOrder!=='glassHold')throw Error('Missed the Glass Anchor traffic hold');
+  const port=laneRoutePort('Freeport 1'),outward=V.unit(V.sub(flight.pos,port.pos));
+  flight.pos=V.add(port.pos,V.mul(outward,port.r+230));
+  pointShip(V.unit(V.sub(port.pos,flight.pos)));flight.view='cockpit';focusId=port.id;
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='scholarsPatrol'){
   mission(4,'expedition','yards');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
   const state=expeditionState(),first=gridRing([expeditionLanes.yards[0],0]);
@@ -71,8 +81,8 @@ async function preparePreview(scene){
   flight.pos=first.pos.slice();transitStart(first);
   for(let i=0;i<1200&&state.route===0;i++)updateFlight(.1);
   if(state.route!==1)throw Error('Missed the battleship turn');
-  for(let i=0;i<600&&radio?.flightOrder!=='patrol';i++){updateRadio(.1);updateExpedition(.1)}
-  if(radio?.flightOrder!=='patrol')throw Error('Missed the border patrol hail');
+  for(let i=0;i<600&&radio?.flightOrder!=='researchHail';i++){updateRadio(.1);updateExpedition(.1)}
+  if(radio?.flightOrder!=='researchHail')throw Error('Missed the border patrol hail');
   if(scene.gate){
    for(let i=0;i<800&&!expeditionEntrance();i++){updateRadio(.1);updateExpedition(.1)}
    const second=expeditionEntrance();if(!second)throw Error('Missing border lane clearance');
