@@ -25,8 +25,9 @@ uniform vec3 eye,vr,vu,vf; uniform vec2 lens;
 vec4 project(vec3 w){vec3 rel=w-eye;float d=dot(rel,vf);return vec4(dot(rel,vr)/lens.x,dot(rel,vu)/lens.y,d*1.000006-0.3,d);}
 `;
 class SpaceRenderer{
- constructor(canvas){
-  this.canvas=canvas;this.gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');
+ constructor(canvas,alpha=false){
+  const options={alpha,antialias:true,powerPreference:'high-performance'};
+  this.canvas=canvas;this.gl=canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
   this.cache=new Map();this.images=new Map();this.sphere=sphereMesh();this.cam={eye:[0,0,-10],basis:V.basis(),fov:1.02};this.lens=[1,1];
   if(!this.gl){this.ctx=canvas.getContext('2d');return}
   const gl=this.gl;
@@ -107,8 +108,10 @@ class SpaceRenderer{
     float grazing=step(.1,tint.r-tint.b);
     vec3 lamp=normalize(mix(vec3(.10,1.,.65),vec3(-.95,.05,.46),grazing));
     vec3 grain=detail(loc*.72,nn);
-    float edge=max(0.,dot(nn,lamp));
-    result=col*(.77+edge*.75)*(hasTex>0.?(.81+.5*grain):vec3(1.));
+    vec3 fine=detail(loc*5.5+vec3(.41,.23,.09),nn);
+    float relief=dot(grain-detail(loc*.72+lamp*.031,nn),vec3(.30,.53,.17));
+    float edge=max(0.,dot(nn,lamp)+relief*1.65);
+    result=col*(.65+edge*.90)*(hasTex>0.?(.49+.72*grain+.42*fine):vec3(1.));
     result+=grazing*max(0.,col.r-col.b)*.18*vec3(1.,.84,.62);
    }
    else if(mode==12){
@@ -298,10 +301,11 @@ class SpaceRenderer{
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
+  const clearPlate=this.showroom&&sky===null;
   const surfaceSky=sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
   const districtMix=district?Art.opacity(districtPath):0;
-  const filamentPath='art/nebula-filaments.webp',filaments=!surfaceSky&&(!cityHere||portal)&&this.tex(filamentPath);
+  const filamentPath='art/nebula-filaments.webp',filaments=!clearPlate&&!surfaceSky&&(!cityHere||portal)&&this.tex(filamentPath);
   const filamentMix=filaments?Art.opacity(filamentPath):0;
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
@@ -329,6 +333,7 @@ class SpaceRenderer{
      c.fillStyle=this.districtPattern;c.fillRect(-left/px,-top/py,w/px,h/py);c.restore();
     }
    };
+   if(clearPlate){c.clearRect(0,0,w,h);this.faces=[];return}
    c.fillStyle='#050b16';c.fillRect(0,0,w,h);if(tex)paint(tex,cityHere);
    if(other){
     const ring=Array.from({length:64},(_,i)=>[portal.radius*Math.cos(i*Math.PI/32),portal.radius*Math.sin(i*Math.PI/32),portal.z]);
@@ -370,7 +375,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
   gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
-  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
+  gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));if(!clearPlate)gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
  clipFace(vertices,depths,cut){

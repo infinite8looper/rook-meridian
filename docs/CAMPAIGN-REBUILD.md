@@ -307,6 +307,10 @@ The descent flies through the rendered canyon. The original uses a moving cinema
 
 During the blockade run the original cuts to a broadside of the battleship. Two pilots break cloak, streaks cross the hull and multiple explosions travel along it. In Rook Meridian each defector launches three torpedoes. Each has its own origin, flight time, impact and damage. The Margravine’s ribbed armored hull carries two traversing batteries. The camera follows the pass and blends back to the pilot, who can also leave the exterior view at any time. A saved volley resumes with the same ships and rounds in flight. [Blockade run in the original playthrough](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=10877s)
 
+After the jump, the four allies arrive around the survey hole. Voll and her wing leave the party on their own heading toward the custody fix at (37875, 87, 7730). Senet asks who raised Rook. Kade clears the planet-bound side of relay three within 3 km of the approach fix. The pilot can take the lane to relay one or fly directly to within 4 km of Greyhaven’s orbital ring. Each route plays the landing exchange. The detached ships and the pilot’s coupled lane ride survive a reload. [Original arrival and landing orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L2256-L2424)
+
+In the equipment shop, Tobin meets Kade, Senet checks the rainy alley and the crew explains why the excavation panels need shelter. Rook turns the same rack recovered at Golden Anchor over to Senet. Kade stays with the shipping manifests and Tobin lends her Rook’s old coat. The visit has 21 voiced turns with an explicit receipt and an exit to independent work. The back-door shot uses animated rain over an illustration. The repair mat supports a lit, rotatable 3D rack. The actors’ gestures and the physical hand-to-hand transfer still need animation. [Recorded homecoming](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11090s)
+
 ### Chapter Six · Hollis’s Wager
 
 | Original playthrough | Playable route in Rook Meridian |

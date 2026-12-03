@@ -349,6 +349,11 @@ async function preparePreview(scene){
   for(let i=0;i<78;i++)updateFlight(1/30);
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
+ }else if(scene.kind==='tobinHome'){
+  mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
+  p.mission.quillLine=tobinHomeLines.indexOf(scene.cue);showTobinHome();
+  if(!p.mission.shopVisit||!ui.querySelector(scene.cue==='shopRack'?'[data-action="expedition:receipt"]':'.hearth-dialogue'))throw Error('Missing workshop action');
+  paint=()=>{if(scene.cue==='shopRack')viewerFrame(0);else drawTobinRain(4.7)};
  }else if(scene.kind==='goldenGround'){
   mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
   beginGoldenVisit();const visit=p.mission.goldenVisit;

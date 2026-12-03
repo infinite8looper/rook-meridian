@@ -163,7 +163,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(expeditionRoom()){
    const before=p.mission.step;showExpeditionRoom();
    for(let i=0;i<60&&expeditionRoom();i++){
-    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(p.mission.wickVisit?(wickActions[key]?.[1]||'next'):p.mission.goldenVisit?.briefing?'depart':({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
+    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(p.mission.wickVisit?(wickActions[key]?.[1]||'next'):p.mission.goldenVisit?.briefing?'depart':({shopRack:'receipt',offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
    }
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(outlawRoom()){
@@ -5901,4 +5901,43 @@ test('Margravine challenge follows range, radio and Voll’s hull before the sec
  const preserved=expeditionHostiles().length===4&&!expeditionShip('flag');`);
  for(const name of ['outside','crossing','hiddenLater','hidden','close','stillHidden','shown','attack','held','fuse','restored','hullParts','waiting','second','warning','preserved'])assert.ok(run(name),name);
  assert.equal(run('attackers'),2);
+});
+
+test('Greyhaven releases two friendly pilots and clears the inbound lane or direct orbit at the surveyed distances',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Leeds';p.port=null;p.greyhavenSurvey=true;p.senetPanels='aboard';
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='homeward'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();let home=expeditionState();
+ home.homeFlight.heard.push('homeThanks','homeFarewell','surrender','homeLane','homeAsk','homeTobin');
+ flight.pos=V.add(greyhavenHomeApproach,[3001,0,0]);updateExpedition(.01);
+ const waiting=!home.homeFlight.calls.includes('homeBoard')&&!expeditionEntrance();
+ const released=world.filter(e=>e.greyhavenSurrender!=null);
+ const peaceful=released.length===2&&released.every(e=>isFriendly(e)&&!isHostile(e));
+ const pilotFix=released[0].pos.slice();moveGreyhavenWing(released[0],.2);save();startPilot('classic');home=expeditionState();
+ const resumed=world.filter(e=>e.greyhavenSurrender!=null);const separate=resumed.length===2&&!expeditionShip('defector0')&&dist(resumed[0].pos,pilotFix)>0;
+ flight.pos=V.add(greyhavenHomeApproach,[2999,0,0]);updateExpedition(.01);const clearance=home.homeFlight.calls.includes('homeBoard');
+ home.homeFlight.heard.push('homeBoard');updateExpedition(.01);const gate=expeditionEntrance()?.gridIndex===2;
+ const landing=laneRoutePort('Leeds').landingRing;flight.pos=V.add(landing,[4001,0,0]);updateExpedition(.01);const outer=home.phase==='start';
+ flight.pos=V.add(landing,[3999,0,0]);updateExpedition(.01);const inner=home.phase==='orbit'&&home.homeFlight.calls.includes('homeMeet');
+ home.homeFlight.heard.push('homeMeet');updateExpedition(.01);const destination=step().quillRoom==='shop'&&p.senetPanels==='aboard';`);
+ for(const name of ['waiting','peaceful','separate','clearance','gate','outer','inner','destination'])assert.ok(run(name),name);
+});
+
+test('Tobin keeps the excavation rack aboard until signed and resumes the workshop conversation after reload',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system=p.port='Leeds';p.senetPanels='aboard';p.greyhavenSurvey=true;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true,quillLine:2};
+ mountViewer=()=>{counter.view=null};showExpeditionRoom();const legacy=!p.mission.shopVisit&&expeditionLines('shop').length===5;
+ delete p.mission.quillLine;showExpeditionRoom();const count=expeditionLines('shop').length;
+ for(let i=0;i<tobinHomeLines.indexOf('shopRack');i++)expeditionRoomAction('next');
+ updateTobinHome(200);expeditionRoomAction('next');const held=tobinHomeLines[p.mission.quillLine]==='shopRack'&&p.senetPanels==='aboard';
+ save();startPilot('classic');const restored=lastPortTab==='expedition'&&tobinHomeLines[p.mission.quillLine]==='shopRack';
+ expeditionRoomAction('receipt');const signed=p.senetPanels==='delivered';save();startPilot('classic');
+ const onward=tobinHomeLines[p.mission.quillLine]==='notes';
+ while(p.mission?.shopVisit)expeditionRoomAction('next');
+ const home=p.senetSheltered&&p.chapter===5&&p.rank>=10&&p.rep['Bounty Hunters Guild']===-70&&p.rep['Bretonia Police']===0&&p.rep['Liberty Navy']===-90;`);
+ assert.equal(run('count'),21);
+ for(const name of ['legacy','held','restored','signed','onward','home'])assert.ok(run(name),name);
 });

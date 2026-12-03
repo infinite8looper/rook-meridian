@@ -1976,8 +1976,27 @@
     for(const sign of [-1,1]){
       const cx=sign*.69,front=.14;
       const outline=[[-.61,-.91],[-.63,.69],[-.48,.98],[.37,1.02],[.58,.87],[.63,-.79],[.49,-.92]];
-      const a=outline.map(([x,y])=>[cx+x,y,-.12]),b=outline.map(([x,y])=>[cx+x,y,front]);
-      join(m,a,b,'#765b50');cap(m,b,'#735949',0,[cx,0,0]);cap(m,a,'#5e4940',0,[cx,0,0]);
+      const grain=grow(sign>0?997:733),rim=[];
+      for(let i=0;i<outline.length;i++){
+        const a=outline[i],b=outline[(i+1)%outline.length];
+        for(let j=0;j<5;j++){
+          const t=j/5,w=1-grain()*.036;
+          rim.push([(a[0]+(b[0]-a[0])*t)*w,(a[1]+(b[1]-a[1])*t)*w]);
+        }
+      }
+      const rear=rim.map(([x,y])=>[cx+x*.95,y*.97,-.12]),edge=rim.map(([x,y])=>[cx+x,y,.08+grain()*.037]);
+      const face=rim.map(([x,y])=>[cx+x*.957,y*.972,front]);
+      join(m,rear,edge,'#59453a');join(m,edge,face,'#8c7059');
+      for(let i=0;i<face.length;i++){
+        const next=(i+1)%face.length;
+        tri(m,[cx,0,front],face[i],face[next],'#674e3e',0,[cx,0,0]);
+        tri(m,[cx,0,-.12],rear[next],rear[i],'#574338',0,[cx,0,0]);
+      }
+      for(let i=0;i<96;i++){
+        const x=cx+(grain()-.5)*1.03,y=(grain()-.5)*1.59,z=front+.001;
+        const chip=.006+grain()*.036;
+        tri(m,[x,y,z],[x+chip,y+.004,z],[x+chip*.35,y+chip*.48,z],shade('#735949',.72+grain()*.64),0,[cx,0,0]);
+      }
       for(const [row,y] of [.50,.02,-.45].entries()){
         const arc=(t,r)=>[cx+Math.cos(t)*r,y+Math.sin(t)*r,front+.014];
         for(let i=0;i<19;i++)tube(m,arc(2.85+i*.18,.32),arc(3.03+i*.18,.32),.014,.014,'#c59d70',5);
@@ -1985,7 +2004,10 @@
         if(row===2&&sign>0)tube(m,[cx-.12,y-.2,front+.018],[cx+.15,y-.09,front+.018],.013,.009,'#e2bd8e',6);
       }
       for(const x of [-.52,.52]){
-        box(m,[cx+x,-.84,.02],[.16,.34,.47],'#b97848');
+        box(m,[cx+x,-.84,.02],[.16,.34,.47],'#916e53');
+        box(m,[cx+x,-.78,.27],[.13,.12,.046],'#665245');
+        for(const z of [-.18,.18])tube(m,[cx+x,-.92,z],[cx+x,-.89,z],.045,.042,steel,8);
+        tube(m,[cx+x,-.78,.286],[cx+x,-.78,.30],.032,.028,titanium,8);
         box(m,[cx+x,-.98,.02],[.25,.11,.58],titanium);
       }
     }

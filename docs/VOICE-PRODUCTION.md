@@ -229,3 +229,7 @@ Twenty new recordings cover Kade’s station warning, the three-kilometre recall
 ## Margravine blockade
 
 Ten new local Qwen3 performances cover the plan, first sight of the battleship, examiner’s demands and distress calls, relief wing and optional 3 km recall. Senet, Voll and the examiner use their supporting-cast references. Kade uses her conversational reference. The approach and battle use eleven required radio turns including Voll’s established torpedo order and exit clearance. The voice bank contains 1,739 prerecorded clips for 55 identities.
+
+## Greyhaven homecoming
+
+Eight new flight recordings join Voll’s existing surrender call. Sixteen new workshop performances join five existing lines for Senet’s return to Tobin. The source dialogue informed the changes in speaker, the route to the shop and the parting joke. The words and character histories belong to Rook Meridian. A browser run played the nine flight calls and all 21 shop turns to their media endings with device speech disabled. The bank now contains 1,763 recordings across 55 identities.

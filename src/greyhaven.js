@@ -82,3 +82,103 @@ function finishGreyhavenShop(){
  if(!visit?.counter||!p.port)return false;
  delete visit.counter;settleTobinStanding();progressStage();return true;
 }
+
+const greyhavenSurrenderFix=[37875,87,7730],greyhavenHomeApproach=[7890,25,56125];
+function releaseGreyhavenWing(s){
+ const wing=[];
+ for(const [i,role] of ['defector0','defector1'].entries()){
+  const e=expeditionShip(role);if(!e)continue;
+  e.greyhavenSurrender=i;delete e.expeditionRole;
+  e.health=Math.max(.7*e.maxHealth,e.health);e.mission=true;
+  wing[i]={name:e.name,pos:e.pos.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+  s.lost.push(role);delete s.ships[role];
+ }
+ p.mission.greyhavenWing=wing;s.homeFlight.released=true;save();
+}
+function restoreGreyhavenWing(){
+ if(p.system!=='Leeds'||p.port||!p.mission?.greyhavenWing)return;
+ for(const [i,record] of p.mission.greyhavenWing.entries()){
+  if(record)add('traffic',record.name,record.pos.slice(),{model:15,scale:3,r:8,maxHealth:390,mission:true,greyhavenSurrender:i,faction:'Rheinland Military',gunIndex:6,yaw:record.yaw,pitch:record.pitch,health:record.health,shield:record.shield});
+ }
+}
+function moveGreyhavenWing(e,dt){
+ const record=p.mission?.greyhavenWing?.[e.greyhavenSurrender];if(!record)return false;
+ const dest=V.add(greyhavenSurrenderFix,e.greyhavenSurrender?[-45,0,14]:[0,0,0]);
+ if(dist(e.pos,dest)>60)steerPatrol(e,dest,440,dt);else e.vel=[0,0,0];
+ Object.assign(record,{pos:e.pos,yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield});return true;
+}
+function updateGreyhavenHome(s){
+ const run=s.homeFlight,planet=laneRoutePort('Leeds');
+ if(s.phase==='start'){
+  queueFlightOrders(run,'homeThanks','homeFarewell','surrender','homeLane','homeAsk','homeTobin');
+  if(run.heard.includes('surrender')&&!run.released)releaseGreyhavenWing(s);
+  if(run.heard.includes('homeLane')&&!run.marked){run.marked=true;selectExpedition();save()}
+  if(run.heard.includes('homeTobin')&&dist(flight.pos,greyhavenHomeApproach)<=3000)queueFlightOrders(run,'homeBoard');
+  if(run.heard.includes('homeBoard')&&!run.open){run.open=true;selectExpedition();save()}
+  if(run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
+ }
+ if(s.phase==='orbit'){
+  queueFlightOrders(run,'homeSafe','homeMeet');
+  if(run.heard.includes('homeMeet')){finishExpeditionLeg();return}
+ }
+ playFlightOrders(run,quillTalk);
+}
+
+const tobinHomeLines=['shopWait','host','shopKnight','shopRaised','shopTease','shopClear','intro','shopStranger','shopRefuge','shelter','shopStone','shopRack','notes','shopSearch','shopKnew','shopWork','thanks','shopCost','shopCoat','shopJoke','shopLast'];
+function showTobinHome(){
+ const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0],[actor,line]=quillTalk[key];
+ const panel=key==='shopRack',last=key==='shopLast';
+ const art=panel?'tobin-repair-mat':key==='shopClear'?'tobin-back-door':['shopWait','shopCoat','shopJoke','shopLast'].includes(key)?'tobin-workshop':'tobin-visitors';
+ mode='station';page='station';lastPortTab='expedition';clearTimeout(notify.timer);$('#toast').classList.remove('show');setStoryBackdrop(art);
+ backdrop.classList.add('golden-ground-art');const camera=backdrop.querySelector('.story-camera');
+ const cast=art==='tobin-visitors'?{'Mara Senet':14,'Elias Rook':33,Kade:48,Tobin:85}:{'Mara Senet':43,'Elias Rook':25,Tobin:76};
+ camera?.style.setProperty('--subject',(panel?50:cast[actor]??50)+'%');camera?.style.setProperty('--framing',panel?1:1.055);
+ if(key==='shopClear'&&camera&&!camera.querySelector('.tobin-rain')&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const rain=document.createElement('canvas');rain.className='tobin-rain';rain.setAttribute('aria-hidden','true');camera.appendChild(rain);
+ }
+ ui.className='hearth-meeting golden-visit'+(panel?' tobin-inspection':'');
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Greyhaven</span><h1>Tobin’s equipment shop</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  (panel?modelViewerControls(''):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
+  button(panel?'Sign the panels over to Senet':last?'Return to the concourse':'Continue','expedition:'+(panel?'receipt':'next'),'act primary')+'</div></section>';
+ if(panel){counter.heading=-.21;counter.tilt=.26;counter.zoom=1;counter.spin=false;mountViewer(senetPanelEntry);if(counter.view){counter.view.workbench=true;viewerFrame(0)}}
+ visit.age=0;ensurePadFocus();AudioDeck.speak(line,actor);save();
+}
+function updateTobinHome(dt){
+ const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0];
+ if(key==='shopRack'){viewerFrame(dt);return}
+ visit.age+=dt;
+ if(key==='shopClear')drawTobinRain(visit.age);
+ if(key!=='shopLast'&&visit.age>=Math.max(3.5,quillTalk[key][1].length*.065)&&!AudioDeck.isSpeaking())expeditionRoomAction('next');
+}
+
+function drawTobinRain(time){
+ const canvas=backdrop.querySelector('.tobin-rain');if(!canvas)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+ const g=canvas.getContext('2d'),zoom=Math.max(w/1672,h/941);
+ const x=parseFloat(getComputedStyle(canvas.parentNode).backgroundPositionX)/100;
+ g.clearRect(0,0,w,h);g.save();g.translate((w-1672*zoom)*(Number.isFinite(x)?x:.5),(h-941*zoom)*.5);g.scale(zoom,zoom);
+ // Only the exposed alley is wet. The jamb, figure, threshold and camera track together.
+ g.beginPath();g.moveTo(1010,0);g.lineTo(1544,0);g.lineTo(1544,941);g.lineTo(1000,941);g.closePath();g.clip();
+ g.lineWidth=1.1;g.strokeStyle='rgba(190,211,227,.30)';g.beginPath();
+ for(let i=0;i<65;i++){
+  const y=(i*97+time*(270+i%7*32))%960-15,px=1000+(i*137+y*.095)%550;
+  g.moveTo(px,y);g.lineTo(px+1.3,y+7+i%6);
+ }
+ g.stroke();
+ const beat=time%2.6;
+ if(beat<.11||beat>.3&&beat<.41){g.fillStyle='#ffd5a2';g.beginPath();g.arc(1361,258,2.2,0,Math.PI*2);g.fill()}
+ g.restore();
+}
+
+function drawTobinRack(view){
+ const r=modelRenderer,tilt=clamp(counter.tilt,.08,.76);
+ const aspect=Math.max(.35,view.el.clientWidth/Math.max(1,view.el.clientHeight));
+ const range=5.7/Math.min(1,aspect/.95)/counter.zoom;
+ const cam=lookAt([0,Math.sin(tilt)*range,Math.cos(tilt)*range],[0,-.09,0],.84);
+ r.begin(cam,null,'#583d2d',.98);
+ r.mesh(view.key,view.mesh,[0,0,0],1,V.basis(counter.heading,0,0),13,'#e6cba4',view.texture);
+ r.finish();
+ const foot=r.project([0,-1.14,0]),left=r.project([-1.42,-1.14,0]);
+ view.el.style.setProperty('--rack-base',foot.y*100+'%');view.el.style.setProperty('--rack-width',Math.abs(foot.x-left.x)*194+'%');
+}

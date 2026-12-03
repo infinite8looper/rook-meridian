@@ -1,5 +1,14 @@
 # Rook Meridian handoff
 
+## December 3 · Greyhaven homecoming and Tobin’s workroom
+
+Resume after the fifth assignment, with Senet sheltered, the rack delivered and Rook free to earn the next dispatch. Trace the independent-work interval to rank 11, Kade’s summons, the Greenwater approach and the first meeting aboard the Wager. Compare the existing playable chapter with the original recording and mission orders before changing its timing. The broader campaign, world, presentation and mobile work remain on the [task list](TASKS.md).
+
+Voll now takes her wing to the Crown surrender fix after her farewell. Kade leads the pilot to the real inbound lane. Two browser flights from a post-blockade pilot reached the equipment shop, one through relay three and one directly via the planetary ring. Reloading preserved the detached ships and the active lane ride. The preceding blockade release was published at `78138dd`. A starter on default Pilot difficulty survived one keyboard-and-mouse run with 16 hull left. Another lost to the last escort after exhausting repairs and ammunition. Human difficulty and cinematic review remain open. [Arrival orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L2256-L2424)
+
+All nine homeward radio lines and 21 workshop turns played to their recorded ends in Chrome with device speech disabled. The pilot can turn the rack on Tobin’s repair mat before signing. Reloading at the receipt keeps the cargo aboard. Reloading afterwards keeps it with Senet. Leaving the workshop opens rank 10 independent work and applies the standing changes. Older pilots partway through the earlier five-line version can still finish it. The back-door and bench screenshots regenerate on Pages, including a portrait back-door shot. The people in the shop are still illustrated. [Original homecoming](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11090s)
+
+
 ## December 3 Margravine interception and blockade run
 
 On the approach to the Greyhaven hole, Senet asks how the two Directorate ships expect to pass the patrol. The examiner aboard the Margravine demands the research panels. Crossing 9.5 km stops the pilot and marks the flagship. Voll's radio reply starts the nine-second cloak order. Her distance to the flagship arms the two-second reveal at 1.2 km. The bridge has separate surrender, engagement and torpedo alarms. Both defectors fly the four survey control points and the rally leg. The camera follows Voll's wing, then cuts to the broadside for the torpedo pass. Rook can return to the cockpit. [Blockade footage](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=10877s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L1984-L2257)

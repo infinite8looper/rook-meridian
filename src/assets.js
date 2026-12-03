@@ -40,6 +40,8 @@ globalThis.SIRIUS_ART={
   "art/wager-deck.webp": "assets/art/wager-deck.webp",
   "art/senet-field.webp": "assets/art/senet-field.webp",
   "art/wick-darkroom.webp": "assets/art/wick-darkroom.webp",
+  "art/tobin-repair-mat.webp": "assets/art/tobin-repair-mat.webp",
+  "art/tobin-back-door.webp": "assets/art/tobin-back-door.webp",
   "art/tobin-visitors.webp": "assets/art/tobin-visitors.webp",
   "art/tobin-workshop.webp": "assets/art/tobin-workshop.webp",
   "art/lantern-workshop.webp": "assets/art/lantern-workshop.webp",

@@ -50,7 +50,10 @@
 - [x] Restore the combat and departure radio, 3 km escort warning, formation, 2.5 km passage unlock, surveyed arrival and first 22 km defector encounter. Preserve the two-second concealment, onboard conversations and release to Voll’s lead.
 - [x] Place the Margravine and five escorts at the original fixes. Restore the 12 km approach checkpoint and source recovery positions. Verify the actual retry control with the cargo aboard.
 - [x] Restore the 9.5 km interception, bridge demands, cloaked flyby, distance-triggered reveal, mayday, staged battleship destruction and second five-ship screen. Resume a pilot during the breakup and clear the jump with the survey panels.
-- [ ] Restore the Greyhaven arrival, Voll’s surrender route, 3 km lane clearance, transit and planetary return. Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty.
+- [x] Restore the Greyhaven arrival, Voll’s surrender route, 3 km lane clearance, transit and direct planetary return. Reload during the relay ride and at the workshop receipt.
+- [x] Restore the Greyhaven homecoming conversation, the service-yard check, the physical rack transfer, the search for Quill and Tobin’s parting exchange. Keep the earlier visit playable for pilots already partway through it.
+- [ ] Compare the independent earnings interval after Tobin’s shop and the rank 11 summons, rendezvous and briefing for Hollis’s Wager with the recorded campaign and mission orders.
+- [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.

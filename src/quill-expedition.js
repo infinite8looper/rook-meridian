@@ -161,8 +161,32 @@ const quillTalk={
  margravineWing:['Hanne Voll','Five more coming up off your wing, Elias. Stay with the doctor. My number two and I will take the outside pair.'],
  torpedoes:['Kade','Two wakes off her bow. There are your torpedoes. Break across the escort before they find the launch ships.'],
  exit:['Hanne Voll','The hole is clear. My wingman has the flight recorder. Let us go through with you.'],
+ homeThanks:['Kade','We’re through. I still have all eight workers on Senet’s manifest. Captain Voll, I owe you an apology for the way I answered your hail.'],
+ homeFarewell:['Hanne Voll','I heard what my people did to those lifeboats. I want that on a Crown record before my old commander can say it never happened.'],
+ homeLane:['Kade','There’s the Greyhaven lane. Elias, take the lead. Senet and I will follow you in.'],
+ homeAsk:['Mara Senet','Who do you trust with a freighter full of people and two crates the Directorate wants this badly?'],
+ homeTobin:['Kade','Elias says Tobin raised him. I’ve met the man on the other end of that radio. I’d like to see the shop he raised him in.'],
+ homeBoard:['Kade','I can see the lights on relay three. Doctor, line up behind Elias. This lane will take us down to the planet.'],
+ homeSafe:['Mara Senet','When that collar went I thought the dig was the last place I’d ever see. Thank you for bringing my people home.'],
+ homeMeet:['Kade','Get them off the flight deck first, Doctor. Elias, put us down at Greyhaven. We’ll meet you inside Tobin’s equipment shop.'],
  surrender:['Hanne Voll','We’ll break here and surrender to the Crown watch. If somebody comes to ask about that log, you know who brought it. Good luck, Doctor.'],
  traffic:['Kade','Greyhaven control has us on the board. Take the marked lane back to the planet. I’d like to meet this man with the crooked shop door.'],
+ shopWait:['Tobin','You said you’d be back after the university run. Every time that door rattled I set a second cup out. Where have you been, lad?'],
+ shopKnight:['Tobin','Nami Kade. The voice off my receiver. Tobin Vale, proprietor, night watchman and the only man in Greyhaven who can make that kettle work.'],
+ shopRaised:['Elias Rook','He gave me the bed over the shop when I was nine. Paid me to sort screws. Years later I found out he mixed them up again every night.'],
+ shopTease:['Kade','He must have run out of screws. Is that when you started taking ships apart?'],
+ shopClear:['Mara Senet','I watched the last worker get on the tram. Nobody left the apron behind them. I came round the long way, just in case.'],
+ shopStranger:['Tobin','Doctor Senet, is it? Let me get you away from that window. Elias had a talent for bringing strays home. First time one of them ever had a doctorate.'],
+ shopRefuge:['Elias Rook','They burned her station, Tobin. I need somewhere she can sit down without giving a desk clerk her name.'],
+ shopStone:['Kade','Doctor, you had those same marks on the field panels. With the stone here beside them, can you read what they say?'],
+ shopRack:['Mara Senet','Let me have Nell’s rack the way she packed it. The order of the cuts matters. Hold it steady while I put my name on the receipt.'],
+ shopSearch:['Kade','Then we find Quill. If he had a regular pilot, somebody sold that pilot fuel. I can start with the Greenwater receipts.'],
+ shopKnew:['Elias Rook','That was my next question. I was rather hoping for an answer that involved staying dry.'],
+ shopWork:['Kade','Senet needs time with the panels. I’ll go through the manifests. You know the local brokers, Elias. Find a paying flight. Eight people came off that freighter with nothing.'],
+ shopCost:['Tobin','You heard the lady. A bed upstairs I can give you. Eight breakfasts are going to make a sizable hole in my accounts.'],
+ shopCoat:['Elias Rook','That was my coat you just gave her. You kept it all this time?'],
+ shopJoke:['Tobin','Kept the sleeve you burned on my soldering iron, too. I thought she might like to know what a careful pilot she’d hired.'],
+ shopLast:['Elias Rook','Next time I come home, I’m coming in through the back.'],
  host:['Tobin','Elias, if you keep bringing people home in the rain I’ll need another row of hooks. Which one of you wants the kettle?'],
  intro:['Elias Rook','Tobin, this is Nami. That’s Doctor Senet. She needs a quiet place to work and we need to find an archaeologist who stopped writing home.'],
  notes:['Mara Senet','I can read part of this, with time. I still need Rowan Quill. Last time he disappeared for a field season he left his itinerary with a pilot out in Greenwater.'],
@@ -186,11 +210,14 @@ function expeditionLines(room){
  }
  case 'dig':if(p.mission.goldenVisit)return goldenLines();return ['descent','beacon','shelf','dig','voss','alone','stone','identify',p.havenStone?.evidence==='ticket'?'ticket':'ladder','plate','ink','alphabet','letters','prior','doubtCloak','insist','shock','away'];
  case 'darkroom':return wickLines;
- case 'shop':return ['host','intro','notes','shelter','thanks'];
+ case 'shop':if(p.mission.shopVisit)return tobinHomeLines;return ['host','intro','notes','shelter','thanks'];
  }
 }
 function showExpeditionRoom(){
  const room=expeditionRoom();if(!room)return;
+ if(room==='shop'&&(p.mission.shopVisit||p.senetPanels==='aboard'&&p.mission.wickPassage&&!p.mission.quillLine)){
+  p.mission.shopVisit??={age:0};showTobinHome();return;
+ }
  if(room==='darkroom'&&beginWickVisit()){showWickScene();return}
  if(room==='dig'&&beginGoldenVisit()){showGoldenScene();return}
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
@@ -221,6 +248,10 @@ function expeditionRoomAction(action){
   if(action==='later'){m.quillDeclining=true;m.quillLine=0;showExpeditionRoom();return}
   if(action!=='join')return;
   delete p.quillBookmark;p.rep['Bretonia Police']=100;
+ }else if(key==='shopRack'){
+  if(action!=='receipt')return;
+  p.senetPanels='delivered';recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Signed Nell’s panel rack over to Senet at Tobin’s shop');
+  log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.');sound('dock');
  }else if(key==='beacon'){
   if(action==='ridge'&&!m.ridgeEcho){m.ridgeEcho=true;showExpeditionRoom();return}
   if(action!=='shelf')return;delete m.ridgeEcho;
@@ -236,7 +267,12 @@ function expeditionRoomAction(action){
  if(room==='pub')log('Voss’s blue docket · a museum delegation has already asked for the Golden Anchor excavation.');
  if(room==='dig'){p.senetPrint=true;log('Golden Anchor · Senet identified the missing Pryce stone. Its markings differ from the original field print.')}
  if(room==='shop'){if(p.senetPanels==='aboard'){p.senetPanels='delivered';log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.')}p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
- progressStage();if(room==='dig'){launch();return}stationPage('concourse');save();
+ progressStage();
+ if(room==='shop'&&m.shopVisit){
+  Object.assign(p.rep,{'Liberty Navy':-90,'Liberty Security Force':-90,'Liberty Police, Inc.':-90,'Bounty Hunters Guild':-70,'Bretonia Armed Forces':0,'Bretonia Police':0});
+  log('Crown space · the patrol has lifted its watch. The warrant still stands back home.');
+ }
+ if(room==='dig'){launch();return}stationPage('concourse');save();
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
 function canMeetVoss(){return p.slot==='classic'&&p.chapter===4&&!p.mission&&!waitingForQuill()&&p.system==='Cambridge'&&p.port==='Cambridge'}
@@ -328,12 +364,15 @@ function expeditionState(){
    if(leg==='field')m.expeditionState.glassContact={calls:[],heard:[]};
   }
  }
- return m.expeditionState;
+ const state=m.expeditionState;
+ // Adopt untouched arrival saves. A pilot already receiving the earlier clearance can finish it.
+ if(leg==='homeward'&&p.greyhavenSurvey&&m.wickPassage&&state.phase==='start'&&!state.homeFlight&&!state.heard.includes('surrender'))state.homeFlight={calls:[],heard:[]};
+ return state;
 }
 function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
 function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
-function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();if(s.leg==='homeward'&&p.greyhavenSurvey)return !s.section&&!s.route?greyhavenEscortRing(false):null;if(s.departure&&s.departure.cleared<s.route||s.glassContact&&!s.glassContact.open)return null;return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
+function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();if(s.homeFlight&&!s.homeFlight.open)return null;if(s.leg==='homeward'&&p.greyhavenSurvey)return !s.section&&!s.route?greyhavenEscortRing(false):null;if(s.departure&&s.departure.cleared<s.route||s.glassContact&&!s.glassContact.open)return null;return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
@@ -387,9 +426,9 @@ function buildExpedition(){
  if(step()?.krell)return buildKrellFlight();
  const s=expeditionState(),leg=s.leg,at=expeditionAnchor(),start=expeditionOrigin(),people=p.mission.expeditionHull||{};
  if(leg==='ice'&&!p.wickDestroyed&&!laneRoutePort('Wick Sound Survey Station'))add('station','Wick Sound Survey Station',wickSite().slice(),{wick:true,r:74,scale:29,model:2});
- const kade=expeditionActor('kade','Nami Kade',6,s.wickReturn?[67162,78,-50298]:s.escapeCollar?[-16080,5,4646]:s.departure?[-8048,10,36765]:V.add(start,[70,85,130]),640,false,{health:people.kade??640});
+ const kade=expeditionActor('kade','Nami Kade',6,s.homeFlight?V.add(start,[0,-200,0]):s.wickReturn?[67162,78,-50298]:s.escapeCollar?[-16080,5,4646]:s.departure?[-8048,10,36765]:V.add(start,[70,85,130]),640,false,{health:people.kade??640});
  if(s.departure?.crossed&&kade)kade.docked=true;
- if(['ice','breakout','defectors','homeward'].includes(leg))expeditionActor('senet','Senet · Dapple Mare',10,s.wickReturn?[67062,78,-50298]:s.escapeCollar?[-15986,14,4707]:V.add(start,[-120,110,170]),800,false,{health:people.senet??800,scale:4.8,r:15});
+ if(['ice','breakout','defectors','homeward'].includes(leg))expeditionActor('senet','Senet · Dapple Mare',10,s.homeFlight?V.add(start,[0,100,0]):s.wickReturn?[67062,78,-50298]:s.escapeCollar?[-15986,14,4707]:V.add(start,[-120,110,170]),800,false,{health:people.senet??800,scale:4.8,r:15});
  if(leg==='field'&&['reveal','fight'].includes(s.phase)){
   if(s.digWing)buildDigInterdictors(s);else spawnExpeditionWing(4,s.contact,true);
  }
@@ -404,11 +443,11 @@ function buildExpedition(){
   spawnExpeditionWing(6,at);
  }
  if(leg==='defectors'&&s.phase!=='start'||leg==='homeward'&&s.phase==='start'){
-  const pos=s.defectorFix||start;
+  const pos=s.homeFlight?V.add(start,[0,326,0]):s.defectorFix||start;
   for(let i=0;i<2;i++){
-   const entry=s.wickReturn?surveyFormation(pos,[.998859,.046037,.003736,-.012130],(x,y,z)=>[x,y,z]):null;
+   const entry=s.wickReturn||s.homeFlight?surveyFormation(pos,[.998859,.046037,.003736,-.012130],(x,y,z)=>[x,y,z]):null;
    const fix=entry?entry.position(i?[-45,0,14]:[0,0,0]):V.add(pos,[i?160:-180,55,270]);
-   expeditionActor('defector'+i,i?'Voll’s wingman':'Hanne Voll',15,fix,390,false,{yaw:entry?.yaw||0,pitch:entry?.pitch||0,faction:'Rheinland Military',hiddenDefector:!!s.wickReturn,cloak:s.phase==='decloak'?1:0});
+   expeditionActor('defector'+i,i?'Voll’s wingman':'Hanne Voll',15,fix,390,false,{yaw:entry?.yaw||0,pitch:entry?.pitch||0,faction:'Rheinland Military',hiddenDefector:!!s.wickReturn,health:s.homeFlight?Math.max(273,people['defector'+i]??390):390,cloak:s.phase==='decloak'?1:0});
   }
  }
  if(s.margravineSurvey&&['guide','intercept','attack','battle','hole'].includes(s.phase))buildMargravineScreen();
@@ -430,6 +469,7 @@ function expeditionObjective(){
  if(step()?.krell)return krellObjective();
  const s=expeditionState(),leg=s.leg;
  if(leg==='yards')return s.departure&&s.departure.cleared<s.route?null:expeditionEntrance()||expeditionPortal('gate','Omega-3');
+ if(s.homeFlight)return s.phase==='orbit'?laneRoutePort('Leeds'):s.homeFlight.marked?greyhavenEscortRing(false):expeditionShip('kade');
  if(leg==='homeward')return expeditionEntrance()||laneRoutePort('Leeds');
  if(leg==='field'){
   if(s.phase==='reveal'||s.phase==='regroup')return null;
@@ -466,7 +506,7 @@ function speakExpedition(){
 }
 function protectExpeditionHull(){
  const m=p.mission;m.expeditionHull??={};
- for(const role of ['senet','kade','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
+ for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
  const run=p.mission?.expeditionState?.wickAssault;
@@ -497,7 +537,7 @@ function expeditionCrossing(e){
 function holdExpedition(e){
  if(!expeditionLeg()||p.mission.system!==p.system||!e)return false;
  if(e.wick&&expeditionState().wickAssault){flight.auto=null;notify('Wick Sound has sealed every docking hatch.');return true}
- if((expeditionState().departure||expeditionState().glassContact)&&e.kind==='lane'&&e!==expeditionEntrance()){
+ if((expeditionState().departure||expeditionState().glassContact||expeditionState().homeFlight)&&e.kind==='lane'&&e!==expeditionEntrance()){
   flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true;
  }
  if(step()?.sphere){if(!['gate','hole'].includes(e.kind))return false;flight.auto=null;notify(sphereOrders()[0]);return true}
@@ -577,7 +617,7 @@ function exitExpeditionLane(e){
    s.phase=s.glassContact?'clearance':'approach';s.age=0;
    if(s.glassContact){flight.throttle=0;flight.cruise=false}else queueExpedition('warningPort');
   }
-  if(s.leg==='homeward'){finishExpeditionLeg();return true}
+  if(s.leg==='homeward'){if(s.homeFlight)expeditionPhase('orbit');else finishExpeditionLeg();return true}
  }
  selectExpedition();save();return true;
 }
@@ -866,6 +906,7 @@ function updateExpedition(dt){
    if(!expeditionShip('flag')){if(vollCameraActive())flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};queueExpedition('torpedoes');expeditionPhase('battle')}
   }else if(s.phase==='battle'&&!expeditionHostiles().length){queueExpedition('exit');expeditionPhase('hole')}
  }else if(s.leg==='homeward'){
+  if(s.homeFlight)return updateGreyhavenHome(s);
   queueExpedition('surrender','traffic');if(s.age>=14&&s.phase==='start'){
    for(const e of expeditionShips().filter(q=>q.expeditionRole.startsWith('defector'))){e.mission=false;delete e.expeditionRole;e.routeDestination=laneRoutePort('Battleship Ridings')?.id;e.routeWait=0}
    s.phase='lane';save();
@@ -895,5 +936,10 @@ function expeditionOrders(){
  if(s.wickReturn&&s.phase==='decloak')return ['Hold position near the relay.','Two drive wakes off the starboard side.'];
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
+ if(s.homeFlight){
+  if(s.phase==='orbit')return ['Approach Greyhaven’s planetary docking ring.','Listen to Senet and Kade before requesting clearance.'];
+  if(!s.homeFlight.marked)return ['Rejoin the freighter at the survey hole.','Listen to Kade and Captain Voll.'];
+  return [s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
+ }
  return ['Take the Greyhaven approach lane.',e?.name||'Stay with Senet and Kade.'];
 }
