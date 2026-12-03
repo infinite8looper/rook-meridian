@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3342340856,
+  "record": {
+    "key": "Larch Five\nCopy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake.",
+    "line": "Copy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake.",
+    "speaker": "Larch Five",
+    "text": "Copy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Larch Five",
+      "slot": 510059920,
+      "direction": "A young adult man with a low, soft Appalachian American accent. A thoughtful, quick-witted wingman who speaks quietly, even when frightened."
+    },
+    "audition_seed": 3342340856
+  }
+}

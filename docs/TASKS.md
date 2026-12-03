@@ -32,7 +32,8 @@
 - [x] Restore both cruiser screens, the five-ship flyby, the eleven initial fighters, Kade's distance-driven diversion and Greyfin's high-orbit intervention. Verify the complete engagement with manual helm and weapon inputs and with F4 formation.
 - [x] Follow the Resolute's bridge alarm through the three lifeboat launches. Verify tractor recovery and handover at Beckford.
 - [x] Restore the seven Cresset rings, the three Badlands approach fixes, the visibility clearings and the lower collar. Verify a mid-approach reload, the laboratory handoff, the collector wreck and the Wayfarer crossing.
-- [ ] Restore the twelve academy fighters and their reserve wings, Greyfin's covering station, Kade and Ward's formation slots, the two flank pilots' diversion and loss exchanges, Ward's in-lane farewell and Van Esch granting clearance over the radio. Compare the baseline with a pilot choosing to protect the flanks.
+- [x] Restore the twelve academy fighters and their reserve wings, Greyfin's covering station, Kade and Ward's formation slots, the two flank pilots' diversion and loss exchanges, Ward's in-lane farewell and Van Esch granting clearance over the radio. A starter Waylark took the escape route and lost both escorts. A second flight stayed close under afterburner, drew patrol fire and saved both.
+- [ ] Compare the patrol ultimatum, cruiser hits, collector destruction and chase to the Wayfarer gate with the original flight orders and footage. Check when each pilot speaks, the outgoing ships’ positions, and the survivor handoff after the jump.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

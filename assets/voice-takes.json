@@ -16628,5 +16628,215 @@
     "text": "Another group on the scope, coming down from high orbit. Wait. Listen to the channel they\u2019re using.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4b201481401d9d882089.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1260393601,
+    "speaker": "Ellis Ward",
+    "text": "The academy has our transponders already. Where do we go when they turn the lights out?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "cc7df40caa7552d25ec0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3430806540,
+    "speaker": "Ellis Ward",
+    "text": "Four, take the port quarter. Five, stay where you can see her. I want both of you on this channel.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "894d3de4975e834065f2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2303540708,
+    "speaker": "Ellis Ward",
+    "text": "Twelve returns. Four flights, three abreast. They\u2019re waiting where we come off the beam.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "b38bdb11614bbf86fb38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3012287249,
+    "speaker": "Ellis Ward",
+    "text": "Four is drawing them across the approach. Five, keep her in sight. Rook, you have room to get through.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8a58b837f55352acd756.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2321070135,
+    "speaker": "Ellis Ward",
+    "text": "Four is down. Five, break away. I have her last position.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "e50f0867056bf15cc40a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3842967655,
+    "speaker": "Ellis Ward",
+    "text": "There goes Five. I promised his sister a call when we landed. I\u2019ll make it myself.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "c7f61130b977b991ed32.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3354792240,
+    "speaker": "Ellis Ward",
+    "text": "Rook, turn toward the Cresset coupling. Give me a kilometre and I can put myself between you and the patrol.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "d891afc3a635ba168b11.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3633426371,
+    "speaker": "Ellis Ward",
+    "text": "Thirty seconds before we lose the crossing. Turn back, Rook. I\u2019ll watch the ring for you.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "c897a27d72fe416c9ccd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3365380733,
+    "speaker": "Nami Kade",
+    "text": "The old fuel line. I rode it with a survey crew once. Nobody at the academy could see us past the second tower.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "942a945df2f90b153144.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2485818461,
+    "speaker": "Nami Kade",
+    "text": "Ellis, I heard what you told them. I\u2019m still here because those two took the outside slots.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f7419d3183b3ccbc2d57.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4148272433,
+    "speaker": "Nami Kade",
+    "text": "Doctor, it\u2019s Nami. Two ships coming in under your collectors. Can you give us a dark berth?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "aed447e327aa9f27bc54.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2933147619,
+    "speaker": "Nami Kade",
+    "text": "Their search beams have stopped following us. Ellis, can you still hear me through this dust?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7f0571016c98080d3c5a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2131063041,
+    "speaker": "Nami Kade",
+    "text": "Rook, come back inside a kilometre of the academy ring. I can\u2019t cover you that far out.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "88c5ff3a0c13fd6dbc4f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2294677306,
+    "speaker": "Nami Kade",
+    "text": "Thirty seconds, Rook. Bring your ship back to the ring while the cruisers can still hold it.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5bcab70b3b6b6a31ce92.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1540011787,
+    "speaker": "Van Esch",
+    "text": "I heard the news. Bring both ships to the lower collar. I\u2019ve put a lamp in the window for you.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "4160135a507f1c946c0b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1096815450,
+    "speaker": "Larch Four",
+    "text": "I can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side.",
+    "reference_sha256": "c13497c76ae21e33446079844b7053b9cde6b8cbe5af57941161934b3d01251c",
+    "reference_text": "I can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side."
+  },
+  "38548f5d3530134b4411.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 945065821,
+    "speaker": "Larch Four",
+    "text": "That bought me a gap. I\u2019m clear, Rook. See you back at the yards.",
+    "reference_sha256": "c13497c76ae21e33446079844b7053b9cde6b8cbe5af57941161934b3d01251c",
+    "reference_text": "I can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side."
+  },
+  "7f612de9a374dc45db2b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2137075177,
+    "speaker": "Larch Five",
+    "text": "Copy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake.",
+    "reference_sha256": "8229f12028c3453bdb7f122f9cd53b53903af7be13c41f66bd9c90cd7e9b4be3",
+    "reference_text": "Copy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake."
+  },
+  "ab432cc33d437840dde5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2873306307,
+    "speaker": "Larch Five",
+    "text": "They\u2019ve flown past me. Give the crews my regards. Five going quiet.",
+    "reference_sha256": "8229f12028c3453bdb7f122f9cd53b53903af7be13c41f66bd9c90cd7e9b4be3",
+    "reference_text": "Copy, Four. Your tail light was out when we left the yards. I\u2019ve got you by your wake."
+  },
+  "78721080b7b74273f50b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2020741248,
+    "speaker": "Ellis Ward",
+    "text": "My niece did. She took the list to her teacher. He made her rub your name off the board before the other children came in.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "511b2f3983d8acadb09e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1360736057,
+    "speaker": "Elias Rook",
+    "text": "I was in the last lifeboat off Haven. My name is on that passenger list. Doesn\u2019t anybody check?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

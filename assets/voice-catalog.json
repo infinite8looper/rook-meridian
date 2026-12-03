@@ -13944,6 +13944,359 @@
     }
   },
   {
+    "key": "Kade\nRook, come back inside a kilometre of the academy ring. I can’t cover you that far out.",
+    "line": "Rook, come back inside a kilometre of the academy ring. I can’t cover you that far out.",
+    "speaker": "Kade",
+    "text": "Rook, come back inside a kilometre of the academy ring. I can’t cover you that far out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThirty seconds, Rook. Bring your ship back to the ring while the cruisers can still hold it.",
+    "line": "Thirty seconds, Rook. Bring your ship back to the ring while the cruisers can still hold it.",
+    "speaker": "Kade",
+    "text": "Thirty seconds, Rook. Bring your ship back to the ring while the cruisers can still hold it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nRook, turn toward the Cresset coupling. Give me a kilometre and I can put myself between you and the patrol.",
+    "line": "Rook, turn toward the Cresset coupling. Give me a kilometre and I can put myself between you and the patrol.",
+    "speaker": "Ward",
+    "text": "Rook, turn toward the Cresset coupling. Give me a kilometre and I can put myself between you and the patrol.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nThirty seconds before we lose the crossing. Turn back, Rook. I’ll watch the ring for you.",
+    "line": "Thirty seconds before we lose the crossing. Turn back, Rook. I’ll watch the ring for you.",
+    "speaker": "Ward",
+    "text": "Thirty seconds before we lose the crossing. Turn back, Rook. I’ll watch the ring for you.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nThe academy has our transponders already. Where do we go when they turn the lights out?",
+    "line": "The academy has our transponders already. Where do we go when they turn the lights out?",
+    "speaker": "Ward",
+    "text": "The academy has our transponders already. Where do we go when they turn the lights out?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThe old fuel line. I rode it with a survey crew once. Nobody at the academy could see us past the second tower.",
+    "line": "The old fuel line. I rode it with a survey crew once. Nobody at the academy could see us past the second tower.",
+    "speaker": "Kade",
+    "text": "The old fuel line. I rode it with a survey crew once. Nobody at the academy could see us past the second tower.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nFour, take the port quarter. Five, stay where you can see her. I want both of you on this channel.",
+    "line": "Four, take the port quarter. Five, stay where you can see her. I want both of you on this channel.",
+    "speaker": "Ward",
+    "text": "Four, take the port quarter. Five, stay where you can see her. I want both of you on this channel.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Larch Four\nI can see the coupling lights. Five, I’m going to cross their noses. Keep an eye on my blind side.",
+    "line": "I can see the coupling lights. Five, I’m going to cross their noses. Keep an eye on my blind side.",
+    "speaker": "Larch Four",
+    "text": "I can see the coupling lights. Five, I’m going to cross their noses. Keep an eye on my blind side.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Larch Four",
+      "slot": 510065668,
+      "direction": "A woman in her forties, a clear light alto with a northern English accent. A fighter pilot speaking evenly to a familiar colleague over a radio in a loud cabin."
+    }
+  },
+  {
+    "key": "Larch Five\nCopy, Four. Your tail light was out when we left the yards. I’ve got you by your wake.",
+    "line": "Copy, Four. Your tail light was out when we left the yards. I’ve got you by your wake.",
+    "speaker": "Larch Five",
+    "text": "Copy, Four. Your tail light was out when we left the yards. I’ve got you by your wake.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Larch Five",
+      "slot": 510059920,
+      "direction": "A young adult man with a low, soft Appalachian American accent. A thoughtful, quick-witted wingman who speaks quietly, even when frightened."
+    }
+  },
+  {
+    "key": "Larch Four\nThat bought me a gap. I’m clear, Rook. See you back at the yards.",
+    "line": "That bought me a gap. I’m clear, Rook. See you back at the yards.",
+    "speaker": "Larch Four",
+    "text": "That bought me a gap. I’m clear, Rook. See you back at the yards.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Larch Four",
+      "slot": 510065668,
+      "direction": "A woman in her forties, a clear light alto with a northern English accent. A fighter pilot speaking evenly to a familiar colleague over a radio in a loud cabin."
+    }
+  },
+  {
+    "key": "Larch Five\nThey’ve flown past me. Give the crews my regards. Five going quiet.",
+    "line": "They’ve flown past me. Give the crews my regards. Five going quiet.",
+    "speaker": "Larch Five",
+    "text": "They’ve flown past me. Give the crews my regards. Five going quiet.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Larch Five",
+      "slot": 510059920,
+      "direction": "A young adult man with a low, soft Appalachian American accent. A thoughtful, quick-witted wingman who speaks quietly, even when frightened."
+    }
+  },
+  {
+    "key": "Kade\nTheir search beams have stopped following us. Ellis, can you still hear me through this dust?",
+    "line": "Their search beams have stopped following us. Ellis, can you still hear me through this dust?",
+    "speaker": "Kade",
+    "text": "Their search beams have stopped following us. Ellis, can you still hear me through this dust?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nTwelve returns. Four flights, three abreast. They’re waiting where we come off the beam.",
+    "line": "Twelve returns. Four flights, three abreast. They’re waiting where we come off the beam.",
+    "speaker": "Ward",
+    "text": "Twelve returns. Four flights, three abreast. They’re waiting where we come off the beam.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nFour is drawing them across the approach. Five, keep her in sight. Rook, you have room to get through.",
+    "line": "Four is drawing them across the approach. Five, keep her in sight. Rook, you have room to get through.",
+    "speaker": "Ward",
+    "text": "Four is drawing them across the approach. Five, keep her in sight. Rook, you have room to get through.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nFour is down. Five, break away. I have her last position.",
+    "line": "Four is down. Five, break away. I have her last position.",
+    "speaker": "Ward",
+    "text": "Four is down. Five, break away. I have her last position.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nThere goes Five. I promised his sister a call when we landed. I’ll make it myself.",
+    "line": "There goes Five. I promised his sister a call when we landed. I’ll make it myself.",
+    "speaker": "Ward",
+    "text": "There goes Five. I promised his sister a call when we landed. I’ll make it myself.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI was in the last lifeboat off Haven. My name is on that passenger list. Doesn’t anybody check?",
+    "line": "I was in the last lifeboat off Haven. My name is on that passenger list. Doesn’t anybody check?",
+    "speaker": "Elias Rook",
+    "text": "I was in the last lifeboat off Haven. My name is on that passenger list. Doesn’t anybody check?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nMy niece did. She took the list to her teacher. He made her rub your name off the board before the other children came in.",
+    "line": "My niece did. She took the list to her teacher. He made her rub your name off the board before the other children came in.",
+    "speaker": "Ward",
+    "text": "My niece did. She took the list to her teacher. He made her rub your name off the board before the other children came in.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nEllis, I heard what you told them. I’m still here because those two took the outside slots.",
+    "line": "Ellis, I heard what you told them. I’m still here because those two took the outside slots.",
+    "speaker": "Kade",
+    "text": "Ellis, I heard what you told them. I’m still here because those two took the outside slots.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nDoctor, it’s Nami. Two ships coming in under your collectors. Can you give us a dark berth?",
+    "line": "Doctor, it’s Nami. Two ships coming in under your collectors. Can you give us a dark berth?",
+    "speaker": "Kade",
+    "text": "Doctor, it’s Nami. Two ships coming in under your collectors. Can you give us a dark berth?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Van Esch\nI heard the news. Bring both ships to the lower collar. I’ve put a lamp in the window for you.",
+    "line": "I heard the news. Bring both ships to the lower collar. I’ve put a lamp in the window for you.",
+    "speaker": "Van Esch",
+    "text": "I heard the news. Bring both ships to the lower collar. I’ve put a lamp in the window for you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
     "key": "Kade\nThe old Cresset line still has power. Go straight across the academy approach to its entry. I’ll take point on the far side.",
     "line": "The old Cresset line still has power. Go straight across the academy approach to its entry. I’ll take point on the far side.",
     "speaker": "Kade",

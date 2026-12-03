@@ -1,0 +1,190 @@
+'use strict';
+
+// Original interchange patrol fixes, including the separate relief launch for each flight.
+const academyWings=[
+ ['Red',[-37274,-19,28871],[-33209,2000,24601],[0.9184,-0.0245,-0.3949,-0.0052],[0.2903,-0.0101,0.9565,0.0275]],
+ ['Blue',[-34630,115,27571],[-39170,-2000,26030],[0.0606,-0.0015,0.9979,0.0224],[-0.4745,-0.0086,0.8801,-0.0156]],
+ ['Gold',[-36320,87,27768],[-31464,2000,29897],[-0.3979,-0.0078,0.9173,-0.0143],[0.8148,-0.0705,0.5737,0.0451]],
+ ['Kite',[-34523,305,26597],[-37329,-2000,32155],[0.2432,-0.0249,0.966,0.0841],[0.9762,-0.086,-0.198,-0.0196]]
+];
+const academySlots={kade:[-45,10,-40],ward:[45,10,-40],flank0:[90,-10,-20],flank1:[-90,-10,-20]};
+function buildAcademyWings(s){
+ const run=s.academyRun;
+ for(const [wing,first,reserve,heading,reserveHeading] of academyWings){
+  for(const wave of run.reserves.includes(wing)?[0,1]:[0]){
+   const fix=wave?reserve:first,[w,...axis]=wave?reserveHeading:heading;
+   const position=local=>{
+    const turn=V.mul(V.cross(axis,local),2);
+    return slateSurveyPoint(...V.add(fix,V.add(local,V.add(V.mul(turn,w),V.cross(axis,turn)))));
+   };
+   const forward=V.unit(V.sub(position([0,0,-1]),position([0,0,0])));
+   for(let i=0;i<3;i++){
+    const role='academy-'+wing+'-'+wave+'-'+i;
+    escapeActor(role,'Academy '+wing+(wave?' reserve ':' ')+(i+1),6,position([[0,0,0],[-45,0,14],[45,0,14]][i]),135,
+     {yaw:Math.atan2(forward[0],forward[2]),pitch:Math.asin(clamp(forward[1],-1,1)),academyWing:wing,academyReserve:!!wave,blockadeFoe:true,passSlot:i,vesselClass:'Naval heavy fighter'});
+   }
+  }
+ }
+}
+function academyReport(run,...keys){
+ for(const key of keys)if(!run.heard.includes(key)&&!run.calls.includes(key))run.calls.push(key);
+}
+function playAcademyRadio(run){
+ const key=run.calls[0];if(!key)return;
+ if(radio?.academyPilot===p&&radio.academyLine===key){
+  if(radio.academyVoiced?AudioDeck.isSpeaking():radio.time>0)return;
+  radio.time=0;run.heard.push(run.calls.shift());save();
+ }
+ if(!run.calls.length||radio?.time>0&&radio.priority>=1)return;
+ const next=run.calls[0],[speaker,line]=escapeRadio[next];say(line,speaker,2);radio.academyPilot=p;radio.academyLine=next;radio.academyVoiced=AudioDeck.isSpeaking();
+}
+function academyPatrolVictim(e,s){
+ const run=s.academyRun;
+ // Each lead can engage Rook. The remaining pairs press Four, then Five.
+ const onRook=e.academyReserve?4+run.reserves.indexOf(e.academyWing)*3+e.passSlot<12:e.passSlot===0;
+ if(onRook&&!run.secondRide)return null;
+ return escapeShip('flank'+run.flank)||escapeShip('ward');
+}
+function moveAcademyShip(e,s,dt){
+ const run=s.academyRun;
+ if(e.academyWing){
+  const victim=academyPatrolVictim(e,s)||flight;
+  if(s.phase==='academy'||dist(victim.pos,slateSurveyPoint(-34904,0,29594))>6500){
+   e.vel=[0,0,0];return true;
+  }
+  if(dist(victim.pos,e.pos)>650){steerPatrol(e,victim.pos,295,dt);return true}
+  return false;
+ }
+ if(e.escapeRole==='cruiser0'&&s.phase==='academy'&&s.age>=5){
+  steerPatrol(e,slateSurveyPoint(-33266,-100,-26292),95,dt);return true;
+ }
+ if(!Object.hasOwn(academySlots,e.escapeRole))return false;
+ if((s.phase==='relay'||s.phase==='dust')&&e.escapeRole.startsWith('flank')){
+  const i=e.passSlot;
+  if(run.safe.includes(i)){steerPatrol(e,laneRoutePort('Detroit Munitions').pos,430,dt);return true}
+  const decoy=slateSurveyPoint(-34904,0,29594);
+  if(i===run.flank)steerPatrol(e,decoy,245,dt);
+  else steerPatrol(e,V.add(decoy,[75,50,-180]),225,dt);
+  return true;
+ }
+ const guiding=e.escapeRole==='kade'&&flight.auto===e.id&&flight.autoMode==='formation';
+ if(guiding&&((s.phase==='academy'&&s.age>=7&&!run.firstRide)||(s.phase==='relay'&&run.open&&!run.secondRide))){
+  const entry=escapeLane(escapeRoutes[s.phase==='academy'?0:1]);
+  if(dist(e.pos,entry.pos)>55)steerPatrol(e,entry.pos,150,dt);
+  else if(canCoupleFormation(e,entry))startNpcLane(e,entry);
+  else e.vel=[0,0,0];
+  return true;
+ }
+ if(s.phase==='dust'&&guiding){
+  const goal=escapeObjective(),lab=laneRoutePort('Beckford Research Station');
+  const aim=goal.beckfordFix?V.add(goal.pos,V.mul(V.unit(V.sub(lab.pos,goal.pos)),175)):navigationPoint(lab);
+  steerPatrol(e,aim,185,dt);return true;
+ }
+ if(s.phase==='relay'&&e.escapeRole==='kade'&&!run.secondRide){
+  steerPatrol(e,escapeLane(escapeRoutes[1]).pos,310,dt);return true;
+ }
+ if(s.phase==='dust'&&e.escapeRole==='ward'&&s.wardAway)return false;
+ if(s.phase==='academy'&&s.age<7){e.vel=[0,0,0];return true}
+ followWingSlot(e,dt,academySlots[e.escapeRole]);return true;
+}
+function boardAcademyRoute(s,entry){
+ const a=s.academyRun,first=entry.laneRoute===escapeRoutes[0],key=first?'firstRide':'secondRide';
+ if(a[key])return;
+ a[key]=true;a.tether=0;delete a.pendingDock;
+ for(const role of ['kade','ward']){
+  const e=escapeShip(role);if(e)e.health=Math.max(e.health,e.maxHealth*(first?.5:.7));
+ }
+ if(first)academyReport(a,'answer','lanePlan','laneDust','laneFlanks');
+}
+function academyWingLost(e,s){
+ const a=s.academyRun,wing=e.academyWing;
+ if(wing&&!e.academyReserve&&!a.reserves.includes(wing)&&s.lost.filter(id=>id.startsWith('academy-'+wing+'-0-')).length>=2){
+  a.reserves.push(wing);buildAcademyWings(s);
+ }
+ if(e.escapeRole==='flank0'||e.escapeRole==='flank1'){
+  academyReport(a,e.passSlot?'fiveDown':'fourDown');
+ }
+}
+function updateAcademyCover(s,dt){
+ const a=s.academyRun;
+ while(a.flank<2&&s.lost.includes('flank'+a.flank)){a.flank++;a.exposed=0;a.coverTime=0}
+ if(a.flank>=2||!a.open)return;
+ const escort=escapeShip('flank'+a.flank);if(!escort||escort.npcLane||escort.departureRing)return;
+ const down=s.paid.filter(id=>id.startsWith('academy-')&&s.lost.includes(id)).length;
+ const ships=escapeShips().filter(e=>e.academyWing);
+ const drawingFire=dist(flight.pos,escort.pos)<1300&&ships.some(e=>e.returnFireUntil>simTime&&dist(e.pos,escort.pos)<1100);
+ if(drawingFire){if(!a.coverTime)academyReport(a,'cover');a.coverTime=(a.coverTime||0)+dt;a.exposed=Math.max(0,a.exposed-dt)}
+ // A pilot can break the screen or hold its fire long enough for a wingmate to disengage.
+ if(down>=(a.coverKills||0)+2||a.coverTime>=5){
+  a.coverKills=down;a.coverTime=0;academyReport(a,a.flank?'fiveClear':'fourClear');a.safe.push(a.flank++);a.exposed=0;
+  log(escort.name+' broke contact and cleared the approach for the yards.');save();return;
+ }
+ if(drawingFire)return;
+ const pursuit=ships.some(e=>e.passSlot&&dist(e.pos,escort.pos)<670);
+ if(!pursuit)return;
+ a.exposed+=dt;
+ if(a.exposed>=(a.flank?4:3)){
+  a.exposed=0;escort.exposedToPursuit=true;hurt(escort,escort.maxHealth+escort.shield+10,undefined,undefined,false);
+ }
+}
+function updateAcademyRun(s,dt){
+ const a=s.academyRun,kade=escapeShip('kade');
+ if(s.phase==='academy'){
+  if(s.age>=7)academyReport(a,'answer');
+  if(!a.muster&&dist(flight.pos,slateSurveyPoint(-33270,0,-33039))>20000){
+   a.muster=true;
+   world=world.filter(e=>!e.escapeRole||Object.hasOwn(academySlots,e.escapeRole));
+   buildAcademyWings(s);save();
+  }
+ }
+ if(a.muster&&kade&&dist(kade.pos,slateSurveyPoint(-35542,0,26621))<7000)academyReport(a,'contact','relay');
+ if(s.phase==='relay'){
+  if(!a.open&&kade&&dist(kade.pos,slateSurveyPoint(-34904,0,29594))<=3000){
+   a.open=true;academyReport(a,'contact','relay','fourCover','fiveCover');save();
+   if(a.pendingDock){delete a.pendingDock;maneuver('dock',escapeLane(escapeRoutes[1]))}
+  }
+  const nearSecond=escapeLane(escapeRoutes[1]);
+  if(a.secondRide&&!a.farewell&&dist(flight.pos,getE(nearSecond.gridRings[1]).pos)<7000){
+   a.farewell=true;save();
+  }
+ }
+ if(s.phase==='relay'||s.phase==='dust'){
+  updateAcademyCover(s,dt);
+  if(a.farewell&&a.flank>=2){
+   academyReport(a,'quiet','warrant','rookWarrant','wardReply','thanks','part');
+   if(s.phase==='dust'){
+    academyReport(a,a.safe.length===2?'survived':a.safe.length?'lost':'bothLost','mist','lab');
+    if(!a.retired){releaseEscapeGroup(['kade','ward']);a.retired=true;save()}
+   }
+  }
+ }
+ checkAcademyTether(s,dt);if(mode==='flight')playAcademyRadio(a);
+}
+function markAcademyCheckpoint(s){
+ snapshotEscape();
+ const {academyCheckpoint,...state}=s;
+ s.academyCheckpoint={state:JSON.parse(JSON.stringify(state)),pilot:shortcutCheckpoint()};
+}
+function retryAcademy(){
+ const {academyCheckpoint:point,paid}=escapeState();
+ const state=p.mission.escapeFlight=JSON.parse(JSON.stringify(point.state));
+ state.academyCheckpoint=point;state.paid=[...new Set([...state.paid,...paid])];
+ radio=null;AudioDeck.stopVoice();p.loc=point.pilot;spawnLocal(true);enterFlight();
+ restoreShortcutPilot(point.pilot);flight.cordonHelm=true;selectEscapeObjective();save();
+ notify(state.phase==='academy'?'Academy departure restored':'Academy interchange restored');
+}
+function checkAcademyTether(s,dt){
+ const a=s.academyRun,first=s.phase==='academy',second=s.phase==='relay';
+ if(!first&&!second||first&&(s.age<7||a.firstRide)||second&&a.secondRide)return;
+ const radius=dist(flight.pos,escapeLane(escapeRoutes[first?0:1]).pos);
+ if(second&&radius>11000){flight.leftAcademy=true;mode='dead';AudioDeck.stopVoice();deathPage();return}
+ if(second&&!a.open)return;
+ // Rook can recover boats or cover the rearguard while keeping within the ring perimeter.
+ if(radius<=1000){a.tether=0;return}
+ const before=a.tether||0;a.tether=before+dt;
+ if(a.tether>=90){flight.leftAcademy=true;mode='dead';AudioDeck.stopVoice();deathPage();return}
+ if(Math.floor(before/30)!==Math.floor(a.tether/30)){
+  if(!radio?.time||radio.priority<1)escapeCall(a.tether>=60?(first?'firstFinal':'secondFinal'):(first?'firstTether':'secondTether'));
+  notify('Return within 1 km of the coupling ring · '+(90-Math.floor(a.tether/30)*30)+' seconds remaining',5500);
+ }
+}

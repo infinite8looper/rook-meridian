@@ -356,6 +356,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
+ if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(!e||e.dead){notify('Select a contact first.');return}
  if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
@@ -368,7 +369,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'){if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e))say(Voices.line(sys(),'port','approach',standing(localProfile.faction),Math.floor(simTime/5)),e.name);if(dist(e.pos,flight.pos)<fieldRange(e)||nearBerthEntry(e,flight.pos)){flight.auto=null;if(e.destination||e.kind==='lane')transitStart(e);else stationTransition('dock',e,()=>dockAt(e));return}}
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
-function manualFlight(){if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
+function manualFlight(){if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;
  const delta=V.sub(goal,f.pos),d=V.len(delta),forward=V.unit(delta);
@@ -465,7 +466,7 @@ function canCoupleFormation(leader,entry){
 function joinFormationLane(leader,entry){
  const lane=leader.npcLane;
  if(!lane||lane.age>.6||!canCoupleFormation(leader,entry))return false;
- coupleFormation(leader,entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
+ coupleFormation(leader,entry);followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;

@@ -28,6 +28,16 @@ async function preparePreview(scene){
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
   paint=()=>{};
+ }else if(scene.kind==='academyFlight'){
+  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
+  const s=escapeState();s.relieved=true;s.lost.push('flag');escapePhase('academy');
+  const entry=escapeObjective();flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);
+  const red=escapeShip('academy-Red-0-0'),wing=escapeShip('academy-Red-0-1');
+  const station=laneRoutePort('West Point Military Academy'),axis=V.unit(V.sub(station.pos,red.pos)),side=V.unit(V.cross(axis,[0,1,0]));
+  flight.pos=V.add(red.pos,V.add(V.mul(axis,-110),V.add(V.mul(side,20),[0,13,0])));
+  pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
+  academyReport(s.academyRun,'contact');radio=null;playAcademyRadio(s.academyRun);
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='beckfordApproach'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();escapePhase('dust');spawnLocal(true);enterFlight();
   const lab=laneRoutePort('Beckford Research Station'),berth=berthFrame(lab);

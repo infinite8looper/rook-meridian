@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 9213649,
+  "record": {
+    "key": "Larch Four\nI can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side.",
+    "line": "I can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side.",
+    "speaker": "Larch Four",
+    "text": "I can see the coupling lights. Five, I\u2019m going to cross their noses. Keep an eye on my blind side.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Larch Four",
+      "slot": 510065668,
+      "direction": "A woman in her forties, a clear light alto with a northern English accent. A fighter pilot speaking evenly to a familiar colleague over a radio in a loud cabin."
+    },
+    "audition_seed": 9213649
+  }
+}

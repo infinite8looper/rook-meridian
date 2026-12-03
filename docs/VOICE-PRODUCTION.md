@@ -210,3 +210,5 @@ The twelve recordings in the `ashby-recovery` scene cover Ward’s disruptor, th
 The eight recordings catalogued under `meridian-homebound` cover Ward’s navigation calls, Rook and Ward discussing the relic trade, Kade’s custody inquiry and the Vigilant’s challenge and clearance after the gate.
 
 The four `juniper-escort` recordings cover the Juniper station controller’s order, Ward’s recollection of the closed range, and Rook asking how Ashby’s family will find him.
+
+The academy pursuit adds separate Larch Four and Larch Five voices. Their cover and breakaway calls reuse the synthetic references in the supporting cast directory. Ward reports their individual losses. The radio queue remembers the current line across lane changes and save reloads. The lab releases docking clearance after Van Esch finishes his recording. [Cast references](voice-auditions/supporting-cast/index.html) · [Installed recordings](voice-review.html)

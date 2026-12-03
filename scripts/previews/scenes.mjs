@@ -21,6 +21,7 @@ export const scenes={
  'hearth-blockade':{kind:'hearthCordon',ship:'flag'},
  'hearth-cruiser-screen':{kind:'hearthCordon',ship:'screen3'},
  'hearth-patrol-flyby':{kind:'cordonFlyby'},
+ 'academy-rearguard':{kind:'academyFlight'},
  'beckford-approach':{kind:'beckfordApproach'},
  'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:portrait},
  'strider-haven':{kind:'captainOffer',cue:'haven'},

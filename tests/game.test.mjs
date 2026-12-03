@@ -428,12 +428,20 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
   }
   else if(stage.escapeFlight){
-   for(let i=0;i<300&&step()===stage;i++){
+   for(let i=0;i<560&&step()===stage;i++){
+    const s=escapeState();
+    if(s.academyRun){
+     if(['academy','relay'].includes(s.phase)&&!transit){
+      const ring=escapeObjective();flight.pos=ring.pos.slice();if(!laneOffline(ring))transitStart(ring);
+     }else if(s.phase==='dust')flight.pos=V.add(laneRoutePort('Beckford Research Station').pos,[0,300,0]);
+     for(let t=0;t<10&&step()===stage;t++)updateFlight(.1);
+     continue;
+    }
     updateRadio(1);
     if(p.hearthSurvey)for(const e of escapeShips())if(!e.cordonWing)moveEscapeShip(e,1);
     updateEscapeFlight(1);const phase=escapeState().phase;
     if(phase==='rescue'&&escapeShip('flag'))hurt(escapeShip('flag'),1e6);
-    if(['academy','relay'].includes(phase))exitEscapeLane(escapeObjective());
+    if(!escapeState().academyRun&&['academy','relay'].includes(phase))exitEscapeLane(escapeObjective());
     if(phase==='dust')flight.pos=V.add(laneRoutePort('Beckford Research Station').pos,[0,300,0]);
    }
   }
@@ -2525,6 +2533,65 @@ test('reloading during the academy lane preserves player transit and the pursuin
  readStore=()=>JSON.parse(json);startPilot('classic');const resumes=transit&&transit.e.laneRoute===escapeRoutes[0]&&transit.age===age&&dist(pos,flight.pos)<.001;
  for(let i=0;i<5000&&escapeState().phase==='academy';i++)updateFlight(1/60);
  const newRing=escapeObjective();`);assert.ok(run("resumes&&escapeState().phase==='relay'&&newRing.laneRoute===escapeRoutes[1]"));
+});
+
+function academyPilot(run){
+ run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={index:3,source:'story',step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();escapeState().relieved=true;escapeState().lost.push('flag');escapePhase('academy');
+ let s=escapeState(),a=s.academyRun,entry=escapeObjective();flight.pos=entry.pos.slice();`);
+}
+
+test('academy flights muster at twenty kilometres and each reserve launches once on the second loss',()=>{
+ const run=game(true);academyPilot(run);
+ run(`const origin=slateSurveyPoint(-33270,0,-33039);flight.pos=V.add(origin,[19999,0,0]);updateEscapeFlight(.1);
+ const held=!a.muster;flight.pos=V.add(origin,[20001,0,0]);updateEscapeFlight(.1);
+ const twelve=escapeShips().filter(e=>e.academyWing).length;
+ const red=escapeShip('academy-Red-0-0'),distance=dist(red.pos,slateSurveyPoint(-37274,-19,28871));
+ hurt(red,1000);const first=a.reserves.length;hurt(escapeShip('academy-Red-0-1'),1000);
+ save();let data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');s=escapeState();a=s.academyRun;
+ hurt(escapeShip('academy-Red-0-2'),1000);`);
+ assert.ok(run('held&&twelve===12&&distance<.001&&first===0&&a.reserves.length===1&&escapeShips().filter(e=>e.academyReserve).length===3'));
+ assert.ok(run("!escapeShip('screen3')&&!escapeShip('flag')&&!escapeShip('academy-Red-0-0')"));
+});
+
+test('the escape can save both covering pilots and restore the interchange on a missed tether',()=>{
+ const run=game(true);academyPilot(run);
+ run(`boardAcademyRoute(s,entry);flight.pos=getE(entry.mate).pos.slice();exitEscapeLane(entry);
+ let gate=escapeObjective(),kade=escapeShip('kade');const locked=laneOffline(gate);
+ kade.pos=slateSurveyPoint(-34904,0,29594);updateEscapeFlight(.1);
+ const open=!laneOffline(gate);
+ for(const wing of ['Red','Blue']){
+  for(let n=0;n<2;n++)hurt(escapeShip('academy-'+wing+'-0-'+n),1000);
+  updateEscapeFlight(.1);
+ }
+ const saved=a.safe.join(',')==='0,1'&&!s.lost.includes('flank0')&&a.calls.includes('fiveClear');
+ flight.pos=V.add(gate.pos,[1500,0,0]);updateEscapeFlight(30);const warned=escapeOrders()[0];updateEscapeFlight(60);
+ const failed=mode==='dead'&&flight.leftAcademy;respawn();s=escapeState();a=s.academyRun;
+ const restored=s.phase==='relay'&&a.safe.length===0&&s.paid.includes('academy-Red-0-0')&&!!escapeShip('academy-Red-0-0');
+ flight.pos=V.add(escapeObjective().pos,[11001,0,0]);updateEscapeFlight(.1);`);
+ assert.ok(run("locked&&open&&saved&&warned.includes('coupling ring')&&failed&&restored&&mode==='dead'"));
+});
+
+test('a coupled formation reloads on its leader and finishes both corridors under F4',()=>{
+ const run=game(true);academyPilot(run);
+ run(`const kade=escapeShip('kade');s.age=8;kade.pos=entry.pos.slice();flight.pos=V.add(entry.pos,[10,0,10]);maneuver('formation',kade);
+ moveEscapeShip(kade,.02);const joined=transit?.formation===kade.id&&a.firstRide;
+ for(let i=0;i<30;i++)updateFlight(.05);const age=transit.age;save();
+ const data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');s=escapeState();a=s.academyRun;
+ const leader=escapeShip('kade'),continued=transit?.formation===leader.id&&transit.path===leader.npcLane&&age===transit.age;
+ for(let i=0;i<6500&&mode==='flight'&&!a.retired;i++){updateFlight(.05);if(p.shield<maxShield()*.3)useSupply('bat');if(p.hull<maxHull()*.65)useSupply('bot')}
+ `);
+ assert.ok(run("joined&&continued&&a.secondRide&&s.phase==='dust'&&a.flank===2&&a.retired"));
+});
+
+test('academy transmissions repeat an interrupted recording after reload before advancing the queue',()=>{
+ const run=game(true);academyPilot(run);
+ run(`academyReport(a,'contact','cover');radio=null;playAcademyRadio(a);save();const data=JSON.stringify(p);
+ readStore=()=>JSON.parse(data);startPilot('classic');a=escapeState().academyRun;radio=null;playAcademyRadio(a);
+ const restarted=radio.academyLine==='contact'&&a.heard.length===0;radio.time=0;playAcademyRadio(a);
+ const coverage=radio.academyLine==='cover'&&a.heard.join(',')==='contact';radio.time=0;playAcademyRadio(a);`);
+ assert.ok(run("restarted&&coverage&&a.calls.length===0&&a.heard.join(',')==='contact,cover'"));
 });
 
 test('Cresset survivors and personal evidence reach Beckford without exposing a premature news warrant',()=>{

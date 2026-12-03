@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 2 academy pursuit
+
+The academy ambush now starts 20 km out from Hearth. Twelve heavy fighters wait at four surveyed fixes and each wing has three reserves. Greyfin covers the outgoing ships. Kade, Ward and the two Larch fighters take their assigned slots. The Cresset ring opens as Kade reaches the interchange. Four draws the patrol across the approach, followed by Five. The player can take the ring, shoot down two interceptors per escort, or draw fire within 1.3 km long enough for a wingmate to escape. The fight continues behind a pilot already in the lane. The HUD warns when the flight strays and a missed crossing can restart at the last ring.
+
+The two Larch pilots have individual prerecorded voices. Ward reports losses separately. Rook and Ward discuss the Haven accusation and Kade requests landing clearance directly from Van Esch. Save files keep the active radio order and both player and NPC lane paths. A surveyed pilot receives the new encounter when the Resolute releases the academy lane. Flights already past that transition retain their previous mission state.
+
+Chrome replayed the same Waylark at the academy with an empty missile rack. The immediate escape lost Four and Five. Staying close with keyboard steering, afterburner and guns saved both without destroying a patrol ship. The through flight carried a Resolute crew to Beckford, finished the eighteen-line meeting and crossed into Wayfarer. The README's academy formation is captured from the browser by the Pages gallery workflow.
+
+Next compare the laboratory departure and Wayfarer pursuit with the reference flight. The original uses a 6 km escort boundary. Two station hits from the lead cruiser arm the final sequence. A camera cue follows seven seconds later and the station fuse fires at fifteen seconds. Check these against the current time-based departure, then fly the pursuit through the gate. The full parity backlog remains in TASKS.md. [Original flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7835s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L2400-L2945)
+
 ## December 2 academy crossing and Beckford approach
 
 The Cresset lane now has the seven physical rings numbered 134–140 in the reference survey. The academy interchange crosses 3.42 km and the second lane covers 45.00 km. Go To on the outer dust fix follows the three original approach marks. The receiver shifts its marker as Rook passes 6,138 m, 4,809 m and 3,000 m from the laboratory. The berth can open inside 2,500 m after Kade's identification. The collection station has three segmented collectors, a pressure hull with lit windows and feed lines, and a dedicated docking gallery with working shutters. Its hull mesh also supplies collision geometry and the four wreck fragments. The solar position, surrounding rocks, salvageable Cresset wreck, next mission's attackers and later Beckford fragments all share the new survey. Existing pilots already flying the old route retain their positions. [Original lane survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L1999-L2102) · [Approach orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L2980-L3085)
@@ -8,7 +18,6 @@ Cresset's purple ellipsoidal dust field uses the original one-kilometre visibili
 
 A public-browser pilot also flew the blockade using throttle, arrow keys and the primary trigger throughout. The Waylark flew 10.16 km, fired 65 projectiles and reached the open academy ring with 69% hull. A separate pilot in both browser renderers reached the next system. The pilot went through all 18 lines in Van Esch's lab, emerged 183 m from the collectors and took the Wayfarer gate after the wreck broke up.
 
-Next implement the academy encounter orders. The four alert wings muster as Rook leaves the Hearth district, the wing receives its approach call near the interchange, and the two flank escorts draw the pursuers across the academy. In the playthrough their loss prompts separate replies and Ward gives his farewell in the second lane. Compare their trajectories and the actual radio timing, then recheck the laboratory and its departure scene. [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L2440-L2945) · [Playthrough](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7455s) · [Full backlog](TASKS.md)
 
 ## December 2 Hearth orbital blockade
 
