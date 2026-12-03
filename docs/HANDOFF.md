@@ -6,6 +6,8 @@ New Wager signings default to the surveyed 20.53 km loop. The landing deck also 
 
 The earned starter pilot lost a lap while turning only after each gate. With anticipatory steering it crossed all 22 scoring planes in 72.9 seconds on the founders’ circuit and 68.3 on the long circuit. Both flights reloaded at the twelfth crossing using the same saved pilot. Human balance, the two interfering range pilots and the departure sequence remain open.
 
+A real-time 390 × 844 Chrome pilot with WebGL disabled initially passed two rings in 96 seconds. The software renderer now resolves the finished image if the browser repeatedly stalls between visible flight frames. The same saved start completed all 22 crossings in 79.95 wall seconds and 73.42 simulation seconds. Median frame spacing was 33.3 ms, the 95th percentile 50.1 ms and the longest frame 2.7 seconds. Review startup and physical phones separately.
+
 Resume with launch from the Wager. Follow the exterior cameras and crowd transmissions to the marked grid, restore the preparation dialog and false-start orders, then the thirty-second gate timeout. Compare the first lap with the rematch. [Recorded launch and race](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12147s) · [Original launch and false-start orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L609-L988)
 
 ## December 3 · Hollis’s written wager

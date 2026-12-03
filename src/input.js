@@ -174,12 +174,18 @@ function tickSoundtrack(dt){
   speed:ground?(descending?.55*ship().speed:0):flight?.speed||0,maxSpeed:p?ship().speed:94,mass:p?clamp(((ship().cargo||20)-20)/160,0,1):0,
   boost:airborne&&flight.boost,cruise:airborne&&flight.cruise,coast:airborne&&flight.engineKill,cinematic:!!heading});
 }
-function gameLoop(now){let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;lastRender=now;gameClock+=dt;pollPad(now/1000);
+function gameLoop(now){
+ const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
+ let dt=lastRender?clamp((now-lastRender)/1000,0,.1):.016;lastRender=now;gameClock+=dt;pollPad(now/1000);
  if(mode==='flight'){
   let sub=Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){const broadcast=flightBroadcastName();renderWorld(flightCamera(dt),!!broadcast);if(broadcast)resizeOverlay();else overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}}
  }else if(mode==='menu'&&page==='notebook'){viewerFrame(dt)}else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){updatePortDeparture(dt);if(mode==='station'){if(lastPortTab==='wickDeck')renderWickDeck(dt);else if(lastPortTab==='expedition'&&p.mission?.shopVisit)updateTobinHome(dt);else if(lastPortTab==='expedition'&&p.mission?.wickVisit)updateWickScene(dt);else if(lastPortTab==='expedition'&&p.mission?.goldenVisit)updateGoldenScene(dt);else if(lastPortTab.startsWith('bellWindow-'))renderBellWindow();else if(lastPortTab.startsWith('wagerWindow-'))renderWagerWindow(dt);else{animatePort(dt);viewerFrame(dt)}}}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if(cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
  tickSoundtrack(dt);
+ if(!renderer.gl){
+  if(mode==='flight'&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
+  else {renderer.canvasFrameEnd=null;renderer.lateCanvasFrames=0;renderer.resolveCanvas=false}
+ }
  requestAnimationFrame(gameLoop)
 }
 try{renderer=new SpaceRenderer($('#space'));cfg();showHome();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

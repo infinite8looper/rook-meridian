@@ -541,5 +541,19 @@ class SpaceRenderer{
   this.drawBeams();
   if(!this.particles.length)return;this.use(this.fx);gl.bindBuffer(gl.ARRAY_BUFFER,this.fxBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.particles),gl.DYNAMIC_DRAW);this.attr(this.fx,'aP',3,28,0);this.attr(this.fx,'aC',3,28,12);this.attr(this.fx,'aE',1,28,24);gl.uniform1f(this.loc(this.fx,'px'),this.canvas.height/(2*this.lens[1]));gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,this.particles.length/7);gl.depthMask(true);gl.disable(gl.BLEND)
  }
+ presentCanvasFrame(wait){
+  // Some Canvas backends defer rasterizing a dense scene until presentation.
+  // Resolve the finished pixels only after repeated stalls between visible frames.
+  if(!document.hidden&&wait>160&&wait<3000)this.lateCanvasFrames=(this.lateCanvasFrames||0)+1;
+  else this.lateCanvasFrames=0;
+  if(this.lateCanvasFrames>=2)this.resolveCanvas=true;
+  if(this.resolveCanvas&&!this.canvasReadBlocked){
+   try{this.ctx.getImageData(0,0,1,1)}catch(err){
+    if(err.name!=='SecurityError')throw err;
+    this.canvasReadBlocked=true;
+   }
+  }
+  this.canvasFrameEnd=performance.now();
+ }
  clearMeshes(){if(this.gl)for(const v of this.cache.values())if(v.buf)this.gl.deleteBuffer(v.buf);this.cache.clear()}
 }

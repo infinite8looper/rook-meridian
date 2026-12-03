@@ -592,6 +592,16 @@ test('docking begins with the exact banked camera orientation',()=>{const run=ga
 test('vertical and coincident look-at targets produce valid camera bases',()=>{const run=game();assert.equal(run(`[[0,1,0],[0,-1,0],[0,0,0]].every(at=>{const b=lookAt([0,0,0],at).basis;return b.flat().every(Number.isFinite)&&b.every(v=>Math.abs(V.len(v)-1)<1e-8)&&Math.abs(V.dot(b[0],b[2]))<1e-8})`),true);});
 
 test('beam near-plane clipping retains crossing segments without mutating effect endpoints',()=>{const run=game();run(`let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};let beam={from:[1,0,-5],to:[1,0,10],width:.5,color:'#fff'},clipped=r.clipBeam(beam),reverse=r.clipBeam({...beam,from:beam.to,to:beam.from})`);assert.ok(Math.abs(run('clipped.from[2]')-.21)<1e-8);assert.equal(run('clipped.to[2]'),10);assert.equal(run('beam.from[2]'),-5);assert.ok(Math.abs(run('reverse.to[2]')-.21)<1e-8);assert.equal(run('r.clipBeam({from:[0,0,-10],to:[0,0,-1]})'),null);});
+test('Canvas presentation resolves slow visible frames while leaving normally paced frames asynchronous',()=>{
+ const run=game();run(`globalThis.performance={now:()=>100};const canvas=Object.create(SpaceRenderer.prototype);let reads=0;
+ canvas.ctx={getImageData(){reads++}};for(const wait of [16,250,33,18])canvas.presentCanvasFrame(wait);`);
+ assert.equal(run('reads'),0);
+ run("canvas.presentCanvasFrame(800);canvas.presentCanvasFrame(700);canvas.presentCanvasFrame(20)");
+ assert.equal(run('reads'),2);
+ run("canvas.ctx.getImageData=()=>{reads++;throw Object.assign(new Error(),{name:'SecurityError'})};canvas.presentCanvasFrame(20);canvas.presentCanvasFrame(20);");
+ assert.equal(run('reads'),3);
+});
+
 test('Canvas fallback draws the visible portion of beams crossing behind the camera',()=>{const run=game();run(`let strokes=0,points=[];let r=Object.create(SpaceRenderer.prototype);r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.6];r.canvas={width:800,height:600};r.ctx={save(){},restore(){},beginPath(){},stroke(){strokes++},moveTo(x,y){points.push(x,y)},lineTo(x,y){points.push(x,y)}};r.rays=[{from:[0,0,-2],to:[2,0,20],width:.4,color:'#fff'},{from:[0,0,-10],to:[0,0,-2],width:.4,color:'#fff'}];r.drawBeams()`);assert.equal(run('strokes'),1);assert.equal(run('points.every(Number.isFinite)'),true);});
 
 test('launch path ends at the same velocity used by manual flight without stopping',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';let endpointVelocity;stationTransition('launch',port,()=>{endpointVelocity=flight.vel.slice();finishLaunch()});let sequence=flight.sequence;approachPose(sequence,.999);let before=flight.vel.slice();finishApproach()`);assert.ok(run('dist(before,endpointVelocity)')<.1);assert.ok(run('dist(endpointVelocity,flight.vel)')<1e-8);assert.equal(run('flight.speed'),35);});
