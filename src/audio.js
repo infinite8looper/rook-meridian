@@ -312,14 +312,15 @@
     victory: [['cello','viola','horn','harp']],
     arrival: [['cello','viola','horn','harp']],
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
+    elegy:   [['cello','viola','horn','harp']],
     chase:   [['spiccato','viola','horn','snare'],['viola','spiccato','horn','drum']],
     combat:  [['spiccato','horn','viola','drum'],['spiccato','viola','horn','snare']]
   };
   let roomBed=null,lastFoley='',sceneKey='',sceneKind='flight',sceneSeed=0,combatUntil=0,wasCombat=false,hall=null,samples=null;
   function scoreScene(mode,state,combat,now){
-    if(state.victory)combatUntil=0;else if(combat)combatUntil=now+7;
+    if(state.victory||state.elegy)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -354,6 +355,13 @@
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
+    if(sceneKind==='elegy'){
+      const tonic=degree(0),line=[fifth,third,1,0];
+      if(pos===0){note(bass,tonic-12,meter*.94,.26,-.22,0,true);note(chordVoice,degree(line[bar%4]),meter*.85,.21,.25,0,true)}
+      if(pos===Math.floor(meter/2)&&bar%2===0)note(lead,degree(line[bar%4])+12,meter*1.25,.16,.04,0,true);
+      if(pos===meter-1&&bar%4===3)note(color,tonic+12,2,.15,.32);
+      return;
+    }
     if(sceneKind==='chase'){
       const rising=[0,third,fifth,theme.scale.length],accent=pos===0||pos===Math.floor(meter/2);
       note(bass,chord(pos%2?fifth:0),.65,accent?.35:.23,-.27);
@@ -450,7 +458,7 @@
     }
     if(!musicOn || playing?.ready) { nextBeat=0; return; }
     if(!nextBeat || nextBeat<now-.15) {nextBeat=now+.04;count=Math.ceil(count/theme.meter)*theme.meter;}
-    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
+    while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,market:1.08,cinema:.77,victory:.85,elegy:.68,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
   const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};

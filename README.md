@@ -254,7 +254,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,624 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
+- 1,635 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -478,7 +478,11 @@ At the academy, cross 3.42 km between lane entrances. Seven rings carry you 45 k
 
 ![Van Esch examining Kez’s stone in the collection laboratory](docs/screenshots/beckford-examination.webp)
 
-Back in flight, Kade tries to get Van Esch off the station. Cover her as the cruisers fire. If you can get close to Beckford’s pressure hull after it breaks apart, **B** will recover the station log. You can carry it all the way to Greyhaven.
+Six inspection fighters are waiting outside Beckford. Behind them, the **Inquest** brings two sister cruisers and twelve more fighters through the dust. Take Kade’s wing with **F4**, or fly cover while she tries to reach Van Esch. Watch the collectors when the Inquest opens fire. Van Esch has time for one last call after her second shell hits.
+
+![The inspection flight closes on Beckford as Shear One demands the docking register](https://infinite8looper.github.io/rook-meridian/previews/beckford-inspection.webp)
+
+You can leave either camera shot with **Esc**. Stay within six kilometres of Kade until the station breaks apart. If you reach the wreck, **B** recovers a log you can carry to Greyhaven. Follow Kade past the first buoy and listen for the gate figures. Select the Wayfarer gate and press **F3** to cross behind her. [Beckford’s pressure hull under fire](https://infinite8looper.github.io/rook-meridian/previews/beckford-broadside.webp)
 
 ![Flying with the Lane Cutters in Wayfarer’s ice field](docs/screenshots/wayfarer-ice.webp)
 

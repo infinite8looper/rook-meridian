@@ -1,6 +1,17 @@
 'use strict';
 
 const wayfarerTalk={
+ identify:['Van Esch','This is Beckford Research. Your lead ship is inside my buoy line. Are you in trouble?'],
+ manifest:['Shear One','We watched them land, Doctor. Transmit your docking book and put both pilots on this channel.'],
+ target:['Shear One','Then keep your people away from the windows. Red flight, mark the two ships outside the station.'],
+ recognition:['Kade','Rook, look at the paint under their wings. Those are the same ships that fired on the boats at Hearth.'],
+ batteries:['Van Esch','I still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.'],
+ cruisers:['Van Esch','Three cruisers out beyond the collectors. I can read the number on the first one. That’s the Inquest.'],
+ breach:['Van Esch','Pressure door is shut now. Nami, you remember which switch to pull. Go.'],
+ surrender:['Shear One','Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.'],
+ pursuitOrder:['Shear One','All flights, break from the collectors. Follow the two departing ships to the edge of the field.'],
+ figures:['Kade','I’ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.'],
+ firstThrough:['Elias Rook','I see it, Nami. You go through first. I’ll be right behind you.'],
  seize:['Shear One','Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.'],
  claim:['Van Esch','Captain, this is a registered civilian laboratory. Those pilots are my guests. I still have the charter here if you want the number.'],
  fire:['Shear One','Battery two, open the pressure hull below the dish. Fighters, keep the fugitives away from the collar.'],
@@ -58,7 +69,10 @@ function surveyGate(destination){return world.find(e=>e.destination===destinatio
 function outlawStage(){return step()?.wayfarer}
 function outlawState(){
  const m=p.mission;
- if(m.outlaw?.leg!==outlawStage())m.outlaw={leg:outlawStage(),age:0,cue:0,lost:[],ships:{}};
+ if(m.outlaw?.leg!==outlawStage()){
+  m.outlaw={leg:outlawStage(),age:0,cue:0,lost:[],ships:{}};
+  if(m.collectorSurvey&&m.outlaw.leg==='siege')m.outlaw.collector={hits:0,calls:[],heard:[]};
+ }
  return m.outlaw;
 }
 function outlawShip(role){return world.find(e=>e.outlawRole===role&&!e.dead&&!e.docked)}
@@ -70,7 +84,8 @@ function snapshotOutlaws(){
   return;
  }
  if(s.leg!==outlawStage())return;
- for(const e of outlawGroup())s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire};
+ for(const e of outlawGroup())s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
+ if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
 }
 function outlawActor(role,name,model,pos,hull,faction,foe=false,options={}){
  const s=outlawState();if(s.lost.includes(role)||outlawShip(role))return;
@@ -90,8 +105,9 @@ function buildOutlawGroup(){
  const s=outlawState(),leg=s.leg,fix=outlawFix(),at=(x,y,z)=>V.add(fix,[x,y,z]);
  if(leg==='siege')world=world.filter(e=>e.formerEscapeRole!=='kade');
  const kadeStart=leg==='hunters'&&!s.engaged?world.find(e=>e.kind==='gate'&&e.destination==='New York').pos:fix;
- if(!s.departed)outlawActor('kade','Nami Kade',6,V.add(kadeStart,[130,80,160]),630,'Liberty Security Force');
- if(leg==='siege'){
+ if(!s.collector&&!s.departed)outlawActor('kade','Nami Kade',6,V.add(kadeStart,[130,80,160]),630,'Liberty Security Force');
+ if(s.collector)buildCollectorFleet(s);
+ else if(leg==='siege'){
   for(let i=0;i<2;i++)outlawActor('cruiser'+i,['CNS Inquest','CNS Docket'][i],35,at(i?520:-410,90+i*84,300),1400,'Liberty Navy',true,{capital:true,escapeBattery:true,blockadeFoe:true,r:40,scale:17,gunIndex:reliefGunIndex()});
   for(let i=0;i<(s.pursuit?6:3);i++){
    const pos=i<3?at(-220+i*205,180,480+i*35):V.add(surveyGate('Magellan').pos,[(i-4)*155,110,430]);
@@ -110,6 +126,7 @@ function buildOutlawGroup(){
 }
 function outlawObjective(){
  const s=outlawState();
+ if(s.collector)return s.open?surveyGate('Magellan'):outlawShip('kade');
  if(s.leg==='siege')return s.open?surveyGate('Magellan'):outlawShip('patrol0')||outlawGroup().find(e=>e.outlawFoe&&!e.capital)||outlawShip('kade');
  if(s.leg==='hunters'&&!s.engaged)return laneRoutePort('Freeport 4');
  if(s.leg==='raid'&&s.open)return surveyGate('Leeds');
@@ -120,6 +137,7 @@ function selectOutlawObjective(){
 }
 function outlawVictim(e){
  const s=outlawState(),role=e.outlawRole;
+ if(s.collector)return collectorOpponent(e,s);
  if(e.capital)return !p.beckfordDestroyed&&s.cue>=3?laneRoutePort('Beckford Research Station'):null;
  if(e.outlawFoe){
   if(s.leg==='siege'&&s.cue<3||s.leg==='hunters'&&s.cue<2)return null;
@@ -130,6 +148,7 @@ function outlawVictim(e){
 }
 function moveOutlaw(e,dt){
  const s=outlawState();
+ if(s.collector)return moveCollectorShip(e,s,dt);
  if(e.capital){const victim=outlawVictim(e);if(victim)updateDefenseBattery(e,victim,dt);return true}
  if(s.leg==='siege'&&s.cue<3||s.leg==='hunters'&&s.engaged&&s.cue<2){if(e.outlawFoe)e.vel=[0,0,0];else followWingSlot(e,dt);return true}
  if(e.outlawRole==='kade'&&s.open){const gate=surveyGate(s.leg==='siege'?'Magellan':'Leeds');
@@ -178,10 +197,11 @@ function outlawCue(sequence){
 }
 function updateOutlaw(dt){
  const s=outlawState();s.age+=dt;
+ if(s.collector){updateCollectorAssault(s,dt);return}
  if(s.leg==='siege'){
   outlawCue([[0,'seize'],[9,'claim'],[19,'fire'],[27,'stay'],[55,'pickup'],[66,'refuse'],[77,'read'],[89,'final'],[103,'silent'],[115,'chase'],[128,'gate'],[140,'crossing']]);
   if(s.cue>=3&&!p.beckfordDestroyed){const lab=laneRoutePort('Beckford Research Station');lab.reachDamage=Math.min(.95,(s.age-18)/90);
-   if(s.cue>=9){p.beckfordDestroyed=true;p.beckfordWreckAge=0;lab.dead=true;effect3D('detonation',lab.pos,165);burst(lab.pos,'#ffb45e',55,90);soundAt('explosion',lab.pos,{size:165});placeBeckfordWreck();log('Beckford went off the air. Van Esch stayed at the pressure door.');save()}
+   if(s.cue>=9)breakBeckford(lab);
   }
   if(!s.pursuit&&s.cue>=10){s.pursuit=true;buildOutlawGroup()}
   if(s.cue>=11&&!s.open){s.open=true;selectOutlawObjective();save()}
@@ -205,12 +225,16 @@ function updateOutlaw(dt){
  }
 }
 function outlawCrossing(e){
- const leg=outlawStage();return !!leg&&outlawState().open&&(leg!=='siege'||outlawState().cue>=12)&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
+ const leg=outlawStage();return !!leg&&outlawState().open&&(leg!=='siege'||(outlawState().collector?outlawState().collector.cleared:outlawState().cue>=12))&&e===surveyGate(leg==='siege'?'Magellan':'Leeds');
 }
 function holdOutlawRoute(e){
  const leg=outlawStage();if(!leg||!e||p.system!==p.mission.system)return false;
  const port=['station','planet'].includes(e.kind),portal=['hole','gate'].includes(e.kind);
  if(!port&&!portal||portal&&outlawCrossing(e))return false;
+ if(leg==='siege'&&outlawState().collector&&e===surveyGate('Magellan')&&outlawState().open){
+  if(dist(flight.pos,e.pos)>fieldRange(e))return false;
+  outlawState().collector.waiting=true;
+ }
  flight.auto=null;flight.cruise=false;flight.throttle=0;notify(port?'Berth unavailable while your wing is under pursuit':'Stay with your wing · follow Kade’s flight plan');return true;
 }
 function placeBeckfordWreck(){

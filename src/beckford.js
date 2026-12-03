@@ -46,5 +46,6 @@ function showBeckford(){
 function beckfordAction(key){
  if(!atBeckford()||mode!=='station'||lastPortTab!=='beckford'||key!=='next')return;
  if((p.mission.labLine||0)<beckfordLines().length-1){p.mission.labLine=(p.mission.labLine||0)+1;showBeckford();return}
+ if(p.cressetSurvey)p.mission.collectorSurvey=true;
  p.beckfordReferral=true;log('Beckford · Van Esch referred us to Rowan Quill. He opened the old survey route into Wayfarer.');AudioDeck.stopVoice();progressStage();save();launch();
 }

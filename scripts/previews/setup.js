@@ -36,8 +36,20 @@ async function preparePreview(scene){
   const station=laneRoutePort('West Point Military Academy'),axis=V.unit(V.sub(station.pos,red.pos)),side=V.unit(V.cross(axis,[0,1,0]));
   flight.pos=V.add(red.pos,V.add(V.mul(axis,-110),V.add(V.mul(side,20),[0,13,0])));
   pointShip(V.unit(V.sub(V.mix(red.pos,wing.pos,.42),flight.pos)));flight.view='cockpit';focusId=red.id;
-  academyReport(s.academyRun,'contact');radio=null;playAcademyRadio(s.academyRun);
+  queueFlightOrders(s.academyRun,'contact');radio=null;playFlightOrders(s.academyRun,escapeRadio);
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='beckfordSiege'){
+  mission(3,'wayfarer','siege');p.cressetSurvey=true;p.hearthSurvey=true;p.mission.collectorSurvey=true;
+  p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(-10157,150,77236);
+  maneuver('formation',outlawShip('kade'));const s=outlawState(),u=s.collector;
+  for(let i=0;i<4200&&mode==='flight';i++){
+   updateFlight(.06);
+   if(p.shield<maxShield()*.4&&p.bats)useSupply('bat');
+   if(p.hull<maxHull()*.7&&p.bots)useSupply('bot');
+   if(scene.shot==='opening'?s.age>9:u.struck!=null&&s.age-u.struck>=15.18)break;
+  }
+  if(collectorCameraShot(s)!==scene.shot)throw Error('Missing Beckford '+scene.shot+' camera');
+  paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='beckfordApproach'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();escapePhase('dust');spawnLocal(true);enterFlight();
   const lab=laneRoutePort('Beckford Research Station'),berth=berthFrame(lab);

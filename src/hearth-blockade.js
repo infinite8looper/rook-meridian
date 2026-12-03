@@ -467,7 +467,7 @@ function exitEscapeLane(entry){
   }
   if(s.academyRun){
    s.academyRun.muster=true;world=world.filter(e=>!e.escapeRole||e.academyWing||Object.hasOwn(academySlots,e.escapeRole));
-   academyReport(s.academyRun,'contact','relay');escapePhase('relay');
+   queueFlightOrders(s.academyRun,'contact','relay');escapePhase('relay');
   }else{releaseEscapeGroup(['kade','ward','flank0','flank1']);escapePhase('relay');escapeCall('relay')}}
  else{
   if(s.academyRun)s.academyRun.farewell=true;
@@ -541,7 +541,7 @@ function updateEscapeFlight(dt){
     if(following)maneuver('goto',escapeObjective());save();
    }
   }
-  if(s.academyRun?.retired&&range<2500)academyReport(s.academyRun,'approachCall','clearance');
+  if(s.academyRun?.retired&&range<2500)queueFlightOrders(s.academyRun,'approachCall','clearance');
   const cleared=s.academyRun?s.academyRun.heard.includes('clearance'):s.cue===4&&s.age>=59;
   if(cleared&&range<(p.cressetSurvey?2500:1450)){
    const kade=escapeShip('kade');snapshotEscape();releaseEscapeGroup([]);

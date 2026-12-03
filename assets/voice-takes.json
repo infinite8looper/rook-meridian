@@ -16838,5 +16838,115 @@
     "text": "I was in the last lifeboat off Haven. My name is on that passenger list. Doesn\u2019t anybody check?",
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "bfab07b115a24ab6b74c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3215656881,
+    "speaker": "Van Esch",
+    "text": "This is Beckford Research. Your lead ship is inside my buoy line. Are you in trouble?",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "8c90d9ac415e0e4fceff.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2358303148,
+    "speaker": "Van Esch",
+    "text": "I still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "f7f959c05dfc31314837.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4160313792,
+    "speaker": "Van Esch",
+    "text": "Three cruisers out beyond the collectors. I can read the number on the first one. That\u2019s the Inquest.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "b5e2217733201d357b36.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3051495799,
+    "speaker": "Van Esch",
+    "text": "Pressure door is shut now. Nami, you remember which switch to pull. Go.",
+    "reference_sha256": "a0e3a70d41b18c4b21e821fc553321c8a415aaa7c5abb89ab3c33e394927f563",
+    "reference_text": "Look for Rowan Quill in Scholar\u2019s Reach. My station guns will cover your departure."
+  },
+  "26d3bcdd8cac9a5e2f40.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 651410653,
+    "speaker": "Shear One",
+    "text": "We watched them land, Doctor. Transmit your docking book and put both pilots on this channel.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "7ef37ab1e6510eb9c046.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2129885873,
+    "speaker": "Shear One",
+    "text": "Then keep your people away from the windows. Red flight, mark the two ships outside the station.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "2f6b9b5d45399da9ba7b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 795581277,
+    "speaker": "Shear One",
+    "text": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "e3b375fa5de2a88bb587.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3820189178,
+    "speaker": "Shear One",
+    "text": "All flights, break from the collectors. Follow the two departing ships to the edge of the field.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "866be0523feec2c47fca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2255216722,
+    "speaker": "Nami Kade",
+    "text": "Rook, look at the paint under their wings. Those are the same ships that fired on the boats at Hearth.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b9e782cda096920d9dce.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3118957261,
+    "speaker": "Nami Kade",
+    "text": "I\u2019ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "c696f5c3c92dcef20bd1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3331782083,
+    "speaker": "Elias Rook",
+    "text": "I see it, Nami. You go through first. I\u2019ll be right behind you.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

@@ -32,6 +32,8 @@ function cordonCamera(chase){
  return blendCamera(chase,lookAt(eye,aim,.86),weight);
 }
 function flightBroadcastName(){
+ const collector=collectorCameraShot(p?.mission?.outlaw);
+ if(collector)return collector==='final'?'Beckford · pressure hull':'Beckford · inspection channel';
  if(departureCameraActive())return 'Gamma Six · Hearth departure';
  if(cordonCameraActive())return 'Hearth patrol · intercept channel';
  if(depotCameraActive())return 'Kiln wing · torpedo camera';
@@ -51,7 +53,9 @@ function flightBroadcastName(){
 }
 function leaveFlightBroadcast(){
  if(isarBroadcast()){leaveIsarBroadcast();return}
- if(departureCameraActive()){
+ const collector=collectorCameraShot(p?.mission?.outlaw);
+ if(collector)p.mission.outlaw.collector[collector==='final'?'skippedFinal':'skippedOpening']=true;
+ else if(departureCameraActive()){
   const s=p.mission.outbound;s.manualCamera=true;
   if(s.filmPilot&&getE(flight.auto)?.caseWing)manualFlight();
  }
@@ -71,7 +75,8 @@ function leaveFlightBroadcast(){
  flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};save();updateHUD();
 }
 function flightCamera(dt){
- const chase=chaseCam(dt);
+ const chase=chaseCam(dt),collector=collectorCameraShot(p?.mission?.outlaw);
+ if(collector)return collectorCamera(chase,collector);
  if(departureCameraActive())return departureCamera(chase);
  if(cordonCameraActive())return cordonCamera(chase);
  if(depotCameraActive())return depotCamera(chase);

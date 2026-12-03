@@ -14768,6 +14768,186 @@
     }
   },
   {
+    "key": "Van Esch\nThis is Beckford Research. Your lead ship is inside my buoy line. Are you in trouble?",
+    "line": "This is Beckford Research. Your lead ship is inside my buoy line. Are you in trouble?",
+    "speaker": "Van Esch",
+    "text": "This is Beckford Research. Your lead ship is inside my buoy line. Are you in trouble?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Shear One\nWe watched them land, Doctor. Transmit your docking book and put both pilots on this channel.",
+    "line": "We watched them land, Doctor. Transmit your docking book and put both pilots on this channel.",
+    "speaker": "Shear One",
+    "text": "We watched them land, Doctor. Transmit your docking book and put both pilots on this channel.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThen keep your people away from the windows. Red flight, mark the two ships outside the station.",
+    "line": "Then keep your people away from the windows. Red flight, mark the two ships outside the station.",
+    "speaker": "Shear One",
+    "text": "Then keep your people away from the windows. Red flight, mark the two ships outside the station.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRook, look at the paint under their wings. Those are the same ships that fired on the boats at Hearth.",
+    "line": "Rook, look at the paint under their wings. Those are the same ships that fired on the boats at Hearth.",
+    "speaker": "Kade",
+    "text": "Rook, look at the paint under their wings. Those are the same ships that fired on the boats at Hearth.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Van Esch\nI still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.",
+    "line": "I still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.",
+    "speaker": "Van Esch",
+    "text": "I still have the test batteries. I can keep these fighters busy. Get out while I can see where you are.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Van Esch\nThree cruisers out beyond the collectors. I can read the number on the first one. That’s the Inquest.",
+    "line": "Three cruisers out beyond the collectors. I can read the number on the first one. That’s the Inquest.",
+    "speaker": "Van Esch",
+    "text": "Three cruisers out beyond the collectors. I can read the number on the first one. That’s the Inquest.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Van Esch\nPressure door is shut now. Nami, you remember which switch to pull. Go.",
+    "line": "Pressure door is shut now. Nami, you remember which switch to pull. Go.",
+    "speaker": "Van Esch",
+    "text": "Pressure door is shut now. Nami, you remember which switch to pull. Go.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Van Esch",
+      "slot": 2927273136,
+      "direction": "An adult male voice with a firm bass register, lightly German-accented English, precise consonants and formal deliberate pacing."
+    }
+  },
+  {
+    "key": "Shear One\nLieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "line": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "speaker": "Shear One",
+    "text": "Lieutenant Kade, your commission is still on record. Shut down and I can take you aboard under your own name.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nAll flights, break from the collectors. Follow the two departing ships to the edge of the field.",
+    "line": "All flights, break from the collectors. Follow the two departing ships to the edge of the field.",
+    "speaker": "Shear One",
+    "text": "All flights, break from the collectors. Follow the two departing ships to the edge of the field.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI’ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.",
+    "line": "I’ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.",
+    "speaker": "Kade",
+    "text": "I’ve got his first buoy. Look between the two dark rocks ahead. There should be a gate light.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nI see it, Nami. You go through first. I’ll be right behind you.",
+    "line": "I see it, Nami. You go through first. I’ll be right behind you.",
+    "speaker": "Elias Rook",
+    "text": "I see it, Nami. You go through first. I’ll be right behind you.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Shear One\nBeckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
     "line": "Beckford, lock your collar doors. Two people in your care are named on my warrant. Keep them there.",
     "speaker": "Shear One",

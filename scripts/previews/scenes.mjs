@@ -22,6 +22,8 @@ export const scenes={
  'hearth-cruiser-screen':{kind:'hearthCordon',ship:'screen3'},
  'hearth-patrol-flyby':{kind:'cordonFlyby'},
  'academy-rearguard':{kind:'academyFlight'},
+ 'beckford-inspection':{kind:'beckfordSiege',shot:'opening'},
+ 'beckford-broadside':{kind:'beckfordSiege',shot:'final'},
  'beckford-approach':{kind:'beckfordApproach'},
  'kez-at-the-ladder':{kind:'hearthApron',room:'witness',line:1,viewport:portrait},
  'strider-haven':{kind:'captainOffer',cue:'haven'},

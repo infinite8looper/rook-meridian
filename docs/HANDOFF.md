@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Beckford inspection and station loss
+
+A pilot finishing the surveyed laboratory meeting now launches into six inspection fighters. The three cruisers, six escorts and two reserve flights start in the original formations. The Inquest starts 4.75 km from the station. Its second shell impact starts the fifteen-second breakup. The station keeps its own two gun mounts, and Van Esch calls from behind the pressure door. Six kilometres is the escort limit while he is alive. Kade uses the gate first. A request made at the gate while she is crossing clears automatically unless the pilot disengages.
+
+A saved Waylark left the lab, flew in formation, reloaded both during the ultimatum and during the final shot, and reached Wayfarer with the order of all 22 radio lines intact. A second pilot used keyboard steering and gunfire on the Canvas renderer, covered 4.39 km before leaving the station, and crossed behind Kade with 69% hull. The gallery captures the inspection and breakup from the running game. Pilots who had already launched on the previous release keep their existing flight.
+
+Resume at the arrival in Wayfarer. The original launches four pairs of bounty hunters when Rook moves one kilometre from the inlet. Their leader hails at two kilometres. Mair brings two pairs of cutters, with their own four-kilometre contact call. The current playable encounter fields four warrant pilots and three cutters. Compare the surviving pilots’ handoff and run to Lantern Anchor with the recording as well. Keep the full expansion backlog in TASKS.md. [Reference flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=8070s) · [Mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L3939)
+
 ## December 2 academy pursuit
 
 The academy ambush now starts 20 km out from Hearth. Twelve heavy fighters wait at four surveyed fixes and each wing has three reserves. Greyfin covers the outgoing ships. Kade, Ward and the two Larch fighters take their assigned slots. The Cresset ring opens as Kade reaches the interchange. Four draws the patrol across the approach, followed by Five. The player can take the ring, shoot down two interceptors per escort, or draw fire within 1.3 km long enough for a wingmate to escape. The fight continues behind a pilot already in the lane. The HUD warns when the flight strays and a missed crossing can restart at the last ring.
@@ -8,7 +16,7 @@ The two Larch pilots have individual prerecorded voices. Ward reports losses sep
 
 Chrome replayed the same Waylark at the academy with an empty missile rack. The immediate escape lost Four and Five. Staying close with keyboard steering, afterburner and guns saved both without destroying a patrol ship. The through flight carried a Resolute crew to Beckford, finished the eighteen-line meeting and crossed into Wayfarer. The README's academy formation is captured from the browser by the Pages gallery workflow.
 
-Next compare the laboratory departure and Wayfarer pursuit with the reference flight. The original uses a 6 km escort boundary. Two station hits from the lead cruiser arm the final sequence. A camera cue follows seven seconds later and the station fuse fires at fifteen seconds. Check these against the current time-based departure, then fly the pursuit through the gate. The full parity backlog remains in TASKS.md. [Original flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7835s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L2400-L2945)
+The following Beckford review began with the laboratory departure and Wayfarer pursuit. The original uses a 6 km escort boundary. Two station hits from the lead cruiser arm the final sequence. A camera cue follows seven seconds later and the station fuse fires at fifteen seconds. Check these against the current time-based departure, then fly the pursuit through the gate. The full parity backlog remains in TASKS.md. [Original flight](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=7835s) · [Original mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L2400-L2945)
 
 ## December 2 academy crossing and Beckford approach
 

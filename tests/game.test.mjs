@@ -419,8 +419,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Expedition stalled '+JSON.stringify(expeditionState()));
   }
   else if(stage.wayfarer){
-   for(let i=0;i<250&&step()===stage;i++){
-    const s=outlawState();updateRadio(1);
+   for(let i=0;i<430&&step()===stage;i++){
+    const s=outlawState();
+    if(s.collector){
+     const kade=outlawShip('kade');if(kade&&!flight.auto&&!s.collector.cleared)maneuver('formation',kade);
+     for(let t=0;t<10&&step()===stage;t++)updateFlight(.1);
+     if(s.collector.cleared){const gate=outlawObjective();flight.pos=navigationPoint(gate);interact(gate);while(transit)updateTransit(.2)}
+     continue;
+    }
+    updateRadio(1);
     if(s.leg==='hunters'&&!s.engaged)flight.pos=outlawFix();
     if(s.engaged&&s.cue>=3)for(const e of outlawGroup().filter(q=>q.outlawFoe))hurt(e,1e5);
     updateOutlaw(1);
@@ -2587,10 +2594,10 @@ test('a coupled formation reloads on its leader and finishes both corridors unde
 
 test('academy transmissions repeat an interrupted recording after reload before advancing the queue',()=>{
  const run=game(true);academyPilot(run);
- run(`academyReport(a,'contact','cover');radio=null;playAcademyRadio(a);save();const data=JSON.stringify(p);
- readStore=()=>JSON.parse(data);startPilot('classic');a=escapeState().academyRun;radio=null;playAcademyRadio(a);
- const restarted=radio.academyLine==='contact'&&a.heard.length===0;radio.time=0;playAcademyRadio(a);
- const coverage=radio.academyLine==='cover'&&a.heard.join(',')==='contact';radio.time=0;playAcademyRadio(a);`);
+ run(`queueFlightOrders(a,'contact','cover');radio=null;playFlightOrders(a,escapeRadio);save();const data=JSON.stringify(p);
+ readStore=()=>JSON.parse(data);startPilot('classic');a=escapeState().academyRun;radio=null;playFlightOrders(a,escapeRadio);
+ const restarted=radio.flightOrder==='contact'&&a.heard.length===0;radio.time=0;playFlightOrders(a,escapeRadio);
+ const coverage=radio.flightOrder==='cover'&&a.heard.join(',')==='contact';radio.time=0;playFlightOrders(a,escapeRadio);`);
  assert.ok(run("restarted&&coverage&&a.calls.length===0&&a.heard.join(',')==='contact,cover'"));
 });
 
@@ -2647,6 +2654,52 @@ test('old Chapter Four saves keep their patrol kills or their existing escape pr
   assert.equal(run('p.mission.step'),stage+1);assert.equal(run('p.havenStone.evidence'),'stone');
   if(stage===0)assert.ok(run("escapeState().phase==='siege'&&!escapeShip('interceptor0')&&!escapeShip('interceptor1')&&escapeShip('interceptor2')"));
  }
+});
+
+function surveyedCollectorFlight(){
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;p.cressetSurvey=true;p.hearthSurvey=true;
+ p.mission={source:'story',index:3,step:3,n:0,system:p.system,collectorSurvey:true,departureRevision:2};spawnLocal();enterFlight();
+ flight.pos=slateSurveyPoint(-10157,150,77236);
+ const s=outlawState(),u=s.collector,lab=laneRoutePort('Beckford Research Station'),lead=outlawShip('cruiser0'),gate=surveyGate('Magellan');`);
+ return run;
+}
+
+test('Beckford’s collector station takes two physical hits from the lead cruiser before the final broadcast and breakup',()=>{
+ const run=surveyedCollectorFlight();
+ assert.equal(run("outlawGroup().filter(e=>e.outlawFoe).length"),21);
+ assert.equal(run("Math.round(dist(lead.pos,lab.pos))"),4749);
+ run(`collectorImpact(lab,{source:outlawShip('cruiser1').id},lab.pos);collectorImpact(lab,{who:'player'},lab.pos);
+ const ignored=u.hits===0;u.attack=true;collectorImpact(lab,{source:lead.id},lab.pos);
+ s.age=160;updateCollectorAssault(s,.1);const intact=!p.beckfordDestroyed&&u.hits===1;
+ collectorImpact(lab,{source:lead.id},lab.pos);s.age+=7;updateCollectorAssault(s,.1);
+ const shot=collectorCameraShot(s),hp=p.shield;takeHit(40);const held=hp===p.shield;
+ snapshotOutlaws();const saved=JSON.stringify(p);readStore=()=>JSON.parse(saved);startPilot('classic');
+ const restored=outlawState();restored.age+=7.99;updateCollectorAssault(restored,.1);
+ const before=!p.beckfordDestroyed&&collectorCameraShot(restored)==='final';
+ restored.age+=.01;updateCollectorAssault(restored,.1);updateCollectorAssault(restored,.1);
+ const pieces=world.filter(e=>e.collectorFragment).length;`);
+ assert.ok(run("ignored&&intact&&shot==='final'&&held&&before&&p.beckfordDestroyed&&pieces===4"));
+});
+
+test('Beckford gate requests wait for Kade to fly through and manual flight cancels a queued crossing',()=>{
+ const run=surveyedCollectorFlight();
+ run(`s.open=true;p.beckfordDestroyed=true;u.atGate=true;u.gaveUp=true;u.heard.push('firstThrough');
+ const kade=outlawShip('kade');flight.pos=gate.pos.slice();
+ maneuver('dock',gate);const waiting=u.waiting&&!transit;manualFlight();const cancelled=!u.waiting;
+ updateCollectorAssault(s,.1);const blocked=!outlawCrossing(gate);
+ kade.pos=V.add(gate.pos,[5,3,-40]);moveCollectorShip(kade,s,.05);updateCollectorAssault(s,.1);
+ const ready=s.departed&&outlawCrossing(gate)&&!transit;`);
+ assert.ok(run('waiting&&cancelled&&blocked&&ready'));
+});
+
+test('leaving the Beckford inspection wing beyond six kilometres restores the sortie at its departure checkpoint',()=>{
+ const run=surveyedCollectorFlight();
+ run(`const origin=flight.pos.slice();updateCollectorAssault(s,.1);
+ flight.pos=V.add(outlawShip('kade').pos,[6100,0,0]);updateCollectorAssault(s,.1);
+ const lost=mode==='dead'&&flight.collectorLost;retryCollectorSiege();
+ const fresh=outlawState().collector;`);
+ assert.ok(run("lost&&!flight.collectorLost&&mode==='flight'&&dist(flight.pos,origin)<1&&fresh.hits===0&&outlawGroup().length===22"));
 });
 
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
