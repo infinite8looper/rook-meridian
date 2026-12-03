@@ -18680,10 +18680,174 @@
     }
   },
   {
+    "key": "Mara Senet\nCaptain Voll, those patrols knew my ship on sight. How are you planning to get us past another one?",
+    "line": "Captain Voll, those patrols knew my ship on sight. How are you planning to get us past another one?",
+    "speaker": "Mara Senet",
+    "text": "Captain Voll, those patrols knew my ship on sight. How are you planning to get us past another one?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Hanne Voll\nThey fitted both our ships with field screens at the proving yard. My wingman and I can slip off their scopes. They’ll count three ships coming in.",
+    "line": "They fitted both our ships with field screens at the proving yard. My wingman and I can slip off their scopes. They’ll count three ships coming in.",
+    "speaker": "Hanne Voll",
+    "text": "They fitted both our ships with field screens at the proving yard. My wingman and I can slip off their scopes. They’ll count three ships coming in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    }
+  },
+  {
+    "key": "Kade\nThat shadow across the mouth is the Margravine. Look at the length of her. Voll, how close do you need us?",
+    "line": "That shadow across the mouth is the Margravine. Look at the length of her. Voll, how close do you need us?",
+    "speaker": "Kade",
+    "text": "That shadow across the mouth is the Margravine. Look at the length of her. Voll, how close do you need us?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Hanne Voll\nBattleship on the hole. Keep the freighter here. We’ll go in under cloak and make a torpedo pass. When you see us again, take the escort fighters.",
     "line": "Battleship on the hole. Keep the freighter here. We’ll go in under cloak and make a torpedo pass. When you see us again, take the escort fighters.",
     "speaker": "Hanne Voll",
     "text": "Battleship on the hole. Keep the freighter here. We’ll go in under cloak and make a torpedo pass. When you see us again, take the escort fighters.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Hanne Voll",
+      "slot": 4002007757,
+      "direction": "A woman in her forties with a steady low middle voice, lightly German-accented English. A tired naval pilot speaking frankly and without affectation."
+    }
+  },
+  {
+    "key": "Directorate examiner\nSurvey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.",
+    "line": "Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.",
+    "speaker": "Directorate examiner",
+    "text": "Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Directorate examiner\nVery well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.",
+    "line": "Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.",
+    "speaker": "Directorate examiner",
+    "text": "Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Directorate examiner\nThose are our own ships! Helm, hard over. Two launches off the port bow!",
+    "line": "Those are our own ships! Helm, hard over. Two launches off the port bow!",
+    "speaker": "Directorate examiner",
+    "text": "Those are our own ships! Helm, hard over. Two launches off the port bow!",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Directorate examiner\nMargravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?",
+    "line": "Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?",
+    "speaker": "Directorate examiner",
+    "text": "Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Directorate examiner\nAll hands clear the tower. Get to the boats while the lifts still have power.",
+    "line": "All hands clear the tower. Get to the boats while the lifts still have power.",
+    "speaker": "Directorate examiner",
+    "text": "All hands clear the tower. Get to the boats while the lifts still have power.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Kade\nElias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.",
+    "line": "Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.",
+    "speaker": "Kade",
+    "text": "Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hanne Voll\nFive more coming up off your wing, Elias. Stay with the doctor. My number two and I will take the outside pair.",
+    "line": "Five more coming up off your wing, Elias. Stay with the doctor. My number two and I will take the outside pair.",
+    "speaker": "Hanne Voll",
+    "text": "Five more coming up off your wing, Elias. Stay with the doctor. My number two and I will take the outside pair.",
     "profile": {
       "names": [
         "Tessa"

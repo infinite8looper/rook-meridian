@@ -148,7 +148,17 @@ const quillTalk={
  defect:['Hanne Voll','Please hold your fire. There are two of us, both off the Directorate roster now. We refused an order to fire on civilians at a survey station.'],
  doubt:['Kade','I can see your weapons. A minute ago there were people in that station I never even learned the names of. Why come to us?'],
  choose:['Hanne Voll','Because my wingman and I were there. We’ll give the Crown our flight record. There’s a hole to Greyhaven. We can get your freighter through it.'],
+ margravinePlan:['Mara Senet','Captain Voll, those patrols knew my ship on sight. How are you planning to get us past another one?'],
+ margravineVeil:['Hanne Voll','They fitted both our ships with field screens at the proving yard. My wingman and I can slip off their scopes. They’ll count three ships coming in.'],
+ margravineContact:['Kade','That shadow across the mouth is the Margravine. Look at the length of her. Voll, how close do you need us?'],
  ambush:['Hanne Voll','Battleship on the hole. Keep the freighter here. We’ll go in under cloak and make a torpedo pass. When you see us again, take the escort fighters.'],
+ margravineDemand:['Directorate examiner','Survey freighter, this is the examiner aboard the Margravine. Cut your drive and put Doctor Senet on the circuit. Surrender the panels and your crew may leave.'],
+ margravineEngage:['Directorate examiner','Very well. Escort leader, take the freighter’s engines. Keep your fire off the cargo compartment. I want those panels intact.'],
+ margravineAlarm:['Directorate examiner','Those are our own ships! Helm, hard over. Two launches off the port bow!'],
+ margravineMayday:['Directorate examiner','Margravine to escort. We have a breach below the bridge. The forward batteries are gone. Can anybody hear me?'],
+ margravineAbandon:['Directorate examiner','All hands clear the tower. Get to the boats while the lifts still have power.'],
+ margravineRange:['Kade','Elias, I have three kilometres between us. Turn back toward the freighter. Voll can take the ships that break away.'],
+ margravineWing:['Hanne Voll','Five more coming up off your wing, Elias. Stay with the doctor. My number two and I will take the outside pair.'],
  torpedoes:['Kade','Two wakes off her bow. There are your torpedoes. Break across the escort before they find the launch ships.'],
  exit:['Hanne Voll','The hole is clear. My wingman has the flight recorder. Let us go through with you.'],
  surrender:['Hanne Voll','We’ll break here and surrender to the Crown watch. If somebody comes to ask about that log, you know who brought it. Good luck, Doctor.'],
@@ -401,7 +411,7 @@ function buildExpedition(){
    expeditionActor('defector'+i,i?'Voll’s wingman':'Hanne Voll',15,fix,390,false,{yaw:entry?.yaw||0,pitch:entry?.pitch||0,faction:'Rheinland Military',hiddenDefector:!!s.wickReturn,cloak:s.phase==='decloak'?1:0});
   }
  }
- if(s.margravineSurvey&&['guide','attack','battle','hole'].includes(s.phase))buildMargravineScreen();
+ if(s.margravineSurvey&&['guide','intercept','attack','battle','hole'].includes(s.phase))buildMargravineScreen();
  else if(leg==='defectors'&&['attack','battle','hole'].includes(s.phase)){
   expeditionActor('flag','IDS Margravine',36,V.add(at,[430,190,330]),1050,true,{capital:true,escapeBattery:true,blockadeFoe:true,scale:25,r:60,gunIndex:reliefGunIndex()});
   spawnExpeditionWing(5,V.add(at,[40,110,140]));
@@ -438,7 +448,7 @@ function expeditionObjective(){
   return world.filter(e=>e.kind==='lane'&&e.laneRoute).sort((a,b)=>dist(a.pos,arrival.pos)-dist(b.pos,arrival.pos))[0]||laneRoutePort('Battleship Broadland');
  }
  if(s.phase==='hail')return expeditionShip('defector0');
- if(s.phase==='attack'||s.phase==='battle')return expeditionShip('flag')||expeditionHostiles()[0]||expeditionPortal('hole','Leeds');
+ if(s.phase==='intercept'||s.phase==='attack'||s.phase==='battle')return expeditionShip('flag')||expeditionHostiles()[0]||expeditionPortal('hole','Leeds');
  return expeditionPortal('hole','Leeds');
 }
 function selectExpedition(){const e=expeditionObjective();objectiveId=e?.id;if(!target()||!isHostile(target())||!expeditionHostiles().length)focusId=e?.id}
@@ -585,6 +595,10 @@ function expeditionVictim(e){
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>!q.krellLeaving&&q.cloak<.9&&dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ if(e.margravineGuard){
+  const screen=expeditionHostiles().filter(q=>q.margravineGuard);
+  return screen.indexOf(e)<2?null:expeditionShip(Number(e.expeditionRole.at(-1))%2?'senet':'kade');
+ }
  if(e.wickPicket!=null&&expeditionState().wickAssault)return wickAssaultTarget(e);
  if(e.collarPursuit)return e.collarPursuit==='pilot'?null:expeditionShip(e.collarPursuit);
  if(e.capital||/[12]$/.test(e.expeditionRole))return expeditionShip('senet')||expeditionShip('kade');
@@ -592,9 +606,7 @@ function expeditionVictim(e){
 }
 function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
- if(s.margravineSurvey&&s.phase==='guide'&&(e.margravineGuard||role==='flag')){
-  e.vel=[0,0,0];return true;
- }
+ if(moveMargravineContact(e,s,dt)||moveMargravineFlyby(e,s,dt))return true;
  if(moveWickPassageShip(e,s,dt))return true;
  if(moveHailingDefector(e,s,dt))return true;
  if(s.wickAssault&&e.gunboat&&!p.wickDestroyed){
@@ -623,15 +635,15 @@ function moveExpedition(e,dt){
   const flag=expeditionShip('flag');
   if(flag){
    const elapsed=s.pass?s.age-s.pass.start:0,side=role==='defector0'?1:-1;
-   e.cloak=clamp((e.cloak||0)+dt*(elapsed>=2?-.9:.7),0,1);
+   e.cloak=s.margravineRun?.revealed?0:clamp((e.cloak||0)+dt*(elapsed>=2?-.9:.7),0,1);
    steerPatrol(e,V.add(flag.pos,[side*(140+Math.min(8,elapsed)*9),70,-160+Math.min(8,elapsed)*28]),440,dt);return true;
   }
  }
- if(s.leg==='defectors'&&s.phase==='attack'&&e.expeditionFoe&&(e.capital||e.health>=e.maxHealth)){
+ if(s.leg==='defectors'&&s.phase==='attack'&&e.expeditionFoe&&!e.margravineGuard&&(e.capital||e.health>=e.maxHealth)){
   const flag=expeditionShip('flag');
   if(flag&&e===flag){
    const pilot=expeditionShip('defector0');
-   if(s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
+   if(s.margravineRun?.fuseAt==null&&s.pass&&pilot&&pilot.cloak<.7)updateDefenseBattery(e,pilot,dt);
    return true;
   }
   if(flag){
@@ -665,6 +677,7 @@ function expeditionLoss(e,credit){
  const role=e.expeditionRole;if(!role)return false;
  const s=expeditionState();
  if(!e.expeditionFoe){
+  if(s.margravineRun&&s.margravineCheckpoint){retryExpeditionFlight('margravineCheckpoint');notify(e.name+' lost · Margravine approach restored');return true}
   if(step()?.sphere||step()?.evac)return evacuationCasualty(e);
  if(step()?.lair)return lairCasualty(e);
  if(step()?.president)return rescueCasualty(e);
@@ -689,7 +702,7 @@ function expeditionLoss(e,credit){
 function expeditionSalvo(s){
  const flag=expeditionShip('flag');if(!flag)return;
  const pilots=[expeditionShip('defector0'),expeditionShip('defector1')];
- if(pilots.some(e=>!e||dist(e.pos,flag.pos)>520))return;
+ if(pilots.some(e=>!e||(!s.pass||!s.margravineRun?.revealed)&&dist(e.pos,flag.pos)>520))return;
  const launches=s.salvo??={};
  if(!s.pass){s.pass={start:s.age,from:pilots[0].pos.slice(),target:flag.pos.slice(),broadside:V.basis(flag.yaw,flag.pitch,flag.roll)}}
  const elapsed=s.age-s.pass.start;
@@ -727,7 +740,10 @@ function vollCamera(chase){
  const broadside=pass.broadside||V.basis(),wide=V.add(V.mul(axis[0],165),V.add(V.mul(axis[1],50),V.mul(axis[2],-185)));
  const side=V.dot(wide,broadside[0])<0?-1:1;
  const close=V.add(V.mul(broadside[0],168*side),V.add(V.mul(broadside[1],54),V.mul(broadside[2],65)));
- const eye=V.add(aim,V.mix(wide,close,approach));
+ const fuse=s.margravineRun?.fuseAt,age=fuse==null?0:Math.max(0,s.age-fuse);
+ const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
+ const retreat=(1+.8*smoothStep(clamp(age/15,0,1)))/Math.min(1,aspect+.12);
+ const eye=V.add(aim,V.mul(V.mix(wide,close,approach),retreat));
  return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(elapsed/1.7,0,1)));
 }
 function drawPhasingShip(e,r,b){
@@ -835,7 +851,9 @@ function updateExpedition(dt){
    queueExpedition('back');expeditionPhase('hole');
   }
  }else if(s.leg==='defectors'){
-  if(s.margravineSurvey&&s.phase==='guide')saveMargravineApproach(s);
+  if(s.margravineSurvey&&['guide','intercept'].includes(s.phase))return updateMargravineContact(s);
+  if(s.margravineRun?.revealed&&s.phase==='attack')return updateMargravineAttack(s,dt);
+  if(s.margravineRun?.secondWing&&s.phase==='battle')return updateMargravineRelief(s);
   if(s.wickReturn&&['start','decloak','hail'].includes(s.phase))return updateWickReturn(s,dt);
   if(s.phase==='start'){
    queueExpedition('explain','doctor');const ring=expeditionObjective();
@@ -876,6 +894,6 @@ function expeditionOrders(){
  if(s.wickReturn&&s.phase==='start'&&!s.wickReturn.route)return ['Rendezvous with the survey crew.','Stand by for the first Amber Crossing relay.'];
  if(s.wickReturn&&s.phase==='decloak')return ['Hold position near the relay.','Two drive wakes off the starboard side.'];
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
- if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
+ if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  return ['Take the Greyhaven approach lane.',e?.name||'Stay with Senet and Kade.'];
 }

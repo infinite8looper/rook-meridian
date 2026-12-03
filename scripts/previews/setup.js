@@ -310,13 +310,20 @@ async function preparePreview(scene){
    const eye=V.add(car.pos,V.add(V.mul(out,port.scale*.62),V.add(V.mul(up,port.scale*.26),V.mul(car.basis[2],port.scale*.36))));
    ui.style.visibility='hidden';overlay.style.visibility='hidden';paint=()=>renderWorld(lookAt(eye,car.pos,.74),true);
   }
- }else if(scene.kind==='vollTorpedoes'){
+ }else if(['vollTorpedoes','margravineBreakup'].includes(scene.kind)){
   mission(4,'expedition','defectors');p.port=null;p.mission.wickPassage=true;spawnLocal();enterFlight();
-  const s=expeditionState();s.margravineSurvey=true;s.phase='attack';s.defectorFix=margravineFix.slice();buildStage(false);
+  const s=expeditionState();s.margravineSurvey=true;s.margravineRun={calls:[],heard:['margravineAlarm'],revealed:true};s.phase='attack';s.defectorFix=margravineFix.slice();buildStage(false);
   const flag=expeditionShip('flag');flight.pos=V.add(flag.pos,[250,90,-430]);
   for(const [i,role] of ['defector0','defector1'].entries())expeditionShip(role).pos=V.add(flag.pos,[i?80:-80,60,-380]);
   for(let i=0;i<262;i++)updateFlight(1/30);
   if(!vollCameraActive()||!Object.values(s.salvo||{}).some(shot=>!shot.hit))throw Error('Missing tracked torpedoes');
+  if(scene.kind==='margravineBreakup'){
+   for(let n=0;n<1500;n++){
+    updateFlight(1/30);
+    if(s.margravineRun.fuseAt!=null&&s.age-s.margravineRun.fuseAt>=12.05)break;
+   }
+   if(s.margravineRun.fuseAt==null||!expeditionShip('flag')||s.margravineRun.cue<16)throw Error('Missing Margravine hull separation');
+  }
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='vollHail'){
   mission(4,'expedition','defectors');p.port=null;p.mission.wickPassage=true;

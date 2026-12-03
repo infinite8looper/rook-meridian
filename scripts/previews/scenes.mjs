@@ -103,6 +103,7 @@ export const scenes={
  'gallery-car-approach':{kind:'galleryCar',shot:'approach'},
  'gallery-car':{kind:'galleryCar',shot:'close'},
  'voll-torpedo-run':{kind:'vollTorpedoes'},
+ 'margravine-breakup':{kind:'margravineBreakup'},
  'amber-crossing-hail':{kind:'vollHail'},
  'wick-breakup':{kind:'wickBreakup'},
  'wick-launch-deck':{kind:'wickGallery',cue:'deck'},

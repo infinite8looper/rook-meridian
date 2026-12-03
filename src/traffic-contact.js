@@ -4,7 +4,11 @@ function isFlightVessel(e){
   !e.depot&&!e.yardBattery&&e.archFeed===undefined&&e.wagerPlatform===undefined&&
   (e.kind==='traffic'||e.kind==='enemy'||e.kind==='escort'||e.kind==='racer'||e.kind==='isarContact');
 }
-function vesselReach(e){return Math.max(e.r||0,(e.scale||1)*5)+3}
+function vesselReach(e){
+ const bound=Math.max(e.r||0,(e.scale||1)*5)+3;
+ const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
+ return assault?.margravineRun?.fuseAt==null?bound:bound+9*Math.max(0,assault.age-assault.margravineRun.fuseAt);
+}
 function vesselHullMesh(e){
  if(e.evacHeavy)return Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
@@ -15,6 +19,13 @@ function vesselHullMesh(e){
 }
 function visitVesselSolids(e,part){
  const basis=V.basis(e.yaw,e.pitch,e.roll),r={glow(){},mesh(key,build,pos,scale,axes){part(build(),pos,scale,axes)}};
+ const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
+ if(assault?.margravineRun?.fuseAt!=null){
+  const age=assault.age-assault.margravineRun.fuseAt;
+  visitMargravineSections(e,age,(key,build,pos,scale,axes)=>part(build(),pos,scale,axes));
+  if(age<3.2)drawDefenseBattery(e,r,worldClock);
+  return;
+ }
  part(vesselHullMesh(e),e.pos,e.scale,basis);
  const batteryHull=e.evacHeavy||e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser||e.gunboat||e.krellFlag||e.expeditionRole==='flag';
  if(batteryHull||e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')drawDefenseBattery(e,r,worldClock);

@@ -225,3 +225,7 @@ Nine more recorded lines cover the route out of Golden Anchor, the five-kilometr
 ### Wick Sound and the two defectors
 
 Twenty new recordings cover Kade’s station warning, the three-kilometre recall, Senet’s passage through the ice and the two pilots’ offer at Amber Crossing. Kade uses her conversational reference. Senet and Voll use their supporting-cast references. Rook’s earlier account of Van Esch now plays when Senet asks how the stone reached him. A browser pilot played all 25 calls on the main route to their recorded ends. The optional distance warning has its own take. The recording bank contains 1,729 clips across 55 identities.
+
+## Margravine blockade
+
+Ten new local Qwen3 performances cover the plan, first sight of the battleship, examiner’s demands and distress calls, relief wing and optional 3 km recall. Senet, Voll and the examiner use their supporting-cast references. Kade uses her conversational reference. The approach and battle use eleven required radio turns including Voll’s established torpedo order and exit clearance. The voice bank contains 1,739 prerecorded clips for 55 identities.

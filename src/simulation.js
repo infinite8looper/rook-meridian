@@ -698,6 +698,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
  if(p.riftSurvey&&p.mission?.expeditionState?.leg==='field'&&p.mission.expeditionState.glassContact&&e.expeditionRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
+ if(e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun)e.health=Math.max(1,e.health);
  if(e.hiddenDefector&&p.mission?.expeditionState?.wickReturn)e.health=Math.max(e.health,e.maxHealth*.1);
  if((p.mission?.expeditionState?.escapeCollar||p.mission?.expeditionState?.wickAssault)&&['kade','senet'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.1);
  if(p.hearthSurvey&&e.escapeRole)protectCordonHull(e);

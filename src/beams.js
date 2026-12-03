@@ -15,6 +15,16 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.recoveryLog)return orientedMeshContact(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ if(e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun&&e.shield<=0){
+  const entry=raySphere(from,axis,e.pos,vesselReach(e));
+  if(entry===null||entry>limit)return null;
+  let nearest=null;
+  visitVesselSolids(e,(mesh,pos,scale,basis)=>{
+   const hit=orientedMeshContact(mesh,pos,basis,scale,from,axis,nearest?.distance??limit);
+   if(hit&&(!nearest||hit.distance<nearest.distance))nearest=hit;
+  });
+  return nearest;
+ }
  if(e.surveySite||e.surveyRecorder)return surveyRayContact(e,from,axis,limit);
  if(e.health==null||e.shield>0||!hasTargetableFittings(e)){
   const distance=entityRayHit(from,axis,e,margin);

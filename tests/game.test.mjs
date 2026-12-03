@@ -422,7 +422,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(['fight','battle'].includes(s.phase)||s.leg==='breakout')for(const e of expeditionHostiles())hurt(e,1e5);
-    if(['guide','attack'].includes(s.phase))for(const q of expeditionShips().filter(e=>e.expeditionRole.startsWith('defector')))moveExpedition(q,1);
+    if(['guide','intercept','attack'].includes(s.phase))for(const q of expeditionShips().filter(e=>e.expeditionRole.startsWith('defector')))moveExpedition(q,1);
     updateExpedition(1);
    }
    if(step()===stage)throw Error('Expedition stalled '+JSON.stringify(expeditionState()));
@@ -5871,4 +5871,34 @@ test('Margravine’s twelve-kilometre checkpoint restores the approach, five esc
  const staged=dist(flight.pos,[67434,74,-45322])===0&&dist(expeditionShip('kade').pos,[64523,-140,-49422])===0&&dist(expeditionShip('senet').pos,[64316,-136,-49240])===0;
  const simple=!JSON.stringify(expeditionState().margravineCheckpoint).includes('margravineCheckpoint');`);
  for(const k of ['fixed','outside','captured','resumed','lost','reset','staged','simple'])assert.ok(run(k),k);
+});
+
+test('Margravine challenge follows range, radio and Voll’s hull before the second wing takes over',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.system='Cambridge';p.port=null;
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.expedition==='defectors'),n:0,system:p.system,quillRevision:1,wickPassage:true};
+ spawnLocal();enterFlight();let s=expeditionState();s.margravineSurvey=true;expeditionPhase('guide');
+ flight.pos=V.add(margravineFix,[9501,0,0]);updateExpedition(5);const outside=s.phase==='guide'&&s.margravineRun.calls.includes('margravinePlan');
+ flight.pos=V.add(margravineFix,[9499,0,0]);updateExpedition(.01);const crossing=s.phase==='intercept'&&s.margravineRun.contactRange===9499;
+ let run=s.margravineRun;run.heard=['margravinePlan','margravineVeil','margravineContact','ambush'];run.calls=[];radio=null;updateExpedition(.01);
+ const lead=expeditionShip('defector0');s.age=run.runAt+8.9;lead.pos=V.add(margravineFix,[1201,0,0]);moveExpedition(lead,0);const hiddenLater=!margravineChaseActive()&&!lead.cloak;
+ s.age=run.runAt+10.2;moveExpedition(lead,0);updateExpedition(.01);const hidden=lead.cloak===1&&margravineChaseActive()&&run.nearAt==null;
+ lead.pos=V.add(margravineFix,[1199,0,0]);updateExpedition(.01);const close=run.nearAt===s.age;
+ updateExpedition(1.9);const stillHidden=!run.revealed;updateExpedition(.11);const shown=run.revealed&&dist(flight.pos,[60693,25,-57100])===0;
+ run.heard.push('margravineDemand','margravineEngage','margravineAlarm');run.calls=[];s.age=run.runAt+30;updateExpedition(.01);
+ const attack=s.phase==='attack';const flag=expeditionShip('flag');hurt(flag,1e7,1e7,'explosive',false);
+ const held=!flag.dead&&flag.health===1;s.salvo={test:{hit:true}};run.heard.push('margravineMayday');updateExpedition(.1);
+ const fuse=run.fuseAt!=null&&expeditionHostiles().length===1;updateExpedition(6);save();startPilot('classic');s=expeditionState();run=s.margravineRun;
+ const restored=run.fuseAt!=null&&expeditionHostiles().length===1&&s.age-run.fuseAt>=6;
+ const pieces=[];visitMargravineSections(expeditionShip('flag'),8,(key,build,pos)=>pieces.push({key,points:build().p.length,pos}));
+ const hullParts=pieces.length===5&&new Set(pieces.map(x=>x.points)).size>=4&&pieces.every(x=>x.points>0)&&dist(pieces[1].pos,pieces[0].pos)>20;
+ s.age=run.fuseAt+20.98;updateExpedition(.01);const waiting=!!expeditionShip('flag');updateExpedition(.02);
+ const relief=expeditionHostiles();const second=s.phase==='battle'&&relief.length===5&&relief.every(e=>e.margravineRelief)&&Math.abs(dist(run.secondWing,flight.pos)-2000)<.01;
+ const attackers=relief.filter(e=>!expeditionVictim(e)).length;const kade=expeditionShip('kade');
+ flight.pos=V.add(kade.pos,[3001,0,0]);updateExpedition(.01);const warning=run.calls.includes('margravineRange');
+ hurt(relief[0],1e6,1e6,'laser',false);save();startPilot('classic');
+ const preserved=expeditionHostiles().length===4&&!expeditionShip('flag');`);
+ for(const name of ['outside','crossing','hiddenLater','hidden','close','stillHidden','shown','attack','held','fuse','restored','hullParts','waiting','second','warning','preserved'])assert.ok(run(name),name);
+ assert.equal(run('attackers'),2);
 });
