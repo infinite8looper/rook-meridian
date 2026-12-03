@@ -18408,5 +18408,125 @@
     "text": "Still racing, Rook? You have twenty seconds to bring that ship up beside me.",
     "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
     "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "a2e5198b49902d3ca967.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2732923275,
+    "speaker": "Lane control",
+    "text": "Rook, your berth is still reserved. Hollis is waiting by the landing lights.",
+    "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
+    "reference_text": "Lane coupling confirmed. Maintain formation."
+  },
+  "37e69b07c06c6424998f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 937859847,
+    "speaker": "Bartender",
+    "text": "That slip on the bar is good. Whoever wrote Rook, come and collect.",
+    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "4e9ff4b8d2e902dff7a9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1319105720,
+    "speaker": "Equipment clerk",
+    "text": "Hear that? Same whistle he left with. Didn\u2019t lose a blade.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "2c7b156437b89456fb9d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 746263908,
+    "speaker": "Equipment clerk",
+    "text": "Call us square. Hand me that glass.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "8ddc3a020e22601f8e7a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2380020226,
+    "speaker": "Equipment clerk",
+    "text": "I saw you put it there. I\u2019ll cover that one myself.",
+    "reference_sha256": "65e97ec8ce3a69eb78cb46450868a787bb1e0425c2614c056e2480ca65f11c4d",
+    "reference_text": "Officer Kade hasn\u2019t left a requisition. She usually gets her coffee downstairs."
+  },
+  "82f13cf060ee195112ad.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2196847856,
+    "speaker": "Freeport survivor",
+    "text": "I\u2019ll take the two drinks. Give the second one to the mechanic.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "b04ce63df568f45c4e34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2957829693,
+    "speaker": "Freeport survivor",
+    "text": "Who kept the slip from the first race? Turn it over. My name\u2019s on the back.",
+    "reference_sha256": "e08171ae315a0fd3fd8bcbc6827a7481f1477f3ed963ac6966604cb28496a823",
+    "reference_text": "They took everyone else off the rescue list. Take what's in my pocket. Don't let them put you in that transport."
+  },
+  "f00d910c5382b9a7281d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4027420940,
+    "speaker": "Meridian Wire",
+    "text": "Hollis had the first heat. Elias Rook has the second, and that\u2019s the one they shook on.",
+    "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
+    "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
+  },
+  "98aa0c77498cfd814f37.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2561281143,
+    "speaker": "Denny Hollis",
+    "text": "Saw your nose come across on my port side. Mae used to take that same line.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "7de63f7da57c886712bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2112241533,
+    "speaker": "Denny Hollis",
+    "text": "Range flight, safeties on. Both of you back to the ship. I said he could have the berth if he won it.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "0b4623fd50bb1955c59f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 189146109,
+    "speaker": "Denny Hollis",
+    "text": "Follow me back to the Wager, Rook. There\u2019s a man keeping count of every word we put over this channel.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
+  },
+  "02cfaf909d8292116eb4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 47165328,
+    "speaker": "Denny Hollis",
+    "text": "I\u2019m at the shutters. Landing crew knows your ship now. Bring her into the Wager and I\u2019ll meet you below.",
+    "reference_sha256": "a7436394587fb440e9f3bb8850b970a4ee546e3fa3a49a1fddb10895d6c8bd83",
+    "reference_text": "Everyone at the Wager says they can fly. We put the rings outside so nobody has to take their word for it."
   }
 }

@@ -306,7 +306,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     const gate=wagerGate(i);wagerState().previous=V.sub(gate.pos,V.mul(gate.gateAxis,3));
     flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,3));updateWagerRace(.04);
    }
-   updateWagerRace(14);
+   if(wagerState().payout){
+    for(let tick=0;tick<180&&!wagerState().payout.clear;tick++){updateRadio(.5);updateWagerRace(.5)}
+    dockAt(laneRoutePort('Battleship Wager'));
+   }else updateWagerRace(14);
   }
   else if(stage.kind==='race'){flight.pos=objective.pos.slice();flight.vel=[0,0,0];flight.throttle=0;updateFlight(.01)}
   else if(stage.convoy&&(stage.kind==='escort'||stage.kind==='escape')){
@@ -3281,6 +3284,21 @@ test('Hollis calls a pair of range pilots from the firing mark and recalls survi
  run("stageWagerGrid();startWagerLap(s);s.rivalPassed=11;updateFoundersBatteries(s,wagerRival());const gunsOnly=s.rangeLive&&wing().length===1;"+
   "s.passed=13;updateFoundersBatteries(s,wagerRival());");
  assert.ok(run("gunsOnly&&wing().filter(isHostile).length===2&&wing().filter(isFriendly).length===1"));
+});
+
+test('a missed Wager return restores the winning crossing, with the crew, position and earned time intact',()=>{
+ const run=loadWagerHeat();
+ run(`startWagerLap(s);s.passed=21;s.rivalPassed=20;s.rangeLive=true;s.time=71;s.gateStart=68;callWagerWing(s,20);
+ cross(wagerGate(21),.1);const elapsed=s.finish,location=flight.pos.slice(),winHull=p.hull;
+ const hostileCalls=s.payout.calls.includes('rangeOff')&&s.payout.calls.includes('finishWhistle');
+ const port=laneRoutePort('Battleship Wager');maneuver('dock',port);const held=flight.berthQueued&&flight.autoMode==='goto';
+ manualFlight();const released=!flight.berthQueued;
+ for(let i=0;i<1200&&mode!=='dead';i++){updateRadio(.25);updateWagerRace(.25)}
+ const closed=mode==='dead'&&s.payout.failed&&s.payout.heard.includes('deckOpen')&&s.payout.heard.includes('berthReminder');
+ startPilot('classic');const savedLoss=mode==='dead'&&ui.innerHTML.includes('finish line');
+ p.hull=1;respawn();s=wagerState();`);
+ assert.ok(run('hostileCalls&&held&&released&&closed&&savedLoss'));
+ assert.ok(run("mode==='flight'&&s.phase==='won'&&s.finish===elapsed&&s.passed===22&&dist(flight.pos,location)<.001&&p.hull===winHull&&!s.payout.failed&&!s.payout.checkpoint.race.payout"));
 });
 
 test('Wager scoring requires a forward crossing inside the octagonal frame in gate order',()=>{

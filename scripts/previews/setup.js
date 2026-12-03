@@ -392,6 +392,18 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='wagerFlag'){
+  mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});
+  p.port=null;spawnLocal();enterFlight();
+  const gate=wagerGate(21),s=wagerState(),h=wagerRival();
+  Object.assign(s,{phase:'lap',time:72,gateStart:68,passed:21,rivalPassed:21,rangeLive:true});
+  callWagerWing(s,20);s.previous=V.sub(gate.pos,V.mul(gate.gateAxis,3));flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,3));
+  pointShip(gate.gateAxis);flight.vel=V.mul(gate.gateAxis,285);flight.speed=285;flight.cruise=true;
+  const lastLeg=foundersRivalLeg(21);s.rivalArc=lastLeg.lengths[20]-110;
+  h.pos=V.sub(lastLeg.end,V.mul(gate.gateAxis,110));updateWagerRace(.02);
+  for(let frame=0;frame<48;frame++)updateFlight(1/60);
+  if(!wagerFinishCameraActive())throw Error('Missing finish-line broadcast');
+  paint=()=>{renderWorld(flightCamera(1/60),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='wagerDeparture'){
   mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});
   p.port=wager;spawnLocal();stationPage('concourse');launch();finishApproach();

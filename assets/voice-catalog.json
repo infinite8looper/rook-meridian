@@ -20193,6 +20193,198 @@
     }
   },
   {
+    "key": "Bartender\nThat slip on the bar is good. Whoever wrote Rook, come and collect.",
+    "line": "That slip on the bar is good. Whoever wrote Rook, come and collect.",
+    "speaker": "Bartender",
+    "text": "That slip on the bar is good. Whoever wrote Rook, come and collect.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Bartender",
+      "slot": 4029805703,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Equipment clerk\nHear that? Same whistle he left with. Didn’t lose a blade.",
+    "line": "Hear that? Same whistle he left with. Didn’t lose a blade.",
+    "speaker": "Equipment clerk",
+    "text": "Hear that? Same whistle he left with. Didn’t lose a blade.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Freeport survivor\nI’ll take the two drinks. Give the second one to the mechanic.",
+    "line": "I’ll take the two drinks. Give the second one to the mechanic.",
+    "speaker": "Freeport survivor",
+    "text": "I’ll take the two drinks. Give the second one to the mechanic.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Equipment clerk\nCall us square. Hand me that glass.",
+    "line": "Call us square. Hand me that glass.",
+    "speaker": "Equipment clerk",
+    "text": "Call us square. Hand me that glass.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Meridian Wire\nHollis had the first heat. Elias Rook has the second, and that’s the one they shook on.",
+    "line": "Hollis had the first heat. Elias Rook has the second, and that’s the one they shook on.",
+    "speaker": "Meridian Wire",
+    "text": "Hollis had the first heat. Elias Rook has the second, and that’s the one they shook on.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Meridian Wire",
+      "slot": 2506789764,
+      "direction": "An experienced public-radio newsreader with a clear adult female alto, natural Pacific Northwest English and a composed, factual reading pace. Read each sentence as news to a listener at breakfast."
+    }
+  },
+  {
+    "key": "Freeport survivor\nWho kept the slip from the first race? Turn it over. My name’s on the back.",
+    "line": "Who kept the slip from the first race? Turn it over. My name’s on the back.",
+    "speaker": "Freeport survivor",
+    "text": "Who kept the slip from the first race? Turn it over. My name’s on the back.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 0.94,
+      "id": "Freeport survivor",
+      "slot": 3910684329,
+      "direction": "An adult voice with a thin middle register, shaken uneven breaths, natural English, urgent restrained delivery without shouting."
+    }
+  },
+  {
+    "key": "Equipment clerk\nI saw you put it there. I’ll cover that one myself.",
+    "line": "I saw you put it there. I’ll cover that one myself.",
+    "speaker": "Equipment clerk",
+    "text": "I saw you put it there. I’ll cover that one myself.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 0.98,
+      "id": "Equipment clerk",
+      "slot": 2456848163,
+      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Denny Hollis\nSaw your nose come across on my port side. Mae used to take that same line.",
+    "line": "Saw your nose come across on my port side. Mae used to take that same line.",
+    "speaker": "Denny Hollis",
+    "text": "Saw your nose come across on my port side. Mae used to take that same line.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nRange flight, safeties on. Both of you back to the ship. I said he could have the berth if he won it.",
+    "line": "Range flight, safeties on. Both of you back to the ship. I said he could have the berth if he won it.",
+    "speaker": "Denny Hollis",
+    "text": "Range flight, safeties on. Both of you back to the ship. I said he could have the berth if he won it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nFollow me back to the Wager, Rook. There’s a man keeping count of every word we put over this channel.",
+    "line": "Follow me back to the Wager, Rook. There’s a man keeping count of every word we put over this channel.",
+    "speaker": "Denny Hollis",
+    "text": "Follow me back to the Wager, Rook. There’s a man keeping count of every word we put over this channel.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Denny Hollis\nI’m at the shutters. Landing crew knows your ship now. Bring her into the Wager and I’ll meet you below.",
+    "line": "I’m at the shutters. Landing crew knows your ship now. Bring her into the Wager and I’ll meet you below.",
+    "speaker": "Denny Hollis",
+    "text": "I’m at the shutters. Landing crew knows your ship now. Bring her into the Wager and I’ll meet you below.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Denny Hollis",
+      "slot": 8,
+      "direction": "An adult male voice with a gravelly middle register, relaxed American English, sardonic warmth and an easy rolling cadence."
+    }
+  },
+  {
+    "key": "Lane control\nRook, your berth is still reserved. Hollis is waiting by the landing lights.",
+    "line": "Rook, your berth is still reserved. Hollis is waiting by the landing lights.",
+    "speaker": "Lane control",
+    "text": "Rook, your berth is still reserved. Hollis is waiting by the landing lights.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Denny Hollis\nYou flew it clean. Landing control has your number. I’ll meet you down on the landing deck. Leave the radio off.",
     "line": "You flew it clean. Landing control has your number. I’ll meet you down on the landing deck. Leave the radio off.",
     "speaker": "Denny Hollis",

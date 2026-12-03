@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 3 · The flag and the flight home
+
+The earned starter pilot flew the full course, took the flag and landed on the Wager after both a first-heat win and a timed-out first attempt followed by a rematch. Both runs reloaded in formation, at the signal, at crossing twelve and on the way home. The gallery settles the bet differently on each heat. Hollis acknowledges the result, releases his range flight if he called it, and returns to the starboard shutters. A pilot who requests Dock early follows him home on Go To and receives clearance after his recorded call. A pilot can cancel the request. Missing the rendezvous restores the winning crossing and ship stores. The landing-deck conversation then opens the Bellwether sortie.
+
+Resume with the first-loss flyback. Compare the six-second and five-second camera changes, the flight back to the grid, the spectator conversation and the shorter second start. After that, compare the private payout, the minefield approach and the encounter outside Bellwether. The broader work remains in [the task list](TASKS.md). [Finish and rematch orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L1890-L2467) · [Return flight and landing conversation](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12285s)
+
 ## December 3 · Formation flight from the Wager
 
 New founders’ entries leave the Wager with Hollis alongside. The ship flies nearly six kilometres on Go To while race control and four people in the gallery share nine recorded transmissions. Return to flight hands the pilot the helm. Within 500 metres Hollis peels away to his own slot. Both racers wait for the pilot to acknowledge the first start. The rematch uses the shorter countdown. Older entries and the long circuit retain their starting sequence.

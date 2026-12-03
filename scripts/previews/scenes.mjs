@@ -69,6 +69,7 @@ export const scenes={
  'wager-founders-circuit':{kind:'race',founders:true,chase:true},
  'wager-formation':{kind:'wagerDeparture'},
  'wager-start-signal':{kind:'wagerDeparture',briefing:true},
+ 'wager-flag':{kind:'wagerFlag'},
  'wager-timing-heads':{kind:'race',chase:true},
  'wager-starboard':{kind:'approach'},
  'wager-finish-window':{kind:'window'},
