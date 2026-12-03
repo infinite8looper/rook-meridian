@@ -1,0 +1,108 @@
+// Low-resolution vector returns from the current flight camera. Reuse the
+// exterior mesh's actual vertices and pose without sampling its materials.
+'use strict';
+const projectorHullSections=new WeakMap();
+function hullWireSections(mesh){
+ if(projectorHullSections.has(mesh))return projectorHullSections.get(mesh);
+ const vertices=mesh.p,sections=Array.from({length:6},()=>Array(8).fill(null));
+ let min=Infinity,max=-Infinity;
+ for(let i=2;i<vertices.length;i+=3){min=Math.min(min,vertices[i]);max=Math.max(max,vertices[i]);}
+ const axes=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+ for(let i=0;i<vertices.length;i+=3){
+  const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
+  const row=sections[Math.min(5,Math.floor(6*(z-min)/Math.max(.0001,max-min)))];
+  for(let j=0;j<8;j++){
+   const dot=x*axes[j][0]+y*axes[j][1];
+   if(!row[j]||dot>row[j].dot)row[j]={dot,point:[x,y,z]};
+  }
+ }
+ const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
+ projectorHullSections.set(mesh,rings);return rings;
+}
+function drawProjectorContacts(g,w,h,coverage){
+ const eye=renderer.cam.eye,selected=target(),candidates=[];
+ const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
+ const project=pos=>{
+  const q=renderer.project(pos);return q.z>.2?[q.x*w,q.y*h]:null;
+ };
+ let anchors=[];
+ function path(points){
+  g.beginPath();let previous=false;
+  for(const point of points){
+   const q=point&&project(point);
+   if(!q||q[0]<-w||q[0]>2*w||q[1]<-h||q[1]>2*h){previous=false;continue}
+   const [x,y]=q;
+   if(anchors.length<24&&x>8&&x<w-8&&y>14&&y<h-12&&coverage(x,y)>.9&&
+      anchors.every(p=>Math.abs(x-p[0])+Math.abs(y-p[1])>26))anchors.push(q);
+   g[previous?'lineTo':'moveTo'](x,y);previous=true;
+  }
+  g.stroke();
+ }
+ function circle(center,u,v,r,n=64){
+  return Array.from({length:n+1},(_,i)=>{
+   const a=2*Math.PI*i/n;return V.add(center,V.add(V.mul(u,r*Math.cos(a)),V.mul(v,r*Math.sin(a))));
+  });
+ }
+ for(const e of world){
+  if(!sensorVisible(e))continue;
+  const shape=renderer.projectorContacts?.get(e);
+  const planet=e.kind==='planet',ring=['gate','ring','lane','hole'].includes(e.kind);
+  const radius=planet?e.r:shape?.radius||e.r||1;
+  const q=renderer.project(e.pos),apparent=radius*h/(2*renderer.lens[1]*Math.max(1,q.z));
+  if(q.z+radius<1||q.z>radius&&(Math.abs(q.x-.5)*w>w/2+apparent*1.5||Math.abs(q.y-.5)*h>h/2+apparent*1.5))continue;
+  if(apparent<2&&e!==selected&&e.id!==objectiveId)continue;
+  if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
+  const hostile=isHostile(e),primary=e===selected||e.id===objectiveId;
+  const color=hostile?'#ec9785':primary?'#e4c98f':planet?'#aec4cd':'#a0bdba';
+  g.strokeStyle=color;g.globalAlpha=primary?.77:.56;
+  anchors=[];
+  if(planet){
+   const delta=V.sub(eye,e.pos),distance=V.len(delta);if(distance<=radius)continue;
+   const front=V.mul(delta,1/distance),basis=lookAt([0,0,0],front).basis;
+   const depth=radius*radius/distance;
+   path(circle(V.add(e.pos,V.mul(front,depth)),basis[0],basis[1],Math.sqrt(radius*radius-depth*depth),96));
+   g.globalAlpha=.35;
+   const axes=shape?.basis||V.basis(e.spin||0);
+   const surface=(lon,lat)=>{
+    const r=Math.cos(lat),n=mountToWorld([r*Math.sin(lon),Math.sin(lat),r*Math.cos(lon)],[0,0,0],axes,1);
+    return V.dot(n,front)>radius/distance?V.add(e.pos,V.mul(n,radius)):null;
+   };
+   for(let i=0;i<12;i++)path(Array.from({length:49},(_,k)=>surface(i*Math.PI/6,(k/48-.5)*Math.PI)));
+   for(let j=-2;j<=2;j++)path(Array.from({length:97},(_,k)=>surface(k*Math.PI/48,j*Math.PI/6)));
+  }else if(ring){
+   const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll),lane=e.kind==='lane';
+   const inner=e.kind==='hole'?radius:e.scale*(lane?1.46:1.9),depth=inner*(lane?.37:.14);
+   const front=circle(V.add(e.pos,V.mul(axes[2],depth)),axes[0],axes[1],inner);
+   const back=circle(V.sub(e.pos,V.mul(axes[2],depth)),axes[0],axes[1],inner*1.07);
+   path(front);path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
+  }else if(shape&&apparent>=4){
+   const rings=hullWireSections(shape.mesh).map(section=>section.map(point=>
+    mountToWorld(point.map((n,i)=>n*shape.scale[i]),e.pos,shape.basis,1)));
+   for(const row of rings)path([...row,row[0]]);
+   for(let i=0;i<8;i+=2)path(rings.map(row=>row[i]));
+  }else if(q.z>0){
+   const x=q.x*w,y=q.y*h;g.strokeRect(x-2,y-2,4,4);
+   if(coverage(x,y)>.9)anchors.push([x,y]);
+  }
+  if(anchors.length&&e.kind!=='rock')candidates.push({anchors,color,text:DisplayNames.text(e.name),rank:primary?0:hostile?1:2,range:dist(flight.pos,contactFix(e))});
+ }
+ g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
+ for(const ray of renderer.rays||[])path([ray.from,ray.to]);
+ for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
+ g.globalAlpha=.91;g.font='500 11px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
+ const placed=[];
+ for(const {anchors,color,text,range} of candidates.sort((a,b)=>a.rank-b.rank||a.range-b.range)){
+  const label=text+'  '+displayDistance(range),width=g.measureText(label).width;
+  search:for(const [x,y] of anchors)for(const [dx,dy] of [[9,-9],[9,10],[-width-9,-9],[-width-9,10]]){
+   const left=x+dx,cy=y+dy;
+   if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
+   if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
+   if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-5)>.9&&coverage(u,cy+5)>.9))continue;
+   g.fillStyle=color;g.fillText(label,left,cy);
+   g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(dx>0?left-2:left+width+2,cy);g.stroke();
+   placed.push({left,right:left+width,y:cy});break search;
+  }
+  if(placed.length>=8)break;
+ }
+ g.globalAlpha=1;
+}

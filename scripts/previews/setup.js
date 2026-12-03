@@ -62,7 +62,6 @@ async function preparePreview(scene){
   if(scene.rear){
    pointShip(V.mul(flight.direction[2],-1));consoleCommand('rear');
   }
-  if(scene.projector)consoleCommand('Backslash');
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='hearthApron'){
   Object.assign(p,{chapter:3,system:'New York',port:'Manhattan'});delete p.havenStone;spawnLocal();startMission('story',3);

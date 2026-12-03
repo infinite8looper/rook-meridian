@@ -39,14 +39,15 @@ async function bakeWorldPixels(spec){
     };
    }
    return await new Promise((resolve,reject)=>{
-    const id=++worldJob;worldJobs.set(id,{resolve,reject});worldWorker.postMessage({id,...spec});
+    const id=++worldJob;worldWorker.postMessage({id,...spec});worldJobs.set(id,{resolve,reject});
    });
   }catch{worldWorkerUnavailable=true}
  }
  // Keep controls responsive on browsers that cannot start a worker.
  const atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,spec.width,spec.height);
  for(let y=0;y<spec.height;){
-  await new Promise(resolve=>setTimeout(resolve,0));
+  if(globalThis.scheduler?.yield)await scheduler.yield();
+  else await new Promise(resolve=>setTimeout(resolve,0));
   const until=performance.now()+5;
   do{atlas.row(y++)}while(y<spec.height&&performance.now()<until);
  }

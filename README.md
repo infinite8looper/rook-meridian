@@ -43,7 +43,7 @@ In chase view, amber marks the active maneuver on the flight-mode strip. In the 
 
 The in-game flight manual includes gamepad controls and weapon-mount bindings. The purple THRUST gauge shows afterburner reserve; flight status reports low reserve, cruise charging and cruise disruption countdowns alongside your active maneuver.
 
-Open **Ship → Sphere projector** or press the backslash key to see terrain, ships and weapon fire that pass behind the cockpit frame. A green raster and a curved bearing grid mark the projected image. The clear windshield, switches and displays stay readable. The switch remembers your choice.
+The cockpit traces planetary horizons, ships, gates and weapon fire as labeled wireframes where the canopy frame blocks the view. Subtle gaps between display pixels and a soft edge at the glass reveal the projection. Hits briefly interrupt the scan, and hull damage can knock the projector offline. Use **Ship → Projector check** or press backslash to check its condition. Station service repairs it.
 
 ![The cockpit projector tracing a planetary horizon across the roof and instrument surround](https://infinite8looper.github.io/rook-meridian/previews/cockpit-sphere-projector.webp?capture=1ab371540aa7b6a7)
 
@@ -296,7 +296,7 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Flight and sound previews
 
-The cockpit recording opens over Hearth. Its cloud bands fill the windshield beside the Frostline gate, and the green sphere projector carries the view across the canopy frame. The Waylark turns into alignment, crosses the tunnel and emerges in Frostline. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4?capture=1c0e878f5af4fdc7)
+The cockpit recording opens over Hearth. Its cloud bands fill the windshield beside the Frostline gate, and the sphere projector traces the planet and gate as wireframes across the canopy frame. The Waylark turns into alignment, crosses the tunnel and emerges in Frostline. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4?capture=1c0e878f5af4fdc7)
 
 The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview follows a Waylark through acceleration, boost, gunfire, two ship breakups and a gate crossing. Both tracks are recorded from the current game’s audio mixer on every deployment. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3?capture=ec3a7ecdde61347a) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3?capture=85b26de41718e766) · [Instrument credits](assets/audio/CREDITS.md)
 
@@ -842,7 +842,7 @@ From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and
 | --- | --- |
 | ![Cloud moving over a blue ice world outside the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-ice.webp?capture=5ef8a1fc4f049ca9) | ![The horizon of Lantern Beacon from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-highlands.webp?capture=5a5e60fc1b851a7c) |
 
-Terran, desert, ice, volcanic and gas planets each draw from ten procedurally generated surface maps. Each world keeps its geography between visits. Winds carry a separate cloud layer across the terrain.
+Each named planet has its own geography and weather, generated from its class and identity. Coastlines, dune fields, ice fissures, volcanic faults and gas bands persist between visits and match the globe in the notebook. Winds carry a separate cloud layer across the terrain.
 
 ### Earlier gameplay captures
 

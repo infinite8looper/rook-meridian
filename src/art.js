@@ -34,9 +34,10 @@ function loadFlightArt(){
  for(const body of world)if(body.kind==='planet'){
   const path=planetSurfacePath(body,p.system),mat=orbitalMaterials[path];
   activeWorldArt.add(path);if(mat?.[2])activeWorldArt.add(mat[2]);
-  Art.cache(path);if(mat){Art.cache(mat[0]);if(mat[2])Art.cache(mat[2]);}
+  if(mat)Art.cache(mat[0]);
   if(body.texture==='dyson')Art.cache('art/disc-volcanic.webp');
  }
+ for(const path of activeWorldArt)Art.cache(path);
 }
 let eventsFX=[];
 function effect3D(type,pos,size){

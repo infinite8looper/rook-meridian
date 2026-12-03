@@ -2,13 +2,13 @@
 
 ## Cockpit visibility, planetary variety and exploration after the campaign
 
-- [x] Prototype a pilot-toggleable spherical sensor projection around the cockpit eye. Show bearings and silhouettes of exterior objects hidden behind hardware. Keep the clear windshield usable, cockpit switches legible and touch controls reachable. Give the projection a consistent emitter colour, scan pattern and edge fade. Follow a contact across a window frame while turning to check registration, and compare the same approach with the projector off.
+- [x] Trace the live exterior as sparse labeled wireframes on a refreshed sphere inside the cockpit. Apply subtle emitter gaps and edge softness, leave the backdrop transparent, preserve both seats’ instruments, interrupt the raster on hits, persist projector failure and restore it through station service.
 - [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [x] Give the four cockpit families distinct aft glazing, structure and instruments. Turn the camera around the same seat and operate the return switch in free flight, docking and launch on desktop and portrait browser emulation.
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.
 - [ ] Review ships, stations, equipment and effects beside the welcome and cinematic artwork at approach, flyby and inspection distances. Refine faceted silhouettes, material scale and texture transitions. Check moving surfaces, plumes, lights and debris in motion.
-- [x] Generate ten geographies for each general planet class, assign stable identities, match the notebook model and animate separate cloud systems. Check the same stationary globe at two times in WebGL and Canvas.
-- [ ] Audit poles and seams across all fifty maps, close-orbit detail on a physical handset, and atmosphere and storms unique to individual worlds.
+- [x] Generate terrain and moving cloud maps from each planet’s system, name and class, with matching notebook geography. Compare pixel fingerprints for every charted planet and for additional worlds in each class.
+- [ ] Audit poles and seams across the generated worlds, close-orbit detail on a physical handset, and atmosphere and storms unique to individual worlds.
 - [x] Pilot larger planetary horizons at the twin inhabited worlds with the docking rings fixed in space. Measure actual jump arrival to touchdown at both radii and check survey and bounty objectives for ground clearance.
 - [x] Enlarge Golden Hollow and Amber Beacon. Compare cockpit horizons and jump-to-touchdown times on every neighboring route. Check existing flight positions, fixed hardware and generated contract sites.
 - [x] Enlarge the starting world through the recruitment, independent and blockade layouts. Keep the orbiting ring and sector chart fixed. Fly the opening rendezvous, four return approaches and a far-side orbit, then check docking traffic near the opposing hemisphere.
@@ -106,7 +106,7 @@
 ## Gallery and video maintenance
 
 - [x] Add browser recipes for the Wager course, the race announcement, ship dealers and selected campaign dialogue. Render them in Pages before deployment.
-- [x] Record the entire Frostline crossing from the current cockpit with game audio and regenerate it on deployment. Enable the sphere projector and verify that both Hearth and open sky appear in the windshield before docking.
+- [x] Record the entire Frostline crossing from the current cockpit with game audio and regenerate it on deployment. Verify that the cockpit projector starts online and that both Hearth and open sky appear in the windshield before docking.
 - [x] Add the handset sailing clock, tilt helm, combat controls, instrument close-up, four cockpit variants and target schematics to the capture workflow.
 - [ ] Migrate the remaining README stills to named browser scenes, including weapon fire, contracts, transfers and the remaining campaign encounters. Preserve each caption’s gameplay state and viewport.
 - [ ] Review the remaining live hulls, gates, plumes and lighting against the Wager artwork in motion.
@@ -549,3 +549,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Handle replanning before coupling and cancellation on manual control or mid-lane disruption.
 - [x] Verify the actual plot/clear buttons in Chrome.
 - [ ] Add course persistence, explicit map waypoints and clearance-aware route planning.
+
+## Future campaign after Freelancer parity
+
+- [ ] Explore the base Galaxy on Fire 2 investigation, Valkyrie prototype contracts and Supernova relief campaign as connected Rook Meridian stories. The research issue covers character continuity, equipment, frontier routes and a possible post-pardon opening at Bellwether. [Campaign planning issue](https://github.com/infinite8looper/rook-meridian/issues/1)

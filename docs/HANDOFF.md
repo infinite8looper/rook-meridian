@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## Working agreement
+
+Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
+
+## Current work
+
+Each world generates its own persistent terrain and weather from its class and identity. Tests compare pixels for every charted planet and 20 additional names per class. Both WebGL with a worker and Canvas with workers disabled rendered the same 2048 × 1024 Hearth atlas.
+
+The cockpit projects sparse wireframes and labels from live contact positions. It uses the exterior camera lens, the actual hull geometry, gate axes, globe horizons and the pilot’s selected bearing. Frame and instruments retain their native colors. A four-pixel emitter pattern and a slightly blurred and displaced strip around the apertures soften the scan. A shield hit interrupts it briefly, penetrating hits can disable the unit, and paid repairs restore it. Old saves start with a working projector. It stays active in either seat.
+
+On the Frostline approach both Chrome renderers left all 30,203 sampled clear forward glass pixels and 37,150 aft glass samples untouched. Only about 1% of sampled forward metal carried visible ink. A shield hit interrupted the raster and a penetrating hit disabled the unit while the pilot survived. The flight and software-rendered cockpit screenshots were inspected. Run the current capture recipe to verify the final movie and monitor Pages before resuming the Bellwether continuation below.
+
 ## December 3 · Suspend checkpoint
 
 The tested baseline is `808ec61` on `main`. All 621 tests passed there. The expansion branch also contains an unfinished per-world atlas generator. It builds terrain and weather from planet class, system and planet name, and feeds those maps to the flight art cache. The changed JavaScript files passed syntax checks. Browser rendering, save compatibility, texture quality and performance still need verification.

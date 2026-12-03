@@ -10,7 +10,7 @@ export const scenes={
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
  'aft-hauler':{kind:'twinWorld',port:'Primus',rear:'hauler'},
- 'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',projector:true},
+ 'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',sunlit:true},
  'waystation-nine-berth':{kind:'orbitalApproach',port:'Newark Station',distance:135},
  'hearth-landing-ring':{kind:'orbitalApproach',port:'Manhattan',distance:180},
  'hearth-from-juniper-lane':{kind:'laneHorizon'},

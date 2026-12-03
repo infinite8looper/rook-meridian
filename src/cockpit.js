@@ -93,7 +93,7 @@ function cockpitConsole(g,hull,fit){
  bg.addColorStop(0,'#15262b');bg.addColorStop(.48,'#07151a');bg.addColorStop(1,'#0e1e22');g.fillStyle=bg;g.fillRect(0,0,360,120);
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',160);
- if(prefs.sphereProjector)deckText(g,'SPHERE PROJ',172,14,9,'#80ffdb','left',64);
+ deckText(g,projectorOnline()?'SPHERE PROJ':'PROJ OFFLINE',172,14,9,projectorOnline()?'#80ffdb':'#ffa674','left',64);
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
@@ -407,17 +407,27 @@ function windshieldBox(w,h,frame){
  };
 }
 const projectorMasks=new WeakMap(),projectorArcs=[];
+// Cockpit coordinates are metres relative to the pilot's eye. The shell fits
+// inside the canopy in every hull, including when the pilot looks aft.
+const projectorRadius=.28;
+function projectorIntegrity(){return clamp(p?.projectorIntegrity??1,0,1)}
+function projectorOnline(){return projectorIntegrity()>0}
+function checkProjector(){
+ if(projectorOnline())flight.projectorCheckUntil=simTime+1;
+ notify(projectorOnline()?'Projector check · '+Math.round(projectorIntegrity()*100)+'% integrity':'Projector offline · request station repairs');
+}
+function shellPoint(az,el){
+ const level=projectorRadius*Math.cos(el);
+ return [level*Math.sin(az),projectorRadius*Math.sin(el),level*Math.cos(az)];
+}
 function projectorGraticule(){
  if(projectorArcs.length)return projectorArcs;
- const direction=(az,el)=>{
-  const yaw=az*Math.PI/180,pitch=el*Math.PI/180,level=Math.cos(pitch);
-  return [level*Math.sin(yaw),Math.sin(pitch),level*Math.cos(yaw)];
- };
+ const direction=(az,el)=>shellPoint(az*Math.PI/180,el*Math.PI/180);
  for(let az=0;az<360;az+=20)projectorArcs.push(Array.from({length:37},(_,i)=>direction(az,i*5-90)));
  for(let el=-75;el<90;el+=15)projectorArcs.push(Array.from({length:73},(_,i)=>direction(i*5-180,el)));
  return projectorArcs;
 }
-let projectorLayer=null;
+let projectorLayer=null,projectorFringe=null,projectorPixelTile=null;
 function projectorMask(frame){
  const {im,fit}=frame;
  if(projectorMasks.has(im))return projectorMasks.get(im);
@@ -430,66 +440,101 @@ function projectorMask(frame){
  for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
  // The canopy alpha locates the metal. Leave the actual displays, switches,
  // lever and lamps clear, even when the pilot leans down to operate them.
+ const plate=g.getImageData(0,0,mask.width,mask.height);
+ for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
+ g.putImageData(plate,0,0);
  g.globalCompositeOperation='destination-out';
- if(frame.aft){projectorMasks.set(im,mask);return mask;}
- for(const name of ['center','port','starboard','rail']){
-  g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
-  g.closePath();g.fill();g.lineWidth=6;g.stroke();
+ if(!frame.aft){
+  for(const name of ['center','port','starboard','rail']){
+   g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
+   g.closePath();g.fill();g.lineWidth=6;g.stroke();
+  }
+  for(const [x,y] of deck.lamps){g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
+  g.beginPath();g.ellipse(deck.lever[0]*700,deck.lever[1]*394,20,28,0,0,Math.PI*2);g.fill();
  }
- for(const [x,y] of deck.lamps){g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
- g.beginPath();g.ellipse(deck.lever[0]*700,deck.lever[1]*394,20,28,0,0,Math.PI*2);g.fill();
+ // Separate the narrow strip bordering a window or instrument. Optical
+ // softness and slight misregistration belong only to that strip.
+ const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
+ mask.coverage=g.getImageData(0,0,mask.width,mask.height).data;
+ mask.core=copy();const core=mask.core.getContext('2d');
+ core.drawImage(mask,0,0);core.globalCompositeOperation='destination-in';
+ for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])core.drawImage(mask,x,y);
+ mask.edge=copy();const edge=mask.edge.getContext('2d');
+ edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
  projectorMasks.set(im,mask);return mask;
 }
 function drawCockpitProjector(w,h,frame){
- if(!prefs.sphereProjector||!renderer.canvas.width)return;
+ if(!projectorOnline()||!renderer.canvas.width)return;
  projectorLayer??=document.createElement('canvas');
- const factor=Math.min(1,640/w),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
- if(projectorLayer.width!==width||projectorLayer.height!==height){projectorLayer.width=width;projectorLayer.height=height}
- const g=projectorLayer.getContext('2d'),scene=renderer.canvas;
- g.save();g.clearRect(0,0,width,height);
- // Difference between neighbouring samples picks out the live terrain limb,
- // hull edges, tracers and silhouettes without painting a second opaque scene.
- g.filter='grayscale(1)';g.drawImage(scene,0,0,width,height);
- g.globalCompositeOperation='difference';g.drawImage(scene,1,0,width,height);
- g.globalCompositeOperation='lighter';g.globalAlpha=.64;g.drawImage(scene,0,0,width,height);
- g.filter='none';g.globalAlpha=1;
- g.globalCompositeOperation='multiply';g.fillStyle='#2dffcb';g.fillRect(0,0,width,height);
- // A fixed phosphor raster identifies the projection on the cockpit metal.
- g.fillStyle='rgba(8,71,64,.56)';for(let y=0;y<height;y+=4)g.fillRect(0,y,width,1);
- g.globalCompositeOperation='screen';g.fillStyle='#03201c';g.fillRect(0,0,width,height);
- g.globalCompositeOperation='source-over';g.scale(width/w,height/h);
- // Directions on a sphere centred on the pilot. Use the same lens and
- // orientation as the exterior, so turning the head never shifts the bearing.
- const [right,up,forward]=renderer.cam.basis,[sx,sy]=renderer.lens;
- g.strokeStyle='rgba(89,236,204,.61)';g.lineWidth=1/factor;g.setLineDash([2/factor,5/factor]);
- for(const arc of projectorGraticule()){
+ const factor=Math.min(1,1440/w),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
+ projectorFringe??=document.createElement('canvas');
+ for(const layer of [projectorLayer,projectorFringe]){
+  if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
+ }
+ const g=projectorLayer.getContext('2d'),mask=projectorMask(frame);
+ const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
+ const coverage=(x,y)=>{
+  const dx=x-w/2,dy=y-h/2;
+  const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
+  const v=Math.floor(((-dx*sin+dy*cos)-frame.top)*mask.height/frame.height);
+  return u>=0&&u<mask.width&&v>=0&&v<mask.height?mask.coverage[(v*mask.width+u)*4+3]/255:0;
+ };
+ g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
+ g.lineWidth=1.15;drawProjectorContacts(g,w,h,coverage);
+ // Cabin-fixed bearings and the moving scanline share the exterior camera lens.
+ const [right,up,forward]=renderer.cam.basis.map(axis=>flight.direction.map(v=>V.dot(axis,v)));
+ const [sx,sy]=renderer.lens;
+ function strokeArc(arc){
   g.beginPath();let drawing=false;
-  for(const dir of arc){
-   const z=V.dot(dir,forward);
-   if(z<.24){drawing=false;continue}
-   const x=(.5+.5*V.dot(dir,right)/(sx*z))*w,y=(.5-.5*V.dot(dir,up)/(sy*z))*h;
+  for(const point of arc){
+   const z=V.dot(point,forward);
+   if(z<projectorRadius*.20){drawing=false;continue}
+   const x=(.5+.5*V.dot(point,right)/(sx*z))*w,y=(.5-.5*V.dot(point,up)/(sy*z))*h;
    g[drawing?'lineTo':'moveTo'](x,y);drawing=true;
-  }g.stroke();
+  }
+  g.stroke();
  }
+ g.strokeStyle='rgba(179,191,187,.115)';g.lineWidth=1/factor;g.setLineDash([1/factor,5/factor]);
+ for(const arc of projectorGraticule())strokeArc(arc);
  g.setLineDash([]);
- // A selected transponder remains visible against dark ground and hull metal.
- const locked=target();
- if(locked&&sensorVisible(locked)){
-  const q=renderer.project(contactFix(locked));
-  if(q.z>0){const x=q.x*w,y=q.y*h,rad=12/factor;g.strokeStyle='#80ffdb';g.lineWidth=1.3/factor;
-   g.beginPath();g.moveTo(x,y-rad);g.lineTo(x+rad,y);g.lineTo(x,y+rad);g.lineTo(x-rad,y);g.closePath();g.stroke();}
+ const scanPitch=((simTime*2.4)%1-.5)*Math.PI,checking=flight.projectorCheckUntil>simTime;
+ g.strokeStyle=checking?'rgba(205,218,197,.42)':'rgba(172,196,185,.15)';
+ g.lineWidth=(checking?2:1)/factor;
+ strokeArc(Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,scanPitch)));
+ // The emitter has a fine pixel pitch. Cut gaps out of the vector ink
+ // itself so empty space on the display stays completely transparent.
+ if(!projectorPixelTile){
+  projectorPixelTile=document.createElement('canvas');projectorPixelTile.width=4;projectorPixelTile.height=4;
+  const dots=projectorPixelTile.getContext('2d');
+  dots.fillStyle='rgba(0,0,0,.20)';dots.fillRect(0,3,4,1);
+  dots.fillStyle='rgba(0,0,0,.14)';dots.fillRect(3,0,1,3);
  }
- g.globalCompositeOperation='destination-in';g.translate(w/2,h/2);g.rotate(frame.roll);
- g.drawImage(projectorMask(frame),frame.left,frame.top,frame.width,frame.height);
+ g.globalCompositeOperation='destination-out';g.fillStyle=g.createPattern(projectorPixelTile,'repeat');g.fillRect(0,0,w,h);
+ const hitAge=simTime-(flight.projectorHitAt??-Infinity);
+ if(hitAge>=0&&hitAge<.28){
+  g.globalCompositeOperation='destination-out';
+  g.fillStyle='rgba(0,0,0,'+((1-hitAge/.28)*.85)+')';
+  for(let i=0;i<4;i++)g.fillRect(0,((Math.floor(hitAge*32)*.17+i*.273)%1)*h,w,(1+i)*h*.009);
+ }
  g.restore();
- pen.save();pen.globalAlpha=.34;pen.drawImage(projectorLayer,0,0,w,h);
- pen.globalCompositeOperation='screen';pen.globalAlpha=.90;pen.drawImage(projectorLayer,0,0,w,h);pen.restore();
+ function clip(layer,stencil){
+  layer.save();layer.globalCompositeOperation='destination-in';layer.scale(width/w,height/h);
+  layer.translate(w/2,h/2);layer.rotate(frame.roll);
+  layer.drawImage(stencil,frame.left,frame.top,frame.width,frame.height);layer.restore();
+ }
+ const fringe=projectorFringe.getContext('2d');fringe.clearRect(0,0,width,height);fringe.save();
+ fringe.filter='blur(.6px)';
+ // Just over half a pixel of outward displacement at the lateral limits.
+ fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
+ clip(fringe,mask.edge);clip(g,mask.core);
+ g.drawImage(projectorFringe,0,0);
+ pen.save();pen.globalAlpha=.90;pen.drawImage(projectorLayer,0,0,w,h);pen.restore();
 }
 function paintAftSeat(w,h,frame){
  leaveDeck();
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- if(prefs.sphereProjector)drawCockpitProjector(w,h,frame);
+ drawCockpitProjector(w,h,frame);
  const nose=flight.direction[2];
  const selected=target();
  let contact=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
@@ -536,7 +581,7 @@ function paintPilot(w,h,frame){
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
- if(prefs.sphereProjector){g.restore();drawCockpitProjector(w,h,frame);g.save();seat();}
+ g.restore();drawCockpitProjector(w,h,frame);g.save();seat();
  cockpitHardware(g,fit,w<h);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);
 }

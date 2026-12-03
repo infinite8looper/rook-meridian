@@ -168,7 +168,13 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.spaceDust=p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:null);
- for(const e of world)drawContact(e,r,camera,t);
+ const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
+ r.projectorContacts=scan?new Map():null;
+ for(const e of world){
+  r.projectorContact=scan?e:null;
+  drawContact(e,r,camera,t);
+ }
+ r.projectorContact=null;
  drawPassageIce(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);

@@ -4152,19 +4152,33 @@ test('the private offer resumes at the selected reply and the reunion pays once 
  }
 });
 
-test('planet classes have ten distinct surfaces and the notebook uses the same geography as flight',()=>{
+test('every charted planet has reproducible individual geography and weather in flight and the notebook',()=>{
  const run=game(true);
- for(const family of ['terran','ice','desert','volcanic','gas']){
-  const paths=run(`Array.from(new Set(Array.from({length:200},(_,i)=>planetSurfacePath({name:'World '+i,texture:'${family}'},'Sample'))))`);
-  assert.equal(paths.length,10);
-  const contents=new Set();
-  for(const path of paths)contents.add(createHash('sha256').update(fs.readFileSync('assets/'+path)).digest('hex'));
-  assert.equal(contents.size,10);
+ const records=run(`systems.flatMap(system=>{
+  p.system=system.name;p.mission=null;spawnLocal();
+  return world.filter(e=>e.kind==='planet').map(body=>{
+   observeContact(body,'Visual identification');
+   const entry=Object.values(p.notebook).find(e=>e.type==='planet'&&e.name===body.name&&e.system===p.system);
+   const path=planetSurfacePath(body,p.system);
+   if(!entry||notebookModel(entry,{sphere:sphereMesh()}).texture!==path)throw Error('Notebook geography differs for '+body.name);
+   return [worldMaps.get(path),worldMaps.get(orbitalMaterials[path][2])];
+  });
+ })`);
+ assert.ok(records.length>40);
+ const painter=vm.runInNewContext(fs.readFileSync('src/world-atlas.js','utf8')+';worldAtlasPainter',{Math});
+ function digest({identity,kind,weather}){
+  const atlas=painter(identity,kind,weather,48,24);
+  for(let y=0;y<24;y++)atlas.row(y);
+  return createHash('sha256').update(atlas.pixels).digest('hex');
  }
- run(`p.system='Unknown Gamma';p.port=null;spawnLocal();const body=laneRoutePort('Gammu');observeContact(body,'Visual identification');
- const entry=Object.values(p.notebook).find(e=>e.type==='planet'&&e.name==='Gammu');
- const livePath=planetSurfacePath(body,p.system),bookPath=notebookModel(entry,{sphere:sphereMesh()}).texture;`);
- assert.ok(run("livePath===bookPath&&orbitalMaterials[bookPath][2].includes('weather-')"));
+ for(const kind of ['terran','ice','desert','volcanic','gas']){
+  for(let i=0;i<20;i++)records.push([false,true].map(weather=>({identity:'Sample '+i,kind,weather})));
+ }
+ for(const layer of [0,1]){
+  const hashes=records.map(pair=>digest(pair[layer]));
+  assert.equal(new Set(hashes).size,records.length);
+  assert.equal(digest(records[0][layer]),hashes[0]);
+ }
 });
 test('a returning campaign pilot can cross the optional hole, dock at both surveyed worlds and go home',()=>{
  const run=game(true);
@@ -4265,13 +4279,25 @@ test('a merchant cruises around the far hemisphere and requests a slot only at t
  }`);
  assert.ok(run("merchant.docked&&tookCruise&&clearance>25&&slotRange<22&&dist(merchant.pos,b.inside)<.001"));
 });
-test('the cockpit sphere projector uses the same saved switch on the console and keyboard',()=>{
- const run=game(true);run(`updateFlightConsole=()=>{};const savedPrefs=new Map();localStorage.setItem=(k,v)=>savedPrefs.set(k,v);
- consoleCommand('Backslash');const enabled=prefs.sphereProjector&&JSON.parse(savedPrefs.get(prefsKey)).sphereProjector;
- keyFlight('Backslash',{shiftKey:false})`);
- assert.ok(run("enabled&&!prefs.sphereProjector&&!JSON.parse(savedPrefs.get(prefsKey)).sphereProjector"));
+test('the cabin projector starts online, survives shield hits and needs service after penetrating damage',()=>{
+ const run=game(true,{sphereProjector:false});
+ run(`mountViewer=()=>{};updateFlightConsole=()=>{};const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ consoleCommand('Backslash');takeHit(1,'laser');`);
+ assert.ok(run("projectorOnline()&&projectorIntegrity()===1&&flight.projectorCheckUntil>simTime&&flight.projectorHitAt===simTime"));
+ run(`prefs.difficulty='Ace';p.shield=0;takeHit(maxHull()*.60,'laser');save();const savedSlot=p.slot;startPilot(savedSlot)`);
+ assert.ok(run("p.hull>0&&!projectorOnline()"));
+ run("p.hull=maxHull();p.credits=1000;const quote=supplies().repair[1];equipAction('supply','repair')");
+ assert.ok(run("quote>0&&projectorIntegrity()===1&&p.credits===1000-quote&&supplies().repair[1]===0"));
+ assert.ok(run("projectorGraticule().every(arc=>arc.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-9))"));
 });
-
+test('the projector derives its wire sections from each hull’s own vertices',()=>{
+ const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
+ const points=new Set();
+ for(let i=0;i<hull.p.length;i+=3)points.add(hull.p.slice(i,i+3).join(','));
+ const unique=new Set(sections.flat().map(p=>p.join(',')));`);
+ assert.ok(run("sections.length>=3&&sections.every(r=>r.length===8)&&unique.size>9&&[...unique].every(v=>points.has(v))"));
+ assert.ok(run("hullWireSections(hull)===sections&&hullWireSections(Models.ship(1))!==sections"));
+});
 test('looking aft in the cockpit turns around the pilot seat and keeps each hull’s own rear glass',()=>{
  const run=game();run(`flight.pos=[15,108,90];flight.yaw=.42;flight.pitch=.23;flight.roll=-.31;
  flight.view='cockpit';const front=chaseCam(0);flight.rearLook=true;const aft=chaseCam(0);

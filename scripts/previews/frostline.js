@@ -12,12 +12,17 @@ async function frostlineFlight(){
  flight.yaw=Math.atan2(forward[0],forward[2]);flight.pitch=Math.asin(forward[1]);flight.roll=0;
  flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;flight.vel=[0,0,0];flight.throttle=0;flight.speed=0;
  flight.view='cockpit';focusId=hearth.id;showHUD();
- if(!prefs.sphereProjector)keyFlight('Backslash');
  updateHUD();loadFlightArt();Art.cache('art/transit-filaments.webp');
  gameLoop(lastRender+1000/30);
  await Promise.all([...Art.images.values()].map(im=>im.decode()));await document.fonts.ready;
  gameLoop(lastRender+1000/30);
- if(!renderer.gl||!ui.deck||!prefs.sphereProjector||!projectorLayer?.width)throw Error('Active holographic WebGL cockpit required');
+ if(!renderer.gl||!ui.deck||!projectorOnline()||!projectorLayer?.width)throw Error('Active holographic WebGL cockpit required');
+ // Catch both a missing projection and a return of the solid tinted video layer.
+ const ink=projectorLayer.getContext('2d').getImageData(0,0,projectorLayer.width,projectorLayer.height).data;
+ let marked=0;for(let i=3;i<ink.length;i+=4)if(ink[i]>16)marked++;
+ const wireCoverage=marked/(ink.length/4);
+ if(wireCoverage<.0003||wireCoverage>.09||!renderer.projectorContacts?.has(hearth)||!renderer.projectorContacts.has(gate))
+  throw Error('Opening frame lacks the sparse planet and gate projection: '+wireCoverage);
  const offset=V.sub(hearth.pos,renderer.cam.eye),distance=Math.hypot(...offset);
  const diameter=2*Math.asin(hearth.r/distance)*180/Math.PI;
  // Sample the clear windshield. Both terrain and sky must appear inside the glass.
@@ -42,11 +47,11 @@ async function frostlineFlight(){
    const inTunnel=(jumpPresentation()?.opacity||0)>.95;
    const still=frames===45?'frostline-gate':inTunnel&&!tunnel?'jump-tunnel':null;
    entered||=transit?.e===gate;tunnel||=inTunnel;exited||=p.system==='Alaska'&&!transit;
-   if(!prefs.sphereProjector)throw Error('Sphere projector turned off during crossing');
+   if(!projectorOnline())throw Error('Sphere projector turned off during crossing');
    frames++;
    return still;
   },
-  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays}}
+  result(){return {entered,tunnel,exited,system:p.system,frames,diameter,terrain,rays,wireCoverage}}
  };
 }
 async function recordGameSound(frames,step,configure){

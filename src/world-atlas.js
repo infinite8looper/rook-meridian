@@ -31,6 +31,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   greyhaven:[[29,41,48],[55,71,74],[87,91,75],[97,88,72],[126,108,87],[164,147,119],[204,197,178]]
  };
  const palette=colors[kind==='dyson'?'volcanic':kind]||colors.terran;
+ const lavaColor=[247,84,13];
  const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
  const stops=kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
  const scale=2.1+random()*2.25,seaLevel=(random()-.5)*.13,bands=14+random()*20,tilt=random()*6.28,polarIce=.84+.1*random();
@@ -79,7 +80,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const detail=(1+(.08*grain+.045*fine)*(kind==='terran'&&h<.45?.2:1));
    for(let k=0;k<3;k++){
     const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;
-    pixels[index+k]=blend(color,218+4*k,snow)+lava*[247,84,13][k];
+    pixels[index+k]=blend(color,218+4*k,snow)+lava*lavaColor[k];
    }
    pixels[index+3]=255;
   }
