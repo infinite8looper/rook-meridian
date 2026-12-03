@@ -393,6 +393,25 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='bellSurvey'){
+  mission(5,'bellFlight','station');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;spawnLocal();enterFlight();
+  if(scene.battle){
+   const mine=bellPort();flight.pos=V.add(mine.pos,[0,0,5900]);updateBell(.1);
+   const boat=bellShip('battle-gun');
+   flight.pos=V.add(boat.pos,[95,45,-225]);flight.throttle=0;flight.vel=[0,0,0];pointShip(V.unit(V.sub(boat.pos,flight.pos)));
+   for(let i=0;i<9000&&mode==='flight'&&p.shield>0;i++){
+    updateFlight(1/120);
+    if(i%20===0)pointShip(V.unit(V.sub(boat.pos,flight.pos)));
+   }
+   if(mode!=='flight'||bellState().phase!=='battle'||p.shield>0)throw Error('Bellwether gunnery preview did not reach shield collapse');
+   for(let i=0;i<24;i++)updateFlight(1/120);
+   pointShip(V.unit(V.sub(boat.pos,flight.pos)));flight.view='cockpit';focusId=boat.id;
+  }else{
+   const coil=world.find(e=>e.sparIndex===0),basis=V.basis(coil.yaw,coil.pitch,coil.roll);
+   flight.pos=mountToWorld([40,-20,-157],coil.pos,basis,1);pointShip(V.unit(V.sub(coil.pos,flight.pos)));
+   focusId=coil.id;flight.view='chase';flight.vel=V.mul(flight.direction[2],110);flight.speed=110;
+  }
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='wagerFlag'){
   mission(5,'kind','wagerRace');Object.assign(p.mission,{wagerRevision:3,wagerTrack:'founders'});
   p.port=null;spawnLocal();enterFlight();

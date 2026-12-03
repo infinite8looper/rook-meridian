@@ -66,7 +66,7 @@ function gateRotorBasis(e,field){
  const angle=field.phase*.12+field.charge*field.charge*1.4;
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
-function navigationFrameMesh(e){return e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
+function navigationFrameMesh(e){return e.sparIndex!==undefined?Landmarks.brokenOreCoil():e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
  const lane=e.kind==='lane',bound=e.scale*(lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;

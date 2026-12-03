@@ -3,12 +3,24 @@
 const hollisChartNames=['Ore lane','Ore tip','Channel light','Bellwether Mine'];
 const hollisChartKey=JSON.stringify(['station',['Dublin','Bellwether Mine']]);
 
-function hollisChartFixes(){
- return [world.find(e=>e.oreFrame===0).pos,world.find(e=>e.oreTip).pos,world.find(e=>e.channelLamp).pos,bellPosition].map(pos=>pos.slice());
+function hollisChartFixes(route=p.oreApproach,survey=p.bellSurvey){
+ const sites=survey?surveyedOreSites(laneRoutePort('Battleship Wager')):outerOreSites;
+ if(survey&&route!=='outer')return [sites.entry,sites.tip,sites.lamp,sites.mine];
+ return [world.find(e=>e.oreFrame===0).pos,outerOreSites.tip,outerOreSites.lamp,sites.mine].map(pos=>pos.slice());
 }
 function copyHollisChart(){
+ // The handoff is the safe point for adopting the surveyed geography. A pilot
+ // already underway keeps every location in the chart they originally copied.
+ const route=p.mission.oreChoice||'survey';
+ p.oreApproach=route;
+ if(!p.bellSurvey){p.bellSurvey=true;spawnLocal()}
  recordObservation('station',['Dublin','Bellwether Mine'],'Bellwether Mine','Denny Hollis’s shift map',{bellStation:true});
- const entry=p.notebook[hollisChartKey];entry.bellStation=true;entry.oreChart=hollisChartFixes();
+ const entry=p.notebook[hollisChartKey];entry.bellStation=true;entry.oreChart=hollisChartFixes();entry.oreApproach=route;
+}
+function hollisPassageChoice(){
+ const outer=p.mission.oreChoice==='outer',route=outer?'outer':'survey';
+ return '<details><summary>Read the four fixes · '+(outer?'Outer ore lane':'Surveyed approach')+'</summary>'+hollisChartPlot(hollisChartFixes(route,true))+
+  '<div class="actions">'+button(outer?'Plot the surveyed approach':'Plot the outer five-ring lane','wager:chartRoute','smallBtn')+'</div></details>';
 }
 function hollisChartPlot(fixes,pins=false){
  if(!Array.isArray(fixes)||fixes.length!==4||!fixes.every(waypointPositionValid))return '';
@@ -50,7 +62,7 @@ function showHollisPayout(speaker,key){
  camera?.style.setProperty('--subject',focus+'%');camera?.style.setProperty('--framing',chart?1.23:key==='private'||last?1.025:1.16);
  camera?.style.setProperty('transform-origin',focus+'% '+(chart?'78%':'44%'));
  camera?.querySelector('.hollis-ink')?.remove();
- const plot=chart?hollisChartPlot(hollisChartFixes()):'';
+ const plot=chart?hollisPassageChoice():'';
  if(chart&&camera){
   const marks=[[87,149],[272,101],[337,74],[387,44]];
   const ink=document.createElement('div');ink.className='hollis-ink';ink.setAttribute('aria-hidden','true');
@@ -59,7 +71,7 @@ function showHollisPayout(speaker,key){
  }
  ui.className='hearth-meeting golden-visit hollis-payout';
  const place='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>Landing deck</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>';
- ui.innerHTML=place+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(wagerTalk[key][1])+'</p>'+(chart?'<details><summary>Read the four fixes</summary>'+plot+'</details>':'')+'<div class="actions">'+button(chart?'Copy the route into Rook’s notebook':last?'Return to the landing deck':'Continue','wager:next','act primary')+'</div></section>';
+ ui.innerHTML=place+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(wagerTalk[key][1])+'</p>'+plot+'<div class="actions">'+button(chart?'Copy the route into Rook’s notebook':last?'Return to the landing deck':'Continue','wager:next','act primary')+'</div></section>';
  visit.wagerLine??=0;visit.payoutAge=0;ensurePadFocus();AudioDeck.speak(wagerTalk[key][1],speaker);save();
 }
 function updateHollisPayout(dt){

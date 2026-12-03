@@ -52,6 +52,9 @@ function drawContact(e,r,camera,t){
   if(range<13000){r.mesh('bell-channel-beacon',Landmarks.channelBeacon,e.pos,e.scale,rot);r.glow(lamp,'#8ee9ff',4+pulse*(6+Math.min(46,range*.005)));}
   return;
  }
+ if(e.sparIndex!==undefined){
+  if(range<9000)r.mesh('broken-ore-coil',Landmarks.brokenOreCoil,e.pos,e.scale,rot);return;
+ }
  if(e.oreFrame!==undefined){
   if(range<7500){r.mesh('gate',()=>Models.gate(),e.pos,e.scale,rot);const lamp=mountToWorld([0,2.4,0],e.pos,rot,e.scale);r.glow(lamp,'#dd9b58',2.7)}
   return;
@@ -74,7 +77,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
  if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);return}
- if(e.expeditionRole&&e.cloak>0){drawPhasingShip(e,r,rot);return}
+ if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
  if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
  if(e.lairFeed){r.mesh('lair-emitter',Landmarks.lairEmitter,e.pos,1,rot);r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);return}
  if(e.spherePart){drawSpherePart(e,r,t);return}
@@ -313,7 +316,10 @@ function overlayFlight(){
  function corners(x,y,r,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let dx of [-1,1])for(let dy of [-1,1]){g.moveTo(x+dx*(r-6),y+dy*r);g.lineTo(x+dx*r,y+dy*r);g.lineTo(x+dx*r,y+dy*(r-6))}g.stroke()}
  const edgeContacts=[];
  const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
- if(!primary&&!important&&(e.oreAid||e.oreTip||e.wagerGrid)&&p.mission?.wagerRace?.phase==='lap')continue;
+ if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
+  const mine=p.mission?.bellFlight;
+  if(p.mission?.wagerRace?.phase==='lap'||mine?.leg==='station'&&['challenge','battle'].includes(mine.phase)&&dist(flight.pos,e.pos)>1300)continue;
+ }
  let pp=renderer.project(e.pos);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;
  if(!onscreen){if(!primary&&!important&&!hostile)continue;const d=V.sub(e.pos,renderer.cam.eye),right=V.dot(d,renderer.cam.basis[0]),up=V.dot(d,renderer.cam.basis[1]);let a=Math.atan2(-up,right),rx=w*.40,ry=h*.34;let s=Math.min(rx/Math.max(.001,Math.abs(Math.cos(a))),ry/Math.max(.001,Math.abs(Math.sin(a))));if(visible)while(s>16&&!visible(cx+s*Math.cos(a),cy+s*Math.sin(a),9,9))s-=8;x=cx+s*Math.cos(a);y=cy+s*Math.sin(a);g.save();g.translate(x,y);g.rotate(a);g.fillStyle=color;g.beginPath();g.moveTo(8,0);g.lineTo(-5,-4);g.lineTo(-5,4);g.fill();g.restore();edgeContacts.push({name:DisplayNames.text(e.name),x,y:y+18,color,priority:primary?2:important?1:0});continue}
  const d=dist(flight.pos,e.pos);if(e.kind==='waypoint'){g.strokeStyle=color;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();g.stroke();label(e.name,x,y-14,color,11);if(primary)label(displayDistance(d),x,y+20,color,11);continue}if(primary||important||hostile){let rad=clamp(e.r*h/(2*renderer.lens[1]*pp.z)+7,10,primary?47:28);corners(x,y,rad,color);if(primary||important){label(e.name,x,y-rad-7,color,12);label(displayDistance(d),x,y+rad+14,color,11);if(hostile){g.fillStyle='#663b40';g.fillRect(x-21,y+rad+21,42,3);g.fillStyle=color;g.fillRect(x-21,y+rad+21,42*e.health/e.maxHealth,3)}}}

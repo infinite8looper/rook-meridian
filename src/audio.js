@@ -311,6 +311,7 @@
     cinema:  [['cello','viola','flute','harp'],['cello','horn','viola','upright']],
     victory: [['cello','viola','horn','harp']],
     arrival: [['cello','viola','horn','harp']],
+    anticipation:[['cello','pizz','clarinet','viola']],
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
     elegy:   [['cello','viola','horn','harp']],
     chase:   [['spiccato','viola','horn','snare'],['viola','spiccato','horn','drum']],
@@ -320,7 +321,7 @@
   function scoreScene(mode,state,combat,now){
     if(state.victory||state.elegy)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -355,6 +356,14 @@
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
+    if(sceneKind==='anticipation'){
+      // A low pedal holds under the system motif as the old lane comes into view.
+      if(pos===0)note(bass,degree(0)-12,meter*.95,.24,-.18,0,true);
+      if(pos===1||pos===meter-2)note(chordVoice,chord(pos===1?0:fifth),.64,.18,.27);
+      if(bar%4===1&&pos===0)note(lead,chord(third)+12,meter*1.4,.16,-.28,0,true);
+      if(bar%2===1&&pos===Math.floor(meter/2))note(color,degree(1)+12,meter*.46,.14,.16,0,true);
+      return;
+    }
     if(sceneKind==='elegy'){
       const tonic=degree(0),line=[fifth,third,1,0];
       if(pos===0){note(bass,tonic-12,meter*.94,.26,-.22,0,true);note(chordVoice,degree(line[bar%4]),meter*.85,.21,.25,0,true)}

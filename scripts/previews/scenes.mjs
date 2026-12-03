@@ -71,6 +71,8 @@ export const scenes={
  'wager-start-signal':{kind:'wagerDeparture',briefing:true},
  'wager-flag':{kind:'wagerFlag'},
  'wager-flyback':{kind:'wagerFlag',rematch:true},
+ 'bellwether-broken-coil':{kind:'bellSurvey'},
+ 'bellwether-under-fire':{kind:'bellSurvey',battle:true},
  'hollis-shift-map':{...room(5,'wager','winner','fix'),revision:4},
  'wager-timing-heads':{kind:'race',chase:true},
  'wager-starboard':{kind:'approach'},

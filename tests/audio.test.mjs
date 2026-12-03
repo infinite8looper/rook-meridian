@@ -99,3 +99,13 @@ test('Pale Reach victory releases the combat score and leaves space after the ho
  notes.length=0;tick(50,{mode:'flight',combat:true});
  assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
 });
+
+test('the mine approach uses quiet strings before the combat entrance',()=>{
+ const {run,notes,advance}=audio(true);
+ run("AudioDeck.setMusic(true);AudioDeck.setSystem('Dublin','Bretonia')");
+ for(let i=0;i<340;i++){advance(1+i*.05);run("AudioDeck.tick(.05,{mode:'flight',anticipation:true})")}
+ for(const name of ['cello','pizz','clarinet','viola'])assert.ok(notes.some(([voice])=>voice===name),name);
+ assert.equal(notes.some(([voice])=>voice==='drum'||voice==='snare'),false);
+ notes.length=0;advance(18.5);run("AudioDeck.tick(.05,{mode:'flight',combat:true})");
+ assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
+});

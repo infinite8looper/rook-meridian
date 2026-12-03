@@ -3505,6 +3505,63 @@ test('the Bellwether ore frames lead the pilot through open space before the Dir
  assert.equal(run("s.phase==='battle'&&isHostile(gunboat)&&gunboat.shield<42"),true);
 });
 
+test('Hollis plots both approaches to the same mine and a pilot can skip the broken coils',()=>{
+ for(const route of ['survey','outer']){
+  const run=loadWagerHeat();
+  run(`p.mission.wagerRevision=4;s.phase='won';dockAt(laneRoutePort('Battleship Wager'));
+   while(wagerLines('winner')[p.mission.wagerLine]!=='fix')wagerRoomAction('next');`);
+  if(route==='outer')run("wagerRoomAction('chartRoute')");
+  run(`while(wagerRoom())wagerRoomAction('next');startPilot('classic');launch();finishApproach();
+   const wager=laneRoutePort('Battleship Wager'),mine=bellPort(),fix=world.find(e=>e.oreEntry);
+   const spars=world.filter(e=>e.sparIndex!==undefined);
+   const miles=dist(wager.pos,mine.pos),fixDistance=dist(wager.pos,fix.pos);
+   const loggedFixes=p.notebook[hollisChartKey].oreChart,goal=bellObjective();`);
+  assert.equal(run('p.oreApproach'),route);
+  assert.ok(run('miles>13575&&miles<13590&&fixDistance>5830&&fixDistance<5840&&spars.length===3'));
+  assert.ok(run("new Set(spars.map(e=>e.yaw)).size===3&&spars.every(e=>navigationFrameMesh(e)===Landmarks.brokenOreCoil())"));
+  assert.ok(run(`spars.every(e=>{
+   const basis=V.basis(e.yaw,e.pitch,e.roll);
+   const ray=a=>transitFrameContact(e,mountToWorld([Math.sin(a)*1.87,Math.cos(a)*1.87,-3],e.pos,basis,e.scale),basis[2],e.scale*6);
+   return !!ray(Math.PI)&&!ray(7*Math.PI/16);
+  })`));
+  assert.ok(run('dist(loggedFixes[3],mine.pos)<.001&&dist(loggedFixes[0],goal.pos)<.001&&bellFoes().every(e=>!sensorVisible(e)&&!isHostile(e))'));
+  run("updateBell(2.1);for(const e of bellFoes())moveBell(e,0)");
+  assert.ok(run("bellFoes().length===5&&bellFoes().every(e=>sensorVisible(e)&&!isHostile(e))"));
+  if(route==='survey'){
+   run("flight.pos=V.add(mine.pos,[0,0,6020]);updateBell(.1);const outside=bellState().phase;flight.pos=V.add(mine.pos,[0,0,5999]);updateBell(.1)");
+   assert.ok(run("outside==='start'&&bellState().phase==='challenge'&&world.filter(e=>e.bellRole?.startsWith('mine')).length===4"));
+  }else assert.ok(run("goal.oreFrame===0&&world.filter(e=>e.oreFrame!==undefined).length===5"));
+ }
+});
+test('the ore survey fix hands Go To to the mine and combat waits for the recorded response across reload',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,bellSurvey:true,oreApproach:'survey',mission:{source:'story',index:5,step:3,wagerRevision:4,n:0,system:'Dublin'}});
+  const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  spawnLocal();enterFlight();const fix=bellObjective(),mine=bellPort();
+  maneuver('goto',fix);flight.pos=V.add(fix.pos,[154,0,0]);updateBell(.1);
+  const outside=bellState().phase;flight.pos=V.add(fix.pos,[-154,0,0]);updateBell(.1,V.add(fix.pos,[154,0,0]));
+  const handover=bellState().phase==='approach'&&flight.auto===bellObjective().id;
+  flight.pos=V.add(mine.pos,[0,0,5999]);updateBell(.1);
+  const gunboat=bellShip('battle-gun');hurt(gunboat,1e5);const held=bellState().phase==='challenge'&&!gunboat.dead;
+  // Allow a long real recording to finish while the simulated radio clock advances.
+  let talking=false;AudioDeck.isSpeaking=()=>talking;
+  const tick=()=>{updateRadio(1);updateBell(1)};
+  for(let i=0;i<100&&bellState().onAir!=='refuseBoarding';i++)tick();
+  talking=true;for(let i=0;i<50;i++)tick();
+  const waiting=bellState().phase==='challenge'&&bellState().onAir==='refuseBoarding';save();radio=null;startPilot('classic');tick();
+  const resumed=radio.line===bellTalk.refuseBoarding[1];talking=false;
+  for(let i=0;i<30&&bellState().phase!=='battle';i++)tick();
+  hurt(bellShip('battle-gun'),1e5);const guard=bellShip('battle-gun'),guarded=guard.health===guard.maxHealth*.9;
+  for(let i=0;i<100&&!bellState().weaponsFree;i++)tick();
+  hurt(bellShip('battle-gun'),1e5);const released=bellShip('battle-gun')===undefined;
+  const recorder=bellState().recorder;p.bots=0;p.mounts=[null];hurt(bellPort(),1e5);const lost=mode==='dead'&&page==='loss';
+  startPilot('classic');const persisted=mode==='dead'&&ui.innerHTML.includes('Retry from the mine');AudioDeck.unlock=()=>{};doAction('respawn');
+  const retry=mode==='flight'&&bellState().phase==='challenge'&&dist(flight.pos,recorder.pos)<.01&&p.bots===recorder.stores.bots&&bellFoes().length===5&&p.kills===recorder.gear.kills;
+
+ `);
+ assert.ok(run("outside==='start'&&handover&&held&&waiting&&resumed&&guarded&&released&&lost&&persisted&&retry"));
+});
+
 test('Krell keeps a deferred berth open and remembers the three homecoming visits across saves',()=>{
  const run=game(true);
  run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);

@@ -218,6 +218,12 @@ function wagerRoomAction(action){
  }
  const room=wagerRoom();if(!room||lastPortTab!=='wager')return;
  const m=p.mission,i=m.wagerLine||0,lines=wagerLines(room),key=lines[i];
+ if(key==='fix'&&action==='chartRoute'){
+  m.oreChoice=m.oreChoice==='outer'?'survey':'outer';
+  const panel=ui.querySelector('.hearth-dialogue details');
+  if(panel){panel.outerHTML=hollisPassageChoice();const next=ui.querySelector('.hearth-dialogue details');next.open=true;next.querySelector('button')?.focus?.()}
+  save();return;
+ }
  if(key==='door'){if(!['watch','fare'].includes(action))return;p.hollisQuestion=action}
  else if(key==='offer'){
   if(action==='later'){m.wagerDeclining=true;m.wagerLine=0;showWagerRoom();return}

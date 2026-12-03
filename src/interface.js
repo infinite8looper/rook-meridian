@@ -199,7 +199,9 @@ function barBody(){const owner=sys().ports?.find(o=>o.name===p.port)?.owner||loc
 function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?aff.map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · '):'Neutral in all recorded jurisdictions.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+ashbyLogEntry()+clippingArchive()+folioLog()+kesselLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(wagerIsRunning()&&wagerState().closed){
+function deathPage(){if(bellLeg()==='station'&&p.mission.bellFlight?.recorder){
+ page='loss';shell('Bellwether flight recorder',p.mission.bellFlight.mineLost?'Bellwether’s pressure doors were lost':'Ship lost defending Bellwether',button('Retry from the mine’s first hail','respawn','act primary'));return
+ }if(wagerIsRunning()&&wagerState().closed){
  page='loss';shell('Wager flight recorder','Hollis keeps Quill’s berth private',button('Retry from the Wager flight deck','respawn','act primary'));return
  }if(wagerIsRunning()&&wagerState().payout){
  page='loss';shell('Wager flight recorder',wagerState().payout.failed?'Missed the rendezvous with Hollis':'Ship lost on the return flight',button('Resume at the finish line','respawn','act primary'));return
