@@ -584,7 +584,7 @@ Rotate Nell’s panel rack on the repair mat to see the order of the cuts. Sign 
 
 ### Hollis’s Wager
 
-At rank 11, Kade traces an old passenger to **Greenwater**. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
+Earning 16,000 credits in net worth after Tobin’s workshop unlocks rank 11. Kade traces an old passenger to **Greenwater**. If you qualify at a port, launch and listen for her call. When she signs off, your HUD marks the first leg to the Wager. A pilot who earns the rank in flight gets the course with the call. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
 
 ![The bartender announces the race as a gold racer clears the Wager ring](https://infinite8looper.github.io/rook-meridian/previews/wager-announcement.webp)
 

@@ -29,6 +29,9 @@ function updateStoryRank(work,worth){
  const base=careerRanks[p.chapter];
  if(work.target!=null&&!work.earned&&!p.mission&&worth>=work.target){
   work.earned=true;
+  if(p.chapter===5&&mode==='flight'&&!p.port&&!p.hollisCalled&&!p.wagerCourse&&!p.wagerDispatch){
+   beginWagerCall(false);
+  }
   log('Independent flight complete · pilot rank '+(base+1)+' dispatch unlocked.');
   if(mode==='flight'||mode==='station')notify('New dispatch available · pilot rank '+(base+1),4500);
  }

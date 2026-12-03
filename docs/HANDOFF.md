@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 3 · From Tobin’s counter to the Wager
+
+Resume aboard the Wager. The pilot who brought the panels home earned rank 11 over eleven freight deliveries and reached the ship in Greenwater. The next comparison is the actual first bar offer, the refusal and repeatable reoffer, then the transition onto the starting grid. The original has separate offer and reoffer room scripts, launch orders, an exterior course introduction, a preparation dialog and penalties for jumping the gun. The existing Wager has a playable branching conversation, race, win, loss and rematch. Preserve those paths while restoring the missing instructions and staging. [Bar and departure orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L472-L662) · [Recorded bar visit and launch](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12060s)
+
+The rank gate measures 16,000 in net-worth growth. A pilot who qualified in port heard Kade twelve seconds after launch. Her actual recording reached its media end before the route and docking opened. An in-space qualification marks the route at the start of her call. Old saves with a completed call and missing course recover their directions. The Perth flight crossed Edinburgh, Greyhaven, Crownwell and Greenwater using cockpit objective selection and Dock. One unserviced pilot died on departure. The repeat bought hull repairs, nanobots and shield batteries and reached the Wager. Continue reviewing normal-difficulty encounters with a human pilot. [Summons orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470)
+
 ## December 3 · Greyhaven homecoming and Tobin’s workroom
 
 Resume after the fifth assignment, with Senet sheltered, the rack delivered and Rook free to earn the next dispatch. Trace the independent-work interval to rank 11, Kade’s summons, the Greenwater approach and the first meeting aboard the Wager. Compare the existing playable chapter with the original recording and mission orders before changing its timing. The broader campaign, world, presentation and mobile work remain on the [task list](TASKS.md).

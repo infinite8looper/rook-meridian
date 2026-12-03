@@ -329,7 +329,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='yard'){p.mission.yardRevision=1;p.mission.yardLine=yardLines('offer').indexOf('toast');delete p.yardBookmark;delete p.yardCourse;showYardRoom();return}
  if(d.steps[0]?.briefing==='krell'){p.mission.krellRevision=1;p.mission.krellLine=3;delete p.krellBookmark;delete p.krellCourse;showKrellRoom();return}
  if(d.steps[0]?.briefing==='wager'){
-  p.mission.wagerRevision=1;p.mission.wagerLine=p.hollisBookmark||0;delete p.wagerCourse;showWagerRoom();return;
+  p.mission.wagerRevision=1;p.mission.wagerLine=p.hollisBookmark||0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
  }
  if(d.steps[0]?.briefing==='quill'){
   p.mission.quillRevision=1;p.mission.universityOffer=true;p.mission.quillReoffer=p.quillBookmark!=null;p.mission.quillLine=0;delete p.quillCourse;delete p.quillPath;delete p.quillPlotPending;showExpeditionRoom();return;
@@ -621,7 +621,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
  const sunwardCall=p.port==='Manhattan'&&roadCall&&!roadCall.heardSunward;
  if(leavingPale&&!sunwardFlight().shortcut)startReturnShortcut(sunwardFlight(),freightCallback);
  if(departingPatrol)delete p.mission.landingBrief;
- enterFlight(true);buildStage(announce||departingPatrol||departingHearth);
+ enterFlight(true);buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
   p.mission.outbound.launchFilm=true;maneuver('formation',world.find(e=>e.caseWing&&!e.dead));p.mission.outbound.filmPilot=true;
  }
@@ -749,6 +749,10 @@ function updateFlight(dt){
  if(jumpArrival){jumpArrival.age+=dt;if(jumpArrival.age>=1)jumpArrival=null;}
  updatePerishables(dt);p.cruiseDisabled=Math.max(0,(p.cruiseDisabled||0)-dt);simTime+=dt;beamShots=beamShots.filter(b=>simTime-b.born<b.life);worldClock+=dt;for(let v of eventsFX)v.age+=dt;eventsFX=eventsFX.filter(f=>f.age<f.ttl);stageTime+=dt;updateContract(dt);updateWarrant(dt);updateDisposal(dt);updateArrest(dt);updateBorder(dt);updateFieldSurvey(dt);updateBounty(dt);updateStrike(dt);updateRecovery(dt);monitorBoardEscort(dt);updateCourier(dt);spawnClock-=dt;updateRadio(dt);shake=Math.max(0,shake-dt*.65);flash=Math.max(0,flash-dt*.44);
  updateDepartureInvitation(dt);
+ if(p.chapter===5&&p.slot==='classic'&&!p.mission){
+  if(!p.wagerDispatch&&!p.wagerCourse&&p.storyWork?.earned)prepareWagerCall(false);
+  updateWagerCall(dt);
+ }
  if((flightBroadcastName()&&!departureCameraActive()&&!cordonCameraActive()&&!collectorCameraShot(p.mission?.outlaw))||wagerIsRunning()&&wagerState().phase==='countdown'){flight.vel=V.mul(flight.vel,Math.exp(-3*dt));flight.pos=V.add(flight.pos,V.mul(flight.vel,dt));flight.speed=V.len(flight.vel);updateLocalWorld(dt);return}
  updateLaneRepairs();if(!transit&&flight.localCourse?.nextLane&&(!getE(flight.localCourse.nextLane)||laneOffline(getE(flight.localCourse.nextLane))))advanceLocalCourse();const transitWorld=world;if(updateTransit(dt)){if(world===transitWorld&&mode==='flight'){flight.missileCD=Math.max(0,flight.missileCD-dt);flight.fireCD=Math.max(0,flight.fireCD-dt);flight.energy=clamp(flight.energy+dt*(13+4*p.up.reactor),0,100);updateShieldRecovery(dt);updateLocalWorld(dt);if(transit?.lane&&laneOffline(transit.e))releaseDisruptedLane();updateEnvironment(dt);updateDiscoveries();}return}ambient(dt);
  if(warp){warp.age+=dt;if(warp.age>=warp.dur){const w=warp;warp=null;if(w.to)arrive(w.to);else{flight.pos=V.add(w.lane,[0,20,110]);flight.auto=null;flight.cam=null;flight.vel=[0,0,0];save()}}return}
@@ -812,7 +816,7 @@ function updateFlight(dt){
  updateLocalWorld(dt,oldPosition);if(mode!=='flight')return;
  if(spawnClock<0&&!p.mission&&world.filter(e=>e.kind==='enemy'&&e.wagerPlatform===undefined).length<2&&dist(f.pos,world[0].pos)>260){spawnClock=32+localProfile.security*59+Math.random()*42;const en=makeEnemy(forwardPoint(450,185,40));if(isHostile(en)){if(!target()||target().kind==='traffic')focusId=en.id;say(systemRadio('hostile','hostile'),localProfile.rival)}}
  if(p.quillPlotPending&&mode==='flight')contactFromWayfarer();
- if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();sendWagerInvitation();sendYardInvitation();save()}
+ if((saveTime+=dt)>8&&mode==='flight'){saveTime=0;sendAshbyInvitation();contactFromKade();contactFromWayfarer();prepareWagerCall(false);sendYardInvitation();save()}
 }
 
 // Shared simulation for normal flight and transit; coupling changes player motion, not world time.

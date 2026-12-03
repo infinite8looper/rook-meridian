@@ -42,7 +42,8 @@ function atWager(){return p.slot==='classic'&&p.chapter===5&&p.system==='Dublin'
 function wagerRoom(){return atWager()&&step()?.wagerRoom}
 function canMeetHollis(){return atWager()&&!p.mission&&!waitingForHollis()}
 function plotWagerCourse(){
- const path=p.system==='Leeds'&&!p.knownPassages?.[passageKey('Leeds','Dublin')]&&!p.visited?.includes('Dublin')?['Leeds','New London','Dublin']:systemPath(p.system,'Dublin');
+ const path=dispatchItinerary(p.system,'Dublin');
+ if(!path.length){notify('No charted route to Greenwater');return}
  p.wagerCourse=true;p.wagerPath=path;p.wagerLanes={};learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];
  routeEnd=p.system==='Dublin'?null:'Dublin';const target=routeTarget()||laneRoutePort('Battleship Wager');if(target)focusId=objectiveId=target.id;
  notify('Meet Hollis in the observation lounge of the Battleship Wager.');save();
@@ -64,9 +65,29 @@ function exitWagerApproach(e){
  const motion=p.wagerLanes[p.system];motion.leg++;if(!wagerApproachLane()){motion.route++;motion.leg=0}
  const goal=routeTarget()||invitedPort();if(goal)focusId=objectiveId=goal.id;save();return true;
 }
-function sendWagerInvitation(){
- if(p.slot!=='classic'||p.chapter!==5||p.mission||p.hollisCalled||waitingForHollis()||radio?.time>0)return;
- p.hollisCalled=true;wagerSay('summons');log('Kade traced Rowan Quill’s pilot to the Battleship Wager in Greenwater.');save();
+function beginWagerCall(fromPort){
+ p.wagerDispatch={fromPort,delay:fromPort?12:0,calls:['summons'],heard:[]};
+}
+function prepareWagerCall(atLaunch){
+ if(p.slot!=='classic'||p.chapter!==5||p.mission||p.wagerDispatch||p.wagerCourse||p.hollisBookmark!=null||waitingForHollis())return;
+ if(p.hollisCalled){plotWagerCourse();return}
+ beginWagerCall(atLaunch);
+}
+function updateWagerCall(dt){
+ if(p.mission)return;
+ const call=p.wagerDispatch;if(!call)return;
+ call.delay=Math.max(0,call.delay-dt);if(call.delay>1e-6)return;
+ playFlightOrders(call,wagerTalk);
+ if(!p.hollisCalled&&(radio?.orderBook===call||call.heard.includes('summons'))){
+  p.hollisCalled=true;log('Kade traced Rowan Quill’s pilot to the Battleship Wager in Greenwater.');
+  if(!call.fromPort)plotWagerCourse();
+  save();
+ }
+ if(call.heard.includes('summons')){delete p.wagerDispatch;if(!p.wagerCourse)plotWagerCourse();save()}
+}
+function holdWagerCall(e){
+ if(!p.wagerDispatch?.fromPort||p.mission||!['station','planet','gate','hole','lane'].includes(e?.kind))return false;
+ notify('Incoming dispatch · docking clearance will follow');return true;
 }
 function wagerLines(room){
  if(room==='winner')return ['private',p.hollisQuestion==='watch'?'paidClock':'paidFare','address','why','reason'];

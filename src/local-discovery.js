@@ -1,7 +1,7 @@
 'use strict';
 const passageKey=(a,b)=>[a,b].sort().join('|');
 function knownPassage(a,b){const passage=PassageDetails[passageKey(a,b)];if(!passage)return false;if(passage.physical!=='hole'||p.knownPassages?.[passageKey(a,b)]||(p.visited?.includes(a)&&p.visited?.includes(b)))return true;
- const destinations=[routeEnd,...(p.mission?currentDef().steps.map(st=>st.system||currentDef().system||p.mission.system):[])].filter(Boolean);return destinations.some(name=>{const path=universityCourse(p.system,name)||systemPath(p.system,name);return path.slice(1).some((n,i)=>passageKey(path[i],n)===passageKey(a,b))});}
+ const destinations=[routeEnd,...(p.mission?currentDef().steps.map(st=>st.system||currentDef().system||p.mission.system):[])].filter(Boolean);return destinations.some(name=>{const path=dispatchCourse(p.system,name)||systemPath(p.system,name);return path.slice(1).some((n,i)=>passageKey(path[i],n)===passageKey(a,b))});}
 function locationKey(e){return p.system+'/'+(e.entry||[e.kind,e.name,e.portalIndex??''].join('/'))}
 function discoveryContact(e){return e.kind==='hole'||e.kind==='wreck'&&!e.recoveryLog}
 function locationKnown(e){return !discoveryContact(e)||!!p.localDiscoveries?.[locationKey(e)]||(e.kind==='hole'&&(!!p.charted?.[p.system]||!!p.knownPassages?.[passageKey(p.system,e.destination)]||(PassageDetails[passageKey(p.system,e.destination)]?.physical==='hole'&&knownPassage(p.system,e.destination))))}

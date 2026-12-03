@@ -313,6 +313,8 @@ In the equipment shop, Tobin meets Kade, Senet checks the rainy alley and the cr
 
 ### Chapter Six · Hollis’s Wager
 
+The homecoming pilot earned 16,820 credits trading pharmaceuticals and construction machinery over eleven deliveries. The last sale at Perth unlocked rank 11. The launch branch waits twelve seconds for Kade, then returns docking and plots the course after her transmission. If the rank arrives in space, the course plots when Kade calls. The same pilot bought repairs at Perth, reloaded during the launch delay and reached the Wager through Greyhaven and Crownwell on the public gates. Existing discoveries can give the pilot a shorter route. [Original launch and in-space orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L389-L470) · [Original flight toward Dublin](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11415s)
+
 | Original playthrough | Playable route in Rook Meridian |
 | --- | --- |
 | The pilot leaves Leeds, takes the route through New London into Dublin, lands on a retired battleship and asks its bartender for Hovis. Hovis makes the wager in front of the patrons. [Departure and interview](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=11205s) | Kade sends a rank 11 invitation. The chart offers four lane legs and two border gates from Greyhaven. A pilot who has already found the private hole can take it. Hollis remembers his sister Mae and Quill’s gift of fresh pears. The player chooses what to ask and can leave the bet open while doing independent work. |

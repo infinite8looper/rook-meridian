@@ -5941,3 +5941,25 @@ test('Tobin keeps the excavation rack aboard until signed and resumes the worksh
  assert.equal(run('count'),21);
  for(const name of ['legacy','held','restored','signed','onward','home'])assert.ok(run(name),name);
 });
+
+test('Hollis dispatch keeps the launch clearance for twelve seconds and plots the known route after Kade signs off',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,system:'Leeds',port:'Leeds',knownPassages:{},visited:['Leeds']});spawnLocal();finishLaunch();
+ const port=laneRoutePort('Leeds');updateWagerCall(11.9);const waiting=!p.hollisCalled&&!checkDocking(port)&&!p.wagerCourse;
+ save();startPilot('classic');updateWagerCall(.11);const calling=p.hollisCalled&&radio?.flightOrder==='summons'&&!p.wagerCourse;
+ radio.time=0;updateWagerCall(.01);const plotted=p.wagerCourse&&checkDocking(laneRoutePort('Leeds'))&&routeEnd==='Dublin'&&getE(objectiveId)===routeTarget();
+ const itinerary=p.wagerPath.join('/'),secret=knownPassage('Leeds','Dublin');save();startPilot('classic');const restored=p.wagerCourse&&!p.wagerDispatch&&routeTarget()===getE(objectiveId);`);
+ for(const key of ['waiting','calling','plotted','restored'])assert.ok(run(key),key);
+ assert.equal(run('itinerary'),'Leeds/New London/Dublin');assert.equal(run('secret'),false);
+});
+
+test('a pilot who qualifies in space gets the Wager course with the call, including a previously discovered shortcut',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,senetSheltered:true,system:'Leeds',port:null,knownPassages:{[passageKey('Leeds','Dublin')]:true}});
+ spawnLocal();enterFlight();p.storyWork={chapter:5,target:pilotWorth()};pilotRank();updateWagerCall(.01);
+ const immediate=p.hollisCalled&&p.wagerCourse&&!holdWagerCall(laneRoutePort('Leeds'))&&radio.flightOrder==='summons';
+ const itinerary=p.wagerPath.join('/');radio.time=0;updateWagerCall(.01);
+ const finished=!p.wagerDispatch;delete p.wagerCourse;prepareWagerCall(false);const migrated=p.wagerCourse&&!p.wagerDispatch;`);
+ for(const key of ['immediate','finished','migrated'])assert.ok(run(key),key);
+ assert.equal(run('itinerary'),'Leeds/Dublin');
+});

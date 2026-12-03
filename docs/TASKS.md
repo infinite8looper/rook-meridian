@@ -52,7 +52,8 @@
 - [x] Restore the 9.5 km interception, bridge demands, cloaked flyby, distance-triggered reveal, mayday, staged battleship destruction and second five-ship screen. Resume a pilot during the breakup and clear the jump with the survey panels.
 - [x] Restore the Greyhaven arrival, Voll’s surrender route, 3 km lane clearance, transit and direct planetary return. Reload during the relay ride and at the workshop receipt.
 - [x] Restore the Greyhaven homecoming conversation, the service-yard check, the physical rack transfer, the search for Quill and Tobin’s parting exchange. Keep the earlier visit playable for pilots already partway through it.
-- [ ] Compare the independent earnings interval after Tobin’s shop and the rank 11 summons, rendezvous and briefing for Hollis’s Wager with the recorded campaign and mission orders.
+- [x] Earn the rank 11 dispatch from the Greyhaven workshop save. Restore the 12-second launch timer, in-space call, radio-controlled clearance and plotted route. Fly to the Wager across the charted public gates.
+- [ ] Restore the Wager’s original offer, repeatable reoffer and mission briefing. Compare the launch camera, starting position, countdown and race instructions with the playthrough and original orders.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.

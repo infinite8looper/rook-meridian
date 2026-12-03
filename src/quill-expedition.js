@@ -276,19 +276,21 @@ function expeditionRoomAction(action){
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
 function canMeetVoss(){return p.slot==='classic'&&p.chapter===4&&!p.mission&&!waitingForQuill()&&p.system==='Cambridge'&&p.port==='Cambridge'}
-function universityItinerary(from){
- return systemPath(from,'Cambridge',(a,b)=>{
+function dispatchItinerary(from,to){
+ return systemPath(from,to,(a,b)=>{
   const key=passageKey(a,b);
   return PassageDetails[key]?.physical!=='hole'||p.knownPassages?.[key]||p.charted?.[a]||p.charted?.[b]||
    !p.knownPassages&&p.visited?.includes(a)&&p.visited?.includes(b);
  });
 }
-function universityCourse(a,b){
- if(p.mission||!p.quillCourse||b!=='Cambridge')return null;
- return p.quillPath?.includes(a)?p.quillPath.slice(p.quillPath.indexOf(a)):universityItinerary(a);
+function dispatchCourse(a,b){
+ if(p.mission)return null;
+ const path=b==='Cambridge'&&p.quillCourse?(p.quillPath||[]):b==='Dublin'&&p.wagerCourse?(p.wagerPath||[]):null;
+ if(!path)return null;
+ return path.includes(a)?path.slice(path.indexOf(a)):dispatchItinerary(a,b);
 }
 function plotQuillInvitation(){
- const path=universityItinerary(p.system);
+ const path=dispatchItinerary(p.system,'Cambridge');
  if(!path.length){delete p.quillPlotPending;notify('No charted route to Scholar’s Reach');save();return}
  p.quillCourse=true;p.quillPath=path;delete p.quillPlotPending;
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Cambridge'?null:'Cambridge';
