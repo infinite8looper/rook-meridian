@@ -15,7 +15,7 @@ function placeWayfarerPorts(){
  for(const [name,x,y,z,azimuth] of wayfarerPorts){
   const port=laneRoutePort(name);
   if(port){port.pos=[x,y,z];port.yaw=azimuth*Math.PI/180}
-  if(port&&name==='Mactan Base'){port.lanternMine=true;port.r=200}
+  if(port&&name==='Mactan Base'){port.lanternMine=true;port.r=200;port.gunIndex=reliefGunIndex(true)}
  }
 }
 function lanternWatchLamp(t,u){
@@ -40,9 +40,23 @@ function visitLanternMine(port,r,basis,t=worldClock){
  const core=mountToWorld([0,-10,15],port.pos,basis,1);
  r.mesh('lantern-ice-core',()=>Models.rock(80,true),core,137,basis,10,'#ffffff','art/orbital-ice.webp');
  r.mesh('lantern-mining-works',Landmarks.lanternWorks,port.pos,1,basis);
+ drawDefenseBattery(port,r,t);
  const cycle=t%38,travel=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
  const lift=mountToWorld([-43,10+78*travel,-136],port.pos,basis,1);
  r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,lift,1,basis);
+ if(r.glow&&p.lanternGalleryBurned){
+  // Vent through the split roof of the starboard pressure gallery.
+  for(let vent=0;vent<2;vent++){
+   const root=[42+vent*6,7,-122+vent*4],pulse=1+.15*Math.sin(t*11+vent*3);
+   r.glow(mountToWorld(root,port.pos,basis,1),'#ff9536',19*pulse);
+   for(let i=0;i<14;i++){
+    const age=(t*(.72+vent*.13)+i/14)%1;
+    const jet=[root[0]+age*(6+vent*7),root[1]+age*(32-vent*9),root[2]-age*12+age*age*Math.sin(i*7.1)*4];
+    const heat=(1-age)**1.25;
+    r.glow(mountToWorld(jet,port.pos,basis,1),[heat,heat*(.22+.42*heat),heat*.12],(10+5*age)*pulse);
+   }
+  }
+ }
  if(r.glow){
   const u=step()?.refugeRoom==='lantern'?p.mission?.outlaw?.ice:null,lit=lanternWatchLamp(t,u);
   if(lit)r.glow(mountToWorld([-43,97,-136],port.pos,basis,1),'#ffda90',lit*10);

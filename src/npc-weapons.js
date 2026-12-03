@@ -127,6 +127,7 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
   const damage=npcSalvoDamage(e,spec,mounts.length);
   markMountFired(e,mount.key);e.mountAxes=e.mountAxes||{};e.mountAxes[mount.key]=shotAxis.slice();
   const shot={who:'enemy',ttl:spec.range/spec.projectileSpeed,radius:1.6,damage,shieldDamage:damage*(spec.shieldDamage||spec.damage)/spec.damage,col:spec.color,weaponKind:spec.kind,victim:victim?.id,source:e.id,weaponIndex:mount.index,mount:mount.key};
+  if(e.raidPilot&&e.outlawRole==='wing0')shot.lanternRaidLeader=true;
   if(spec.beam){const end=V.add(origin,V.mul(shotAxis,spec.range)),hit=projectileImpact(shot,origin,end);beamShots.push({from:origin,to:hit?.point||end,born:simTime,life:spec.beamLife||.18,color:spec.color,width:spec.beamWidth||.3,split:spec.splitBeam?equipmentAimBasis(shotAxis,basis,mount.turret&&mount.slot%2===1)[0]:null,source:e.id,mount:mount.key});if(hit)applyProjectileImpact(shot,hit);}
   else launchBolt(origin,V.mul(shotAxis,spec.projectileSpeed),shot);
   firstWeapon??=spec;fired++;
@@ -149,7 +150,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  if(missile){
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
   const speed=disrupt?700:190,damage=disrupt?2:12+tier*1.8;
-  launchBolt(e.pos,V.mul(axis,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',track:disrupt?2.6:.8,speed,victim:victim?.id,source:e.id});
+  launchBolt(e.pos,V.mul(axis,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:.8,speed,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';

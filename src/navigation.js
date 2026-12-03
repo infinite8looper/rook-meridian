@@ -337,7 +337,9 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(s.kind==='launch'&&p?.mission?.sunwardFlight?.air==='departure')p.mission.sunwardFlight.wait=Math.max(0,p.mission.sunwardFlight.wait-dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
+ if(s.kind==='dock'&&s.port.lanternMine&&step()?.refugeRoom==='lantern'&&p.mission.outlaw?.ice)p.mission.outlaw.ice.homeAge+=dt;
  for(const e of world)if(!e.dead){if(e.paleRepairRole&&!e.retaliating){moveRepairTraffic(e,dt);continue}
+  if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
@@ -365,6 +367,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(!e||e.dead){notify('Select a contact first.');return}
  if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
+ if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;

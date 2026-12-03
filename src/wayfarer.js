@@ -49,6 +49,18 @@ const wayfarerTalk={
  lost:['Mair Bell','She still has a lamp lit for the cutters we lost. I’ll go up and sit with her when we’ve got your seat straight.'],
  price:['Kade','Look at the new warrant. A million credits for a piece of stone and the people who touched it. We need to find Quill.'],
  routes:['Mair Bell','You can have the Greyhaven and Scholar’s Reach fixes. Browse the racks, mend what you can, then come up on my channel outside.'],
+ twoFixes:['Kade','Rook, check the two fixes I just sent. The one below the ice goes to Greyhaven. The other will put me within reach of Quill.'],
+ newPrice:['Kade','The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.'],
+ papers:['Elias Rook','Then we’d better learn what that stone is before they start knocking on doors back home.'],
+ scramble:['Mair Bell','I’ve got four of them above the hoist. Clear the collar. Dispatch, get our intercept boats out one at a time.'],
+ challenge:['Directorate examiner','Lantern control, shut down your batteries and release the two fugitives. Your collar is under my guns.'],
+ batteryNet:['Lane control','Three gun platforms on my board. I’ve handed them the tracks. Keep your boats clear of their fire.'],
+ rescueDeck:['Lane control','Hoist crew, get those pressure doors shut. Leave me the wire through to the collar.'],
+ refusal:['Kade','Lantern is full of people who cut ice for a living. You want my ship, come after me.'],
+ firstDown:['Lane control','Lantern desk to the boats. One heavy down. I still have three returns.'],
+ secondDown:['Lane control','Two left on my glass. Watch the dark side of the hoist.'],
+ fieldClear:['Lane control','Four down. Hoist boats, come home one at a time. I have the lamp on for you.'],
+ mineHit:['Mair Bell','The comms gallery’s burning. I can hear you on the hoist line. Keep transmitting.'],
  home:['Elias Rook','There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.'],
  second:['Mair Bell','Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.'],
  artifact:['Kade','Directorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.'],
@@ -81,6 +93,7 @@ function outlawState(){
  const m=p.mission;
  if(m.outlaw?.leg!==outlawStage()){
   m.outlaw={leg:outlawStage(),age:0,cue:0,lost:[],ships:{}};
+  if(m.lanternDeparture&&m.outlaw.leg==='raid')resetLanternRaid(m.outlaw);
   if(m.collectorSurvey&&m.outlaw.leg==='siege')m.outlaw.collector={hits:0,calls:[],heard:[]};
  }
  const s=m.outlaw;
@@ -98,13 +111,14 @@ function snapshotOutlaws(){
   return;
  }
  if(s.leg!==outlawStage())return;
+ if(s.raid){saveLanternRaid(s);return}
  for(const e of outlawGroup())s.ships[e.outlawRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,...(e.collectorCruiser?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),pass:e.pass};
  if(s.collector&&mode==='flight')rememberCollectorHelm(s.collector);
  if(s.ice&&outlawShip('kade'))saveIceHelm(s.ice);
 }
 function outlawActor(role,name,model,pos,hull,faction,foe=false,options={}){
  const s=outlawState();if(s.lost.includes(role)||outlawShip(role))return;
- add(foe?'enemy':'traffic',name,pos,{mission:true,outlawRole:role,outlawFoe:foe,model,r:8,scale:3.1,health:hull,maxHealth:hull,shield:foe?45:110,
+ return add(foe?'enemy':'traffic',name,pos,{mission:true,outlawRole:role,outlawFoe:foe,model,r:8,scale:3.1,health:hull,maxHealth:hull,shield:foe?45:110,
   faction,gunIndex:foe?4:6,fire:2,t0:role.length,...options,...s.ships[role]});
 }
 function outlawFix(){
@@ -118,6 +132,11 @@ function outlawFix(){
 }
 function buildOutlawGroup(){
  const s=outlawState(),leg=s.leg,fix=outlawFix(),at=(x,y,z)=>V.add(fix,[x,y,z]);
+ if(s.raid){
+  buildLanternRaid(s);
+  if(s.raid.shutter){const d=s.raid.shutter;raidPort().shutterCycle={start:worldClock+d.start,until:worldClock+d.until,from:d.from}}
+  return outlawObjective();
+ }
  if(leg==='siege')world=world.filter(e=>e.formerEscapeRole!=='kade');
  const kadeStart=leg==='hunters'&&!s.engaged?world.find(e=>e.kind==='gate'&&e.destination==='New York').pos:fix;
  if(!s.collector&&!s.ice&&!s.departed)outlawActor('kade','Nami Kade',6,V.add(kadeStart,[130,80,160]),630,'Liberty Security Force');
@@ -142,6 +161,7 @@ function buildOutlawGroup(){
 }
 function outlawObjective(){
  const s=outlawState();
+ if(s.raid)return s.open?surveyGate('Leeds'):raidFoes()[0]||outlawShip('kade')||raidPort();
  if(s.collector)return s.open?surveyGate('Magellan'):outlawShip('kade');
  if(s.leg==='siege')return s.open?surveyGate('Magellan'):outlawShip('patrol0')||outlawGroup().find(e=>e.outlawFoe&&!e.capital)||outlawShip('kade');
  if(s.leg==='hunters'&&!s.engaged&&!s.ice?.hail)return laneRoutePort('Freeport 4');
@@ -153,6 +173,7 @@ function selectOutlawObjective(){
 }
 function outlawVictim(e){
  const s=outlawState(),role=e.outlawRole;
+ if(s.raid)return raidOpponent(e,s);
  if(s.ice)return iceOpponent(e,s);
  if(s.collector)return collectorOpponent(e,s);
  if(e.capital)return !p.beckfordDestroyed&&s.cue>=3?laneRoutePort('Beckford Research Station'):null;
@@ -165,6 +186,7 @@ function outlawVictim(e){
 }
 function moveOutlaw(e,dt){
  const s=outlawState();
+ if(s.raid)return flyLanternRaid(e,s,dt);
  if(s.ice)return flyIceInterception(e,s,dt);
  if(s.collector)return moveCollectorShip(e,s,dt);
  if(e.capital){const victim=outlawVictim(e);if(victim)updateDefenseBattery(e,victim,dt);return true}
@@ -191,7 +213,8 @@ function outlawLoss(e,credit){
  }
  if(!e.outlawRole)return false;
  const s=outlawState(),role=e.outlawRole;
- if(role==='kade'||role==='cutter0'){
+ if(role==='kade'||role==='cutter0'&&!s.raid){
+  if(s.raid){loseIceWing('Kade was lost at Lantern Anchor');return true}
   if(s.ice){loseIceWing(e.name+' lost in the ice field');return true}
   world=world.filter(q=>!q.outlawRole);bolts=[];
   const at=outlawFix();flight.pos=V.add(at,[110,110,210]);flight.vel=[0,0,0];flight.auto=null;
@@ -205,10 +228,19 @@ function outlawLoss(e,credit){
 }
 function outlawOrders(){
  const s=outlawState();
+ if(s.raid){
+  if(s.open)return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.','Kade is taking the Scholar’s Reach hole.'];
+  if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.','Hold near the mine and listen to Kade’s transmission.'];
+ }
  if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
  if(s.ice&&s.engaged&&!outlawGroup().some(e=>e.outlawFoe))return ['Rendezvous with the Lantern cutters.','Mair has a sheltered berth in the western field.'];
  if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
+ if(s.raid){
+  if(s.open&&s.raid.exitApproach)return ['Jump to Greyhaven.','Couple to the marked jump hole. Kade has the other fix.'];
+  if(!s.engaged&&!s.raid.incoming)return ['Rendezvous with Kade outside Lantern Anchor.','Hold clear of the collar while she launches.'];
+  if(s.engaged&&!raidFoes().length&&!s.open)return ['Receive the exit fixes.','Stay on the channel for Kade’s departure orders.'];
+ }
  return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Bell.'];
 }
 function outlawCue(sequence){
@@ -218,6 +250,7 @@ function outlawCue(sequence){
 }
 function updateOutlaw(dt){
  const s=outlawState();s.age+=dt;
+ if(s.raid){updateLanternRaid(s,dt);return}
  if(s.ice){updateIceInterception(s,dt);return}
  if(s.collector){updateCollectorAssault(s,dt);return}
  if(s.leg==='siege'){
@@ -302,6 +335,7 @@ function outlawRoomAction(key){
  if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}
  AudioDeck.stopVoice();delete m.refugeLine;
  if(room==='tobin'&&!p.tobinGift){settleTobinAccount();log('Greyhaven · Tobin had kept my pay from our first engine rebuild. Received 25,000 credits.')}
+ if(room==='lantern')recordLanternDeparture();
  if(room==='lantern')log('Lantern Anchor · Bell’s daughter counted us in. Bell gave us two ways out of the field.');
  progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
 }
@@ -324,7 +358,10 @@ function buildLanternApproach(){
 function guideToLantern(e,dt){
  const port=laneRoutePort('Mactan Base');
  if(e.docked||!port)return;
- if(updateNpcPort(e,dt))return;
+ if(updateNpcPort(e,dt)){
+  const u=p.mission?.outlaw?.ice;if(u&&e.lanternGuide==='kade'&&e.docked)u.kadeDockedAt??=u.homeAge;
+  return;
+ }
  if(p.mission?.outlaw?.ice){guideSurveyedLantern(e,port,dt);return}
  if(dist(e.pos,port.pos)<port.r+160){startNpcPortVisit(e,port);return}
  steerPatrol(e,V.add(port.pos,[e.guideSlot*12,30,0]),dist(e.pos,flight.pos)>520?150:370,dt);

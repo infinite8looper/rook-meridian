@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Lantern raid and split at the jump holes
+
+The surveyed Wayfarer flight supports landing before Kade, landing after her, and waiting outside. The berth changes hands one second after Kade docks. Waiting another 65 seconds brings her back out. She launches through the collar seven seconds into all three departures. Two pairs of Directorate heavies approach the ice. The traffic desk calls actual losses and dispatches up to six interceptors at 15-second intervals. The mine and its three fixed batteries can engage independently. Five projectile impacts from the lead fighter ignite the comms gallery. Its fire persists on return. The player can intercept that fighter to save the gallery. Kade takes Scholar’s Reach and Rook takes Greyhaven.
+
+Browser flights took an existing Waylark pilot to Greyhaven by each departure path. The after-landing and outside flights both reloaded during Kade’s physical launch and after hits on the mine. The outside flight also reloaded during the last two seconds of its berth offer. A pilot who bought missiles and shield batteries at the counter intercepted the lead before it scored a single gallery hit and reached Greyhaven at full hull. Regression tests cover the single-second handoff, the launch intervals, the six-kilometre wing limit and restoring mine defenses on retry. The README gallery fire image comes from a playable encounter during the Pages build.
+
+Resume at **Greyhaven arrival and Tobin’s equipment counter**. Compare the original two-kilometre departure call and five-kilometre planetary call, protection of the ring, faction standing changes, 25,000-credit payment, equipment room exit and the subsequent rank gate. Capture a continuous flight from the Lantern checkpoint. The campaign review and task tracker retain the wider parity backlog. [Original Greyhaven arrival orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L5294-L5419)
+
 ## December 2 Wayfarer warrant interception
 
 A surveyed Wayfarer arrival now brings eight warrant pilots and four Lantern cutters into the same physical engagement as Rook and Kade. The trigger ranges are 1 km past the gate, 2 km for the hail and 4 km for Mair’s assistance. Saved flights keep ship positions, damage, casualties, the active flight order and Rook’s course. A lost wing can restart at the inbound gate. The traffic desk remembers which cutters survived. Two stay outside the mine while Kade and the other surviving pilots approach the collar.

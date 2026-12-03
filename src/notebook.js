@@ -39,6 +39,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
  if(e.strikeCore){
   return recordObservation('installation',[system,e.name],e.name,source,{variant:e.variant,result:e.resultText},system);
  }
@@ -83,6 +84,7 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
@@ -143,7 +145,7 @@ function notebookModel(e,r){
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
- else if(e.type==='installation')mesh=e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
+ else if(e.type==='installation')mesh=e.iceBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture='art/planet-'+(e.texture==='dyson'?'volcanic':e.texture||'terran')+'.webp'}
@@ -154,6 +156,7 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.iceBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
   const craft={pos:view.position,direction:V.basis()};
   const ratio=scale/pilotHullScale;

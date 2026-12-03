@@ -15559,6 +15559,203 @@
     }
   },
   {
+    "key": "Kade\nRook, check the two fixes I just sent. The one below the ice goes to Greyhaven. The other will put me within reach of Quill.",
+    "line": "Rook, check the two fixes I just sent. The one below the ice goes to Greyhaven. The other will put me within reach of Quill.",
+    "speaker": "Kade",
+    "text": "Rook, check the two fixes I just sent. The one below the ice goes to Greyhaven. The other will put me within reach of Quill.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
+    "line": "The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
+    "speaker": "Kade",
+    "text": "The desk had a copy of our warrant. A million credits now. They’ve arrested people who only handled the shipping papers.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nThen we’d better learn what that stone is before they start knocking on doors back home.",
+    "line": "Then we’d better learn what that stone is before they start knocking on doors back home.",
+    "speaker": "Elias Rook",
+    "text": "Then we’d better learn what that stone is before they start knocking on doors back home.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nI’ve got four of them above the hoist. Clear the collar. Dispatch, get our intercept boats out one at a time.",
+    "line": "I’ve got four of them above the hoist. Clear the collar. Dispatch, get our intercept boats out one at a time.",
+    "speaker": "Mair Bell",
+    "text": "I’ve got four of them above the hoist. Clear the collar. Dispatch, get our intercept boats out one at a time.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Directorate examiner\nLantern control, shut down your batteries and release the two fugitives. Your collar is under my guns.",
+    "line": "Lantern control, shut down your batteries and release the two fugitives. Your collar is under my guns.",
+    "speaker": "Directorate examiner",
+    "text": "Lantern control, shut down your batteries and release the two fugitives. Your collar is under my guns.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Lane control\nThree gun platforms on my board. I’ve handed them the tracks. Keep your boats clear of their fire.",
+    "line": "Three gun platforms on my board. I’ve handed them the tracks. Keep your boats clear of their fire.",
+    "speaker": "Lane control",
+    "text": "Three gun platforms on my board. I’ve handed them the tracks. Keep your boats clear of their fire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nHoist crew, get those pressure doors shut. Leave me the wire through to the collar.",
+    "line": "Hoist crew, get those pressure doors shut. Leave me the wire through to the collar.",
+    "speaker": "Lane control",
+    "text": "Hoist crew, get those pressure doors shut. Leave me the wire through to the collar.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nLantern is full of people who cut ice for a living. You want my ship, come after me.",
+    "line": "Lantern is full of people who cut ice for a living. You want my ship, come after me.",
+    "speaker": "Kade",
+    "text": "Lantern is full of people who cut ice for a living. You want my ship, come after me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nLantern desk to the boats. One heavy down. I still have three returns.",
+    "line": "Lantern desk to the boats. One heavy down. I still have three returns.",
+    "speaker": "Lane control",
+    "text": "Lantern desk to the boats. One heavy down. I still have three returns.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nTwo left on my glass. Watch the dark side of the hoist.",
+    "line": "Two left on my glass. Watch the dark side of the hoist.",
+    "speaker": "Lane control",
+    "text": "Two left on my glass. Watch the dark side of the hoist.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Lane control\nFour down. Hoist boats, come home one at a time. I have the lamp on for you.",
+    "line": "Four down. Hoist boats, come home one at a time. I have the lamp on for you.",
+    "speaker": "Lane control",
+    "text": "Four down. Hoist boats, come home one at a time. I have the lamp on for you.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Mair Bell\nThe comms gallery’s burning. I can hear you on the hoist line. Keep transmitting.",
+    "line": "The comms gallery’s burning. I can hear you on the hoist line. Keep transmitting.",
+    "speaker": "Mair Bell",
+    "text": "The comms gallery’s burning. I can hear you on the hoist line. Keep transmitting.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
     "key": "Elias Rook\nThere’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
     "line": "There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.",
     "speaker": "Elias Rook",

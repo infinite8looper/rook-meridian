@@ -424,6 +424,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.wayfarer){
    for(let i=0;i<430&&step()===stage;i++){
     const s=outlawState();
+    if(s.raid){
+     if(s.engaged)for(const e of raidFoes())hurt(e,1e5);
+     if(s.open){const gate=outlawObjective();flight.pos=navigationPoint(gate);interact(gate);while(transit)updateTransit(.1)}
+     else for(let t=0;t<10&&step()===stage;t++)updateFlight(.1);
+     continue;
+    }
     if(s.ice){
      const u=s.ice,kade=outlawShip('kade'),gate=laneRoutePort('gate:New York');
      if(!u.muster)flight.pos=kade.pos.slice();
@@ -2861,6 +2867,67 @@ test('Lantern flashes once per survivor, accepts a cockpit signal inside the clo
  const once=u.replyAt===first,entry=Object.values(p.notebook).find(e=>e.name===port.name);
  const book=notebookNote(entry),surface=hullSignalSockets({p:[-2,1,5,-1,0,9,4,3,-1]});`);
  for(const check of ['pulses===5','outside','acknowledged','reply===1','once',"book.includes('5 flashes')","surface[0].pos.join() === '-2,1,5' && surface[1].pos.join() === '4,3,-1'"])assert.ok(run(check),check);
+});
+
+test('Lantern records the order of landing and relaunches Kade if the pilot stays outside',()=>{
+ for(const branch of ['before','after','outside']){
+  const run=wayfarerWarrantPilot();
+  run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+   for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+   for(let i=0;i<90&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
+   const port=raidPort(),kade=world.find(e=>e.lanternGuide==='kade');
+   u.berthOpen=true;kade.docked=true;updateLanternClearance(.1);
+   const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+   if('${branch}'==='outside'){
+    updateLanternClearance(65.9);save();startPilot('classic');
+    if(step()?.refugeRoom!=='lantern')throw Error('Berth offer expired early');
+    updateLanternClearance(.11);
+   }else{updateLanternClearance('${branch}'==='before'?.9:1.1);dockAt(port)}
+  `);
+  assert.equal(run('p.mission.lanternDeparture.branch'),branch);
+  if(branch==='outside')assert.ok(run("outlawState().raid&&mode==='flight'&&!p.port"));
+ }
+});
+
+function lanternRaidPilot(){
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'Magellan',chapter:3,wayfarerSurvey:1,port:null,lanternBatteries:{1:{health:312,shield:17}}});
+ p.mission={source:'story',index:3,step:6,system:p.system,n:0,departureRevision:2,lanternDeparture:{branch:'after'}};
+ spawnLocal();enterFlight();const port=raidPort(),b=berthFrame(port);flight.pos=V.add(b.exit,[500,0,0]);
+ const s=outlawState(),u=s.raid;`);return run;
+}
+
+test('Lantern dispatch uses its physical berth, two pairs of attackers and six timed interceptors',()=>{
+ const run=lanternRaidPilot();run(`updateOutlaw(6.99);const empty=!raidShips().some(e=>e.outlawRole==='kade');
+ updateOutlaw(.02);const kade=raidShips().find(e=>e.outlawRole==='kade'),queued=kade.docked&&kade.npcPort.phase==='launchqueue';
+ for(let i=0;i<1600&&!u.incoming;i++){worldClock+=.05;flyLanternRaid(kade,s,.05);updateRadio(.05);updateOutlaw(.05)}
+ const lead=outlawShip('wing0'),spacing=dist(lead.pos,outlawShip('wing1').pos),start=lead.pos.slice();
+ s.age=u.incomingAt+9.9;flyLanternRaid(lead,s,.1);const held=dist(start,lead.pos)===0;
+ s.age+=.2;flyLanternRaid(lead,s,.1);const moving=dist(start,lead.pos)>0;
+ lead.pos=V.add(port.pos,[2999,0,0]);updateOutlaw(.01);const times=[u.launched];
+ for(let j=1;j<6;j++){s.age=u.alarmAt+15*j-.1;updateOutlaw(.05);times.push(u.launched);updateOutlaw(.1);times.push(u.launched)}
+ for(const foe of raidFoes())hurt(foe,1e6,1e6,'laser',false);
+ for(let i=0;i<160&&!s.open;i++){updateRadio(1);updateOutlaw(1)}
+ const dead=s.lost.filter(r=>r.startsWith('wing')).length;`);
+ for(const expr of ['empty&&queued','held&&moving','Math.abs(spacing-Math.hypot(45,14))<.01',
+ "times.join() === '1,1,2,2,3,3,4,4,5,5,6'","dead===4&&s.open&&u.heard.includes('fieldClear')",
+ "outlawCrossing(surveyGate('Leeds'))&&!outlawCrossing(surveyGate('Manchester'))"])assert.ok(run(expr),expr);
+});
+
+test('only the raid leader can ignite the Lantern gallery and a failed sortie restores the mine checkpoint',()=>{
+ const run=lanternRaidPilot();run(`u.incoming=u.launchKade=true;u.incomingAt=0;buildLanternRaid(s);
+ const lead=outlawShip('wing0'),other=outlawShip('wing1'),kade=raidShips().find(e=>e.outlawRole==='kade');
+ kade.docked=false;kade.npcPort=null;armLanternRaid(s);
+ for(let i=0;i<5;i++)lanternGalleryHit(port,{source:other.id});
+ const untouched=u.hits===0;
+ for(let i=0;i<4;i++)lanternGalleryHit(port,{source:lead.id});
+ const unlit=!p.lanternGalleryBurned;lanternGalleryHit(port,{lanternRaidLeader:true});
+ const fire=p.lanternGalleryBurned&&u.hits===5&&u.calls.includes('mineHit');
+ const battery=world.find(e=>e.iceBattery===1);hurt(battery,1e5,1e5,'laser',false);
+ const wreck=p.lanternBatteries[1].down;flight.pos=V.add(kade.pos,[6100,0,0]);updateOutlaw(9.9);
+ const grace=mode==='flight';updateOutlaw(.2);const lost=mode==='dead';respawn();`);
+ for(const expr of ['untouched&&unlit&&fire','wreck&&grace&&lost',"mode==='flight'&&!p.lanternGalleryBurned&&!outlawState().raid.hits",
+ "world.find(e=>e.iceBattery===1).health===312","p.mission.lanternDeparture.branch==='after'"])assert.ok(run(expr),expr);
 });
 
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{

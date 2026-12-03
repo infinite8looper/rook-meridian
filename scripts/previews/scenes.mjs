@@ -26,6 +26,7 @@ export const scenes={
  'beckford-examination':{kind:'beckfordLab'},
  'wayfarer-warrant':{kind:'iceChallenge'},
  'wayfarer-ice':{kind:'lanternWing'},
+ 'lantern-gallery-fire':{kind:'lanternRaid'},
  'lantern-repair':room(3,'refuge','lantern','bolt'),
  'tobin-reunion':room(3,'refuge','tobin','case'),
  'lantern-ice-berth':{kind:'lanternMine'},

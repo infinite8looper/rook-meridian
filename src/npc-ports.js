@@ -61,6 +61,7 @@ function updateNpcPort(e,dt){
   Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return setNpcBerthRoute(e,port,s);
  }
  s.age=Math.min(s.duration,s.age+dt);
+ if(s.phase==='docked'&&(e.lanternGuide||e.raidPilot))return true;
  if(s.phase==='docked'||s.phase==='launchqueue'){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;

@@ -14,7 +14,7 @@ const writNames=['Writ Seven','Writ Three','Writ Eight','Writ Nine','Writ Four',
 const lanternPilots=['Mair Bell','Lantern Two','Lantern Three','Lantern Four'];
 function clearIcePatrols(fix){
  // System traffic is suspended within the twenty-kilometre mission bubble.
- world=world.filter(e=>e.mission||!['traffic','enemy'].includes(e.kind)||dist(e.pos,fix)>=20000);
+ world=world.filter(e=>e.mission||e.iceBattery!==undefined||!['traffic','enemy'].includes(e.kind)||dist(e.pos,fix)>=20000);
 }
 function buildIceInterception(s){
  const u=s.ice;clearIcePatrols(laneRoutePort('gate:New York').pos);
@@ -72,13 +72,13 @@ function flyIceInterception(e,s,dt){
 function saveIceHelm(u){
  if(!u.checkpoint||mode!=='flight'||p.port||transit)return;
  const target=getE(flight.auto);
- u.helm={role:target?.outlawRole||target?.lanternGuide,port:target?.kind==='station'?target.name:null,mode:flight.autoMode,vel:flight.vel.slice(),
+ u.helm={role:target?.outlawRole||target?.lanternGuide,port:target?.kind==='hole'?'hole:'+target.destination:target?.kind==='station'?target.name:null,mode:flight.autoMode,vel:flight.vel.slice(),
   throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
 }
 function resumeIceHelm(){
- const u=p.mission?.outlaw?.ice,h=u?.helm;
+ const state=p.mission?.outlaw,u=state?.ice||state?.raid,h=u?.helm;
  const home=step()?.refugeRoom==='lantern';
- if(!h||(!home&&outlawStage()!=='hunters')||p.system!=='Magellan')return;
+ if(!h||(!home&&!state.raid&&outlawStage()!=='hunters')||p.system!=='Magellan')return;
  const target=h.role?(home?world.find(e=>e.lanternGuide===h.role&&!e.docked):outlawShip(h.role)):h.port?laneRoutePort(h.port):null;
  if(target)maneuver(h.mode,target);
  Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
@@ -193,6 +193,14 @@ function updateLanternClearance(dt){
  u.homeAge=(u.homeAge||0)+dt;
  const port=laneRoutePort('Mactan Base'),kade=world.find(e=>e.lanternGuide==='kade'&&!e.dead);
  if(!port||!kade)return;
+ if(kade.docked&&u.berthOpen){
+  if(u.kadeDockedAt==null){u.kadeDockedAt=u.homeAge;save()}
+  // One second switches the landing trigger; another 65 expires the berth offer.
+  if(u.homeAge-u.kadeDockedAt>=66){
+   recordLanternDeparture('outside');clearPortRequest();radio=null;AudioDeck.stopVoice();
+   notify('Kade preparing to launch · Lantern collar reserved');progressStage();return;
+  }
+ }
  if(dist(kade.pos,port.pos)<3000){u.signalAt??=u.homeAge;queueFlightOrders(u,'mineLight','mineClear')}
  playFlightOrders(u,wayfarerTalk,iceLineSeconds);
  if(!u.berthOpen&&u.heard.includes('mineClear')){

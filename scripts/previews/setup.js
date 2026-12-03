@@ -63,6 +63,18 @@ async function preparePreview(scene){
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='lanternRaid'){
+  mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
+  p.mission.lanternDeparture={branch:'after'};spawnLocal();enterFlight();
+  const port=raidPort(),b=berthFrame(port);
+  flight.pos=mountToWorld([145,60,225],b.mouth,b.basis,1);
+  for(let i=0;i<3600&&!p.lanternGalleryBurned&&mode==='flight';i++)updateFlight(.05);
+  if(!p.lanternGalleryBurned)throw Error('Directorate lead did not hit the gallery');
+  for(let i=0;i<550&&radio?.flightOrder!=='mineHit';i++)updateFlight(.05);
+  const basis=V.basis(port.yaw,port.pitch,port.roll),fire=mountToWorld([44,2,-123],port.pos,basis,1);
+  flight.pos=mountToWorld([150,44,-288],port.pos,basis,1);
+  pointShip(V.unit(V.sub(fire,flight.pos)));flight.view='cockpit';focusId=port.id;updateEnvironment(0);
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='lanternMine'){
   if(scene.signal){
    mission(3,'refugeRoom','lantern');

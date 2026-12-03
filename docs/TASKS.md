@@ -36,7 +36,8 @@
 - [x] Compare the Beckford ultimatum, cruiser formations, second hull hit, station breakup and pursuit to the Wayfarer gate with the footage and flight orders. Verify the final camera after reload and Kade’s crossing before the player.
 - [x] Survey both Wayfarer ports, six portals, eleven physical trade rings and the ice fields. Verify docking and launch at the working ice mine.
 - [x] Restore the four warrant pairs, both cutter pairs, the physical hail and assistance ranges, the wing separation timers, and survivor accounting on the return to Lantern Anchor.
-- [ ] Restore the Lantern raid branches for pilots landing before Kade, after she docks, or still outside 65 seconds later. Compare the launch order, relief wings, exit-hole assignments, warnings and timers with the original flight.
+- [x] Restore and fly all three Lantern departure branches, the timed interceptor launches, vulnerable comms gallery, three armed platforms and separate exit holes.
+- [ ] Compare the Greyhaven approach, Kade’s two remote transmissions, the landing and equipment-counter reunion, the faction changes and rank-gated dispatch with the original orders and footage.
 - [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
