@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Resumed at Tobin’s shop
+
+The wireframe Pages release completed. All 218 media files and the live bundle matched the published hashes. The Greyhaven convoy was merged with the documentation bot’s updates and pushed to both branches at `e11c8dc`. Check [its deployment](https://github.com/infinite8looper/rook-meridian/actions/runs/47207967744) for the new Greyhaven still and the freshly recorded Frostline movie.
+
+Chapter seven now has a recorded reoffer after refitting, Kade’s surveyed formation flight, the two concealed examiners and a ceasefire timed to the last word of the warrant. The surviving examiner cloaks and withdraws for five seconds. Cobalt Crossing opens after Senet and Kade finish speaking. The camera can follow the departure and the reveal or yield to the cockpit. Mid-call and mid-withdrawal reloads, both casualty orders and older saves have regression coverage. The next comparison is the flight to Cobalt Crossing and its incoming wing. See the [chapter seven flight review](TASKS.md#chapter-seven-flight-review).
+
 ## December 3 · Afternoon suspend checkpoint
 
 Jeremy requested a pause. The tested Greyhaven convoy is committed at `e3f0d95` on `expansion/beams-and-discoveries`. All 626 tests passed, the static build passed, and Chrome flew the landing with and without Pike. The fresh Greyhaven documentation screenshot shows Quill’s transport and a surviving escort through the cockpit window. Local verification servers are closed.

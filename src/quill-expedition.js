@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='greyRun'&&p.greyhavenSurvey&&p.greyhavenHorizon&&m.krellRevision>=3)m.expeditionState.examinerFlight={calls:[],heard:[]};
   if(leg==='defectors'&&m.wickPassage){
    m.expeditionState.wickReturn={calls:m.wickRelayCalls||[],heard:[]};delete m.wickRelayCalls;
   }
@@ -385,6 +386,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.examinerFlight&&mode==='flight')s.examinerFlight.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.wickAssault?.formation&&mode==='flight')s.wickAssault.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
@@ -394,6 +396,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='greyRun'&&p.mission.expeditionState?.examinerFlight?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
@@ -738,6 +741,9 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.greyhavenExaminer&&s.phase==='agents'&&!s.withdraw){
+  krellCloakExit('agent');selectExpedition();
+ }
  if(role==='flag'){effect3D('detonation',e.pos,140);log('IDS Margravine destroyed at the Greyhaven hole.')}
  if(e.id===objectiveId||e.id===focusId)selectExpedition();save();return true;
 }

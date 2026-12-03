@@ -22377,6 +22377,23 @@
     }
   },
   {
+    "key": "Kade\nWhile you were out, Tobin moved both ships to the freight lift. Mara’s sitting on the cases. Shall I tell her you’re flying with us?",
+    "line": "While you were out, Tobin moved both ships to the freight lift. Mara’s sitting on the cases. Shall I tell her you’re flying with us?",
+    "speaker": "Kade",
+    "text": "While you were out, Tobin moved both ships to the freight lift. Mara’s sitting on the cases. Shall I tell her you’re flying with us?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Elias Rook\nWhat about you, Tobin? Your name is six feet high above the door. They’ll be back.",
     "line": "What about you, Tobin? Your name is six feet high above the door. They’ll be back.",
     "speaker": "Elias Rook",
@@ -22515,6 +22532,24 @@
     }
   },
   {
+    "key": "Elias Rook\nLook above the sign, Mara. The skylight is open. When he shuts the shop in a hurry, that’s how he gets out.",
+    "line": "Look above the sign, Mara. The skylight is open. When he shuts the shop in a hurry, that’s how he gets out.",
+    "speaker": "Elias Rook",
+    "text": "Look above the sign, Mara. The skylight is open. When he shuts the shop in a hurry, that’s how he gets out.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Kade\nIf he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.",
     "line": "If he came with us, every scanner chasing that stone would be chasing him too. Quill, give us the first leg.",
     "speaker": "Kade",
@@ -22564,6 +22599,23 @@
     }
   },
   {
+    "key": "Kade\nTwo wakes ahead of me. Nothing on the scope. Hold here with the transports, Elias.",
+    "line": "Two wakes ahead of me. Nothing on the scope. Hold here with the transports, Elias.",
+    "speaker": "Kade",
+    "text": "Two wakes ahead of me. Nothing on the scope. Hold here with the transports, Elias.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Elias Rook\nYou had your answer at the shop. Take your nose off that transport.",
     "line": "You had your answer at the shop. Take your nose off that transport.",
     "speaker": "Elias Rook",
@@ -22582,6 +22634,22 @@
     }
   },
   {
+    "key": "Directorate examiner\nLong Measure, cut your thrust. I have your drive signature and the name on your registry. This is your last warning.",
+    "line": "Long Measure, cut your thrust. I have your drive signature and the name on your registry. This is your last warning.",
+    "speaker": "Directorate examiner",
+    "text": "Long Measure, cut your thrust. I have your drive signature and the name on your registry. This is your last warning.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
     "key": "Directorate examiner\nI know your ship now, Mister Rook. My colleagues will see you at the gate.",
     "line": "I know your ship now, Mister Rook. My colleagues will see you at the gate.",
     "speaker": "Directorate examiner",
@@ -22595,6 +22663,41 @@
       "id": "Directorate examiner",
       "slot": 354727083,
       "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Mara Senet\nHis wake is still in front of my bow. I can see where the ship ought to be.",
+    "line": "His wake is still in front of my bow. I can see where the ship ought to be.",
+    "speaker": "Mara Senet",
+    "text": "His wake is still in front of my bow. I can see where the ship ought to be.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nLet him go, Mara. Cobalt Crossing is the first light to port. Take the lane, Elias. We’ll come in behind you.",
+    "line": "Let him go, Mara. Cobalt Crossing is the first light to port. Take the lane, Elias. We’ll come in behind you.",
+    "speaker": "Kade",
+    "text": "Let him go, Mara. Cobalt Crossing is the first light to port. Take the lane, Elias. We’ll come in behind you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

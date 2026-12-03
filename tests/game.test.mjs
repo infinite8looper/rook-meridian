@@ -404,6 +404,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<180&&step()===stage;i++){
     const s=expeditionState(),goal=krellObjective();if(!goal)throw Error('No objective in '+s.leg+'/'+s.phase);
     if(krellLane()){exitKrellLane(krellLane());continue}
+    if(s.examinerFlight&&['start','challenge'].includes(s.phase))for(const craft of expeditionShips())moveKrellShip(craft,1);
     flight.pos=V.add(goal.pos,[0,70,0]);
     for(const role of ['quill','senet']){
      const ship=expeditionShip(role);if(ship)ship.pos=s.phase==='rearguard'?s.exitFix.slice():V.add(flight.pos,[75,0,0]);
@@ -2970,6 +2971,46 @@ test('Greyhaven has forty-five physical relays, an industrial planet, six clear 
  "dist(two.pos,[8261,0,55178])===0&&dist(six.pos,[-41998,0,33653])===0","rebound!==two&&dist(two.pos,rebound.pos)===0"])assert.ok(run(expr),expr);
 });
 
+test('Kade finds both cloaked examiners and waits for the warrant and the survivor’s five-second escape',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ function depart(){
+  p=newPilot('classic');Object.assign(p,{chapter:6,greyhavenSurvey:1,system:'Leeds',port:null});
+  p.mission={source:'story',index:6,step:1,n:0,system:'Leeds',krellRevision:3};flight=newFlight();radio=null;spawnLocal();enterFlight();
+  flight.pos=berthFrame(laneRoutePort('Leeds')).exit.slice();
+ }
+ function tick(){for(const craft of expeditionShips())moveKrellShip(craft,.1);updateKrellFlight(.1);updateRadio(.1)}
+ function until(check,max=1200){for(let n=0;n<max&&!check();n++)tick();if(!check())throw Error('Stalled '+expeditionState().phase+' / '+expeditionState().examinerFlight.calls)}
+ for(const first of ['agent0','agent1']){
+  depart();const s=expeditionState(),wing=expeditionShip('agent0'),lead=expeditionShip('kade'),initial=lead.pos.slice();
+  if(sensorVisible(wing)||isHostile(wing)||dist(wing.pos,[14297,100,31190])>.01)throw Error('Intercept revealed on launch');
+  const travel=dist(initial,wing.pos);for(let n=0;n<150;n++)tick();
+  if(Math.abs(dist(lead.pos,initial)-345)>1||travel<4000||getE(flight.auto)!==lead)throw Error('Greyhaven departure speed or formation');
+  save();startPilot('classic');if(getE(flight.auto)!==expeditionShip('kade'))throw Error('Lost Kade’s formation');
+  until(()=>expeditionState().phase==='challenge');
+  const agent=expeditionShip(first);if(dist(expeditionShip('kade').pos,expeditionShip('agent0').pos)>350)throw Error('Early reveal');
+  until(()=>radio?.flightOrder==='warrant');hurt(agent,1e5);
+  if(agent.dead||isHostile(agent)||!sensorVisible(agent)||krellLane()||!examinerCameraActive())throw Error('The challenge is still on air');
+  if(first==='agent1'){leaveFlightBroadcast();if(examinerCameraActive()||!flight.broadcastReturn)throw Error('Camera release')}
+  save();startPilot('classic');until(()=>expeditionState().phase==='agents');
+  if(examinerCameraActive()||flight.autoMode==='formation'||!isHostile(expeditionShip(first)))throw Error('Combat clearance');
+  hurt(expeditionShip(first),1e5);let survivor=expeditionHostiles()[0];
+  hurt(survivor,1e5);if(survivor.dead||isHostile(survivor))throw Error('Missed the immediate withdrawal');
+  if(first==='agent1'){
+   until(()=>radio?.flightOrder==='wake');hurt(expeditionShip('quill'),1e5);
+   if(expeditionHostiles().length!==2||expeditionState().withdraw||expeditionState().examinerFlight.heard.includes('run'))throw Error('Bad convoy recovery');
+   hurt(expeditionShip(first),1e5);
+  }
+  for(let n=0;n<24;n++)tick();save();startPilot('classic');survivor=expeditionHostiles()[0];
+  if(!survivor||sensorVisible(survivor)||isHostile(survivor))throw Error('Retreat was lost on reload');
+  for(let n=0;n<23;n++)tick();if(!expeditionHostiles().length)throw Error('Left before five seconds');
+  until(()=>!expeditionHostiles().length,8);if(krellLane())throw Error('Clearance preceded Kade');
+  until(()=>expeditionState().phase==='firstLane');
+  const heard=expeditionState().examinerFlight.heard.join(',');
+  if(heard!=='launch,roof,trace,stokes,signal,agents,refuse,warrant,run,wake,laneClear'||!krellLane()||p.kills!==1)throw Error(heard);
+ }`);
+});
+
 test('the Greyhaven departure is reachable with two scientists in an older flight slot and above the new globe',()=>{
  const run=game(true);run(`for(const previous of [true,false]){
   p=newPilot('classic');Object.assign(p,{chapter:6,greyhavenSurvey:1,system:'Leeds',port:null});
@@ -3824,7 +3865,8 @@ test('Krell keeps a deferred berth open and remembers the three homecoming visit
  p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:6,rank:12});spawnLocal();stationPage('concourse');
  showKrellRoom();krellRoomAction('next');krellRoomAction('next');krellRoomAction('later');stationPage('outfit')`);
  assert.equal(run('lastPortTab'),'outfit');assert.equal(run('p.mission'),null);
- run("startPilot('classic');stationPage('krell');krellRoomAction('sign');krellRoomAction('next');krellRoomAction('call')");
+ run("startPilot('classic');stationPage('krell')");assert.match(run('ui.innerHTML'),/freight lift/);
+ run("krellRoomAction('later');stationPage('krell');krellRoomAction('sign');krellRoomAction('next');krellRoomAction('call')");
  assert.equal(run('p.tobinPromise'),'call');
  run(`p.chapter=7;p.metHasumi=true;p.krellQuestion='debt';p.krellWire='ink';p.mission=null;stationPage('bar');showKrellRoom(true);krellRoomAction('next');save();startPilot('classic');showKrellRoom(true)`);
  assert.match(run('ui.innerHTML'),/brought a cup/);

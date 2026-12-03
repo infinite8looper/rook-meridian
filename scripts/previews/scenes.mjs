@@ -92,6 +92,7 @@ export const scenes={
  'bellwether-pressure-lock':{kind:'approach',port:'Bellwether Mine',progress:.48},
  'bellwether-freight-launch':{kind:'bellBerth',freighter:true},
  'quill-convoy-rendezvous':{kind:'bellConvoy'},
+ 'greyhaven-examiners':{kind:'examinerReveal'},
  'quill-greyhaven-release':{kind:'bellReturn'},
  'quill-gunboat-ambush':{kind:'bellConvoy',ambush:true},
  'bellwether-watch-landing':{kind:'bellBerth'},

@@ -689,6 +689,10 @@ The Wager’s ship dealer sells the **Mainspring** that Hollis flies, a two-engi
 
 ### Krell’s Refuge
 
+Kade leads the science transports out of Greyhaven. Stay on her wing and watch the empty space ahead as two examiners drop their cloaks. Their warrant plays over the radio before weapons go live. When one breaks contact, Senet can still see his wake. Kade gives you the Cobalt Crossing lane after he slips away.
+
+![Two Directorate examiners revealing themselves ahead of Kade’s flight over Greyhaven](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-examiners.webp)
+
 Kade asks Rook to take the other wing as Quill and Senet leave Greyhaven in separate ships. You can finish business at the port before accepting. Tobin stays behind. Choose what to ask him to do with the shop key, and listen for his answer when the Sunday tug crews arrive at the blockaded gate.
 
 The escape crosses five systems. Take the construction lane through the Cedar ice shelf, hold the gunboats with Tobin while the transports get clear, then follow Quill to **Juniper Hollow**. The relay operator remembers the last message he sent his father. Choose whose evidence she should put on the wire to reach Krell.

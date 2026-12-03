@@ -443,6 +443,13 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='examinerReveal'){
+  mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
+  spawnLocal();enterFlight();flight.pos=berthFrame(laneRoutePort('Leeds')).exit.slice();
+  const state=expeditionState();
+  for(let i=0;i<1500&&radio?.flightOrder!=='agents';i++)updateFlight(.05);
+  if(!examinerCameraActive()||state.phase!=='challenge'||radio?.flightOrder!=='agents'||expeditionShip('agent0').cloak>.01)throw Error('Greyhaven examiners missed the reveal');
+  paint=()=>{renderWorld(flightCamera(0),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='bellReturn'){
   mission(5,'bellFlight','inbound');p.mission.wagerRevision=4;p.mission.bellTether=true;p.greyhavenSurvey=1;
   spawnLocal();enterFlight();

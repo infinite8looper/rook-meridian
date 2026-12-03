@@ -73,6 +73,7 @@ function flightBroadcastName(){
  if(kesselCameraActive())return expeditionLeg()==='kesselYard'?'Amber Rest · fitting slips':'Night Ferry · cloak recovery';
  if(archCameraActive())return 'Serpent flight · gallery approach';
  if(heronCameraActive())return 'Quiet Landing · cradle release';
+ if(examinerCameraActive())return 'Greyhaven departure · Kade’s flight';
  if(shearCameraActive())return 'Shear flight · Sundial broadside';
  if(vollCameraActive())return 'Greyhaven approach · Voll’s torpedo run';
  if(returnCameraActive())return 'Copper Reach · naval identification';
@@ -100,6 +101,7 @@ function leaveFlightBroadcast(){
   const outbound=wagerDepartureCameraActive();p.mission.wagerRace.manualCamera=true;
   if(outbound&&getE(flight.auto)?.wagerGrid)manualFlight();
  }
+ else if(examinerCameraActive())p.mission.expeditionState.examinerFlight.manualCamera=true;
  else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
@@ -133,6 +135,7 @@ function flightCamera(dt){
  if(kesselCameraActive())return kesselCamera(chase);
  if(archCameraActive())return archCamera(chase);
  if(heronCameraActive())return heronCamera(chase);
+ if(examinerCameraActive())return examinerCamera(chase);
  if(shearCameraActive())return shearCamera(chase);
  if(vollCameraActive())return vollCamera(chase);
  if(isarBroadcast())return isarExteriorCamera(chase);
