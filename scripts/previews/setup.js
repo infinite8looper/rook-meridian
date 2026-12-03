@@ -443,6 +443,22 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='cobaltRelay'){
+  mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
+  p.mission.expeditionState={leg:'greyRun',phase:'firstLane',age:0,route:0,section:0,ships:{},lost:['agent0','agent1'],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};
+  spawnLocal();enterFlight();flight.pos=[13854,-49,32149];
+  const entry=krellLane(),terminal=gridRing([krellLanes.greyRun[1],0]);
+  maneuver('dock',entry);let arriving;
+  for(let i=0;i<2600&&!arriving;i++){
+   updateFlight(.05);const fighter=expeditionShip('exchange0');
+   if(fighter?.npcLane&&dist(fighter.pos,terminal.pos)<94)arriving=fighter;
+  }
+  if(!arriving)throw Error('Gate-line fighter missed the ore exchange relay');
+  const along=arriving.npcLane.axis,side=V.unit(V.cross([0,1,0],along));
+  const group=V.mix(terminal.pos,arriving.pos,.5);
+  flight.pos=V.add(group,V.add(V.mul(side,103),V.add(V.mul(along,87),[0,36,0])));
+  pointShip(V.unit(V.sub(group,flight.pos)));flight.view='cockpit';focusId=arriving.id;
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='examinerReveal'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   spawnLocal();enterFlight();flight.pos=berthFrame(laneRoutePort('Leeds')).exit.slice();

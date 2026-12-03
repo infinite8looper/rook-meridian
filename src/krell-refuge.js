@@ -23,6 +23,19 @@ const krellTalk={
  run:['Directorate examiner','I know your ship now, Mister Rook. My colleagues will see you at the gate.'],
  wake:['Mara Senet','His wake is still in front of my bow. I can see where the ship ought to be.'],
  laneClear:['Kade','Let him go, Mara. Cobalt Crossing is the first light to port. Take the lane, Elias. We’ll come in behind you.'],
+ cobaltLedger:['Rowan Quill','The exchange keeps a ledger of every ship that takes this lane. My last entry must be twenty years old.'],
+ cobaltName:['Kade','What name did you give them then, Rowan? They may be listening for it today.'],
+ cobaltStamp:['Mara Senet','His own. I have the freight receipt here. One crate of glass, declared value twelve crowns.'],
+ cobaltGlass:['Kade','Keep that receipt, Mara. A ship hauling glass has every reason to ask for a quiet crossing.'],
+ cobaltWindow:['Kade','The exchange is the row of white windows past the last hoop. Make room for both transports when you come out.'],
+ cobaltDemand:['Directorate examiner','Cobalt traffic, close the outbound relay. We have a warrant for two transports on the planetary line.'],
+ cobaltWatch:['Lane control','Cobalt watch to gate traffic. You’re coming through my inbound relay four abreast. Break formation before the tipple.'],
+ cobaltCover:['Kade','Put the freight arm between the transports and that lead fighter. I’ll come across the windows with you.'],
+ cobaltBerths:['Lane control','Both loading berths are occupied. I have twenty people on the arm. Keep your fire outside the yellow lights.'],
+ cobaltOne:['Kade','One down by the loading arm. Watch the other three. They’re still turning in.'],
+ cobaltCrew:['Lane control','The arm crew are inside. I’ve shut the freight doors. You have room to turn now.'],
+ cobaltGone:['Rowan Quill','I can count two wrecks. The other two just took their lights away. They’ll be telling the gate we’re coming.'],
+ cobaltExit:['Lane control','Cobalt watch to the Long Measure. Gate line is yours. I’ll enter that crate of glass in the ledger when you’re clear.'],
  stokesCall:['Kade','Four more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.'],
  cloaked:['Mara Senet','I watched two ships disappear against a lit window. I could still see the people inside the window. Tell me you saw that too.'],
  gate:['Kade','I saw it. Second lane ahead. Rook and I will keep the gate clear until you’re through.'],
@@ -258,7 +271,8 @@ function buildKrellFlight(){
     krellActor('agent'+i,'Directorate examiner '+(i+1),15,pos,[0,0,0],138,true,{greyhavenExaminer:true,cloak:phase==='start'?1:0,yaw:wing.yaw,passSlot:i,krellLeaving:!!s.withdraw});
    }
   }else if(['agents','challenge'].includes(phase))krellWing('agent',2,at);
-  if(phase==='pit')krellWing('exchange',4,at);
+  if(s.exchangeFlight?.spawned&&['firstLane','pit'].includes(phase))buildCobaltWing(s.exchangeFlight);
+  else if(phase==='pit'&&!s.exchangeFlight)krellWing('exchange',4,at);
   if(['blockade','open'].includes(phase)){
    krellHeavy('cruiser','IDS Registry',V.add(at,[50,65,170]),'cruiser');krellWing('gateWing',6,at);
    if(s.relief)krellTugs(V.add(at,[25,80,-280]));
@@ -296,6 +310,7 @@ function krellObjective(){
    return expeditionMark('Greyhaven departure beacon',clear?fix:mountToWorld([1700,240,1650],frame.exit,frame.basis,1));
   }
   if(phase==='firstLane'||phase==='secondLane')return krellLane();
+  if(phase==='pit'&&s.exchangeFlight&&(!s.exchangeFlight.engaged||s.exchangeFlight.escapeAge!=null))return laneRoutePort('Stokes Mining Station');
   return expeditionShip('cruiser')||expeditionHostiles().find(e=>!e.krellLeaving)||expeditionShip('kade');
  }
  if(leg==='iceRun'){
@@ -329,7 +344,10 @@ function exitKrellLane(e){
  if(s.leg==='iceRun'&&s.phase==='divert'){interruptKrellLane(e);return true}
  s.section++;if(krellLane()){selectExpedition();save();return true}
  if(s.leg==='greyRun'){
-  if(s.phase==='firstLane'){queueExpedition('stokesCall');krellPhase('pit',getE(e.mate).pos)}
+  if(s.phase==='firstLane'){
+   if(!s.exchangeFlight)queueExpedition('stokesCall');
+   krellPhase('pit',getE(e.mate).pos);
+  }
   else{queueExpedition('cruiser');krellPhase('blockade',V.add(krellPortal().pos,[80,180,-380]))}
  }else if(s.leg==='iceRun'){queueExpedition('ready','quiet');krellPhase('approach')}
  else if(s.leg==='coastLane'){finishExpeditionLeg()}
@@ -416,11 +434,81 @@ function moveExaminerFlight(e,s,dt){
  return false;
 }
 const examinerClipSeconds={launch:5.76,roof:7.12,trace:6.72,stokes:9.28,signal:5.12,agents:7.44,refuse:3.68,warrant:8.56,run:4.8,wake:5.12,laneClear:5.76};
+function buildCobaltWing(run){
+ const formation=surveyFormation([37779,-275,-29685],[-.032600,.003300,.999200,.023100],(x,y,z)=>[x,y,z]);
+ const offsets=[[0,0,0],[-45,0,14],[45,0,14],[0,0,55]];
+ for(const [i,offset] of offsets.entries()){
+  krellActor('exchange'+i,'Directorate interceptor '+(i+1),15,formation.position(offset),[0,0,0],138,true,
+   {cobaltInterceptor:true,yaw:formation.yaw,pitch:formation.pitch,passSlot:i,krellLeaving:run.escapeAge!=null});
+ }
+}
+function updateCobaltFlight(s,dt){
+ const run=s.exchangeFlight,station=laneRoutePort('Stokes Mining Station');
+ if(run.riding&&!run.spawned&&dist(flight.pos,station.pos)<=10000){
+  run.spawned=true;buildCobaltWing(run);save();
+ }
+ if(run.escapeAge!=null)run.escapeAge+=dt;
+ if(run.arrived&&!run.engaged&&run.heard.includes('cobaltCover')){
+  run.engaged=true;selectExpedition();save();
+ }
+ if(s.phase==='pit'&&run.escapeAge>=5&&run.heard.includes('gate')&&!expeditionHostiles().some(e=>e.cobaltInterceptor)){
+  krellPhase('secondLane');return;
+ }
+ playFlightOrders(run,krellTalk,cobaltClipSeconds);
+}
+function repairKrellConvoy(){
+ for(const role of ['kade','senet','quill','tobin','shear0']){
+  const ship=expeditionShip(role);if(ship)ship.health=Math.min(ship.maxHealth,ship.health+.75*ship.maxHealth);
+ }
+}
+function cobaltLoss(s){
+ const run=s.exchangeFlight;if(!run||run.escapeAge!=null)return;
+ if(++run.losses===1){queueFlightOrders(run,'cobaltOne','cobaltCrew');return}
+ run.escapeAge=0;repairKrellConvoy();
+ // Rapid kills can overtake the radio. A tactical call that has not yet
+ // started should not report three fighters turning after both survivors flee.
+ const outdated=['cobaltCover','stokesCall','cobaltOne'];
+ run.calls=run.calls.filter(key=>!outdated.includes(key)||radio?.orderBook===run&&radio.flightOrder===key);
+ for(const e of expeditionHostiles().filter(a=>a.cobaltInterceptor)){
+  delete e.npcLane;
+  e.krellLeaving=true;
+ }
+ queueFlightOrders(run,'cloaked','cobaltGone','cobaltExit','gate');
+ selectExpedition();
+}
+function moveCobaltInterceptor(e,s,dt){
+ const run=s.exchangeFlight,role=e.expeditionRole;
+ if(run.escapeAge!=null){
+  e.cloak=clamp(run.escapeAge/2,0,1);steerPatrol(e,[0,0,0],215,dt);
+  if(run.escapeAge>=5){krellDepartShip(e);selectExpedition();save()}return true;
+ }
+ const joined=run.passage[role];
+ if(joined==='clear'){
+  const victim=expeditionVictim(e)||flight;
+  if(dist(e.pos,victim.pos)>900){steerPatrol(e,victim.pos,390,dt);return true}
+  return false;
+ }
+ const entry=gridRing([krellLanes.greyRun[1],1]),exit=gridRing([krellLanes.greyRun[1],0]);
+ if(joined==='lane'&&e.npcLane)updateNpcLane(e,dt);
+ else if(!joined&&dist(e.pos,entry.pos)>65){steerPatrol(e,entry.pos,390,dt);return true}
+ else if(!joined&&startNpcLane(e,entry,exit)){run.passage[role]='lane';return true}
+ if(e.npcLane)return true;
+ run.passage[role]='approach';
+ // If a relay was disrupted, finish the approach under engine power.
+ if(dist(e.pos,exit.pos)>160){steerPatrol(e,exit.pos,390,dt);return true}
+ run.passage[role]='clear';
+ if(!run.arrived){
+  run.arrived=true;queueFlightOrders(run,'cobaltDemand','cobaltWatch','cobaltCover','stokesCall','cobaltBerths');selectExpedition();
+ }
+ save();return true;
+}
+const cobaltClipSeconds={cobaltLedger:7.12,cobaltName:3.6,cobaltStamp:7.44,cobaltGlass:4.72,cobaltWindow:5.76,cobaltDemand:7.36,cobaltWatch:5.68,cobaltCover:5.2,cobaltBerths:6.48,cobaltOne:3.52,cobaltCrew:4.72,cobaltGone:7.04,cobaltExit:5.2,cloaked:8.4,gate:4.64,stokesCall:6.08};
 function updateKrellFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();
  const phase=s.phase,leg=s.leg;
  if(leg==='greyRun'){
   if(s.examinerFlight&&['start','challenge','agents'].includes(phase)){updateExaminerFlight(s);return}
+  if(s.exchangeFlight&&['firstLane','pit'].includes(phase)){updateCobaltFlight(s,dt);return}
   if(phase==='start'){
    queueExpedition('launch','trace','stokes');const beacon=krellObjective();if(krellArrived(beacon.pos,480)){queueExpedition('agents','refuse');krellPhase('challenge',V.add(beacon.pos,[0,100,-360]))}
   }else if(phase==='challenge'&&s.age>12)krellPhase('agents');
@@ -513,6 +601,12 @@ function krellCasualty(e){
  world=world.filter(a=>!a.expeditionRole);bolts=[];transit=null;delete s.transit;s.ships={};
  // Reinstate only the current encounter, keeping earlier cleared and escaped waves retired.
  const prefixes=({agents:['agent'],pit:['exchange'],blockade:['gateWing','cruiser'],rearguard:['rearGun'],fleet:['outerWing','patrolGun','sundial','cruiser']})[s.phase]||[];
+ if(s.exchangeFlight&&s.phase==='pit'){
+  const run=s.exchangeFlight;
+  run.calls=[];run.heard=run.heard.filter(key=>['cobaltLedger','cobaltName','cobaltStamp','cobaltGlass','cobaltWindow'].includes(key));
+  run.passage={};run.losses=0;run.arrived=false;run.engaged=false;delete run.escapeAge;
+  if(radio?.orderBook===run){AudioDeck.stopVoice();radio=null}
+ }
  if(s.examinerFlight&&s.phase==='agents'&&s.withdraw){
   // A convoy loss restarts this engagement with two examiners on station.
   const run=s.examinerFlight,postBattle=['run','wake','laneClear'];
@@ -530,6 +624,10 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.exchangeFlight&&s.phase==='pit'){
+  if(s.exchangeFlight.escapeAge!=null)return ['Hold at Cobalt Crossing.','Wait for the exchange watch to clear the gate line.'];
+  if(!s.exchangeFlight.engaged)return ['Protect the transports at Cobalt Crossing.','Watch the inbound gate relay.'];
+ }
  if(s.examinerFlight&&leg==='greyRun'){
   if(s.phase==='start')return ['Fly on Kade’s wing.','Follow the scientists out of Greyhaven.'];
   if(s.phase==='agents'&&s.withdraw)return ['Hold with Kade.','The surviving examiner has broken contact.'];

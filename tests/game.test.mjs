@@ -3011,6 +3011,34 @@ test('Kade finds both cloaked examiners and waits for the warrant and the surviv
  }`);
 });
 
+test('Cobalt watch tracks four inbound fighters through the reverse relay, a mid-ride reload and the two-loss withdrawal',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:6,system:'Leeds',greyhavenSurvey:1,port:null});
+ p.mission={source:'story',index:6,n:0,system:'Leeds',step:1,krellRevision:3,expeditionState:{leg:'greyRun',phase:'firstLane',age:0,section:0,route:0,ships:{},lost:['agent0','agent1'],heard:[],examinerFlight:{calls:[],heard:[],launched:true}}};
+ flight=newFlight();spawnLocal();enterFlight();let st=expeditionState(),entry=krellLane(),station=laneRoutePort('Stokes Mining Station');
+ flight.pos=V.add(entry.pos,[0,0,55]);transitStart(entry);
+ const tick=()=>{if(transit)updateTransit(.05);for(const e of expeditionShips())moveExpedition(e,.05);updateKrellFlight(.05);updateRadio(.05)};
+ function until(check,n=3200){for(let i=0;i<n&&!check();i++)tick();if(!check())throw Error('Cobalt flight stalled '+expeditionState().phase+' '+JSON.stringify(expeditionState().exchangeFlight))}
+ let last=dist(flight.pos,station.pos);while(!st.exchangeFlight.spawned&&transit){last=dist(flight.pos,station.pos);tick()}
+ if(!transit||last<=10000||dist(flight.pos,station.pos)>10000||expeditionHostiles().length!==4)throw Error('Cobalt approach at '+last);
+ const exact=[37779,-275,-29685];if(dist(expeditionShip('exchange0').pos,exact)>.01)throw Error('Wrong entrance');
+ until(()=>expeditionShip('exchange0').npcLane);const inbound=expeditionShip('exchange0').npcLane;
+ if(getE(inbound.entry).gridIndex!==1||getE(inbound.exit).gridIndex!==0)throw Error('Wrong relay direction');
+ save();startPilot('classic');st=expeditionState();station=laneRoutePort('Stokes Mining Station');
+ if(!expeditionShip('exchange0').npcLane||!st.exchangeFlight.spawned)throw Error('Lost inbound fighter');
+ until(()=>st.phase==='pit'&&Object.values(st.exchangeFlight.passage).filter(v=>v==='clear').length===4);
+ until(()=>st.exchangeFlight.engaged);hurt(expeditionShip('exchange2'),1e5);
+ until(()=>st.exchangeFlight.heard.includes('cobaltCrew'));const transport=expeditionShip('quill');transport.health=.1*transport.maxHealth;
+  hurt(expeditionShip('exchange0'),1e5);if(Math.abs(transport.health-.85*transport.maxHealth)>.01)throw Error('Missing convoy repairs');
+ for(const e of expeditionHostiles()){hurt(e,1e5);if(e.dead||isHostile(e))throw Error('Fleeing fighter still vulnerable')}
+ for(let i=0;i<67;i++)tick();save();startPilot('classic');st=expeditionState();
+ if(expeditionHostiles().length!==2||expeditionHostiles().some(e=>!e.krellLeaving)||krellLane())throw Error('Bad withdrawal reload');
+ until(()=>!expeditionHostiles().length,45);until(()=>st.phase==='secondLane');
+ if(st.exchangeFlight.heard.at(-1)!=='gate'||st.exchangeFlight.losses!==2||p.kills!==2||krellLane().gridIndex!==0)throw Error('Gate clearance');
+ `);
+});
+
 test('the Greyhaven departure is reachable with two scientists in an older flight slot and above the new globe',()=>{
  const run=game(true);run(`for(const previous of [true,false]){
   p=newPilot('classic');Object.assign(p,{chapter:6,greyhavenSurvey:1,system:'Leeds',port:null});

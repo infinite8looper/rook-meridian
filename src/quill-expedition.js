@@ -595,6 +595,10 @@ function holdExpedition(e){
 function boardExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return;
  const s=expeditionState();
+ if(s.examinerFlight&&s.phase==='firstLane'){
+  const run=s.exchangeFlight??={calls:[],heard:[],losses:0,passage:{}};
+  run.riding=true;queueFlightOrders(run,'cobaltLedger','cobaltName','cobaltStamp','cobaltGlass','cobaltWindow');
+ }
  if(s.glassContact)s.glassContact.riding=true;
  if(s.departure){
   if(s.route===0)queueFlightOrders(s.departure,p.vossQuestion==='paper'?'radioPaper':'radioPilot','border','borderReply');
@@ -661,6 +665,7 @@ function moveExpedition(e,dt){
  if(e.digInterdictor&&s.phase==='reveal'){
   e.cloak=clamp(1-(s.age-2)/1.7,0,1);return true;
  }
+ if(e.cobaltInterceptor&&moveCobaltInterceptor(e,s,dt))return true;
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
@@ -741,8 +746,9 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.cobaltInterceptor)cobaltLoss(s);
  if(e.greyhavenExaminer&&s.phase==='agents'&&!s.withdraw){
-  krellCloakExit('agent');selectExpedition();
+  repairKrellConvoy();krellCloakExit('agent');selectExpedition();
  }
  if(role==='flag'){effect3D('detonation',e.pos,140);log('IDS Margravine destroyed at the Greyhaven hole.')}
  if(e.id===objectiveId||e.id===focusId)selectExpedition();save();return true;

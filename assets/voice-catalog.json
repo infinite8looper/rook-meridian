@@ -22701,6 +22701,221 @@
     }
   },
   {
+    "key": "Rowan Quill\nThe exchange keeps a ledger of every ship that takes this lane. My last entry must be twenty years old.",
+    "line": "The exchange keeps a ledger of every ship that takes this lane. My last entry must be twenty years old.",
+    "speaker": "Rowan Quill",
+    "text": "The exchange keeps a ledger of every ship that takes this lane. My last entry must be twenty years old.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nWhat name did you give them then, Rowan? They may be listening for it today.",
+    "line": "What name did you give them then, Rowan? They may be listening for it today.",
+    "speaker": "Kade",
+    "text": "What name did you give them then, Rowan? They may be listening for it today.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nHis own. I have the freight receipt here. One crate of glass, declared value twelve crowns.",
+    "line": "His own. I have the freight receipt here. One crate of glass, declared value twelve crowns.",
+    "speaker": "Mara Senet",
+    "text": "His own. I have the freight receipt here. One crate of glass, declared value twelve crowns.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nKeep that receipt, Mara. A ship hauling glass has every reason to ask for a quiet crossing.",
+    "line": "Keep that receipt, Mara. A ship hauling glass has every reason to ask for a quiet crossing.",
+    "speaker": "Kade",
+    "text": "Keep that receipt, Mara. A ship hauling glass has every reason to ask for a quiet crossing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe exchange is the row of white windows past the last hoop. Make room for both transports when you come out.",
+    "line": "The exchange is the row of white windows past the last hoop. Make room for both transports when you come out.",
+    "speaker": "Kade",
+    "text": "The exchange is the row of white windows past the last hoop. Make room for both transports when you come out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Directorate examiner\nCobalt traffic, close the outbound relay. We have a warrant for two transports on the planetary line.",
+    "line": "Cobalt traffic, close the outbound relay. We have a warrant for two transports on the planetary line.",
+    "speaker": "Directorate examiner",
+    "text": "Cobalt traffic, close the outbound relay. We have a warrant for two transports on the planetary line.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Lane control\nCobalt watch to gate traffic. You’re coming through my inbound relay four abreast. Break formation before the tipple.",
+    "line": "Cobalt watch to gate traffic. You’re coming through my inbound relay four abreast. Break formation before the tipple.",
+    "speaker": "Lane control",
+    "text": "Cobalt watch to gate traffic. You’re coming through my inbound relay four abreast. Break formation before the tipple.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nPut the freight arm between the transports and that lead fighter. I’ll come across the windows with you.",
+    "line": "Put the freight arm between the transports and that lead fighter. I’ll come across the windows with you.",
+    "speaker": "Kade",
+    "text": "Put the freight arm between the transports and that lead fighter. I’ll come across the windows with you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nBoth loading berths are occupied. I have twenty people on the arm. Keep your fire outside the yellow lights.",
+    "line": "Both loading berths are occupied. I have twenty people on the arm. Keep your fire outside the yellow lights.",
+    "speaker": "Lane control",
+    "text": "Both loading berths are occupied. I have twenty people on the arm. Keep your fire outside the yellow lights.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nOne down by the loading arm. Watch the other three. They’re still turning in.",
+    "line": "One down by the loading arm. Watch the other three. They’re still turning in.",
+    "speaker": "Kade",
+    "text": "One down by the loading arm. Watch the other three. They’re still turning in.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nThe arm crew are inside. I’ve shut the freight doors. You have room to turn now.",
+    "line": "The arm crew are inside. I’ve shut the freight doors. You have room to turn now.",
+    "speaker": "Lane control",
+    "text": "The arm crew are inside. I’ve shut the freight doors. You have room to turn now.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI can count two wrecks. The other two just took their lights away. They’ll be telling the gate we’re coming.",
+    "line": "I can count two wrecks. The other two just took their lights away. They’ll be telling the gate we’re coming.",
+    "speaker": "Rowan Quill",
+    "text": "I can count two wrecks. The other two just took their lights away. They’ll be telling the gate we’re coming.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Lane control\nCobalt watch to the Long Measure. Gate line is yours. I’ll enter that crate of glass in the ledger when you’re clear.",
+    "line": "Cobalt watch to the Long Measure. Gate line is yours. I’ll enter that crate of glass in the ledger when you’re clear.",
+    "speaker": "Lane control",
+    "text": "Cobalt watch to the Long Measure. Gate line is yours. I’ll enter that crate of glass in the ledger when you’re clear.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Kade\nFour more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.",
     "line": "Four more at the ore exchange. The two at the back have gone cold on my scope. Keep the other pair off Mara.",
     "speaker": "Kade",

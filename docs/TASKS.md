@@ -96,7 +96,7 @@
 ## Chapter Seven flight review
 
 - [x] Record Kade’s reoffer at the freight lift, fly the original departure formation and reveal both examiners at 350 m. Release combat on the last challenge, follow either survivor until its cloak carries it away, then release the Cobalt lane on Kade’s last call.
-- [ ] Fly through the Cobalt lane, bring the four interceptors in from the gate line at the 10 km trigger, restore the exchange watch’s communications and test the two-loss withdrawal and gate-lane clearance.
+- [x] Fly through the Cobalt lane, bring the four interceptors in from the gate line at the 10 km trigger, restore the exchange watch’s communications and test the two-loss withdrawal and gate-lane clearance.
 - [ ] Reconstruct the simultaneous gate blockade and outpost attack, Tobin’s arrivals and the original departure order before moving on to the ice field.
 
 ## Required end state — original baseline plus expansion
