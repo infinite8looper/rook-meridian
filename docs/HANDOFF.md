@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 university invitation and interview
+
+A Waylark pilot flew from Tobin’s counter, bought and sold seven loads of twenty units, and cleared 10,500 credits in profit. Kade’s rank-nine invitation reached the pilot in Highfell. When the transmission ended, the chart plotted the public gates through Greyhaven and Crownwell to Scholar’s Reach. A pilot who has discovered a shorter passage can still take it. The waypoint and the earned rank survive a reload.
+
+At the university, Rook can read the unpaid offer, leave Kade at the table and return whenever he chooses. A browser pilot refused twice, reloaded during the first refusal, returned, accepted and asked Voss about the freight docket. The third chair stayed empty until Voss spoke. Rook left with the same credits and a course for the research yards. Both offer actions also worked on a 390 by 844 portrait display. The first offer and Voss’s interview have separate screenshot recipes in the Pages gallery. [University mission orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m05.ini#L691-L781) · [Return to the university table](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M05/m005_s026d_br03_01_reoffer.ini)
+
+Resume at **the launch from Scholar’s Reach toward the research yards**. Compare Kade’s launch position, the lane choices, the battleship flyby and border hail with the original flight and Cambridge system survey. Fly the outward leg from the completed interview, including a save during transit. A baseline flight reached Rift-3 and reloaded in the first lane. It crossed only two physical ring objects per lane, 54.7 and 61.7 km end to end. The original uses rings 45 through 52, a four-call exchange after exiting ring 52, rings 29 through 23, then a two-second wait before Kade releases formation for the gate. [Recorded departure](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=9405s)
+
 ## December 2 Greyhaven approach and Tobin’s account
 
 A surveyed Wayfarer sortie now arrives about 21.2 km from Greyhaven. Six ports, nine gates and holes, and all 45 physical relays use the Leeds system positions. Its two industrial smog fields have different visibility limits and six clearer pockets. Its surface has an original industrial texture, nightside lights in WebGL and a textured globe in Canvas. Existing pilots already in the old layout keep their course and positions. New free-flight pilots also receive the survey.

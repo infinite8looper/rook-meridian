@@ -2963,6 +2963,34 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
 });
 
+test('the university summons plots public gates after the transmission and respects a previously discovered shortcut',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'Edinburgh',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:null,knownPassages:{},storyWork:{chapter:4,earned:true}});
+ spawnLocal();enterFlight();radio=null;contactFromWayfarer();
+ const announced=p.quillDispatch&&p.quillPlotPending&&!p.quillCourse;
+ radio.time=0;contactFromWayfarer();const line=chartedPath(p.system,'Cambridge').join('/');
+ const unknown=!knownPassage('Leeds','Cambridge');
+ const unchanged=p.quillPath.slice();p.system='Leeds';const next=chartedPath('Leeds','Cambridge').join('/');
+ p.knownPassages[passageKey('Leeds','Cambridge')]=true;plotQuillInvitation();`);
+ for(const expr of ['announced&&unknown',"line==='Edinburgh/Leeds/New London/Cambridge'","next==='Leeds/New London/Cambridge'","p.quillPath.join('/')==='Leeds/Cambridge'"])assert.ok(run(expr),expr);
+});
+
+test('Kade holds the third chair through refusal and reload, and asks again before Voss joins the interview',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{system:'Cambridge',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:'Cambridge',storyWork:{chapter:4,earned:true}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();stationPage('bar');const cue=()=>expeditionLines('pub')[p.mission.quillLine||0];
+ while(cue()!=='offer')expeditionRoomAction('next');const funds=p.credits;
+ const offered=ui.innerHTML.includes('Unpaid')&&backdrop.style.backgroundImage.includes('university-table');
+ expeditionRoomAction('later');expeditionRoomAction('next');save();startPilot('classic');
+ const restored=lastPortTab==='expedition'&&cue()==='later';expeditionRoomAction('next');const free=!p.mission&&canMeetVoss();
+ stationPage('bar');const reoffer=cue()==='backAtTable';expeditionRoomAction('next');expeditionRoomAction('join');
+ const joined=cue()==='acceptInterview'&&p.rep['Bretonia Police']===100;
+ while(cue()!=='late')expeditionRoomAction('next');const present=backdrop.style.backgroundImage.includes('voss-docket');
+ while(expeditionRoom()==='pub')expeditionRoomAction(cue()==='empty'?'paper':'next');
+ `);for(const expr of ['offered&&restored&&free','reoffer&&joined&&present',"p.credits===funds&&expeditionLeg()==='yards'"])assert.ok(run(expr),expr);
+});
+
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.port=null;
  p.mission={index:3,source:'story',step:3,n:0,system:'New York',departureRevision:2};spawnLocal();enterFlight();

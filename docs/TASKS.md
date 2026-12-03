@@ -38,7 +38,8 @@
 - [x] Restore the four warrant pairs, both cutter pairs, the physical hail and assistance ranges, the wing separation timers, and survivor accounting on the return to Lantern Anchor.
 - [x] Restore and fly all three Lantern departure branches, the timed interceptor launches, vulnerable comms gallery, three armed platforms and separate exit holes.
 - [x] Fly the surveyed 21 km approach to Greyhaven, both remote transmissions, the landing, the equipment-room payment, the room exit and the rank-gated dispatch.
-- [ ] Compare the Chapter Five university contact, offer, refusal, paid-work interval and reoffer with the footage and original orders. Fly from Tobin’s counter through the meeting using a saved pilot.
+- [x] Fly from Tobin’s counter through the rank-nine invitation and university interview. Check the public gate route, surveyed shortcuts, conversation reloads, repeat refusals, Voss’s entrance and his two questions.
+- [ ] Compare the Scholar’s Reach launch, research yards, battleship flyby, lane changes and border warning with the Cambridge survey and original orders. Fly the route from the university interview and check a mid-lane reload.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

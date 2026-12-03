@@ -16534,6 +16534,59 @@
     }
   },
   {
+    "key": "Elias Rook\nI’m still using the name on that warrant. Let me settle a few things before I put your friend at the same table.",
+    "line": "I’m still using the name on that warrant. Let me settle a few things before I put your friend at the same table.",
+    "speaker": "Elias Rook",
+    "text": "I’m still using the name on that warrant. Let me settle a few things before I put your friend at the same table.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nYou found me. I kept the chair by the door for you. Voss is still willing to talk, if you’re ready to hear him.",
+    "line": "You found me. I kept the chair by the door for you. Voss is still willing to talk, if you’re ready to hear him.",
+    "speaker": "Kade",
+    "text": "You found me. I kept the chair by the door for you. Voss is still willing to talk, if you’re ready to hear him.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’m in. Tell me what you’ve told him about me, before I shake his hand.",
+    "line": "I’m in. Tell me what you’ve told him about me, before I shake his hand.",
+    "speaker": "Elias Rook",
+    "text": "I’m in. Tell me what you’ve told him about me, before I shake his hand.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Kade\nI’ll stay at this table. Voss has an afternoon tram to catch. Take what time you need.",
     "line": "I’ll stay at this table. Voss has an afternoon tram to catch. Take what time you need.",
     "speaker": "Kade",

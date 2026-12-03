@@ -28,6 +28,7 @@ globalThis.SIRIUS_ART={
   "art/krell-hangar.webp": "assets/art/krell-hangar.webp",
   "art/juniper-radio.webp": "assets/art/juniper-radio.webp",
   "art/golden-anchor-descent.webp": "assets/art/golden-anchor-descent.webp",
+  "art/university-table.webp": "assets/art/university-table.webp",
   "art/voss-docket.webp": "assets/art/voss-docket.webp",
   "art/bellwether-mine.webp": "assets/art/bellwether-mine.webp",
   "art/quill-reunion.webp": "assets/art/quill-reunion.webp",

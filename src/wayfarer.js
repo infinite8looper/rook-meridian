@@ -390,9 +390,10 @@ function settleTobinStanding(){
 function waitingForQuill(){return p.slot==='classic'&&p.chapter===4&&p.tobinGift&&belowDispatchRank(9)}
 function contactFromWayfarer(){
  if(p.slot!=='classic'||p.chapter!==4||!p.tobinGift||radio?.time>0)return;
+ if(p.quillPlotPending&&!p.mission&&mode==='flight'&&!AudioDeck.isSpeaking()){plotQuillInvitation();return}
  let key;
  if(!p.kadeCheckedIn){key='call';p.kadeCheckedIn=true}
- else if(!p.quillDispatch&&!p.mission&&!waitingForQuill()){key='invitation';p.quillDispatch=true;log('Private dispatch · Kade has a lead from Quill’s district.')}
+ else if(!p.quillDispatch&&!p.mission&&!waitingForQuill()){key='invitation';p.quillDispatch=true;p.quillPlotPending=true;log('Private dispatch · Kade has a lead from Quill’s district.')}
  if(key){const [speaker,line]=key==='invitation'?quillTalk.invitation:wayfarerTalk[key];say(line,speaker,1);save()}
 }
 

@@ -24,6 +24,9 @@ const quillTalk={
  warning:['Voss','Quill got a visitor before the fire. Afterward he stopped coming in. I don’t know who called. Mara might. He let her handle things he wouldn’t let me carry.'],
  destination:['Voss','I left her on Golden Anchor, in Rift Three. Her field number is on the blue copy. If anybody comes to fetch her, she said to ask for her by that number.'],
  offer:['Kade','There’s no service pay this time, Rook. I can give you the route and cover your back. I’d like to have you with me.'],
+ declineRook:['Elias Rook','I’m still using the name on that warrant. Let me settle a few things before I put your friend at the same table.'],
+ backAtTable:['Kade','You found me. I kept the chair by the door for you. Voss is still willing to talk, if you’re ready to hear him.'],
+ acceptInterview:['Elias Rook','I’m in. Tell me what you’ve told him about me, before I shake his hand.'],
  later:['Kade','I’ll stay at this table. Voss has an afternoon tram to catch. Take what time you need.'],
  launch:['Kade','Got your tail light. Let’s take the first lane up past the research yards. I’ll follow you through the rings.'],
  radioPaper:['Kade','Voss waited at that stair door until the smoke came out under his boots. He left that bit out while we were there.'],
@@ -99,7 +102,11 @@ const quillRooms={
 function expeditionRoom(){const st=step();return st?.quillRoom&&p.system===st.system&&p.port===st.targetName?st.quillRoom:null}
 function expeditionLines(room){
  switch(room){
- case 'pub':return ['changed','coat','answer','ash','room','offer','cover','late','pilot','empty',...(p.vossQuestion==='paper'?['askPaper','paper']:['askPilot','trust']),'found','warning','destination','museum','leave'];
+ case 'pub':{
+  if(p.mission.quillDeclining)return ['declineRook','later'];
+  const opening=p.mission.quillReoffer?['backAtTable']:['changed','coat','answer','ash','room'];
+  return [...opening,'offer',...(p.mission.universityOffer?['acceptInterview']:[]),'cover','late','pilot','empty',...(p.vossQuestion==='paper'?['askPaper','paper']:['askPilot','trust']),'found','warning','destination','museum','leave'];
+ }
  case 'dig':return ['descent','beacon','shelf','dig','voss','alone','stone','identify',p.havenStone?.evidence==='ticket'?'ticket':'ladder','plate','ink','alphabet','letters','prior','doubtCloak','insist','shock','away'];
  case 'darkroom':return ['photo','shipper','theft','why','map','window','reason','still','siren','run'];
  case 'shop':return ['host','intro','notes','shelter','thanks'];
@@ -110,22 +117,27 @@ function showExpeditionRoom(){
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const d=quillRooms[room],lines=expeditionLines(room),i=p.mission.quillLine||0,key=lines[i];
  const missed=key==='beacon'&&p.mission.ridgeEcho,[actor,line]=quillTalk[missed?'ridge':key];
- const art=room==='dig'&&i<3?'golden-anchor-descent':d.art;
+ const declining=room==='pub'&&p.mission.quillDeclining;
+ if(room==='pub'&&p.mission.universityOffer)p.mission.universityAtTable=true;
+ const beforeVoss=room==='pub'&&(declining||i<lines.indexOf('late'));
+ const art=beforeVoss?'university-table':room==='dig'&&i<3?'golden-anchor-descent':d.art;
  mode='station';page='station';lastPortTab='expedition';
  setBackdrop('dock');backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+art+'.webp')+'")';
  const act=(label,action,primary=false)=>button(label,'expedition:'+action,primary?'act primary':'act');
- let buttons=act(i<lines.length-1?'Continue':({pub:'Return to the landing pad',dig:'Evacuate the excavation',darkroom:'Return to the hangar',shop:'Leave the shop'})[room],'next',true);
+ let buttons=act(i<lines.length-1?'Continue':declining?'Return to the concourse':({pub:'Return to the landing pad',dig:'Evacuate the excavation',darkroom:'Return to the hangar',shop:'Leave the shop'})[room],'next',true);
  if(key==='beacon')buttons=(missed?'':act('Check the ridge reflection','ridge'))+act('Track the light below the shelf','shelf',true);
  if(key==='offer')buttons=act('Join the interview','join',true)+act('Come back later','later');
  if(key==='empty')buttons=act('Ask about the burnt docket','paper',true)+act('Ask about flying with Senet','pilot');
- ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const offer=room==='pub'&&key==='offer';
+ const terms=offer?'<h2>Find Rowan Quill</h2><dl><dt>Lead</dt><dd>Interview Quill’s former transport pilot at the university.</dd><dt>Flight partner</dt><dd>Nami Kade</dd><dt>Proposed fee</dt><dd>Unpaid</dd></dl>':'';
+ ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(d.place)+'</span><h1>'+esc(d.title)+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function expeditionRoomAction(action){
  const room=expeditionRoom();if(!room||mode!=='station'||lastPortTab!=='expedition')return;
  const m=p.mission,i=m.quillLine||0,lines=expeditionLines(room),key=lines[i];
  if(key==='offer'){
-  if(action==='later'){p.quillBookmark=i;p.mission=null;stationPage('concourse');const [a,l]=quillTalk.later;say(l,a,1);save();return}
+  if(action==='later'){m.quillDeclining=true;m.quillLine=0;showExpeditionRoom();return}
   if(action!=='join')return;
   delete p.quillBookmark;p.rep['Bretonia Police']=100;
  }else if(key==='beacon'){
@@ -134,7 +146,12 @@ function expeditionRoomAction(action){
  }else if(key==='empty'){if(!['paper','pilot'].includes(action))return;p.vossQuestion=action}
  else if(action!=='next')return;
  if(i<lines.length-1){m.quillLine=i+1;showExpeditionRoom();return}
- delete m.quillLine;AudioDeck.stopVoice();
+ delete m.quillLine;delete m.universityAtTable;AudioDeck.stopVoice();
+ if(room==='pub'&&m.quillDeclining){
+  p.quillBookmark=5;p.quillPlotPending=true;p.mission=null;
+  log('University public house · Kade kept the seat by the door. I can come back when I’m ready.');
+  stationPage('concourse');save();return;
+ }
  if(room==='pub')log('Voss’s blue docket · a museum delegation has already asked for the Golden Anchor excavation.');
  if(room==='dig'){p.senetPrint=true;log('Golden Anchor · Senet identified the missing Pryce stone. Its markings differ from the original field print.')}
  if(room==='shop'){p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
@@ -142,9 +159,21 @@ function expeditionRoomAction(action){
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
 function canMeetVoss(){return p.slot==='classic'&&p.chapter===4&&!p.mission&&!waitingForQuill()&&p.system==='Cambridge'&&p.port==='Cambridge'}
+function universityItinerary(from){
+ return systemPath(from,'Cambridge',(a,b)=>{
+  const key=passageKey(a,b);
+  return PassageDetails[key]?.physical!=='hole'||p.knownPassages?.[key]||p.charted?.[a]||p.charted?.[b]||
+   !p.knownPassages&&p.visited?.includes(a)&&p.visited?.includes(b);
+ });
+}
+function universityCourse(a,b){
+ if(p.mission||!p.quillCourse||b!=='Cambridge')return null;
+ return p.quillPath?.includes(a)?p.quillPath.slice(p.quillPath.indexOf(a)):universityItinerary(a);
+}
 function plotQuillInvitation(){
- p.quillCourse=true;
- const path=p.system==='Leeds'&&!knownPassage('Leeds','Cambridge')?['Leeds','New London','Cambridge']:systemPath(p.system,'Cambridge');
+ const path=universityItinerary(p.system);
+ if(!path.length){delete p.quillPlotPending;notify('No charted route to Scholar’s Reach');save();return}
+ p.quillCourse=true;p.quillPath=path;delete p.quillPlotPending;
  learnPassagePath(path);p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Cambridge'?null:'Cambridge';
  const dest=routeTarget()||laneRoutePort('Cambridge');if(dest)focusId=objectiveId=dest.id;
  notify('Meet Kade in the university bar on Scholar’s Reach.');save();
