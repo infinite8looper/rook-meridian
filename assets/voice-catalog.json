@@ -23299,6 +23299,415 @@
     }
   },
   {
+    "key": "Rowan Quill\nI can see the ice on Sunday Best from here. Tobin, when did you last have that windscreen heater looked at?",
+    "line": "I can see the ice on Sunday Best from here. Tobin, when did you last have that windscreen heater looked at?",
+    "speaker": "Rowan Quill",
+    "text": "I can see the ice on Sunday Best from here. Tobin, when did you last have that windscreen heater looked at?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nMy mother used to chart the weather here. The white on her maps meant water for the planet below us.",
+    "line": "My mother used to chart the weather here. The white on her maps meant water for the planet below us.",
+    "speaker": "Mara Senet",
+    "text": "My mother used to chart the weather here. The white on her maps meant water for the planet below us.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Tobin\nWe towed it down a block at a time. You could stop for tea on the way home and drink the very stuff you’d hauled.",
+    "line": "We towed it down a block at a time. You could stop for tea on the way home and drink the very stuff you’d hauled.",
+    "speaker": "Tobin",
+    "text": "We towed it down a block at a time. You could stop for tea on the way home and drink the very stuff you’d hauled.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nThe two transports are with us. Take the first relay to Cedar Hollow. I’ll keep their wakes in sight.",
+    "line": "The two transports are with us. Take the first relay to Cedar Hollow. I’ll keep their wakes in sight.",
+    "speaker": "Kade",
+    "text": "The two transports are with us. Take the first relay to Cedar Hollow. I’ll keep their wakes in sight.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nThose work lights to port are the planet line. A fitter could draw wages on that job for the rest of his natural life.",
+    "line": "Those work lights to port are the planet line. A fitter could draw wages on that job for the rest of his natural life.",
+    "speaker": "Tobin",
+    "text": "Those work lights to port are the planet line. A fitter could draw wages on that job for the rest of his natural life.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nYou remember all these people. I’ve got three notebooks full of places and hardly a name in them.",
+    "line": "You remember all these people. I’ve got three notebooks full of places and hardly a name in them.",
+    "speaker": "Rowan Quill",
+    "text": "You remember all these people. I’ve got three notebooks full of places and hardly a name in them.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nA place won’t come and tow you home when your drive’s out, Doctor. It pays to remember who will.",
+    "line": "A place won’t come and tow you home when your drive’s out, Doctor. It pays to remember who will.",
+    "speaker": "Tobin",
+    "text": "A place won’t come and tow you home when your drive’s out, Doctor. It pays to remember who will.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nSunday Best, try the pump watch again. We need their outbound lane for Drift-29.",
+    "line": "Sunday Best, try the pump watch again. We need their outbound lane for Drift-29.",
+    "speaker": "Kade",
+    "text": "Sunday Best, try the pump watch again. We need their outbound lane for Drift-29.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nCedar Hollow traffic, this is an outbound civilian convoy. Can you confirm the gate line is clear?",
+    "line": "Cedar Hollow traffic, this is an outbound civilian convoy. Can you confirm the gate line is clear?",
+    "speaker": "Kade",
+    "text": "Cedar Hollow traffic, this is an outbound civilian convoy. Can you confirm the gate line is clear?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nStill nothing. Rook, look along the line of those navigation lamps. Something’s hiding the ones in the middle.",
+    "line": "Still nothing. Rook, look along the line of those navigation lamps. Something’s hiding the ones in the middle.",
+    "speaker": "Kade",
+    "text": "Still nothing. Rook, look along the line of those navigation lamps. Something’s hiding the ones in the middle.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nMy lads know where to put a towboat to make a battleship turn. Give them room. We’ll get the scientists clear.",
+    "line": "My lads know where to put a towboat to make a battleship turn. Give them room. We’ll get the scientists clear.",
+    "speaker": "Tobin",
+    "text": "My lads know where to put a towboat to make a battleship turn. Give them room. We’ll get the scientists clear.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThat bare frame is A-eight. Keep going to the next coil. We wired seven through four before the money ran out.",
+    "line": "That bare frame is A-eight. Keep going to the next coil. We wired seven through four before the money ran out.",
+    "speaker": "Tobin",
+    "text": "That bare frame is A-eight. Keep going to the next coil. We wired seven through four before the money ran out.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nI’ve got a light on A-six. Everybody hold your coupling until you’re past it.",
+    "line": "I’ve got a light on A-six. Everybody hold your coupling until you’re past it.",
+    "speaker": "Kade",
+    "text": "I’ve got a light on A-six. Everybody hold your coupling until you’re past it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nShe wasn’t built to take all of us at once. Let the research boats have the power first.",
+    "line": "She wasn’t built to take all of us at once. Let the research boats have the power first.",
+    "speaker": "Tobin",
+    "text": "She wasn’t built to take all of us at once. Let the research boats have the power first.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara, I have your stern light. If that goes out, keep talking. I can steer on your voice.",
+    "line": "Mara, I have your stern light. If that goes out, keep talking. I can steer on your voice.",
+    "speaker": "Rowan Quill",
+    "text": "Mara, I have your stern light. If that goes out, keep talking. I can steer on your voice.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nWe’re coming out at five. Four’s gone dark. Rook, check your mirrors.",
+    "line": "We’re coming out at five. Four’s gone dark. Rook, check your mirrors.",
+    "speaker": "Kade",
+    "text": "We’re coming out at five. Four’s gone dark. Rook, check your mirrors.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nTwo gunboats. Look for the white paint under their bows. They’re hunting by eye down here.",
+    "line": "Two gunboats. Look for the white paint under their bows. They’re hunting by eye down here.",
+    "speaker": "Tobin",
+    "text": "Two gunboats. Look for the white paint under their bows. They’re hunting by eye down here.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Rowan Quill\nTobin, you’ve a damaged drive. Give me the rear and go on with Mara.",
+    "line": "Tobin, you’ve a damaged drive. Give me the rear and go on with Mara.",
+    "speaker": "Rowan Quill",
+    "text": "Tobin, you’ve a damaged drive. Give me the rear and go on with Mara.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Tobin\nI know which pipe’s leaking because I put it in. Take your people out, Doctor. That’s your job today.",
+    "line": "I know which pipe’s leaking because I put it in. Take your people out, Doctor. That’s your job today.",
+    "speaker": "Tobin",
+    "text": "I know which pipe’s leaking because I put it in. Take your people out, Doctor. That’s your job today.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nOne gunboat down. Count your own wing before you go looking for the other.",
+    "line": "One gunboat down. Count your own wing before you go looking for the other.",
+    "speaker": "Tobin",
+    "text": "One gunboat down. Count your own wing before you go looking for the other.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nElias, I’m still here with the gunboats. Bring your guns back where I can see them.",
+    "line": "Elias, I’m still here with the gunboats. Bring your guns back where I can see them.",
+    "speaker": "Tobin",
+    "text": "Elias, I’m still here with the gunboats. Bring your guns back where I can see them.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nThere’s the hole. Ease off before you run into the good doctor. He’s stopped checking his mirrors.",
+    "line": "There’s the hole. Ease off before you run into the good doctor. He’s stopped checking his mirrors.",
+    "speaker": "Tobin",
+    "text": "There’s the hole. Ease off before you run into the good doctor. He’s stopped checking his mirrors.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Tobin\nYou might have fired a few more rounds on my behalf. It was my paintwork they were taking off.",
+    "line": "You might have fired a few more rounds on my behalf. It was my paintwork they were taking off.",
+    "speaker": "Tobin",
+    "text": "You might have fired a few more rounds on my behalf. It was my paintwork they were taking off.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
+    "key": "Kade\nBoth research boats are here. Sunday Best, can you hold your drive together for one more crossing?",
+    "line": "Both research boats are here. Sunday Best, can you hold your drive together for one more crossing?",
+    "speaker": "Kade",
+    "text": "Both research boats are here. Sunday Best, can you hold your drive together for one more crossing?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Tobin\nShe’ll come through. We still need to find a working set to call Krell, and I intend to hear what he has to say.",
+    "line": "She’ll come through. We still need to find a working set to call Krell, and I intend to hear what he has to say.",
+    "speaker": "Tobin",
+    "text": "She’ll come through. We still need to find a working set to call Krell, and I intend to hear what he has to say.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.08,
+      "id": "Tobin",
+      "slot": 80980108,
+      "direction": "An adult male voice, nasal midrange, quick American English, nervous emphasis and a conspiratorial conversational tone."
+    }
+  },
+  {
     "key": "Tobin\nThere’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.",
     "line": "There’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.",
     "speaker": "Tobin",

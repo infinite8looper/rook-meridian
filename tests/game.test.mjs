@@ -401,9 +401,18 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Yard stalled '+expeditionLeg()+'/'+expeditionState().phase);
   }
   else if(stage.krell){
-   for(let i=0;i<180&&step()===stage;i++){
+   // Each simulated relay advances the transports too. Cedar control waits
+   // for Sunday Best's actual exit and the following pump-watch exchange.
+   for(let i=0;i<(stage.expedition==='iceRun'?480:180)&&step()===stage;i++){
     const s=expeditionState(),goal=krellObjective();if(!goal)throw Error('No objective in '+s.leg+'/'+s.phase);
-    if(krellLane()){exitKrellLane(krellLane());continue}
+    if(krellLane()){
+     const ring=krellLane();
+     if(s.cedarFlight){
+      boardExpeditionLane(ring);flight.pos=getE(ring.mate).pos.slice();
+      for(const e of expeditionShips().filter(e=>e.pendingLane)){delete e.pendingLane;e.pos=V.add(flight.pos,[0,45,0])}
+     }
+     exitKrellLane(ring);continue;
+    }
     if(s.examinerFlight&&['start','challenge'].includes(s.phase))for(const craft of expeditionShips())moveKrellShip(craft,1);
     flight.pos=V.add(goal.pos,[0,70,0]);
     for(const role of ['quill','senet']){
@@ -6744,4 +6753,54 @@ test('the Wager renders the same cleaved ore mesh used for collisions and arms i
  fireWagerPlatform(platform,2);const fired=bolts.some(b=>b.source===platform.id);
  race.phase='won';const cease=isFriendly(platform)&&!isHostile(platform);`);
  for(const key of ['solid','struck','quiet','held','alarm','fired','cease'])assert.ok(run(key),key);
+});
+
+test('Drift-31 keeps its working coils, unfinished frames and planetary landing approach distinct',()=>{
+ const run=game();
+ run("p.system='Tau-31';spawnLocal();const planet=laneRoutePort('Harris'),home=laneRoutePort('gate:Leeds');");
+ assert.equal(run("planet.r===35000&&dist(berthFrame(planet).mouth,[-33884,0,-170])<.01"),true);
+ assert.equal(run("dist(home.pos,[-33077,0,35201])"),0);
+ assert.equal(run("cedarLanes.map(l=>escapeLane(l.from+' → '+l.to).gridRings.length).join()"),'7,5,4');
+ assert.equal(run("world.filter(e=>e.constructionFrame&&!e.mate&&e.kind==='waypoint').length"),9);
+ assert.equal(run("world.filter(e=>e.channelLamp).length"),11);
+ assert.ok(run("world.filter(e=>e.constructionFrame).every(e=>dist(navigationPoint(e),e.pos)>e.r+80)"));
+ assert.equal(run("world.filter(e=>e.ice).length>40&&environmentAt([17000,0,7000]).crystals>0&&!environmentAt([0,0,0]).crystals"),true);
+ assert.equal(run("dist(gridRing([krellLanes.iceRun[1],0]).pos,[16236,0,10733])"),0);
+ run("delete p.cedarSurvey;spawnLocal(true)");
+ assert.equal(run("dist(laneRoutePort('Holman Outpost').pos,[-3500,500,-3400])"),0);
+ assert.equal(run("world.some(e=>e.constructionFrame)"),false);
+});
+
+test('Cedar waits for its calls, conceals both flanks and remembers the convoy at the unfinished lane',()=>{
+ const run=game(true);
+ run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tau-31',chapter:6,port:null,mission:{source:'story',step:2,index:6,n:0,system:'Tau-31',krellRevision:3}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.cedarFlight;
+ const hidden=expeditionHostiles().length===8&&expeditionHostiles().every(e=>!sensorVisible(e)&&!isHostile(e));
+ const hp=expeditionShip('wall').health;hurt(expeditionShip('wall'),10000);const immune=expeditionShip('wall').health===hp;
+ const held=krellLane()===null;
+ r.heard.push('cedarLane');updateCedarFlight(s,0);const first=krellLane()===gridRing([krellLanes.iceRun[0],0]);
+ krellPhase('approach');r.pumpWatch=r.outbound=true;flight.pos=V.add(cedarFlagFix,[4501,0,0]);updateCedarFlight(s,1);
+ const outside=r.hailAge==null;flight.pos=V.add(cedarFlagFix,[4499,0,0]);updateCedarFlight(s,.5);
+ flight.pos=V.add(cedarFlagFix,[2900,0,0]);updateCedarFlight(s,2);const waited=!r.revealed;
+ save();startPilot('classic');s=expeditionState();r=s.cedarFlight;flight.pos=V.add(cedarFlagFix,[3001,0,0]);updateCedarFlight(s,1);
+ const rangeHeld=!r.revealed;flight.pos=V.add(cedarFlagFix,[2999,0,0]);updateCedarFlight(s,.05);
+ const revealed=s.phase==='divert'&&r.revealed&&krellObjective().constructionFrame==='A8';
+ const t=expeditionShip('tug0');moveCedarShip(t,s,.1);const diversion=cedarVictim(t)===expeditionShip('wall');
+ flight.pos=krellObjective().pos.slice();updateCedarFlight(s,.05);const checkpoint=!!s.cedarCheckpoint&&expeditionShip('rearGun0').health===410;
+ const neutral=!isHostile(expeditionShip('rearGun0'));r.heard.push('cedarFrames');updateCedarFlight(s,.05);
+ let ring=krellLane();flight.pos=ring.pos.slice();const queued=holdCedarRing(ring)&&r.waiting;
+ manualFlight();const cancelled=!r.waiting;holdCedarRing(ring);
+ for(const role of cedarLeadRoles){const e=expeditionShip(role);e.pos=V.add(ring.pos,[0,0,-1200])}
+ updateCedarFlight(s,.05);const resumed=transit?.e===ring&&!t.pendingLane;
+ flight.pos=gridRing([ring.laneRoute,2]).pos.slice();const atBreak=cedarLaneBreak(transit);interruptKrellLane(ring);
+ const firing=isHostile(expeditionShip('rearGun0'));hurt(expeditionShip('rearGun0'),.1,.1,'laser',false);
+ const alliedHits=r.gunHits||0;for(let i=0;i<30;i++)hurt(expeditionShip('rearGun0'),.1,.1,'laser');
+ r.heard.push('cedarRefuse');for(const key of ['rearGun0','rearGun1'])hurt(expeditionShip(key),10000);
+ updateCedarFlight(s,0);const cleared=s.phase==='rally';
+ flight.pos=V.add(cedarRallyPoint(),[2599,0,0]);updateCedarFlight(s,.05);const credited=r.calls.includes('proud')&&!r.calls.includes('cedarScold');
+ hurt(expeditionShip('quill'),10000);const recovery=expeditionState().phase==='divert'&&expeditionState().cedarFlight.inspected&&!expeditionState().cedarFlight.debrief;
+ `);
+ for(const name of ['hidden','immune','held','first','outside','waited','rangeHeld','revealed','diversion','checkpoint','neutral','queued','cancelled','resumed','atBreak','firing','cleared','credited','recovery'])assert.ok(run(name),name);
+ assert.equal(run('alliedHits'),0);
 });

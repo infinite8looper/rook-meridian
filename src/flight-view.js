@@ -56,6 +56,17 @@ function drawContact(e,r,camera,t){
   if(range<13000){r.mesh('bell-channel-beacon',Landmarks.channelBeacon,e.pos,e.scale,rot);r.glow(lamp,'#8ee9ff',4+pulse*(6+Math.min(46,range*.005)));}
   return;
  }
+ if(e.constructionFrame){
+  if(range<10500){
+   r.mesh('construction-coil-'+e.constructionStage,()=>Landmarks.constructionCoil(e.constructionStage),e.pos,e.scale,rot);
+   const blink=Math.max(0,Math.cos(t*2.6+e.id))**4;
+   for(const i of [0,6,12]){
+    const a=(i+.5)*Math.PI/12,lamp=mountToWorld([1.96*Math.sin(a),1.96*Math.cos(a),.54],e.pos,rot,e.scale);
+    r.glow(lamp,'#ffae60',1.8+blink*2.5);
+   }
+  }
+  return;
+ }
  if(e.sparIndex!==undefined){
   if(range<9000)r.mesh('broken-ore-coil',Landmarks.brokenOreCoil,e.pos,e.scale,rot);return;
  }
@@ -335,6 +346,7 @@ function overlayFlight(){
  const lock=target(),mission=obj(),courseTarget=localCourseGuides()[0]?.entity;for(let e of world){if(e===courseTarget&&e!==mission&&!isHostile(e))continue;if(!sensorVisible(e)||e.kind==='rock'&&e!==lock)continue;let primary=e===lock,important=e===mission,hostile=isHostile(e)||e.kind==='mine',color=e.kind==='waypoint'?'#c99aff':hostile?'#ff7d72':isFriendly(e)?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7';if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){
   const mine=p.mission?.bellFlight;
+  if(p.system==='Tau-31'&&p.cedarSurvey&&dist(flight.pos,e.pos)>(e.channelLamp?4200:8000))continue;
   if(p.mission?.wagerRace?.phase==='lap'||mine?.leg==='station'&&['challenge','battle'].includes(mine.phase)&&dist(flight.pos,e.pos)>1300)continue;
  }
  const fix=contactFix(e),pp=renderer.project(fix);let x=pp.x*w,y=pp.y*h,onscreen=pp.z>0&&x>20&&x<w-20&&y>40&&y<h-38;

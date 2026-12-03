@@ -74,6 +74,8 @@ function navigationPoint(e){
   const outward=V.sub(flight.pos,e.pos),axis=V.len(outward)>.001?V.unit(outward):[0,1,0];
   return V.add(e.pos,V.mul(axis,strikeRadius(e)+90));
  }
+ // Maintenance traffic stops off the ring and above the construction rails.
+ if(e.constructionFrame)return mountToWorld([3.2,3.4,7],e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
  if(e.channelLamp)return V.add(e.pos,[0,70,0]);
  if(hasFixedBerth(e))return berthFrame(e).exit;
  // Legacy campaign carriers receive ships above their advertised hull radius.

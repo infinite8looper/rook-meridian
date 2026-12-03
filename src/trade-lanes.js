@@ -41,7 +41,7 @@ function laneCorridor(from,to){
  return null;
 }
 function setupAuthoredLanes(){
- const survey=p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null;
+ const survey=p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null;
  const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
@@ -50,7 +50,7 @@ function setupAuthoredLanes(){
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.
   if(!grid&&source==='gate:New York'&&target==='Pueblo Station')path.splice(1,0,V.mix(path[0],path[1],.13));
-  if(source==='Holman Outpost'&&target==='gate:Tau-23')path[0]=V.mix(path[0],path[1],.34);
+  if(!grid&&source==='Holman Outpost'&&target==='gate:Tau-23')path[0]=V.mix(path[0],path[1],.34);
   if(!grid&&source==='Fort Bush'&&target==='Pittsburgh')path.splice(1,0,V.mix(path[0],path[1],.58));
   for(let i=0;i<path.length-1;i++){const axis=V.unit(V.sub(path[i+1],path[i])),yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),route=source+' → '+target;
    const start=i?V.add(path[i],V.mul(axis,90)):path[i],end=i<path.length-2?V.sub(path[i+1],V.mul(axis,90)):path[i+1];

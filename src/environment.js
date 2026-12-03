@@ -36,6 +36,7 @@ function placePassageCloud(zone){
  ].map(([x,z,r,edge,visibility])=>({pos:copperSurveyPoint(x,z),r,edge,visibility}));
 }
 function zoneDepth(z,pos){
+ if(z.exclusions?.some(e=>dist(e.pos,pos)<e.r))return 0;
  if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);
  const x=pos[0]-z.pos[0],y=pos[1]-z.pos[1],dz=pos[2]-z.pos[2];
  const radius=Math.hypot((z.cos*x+z.sin*dz)/z.axes[0],y/z.axes[1],(-z.sin*x+z.cos*dz)/z.axes[2]);
@@ -53,6 +54,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();
  if(p.system==='Cambridge'&&p.scholarsReachSurvey)placeScholarsClouds();
+ if(p.system==='Tau-31'&&p.cedarSurvey)placeCedarIce(hazardZones[0]);
  if(p.system==='Omega-3'&&p.riftSurvey)placeWickCloud();
  if(p.system==='New York'&&p.cressetSurvey){
   const pos=slateSurveyPoint(-7460,0,63000),axis=V.unit(V.sub(slateSurveyPoint(-7459,0,63000),pos));
@@ -121,10 +123,10 @@ function populateLanternIce(){
  const target=laneRoutePort('Freeport 4').pos,fix=V.mix(inbound,target,.48);
  scatterIce(rand,[[inbound,fix,45,1800],[fix,anchor,55,1700],[anchor,anchor,28,1200]]);
 }
-function populateCedarIce(){
+function populateCedarIce(zone){
  const port=laneRoutePort('Holman Outpost').pos,end=expeditionPortal('hole','Tau-29').pos;
  const entry=escapeLane('Holman Outpost → gate:Tau-23');
- scatterIce(seeded('Cedar ice shelf'),[[port,entry.pos,32,2000],[entry.pos,getE(entry.mate).pos,75,1600],[getE(entry.mate).pos,end,48,2200]]);
+ scatterIce(seeded('Cedar ice shelf'),[[port,entry.pos,32,2000],[entry.pos,getE(entry.mate).pos,75,1600],[getE(entry.mate).pos,end,48,2200]],zone);
 }
 function scatterIce(rand,stretches,cloud){
  for(const [from,to,amount,spread] of stretches){
@@ -176,7 +178,7 @@ function drawPassageIce(r,camera,t){
   r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
  }
 }
-function sensorVisible(e){if(!e||e.dead||e.docked||(e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+function sensorVisible(e){if(!e||e.dead||e.docked||(e.cedarFleet||e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
 function updateEnvironment(dt){environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}

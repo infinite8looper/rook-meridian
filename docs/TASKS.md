@@ -98,7 +98,8 @@
 - [x] Record Kade’s reoffer at the freight lift, fly the original departure formation and reveal both examiners at 350 m. Release combat on the last challenge, follow either survivor until its cloak carries it away, then release the Cobalt lane on Kade’s last call.
 - [x] Fly through the Cobalt lane, bring the four interceptors in from the gate line at the 10 km trigger, restore the exchange watch’s communications and test the two-loss withdrawal and gate-lane clearance.
 - [x] Reconstruct the simultaneous gate blockade and outpost attack. Fly Tobin and his tugs through the final relays, check the outpost repair stop and gate clearance, then cross into Drift-31 with both transports.
-- [ ] Restore Drift-31’s surveyed arrival, Cedar Hollow’s unanswered hail and the hidden fleet. Compare the original 4.5 km and 3 km proximity triggers, escort breakaway and the flight to the unfinished lane. Verify the two science ships pass the disruption before the gunboats split the convoy.
+- [x] Restore Drift-31’s surveyed arrival, Cedar Hollow’s unanswered hail and the hidden fleet. Compare the original 4.5 km and 3 km proximity triggers, escort breakaway and the flight to the unfinished lane. Verify the two science ships pass the disruption before the gunboats split the convoy.
+- [ ] Restore the Drift-29 arrival, the 2 km radio approach to Juniper Hollow, Quill’s physical docking and the post-launch split before the methane field. Verify station clearance and reloads before continuing to the Sundial encounter.
 
 ## Required end state — original baseline plus expansion
 

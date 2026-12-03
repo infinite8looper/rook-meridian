@@ -443,6 +443,18 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='cedarFallow'){
+  mission(6,'expedition','iceRun');p.cedarSurvey=1;p.mission.krellRevision=3;p.port=null;
+  p.mission.expeditionState={leg:'iceRun',phase:'approach',age:0,route:0,section:0,ships:{},lost:[],heard:[],cedarFlight:{calls:[],heard:['quiet'],pumpWatch:true,outbound:true}};
+  spawnLocal();enterFlight();const state=expeditionState(),flag=expeditionShip('wall');
+  const inbound=V.unit(V.sub(laneRoutePort('Holman Outpost').pos,flag.pos));
+  flight.pos=V.add(flag.pos,V.mul(inbound,4450));maneuver('goto',krellObjective());
+  for(let i=0;i<1800&&flag.cloak>.30;i++)updateFlight(.05);
+  if(!state.cedarFlight.revealed||flag.cloak<=0||flag.cloak>.30)throw Error('Missed Fallow breaking cloak');
+  const axes=V.basis(flag.yaw,flag.pitch,flag.roll);
+  flight.pos=mountToWorld([5.8,2.7,5.3],flag.pos,axes,flag.scale);
+  pointShip(V.unit(V.sub(flag.pos,flight.pos)));flight.view='chase';focusId=flag.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='driftGallery'){
   mission(6,'expedition','greyRun');p.greyhavenSurvey=1;p.mission.krellRevision=3;p.port=null;
   p.mission.expeditionState={leg:'greyRun',phase:'secondLane',age:0,route:0,section:0,ships:{},lost:[],heard:[],examinerFlight:{calls:[],heard:[],launched:true}};

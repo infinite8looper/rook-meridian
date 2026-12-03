@@ -59,6 +59,31 @@ const krellTalk={
  helpCall:['Elias Rook','You actually made the call. Put their dinners on my account, Tobin.'],
  flank:['Kade','Tobin, come round with your tugs. Pair off and draw those fighters. Rook, I’ll take the cruiser with you.'],
  clean:['Tobin','Gate control, lock our side after the two transports and my people are through. Someone can open it again with a warrant.'],
+ cedarWake:['Rowan Quill','I can see the ice on Sunday Best from here. Tobin, when did you last have that windscreen heater looked at?'],
+ cedarPassenger:['Mara Senet','My mother used to chart the weather here. The white on her maps meant water for the planet below us.'],
+ cedarWater:['Tobin','We towed it down a block at a time. You could stop for tea on the way home and drink the very stuff you’d hauled.'],
+ cedarLane:['Kade','The two transports are with us. Take the first relay to Cedar Hollow. I’ll keep their wakes in sight.'],
+ cedarFitters:['Tobin','Those work lights to port are the planet line. A fitter could draw wages on that job for the rest of his natural life.'],
+ cedarBook:['Rowan Quill','You remember all these people. I’ve got three notebooks full of places and hardly a name in them.'],
+ cedarNames:['Tobin','A place won’t come and tow you home when your drive’s out, Doctor. It pays to remember who will.'],
+ cedarWatch:['Kade','Sunday Best, try the pump watch again. We need their outbound lane for Drift-29.'],
+ cedarHail:['Kade','Cedar Hollow traffic, this is an outbound civilian convoy. Can you confirm the gate line is clear?'],
+ cedarSilence:['Kade','Still nothing. Rook, look along the line of those navigation lamps. Something’s hiding the ones in the middle.'],
+ cedarTugs:['Tobin','My lads know where to put a towboat to make a battleship turn. Give them room. We’ll get the scientists clear.'],
+ cedarFrames:['Tobin','That bare frame is A-eight. Keep going to the next coil. We wired seven through four before the money ran out.'],
+ cedarWire:['Kade','I’ve got a light on A-six. Everybody hold your coupling until you’re past it.'],
+ cedarLoad:['Tobin','She wasn’t built to take all of us at once. Let the research boats have the power first.'],
+ cedarRead:['Rowan Quill','Mara, I have your stern light. If that goes out, keep talking. I can steer on your voice.'],
+ cedarBreak:['Kade','We’re coming out at five. Four’s gone dark. Rook, check your mirrors.'],
+ cedarGuns:['Tobin','Two gunboats. Look for the white paint under their bows. They’re hunting by eye down here.'],
+ cedarEscort:['Rowan Quill','Tobin, you’ve a damaged drive. Give me the rear and go on with Mara.'],
+ cedarRefuse:['Tobin','I know which pipe’s leaking because I put it in. Take your people out, Doctor. That’s your job today.'],
+ cedarKill:['Tobin','One gunboat down. Count your own wing before you go looking for the other.'],
+ cedarFar:['Tobin','Elias, I’m still here with the gunboats. Bring your guns back where I can see them.'],
+ cedarClear:['Tobin','There’s the hole. Ease off before you run into the good doctor. He’s stopped checking his mirrors.'],
+ cedarScold:['Tobin','You might have fired a few more rounds on my behalf. It was my paintwork they were taking off.'],
+ cedarRoll:['Kade','Both research boats are here. Sunday Best, can you hold your drive together for one more crossing?'],
+ cedarHome:['Tobin','She’ll come through. We still need to find a working set to call Krell, and I intend to hear what he has to say.'],
  cold:['Tobin','There’s ice on the inside of my windscreen. Take the lane to Cedar Hollow. I used to haul drill heads through here.'],
  course:['Rowan Quill','Juniper Hollow is a relay station on the rim of a methane field. If you wanted to make a private call in the old survey service, that was the place.'],
  quiet:['Tobin','Cedar Hollow, Sunday Best calling. Anyone on the pump watch? That set used to answer even when the watchman was asleep.'],
@@ -211,6 +236,7 @@ const krellPortals={greyRun:['gate','Tau-31'],iceRun:['hole','Tau-29'],fleetRun:
 const krellLanes={greyRun:['Leeds → Stokes Mining Station','Stokes Mining Station → gate:Tau-31'],iceRun:['gate:Leeds → Holman Outpost','Holman Outpost → gate:Tau-23'],coastLane:['hole:Tau-23 → Kyushu']};
 const krellFleetFix=[19500,580,22100],krellRally=[26200,260,18500],krellIceRally=[-26000,540,29200];
 function krellSector(){
+ if(p.system==='Tau-31'&&p.cedarSurvey){placeCedarSurvey();return}
  const layouts={
  Leeds:{'Stokes Mining Station':[20600,460,-17200],'gate:Tau-31':[48400,760,-42000]},
  'Tau-31':{'gate:Leeds':[-38800,340,-17900],'Holman Outpost':[-3500,500,-3400],'gate:Tau-29':[37400,420,12000],'gate:Tau-23':[-28700,420,23000],'hole:Tau-29':[-27300,300,33000]},
@@ -224,6 +250,7 @@ function krellPortal(){const dest=krellPortals[expeditionLeg()];return dest&&exp
 function krellPort(){const name=({relayRun:'Shinkaku Station',refugeRun:'Cali Base',coastLane:'Kyushu'})[expeditionLeg()];return name&&laneRoutePort(name)}
 function krellLane(){
  const s=expeditionState(),index=({firstLane:0,secondLane:1,start:0,divert:1})[s.phase];
+ if(s.cedarFlight&&(s.phase==='start'&&!s.cedarFlight.laneOpen||s.phase==='divert'&&!s.cedarFlight.constructionOpen))return null;
  if(s.leg==='greyRun'&&!['firstLane','secondLane'].includes(s.phase))return null;
  return index===undefined?null:escapeLane(krellLanes[s.leg]?.[index],s.section);
 }
@@ -294,6 +321,7 @@ function buildKrellFlight(){
   }
  }else if(leg==='iceRun'){
   krellTugs(start);
+  if(s.cedarFlight){buildCedarFleet(s);return krellObjective()}
   if(['divert','rearguard'].includes(phase)&&s.wall){
    krellHeavy('wall','IDS Fallow',s.wall,'flag');
    for(let i=0;i<2;i++)krellHeavy('wallGun'+i,'Fallow picket '+(i+1),V.add(s.wall,[i?270:-270,50,130]),'gunboat');
@@ -329,10 +357,11 @@ function krellObjective(){
   return expeditionShip('cruiser')||expeditionHostiles().find(e=>!e.krellLeaving)||expeditionShip('kade');
  }
  if(leg==='iceRun'){
+  const hold=s.cedarFlight&&cedarObjective(s);if(hold)return hold;
   if(phase==='start'||phase==='divert')return krellLane();
-  if(phase==='approach')return expeditionMark('Drift-29 gate approach',V.mix(laneRoutePort('Holman Outpost').pos,expeditionPortal('gate','Tau-29').pos,.23));
+  if(phase==='approach')return expeditionMark('Drift-29 gate approach',p.cedarSurvey?gridRing(['Holman Outpost → gate:Tau-29',0]).pos:V.mix(laneRoutePort('Holman Outpost').pos,expeditionPortal('gate','Tau-29').pos,.23));
   if(phase==='rearguard')return expeditionShip('rearGun0')||expeditionShip('rearGun1')||expeditionShip('tobin');
-  return expeditionMark('Ice field rendezvous',krellIceRally);
+  return expeditionMark('Ice field rendezvous',cedarRallyPoint());
  }
  if(leg==='fleetRun'){
   if(phase==='start')return expeditionMark('Juniper methane field',V.mix(laneRoutePort('Shinkaku Station').pos,krellFleetFix,.52));
@@ -364,7 +393,7 @@ function exitKrellLane(e){
    krellPhase('pit',getE(e.mate).pos);
   }
   else{if(!s.driftBlockade)queueExpedition('cruiser');krellPhase('blockade',V.add(krellPortal().pos,[80,180,-380]))}
- }else if(s.leg==='iceRun'){queueExpedition('ready','quiet');krellPhase('approach')}
+ }else if(s.leg==='iceRun'){if(!s.cedarFlight)queueExpedition('ready','quiet');krellPhase('approach')}
  else if(s.leg==='coastLane'){finishExpeditionLeg()}
  return true;
 }
@@ -379,7 +408,7 @@ function interruptKrellLane(e){
  s.exitFix=far.pos.slice();e.disabledUntil=simTime+35;far.disabledUntil=e.disabledUntil;
  // The civilian pilots are past the break and can coast out of the field.
  for(const a of [expeditionShip('quill'),expeditionShip('senet')])if(a){delete a.pendingLane;delete a.npcLane}
- releaseDisruptedLane();queueExpedition('split','guard');krellPhase('rearguard',s.breakPoint);
+ releaseDisruptedLane();if(s.cedarFlight)queueFlightOrders(s.cedarFlight,'cedarBreak','split','cedarGuns','guard','cedarEscort','cedarRefuse');else queueExpedition('split','guard');krellPhase('rearguard',s.breakPoint);
 }
 function krellCloakExit(prefix){
  const s=expeditionState(),group=expeditionHostiles().filter(e=>e.expeditionRole.startsWith(prefix));
@@ -536,6 +565,7 @@ function updateKrellFlight(dt){
    if(s.relief&&!expeditionHostiles().length){queueExpedition('clean');krellPhase('open')}
   }
  }else if(leg==='iceRun'){
+  if(s.cedarFlight){updateCedarFlight(s,dt);return}
   if(phase==='start')queueExpedition('cold','course');
   if(phase==='approach'&&dist(flight.pos,krellObjective().pos)<760){
    s.wall=V.add(krellObjective().pos,[0,160,250]);queueExpedition('wall','works');krellPhase('divert');
@@ -545,7 +575,7 @@ function updateKrellFlight(dt){
     for(const e of expeditionHostiles())krellDepartShip(e);
     queueExpedition('away');krellPhase('rally');
    }
-  }else if(phase==='rally'&&krellArrived(krellIceRally,520)){queueExpedition('proud');krellPhase('open')}
+  }else if(phase==='rally'&&krellArrived(cedarRallyPoint(),520)){queueExpedition('proud');krellPhase('open')}
  }else if(leg==='fleetRun'){
   if(phase==='start'){
    queueExpedition('sail','bye','farewellCrew','cover');if(krellArrived(krellObjective().pos,900))krellPhase('clearing');
@@ -585,6 +615,7 @@ function shearBroadside(s,dt){
 }
 function moveKrellShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.cedarFlight&&moveCedarShip(e,s,dt))return true;
  if(s.driftBlockade&&moveDriftShip(e,s,dt))return true;
  if(s.examinerFlight&&moveExaminerFlight(e,s,dt))return true;
  if(s.withdraw&&(role.startsWith('agent')||role.startsWith('exchange'))){
@@ -596,7 +627,7 @@ function moveKrellShip(e,dt){
  if(e.expeditionFoe)return false;
  if(role==='quill'||role==='senet'){
   const offset=role==='quill'?[-120,45,-160]:[120,35,-115];
-  const fix=s.leg==='iceRun'&&['rearguard','rally'].includes(s.phase)?krellIceRally:s.leg==='fleetRun'&&['fleet','rally'].includes(s.phase)?krellRally:null;
+  const fix=s.leg==='iceRun'&&['rearguard','rally'].includes(s.phase)?cedarRallyPoint():s.leg==='fleetRun'&&['fleet','rally'].includes(s.phase)?krellRally:null;
   if(fix){const berth=V.add(fix,offset);if(dist(e.pos,berth)>85)steerPatrol(e,berth,390,dt);else e.vel=[0,0,0];return true}
   followWingSlot(e,dt,offset);return true;
  }
@@ -614,10 +645,11 @@ function krellCasualty(e){
  if(role.startsWith('tug')||role.startsWith('shear')&&role!=='shear0'){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
+ if(s.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');notify(e.name+' lost · construction approach restored');return true}
  if(s.driftBlockade&&s.driftCheckpoint){
   retryExpeditionFlight('driftCheckpoint');notify(e.name+' lost · Cobalt Crossing flight restored');return true;
  }
- const near=s.phase==='rally'?(s.leg==='iceRun'?krellIceRally:krellRally):s.contact||krellEntry();
+ const near=s.phase==='rally'?(s.leg==='iceRun'?cedarRallyPoint():krellRally):s.contact||krellEntry();
  for(const ally of expeditionShips().filter(a=>a.expeditionFoe))if(s.phase==='open')krellDepartShip(ally);
  world=world.filter(a=>!a.expeditionRole);bolts=[];transit=null;delete s.transit;s.ships={};
  // Reinstate only the current encounter, keeping earlier cleared and escaped waves retired.
@@ -651,6 +683,11 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.cedarFlight){
+  if(s.phase==='start'&&!s.cedarFlight.laneOpen)return ['Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.'];
+  if(s.phase==='approach'&&!s.cedarFlight.outbound)return ['Wait for the pump watch.','Tobin is calling Cedar Hollow on the tow frequency.'];
+  if(s.phase==='divert'&&!s.cedarFlight.constructionOpen)return ['Fly to unfinished relay A8.','Tobin knows which coils still have power.'];
+ }
  if(s.driftBlockade&&s.phase==='blockade'){
   if(s.driftBlockade.cleared)return ['Hold near the gate.','The outpost is clearing your flight through.'];
   if(!s.driftBlockade.engaging)return ['Approach the gate watch.','The outpost is transmitting on the convoy channel.'];

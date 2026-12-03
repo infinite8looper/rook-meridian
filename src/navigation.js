@@ -131,6 +131,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
+  if(t.e.destination==='Tau-31')p.cedarSurvey=1;
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
@@ -368,6 +369,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
+ if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.driftBlockade.waiting;
  if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
  if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
@@ -386,6 +388,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
+ if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
@@ -497,6 +500,12 @@ function canCoupleFormation(leader,entry){
 function joinFormationLane(leader,entry){
  const lane=leader.npcLane;
  if(!lane||lane.age>.6||!canCoupleFormation(leader,entry))return false;
+ const cedar=p.mission?.expeditionState?.cedarFlight;
+ if(cedar&&expeditionState().phase==='divert'&&entry===krellLane()){
+  // Kade and the scientists have the first slots. A formation pilot joins
+  // the same trailing slot as a pilot who requests this coil directly.
+  maneuver('dock',entry);return false;
+ }
  coupleFormation(leader,entry);followEscapeLane(entry);rememberLocation(entry);sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');return true;
 }
 function coupleFormation(leader,entry){
@@ -542,7 +551,7 @@ function updatePlayerLane(dt){
  const t=transit,f=flight;t.age=Math.min(t.duration,t.age+dt);const pose=t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age),blend=smoothStep(Math.min(1,t.age/.7));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
  f.yaw=t.startYaw+normAngle(Math.atan2(t.axis[0],t.axis[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(t.axis[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
- if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&t.age>=t.duration*.49){interruptKrellLane(t.e);return true}
+ if(step()?.krell&&expeditionLeg()==='iceRun'&&expeditionState().phase==='divert'&&t.e===krellLane()&&cedarLaneBreak(t)){interruptKrellLane(t.e);return true}
  if(t.age>=t.duration){transit=null;f.boost=false;f.throttle=clamp(60/ship().speed,0,1);if(exitBorderLane(t.e))return true;save();if(exitAshbyLane(t.e)||finishIsarLane(t.e)||exitCustodyLane(t.e)||exitEscapeLane(t.e)||exitExpeditionLane(t.e)||exitWagerApproach(t.e)||exitYardApproach(t.e)||exitBellLane(t.e))return true;if(f.localCourse){f.localCourse.used.push(t.e.id,t.e.mate);advanceLocalCourse()}else say('Lane release confirmed. You have the controls.','Lane control');}
  return true;
 }

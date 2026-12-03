@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='iceRun'&&p.cedarSurvey&&m.krellRevision>=3)m.expeditionState.cedarFlight={calls:[],heard:[]};
   if(leg==='greyRun'&&p.greyhavenSurvey&&p.greyhavenHorizon&&m.krellRevision>=3)m.expeditionState.examinerFlight={calls:[],heard:[]};
   if(leg==='defectors'&&m.wickPassage){
    m.expeditionState.wickReturn={calls:m.wickRelayCalls||[],heard:[]};delete m.wickRelayCalls;
@@ -582,6 +583,7 @@ function holdExpedition(e){
   }
  }
  if(step()?.krell){
+  if(p.mission.expeditionState?.cedarFlight&&holdCedarRing(e))return true;
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
   if((berth||expeditionCrossing(e))&&dist(flight.pos,e.pos)<fieldRange(e)&&!['coastRun','coastLane'].includes(expeditionLeg())&&!krellArrived(e.pos,e.r+850)){
    flight.auto=null;flight.throttle=0;flight.cruise=false;
@@ -607,12 +609,14 @@ function boardExpeditionLane(e){
   const run=s.exchangeFlight??={calls:[],heard:[],losses:0,passage:{}};
   run.riding=true;queueFlightOrders(run,'cobaltLedger','cobaltName','cobaltStamp','cobaltGlass','cobaltWindow');
  }
+ if(s.cedarFlight&&s.phase==='start')queueFlightOrders(s.cedarFlight,'cedarFitters','cedarBook','cedarNames','course');
+ if(s.cedarFlight&&s.phase==='divert')queueFlightOrders(s.cedarFlight,'cedarWire','cedarLoad','cedarRead');
  if(s.glassContact)s.glassContact.riding=true;
  if(s.departure){
   if(s.route===0)queueFlightOrders(s.departure,p.vossQuestion==='paper'?'radioPaper':'radioPilot','border','borderReply');
   else queueFlightOrders(s.departure,'embargo');
  }
- for(const q of expeditionShips())if(!q.expeditionFoe&&!q.npcLane)q.pendingLane=escortLaneMarker(e);
+ for(const q of expeditionShips())if(!q.expeditionFoe&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);
 }
 function exitExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return false;
@@ -649,6 +653,7 @@ function expeditionVictim(e){
   const n=e.passSlot||0;if(expeditionLeg()==='yardConvoy'&&n%3!==0)return yardShip('heron');
   return n%3===1?yardShip('onda'):n%3===2?yardShip('kade'):null;
  }
+ if(step()?.krell&&p.mission.expeditionState?.cedarFlight)return cedarVictim(e);
  if(step()?.krell&&p.mission.expeditionState?.driftBlockade)return driftGateVictim(e,p.mission.expeditionState);
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
  if(p.mission?.expeditionState?.phase==='reveal')return null;
@@ -756,6 +761,7 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
  if(s.driftBlockade)driftGateLoss(s,role);
  if(e.cobaltInterceptor)cobaltLoss(s);
  if(e.greyhavenExaminer&&s.phase==='agents'&&!s.withdraw){
