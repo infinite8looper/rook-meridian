@@ -39,7 +39,9 @@
 - [x] Restore and fly all three Lantern departure branches, the timed interceptor launches, vulnerable comms gallery, three armed platforms and separate exit holes.
 - [x] Fly the surveyed 21 km approach to Greyhaven, both remote transmissions, the landing, the equipment-room payment, the room exit and the rank-gated dispatch.
 - [x] Fly from Tobin’s counter through the rank-nine invitation and university interview. Check the public gate route, surveyed shortcuts, conversation reloads, repeat refusals, Voss’s entrance and his two questions.
-- [ ] Compare the Scholar’s Reach launch, research yards, battleship flyby, lane changes and border warning with the Cambridge survey and original orders. Fly the route from the university interview and check a mid-lane reload.
+- [x] Restore the Scholar’s Reach launch, research yards, battleship, five surveyed trade lanes, two ice clouds and border clearance. Fly both mission lanes with a reload during the ride and the hail. Verify independent docking at the battleship.
+- [ ] Survey the Rift-3 arrival, Glass Anchor lane and excavation approach. Fly rings 13 through 10, the 3 km station call, the approach calls at 19, 14, 10 and 5 km from the planet, the 3 km ring contact, the timed decloak and the landing after the fight.
+- [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

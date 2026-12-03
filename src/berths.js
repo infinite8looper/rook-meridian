@@ -1,12 +1,12 @@
 'use strict';
 // All distances here are flight metres. Positive local Z points out of the mouth.
 function isFerryBerth(port){return port.carrier&&port.name==='Battleship Night Ferry';}
-function isCustodyBerth(port){return port.carrier&&port.name==='Battleship Platte';}
+function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
  if(port.kind==='planet')return true;
  if(port.kind!=='station')return false;
- return port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
+ return port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
  if(port.kind==='planet')return port.r;
@@ -43,7 +43,7 @@ function berthFrame(port){
   basis=[V.mul(rotation[2],-1),rotation[1],rotation[0]];
   origin=mountToWorld([0,9,0],port.pos,rotation,1);
   mouthRadius=76;depth=21;mesh=Landmarks.wagerBerth;key='wager-berth';bound=64;
- }else if(isCustodyBerth(port)){
+ }else if(hasSideReceivingLock(port)){
   // Starboard receiving lock low on the keel. Preserve the deck's up axis.
   basis=[V.mul(rotation[2],-1),rotation[1],rotation[0]];
   origin=mountToWorld([0,-.28*port.scale-8.1,.20*port.scale],port.pos,rotation,1);
@@ -75,7 +75,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||isCustodyBerth(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -90,7 +90,7 @@ function releaseShutters(port){
 function usesInsetShutter(port){return port.bellStation||isResearchBerth(port);}
 function shutterLeaves(port,b,visit){
  if(!hasShutters(port))return;
- if(isCustodyBerth(port)){
+ if(hasSideReceivingLock(port)){
   const open=shutterOpening(port),mouth=Landmarks.custodyMouth;
   for(let j=0;j<8;j++){
    const y=(.57+j*1.13)*(1-open)+(9.65+j*.15)*open;
@@ -123,7 +123,7 @@ function renderBerth(port,r,t){
  if(dist(r.cam.eye,b.mouth)>6500)return;
  if(isFerryBerth(port)&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal')return;
  if(b.mesh)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(isCustodyBerth(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9));
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
@@ -131,7 +131,7 @@ function renderBerth(port,r,t){
  for(const sign of [-1,1]){
   for(let i=0;i<5;i++){
    let local=b.planet?[sign*27,-5,12-i*5]:[sign*14,-8,7-i*7];
-   if(isCustodyBerth(port))local=[Landmarks.custodyMouth[0]-sign*15.6,.33-Landmarks.custodyMouth[1],-2-i*5.4];
+   if(hasSideReceivingLock(port))local=[Landmarks.custodyMouth[0]-sign*15.6,.33-Landmarks.custodyMouth[1],-2-i*5.4];
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
    if(port.wagerShip)local=[sign*15.6,-7.9,-1-i*6.3];
    if(port.yardGantry)local=[sign*15.5,-6.96,-2-i*6.2];
@@ -202,7 +202,7 @@ function berthSurface(port,from,axis,limit=Infinity){
  }
  const casing=berthHardwareContact(port,b,from,axis,solid?.distance??limit)||solid;
  if(!hasShutters(port))return casing;
- const distance=casing?.distance??limit,entry=raySphere(from,axis,b.mouth,(usesInsetShutter(port)?.48:port.prisonWard?36:isCustodyBerth(port)?28:22)*b.scale);
+ const distance=casing?.distance??limit,entry=raySphere(from,axis,b.mouth,(usesInsetShutter(port)?.48:port.prisonWard?36:hasSideReceivingLock(port)?28:22)*b.scale);
  if(entry===null||entry>distance)return casing;
  return shutterContact(port,b,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,distance))||casing;
 }
@@ -210,14 +210,14 @@ function berthPilotContact(port,from,to,travel,sweep,includeHoists=true){
  const b=berthFrame(port),cycle=port.shutterCycle;
  if(cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
   const rel=V.sub(to,b.mouth),lab=usesInsetShutter(port);
-  if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:isCustodyBerth(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
+  if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:hasSideReceivingLock(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
  }
  if(!sweep)return null;
  const against=sweep.mesh;
  const solid=b.planet?sweep.sphere(port.pos,b.body):berthBodyContact(port,against,includeHoists);
  const hardware=b.mesh?against(b.mesh(),b.mouth,b.basis,b.scale):null;
  let first=hardware&&(!solid||hardware.distance<solid.distance)?hardware:solid;
- if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:isCustodyBerth(port)?28:22)*b.scale){
+ if(hasShutters(port)&&dist(from,b.mouth)<travel+25+(usesInsetShutter(port)?.48:port.prisonWard?36:hasSideReceivingLock(port)?28:22)*b.scale){
   const shutters=shutterContact(port,b,against);
   if(shutters&&(!first||shutters.distance<first.distance))first=shutters;
  }

@@ -130,6 +130,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    p.greyhavenSurvey=1;
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
+  if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
   jumpArrival={age:0,phase:t.duration,hole:t.hole};

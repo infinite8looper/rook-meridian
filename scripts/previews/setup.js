@@ -63,6 +63,32 @@ async function preparePreview(scene){
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='scholarsPatrol'){
+  mission(4,'expedition','yards');p.port=null;p.mission.universityOffer=true;spawnLocal();enterFlight();
+  const state=expeditionState(),first=gridRing([expeditionLanes.yards[0],0]);
+  for(let i=0;i<250&&!expeditionEntrance();i++){updateRadio(.1);updateExpedition(.1)}
+  if(expeditionEntrance()!==first)throw Error('Kade did not clear the university lane');
+  flight.pos=first.pos.slice();transitStart(first);
+  for(let i=0;i<1200&&state.route===0;i++)updateFlight(.1);
+  if(state.route!==1)throw Error('Missed the battleship turn');
+  for(let i=0;i<600&&radio?.flightOrder!=='patrol';i++){updateRadio(.1);updateExpedition(.1)}
+  if(radio?.flightOrder!=='patrol')throw Error('Missed the border patrol hail');
+  if(scene.gate){
+   for(let i=0;i<800&&!expeditionEntrance();i++){updateRadio(.1);updateExpedition(.1)}
+   const second=expeditionEntrance();if(!second)throw Error('Missing border lane clearance');
+   flight.pos=second.pos.slice();transitStart(second);
+   for(let i=0;i<1200&&state.departure.cleared<2;i++)updateFlight(.1);
+   const gate=expeditionObjective();if(gate?.kind!=='gate')throw Error('Missing Rift departure clearance');
+   maneuver('dock',gate);
+   for(let i=0;i<1600&&dist(flight.pos,gate.pos)>470;i++)updateFlight(.05);
+   if(environment.sensorRange>1700||dist(flight.pos,gate.pos)>480)throw Error('Missing the surveyed gate fog');
+   pointShip(V.unit(V.sub(gate.pos,flight.pos)));flight.view='chase';focusId=gate.id;
+  }else{
+   const port=laneRoutePort('Battleship Broadland'),basis=V.basis(port.yaw);
+   flight.pos=mountToWorld([240,73,215],port.pos,basis,1);
+   pointShip(V.unit(V.sub(port.pos,flight.pos)));flight.view='cockpit';focusId=port.id;
+  }
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='greyhavenArrival'){
   mission(3,'refugeRoom','tobin');p.greyhavenSurvey=1;p.port=null;
   p.mission.greyhavenArrival={calls:[],heard:[]};spawnLocal();enterFlight();

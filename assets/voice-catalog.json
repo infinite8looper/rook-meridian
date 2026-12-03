@@ -16690,6 +16690,56 @@
     }
   },
   {
+    "key": "Lane control\nResearch flight, that puts you outside our patrol line. We can hear the rigs calling from the far side. We cannot reach them from here. You are cleared outbound.",
+    "line": "Research flight, that puts you outside our patrol line. We can hear the rigs calling from the far side. We cannot reach them from here. You are cleared outbound.",
+    "speaker": "Lane control",
+    "text": "Research flight, that puts you outside our patrol line. We can hear the rigs calling from the far side. We cannot reach them from here. You are cleared outbound.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nUnderstood, Control. Rook, follow the green lights off the battleship’s bow. Our second lane starts there.",
+    "line": "Understood, Control. Rook, follow the green lights off the battleship’s bow. Our second lane starts there.",
+    "speaker": "Kade",
+    "text": "Understood, Control. Rook, follow the green lights off the battleship’s bow. Our second lane starts there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere’s the Rift gate. I’m leaving your wing for the crossing. See you on the other side.",
+    "line": "There’s the Rift gate. I’m leaving your wing for the crossing. See you on the other side.",
+    "speaker": "Kade",
+    "text": "There’s the Rift gate. I’m leaving your wing for the crossing. See you on the other side.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nTake the lane to Glass Anchor. The dig is beyond the last serviced ring. Voss marked the landing shelf in pencil.",
     "line": "Take the lane to Glass Anchor. The dig is beyond the last serviced ring. Voss marked the landing shelf in pencil.",
     "speaker": "Kade",

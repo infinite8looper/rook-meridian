@@ -25,14 +25,18 @@ const greyhavenLanes=[
  {from:'gate:Edinburgh',to:'Leeds',rings:[[-86963,31867],[-79469,32165],[-71975,32463],[-64480,32760],[-56986,33058],[-49492,33356],[-41998,33653],[-34504,33951],[-27010,34249],[-19516,34546],[-12022,34844],[-4528,35142],[2966,35439],[10460,35737]]},
  {from:'Stokes Mining Station',to:'LD-14',rings:[[34803,-20002],[28391,-23892],[21979,-27781],[15566,-31671],[9154,-35561],[2742,-39451],[-3671,-43341],[-10083,-47231],[-16496,-51121]]}
 ];
-function placeGreyhavenPorts(){
- if(p.system!=='Leeds'||!p.greyhavenSurvey)return;
- for(const [name,x,z,yaw] of greyhavenPorts){
+function placeSurveyPorts(ports){
+ for(const [name,x,z,yaw] of ports){
   const port=laneRoutePort(name);
   if(!port)continue;
   port.pos=[x,0,z];port.yaw=yaw*Math.PI/180;
-  if(name==='Leeds'){port.r=port.scale=3000;port.landingRing=[13215,0,35862];port.texture='greyhaven'}
  }
+}
+function placeGreyhavenPorts(){
+ if(p.system!=='Leeds'||!p.greyhavenSurvey)return;
+ placeSurveyPorts(greyhavenPorts);
+ const planet=laneRoutePort('Leeds');
+ planet.r=planet.scale=3000;planet.landingRing=[13215,0,35862];planet.texture='greyhaven';
 }
 function placeGreyhavenSmog(){
  hazardZones.push({name:'East Greyhaven smog',kind:'smog',pos:[48525,0,59572],axes:[25000,10000,20000],

@@ -32,7 +32,7 @@ const pilotHullScale=2.25;
 function drawPilotHull(r){
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle,r,false,simTime<(flight.signalUntil||0));renderPlayerEquipment();
   const approach=flight.sequence;
-  if(approach&&isCustodyBerth(approach.port)){
+  if(approach&&hasSideReceivingLock(approach.port)){
     const pad=approach.berthRoute?.frame.inside||approach.start;
     drawCustodyGear(flight.pos,flight.direction,smoothStep(clamp((49-dist(flight.pos,pad))/29,0,1)));
   }
@@ -146,7 +146,7 @@ function drawContact(e,r,camera,t){
  }}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
- r.spaceDust=p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':null;
+ r.spaceDust=p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
  for(const e of world)drawContact(e,r,camera,t);
  drawPassageIce(r,camera,t);

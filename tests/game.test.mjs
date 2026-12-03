@@ -198,6 +198,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
+  if(!obj()&&expeditionLeg()==='yards'&&expeditionState().departure){
+   for(let t=0;t<450&&!obj();t++)updateFlight(.1);
+  }
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
   if(p.system!==p.mission.system){arrive(p.mission.system);continue}
   // Clear unrelated hostile traffic before fast-forwarding an authored encounter.
@@ -412,7 +415,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.expedition){
    for(let i=0;i<260&&step()===stage;i++){
     const s=expeditionState(),goal=expeditionObjective();updateRadio(1);
-    if(expeditionEntrance()){exitExpeditionLane(expeditionEntrance());continue}
+    if(expeditionEntrance()){const entry=expeditionEntrance();boardExpeditionLane(entry);exitExpeditionLane(entry);continue}
     if(goal)flight.pos=V.add(goal.pos,[0,75,0]);
     if(expeditionShip('senet'))expeditionShip('senet').pos=V.add(flight.pos,[70,0,0]);
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
@@ -3023,6 +3026,38 @@ test('Lantern shelter, a single mentor payment, changed standings and rank-nine 
  assert.ok(run('held&&remembered&&completed&&blocked&&callback&&p.quillDispatch'));
  assert.equal(run("factionStanding('Lane Hackers')"),30);
  assert.equal(run("factionStanding('Liberty Navy')"),-90);
+});
+
+test('the Cambridge survey places every port and all fifty relays, including the reverse-numbered lane to Rift-3',()=>{
+ const run=game();run(`p=newPilot('free');p.system='Cambridge';spawnLocal();
+ const flagship=laneRoutePort('Battleship Broadland'),capital=flagship.carrier&&hasFixedBerth(flagship)&&hasShutters(flagship);
+ const correct=scholarsReachPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(e.pos,[x,0,z])===0});
+ const count=world.filter(e=>e.kind==='lane'&&e.gridIndex!=null).length,planet=laneRoutePort('Cambridge');
+ const routes=expeditionLanes.yards.map(name=>gridRing([name,0])),tubes=routes.map(e=>e.gridRings.length);
+ const start=routes[0],finish=getE(routes[1].mate),ring=berthFrame(planet).mouth;
+ const inside=environmentAt(laneRoutePort('gate:Omega-3').pos),south=environmentAt([36860,0,46980]);
+ const ice=world.filter(e=>e.ice&&e.fieldRock);
+ delete p.scholarsReachSurvey;spawnLocal();const older=!world.some(e=>e.surveyedPath);
+ `);
+ for(const expr of ['correct&&count===50&&older&&capital','inside.sensorRange===1600&&south.sensorRange===1400&&inside.crystals===1&&ice.length>30',"tubes.join()==='8,7'",'dist(start.pos,[-7354,0,36374])===0&&dist(finish.pos,[77096,0,-16835])===0','dist(ring,[-9073,0,36967])<.01'])assert.ok(run(expr),expr);
+});
+
+test('Kade clears the research lane, waits for the battleship reply and breaks formation two seconds after the border lane',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:4,system:'Cambridge',port:null,vossQuestion:'pilot',
+ mission:{source:'story',index:4,step:1,n:0,system:'Cambridge',quillRevision:1,universityOffer:true}});
+ spawnLocal();enterFlight();const dep=expeditionState().departure,kade=expeditionShip('kade'),first=gridRing([expeditionLanes.yards[0],0]),second=gridRing([expeditionLanes.yards[1],0]),gate=expeditionPortal('gate','Omega-3');
+ const held=!expeditionObjective()&&holdExpedition(first)&&dist(kade.pos,[-8048,10,36765])<.01;
+ const advance=()=>{for(let t=0;t<100;t++){updateRadio(.5);updateExpedition(.5)}};
+ advance();const firstOpen=expeditionObjective()===first&&holdExpedition(second);
+ boardExpeditionLane(first);advance();exitExpeditionLane(first);const checkpoint=!expeditionObjective()&&holdExpedition(second);
+ advance();const secondOpen=expeditionObjective()===second;
+ boardExpeditionLane(second);advance();exitExpeditionLane(second);updateExpedition(1.99);
+ const closed=!expeditionCrossing(gate)&&holdExpedition(gate);updateExpedition(.02);
+ const open=expeditionCrossing(gate)&&expeditionObjective()===gate;advance();
+ kade.pendingLane=null;kade.pos=gate.pos.slice();moveExpedition(kade,.01);
+ `);
+ for(const expr of ['held&&firstOpen&&checkpoint&&secondOpen&&closed&&open','dep.crossed&&kade.docked',
+  "dep.heard.join()==='launch,radioPilot,border,borderReply,patrol,reply,borderClear,secondLane,embargo,riftClear'"])assert.ok(run(expr),expr);
 });
 
 test('Quill expedition restores the pilot and escort halfway through the first trade lane',()=>{
