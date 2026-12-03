@@ -38,6 +38,12 @@ function placeGreyhavenPorts(){
  const planet=laneRoutePort('Leeds');
  planet.r=planet.scale=3000;planet.landingRing=[13215,0,35862];planet.texture='greyhaven';
 }
+function placeGreyhavenHorizon(restore,arrival){
+ if(p.system!=='Leeds'||!p.greyhavenSurvey)return;
+ if(!p.greyhavenHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ p.greyhavenHorizon=1;
+ placeChartedPlanet(laneRoutePort('Leeds'),48000,1.06,-.22);
+}
 function placeGreyhavenSmog(){
  hazardZones.push({name:'East Greyhaven smog',kind:'smog',pos:[48525,0,59572],axes:[25000,10000,20000],
   cos:Math.cos(30*Math.PI/180),sin:Math.sin(30*Math.PI/180),color:'#44210f',visibility:2000,
@@ -57,7 +63,7 @@ function updateGreyhavenArrival(){
  const approach=greyhavenApproach();if(!approach||p.port)return;
  const planet=laneRoutePort('Leeds');
  if(dist(flight.pos,[32883,0,50064])>2000)queueFlightOrders(approach,'outlawNews');
- if(!approach.clearance&&dist(flight.pos,planet.pos)<=5000){
+ if(!approach.clearance&&dist(flight.pos,chartOrigin(planet))<=5000){
   approach.clearance=true;
   for(const faction of ['Liberty Security Force','Liberty Navy','Liberty Police, Inc.','Rheinland Military','Bounty Hunters Guild'])p.rep[faction]=-90;
   p.rep['Lane Hackers']=0;
@@ -104,7 +110,13 @@ function restoreGreyhavenWing(){
 function moveGreyhavenWing(e,dt){
  const record=p.mission?.greyhavenWing?.[e.greyhavenSurrender];if(!record)return false;
  const dest=V.add(greyhavenSurrenderFix,e.greyhavenSurrender?[-45,0,14]:[0,0,0]);
- if(dist(e.pos,dest)>60)steerPatrol(e,dest,440,dt);else e.vel=[0,0,0];
+ const planet=laneRoutePort('Leeds'),offset=V.sub(e.pos,planet.pos),clearance=(e.r||8)+70;
+ // A defector saved on the earlier straight course can already be underground.
+ if(V.len(offset)<planet.r+clearance)e.pos=V.add(planet.pos,V.mul(V.len(offset)?V.unit(offset):[0,1,0],planet.r+clearance));
+ const direction=V.unit(V.sub(dest,e.pos));
+ const blocked=V.dot(direction,V.sub(planet.pos,e.pos))>0&&segmentGap(e.pos,dest,planet.pos)<planet.r+clearance;
+ const next=blocked?tangentFlightPoint(planet.pos,planet.r,e.pos,direction,clearance,true):dest;
+ if(dist(e.pos,dest)>60)steerPatrol(e,next,440,dt);else e.vel=[0,0,0];
  Object.assign(record,{pos:e.pos,yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield});return true;
 }
 function updateGreyhavenHome(s){

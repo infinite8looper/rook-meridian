@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 3 · Greyhaven’s industrial orbit
+
+Greyhaven has a 48 km radius on its surveyed chart. The orbital ring, all 45 relays and the original 5 km clearance boundary occupy the same coordinates. Chrome flew all nine jump arrivals to the ring at both radii. Seven direct approaches took the same time. The others became shorter as the old surface no longer obstructed the route. From Wayfarer the apparent diameter grew from 16.3° to 124.9° and the 24.2 km jump-to-ring distance stayed fixed. From Greenwater it grew from 5.7° to 75.7°. The local chart’s best path took 68.9 s from the Highfell gate, 142.7 s from its hole and 88.3 s from Drift-31. Direct docking took 190.5, 216.7 and 208.7 s respectively. In a real-time WebGL landing from the last Highfell relay, the earlier layout took 13.86 seconds and the enlarged globe took 13.76 seconds. Median frame intervals were 16.7 and 16.6 ms.
+
+Two saved story pilots flew their actual approaches. Kade’s warrant and clearance played before the landing at Tobin’s shop. The scientist escort reloaded after the two defectors peeled off, used the lane and landed in 124.2 s at both radii. Both defectors stayed at least 1.9 km above the enlarged globe. In an older save their straight route had cut through the surface. They now round the limb and retain their ships and damage. Quill’s Bellwether convoy also flew the inbound lane to the shop after the timed passage. The four surviving ships stayed at least 1.93 km above ground.
+
+The chapter-seven departure beacon in the old layout was 619 m underground. On a 160 s flight the pilot could not activate its 480 m rendezvous. Older saved flights now receive a fix outside the original ring. Existing damage is retained if a buried wingmate needs to rejoin the formation. The old-layout departure reached the examiners in 6.25 s. The new-layout departure took 10.65 s and used the authored beacon, with over 2 km of ground clearance. Chapter Six’s gunboat-dependent exchanges, Copper Reach’s mission formations and Foundry’s broken towers are still on the tracker.
+
 ## December 3 · Frontier horizons and Quill’s crossing
 
 Seven frontier worlds now use independent orbital rings and physical globes. The radii are 29 km at Silver Gate, 34 km at Lantern Gate, 38 km at Sable Hollow, 47 km at Pale Gate, 52 km at Ember Gate, 56 km at Verdant Hollow and 65 km at Quiet Gate. Surface relief uses a physical texture scale. At old-save migration an active contract or pilot already in open space retains the earlier geometry until a safe visit. The ring fixes, approach axes and mission chart origins remain available independently of the terrain. Dispatch lighters and freight escorts take their departure bearing from the ring’s chart.

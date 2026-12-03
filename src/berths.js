@@ -66,6 +66,8 @@ function berthFrame(port){
 }
 // A planet broadcasts the range and bearing to its orbital landing ring.
 function contactFix(e){return e.landingRing||e.pos}
+// Authored encounters use the published sector coordinates for the port.
+function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
  if(e.strikeCore){

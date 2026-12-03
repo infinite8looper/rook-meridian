@@ -512,7 +512,11 @@ Lantern Anchor is cut into the ice. Look for the ore lift above the paired galle
 
 ![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp)
 
-The Wayfarer hole opens about 21 km from **Greyhaven**. Kade calls as you leave the eastern smog, then again within five kilometres of the planet. Follow the docking course around the industrial coast to its orbital ring. Five commercial lanes cross the system through 45 physical rings. [Greyhaven on final approach](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp)
+The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as you leave the eastern smog, then again within five kilometres of the orbital district. The planet has a 48 km radius. Five commercial lanes cross the system through 45 physical rings. On longer journeys, select Greyhaven on the local chart and choose **Plot best path**. From the Drift-31 gate, taking two lanes cut the 109 km trip from 209 seconds to 88 in a flight test.
+
+| Kade clears the approach from Wayfarer | Greyhaven from the Highfell lane |
+| --- | --- |
+| ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp) |
 
 Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9.
 

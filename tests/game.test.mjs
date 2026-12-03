@@ -2961,13 +2961,34 @@ test('Greyhaven has forty-five physical relays, an industrial planet, six clear 
  const planet=laneRoutePort('Leeds'),b=berthFrame(planet),west=hazardZones.find(z=>z.name.startsWith('West Greyhaven')),
  east=hazardZones.find(z=>z.name.startsWith('East Greyhaven')),two=greyhavenEscortRing(false),six=greyhavenEscortRing(true);
  const saved=escortLaneMarker(two),dock=berthFrame(planet);
- const inventory=greyhavenPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(e.pos,[x,0,z])===0});
+ const inventory=greyhavenPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(chartOrigin(e),[x,0,z])===0});
  const ranges=greyhavenLanes.map(l=>world.filter(e=>e.laneRoute===l.from+' → '+l.to).length).join();
  const visible=[west,east].every(z=>passageVisibility(z,z.pockets[0].pos)===9000);
  spawnLocal();const rebound=resolveEscortLane(saved);`);
- for(const expr of ["inventory&&ranges==='7,8,7,14,9'","planet.texture==='greyhaven'&&planet.r===3000",
+ for(const expr of ["inventory&&ranges==='7,8,7,14,9'","planet.texture==='greyhaven'&&planet.r===48000",
  "dist(dock.mouth,[13215,0,35862])<.01","west.pockets.length+east.pockets.length===6&&west.visibility===1250&&east.visibility===2000&&visible",
  "dist(two.pos,[8261,0,55178])===0&&dist(six.pos,[-41998,0,33653])===0","rebound!==two&&dist(two.pos,rebound.pos)===0"])assert.ok(run(expr),expr);
+});
+
+test('the Greyhaven departure is reachable with two scientists in an older flight slot and above the new globe',()=>{
+ const run=game(true);run(`for(const previous of [true,false]){
+  p=newPilot('classic');Object.assign(p,{chapter:6,greyhavenSurvey:1,system:'Leeds',port:null});
+  if(previous)delete p.greyhavenHorizon;
+  const index=ClassicStory[6].steps.findIndex(st=>st.expedition==='greyRun');
+  p.mission={source:'story',index:6,step:index,n:0,system:'Leeds',krellRevision:2};
+  if(previous){
+   const buried=[16519,110,36885];
+   p.mission.expeditionState={leg:'greyRun',phase:'start',age:7,section:0,route:0,origin:buried,ships:{quill:{pos:buried.slice(),health:711}},lost:[],heard:[]};
+  }
+  spawnLocal(true);enterFlight();const home=laneRoutePort('Leeds'),fix=krellObjective(),frame=berthFrame(home);
+  if(home.r!==(previous?3000:48000)||dist(frame.mouth,[13215,0,35862])>.001)throw Error('Changed orbit');
+  const above=pos=>dist(pos,home.pos)-home.r;
+  if(above(fix.pos)<250||expeditionShips().some(e=>above(e.pos)<e.r))throw Error('Buried departure');
+  if(previous&&expeditionShip('quill').health!==711)throw Error('Lost transport damage');
+  flight.pos=frame.exit.slice();maneuver('goto',fix);
+  for(let n=0;n<650&&expeditionState().phase==='start';n++)updateFlight(.05);
+  if(expeditionState().phase!=='challenge')throw Error('Missed examiner rendezvous');
+ }`);
 });
 
 test('Greyhaven reports the warrant two kilometres from the inlet, clears the ring at five kilometres and pays once at the counter',()=>{
@@ -2977,7 +2998,7 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  spawnLocal();enterFlight();const planet=laneRoutePort('Leeds'),a=greyhavenApproach(),before=p.credits;
  flight.pos=[34882,0,50064];updateGreyhavenArrival();const silent=!a.calls.length;
  flight.pos[0]+=2;updateGreyhavenArrival();const first=a.calls.includes('outlawNews');
- flight.pos=V.add(planet.pos,[5001,0,0]);updateGreyhavenArrival();const waiting=!a.clearance;
+ flight.pos=V.add(chartOrigin(planet),[5001,0,0]);updateGreyhavenArrival();const waiting=!a.clearance;
  flight.pos[0]-=2;updateGreyhavenArrival();const cleared=a.clearance&&p.rep['Rheinland Military']===-90&&p.rep['Lane Hackers']===0;
  dockAt(planet);const unpaid=p.credits===before;stationPage('outfit');const paid=p.credits===before+25000;
  for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('quiet');save();startPilot('classic');

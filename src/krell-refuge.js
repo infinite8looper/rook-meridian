@@ -195,8 +195,16 @@ function krellLane(){
  return index===undefined?null:escapeLane(krellLanes[s.leg]?.[index],s.section);
 }
 function krellEntry(){
- const s=expeditionState();if(s.origin)return s.origin;
- const origin=({greyRun:laneRoutePort('Leeds'),iceRun:expeditionPortal('gate','Leeds'),relayRun:expeditionPortal('hole','Tau-31'),fleetRun:laneRoutePort('Shinkaku Station'),refugeRun:expeditionPortal('hole','Tau-29'),coastRun:laneRoutePort('Cali Base'),coastLane:expeditionPortal('hole','Tau-23')})[s.leg];
+ const s=expeditionState();
+ if(s.leg==='greyRun'){
+  const home=laneRoutePort('Leeds');
+  if(!s.origin||dist(s.origin,home.pos)<home.r){
+   const frame=berthFrame(home);s.origin=V.add(frame.exit,V.mul(frame.axis,220));
+  }
+  return s.origin;
+ }
+ if(s.origin)return s.origin;
+ const origin=({iceRun:expeditionPortal('gate','Leeds'),relayRun:expeditionPortal('hole','Tau-31'),fleetRun:laneRoutePort('Shinkaku Station'),refugeRun:expeditionPortal('hole','Tau-29'),coastRun:laneRoutePort('Cali Base'),coastLane:expeditionPortal('hole','Tau-23')})[s.leg];
  const point=origin?.pos||flight.pos;
  return s.origin=dist(flight.pos,point)<2400?flight.pos.slice():V.add(point,[150,110,225]);
 }
@@ -229,6 +237,13 @@ function buildKrellFlight(){
   krellActor('senet','Senet · Dapple Mare',10,start,[118,18,-105],850,false,{r:15,scale:4.5});
  }
  if(leg==='greyRun'){
+  if(phase==='start'){
+   const home=laneRoutePort('Leeds');
+   for(const e of expeditionShips())if(dist(e.pos,home.pos)<home.r+e.r){
+    const side=e.expeditionRole==='quill'?-120:e.expeditionRole==='senet'?120:0;
+    e.pos=V.add(start,[side,45,-100]);e.vel=[0,0,0];
+   }
+  }
   if(['agents','challenge'].includes(phase))krellWing('agent',2,at);
   if(phase==='pit')krellWing('exchange',4,at);
   if(['blockade','open'].includes(phase)){
@@ -259,7 +274,13 @@ function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(phase==='open')return krellPortal();
  if(leg==='greyRun'){
-  if(phase==='start')return expeditionMark('Greyhaven departure beacon',V.add(laneRoutePort('Leeds').pos,[1700,240,-1650]));
+  if(phase==='start'){
+   const home=laneRoutePort('Leeds'),fix=V.add(chartOrigin(home),[1700,240,-1650]);
+   // On the older 3 km globe this fix lay under the surface. Use the outer
+   // side of its original ring so an in-progress save can still meet the agents.
+   const frame=berthFrame(home),clear=dist(fix,home.pos)>home.r+250;
+   return expeditionMark('Greyhaven departure beacon',clear?fix:mountToWorld([1700,240,1650],frame.exit,frame.basis,1));
+  }
   if(phase==='firstLane'||phase==='secondLane')return krellLane();
   return expeditionShip('cruiser')||expeditionHostiles().find(e=>!e.krellLeaving)||expeditionShip('kade');
  }

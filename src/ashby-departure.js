@@ -24,7 +24,7 @@ function meridianPoint(x,z){
  // Rotate the survey so the first entry lies beyond Hearth’s launch corridor.
  const angle=2.43,c=Math.cos(angle),s=Math.sin(angle);
  const home=laneRoutePort('Manhattan');
- return V.add(home.orbitalChart?.origin||home.pos,[x*c+z*s,0,z*c-x*s]);
+ return V.add(chartOrigin(home),[x*c+z*s,0,z*c-x*s]);
 }
 function placeJuniperPorts(){
  if(p.system!=='New York'||!p.juniperGrid)return;

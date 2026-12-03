@@ -150,7 +150,7 @@ function resumeEscapeLane(){
  transit={...t.motion,e:entry,gate:entry.id,...(leader?{formation:leader.id,path:leader.npcLane,follow:escapeShip(t.follow)?.id}:{})};
 }
 function escapeGeometry(){
- const home=laneRoutePort('Manhattan'),ring=escapeLane(escapeRoutes[0]),axis=V.unit(V.sub(ring.pos,home.orbitalChart?.origin||home.pos)),side=V.unit(V.cross(axis,[0,1,0]));
+ const home=laneRoutePort('Manhattan'),ring=escapeLane(escapeRoutes[0]),axis=V.unit(V.sub(ring.pos,chartOrigin(home))),side=V.unit(V.cross(axis,[0,1,0]));
  const at=(out,lateral,up=0)=>V.add(ring.pos,V.add(V.mul(axis,out),V.add(V.mul(side,lateral),[0,up,0])));
  return {at,ring};
 }

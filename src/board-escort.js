@@ -48,7 +48,7 @@ function buildBoardEscort(st){
   s.checkpoint??=contractFlightSites(home.name,[p.system,home.name,st.destination,st.ship].join('/'),1)[0];
   add('beacon','Freight seal checkpoint',s.checkpoint.slice(),{mission:true,escortCheckpoint:true,r:9,scale:3});
  }
- const start=escortExit(home),axis=V.unit(V.sub(start,home.orbitalChart?.origin||home.pos));
+ const start=escortExit(home),axis=V.unit(V.sub(start,chartOrigin(home)));
  const hull=add('escort',st.ship,start,{departure:start.slice(),model:[7,32,33][st.variant],scale:5.2,r:14,mission:true,boardHauler:true,cargo:{...escortCargo[st.variant]},health:st.variant===1?310:430,maxHealth:st.variant===1?310:430,
   yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1])});
  if(s.blackout?.remaining>0){

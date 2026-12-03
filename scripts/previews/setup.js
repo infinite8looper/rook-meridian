@@ -15,9 +15,11 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='hearthHorizon'){
-  p.system='New York';p.port=null;spawnLocal();enterFlight();
-  const body=laneRoutePort('Manhattan'),ring=world.find(e=>e.laneForward&&e.laneRoute===juniperRoutes[0]);
+ if(scene.kind==='laneHorizon'){
+  p.system=scene.system||'New York';p.port=null;
+  if(scene.lane)p.greyhavenSurvey=1;
+  spawnLocal();enterFlight();
+  const body=laneRoutePort(scene.port||'Manhattan'),ring=scene.lane?gridRing(scene.lane):world.find(e=>e.laneForward&&e.laneRoute===juniperRoutes[0]);
   const along=V.basis(ring.yaw,ring.pitch)[2];
   flight.pos=V.add(ring.pos,V.add(V.mul(along,-220),[0,96,0]));
   const inward=V.unit(V.sub(body.pos,flight.pos)),toPort=V.sub(berthFrame(body).mouth,flight.pos);
@@ -164,7 +166,8 @@ async function preparePreview(scene){
   // Bank the view towards the illuminated limb during Kade’s clearance call.
   const toward=V.unit(V.sub(planet.pos,flight.pos)),sun=V.unit([-.52,.68,-.49]);
   const alongLimb=V.unit(V.sub(sun,V.mul(toward,V.dot(sun,toward))));
-  pointShip(V.unit(V.add(toward,V.mul(alongLimb,.46))));flight.view='cockpit';focusId=planet.id;
+  const limb=Math.asin(planet.r/dist(planet.pos,flight.pos))-.17;
+  pointShip(V.add(V.mul(toward,Math.cos(limb)),V.mul(alongLimb,Math.sin(limb))));flight.view='cockpit';focusId=planet.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='lanternRaid'){
   mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
