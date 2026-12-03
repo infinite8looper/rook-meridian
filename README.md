@@ -45,15 +45,15 @@ The in-game flight manual includes gamepad controls and weapon-mount bindings. T
 
 Open **Ship → Sphere projector** or press the backslash key to see terrain, ships and weapon fire that pass behind the cockpit frame. A green raster and a curved bearing grid mark the projected image. The clear windshield, switches and displays stay readable. The switch remembers your choice.
 
-![The cockpit projector tracing a planetary horizon across the roof and instrument surround](https://infinite8looper.github.io/rook-meridian/previews/cockpit-sphere-projector.webp)
+![The cockpit projector tracing a planetary horizon across the roof and instrument surround](https://infinite8looper.github.io/rook-meridian/previews/cockpit-sphere-projector.webp?capture=1ab371540aa7b6a7)
 
 Hold **V** to look through the rear window from your seat, or open **Ship → Look back**. Tap **↶ FWD** on the lower sill to face forward again. The sill identifies an aft contact and its range. The warning lamps pulse when a hostile approaches from behind or the ship takes a hit.
 
 | Courier | Fighter |
 | --- | --- |
-| ![Courier rear glass with brass fasteners and restraint straps](https://infinite8looper.github.io/rook-meridian/previews/aft-courier.webp) | ![Fighter rear glass under an armored arch with warning lamps](https://infinite8looper.github.io/rook-meridian/previews/aft-fighter.webp) |
+| ![Courier rear glass with brass fasteners and restraint straps](https://infinite8looper.github.io/rook-meridian/previews/aft-courier.webp?capture=bb598ae532b261f8) | ![Fighter rear glass under an armored arch with warning lamps](https://infinite8looper.github.io/rook-meridian/previews/aft-fighter.webp?capture=d2e35b7cc6cbecfc) |
 | **Scout** | **Hauler** |
-| ![Scout panoramic rear window ringed by instrument lights](https://infinite8looper.github.io/rook-meridian/previews/aft-scout.webp) | ![Hauler rear window between hydraulic lines and work lights](https://infinite8looper.github.io/rook-meridian/previews/aft-hauler.webp) |
+| ![Scout panoramic rear window ringed by instrument lights](https://infinite8looper.github.io/rook-meridian/previews/aft-scout.webp?capture=aa7e5fff3fa4fb14) | ![Hauler rear window between hydraulic lines and work lights](https://infinite8looper.github.io/rook-meridian/previews/aft-hauler.webp?capture=c25016d8981e279c) |
 
 In the cockpit, drag the throttle grip to set thrust. Tap the green navigation lamp to approach the selected contact or return to manual flight. The amber lamp engages or cancels cruise. The red lamp opens ship status and acknowledges a caution. An active fault keeps the lens lit.
 
@@ -65,51 +65,51 @@ Tap a point on the windshield to shoot there. Drag to steer and tap with a secon
 
 When the center glass shows instruments, tap the radar for **Contacts**, the hull diagram for **Ship**, or the middle readout for that hull’s specialty. On the Waylark it opens **Helm**. On an armed fighter it opens **Mounts**. A survey ship opens its field receiver during a survey assignment.
 
-![Waylark center glass with interactive hull diagram, drive controls and radar contacts](https://infinite8looper.github.io/rook-meridian/previews/waylark-center-glass.webp)
+![Waylark center glass with interactive hull diagram, drive controls and radar contacts](https://infinite8looper.github.io/rook-meridian/previews/waylark-center-glass.webp?capture=df3c47d1380bbaee)
 
-When you turn the phone upright, the throttle and four physical controls move above the center screen. Tap **NAV** for navigation, **CRS** for cruise, **CHK** for ship status or **SIG** to flash your wing lights. [Answering Lantern’s lookout in portrait](https://infinite8looper.github.io/rook-meridian/previews/lantern-signal-portrait.webp)
+When you turn the phone upright, the throttle and four physical controls move above the center screen. Tap **NAV** for navigation, **CRS** for cruise, **CHK** for ship status or **SIG** to flash your wing lights. [Answering Lantern’s lookout in portrait](https://infinite8looper.github.io/rook-meridian/previews/lantern-signal-portrait.webp?capture=93089bafe7c1edae)
 
 The other console pages stay within reach in both views. **Helm** has throttle, boost, reverse and maneuvering thrusters. **Nav** has targeting, scanning, hailing, tractor beams, formation and docking. **Ship** opens the map, contacts, cargo and log, and switches camera views. **Close** returns the center display to its instruments.
 
-![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp)
+![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp?capture=2dcb4a12a59b3aa9)
 
 Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. The medical courier also paid out in portrait. Its sailing clock moves onto the center glass next to **Controls**, where a tap opens the waybill. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
-<img src="https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
+<img src="https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=4561996ba33a4ec6" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
 
-![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp)
+![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp?capture=9dfa76328f97326d)
 
 ## Surviving a firefight
 
 Open **Weapons** to see which turrets can bear on the reticle. **HULL MASK** means part of your ship blocks the shot. **OUT OF ARC** means the mount cannot turn that far. Roll the ship or change your aim to clear the barrel. Each row lists the numpad key for firing that weapon on its own, including a gun you’ve put on standby. Zero fires hardpoint ten.
 
-![The Broadback’s turret bank in flight](https://infinite8looper.github.io/rook-meridian/previews/broadback-turret-bank.webp)
+![The Broadback’s turret bank in flight](https://infinite8looper.github.io/rook-meridian/previews/broadback-turret-bank.webp?capture=85a8425ebd5669a3)
 
 Select a ship within 700 m and press **O** to scan its equipment. The report lists each gun’s range and firing rate, and records the ship’s weapon charge at the instant of the scan. In the example below, backing off beyond 590 m puts both Parting Saws out of reach. The interceptor can still hit you with its Gatekeeper out to 1,080 m.
 
-![The fitted weapons on a scanned interceptor](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp)
+![The fitted weapons on a scanned interceptor](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp?capture=516d571f2768baa4)
 
 **L** opens Contacts. Double-click a return, or select it and choose **Target status**. Switch between oblique, plan and profile views to see the shape of a ship, station or other contact. After scanning a fighter or freighter, click a numbered mount or its equipment row to track that gun in flight. The number identifies the same fitting in all three views. A destroyed fitting is marked **Lost**.
 
-![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp)
+![Broadback scanner schematic with eight selectable gun and turret positions beside their equipment readings](https://infinite8looper.github.io/rook-meridian/previews/target-status.webp?capture=419a373318f3dbcc)
 
 For a live display, tap **Schematic** on the cockpit’s target terminal or the chase HUD. On a phone, open **Controls → Ship → Sensor returns** on the center display. Filter the list by **Important**, **Ships**, **Solars**, **Loot** or **All**. **Formation** lists your active leader and ships following the formation. Select a return and tap **Schematic** to inspect it while flying. The center display can scan a ship, hail it, or tractor selected loot.
 
-![Waylark cockpit showing the scanned freighter on the starboard display and Turret 3 identified on the windshield](https://infinite8looper.github.io/rook-meridian/previews/cockpit-schematic.webp)
+![Waylark cockpit showing the scanned freighter on the starboard display and Turret 3 identified on the windshield](https://infinite8looper.github.io/rook-meridian/previews/cockpit-schematic.webp?capture=3a5eb0a7d9991ecb)
 
 To disarm a fighter or freighter, select a gun or turret in its scan report. The cockpit and chase sights label that fitting and lead it for projectile fire. Bring down the shields and get a clear angle on the mount. Hull plating can block a shot from the far side. A destroyed fitting disappears from the ship and stops firing. Select **Target only** in Contacts to aim at the ship again.
 
-![A selected weapon mount on a hostile interceptor](https://infinite8looper.github.io/rook-meridian/previews/tracked-interceptor-gun.webp)
+![A selected weapon mount on a hostile interceptor](https://infinite8looper.github.io/rook-meridian/previews/tracked-interceptor-gun.webp?capture=8bb5453b40791262)
 
 Enemy fire can shoot off your own guns and turrets once your shields fall. Open **Weapons** to check a damaged mount’s integrity. A surviving gun still fires. At a base, tap **🔧 Repairs** to see the price for each damaged weapon, including spares in the locker. A destroyed gun leaves an empty socket and needs a replacement from the equipment dealer.
 
-![The equipment counter quoting a repair for a worn gun](https://infinite8looper.github.io/rook-meridian/previews/weapon-repairs.webp)
+![The equipment counter quoting a repair for a worn gun](https://infinite8looper.github.io/rook-meridian/previews/weapon-repairs.webp?capture=08f4a4ea04a53e85)
 
 Patrols and contract opponents are equipped for the surrounding system. The local shipyards, gun dealers and security level determine which hulls and weapons you are likely to face. A fighter bought in Dublin keeps its advantage when you take it back to the starting system.
 
 Scan a contact to see its gun bank. Incoming fire can strip your shields and strike your hull or mounted equipment. A shield battery restores the field after collapse. During the defense of Bellwether, the gunboat fires on the pressure lock while interceptors split between your ship, the mine watch and the lock. Pulling an interceptor off the doors buys the miners time.
 
-![The Waylark tracks the gunboat as fire crosses Bellwether’s pressure lock](https://infinite8looper.github.io/rook-meridian/previews/bellwether-under-fire.webp)
+![The Waylark tracks the gunboat as fire crosses Bellwether’s pressure lock](https://infinite8looper.github.io/rook-meridian/previews/bellwether-under-fire.webp?capture=5f47f0d261c876ac)
 
 ## Bounty contracts
 
@@ -119,9 +119,9 @@ At the sector, Lane Control identifies the raiders. Some jobs lead from a lone l
 
 The **Combat** page lets a touch pilot hold the gun bank on a selected contact, fire the launcher and use a shield battery without leaving the cockpit.
 
-![Waystation Nine offering the Broken formation bounty](https://infinite8looper.github.io/rook-meridian/previews/bounty-dispatch.webp)
+![Waystation Nine offering the Broken formation bounty](https://infinite8looper.github.io/rook-meridian/previews/bounty-dispatch.webp?capture=033b9e45a83e9476)
 
-![An interceptor in the windshield above the touch weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp)
+![An interceptor in the windshield above the touch weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp?capture=2dcb4a12a59b3aa9)
 
 ## Border interdiction
 
@@ -135,7 +135,7 @@ At rank five, the bar board can issue a border watch. Cross into the assigned sy
 
 Return to the issuing port and select **File border inspection** to receive payment. The pilot log keeps the scanned manifests, permit and finding during the job.
 
-![The Waylark at the first marked contact on a border inspection](https://infinite8looper.github.io/rook-meridian/previews/border-patrol.webp)
+![The Waylark at the first marked contact on a border inspection](https://infinite8looper.github.io/rook-meridian/previews/border-patrol.webp?capture=5395cc05e48ad18f)
 
 ## Prisoner recovery
 
@@ -147,7 +147,7 @@ Rank-six custody jobs pay for a living passenger at the station that issued the 
 
 Select the loose capsule and tractor it. The target display shows remaining oxygen and seal condition. The prisoner occupies a cargo unit on the return leg. On the transfer and payroll jobs, watch for a retrieval flight near the receiving port. Dock and select **Sign live custody transfer** at Dispatch to collect your fee.
 
-![The custody transport on the live prisoner warrant](https://infinite8looper.github.io/rook-meridian/previews/prisoner-flight.webp)
+![The custody transport on the live prisoner warrant](https://infinite8looper.github.io/rook-meridian/previews/prisoner-flight.webp?capture=2b87e92e35a89215)
 
 ## Contraband destruction
 
@@ -155,7 +155,7 @@ At rank three, look for **Burn the cache**, **Contraband purge**, or **Evidence 
 
 The pharmacy run carries two nearly identical cartons. Scan their seals within 700 m, tractor the genuine medicine into one free cargo unit, and destroy the counterfeit. On the archive run, watch the transfer ship’s tractor. If it completes the handover, follow the archive to its new carrier. Shooting either ship during the transfer drops the spindle where the beam broke.
 
-![The cargo carrier on the contraband investigation](https://infinite8looper.github.io/rook-meridian/previews/disposal-flight.webp)
+![The cargo carrier on the contraband investigation](https://infinite8looper.github.io/rook-meridian/previews/disposal-flight.webp?capture=33e37e45e7d66028)
 
 ## Warrant contracts
 
@@ -165,27 +165,27 @@ At the rendezvous, three ships fly a holding pattern. A scan within 700 m reads 
 
 On **Command interception**, the command ship ejects the original recall drum. A surviving escort can tractor it and tow it back to the tender. Pull the drum free with your own tractor or disable the towing ship. It takes one cargo unit. Return to the issuing port and choose **Dispatch → File dispatch drum** for payment.
 
-![The marked commander on an active warrant](https://infinite8looper.github.io/rook-meridian/previews/warrant-flight.webp)
+![The marked commander on an active warrant](https://infinite8looper.github.io/rook-meridian/previews/warrant-flight.webp?capture=2ac84d2ea8b8018a)
 
-![A command interception warrant at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/warrant-dispatch.webp)
+![A command interception warrant at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/warrant-dispatch.webp?capture=ed6be1706d6c152b)
 
 ## Rook’s notebook
 
 Open **Pilot log → Rook’s notebook**, or tap **Controls → Ship → Notebook** in flight. A close visual identification records a hull or location. Scanning another ship reveals the equipment and cargo you identify on board. Dealer inspections, recovered artifacts, and equipment from your own locker also leave entries. The record stays with that pilot after a sale or a jump. Drag a model to turn it, use the zoom buttons to inspect it, and select a category to browse discoveries.
 
-![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp)
+![The fitted Waylark in Rook’s notebook, with entries from an actual freighter scan](https://infinite8looper.github.io/rook-meridian/previews/pilot-notebook.webp?capture=ebe3a0cd382b28da)
 
 Waystation Nine runs a passenger car between platforms on its outer gallery. The lit compartments, access hatches, wing lights and engine lines are part of the live flight models.
 
 | Approaching Waystation Nine | Detail of the operating gallery car |
 | --- | --- |
-| ![Waylark in chase view above the station’s passenger gallery](https://infinite8looper.github.io/rook-meridian/previews/gallery-car-approach.webp) | ![Window frames, roof vents and rail bogies on a moving passenger car](https://infinite8looper.github.io/rook-meridian/previews/gallery-car.webp) |
+| ![Waylark in chase view above the station’s passenger gallery](https://infinite8looper.github.io/rook-meridian/previews/gallery-car-approach.webp?capture=37fd9aa395a8d826) | ![Window frames, roof vents and rail bogies on a moving passenger car](https://infinite8looper.github.io/rook-meridian/previews/gallery-car.webp?capture=889f63d2a8bc748b) |
 
 ## Board races
 
 At Dispatch, **Courier circuit** puts you on a sixteen-gate postal circuit against Nell Sayer. **Thread the needle** scores fourteen slalom frames of varying width. **Against the clock** has three six-gate sectors with independent cutoffs. Plot the timing grid from **Controls → Nav**, slow below 45 m/s, and wait for the recorded start call. Fly through the lit frames in order. Tap the race clock to inspect your splits. File the timing card back at the issuing port to collect the fee and record your best time for that course and difficulty.
 
-![The timing gate and active race instruments on the postal circuit](https://infinite8looper.github.io/rook-meridian/previews/postal-timing.webp)
+![The timing gate and active race instruments on the postal circuit](https://infinite8looper.github.io/rook-meridian/previews/postal-timing.webp?capture=51d5ee80e18f244a)
 
 ## Installation strikes
 
@@ -197,17 +197,17 @@ At pilot rank 5, look for **Installation strike** at Dispatch. The board charts 
 | Clear the siege | Approach within 550 m and use **Designate depot** on the target display. Kiln flight carries the torpedo. Protect the bomber through its run and clear the remaining fighters. **Return to flight** leaves the demolition camera. |
 | Gun platform | Scan the surviving signal archive to release its recorder. Tractor it into one free hold unit and return to the commissioning port. At Dispatch, compare the distress call, office acknowledgment and first impact, then file the original with Voss. |
 
-![The armed installation identified by the strike contract](https://infinite8looper.github.io/rook-meridian/previews/strike-flight.webp)
+![The armed installation identified by the strike contract](https://infinite8looper.github.io/rook-meridian/previews/strike-flight.webp?capture=f74623022a40fa2c)
 
 The fee reflects the assignment and distance. After the job, the surviving installation or depot wreckage remains on the local chart. You can plot a return course and scan it again.
 
-![The installation strike contract at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/strike-dispatch.webp)
+![The installation strike contract at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/strike-dispatch.webp?capture=d5a64d9440680131)
 
 ## Courier contracts
 
 Leave one unit free in your hold. At the issuing port, accept a courier job from **Dispatch**. Approach the marked lighter and tap **Request case release** on the target display. Watch the clamps open. Select the numbered case and tap **Tractor target** when it is in range. **Controls → Nav → Plot courier course** guides you to the border. Dock with the marked gate or jump hole, then plot the onward leg.
 
-![The Waylark approaching the dispatch lighter to collect its consignment](https://infinite8looper.github.io/rook-meridian/previews/courier-flight.webp)
+![The Waylark approaching the dispatch lighter to collect its consignment](https://infinite8looper.github.io/rook-meridian/previews/courier-flight.webp?capture=ceb15f840adf1479)
 
 | Offer | What the recipient needs |
 | --- | --- |
@@ -215,7 +215,7 @@ Leave one unit free in your hold. At the issuing port, accept a courier job from
 | Priority courier | Join the relief tender in formation for four uninterrupted seconds to stamp Orla Pike’s roster. The sailing clock then runs through flight and docking. Tap **Sailing** to read the waybill. |
 | Diplomatic pouch | Hail the registry launches and compare their spoken replies with the cover sheet in **Ship → Cargo**. Approach the matching launch, transmit the seal, then deliver the deposition to Voss. Sending the seal to the wrong witness ends the contract. |
 
-![The local courier offer at Waystation Nine Dispatch](https://infinite8looper.github.io/rook-meridian/previews/courier-dispatch.webp)
+![The local courier offer at Waystation Nine Dispatch](https://infinite8looper.github.io/rook-meridian/previews/courier-dispatch.webp?capture=033b9e45a83e9476)
 
 Land at the named port and call the recipient at **Dispatch** to collect the fee. A stop elsewhere leaves the case aboard.
 
@@ -225,15 +225,15 @@ At pilot rank 2, the bar board and Dispatch offer **Precious freight**, **Short-
 
 Launch, then use **Controls → Nav → Objective → Formation**, or press **N** and **F4**. The captain waits for your ship at the lane entrance. During an ambush, select a raider and break away to defend the freighters. Once the attackers are down, select the objective and form up again. You can scan either transport within 700 m. On the return to formation after the ambush, hailing the captain within 900 m in open space orders a hold. Rejoin formation when you are ready to move.
 
-![The Waylark attending its freight escort in external view](https://infinite8looper.github.io/rook-meridian/previews/escort-flight.webp)
+![The Waylark attending its freight escort in external view](https://infinite8looper.github.io/rook-meridian/previews/escort-flight.webp?capture=0be4e42ef511a66e)
 
 If the board lists a **freight seal checkpoint**, follow the convoy out to its inspection beacon. The captain stops there. Select **Objective → Scan** on the Nav console to send the lead ship’s manifest to Lane Control. After clearance, select **Formation** for the trip to port.
 
-![The escort contract at the dispatch counter](https://infinite8looper.github.io/rook-meridian/previews/escort-dispatch.webp)
+![The escort contract at the dispatch counter](https://infinite8looper.github.io/rook-meridian/previews/escort-dispatch.webp?capture=a9f73bbc5f55acd3)
 
 Stay near the freighters as they approach the receiving port. If another raider appears astern, you can engage it or cover the freighter through the doors. Dispatch pays when the last transport docks. Landing early, losing a transport or abandoning the convoy costs the contract.
 
-![The receiving lock at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-berth.webp)
+![The receiving lock at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-berth.webp?capture=bc27f464ecf1d7c1)
 
 ## Salvage contracts
 
@@ -241,11 +241,11 @@ At the bar job board or Dispatch, look for **Black-box recovery**, **Cold cargo*
 
 At the intercept, scan the carrier within 700 m to match its manifest. You can destroy it, or take down its escort or shields and hail it within 900 m to demand the freight. A surviving escort can still fire while you collect the cases. Select each seal and tap **Tractor target**, or use **Tractor all** when the cases are in range. The clinic’s graft cases have three minutes of cooling from ejection until pickup.
 
-![The first contact on a sealed freight recovery](https://infinite8looper.github.io/rook-meridian/previews/recovery-flight.webp)
+![The first contact on a sealed freight recovery](https://infinite8looper.github.io/rook-meridian/previews/recovery-flight.webp?capture=d493fd6ed4fd1a28)
 
 Plot the return course to the issuing port, dock, and open **Dispatch**. You can call the person named on the register before tapping **Sign delivery** to unload the cases and collect your fee.
 
-![A freight recovery contract at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/recovery-dispatch.webp)
+![A freight recovery contract at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/recovery-dispatch.webp?capture=a9f73bbc5f55acd3)
 
 ## Survey and reconnaissance contracts
 
@@ -253,7 +253,7 @@ Open **Controls → Nav → Field receiver** after accepting either assignment a
 
 On a **Survey**, measure the time standard and both repeaters. Compare their frequencies with the posted tolerance, return to the faulty repeater, and release its recorder. Tractor it into one free cargo unit. The recorder and antenna panels can take a hit. Destroying survey equipment costs you the contract. On a **Recon sweep**, three listening posts give you bearings to a missing weather buoy. Fly to their intersection, acquire the carrier and download the weather archive. Return to the issuing port, speak with the dispatcher, and hand in the evidence to collect payment.
 
-![A marked survey transmitter through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/survey-flight.webp)
+![A marked survey transmitter through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/survey-flight.webp?capture=37e275eae256cbd1)
 
 ## Current content
 
@@ -296,23 +296,23 @@ See the [feature parity audit](docs/FEATURE-PARITY.md) for original-game systems
 
 ## Flight and sound previews
 
-The cockpit recording opens over Hearth. Its cloud bands fill the windshield beside the Frostline gate, and the green sphere projector carries the view across the canopy frame. The Waylark turns into alignment, crosses the tunnel and emerges in Frostline. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4)
+The cockpit recording opens over Hearth. Its cloud bands fill the windshield beside the Frostline gate, and the green sphere projector carries the view across the canopy frame. The Waylark turns into alignment, crosses the tunnel and emerges in Frostline. GitHub Pages records it from the game build on each deployment. Select a gate and use **Dock** (F3). The ship lines up perpendicular to the ring from either face, then flies through its center. The fog streams outward around the hull as it crosses. Trade lanes have paired rings and running lights. Natural jump holes have a dark center and a violet field. [Watch the crossing](https://infinite8looper.github.io/rook-meridian/assets/previews/frostline-crossing.mp4?capture=1c0e878f5af4fdc7)
 
-The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview follows a Waylark through acceleration, boost, gunfire, two ship breakups and a gate crossing. Both tracks are recorded from the current game’s audio mixer on every deployment. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3) · [Instrument credits](assets/audio/CREDITS.md)
+The score preview starts in Meridian flight. At 0:10 it moves inside a bar, at 0:21 into a hangar, and at 0:31 to a market in another system. Listen for the combat entrance at 0:49. The effects preview follows a Waylark through acceleration, boost, gunfire, two ship breakups and a gate crossing. Both tracks are recorded from the current game’s audio mixer on every deployment. [Hear the score](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/score.mp3?capture=ec3a7ecdde61347a) · [Hear the engines and effects](https://infinite8looper.github.io/rook-meridian/assets/audio/previews/engines-and-effects.mp3?capture=85b26de41718e766) · [Instrument credits](assets/audio/CREDITS.md)
 
 ## Screenshots
 
 GitHub Pages captures the following scenes from the running game on every deployment. Desktop and phone views use their respective cockpit layouts.
 
-![Hearth and the Frostline gate through the Waylark’s glass and holographic canopy](https://infinite8looper.github.io/rook-meridian/previews/frostline-gate.webp)
+![Hearth and the Frostline gate through the Waylark’s glass and holographic canopy](https://infinite8looper.github.io/rook-meridian/previews/frostline-gate.webp?capture=fdec9511f0059d95)
 
 On **Go To**, the drive display switches to **YIELD** when another ship is crossing ahead. Here the Slate ferry is passing from port to starboard. The Waylark brakes, then continues to the selected buoy once the ferry clears its course. An oncoming ship prompts a turn to pass.
 
-![The Waylark maneuvering alongside Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/gallery-car-approach.webp)
+![The Waylark maneuvering alongside Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/gallery-car-approach.webp?capture=37fd9aa395a8d826)
 
 The **Courier Circuit** clock starts as you cross the first ring. Fly through the other seven in order. The legs vary from 840 m to 1.38 km, with climbs, descents and changes of heading. The Pilot time limit is 79 seconds. The local chart and the cockpit identify your next gate, and a saved pilot keeps the course and time remaining.
 
-![A postal circuit gate through the Waylark’s windshield](https://infinite8looper.github.io/rook-meridian/previews/postal-timing.webp)
+![A postal circuit gate through the Waylark’s windshield](https://infinite8looper.github.io/rook-meridian/previews/postal-timing.webp?capture=51d5ee80e18f244a)
 
 **Go To** and **Plot best path** take you to the docking approach of a station or planet. Press **F3** for clearance and final docking. Wait for port control if another ship has the corridor. At an ordinary station the flight computer takes you around the hull, turns onto the marked centerline and flies into the bay. At a planet it lines up with the orbital landing ring. The flight computer retains your cockpit or chase view. On departure, you can see the same entrance from the opposite direction.
 
@@ -320,301 +320,301 @@ Hearth is 42 km in radius. From Waystation Nine it spans 139° of sky, and the r
 
 | Waystation Nine final approach | Hearth landing ring | Hearth from the Juniper lane |
 | --- | --- | --- |
-| ![The Waylark aligned with the illuminated ribs inside the Waystation Nine berth](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-berth.webp) | ![Hearth’s orbital ring through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/hearth-landing-ring.webp) | ![Hearth’s blue horizon seen from the cockpit at the Juniper lane entrance](https://infinite8looper.github.io/rook-meridian/previews/hearth-from-juniper-lane.webp) |
+| ![The Waylark aligned with the illuminated ribs inside the Waystation Nine berth](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-berth.webp?capture=bc27f464ecf1d7c1) | ![Hearth’s orbital ring through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/hearth-landing-ring.webp?capture=0505283380837f72) | ![Hearth’s blue horizon seen from the cockpit at the Juniper lane entrance](https://infinite8looper.github.io/rook-meridian/previews/hearth-from-juniper-lane.webp?capture=c8efad397c3f0a3d) |
 
 Night Ferry receives ships through a pressure door below its stern engines. At Pale Reach, the route takes you through the illuminated opening in the asteroid. The shutters retract on clearance. Departures wait on the pad when an earlier arrival is still using the corridor.
 
 | Night Ferry stern approach | Bale entering Pale Reach |
 | --- | --- |
-| ![The approach to Night Ferry during the extraction](https://infinite8looper.github.io/rook-meridian/previews/ferry-berth.webp) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-berth.webp) |
+| ![The approach to Night Ferry during the extraction](https://infinite8looper.github.io/rook-meridian/previews/ferry-berth.webp?capture=53bbaf94a5c44588) | ![Bale aligned with the lit passage inside the Pale Reach asteroid](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-berth.webp?capture=682208bb52233b7f) |
 
 | Ashby leaving the freighters | Tractor recovery in Brasswater |
 | --- | --- |
-| ![The freight tender Marram during the search for Ashby](https://infinite8looper.github.io/rook-meridian/previews/marram-intercept.webp) | ![Ashby’s ejection capsule through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/ashby-recovery.webp) |
+| ![The freight tender Marram during the search for Ashby](https://infinite8looper.github.io/rook-meridian/previews/marram-intercept.webp?capture=8324878ffc5c0073) | ![Ashby’s ejection capsule through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/ashby-recovery.webp?capture=da9d5e14a5e806b8) |
 
 Slate Reach Command receives Ashby in bay three under the battleship’s starboard hull. Request docking while control checks the prisoner’s identity. Once Ward is released, your ship lines up with the shutter, lowers its landing gear and enters the receiving deck. The medic and guards take the pod past your parked ship before Kade signs the receipt.
 
 | Bay three from the cockpit | Ashby on the receiving deck |
 | --- | --- |
-| ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp) | ![The medic wheeling Ashby’s pod past the parked freighter](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp) |
+| ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=db8d5eedbceb12ac) | ![The medic wheeling Ashby’s pod past the parked freighter](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp?capture=5ba3494b6994b148) |
 
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
-![A pressure lock on the prisoner handoff route](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp)
+![A pressure lock on the prisoner handoff route](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=db8d5eedbceb12ac)
 
 Go To steers around intervening planets, asteroids and port hardware. The ship’s hull geometry determines whether its wingtip clears a ring or clips an outcrop. Rocky and icy fragments have individual shapes and surface relief.
 
-![The Waylark with Mair’s cutters on the approach to Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-ice.webp)
+![The Waylark with Mair’s cutters on the approach to Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-ice.webp?capture=751c9b68805d223e)
 
-![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp)
+![Frostline approach from the Waylark flight deck, showing three recessed instruments and the maneuver switches](https://infinite8looper.github.io/rook-meridian/previews/cockpit-approach.webp?capture=621cd22e172d8a2c)
 
 Flight starts in the cockpit unless you have a saved camera preference. **F5** switches between cockpit and chase view and remembers your choice. Each hull has a fitted cockpit based on one of four flight decks. The left screen switches between ship systems and orders. The right screen shows the selected contact or weapon banks. The center instrument carries the radar, a diagram of the current hull and its role-specific instruments. Incoming radio calls use the center screen. Switches and their lamps follow both clicks and keyboard commands.
 
 | Capstan salvage tug | Mainspring circuit racer | Lintel strike fighter |
 | --- | --- | --- |
-| ![Capstan with its green wheelhouse and hold display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-capstan.webp) | ![Mainspring with its swept canopy and circuit telemetry](https://infinite8looper.github.io/rook-meridian/previews/cockpit-mainspring.webp) | ![Lintel with its armored canopy and fire-control display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-lintel.webp) |
+| ![Capstan with its green wheelhouse and hold display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-capstan.webp?capture=2f62b4d6738eca3c) | ![Mainspring with its swept canopy and circuit telemetry](https://infinite8looper.github.io/rook-meridian/previews/cockpit-mainspring.webp?capture=96229b2b65c79464) | ![Lintel with its armored canopy and fire-control display](https://infinite8looper.github.io/rook-meridian/previews/cockpit-lintel.webp?capture=71920b177a4fec5a) |
 
-![A natural Red Mesa jump hole from the chase camera](https://infinite8looper.github.io/rook-meridian/previews/red-mesa-hole.webp)
+![A natural Red Mesa jump hole from the chase camera](https://infinite8looper.github.io/rook-meridian/previews/red-mesa-hole.webp?capture=13bd4e0146bb5f3c)
 
-![An active Choir gun platform at the city perimeter](https://infinite8looper.github.io/rook-meridian/previews/sphere-city-gun.webp)
+![An active Choir gun platform at the city perimeter](https://infinite8looper.github.io/rook-meridian/previews/sphere-city-gun.webp?capture=c44ce9abf50c99a3)
 
-![Orrel offering Rook his private number](https://infinite8looper.github.io/rook-meridian/previews/orrel-number.webp)
+![Orrel offering Rook his private number](https://infinite8looper.github.io/rook-meridian/previews/orrel-number.webp?capture=37273b4e6ea4cee7)
 
-![The Capstan at the Greyhaven ship dealer](https://infinite8looper.github.io/rook-meridian/previews/capstan-dealer.webp)
+![The Capstan at the Greyhaven ship dealer](https://infinite8looper.github.io/rook-meridian/previews/capstan-dealer.webp?capture=f233c6bccbe9efc5)
 
-![Kade offering Rook the Waylark at the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-handover.webp)
+![Kade offering Rook the Waylark at the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-handover.webp?capture=02c39f76237430a0)
 
-![RNC Isar and her escorts on the Waystation Nine approach](https://infinite8looper.github.io/rook-meridian/previews/isar-contact.webp)
+![RNC Isar and her escorts on the Waystation Nine approach](https://infinite8looper.github.io/rook-meridian/previews/isar-contact.webp?capture=12ce3c7a516b9424)
 
-![The USV Alder on the Foundry convoy route](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp)
+![The USV Alder on the Foundry convoy route](https://infinite8looper.github.io/rook-meridian/previews/foundry-freighters.webp?capture=64461d3c4088abb5)
 
-![The approach to Foundry’s orbital ring](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp)
+![The approach to Foundry’s orbital ring](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp?capture=a14df1a90b80d238)
 
-![Cinder 19 on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/cinder-transport.webp)
+![Cinder 19 on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/cinder-transport.webp?capture=5f5ae9b861d194a7)
 
-![The broken towers on Kestrel’s search route](https://infinite8looper.github.io/rook-meridian/previews/broken-tower-sweep.webp)
+![The broken towers on Kestrel’s search route](https://infinite8looper.github.io/rook-meridian/previews/broken-tower-sweep.webp?capture=4f2aa6b97337f875)
 
-![Foundry Dispatch and its local contracts](https://infinite8looper.github.io/rook-meridian/previews/foundry-dispatch.webp)
+![Foundry Dispatch and its local contracts](https://infinite8looper.github.io/rook-meridian/previews/foundry-dispatch.webp?capture=e0ce5b4ea17518e4)
 
-![Ward alongside the Waylark on the departure patrol](https://infinite8looper.github.io/rook-meridian/previews/ward-departure.webp)
+![Ward alongside the Waylark on the departure patrol](https://infinite8looper.github.io/rook-meridian/previews/ward-departure.webp?capture=080d0e8276f36350)
 
-![Hearth’s horizon from the Juniper lane](https://infinite8looper.github.io/rook-meridian/previews/hearth-from-juniper-lane.webp)
+![Hearth’s horizon from the Juniper lane](https://infinite8looper.github.io/rook-meridian/previews/hearth-from-juniper-lane.webp?capture=c8efad397c3f0a3d)
 
-![The outer customs watch on the Red Mesa route](https://infinite8looper.github.io/rook-meridian/previews/customs-watch.webp)
+![The outer customs watch on the Red Mesa route](https://infinite8looper.github.io/rook-meridian/previews/customs-watch.webp?capture=ea665305dd08d441)
 
-![The cockpit scanner and its contact report](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp)
+![The cockpit scanner and its contact report](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp?capture=516d571f2768baa4)
 
-![Foundry’s repair tender working alongside Cinder 19](https://infinite8looper.github.io/rook-meridian/previews/cinder-repair-tender.webp)
+![Foundry’s repair tender working alongside Cinder 19](https://infinite8looper.github.io/rook-meridian/previews/cinder-repair-tender.webp?capture=02933a052709d064)
 
-![Kiln Lead with the Foundry strike wing](https://infinite8looper.github.io/rook-meridian/previews/kiln-wing.webp)
+![Kiln Lead with the Foundry strike wing](https://infinite8looper.github.io/rook-meridian/previews/kiln-wing.webp?capture=cbe9d4b252e0520c)
 
-![Kiln flight’s target during the depot strike](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-fire.webp)
+![Kiln flight’s target during the depot strike](https://infinite8looper.github.io/rook-meridian/previews/foundry-depot-fire.webp?capture=6d03d76dba014237)
 
-![Linden flight on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/foundry-patrol-wing.webp)
+![Linden flight on the Foundry patrol](https://infinite8looper.github.io/rook-meridian/previews/foundry-patrol-wing.webp?capture=faebe2b0ab6a568b)
 
-![Ward and Kade briefing Rook at Hearth](https://infinite8looper.github.io/rook-meridian/previews/ashby-briefing.webp)
+![Ward and Kade briefing Rook at Hearth](https://infinite8looper.github.io/rook-meridian/previews/ashby-briefing.webp?capture=2c3be3faa2f144e8)
 
-![Lonner and Rook at the service stairs](https://infinite8looper.github.io/rook-meridian/previews/lonner-manifest.webp)
+![Lonner and Rook at the service stairs](https://infinite8looper.github.io/rook-meridian/previews/lonner-manifest.webp?capture=decee2d2f77eb9ea)
 
-![The Red Mesa customs watch from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/customs-watch.webp)
+![The Red Mesa customs watch from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/customs-watch.webp?capture=ea665305dd08d441)
 
-![The entrance to the research station at Verdant Reach](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-berth.webp)
+![The entrance to the research station at Verdant Reach](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-berth.webp?capture=682208bb52233b7f)
 
-![The Greyfin on station at Verdant Reach](https://infinite8looper.github.io/rook-meridian/previews/reach-defense.webp)
+![The Greyfin on station at Verdant Reach](https://infinite8looper.github.io/rook-meridian/previews/reach-defense.webp?capture=81eb5bc2e05cf0dc)
 
-![The freight lighter Sedge during the Brasswater operation](https://infinite8looper.github.io/rook-meridian/previews/sedge-intercept.webp)
+![The freight lighter Sedge during the Brasswater operation](https://infinite8looper.github.io/rook-meridian/previews/sedge-intercept.webp?capture=755659e8bb38ab83)
 
-![The freight tender Marram through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/marram-intercept.webp)
+![The freight tender Marram through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/marram-intercept.webp?capture=8324878ffc5c0073)
 
-![Ashby recognizing the lead retrieval fighter at the Juniper lane exit](https://infinite8looper.github.io/rook-meridian/previews/juniper-retrieval.webp)
+![Ashby recognizing the lead retrieval fighter at the Juniper lane exit](https://infinite8looper.github.io/rook-meridian/previews/juniper-retrieval.webp?capture=03bf145ac569cda0)
 
-![The Waylark crossing a relay on the ten-ring lane to Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-reach-lane.webp)
+![The Waylark crossing a relay on the ten-ring lane to Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-reach-lane.webp?capture=2b4b97d4e0cb4483)
 
-![The last trade-lane relay framing Foundry through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp)
+![The last trade-lane relay framing Foundry through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp?capture=a14df1a90b80d238)
 
-![The medic wheeling Ashby’s pod off the receiving deck beside Rook’s fitted ship](https://infinite8looper.github.io/rook-meridian/previews/ashby-unloading.webp)
+![The medic wheeling Ashby’s pod off the receiving deck beside Rook’s fitted ship](https://infinite8looper.github.io/rook-meridian/previews/ashby-unloading.webp?capture=3f246968603d113e)
 
-![Kade and Rook closing the custody docket while the medic takes Ashby inside](https://infinite8looper.github.io/rook-meridian/previews/ashby-receipt.webp)
+![Kade and Rook closing the custody docket while the medic takes Ashby inside](https://infinite8looper.github.io/rook-meridian/previews/ashby-receipt.webp?capture=966efc356c3a5121)
 
 Open **News** at a port to read the local press. The papers follow the campaign as it happens. Fenn files a claim for the drive you disabled. A later bulletin names Lonner, and Rook can compare the official account to the answer Lonner actually gave him on the service stairs. File a clipping to keep the full article in your pilot log.
 
-![News at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/port-news.webp)
+![News at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/port-news.webp?capture=79d2bd75d9bf3211)
 
 **The Pale Reach Incident** opens at rank 5 after you gain another 5,200 credits in net worth following the Ashby handover. Kade’s invitation takes you back to Hearth. On the landing apron, Lonner remembers what you asked him on the service stairs. Ask the bartender where Kade went. You can check the job board first or set out for Sunward. The route uses four trade lanes, with separate crossings at the academy and Copper Junction. Another survivor hails you near the jump gate. Three naval interceptors close on his lighter. What happens to him changes what Rook tells Kade at the terraforming station on Copper Reach. You can leave her briefing for local work and come back to the same line.
 
-![Lonner returning to warn Rook on the Hearth landing apron](https://infinite8looper.github.io/rook-meridian/previews/lonner-warning.webp)
+![Lonner returning to warn Rook on the Hearth landing apron](https://infinite8looper.github.io/rook-meridian/previews/lonner-warning.webp?capture=35172ae13fc02b6e)
 
-![The naval patrol fires on Rell’s lighter near the Sunward gate](https://infinite8looper.github.io/rook-meridian/previews/sunward-interception.webp)
+![The naval patrol fires on Rell’s lighter near the Sunward gate](https://infinite8looper.github.io/rook-meridian/previews/sunward-interception.webp?capture=0c0fed58fc4a0221)
 
 At the Sunward gate, Rook picks up Milo Rell’s lighter beside the jump exit. The civilian camera follows him until the naval patrol closes within 500 m, then cuts to the patrol during its arrest order. Rook can intervene or keep listening. An active board contract stays on the docket throughout the encounter. Press **Esc** or **Return to flight** to take the controls during the interception. Disabling the patrol leader’s hull releases **Rell’s Rebuttal**, a class-three laser turret. Tractor the canister into your locker and fit it at an equipment dealer.
 
-![The orbital ring above Copper Reach as Kade calls from the canteen](https://infinite8looper.github.io/rook-meridian/previews/copper-orbital-approach.webp)
+![The orbital ring above Copper Reach as Kade calls from the canteen](https://infinite8looper.github.io/rook-meridian/previews/copper-orbital-approach.webp?capture=ee278666b6c38e1e)
 
 Kade’s written offer names the cargo, the risk and the 3,000-credit delivery fee. Decline and she will hold Rook’s place on the roster. Return to her table to take the job. After Rook signs, the canteen television shows Lonner’s face. The equipment dealer and other port services stay available before launch.
 
-![Kade’s escort contract with the objective, risk and payment terms](https://infinite8looper.github.io/rook-meridian/previews/copper-escort-offer.webp)
+![Kade’s escort contract with the objective, risk and payment terms](https://infinite8looper.github.io/rook-meridian/previews/copper-escort-offer.webp?capture=d758865b33889f74)
 
-![Rook and Kade hearing the official identification over the staff canteen television](https://infinite8looper.github.io/rook-meridian/previews/sunward-broadcast.webp)
+![Rook and Kade hearing the official identification over the staff canteen television](https://infinite8looper.github.io/rook-meridian/previews/sunward-broadcast.webp?capture=5ced2563970fcc7b)
 
 At launch, Kade’s chart shows the border lane and the carriers’ route through Sable Passage. Couple to ring 42 and follow the ten rings to Glass Reach. Border control identifies the two transports over the radio. Close to within 2.5 km of Alder to join the convoy.
 
-![The launch chart plots the ten-ring lane and the carrier rendezvous](https://infinite8looper.github.io/rook-meridian/previews/border-lane-briefing.webp)
+![The launch chart plots the ten-ring lane and the carrier rendezvous](https://infinite8looper.github.io/rook-meridian/previews/border-lane-briefing.webp?capture=c94d9b295e43e87a)
 
 Inside Sable Passage, the cloud closes around the cockpit. Keep Alder’s stern lights in sight as the convoy passes each buoy. Eight raiders converge near the depot. A mine takes out Alder’s port drive, and the surviving Linden pilots stay in formation for the run to Pale Reach.
 
-![Alder and Iona carrying their shipments through the ice cloud, seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/sable-passage-convoy.webp)
+![Alder and Iona carrying their shipments through the ice cloud, seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/sable-passage-convoy.webp?capture=e194e3a52b4992fe)
 
 Kade takes the border lane with you to meet two familiar freight crews. Alder still commands the lead transport. Iona, the engineer who held the switch at Foundry, now has a bridge of her own. If you asked her about the Wren at Foundry, she remembers the two green bulbs her brother sent. Join Alder with **F4** and scan Iona’s ship before the convoy reaches the old supply depot. If both crews get through the ambush, Iona meets you at the research station. If her ship is lost, Alder waits at the freight desk alone. You can take the surviving captain’s statement or countersign the scan you brought in. Kade follows up on your next launch.
 
-![Flying with Alder and Iona through Sable Passage after scanning the second transport](https://infinite8looper.github.io/rook-meridian/previews/sable-passage.webp)
+![Flying with Alder and Iona through Sable Passage after scanning the second transport](https://infinite8looper.github.io/rook-meridian/previews/sable-passage.webp?capture=a0b41cc8ad83d300)
 
 Pale Reach sends a three-ship patrol to meet Kade. When the lead transport closes to 3.5 km, station control asks for identification. Bring your ship within 1.5 km to receive the docking order. You can request a berth while the collars are closed and stay in formation until clearance. Kade recommends repairs if your hull took damage.
 
-![The Pale Reach patrol meets the convoy while Kade identifies the sealed shipment](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-patrol.webp)
+![The Pale Reach patrol meets the convoy while Kade identifies the sealed shipment](https://infinite8looper.github.io/rook-meridian/previews/pale-reach-patrol.webp?capture=cf4b128ba94cc3be)
 
-![Iona discussing the altered freight receipt at Pale Reach Station](https://infinite8looper.github.io/rook-meridian/previews/sable-receipt.webp)
+![Iona discussing the altered freight receipt at Pale Reach Station](https://infinite8looper.github.io/rook-meridian/previews/sable-receipt.webp?capture=e0a188390aa59e88)
 
 The return flight begins with clearance from Pale Reach. Take the shortcut to Copper Reach’s landing ring while Kade tells you why her commander is in custody. At 6.5 km from the station, three Directorate fighters cross your course. You can scan them, listen through both unanswered hails or return to flight and open fire. Kade tells Strider who fired first. If the contact interrupts your private conversation, she picks it up again on the way to the moon.
 
-![Kade hailing three unidentified Directorate fighters on the Copper Reach shortcut](https://infinite8looper.github.io/rook-meridian/previews/copper-unanswered-hail.webp)
+![Kade hailing three unidentified Directorate fighters on the Copper Reach shortcut](https://infinite8looper.github.io/rook-meridian/previews/copper-unanswered-hail.webp?capture=b56d17a5c25136b9)
 
 Kade keeps a chair for Rook at the Copper Reach canteen. Strider remembers the Haven evacuation through a pair of shoes his sister kept. He offers Rook a berth aboard his cruiser. You can stay on a civilian frequency or ask who signs his orders. Strider remembers your answer after the rescue, and Rook brings it up with Kade on Hearth.
 
-![Strider remembering his sister’s work on the Haven evacuation](https://infinite8looper.github.io/rook-meridian/previews/strider-haven.webp)
+![Strider remembering his sister’s work on the Haven evacuation](https://infinite8looper.github.io/rook-meridian/previews/strider-haven.webp?capture=84142f386b10bbf8)
 
-![Strider offering Rook a commission at the Copper Reach canteen](https://infinite8looper.github.io/rook-meridian/previews/strider-offer.webp)
+![Strider offering Rook a commission at the Copper Reach canteen](https://infinite8looper.github.io/rook-meridian/previews/strider-offer.webp?capture=d983d85bc0f555f4)
 
-After Strider leaves, Kade marks the rendezvous on the table chart. Turning a phone upright gives the group its own portrait framing. [Portrait view of the offer](https://infinite8looper.github.io/rook-meridian/previews/strider-offer-portrait.webp)
+After Strider leaves, Kade marks the rendezvous on the table chart. Turning a phone upright gives the group its own portrait framing. [Portrait view of the offer](https://infinite8looper.github.io/rook-meridian/previews/strider-offer-portrait.webp?capture=b5fa0b8e9a83a26e)
 
-![Kade pointing out the rendezvous beside Strider’s empty chair](https://infinite8looper.github.io/rook-meridian/previews/copper-rendezvous-chart.webp)
+![Kade pointing out the rendezvous beside Strider’s empty chair](https://infinite8looper.github.io/rook-meridian/previews/copper-rendezvous-chart.webp?capture=484eb4cce02b0733)
 
 Fly around Copper Reach to meet **Greyfin**, **Downriver** and **Mercer** and their three fighter escorts. Ward calls within 10 km of Greyfin. Inside 1 km, Strider opens his private channel to explain why the yard has recalled his squadron. When Pale Reach calls for help, select Greyfin and press **F4** to take the slot astern, or fly ahead and engage while the cruisers cross the ice. Gunboats and fighters are already engaging the station guard. Their twin Kiln plasma batteries turn and fire from the deck. Four fitting classes of the Kiln are available from equipment dealers. A second flight of four bombers approaches from roughly six kilometres out. You can intercept the bombers or shoot down their torpedoes. Keeping the guard ship and all three cruisers afloat earns the full contract payment. The rescue crews give their report in space. Follow Greyfin to see the surviving ships form up for repairs, or request a berth behind Kade. The Navy, Security and Police record the rescue on your service record. Earn another 7,000 credits in net worth to hear from Kade on Hearth.
 
-![Rook joining the three cruisers and fighter screen beyond Copper Reach](https://infinite8looper.github.io/rook-meridian/previews/strider-squadron.webp)
+![Rook joining the three cruisers and fighter screen beyond Copper Reach](https://infinite8looper.github.io/rook-meridian/previews/strider-squadron.webp?capture=c66fd34ab1579b88)
 
 **Out of Concord** begins with independent flight. At rank 7, Kade asks you to return to Hearth. When she finishes her transmission, the HUD marks your route. On the landing apron, Kade shows you a private flight plan to trace Greyfin. The proposed fee is 7,000 credits. You can sign, or decline and take independent work. Kade has news from the berth office when you return. A lift mechanic named Kez Marr finds you beside your ship. What you ask him determines what you can show Doctor Van Esch later.
 
-![Kade’s private flight plan on the Hearth apron](https://infinite8looper.github.io/rook-meridian/previews/hearth-flight-plan.webp)
+![Kade’s private flight plan on the Hearth apron](https://infinite8looper.github.io/rook-meridian/previews/hearth-flight-plan.webp?capture=c56d5b1cf63978e5)
 
-![Kez Marr showing Rook the stone he carried off Haven](https://infinite8looper.github.io/rook-meridian/previews/kez-marr.webp)
+![Kez Marr showing Rook the stone he carried off Haven](https://infinite8looper.github.io/rook-meridian/previews/kez-marr.webp?capture=f6542cb9e1c2bd92)
 
-[Kez at the ship’s ladder in portrait view](https://infinite8looper.github.io/rook-meridian/previews/kez-at-the-ladder.webp)
+[Kez at the ship’s ladder in portrait view](https://infinite8looper.github.io/rook-meridian/previews/kez-at-the-ladder.webp?capture=7a8730ab70d6a8cb)
 
 Two cruisers screen Hearth’s orbital lanes, with the **Resolute** beyond them. Take Kade’s wing with **F4** or fly ahead to scout. She turns back when the first cruiser closes to two kilometres. Watch above the battleship for Greyfin and listen for Ward before committing to a run. When the Resolute orders its crew to abandon ship, you can recover its lifeboats with **B** and take the survivors to Beckford.
 
 Once the ring opens, take the academy lane with Ward and Kade. Twelve fighters are waiting at the far end. Larch Four crosses the patrol’s bows and Five covers her blind side. You can take the opening they make, or stay close and draw fire long enough for them to break away. Knock out two fighters from the same patrol and its reserve launches. **F4** on Kade carries you across both lanes in formation. **F3** on the marked ring lets you lead the escape yourself.
 
-![Academy Red fighters over the interchange as Ward reports twelve contacts on the cockpit radio](https://infinite8looper.github.io/rook-meridian/previews/academy-rearguard.webp)
+![Academy Red fighters over the interchange as Ward reports twelve contacts on the cockpit radio](https://infinite8looper.github.io/rook-meridian/previews/academy-rearguard.webp?capture=15f14de791cd1d8d)
 
-![The Resolute over Hearth as Ward arrives with the relief formation](https://infinite8looper.github.io/rook-meridian/previews/hearth-blockade.webp)
+![The Resolute over Hearth as Ward arrives with the relief formation](https://infinite8looper.github.io/rook-meridian/previews/hearth-blockade.webp?capture=0cb33af8414e85c0)
 
-[Patrol flyby over the orbital ring](https://infinite8looper.github.io/rook-meridian/previews/hearth-patrol-flyby.webp) · [First cruiser screen above Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-cruiser-screen.webp)
+[Patrol flyby over the orbital ring](https://infinite8looper.github.io/rook-meridian/previews/hearth-patrol-flyby.webp?capture=b8ecea4318ba5b9b) · [First cruiser screen above Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-cruiser-screen.webp?capture=05cd9cd2457b1dfe)
 
-At the academy, cross 3.42 km between lane entrances. Seven rings carry you 45 km into Cresset. Select the outer dust fix and press **F2** to follow three navigation marks through the clouds. Visibility opens from one kilometre to five near **Beckford Research Station**. Select the station and press **F3** for its berth. Kade identifies both ships on the private channel and Van Esch clears them to the lower collar. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room. [Beckford from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/beckford-approach.webp)
+At the academy, cross 3.42 km between lane entrances. Seven rings carry you 45 km into Cresset. Select the outer dust fix and press **F2** to follow three navigation marks through the clouds. Visibility opens from one kilometre to five near **Beckford Research Station**. Select the station and press **F3** for its berth. Kade identifies both ships on the private channel and Van Esch clears them to the lower collar. Van Esch once ran a fuel-collection experiment here. He still keeps the crew’s cups above his workbench. The Navy bulletin reaches him while you are in the room. [Beckford from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/beckford-approach.webp?capture=6227e122b59a5b4c)
 
-![Van Esch examining Kez’s stone in the collection laboratory](https://infinite8looper.github.io/rook-meridian/previews/beckford-examination.webp)
+![Van Esch examining Kez’s stone in the collection laboratory](https://infinite8looper.github.io/rook-meridian/previews/beckford-examination.webp?capture=641908098366a325)
 
 Six inspection fighters are waiting outside Beckford. Behind them, the **Inquest** brings two sister cruisers and twelve more fighters through the dust. Take Kade’s wing with **F4**, or fly cover while she tries to reach Van Esch. Watch the collectors when the Inquest opens fire. Van Esch has time for one last call after her second shell hits.
 
-![The inspection flight closes on Beckford as Shear One demands the docking register](https://infinite8looper.github.io/rook-meridian/previews/beckford-inspection.webp)
+![The inspection flight closes on Beckford as Shear One demands the docking register](https://infinite8looper.github.io/rook-meridian/previews/beckford-inspection.webp?capture=985f545689d835cd)
 
-You can leave either camera shot with **Esc**. Stay within six kilometres of Kade until the station breaks apart. If you reach the wreck, **B** recovers a log you can carry to Greyhaven. Follow Kade past the first buoy and listen for the gate figures. Select the Wayfarer gate and press **F3** to cross behind her. [Beckford’s pressure hull under fire](https://infinite8looper.github.io/rook-meridian/previews/beckford-broadside.webp)
+You can leave either camera shot with **Esc**. Stay within six kilometres of Kade until the station breaks apart. If you reach the wreck, **B** recovers a log you can carry to Greyhaven. Follow Kade past the first buoy and listen for the gate figures. Select the Wayfarer gate and press **F3** to cross behind her. [Beckford’s pressure hull under fire](https://infinite8looper.github.io/rook-meridian/previews/beckford-broadside.webp?capture=8dfcb5b4b353b766)
 
-![Writ Seven and the other warrant pilots intercepting Rook in Wayfarer](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-warrant.webp)
+![Writ Seven and the other warrant pilots intercepting Rook in Wayfarer](https://infinite8looper.github.io/rook-meridian/previews/wayfarer-warrant.webp?capture=e627a94f8205a36a)
 
 From the survey gate, **Slate Anchor** is 20.22 km across Wayfarer. The five-ring eastern trade lane links its traffic to Sunward. Six rings carry freighters out toward Ironmere. A kilometre past the gate, four pairs of warrant pilots start closing on you. Writ Seven hails at two kilometres. Stay near Kade. Three of the hunters have orders to take out your engines, and Mair Vale’s four cutters have to fly to you before they can help.
 
 After the fight, select Mair and press **F4** to fly to **Lantern Anchor** in formation, or request your own approach with **F3**. Listen for Kade to sight the hoist and Mair to clear the lower collar. The lookout flashes once for each returning ship. Inside two kilometres, tap the cockpit’s amber signal lamp, press **]**, or use **Nav → Signal lamp** to answer. Watch for her long flash and look for Rook’s entry in the notebook. In the repair bay, Kade and Mair work on a bent ejector seat while the traffic desk counts the surviving ships. You can repair, trade and change equipment before taking off again.
 
-If you stay outside after Kade docks, the berth offer expires and she launches to meet you. On departure, four Directorate heavies come in high over the mine. The lead fighter targets the comms gallery. Intercept it before its fifth hit to keep the gallery intact. The traffic desk calls out enemy losses and dispatches up to six boats from the lower collar. When the last heavy goes down, listen for the two exit fixes. Kade takes Scholar’s Reach. Your course leads to Greyhaven. [The gallery under fire](https://infinite8looper.github.io/rook-meridian/previews/lantern-gallery-fire.webp)
+If you stay outside after Kade docks, the berth offer expires and she launches to meet you. On departure, four Directorate heavies come in high over the mine. The lead fighter targets the comms gallery. Intercept it before its fifth hit to keep the gallery intact. The traffic desk calls out enemy losses and dispatches up to six boats from the lower collar. When the last heavy goes down, listen for the two exit fixes. Kade takes Scholar’s Reach. Your course leads to Greyhaven. [The gallery under fire](https://infinite8looper.github.io/rook-meridian/previews/lantern-gallery-fire.webp?capture=2e493a8f0561e088)
 
-Lantern Anchor is cut into the ice. Look for the ore lift above the paired galleries and approach the working collar beneath it. Visibility falls to two kilometres in the western cloud. After you discover the station, you can rotate its model in Rook’s notebook to inspect the mine face and collar. [Lantern Anchor from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/lantern-ice-berth.webp)
+Lantern Anchor is cut into the ice. Look for the ore lift above the paired galleries and approach the working collar beneath it. Visibility falls to two kilometres in the western cloud. After you discover the station, you can rotate its model in Rook’s notebook to inspect the mine face and collar. [Lantern Anchor from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/lantern-ice-berth.webp?capture=2bcd2aa6a05b71b1)
 
-![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp)
+![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp?capture=12e2e709cc70576c)
 
 The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as you leave the eastern smog, then again within five kilometres of the orbital district. The planet has a 48 km radius. Five commercial lanes cross the system through 45 physical rings. On longer journeys, select Greyhaven on the local chart and choose **Plot best path**. From the Drift-31 gate, taking two lanes cut the 109 km trip from 209 seconds to 88 in a flight test.
 
 | Kade clears the approach from Wayfarer | Greyhaven from the Highfell lane |
 | --- | --- |
-| ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp) |
+| ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp?capture=f370c8c66b2d1c64) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=72be8e4d8918996e) |
 
 Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9.
 
-![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp)
+![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp?capture=96fcf8f8b85baff1)
 
 ### Searching for Quill
 
 At rank 9, Kade radios you in space. When she signs off, your chart plots a course to **Scholar’s Reach** through public gates and any shortcuts you have discovered. In the university bar she has kept a third chair free. The search for Quill pays no fee. You can join her at the table, come straight back, or fly other jobs while she waits.
 
-![Kade offering Rook the unpaid search for Quill at the university table](https://infinite8looper.github.io/rook-meridian/previews/university-offer.webp)
+![Kade offering Rook the unpaid search for Quill at the university table](https://infinite8looper.github.io/rook-meridian/previews/university-offer.webp?capture=a6e1ce02189f0888)
 
 When Voss arrives, he believes you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Kade remembers which question you asked on the flight to Golden Anchor.
 
-![Voss turning over his docket while Kade waits for Rook’s question](https://infinite8looper.github.io/rook-meridian/previews/voss-interview.webp)
+![Voss turning over his docket while Kade waits for Rook’s question](https://infinite8looper.github.io/rook-meridian/previews/voss-interview.webp?capture=d269d2d099edb2b0)
 
 Kade takes the first lane beside the university research yards. Eight rings carry you 51.8 km to **Amber Crossing Command**. Its watch asks where you are bound. After Kade answers and the patrol clears you, take the seven-ring lane to the Rift border. The ice thickens around the last rings. Kade leaves formation and flies through the gate herself.
 
-![The battleship calling Rook and Kade as they emerge from the university trade lane](https://infinite8looper.github.io/rook-meridian/previews/scholars-border-patrol.webp)
+![The battleship calling Rook and Kade as they emerge from the university trade lane](https://infinite8looper.github.io/rook-meridian/previews/scholars-border-patrol.webp?capture=3d09969755521c8e)
 
-![The Waylark approaching the Rift gate through the blue border ice](https://infinite8looper.github.io/rook-meridian/previews/scholars-border-ice.webp)
+![The Waylark approaching the Rift gate through the blue border ice](https://infinite8looper.github.io/rook-meridian/previews/scholars-border-ice.webp?capture=262fdc6786b8ee41)
 
 The watch at Amber Crossing has no confirmed Directorate contacts in Rift-3. At **Glass Anchor**, the traffic desk orders commercial ships into port. Kade identifies the supplies for the excavation and asks how far the patrols fly. When the exchange ends, she sends the landing coordinates to your chart.
 
-![Glass Anchor holding commercial traffic while Kade calls from the university flight](https://infinite8looper.github.io/rook-meridian/previews/glass-anchor-hold.webp)
+![Glass Anchor holding commercial traffic while Kade calls from the university flight](https://infinite8looper.github.io/rook-meridian/previews/glass-anchor-hold.webp?capture=7acba2f5d3d8c2ae)
 
 Four rings carry you 22.5 km into Glass Anchor. Beyond the station, Kade reads the handwriting on Voss’s docket and tries to raise the excavation. Three kilometres from the landing ring, four Directorate fighters appear against the planet. You can follow their decloak on the exterior camera or return to your cockpit. If you lose the fight, the flight recorder can take you back to Kade’s landing fix.
 
-![Four Directorate fighters emerging above Golden Anchor’s orbital landing ring](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-decloak.webp)
+![Four Directorate fighters emerging above Golden Anchor’s orbital landing ring](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-decloak.webp?capture=b1459da91a505f40)
 
 Once the sky is clear, follow Kade below the cloud deck in your own ship. A reflection on the ridge can lead you astray. The weaker return takes you to a receiving shed under the rock. Someone has left a kettle on. Deeper in the cut you can hear someone working.
 
-![Rook and Kade descending between the sandstone banks toward the receiving shed](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-canyon.webp)
+![Rook and Kade descending between the sandstone banks toward the receiving shed](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-canyon.webp?capture=40c7e054f658e114)
 
-![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp)
+![Choosing which canyon reflection to follow on the descent to Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-descent.webp?capture=171542022aba7bb0)
 
-![Senet showing Rook and Kade where the inscription changed hands](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-dig.webp)
+![Senet showing Rook and Kade where the inscription changed hands](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-dig.webp?capture=948251fc4282649e)
 
 Show Senet what you brought from Hearth. Lower her work light and turn the two panels to pick out a cut that another hand corrected. Rook sketches the panels in his field notebook, where you can turn them over again later.
 
-![The panels on their work stand during inspection](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-panels.webp)
+![The panels on their work stand during inspection](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-panels.webp?capture=85cd130357c46625)
 
 Nell Ives hears twelve drives on the repeater. Senet gives the crew her seats, and Nell brings the panels to Rook’s hatch. The rack clips to the service rails even if your trading hold is full. Wait for the last worker to answer the roll call, then take Senet’s freighter into the ice.
 
-![Nell and Senet with the panel rack at the evacuation pad](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-loading.webp)
+![Nell and Senet with the panel rack at the evacuation pad](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-loading.webp?capture=3b77f18371d0881e)
 
 The launch briefing shows Golden Anchor’s position on the Rift-3 chart. Two seconds outside the port, the collar comes apart. You can watch the breakup or take the helm immediately. Two gunboats and a cruiser pursue your ship while fighters split off after Kade and Senet. If the escape goes wrong, retry from launch with the crew and panels aboard.
 
-![The orbital collar breaking apart beside Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-collar.webp)
+![The orbital collar breaking apart beside Golden Anchor](https://infinite8looper.github.io/rook-meridian/previews/golden-anchor-collar.webp?capture=7e338c7b9db62346)
 
 Senet knows where the ice can hide the freighter. When Kade confirms you have shaken the patrol, form up and follow her to Wick Sound. An abandoned survey station still has a working darkroom, and Senet has a reason of her own for wanting to find Quill. The flight home takes you through two jump holes. Tobin keeps a room for her while she works on the prints.
 
-![Rook bringing the field print to Wick Sound’s light table](https://infinite8looper.github.io/rook-meridian/previews/wick-darkroom.webp)
+![Rook bringing the field print to Wick Sound’s light table](https://infinite8looper.github.io/rook-meridian/previews/wick-darkroom.webp?capture=930a3711094ea2f8)
 
 Take the print from the light table to the observation gallery. Through the glass you can see the Rift star, station traffic and the two ships that brought the dig crew in. When Kade hears more engines, tap the receiver to listen. Carry the print back to the launch deck and board your own ship.
 
 | Senet at the observation window | Your ship on Wick Sound’s deck |
 | --- | --- |
-| ![Senet recalling her childhood at the live observation window](https://infinite8looper.github.io/rook-meridian/previews/wick-observation.webp) | ![Rook’s fitted ship at the outer hatch](https://infinite8looper.github.io/rook-meridian/previews/wick-launch-deck.webp) |
+| ![Senet recalling her childhood at the live observation window](https://infinite8looper.github.io/rook-meridian/previews/wick-observation.webp?capture=c97913e3c063fcfd) | ![Rook’s fitted ship at the outer hatch](https://infinite8looper.github.io/rook-meridian/previews/wick-launch-deck.webp?capture=6e9c5a31e84e4c64) |
 
 The gunboat opens fire as you clear the deck. The gallery and aerial go first. Watch from the perimeter camera or take the helm to engage the fighters. A flight-recorder checkpoint at launch lets you try the sortie again with the field print, panels and crew aboard.
 
-![The service apron and observation gallery under fire during the station breakup](https://infinite8looper.github.io/rook-meridian/previews/wick-breakup.webp)
+![The service apron and observation gallery under fire during the station breakup](https://infinite8looper.github.io/rook-meridian/previews/wick-breakup.webp?capture=9eeb482befea9671)
 
 Follow Kade through the ice while Senet asks why you came looking for her. She marks the mouth of the passage when you come within 2.5 km. On the far side, take the lead toward Amber Crossing. Two ships appear off your starboard side. Voll says her own squadron fired on her when she refused an order. Senet recognizes her voice from Wick Sound.
 
-![Two Directorate ships breaking radio silence near Amber Crossing](https://infinite8looper.github.io/rook-meridian/previews/amber-crossing-hail.webp)
+![Two Directorate ships breaking radio silence near Amber Crossing](https://infinite8looper.github.io/rook-meridian/previews/amber-crossing-hail.webp?capture=76aec7e45bd34a99)
 
 Approach the battleship with Voll. The flight recorder sets a retry point 12 km out. Voll’s two ships slip past the battleship’s screen. The exterior camera follows their three pairs of torpedoes toward the armored hull. Its deck guns turn toward the pilots as they break cloak. You can return to your own ship’s view at any time.
 
 Voll’s approach gives the examiner time to demand Senet’s panels. Watch the tower and bow separate after the torpedo hits. Five more fighters arrive off Rook’s wing as the flagship goes down.
 
-![The Margravine breaking apart during Voll’s torpedo run](https://infinite8looper.github.io/rook-meridian/previews/margravine-breakup.webp)
+![The Margravine breaking apart during Voll’s torpedo run](https://infinite8looper.github.io/rook-meridian/previews/margravine-breakup.webp?capture=4b4d1ef6d9dc9c71)
 
-![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](https://infinite8looper.github.io/rook-meridian/previews/voll-torpedo-run.webp)
+![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](https://infinite8looper.github.io/rook-meridian/previews/voll-torpedo-run.webp?capture=ceb967b46e3edf78)
 
-On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Senet asks who raised Rook. Fly to relay three and take the planet-bound lane with Kade, or approach Greyhaven’s orbital ring under your own power. At the equipment shop, Senet checks the rainy service yard while Tobin finds room for the crew. [Portrait gameplay capture](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door-phone.webp)
+On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Senet asks who raised Rook. Fly to relay three and take the planet-bound lane with Kade, or approach Greyhaven’s orbital ring under your own power. At the equipment shop, Senet checks the rainy service yard while Tobin finds room for the crew. [Portrait gameplay capture](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door-phone.webp?capture=1de80fec82add582)
 
-![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp)
+![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp?capture=34a0a3a537f8fc0a)
 
 Rotate Nell’s panel rack on the repair mat to see the order of the cuts. Sign it over to Senet before you leave. Kade stays to trace Quill while you take paying work.
 
-![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp)
+![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp?capture=2a903b77c862144e)
 
 ### Hollis’s Wager
 
 Earning 16,000 credits in net worth after Tobin’s workshop unlocks rank 11. Kade traces an old passenger to **Greenwater**. If you qualify at a port, launch and listen for her call. When she signs off, your HUD marks the first leg to the Wager. A pilot who earns the rank in flight gets the course with the call. Fly to the **Battleship Wager** and ask the bartender for Denny Hollis. On the observation deck, ask about his stopped watch or about the last fare Professor Quill paid. Hollis will give you a name if you beat him. You can leave his offer on the table and come back when you have a ship you like.
 
-![The bartender announces the race as a gold racer clears the Wager ring](https://infinite8looper.github.io/rook-meridian/previews/wager-announcement.webp)
+![The bartender announces the race as a gold racer clears the Wager ring](https://infinite8looper.github.io/rook-meridian/previews/wager-announcement.webp?capture=35541b50791fc15f)
 
-![Hollis’s written terms for the race and Quill’s return to Greyhaven](https://infinite8looper.github.io/rook-meridian/previews/wager-terms.webp)
+![Hollis’s written terms for the race and Quill’s return to Greyhaven](https://infinite8looper.github.io/rook-meridian/previews/wager-terms.webp?capture=efba2d87218a2f70)
 
-![Hollis waiting for Rook’s question on the Wager observation deck](https://infinite8looper.github.io/rook-meridian/previews/hollis-wager.webp)
+![Hollis waiting for Rook’s question on the Wager observation deck](https://infinite8looper.github.io/rook-meridian/previews/hollis-wager.webp?capture=de38e31ab36c3e17)
 
 Go To brings you to the Wager’s starboard approach. Request docking to enter beneath the observation windows. From the landing deck or Hollis’s table, you can walk to the windows overlooking the starting grid, first gate and finish line.
 
 | Approaching in a Bale freighter | Looking out over the finish line |
 | --- | --- |
-| ![Bale lining up with the Wager’s starboard shutters](https://infinite8looper.github.io/rook-meridian/previews/wager-starboard.webp) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](https://infinite8looper.github.io/rook-meridian/previews/wager-finish-window.webp) |
+| ![Bale lining up with the Wager’s starboard shutters](https://infinite8looper.github.io/rook-meridian/previews/wager-starboard.webp?capture=fe4dfa25eca517a8) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](https://infinite8looper.github.io/rook-meridian/previews/wager-finish-window.webp?capture=deb599f80747f04e) |
 
 The **Founders’ circuit** starts nearly six kilometres from the Wager. Follow the 20.53 km course through 21 physical rings. The first ring doubles as the finish. Race control limits the ships to 300 m/s. Hollis follows the bends and lifts off cruise on the back turn. Leading him into the firing range can bring seven old gun platforms to life. You can enter the **36.83 km long circuit** from the landing deck before launch. It has 22 separate rings and allows full cruise speed.
 
@@ -622,61 +622,61 @@ On launch, the flight computer takes you to the grid with Hollis on your wing. F
 
 | Leaving the Wager in formation | Taking the start |
 | --- | --- |
-| ![Hollis and Rook on the way to the Greenwater grid](https://infinite8looper.github.io/rook-meridian/previews/wager-formation.webp) | ![First-heat pilot briefing at the Greenwater start line](https://infinite8looper.github.io/rook-meridian/previews/wager-start-signal.webp) |
+| ![Hollis and Rook on the way to the Greenwater grid](https://infinite8looper.github.io/rook-meridian/previews/wager-formation.webp?capture=998f42a4ed1eccdb) | ![First-heat pilot briefing at the Greenwater start line](https://infinite8looper.github.io/rook-meridian/previews/wager-start-signal.webp?capture=b06a8a7ff2fba0ae) |
 
-![Rook and Hollis crossing the Founders’ circuit in Greenwater](https://infinite8looper.github.io/rook-meridian/previews/wager-founders-circuit.webp)
+![Rook and Hollis crossing the Founders’ circuit in Greenwater](https://infinite8looper.github.io/rook-meridian/previews/wager-founders-circuit.webp?capture=252b7360ec87779e)
 
 Bring your ship alongside Hollis on the grid. The starting ship can win either race. Start turning before you clear each ring to keep your speed through the bends. The gallery settles its bets after the flag. Hollis flies back to the Wager ahead of you. Request Dock on the carrier to follow him in. When he calls from the shutters, the crew brings your ship down to the landing deck for his side of the bargain.
 
 If Hollis takes the first flag, race control marks an outside turn for the flight back. Go To flies both legs for you. Select **Return to flight** to take the helm yourself. The second heat has a shorter countdown. Crossing before its signal closes your entry. Losing both heats lets you retry from the signed flight deck with your original supplies.
 
-![Hollis flying back to the starting grid between heats](https://infinite8looper.github.io/rook-meridian/previews/wager-flyback.webp)
+![Hollis flying back to the starting grid between heats](https://infinite8looper.github.io/rook-meridian/previews/wager-flyback.webp?capture=cc0b3b33a0eccefc)
 
-![Race control follows Rook and Hollis across the finish line](https://infinite8looper.github.io/rook-meridian/previews/wager-flag.webp)
+![Race control follows Rook and Hollis across the finish line](https://infinite8looper.github.io/rook-meridian/previews/wager-flag.webp?capture=2a6de14d1b534425)
 
-![Rook approaching gate sixteen in the Greenwater copper tailings](https://infinite8looper.github.io/rook-meridian/previews/wager-circuit.webp)
+![Rook approaching gate sixteen in the Greenwater copper tailings](https://infinite8looper.github.io/rook-meridian/previews/wager-circuit.webp?capture=2e2418f56f38ae37)
 
 Switch to the chase camera to see the lamps sweep around the active timing gate. The copper seams and broken faces on the mine spoil follow the same shapes the ship can hit. The observation windows overlook the same green dust field.
 
-![Chase camera behind Rook as Hollis clears a lit Greenwater timing gate](https://infinite8looper.github.io/rook-meridian/previews/wager-timing-heads.webp)
+![Chase camera behind Rook as Hollis clears a lit Greenwater timing gate](https://infinite8looper.github.io/rook-meridian/previews/wager-timing-heads.webp?capture=c6393cb3394efb28)
 
 On the landing deck, Hollis unfolds an old shift map. Copy it into Rook’s notebook to keep the four fixes and the mine’s model. In Greenwater, select a fix in the notebook to mark it on the navmap.
 
-![Hollis handing Rook the Bellwether approach chart beside his ship](https://infinite8looper.github.io/rook-meridian/previews/hollis-shift-map.webp)
+![Hollis handing Rook the Bellwether approach chart beside his ship](https://infinite8looper.github.io/rook-meridian/previews/hollis-shift-map.webp?capture=18a5e3c768805636)
 
 On the surveyed approach, **Go To** picks up the old lane fix 5.8 km from the Wager. Three broken copper coils lead toward Bellwether. You can also fly straight there. The watch hails any ship within 6 km of the mine. For the longer route, unfold Hollis’s chart and choose **Plot the outer five-ring lane** before you copy it. Fly each opening toward the ore tip, then turn at the blue channel light.
 
-![A Waylark passing the torn rails of the first ore coil](https://infinite8looper.github.io/rook-meridian/previews/bellwether-broken-coil.webp)
+![A Waylark passing the torn rails of the first ore coil](https://infinite8looper.github.io/rook-meridian/previews/bellwether-broken-coil.webp?capture=0bccf6dc8dc7977e)
 
 Four mine-watch fighters answer the hail. The Directorate gunboat and its four heavy escorts hold fire while Pike talks to them. At **Bellwether Mine**, a gunboat demands that Orla Pike surrender her passenger. Get it off the pressure doors before you ask to land. Quill has already had two visitors who claimed to know him. Rook can describe Senet’s field print, or produce the lift receipt if he kept it on Hearth. Quill insists on bringing his instruments, his transport and the people who hid him.
 
-![Quill challenging Rook to prove that Senet sent him](https://infinite8looper.github.io/rook-meridian/previews/bellwether-interrogation.webp)
+![Quill challenging Rook to prove that Senet sent him](https://infinite8looper.github.io/rook-meridian/previews/bellwether-interrogation.webp?capture=b0182570b76e9f18)
 
 When Bellwether gives clearance, the surviving watch pilots regroup a kilometre off the mine. They hold for twenty seconds before returning to the freight berth one by one. You can land first and watch the same ships come in through the weighhouse window. Open Bellwether in Rook’s notebook to read Pike’s shift roll and see who made it back.
 
-![A surviving mine-watch fighter returning to Bellwether’s freight berth](https://infinite8looper.github.io/rook-meridian/previews/bellwether-watch-landing.webp)
+![A surviving mine-watch fighter returning to Bellwether’s freight berth](https://infinite8looper.github.io/rook-meridian/previews/bellwether-watch-landing.webp?capture=a71822c8184e485e)
 
 On touchdown, Pike takes you to meet Quill. The conversation plays through until Rook chooses what proof to show him. You can advance each recorded line yourself. Back on the loading apron, visit the weighhouse to watch the ore skips or look down on the freight berth. Once Quill agrees to leave, the *Long Measure* takes the first clearance. You can watch it clear the doors before launching to join it.
 
 | Landing at Bellwether | Quill leaving with his instruments |
 | --- | --- |
-| ![The Bale turning into Bellwether’s illuminated pressure lock](https://infinite8looper.github.io/rook-meridian/previews/bellwether-pressure-lock.webp) | ![The Long Measure crossing the apron outside the weighhouse](https://infinite8looper.github.io/rook-meridian/previews/bellwether-freight-launch.webp) |
+| ![The Bale turning into Bellwether’s illuminated pressure lock](https://infinite8looper.github.io/rook-meridian/previews/bellwether-pressure-lock.webp?capture=201c4289418326d3) | ![The Long Measure crossing the apron outside the weighhouse](https://infinite8looper.github.io/rook-meridian/previews/bellwether-freight-launch.webp?capture=b5df071c524611cc) |
 
 On Hollis’s surveyed route, Quill hails you nine seconds after launch. Close to **500 m** and listen for Pike to hand you the lead. The three escorts form up on the *Long Measure*. When the gunboat knocks out Quill’s cruise drive, you can see him turn away under main power. The second interception starts **3.2 km** from the Greyhaven hole. Three fighters arrive three seconds apart. Bring Quill within **1 km** of the hole to jump together.
 
-![Quill’s survey transport and its dish outside the Bellwether loading gear, seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/quill-convoy-rendezvous.webp)
+![Quill’s survey transport and its dish outside the Bellwether loading gear, seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/quill-convoy-rendezvous.webp?capture=dae2e9cd00e6eb96)
 
 Escort Quill’s *Long Measure* and the mine watch through both interceptions. If a pilot dies, the survivors carry that news to Greyhaven. In Tobin’s shop, Senet finally gets to ask why Quill let her believe he was dead. Tobin has to decide whom he’ll let through his own front door.
 
-![Senet confronting Quill about his disappearance](https://infinite8looper.github.io/rook-meridian/previews/quill-reunion.webp)
+![Senet confronting Quill about his disappearance](https://infinite8looper.github.io/rook-meridian/previews/quill-reunion.webp?capture=748b59dec5384af6)
 
-![Tobin keeping two Directorate officials outside the workshop](https://infinite8looper.github.io/rook-meridian/previews/tobin-inquiry.webp)
+![Tobin keeping two Directorate officials outside the workshop](https://infinite8looper.github.io/rook-meridian/previews/tobin-inquiry.webp?capture=4cfbc2a5331bfb2f)
 
 The Wager’s ship dealer sells the **Mainspring** that Hollis flies, a two-engine racer with two gun mounts and a small hold. The **Sounder** is the survey transport Quill calls the *Long Measure*. Its instrument boom, receiver and armored cargo deck are visible in flight and in the dealer. You can buy one at Bellwether or on Greyhaven. The Wager sells the **Gatekeeper** shield projector and the **Parting Saw**, a twin-beam ore cutter. An abandoned survey ship near the ore tip still carries its pilot’s Transit Plate.
 
 | Mainspring at the Wager | Sounder on Greyhaven |
 | --- | --- |
-| ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](https://infinite8looper.github.io/rook-meridian/previews/mainspring-dealer.webp) | ![The Sounder’s ring receiver on its port-side instrument boom](https://infinite8looper.github.io/rook-meridian/previews/sounder-dealer.webp) |
+| ![The Mainspring’s widely spaced engines and racing fins in the ship dealer](https://infinite8looper.github.io/rook-meridian/previews/mainspring-dealer.webp?capture=376f1f52b2a9af81) | ![The Sounder’s ring receiver on its port-side instrument boom](https://infinite8looper.github.io/rook-meridian/previews/sounder-dealer.webp?capture=7657e7bf883e44fc) |
 
 ### Krell’s Refuge
 
@@ -684,25 +684,25 @@ Kade asks Rook to take the other wing as Quill and Senet leave Greyhaven in sepa
 
 The escape crosses five systems. Take the construction lane through the Cedar ice shelf, hold the gunboats with Tobin while the transports get clear, then follow Quill to **Juniper Hollow**. The relay operator remembers the last message he sent his father. Choose whose evidence she should put on the wire to reach Krell.
 
-![Quill asking the operator at Juniper Hollow to send a private message](https://infinite8looper.github.io/rook-meridian/previews/juniper-relay.webp)
+![Quill asking the operator at Juniper Hollow to send a private message](https://infinite8looper.github.io/rook-meridian/previews/juniper-relay.webp?capture=93bd3e358054c206)
 
 Fly the transports through the methane field. Shear wing makes a torpedo pass on the *Sundial* while the scientists head for cover. You can leave the flight camera with **Return to flight**. At Verdant Gate, a photograph gets Quill past the colonel’s guard. In the chart room, you can ask Krell what happened to the missing surveyors or what he owes the pilots who helped you.
 
 | Shear flight attacking the *Sundial* | Rook questioning Krell |
 | --- | --- |
-| ![Shear One on the scientists’ escort flight](https://infinite8looper.github.io/rook-meridian/previews/shear-escort.webp) | ![Krell showing his records to the scientists and pilots](https://infinite8looper.github.io/rook-meridian/previews/krell-chart-room.webp) |
+| ![Shear One on the scientists’ escort flight](https://infinite8looper.github.io/rook-meridian/previews/shear-escort.webp?capture=59401c24416098d8) | ![Krell showing his records to the scientists and pilots](https://infinite8looper.github.io/rook-meridian/previews/krell-chart-room.webp?capture=83343ba477cfda16) |
 
 Take Kade home to Azure Coast and meet Lord Hasumi at the ferry bar. Independent work resumes while he traces the museum case. There are people worth going back for, too. Visit the bar or concourse at **Greyhaven**, **Juniper Hollow**, and **Verdant Gate**. Tobin remembers what you told him. Anja kept a recording for Quill. Senet has one more letter to write. You can visit them while carrying a contract, and the game remembers where you left each conversation.
 
 Tobin flies a **Capstan** tug. Greyhaven and the frontier yards sell the same hull. Its twin tow forks, raised wheelhouse and winch are visible in the dealer and in flight. The short-range **Towline Arc** sheds shields quickly. The **Shear Repeater** fires fast particle rounds across a capital ship’s flank.
 
-![A Capstan tug on the Greyhaven dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/capstan-dealer.webp)
+![A Capstan tug on the Greyhaven dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/capstan-dealer.webp?capture=f233c6bccbe9efc5)
 
 ### The Glass Heron
 
 At pilot rank 14, Kade invites Rook to the noodle counter below arrivals at **Slate Landing**. Onda brings the time card from his last shift at Quiet Landing. His old colleagues can get Kade aboard the governor’s transport, but they need somebody outside watching the pressure bridge. You can finish your business at the station before you commit.
 
-![Rook asking Onda about the workers on the scaffolding](https://infinite8looper.github.io/rook-meridian/previews/slate-night-shift.webp)
+![Rook asking Onda about the workers on the scaffolding](https://infinite8looper.github.io/rook-meridian/previews/slate-night-shift.webp?capture=2fe73e811d406d22)
 
 Fly the lane with Onda, join three Serpent pilots, and take the unregistered hole to Heartwater. Scan the warning lamps or the watch clock, cover Sumi’s boarding party, and keep the transport alive on the way to **Brass Spire**. During the fight, **B** recovers escape pods within tractor range. Sumi remembers who came back.
 
@@ -710,23 +710,23 @@ The boarding party crosses the gangway in a sealed pressure car. Watch the bridg
 
 | Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |
 | --- | --- | --- |
-| ![The yard raid’s watch flight at Quiet Landing](https://infinite8looper.github.io/rook-meridian/previews/yard-watch.webp) | ![The Glass Heron at its release berth](https://infinite8looper.github.io/rook-meridian/previews/heron-escort.webp) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](https://infinite8looper.github.io/rook-meridian/previews/brass-spire-cargo.webp) |
+| ![The yard raid’s watch flight at Quiet Landing](https://infinite8looper.github.io/rook-meridian/previews/yard-watch.webp?capture=e57ed37432f0cac9) | ![The Glass Heron at its release berth](https://infinite8looper.github.io/rook-meridian/previews/heron-escort.webp?capture=a2aacaad43a855db) | ![Rook and Kade inspecting the lining under a lamp at Brass Spire](https://infinite8looper.github.io/rook-meridian/previews/brass-spire-cargo.webp?capture=b496f760a9a2e0d5) |
 
 As Sumi’s crew boards Glass Heron, three hoists roll inboard. Each load block hangs on four ropes. A projecting gun or launcher can catch a rope where the hull itself clears. The cockpit identifies the fitting that struck it.
 
 | Hoists above the boarding bridge | A Waylark’s launcher catching a hoist rope |
 | --- | --- |
-| ![The Quiet Landing yard from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/quiet-landing-yard.webp) | ![External weapons mounted on the Waylark hull](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp) |
+| ![The Quiet Landing yard from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/quiet-landing-yard.webp?capture=7bce24d3929cb945) | ![External weapons mounted on the Waylark hull](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=40352b2287221e04) |
 
 Visitors dock on the opposite side of Quiet Landing. If you request clearance between the cranes, the flight computer takes you out through the trusses before turning toward the receiving shed.
 
-![The visitor berth at Quiet Landing](https://infinite8looper.github.io/rook-meridian/previews/quiet-landing-berth.webp)
+![The visitor berth at Quiet Landing](https://infinite8looper.github.io/rook-meridian/previews/quiet-landing-berth.webp?capture=f453a8f4b3e594dd)
 
 Visit Sumi after shift at Brass Spire. If you recover the **Night Watch Punch** in Heartwater, bring her the scan. You can visit while carrying a contract. Onda sends for you when his scouts return and you reach rank 16.
 
 The **Glasswing** carries 148 units in eight sealed freight pods. Slate Landing, Quiet Landing and Brass Spire sell the hull. Quiet Landing and Brass Spire also carry its class 5 **Docklight** amber beam turret.
 
-![Glasswing on the Quiet Landing ship dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/glasswing-dealer.webp)
+![Glasswing on the Quiet Landing ship dealer’s turntable](https://infinite8looper.github.io/rook-meridian/previews/glasswing-dealer.webp?capture=335868ba8b8768f9)
 
 ### The Governor’s Arch
 
@@ -736,17 +736,17 @@ Aki Noda brings four strike fighters from **Silver Spire**. The flight has to cl
 
 | The shielded gallery | Cockpit view inside the service bore |
 | --- | --- |
-| ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp) | ![Rook rendezvousing with Hasumi beyond the retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp) |
+| ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=78283dd17e543f92) | ![Rook rendezvousing with Hasumi beyond the retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7177a03169314b6e) |
 
 Board the gallery once the field falls. The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
 
 | The gallery’s pressure door | Back at Brass Spire |
 | --- | --- |
-| ![Rook carrying the Folio across the threshold](https://infinite8looper.github.io/rook-meridian/previews/arch-pressure-door.webp) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](https://infinite8looper.github.io/rook-meridian/previews/arch-empty-chair.webp) |
+| ![Rook carrying the Folio across the threshold](https://infinite8looper.github.io/rook-meridian/previews/arch-pressure-door.webp?capture=6e59674607fa08b1) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](https://infinite8looper.github.io/rook-meridian/previews/arch-empty-chair.webp?capture=b55856932258d887) |
 
 Brass Spire and Silver Spire sell the **Lintel** heavy strike fighter and the class 6 **Keystone** torpedo. Aki’s flight uses the same split-nose, four-mount hull you can inspect and buy.
 
-![The Lintel strike fighter in the Silver Spire showroom](https://infinite8looper.github.io/rook-meridian/previews/lintel-dealer.webp)
+![The Lintel strike fighter in the Silver Spire showroom](https://infinite8looper.github.io/rook-meridian/previews/lintel-dealer.webp?capture=bdd8ab5b51a66bf5)
 
 ### The Directorate extraction · Chapter Ten
 
@@ -756,15 +756,15 @@ At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what
 
 | The Vahls’ market stall | Inside Amber Rest |
 | --- | --- |
-| ![Greta and Emil at the scales when Rook decides how to answer the reading](https://infinite8looper.github.io/rook-meridian/previews/kessel-market.webp) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](https://infinite8looper.github.io/rook-meridian/previews/kessel-print.webp) |
+| ![Greta and Emil at the scales when Rook decides how to answer the reading](https://infinite8looper.github.io/rook-meridian/previews/kessel-market.webp?capture=cef2a4df97b936f9) | ![Von Kessel with Anja beside the printing press and his shipyard drawings](https://infinite8looper.github.io/rook-meridian/previews/kessel-print.webp?capture=8ceda025815bccfb) |
 
 Meet von Kessel on Juniper Rest, defend Amber Rest, and collect a signed copy of the construction plans. Anja’s strike wing has surveyed a narrow channel to the fitting slips. There is a separate way out. You can shoot through gaps between the truss members. A ship passing between them needs clearance for its wings and mounted equipment. The crew’s report aboard **Night Ferry** remembers the ships left at berth and whether Anja answered the recall. The carrier dealer lists the **Jackal Crown** at 1,100 credits before trade-in.
 
 | The fitting slips | Night Ferry’s flight deck |
 | --- | --- |
-| ![An experimental battleship at the shipyard under attack](https://infinite8looper.github.io/rook-meridian/previews/kessel-strike.webp) | ![The carrier crew meeting on the flight deck after the extraction](https://infinite8looper.github.io/rook-meridian/previews/kessel-deck.webp) |
+| ![An experimental battleship at the shipyard under attack](https://infinite8looper.github.io/rook-meridian/previews/kessel-strike.webp?capture=8960fe440c13bac0) | ![The carrier crew meeting on the flight deck after the extraction](https://infinite8looper.github.io/rook-meridian/previews/kessel-deck.webp?capture=d34559caef2d4fb1) |
 
-![Night Ferry during Kessel’s extraction](https://infinite8looper.github.io/rook-meridian/previews/kessel-extraction.webp)
+![Night Ferry during Kessel’s extraction](https://infinite8looper.github.io/rook-meridian/previews/kessel-extraction.webp?capture=31613f023473e265)
 
 Return to the market when you can. Marta leaves a letter, and Emil remembers what Rook told him at the scales.
 
@@ -774,13 +774,13 @@ A laundry ticket reaches Night Ferry with President Ivers’s signature on it. I
 
 | Strider’s repair berth | The listening station |
 | --- | --- |
-| ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp) | ![Kade on the Frostline approach to the listening station](https://infinite8looper.github.io/rook-meridian/previews/frostline-fence.webp) |
+| ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp?capture=6e040647e8cdf22f) | ![Kade on the Frostline approach to the listening station](https://infinite8looper.github.io/rook-meridian/previews/frostline-fence.webp?capture=1665f3ea50914fb3) |
 
 Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
 
 | The visitors’ ward | Greyfin at the gate |
 | --- | --- |
-| ![Ivers testing the chancellor’s story through the infirmary glass](https://infinite8looper.github.io/rook-meridian/previews/frostline-ward.webp) | ![The Greyfin in the outbound Frostline corridor](https://infinite8looper.github.io/rook-meridian/previews/greyfin-escape.webp) |
+| ![Ivers testing the chancellor’s story through the infirmary glass](https://infinite8looper.github.io/rook-meridian/previews/frostline-ward.webp?capture=c3b28204d734fa30) | ![The Greyfin in the outbound Frostline corridor](https://infinite8looper.github.io/rook-meridian/previews/greyfin-escape.webp?capture=531e1a38f6565c8b) |
 
 On the way out, three evacuation boats make separate runs through the gate. Keep the convoy covered until the last boat is clear. Kade flies the president home and Ward brings the infirmary recorder aboard Night Ferry.
 
@@ -790,11 +790,11 @@ Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to 
 
 | Approach to the Choir lair | Inside the northern vent |
 | --- | --- |
-| ![The Waylark approaching a Choir lair shield generator](https://infinite8looper.github.io/rook-meridian/previews/choir-expedition.webp) | ![The Choir power cell in the lair](https://infinite8looper.github.io/rook-meridian/previews/cell-homeward.webp) |
+| ![The Waylark approaching a Choir lair shield generator](https://infinite8looper.github.io/rook-meridian/previews/choir-expedition.webp?capture=ec5cbe25a9361ac3) | ![The Choir power cell in the lair](https://infinite8looper.github.io/rook-meridian/previews/cell-homeward.webp?capture=7146d137290ef401) |
 
 On the far side, the carrier channel goes silent. Hold off the pursuit until von Kessel arrives, then bring the cell to Juniper Beacon. At the laboratory, choose which piece of evidence Rook puts beside the Folio and sound the glyphs to reveal the network.
 
-![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp)
+![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp?capture=5e49cfa99c380d4e)
 
 ### The evacuation of Juniper Beacon · Chapter Thirteen
 
@@ -802,11 +802,11 @@ Meet Orrel where the Folio projected its star map. You can draw a **Jackal Crown
 
 | The Choir launch vessel | Senet fitting the core on the apron |
 | --- | --- |
-| ![The Choir siege ship over Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-siege.webp) | ![The scientists preparing the evacuation at Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-last-lighter.webp) |
+| ![The Choir siege ship over Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-siege.webp?capture=5143e56cac1b8a3e) | ![The scientists preparing the evacuation at Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-last-lighter.webp?capture=d17a9abe4e7f7cbd) |
 
 Quill flies the last survey lighter into the cloud with Senet aboard. Cover the ship until it lines up with Night Ferry and lands. Aboard the carrier, Orrel assigns the four flights. Take Alpha out to the home gate, clear the interceptors and make the crossing.
 
-![Quill and Senet’s survey lighter in flight](https://infinite8looper.github.io/rook-meridian/previews/juniper-lighter.webp)
+![Quill and Senet’s survey lighter in flight](https://infinite8looper.github.io/rook-meridian/previews/juniper-lighter.webp?capture=d746dd26592f2024)
 
 ### Inside the sphere
 
@@ -814,7 +814,7 @@ Destroy the four generators around the well. Once the shield falls, line up on t
 
 | Approaching the city | Back at the Hearth arrivals bar |
 | --- | --- |
-| ![A power crystal outside the Choir city](https://infinite8looper.github.io/rook-meridian/previews/sphere-crystal.webp) | ![Kade, Rook and Ward after the pardon](https://infinite8looper.github.io/rook-meridian/previews/hearth-afterwatch.webp) |
+| ![A power crystal outside the Choir city](https://infinite8looper.github.io/rook-meridian/previews/sphere-crystal.webp?capture=6c9a4f540084d0ab) | ![Kade, Rook and Ward after the pardon](https://infinite8looper.github.io/rook-meridian/previews/hearth-afterwatch.webp?capture=84cae9ae6731fe33) |
 
 Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log, the pardon appears in the news archive, and your ship and equipment carry forward into free flight.
 
@@ -824,35 +824,35 @@ From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now s
 
 | Golden Hollow above its orbital ring | Amber Beacon in Uncharted Dawn |
 | --- | --- |
-| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp) |
+| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp?capture=40f8015d6d941237) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp?capture=540c0a225c8983b4) |
 
 Seven more frontier worlds have distinct orbital profiles. Look down after entering Rift-11 from Copperfield to see the volcanic slopes of Silver Gate. In Drift-37, Sable Hollow’s cloud bands curve across the canopy. These planets range from 29 to 65 km in radius. Their landing rings still meet the established traffic routes.
 
 | Silver Gate on arrival from Copperfield | Low orbit above Sable Hollow |
 | --- | --- |
-| ![The volcanic horizon of Silver Gate from the cockpit after the Copperfield jump](https://infinite8looper.github.io/rook-meridian/previews/rift-eleven-arrival.webp) | ![Sunlit cloud bands of Sable Hollow beyond the cockpit glazing](https://infinite8looper.github.io/rook-meridian/previews/sable-hollow-bands.webp) |
+| ![The volcanic horizon of Silver Gate from the cockpit after the Copperfield jump](https://infinite8looper.github.io/rook-meridian/previews/rift-eleven-arrival.webp?capture=2f80e403b84669d6) | ![Sunlit cloud bands of Sable Hollow beyond the cockpit glazing](https://infinite8looper.github.io/rook-meridian/previews/sable-hollow-bands.webp?capture=ba041098c86f71b4) |
 
 From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and Lantern Beacon share its sky. One is an ice world, the other a rocky highland world. Their landing rings are about 16 km from jump arrival. Select a planet and engage Dock to follow its ring beacon. Rook keeps a model of each world he visits in his notebook.
 
 | Low orbit over Slate Beacon | Lantern Beacon’s sunlit highlands |
 | --- | --- |
-| ![Cloud moving over a blue ice world outside the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-ice.webp) | ![The horizon of Lantern Beacon from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-highlands.webp) |
+| ![Cloud moving over a blue ice world outside the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-ice.webp?capture=5ef8a1fc4f049ca9) | ![The horizon of Lantern Beacon from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-highlands.webp?capture=5a5e60fc1b851a7c) |
 
 Terran, desert, ice, volcanic and gas planets each draw from ten procedurally generated surface maps. Each world keeps its geography between visits. Winds carry a separate cloud layer across the terrain.
 
 ### Earlier gameplay captures
 
-![The Waylark in the Meridian system](https://infinite8looper.github.io/rook-meridian/previews/meridian-flight.webp)
+![The Waylark in the Meridian system](https://infinite8looper.github.io/rook-meridian/previews/meridian-flight.webp?capture=5ec0c8474fda3076)
 
-![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp)
+![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=231a835f2cf43d05)
 
-![Waystation Nine concourse](https://infinite8looper.github.io/rook-meridian/previews/waystation-concourse.webp)
+![Waystation Nine concourse](https://infinite8looper.github.io/rook-meridian/previews/waystation-concourse.webp?capture=39f7cc07ef31f59c)
 
-![The fitted Waylark in external view](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp)
+![The fitted Waylark in external view](https://infinite8looper.github.io/rook-meridian/previews/external-equipment.webp?capture=40352b2287221e04)
 
-![The Glasswing at the Quiet Landing ship dealer](https://infinite8looper.github.io/rook-meridian/previews/glasswing-dealer.webp)
+![The Glasswing at the Quiet Landing ship dealer](https://infinite8looper.github.io/rook-meridian/previews/glasswing-dealer.webp?capture=335868ba8b8768f9)
 
-![Jump tunnel covering the system transition](https://infinite8looper.github.io/rook-meridian/previews/jump-tunnel.webp)
+![Jump tunnel covering the system transition](https://infinite8looper.github.io/rook-meridian/previews/jump-tunnel.webp?capture=24df77eec67ac4fe)
 
 ## Development and GitHub Pages
 
@@ -889,7 +889,7 @@ Mines now arm after launch and can harm any nearby ship, including yours. Seeker
 
 In **Navigation → Local system**, choose **Set waypoint**, then click an empty location. Markers use your current flight altitude and persist in your pilot save, with up to eight per system. Select a marker to **Go To**, **Plot best path** through useful trade lanes, or **Remove waypoint**. Removing the active destination cancels its course. Markers remain visible beyond sensor range; active courses themselves are session-only. **Your ship** centers the local chart on your current location, including deep-space exploration beyond the populated area. Flight no longer forces a return at 16 km. Best paths show numbered purple guides on the map; the flight HUD points to the next lane entry, exit, or destination and shows its distance.
 
-![A player waypoint and course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp)
+![A player waypoint and course on the local chart](https://infinite8looper.github.io/rook-meridian/previews/waystation-course.webp?capture=a554dbe1e39326a8)
 
 **Salvage controls:** B tractors nearby loot; Shift+B or **Tractor target** in the target panel recovers only the selected cargo or wreck. Selected recovery never switches to another canister or engages autopilot when out of range.
 
@@ -899,7 +899,7 @@ Perishable commodities now lose one unit at a time during flight, including lane
 
 Open **Saved pilots** from the home or pause menu. While docked, name and create a checkpoint; up to 20 are kept independently of the active autosave. Loading first retains the replaced active pilot as a recovery checkpoint, which can be loaded from the same screen. Saves remain local to this browser and site origin; use Export pilot for an external backup.
 
-![The pilot checkpoint console](https://infinite8looper.github.io/rook-meridian/previews/pilot-checkpoints.webp)
+![The pilot checkpoint console](https://infinite8looper.github.io/rook-meridian/previews/pilot-checkpoints.webp?capture=a576618b0f24fa82)
 
 Civilian merchants now approach and dock at stations/planets, leave flight sensors while berthed, refresh their cargo manifest, and launch back into local traffic. Patrols retain exterior holding patterns. Formation following disengages before a civilian leader docks; request your own docking clearance. NPC routes remain local to a system.
 
