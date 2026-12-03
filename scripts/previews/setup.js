@@ -15,7 +15,7 @@ async function preparePreview(scene){
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
  let paint;
- if(scene.kind==='laneHorizon'){
+ if(scene.kind==='documentation'){paint=documentationPreview(scene,pointShip)}else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
   if(scene.lane)p.greyhavenSurvey=1;
   spawnLocal();enterFlight();
@@ -415,7 +415,7 @@ async function preparePreview(scene){
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={
-   refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
+   evac:[evacuationLines,showEvacuationRoom,true],refuge:[roomDialogue,showOutlawRoom],arch:[archLines,showArchRoom],bell:[bellLines,showBellRoom],kessel:[kesselLines,showKesselRoom,true],
    krell:[krellLines,showKrellRoom],lair:[lairLines,showLairRoom,true],quill:[expeditionLines,showExpeditionRoom],
    rescue:[rescueLines,showPresidentialRoom,true],wager:[wagerLines,showWagerRoom],yard:[yardLines,showYardRoom]
   };
@@ -547,6 +547,8 @@ async function preparePreview(scene){
  }
  await document.fonts.ready;
  await Promise.all([...Art.images.values()].map(im=>im.decode()));
+ // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
+ await new Promise(resolve=>setTimeout(resolve,500));
  paint();await document.fonts.ready;
  if(scene.signal){
   for(const control of [...ui.deck.lamps,ui.deck.throttle]){

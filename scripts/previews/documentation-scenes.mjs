@@ -1,0 +1,48 @@
+// Each subject and mission comes from the game. A renamed or missing subject fails the capture.
+const flight=(options={})=>({kind:'documentation',...options});
+const contract=(job,options)=>flight({job,...options});
+const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...options});
+const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
+export const documentationScenes={
+ 'broadback-turret-bank':flight({turret:true}), 'raider-equipment-scan':flight({hostile:'scan'}), 'tracked-interceptor-gun':flight({hostile:'track'}),
+ 'weapon-repairs':flight({repairs:true}), 'hearth-handover':flight({recruit:true}),
+ 'ashby-briefing':flight({caseRoom:'bar'}),'lonner-manifest':flight({caseRoom:'pad'}),'port-news':flight({tab:'news'}),
+ 'hearth-afterwatch':{kind:'room',chapter:12,field:'evac',location:'home',cue:'medal',revision:1},
+ 'orrel-number':{kind:'room',chapter:12,field:'evac',location:'home',cue:'terms',revision:1},
+ 'juniper-last-lighter':{kind:'room',chapter:12,field:'evac',location:'pad',cue:'manifest',revision:1},
+ 'canvas-waylark':flight({canvas:true}), 'weapon-volley':flight({weapon:'player'}), 'enemy-volley':flight({weapon:'enemy'}), 'launcher-reload':flight({weapon:'missile'}),
+ 'quiet-landing-yard':expedition(7,'yardRaid','Yukawa Shipyard',{offset:[420,180,-520]}),
+ 'quiet-landing-berth':{kind:'approach',port:'Yukawa Shipyard',system:'Honshu',progress:.73},
+ 'ferry-berth':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'berth',offset:[-100,-70,185]}),
+ 'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),
+ 'cinder-repair-tender':story(0,'relief',null,{tender:true,offset:[18,16,-95]}),
+ 'meridian-flight':flight(), 'flight-reserves':flight({controls:'boost'}),
+ 'waystation-concourse':flight({tab:'concourse'}), 'waystation-cargo':flight({tab:'market'}),
+ 'external-equipment':flight({view:'chase'}), 'pilot-checkpoints':flight({controls:'saves'}),
+ 'waystation-course':flight({map:true}), 'distant-course':flight({map:true,deep:true}),
+ 'tractor-recovery':flight({controls:'tractor'}), 'red-mesa-hole':flight({system:'Colorado',subject:'hole',view:'chase'}),
+ 'bounty-dispatch':contract('Bounty',{board:true,title:'Broken formation'}), 'bounty-sector':contract('Bounty'),
+ 'border-patrol':contract('Border interdiction'), 'prisoner-flight':contract('Prisoner recovery',{title:'Prisoner transfer',state:'arrest',jobPhase:'contact'}),
+ 'disposal-flight':contract('Contraband destruction',{title:'Evidence disposal',state:'disposal',jobPhase:'carrier'}), 'warrant-flight':contract('Assassination',{state:'warrant',jobPhase:'engage'}),
+ 'warrant-dispatch':contract('Assassination',{board:true}), 'postal-timing':contract('Time trial',{title:'Courier circuit',trial:true}),
+ 'strike-flight':contract('Installation strike',{state:'strike',jobPhase:'clearance'}), 'strike-dispatch':contract('Installation strike',{board:true}),
+ 'courier-flight':contract('Courier'), 'courier-dispatch':contract('Courier',{board:true}),
+ 'escort-flight':contract('Escort',{view:'chase'}), 'escort-dispatch':contract('Escort',{board:true}),
+ 'recovery-flight':contract('Salvage'), 'recovery-dispatch':contract('Salvage',{board:true}),
+ 'survey-flight':contract('Survey'),
+ 'isar-contact':story(0,'incident','RNC Isar'), 'foundry-freighters':story(0,'escort','USV Alder'),
+ 'foundry-patrol-wing':story(0,'sweep','Linden Lead'), 'cinder-transport':story(0,'rescue','Prison transport Cinder 19'),
+ 'broken-tower-sweep':story(0,'search'), 'kiln-wing':story(0,'assault','Kiln Lead'),
+ 'foundry-dispatch':flight({port:'Pittsburgh',tab:'dispatch'}),
+ 'ward-departure':story(1,'crossing','Ellis Ward · Gamma Six'), 'customs-watch':story(1,'scan'),
+ 'marram-intercept':story(1,'hunt','Freight tender Marram'), 'sedge-intercept':story(1,'hunt','Freight lighter Sedge'),
+ 'ashby-recovery':story(1,'salvage'), 'reach-defense':story(2,'stationDefense','CNS Greyfin'),
+ 'shear-escort':expedition(6,'refugeRun','Shear One'),
+ 'heron-escort':expedition(7,'yardRaid','Glass Heron',{phase:'release',age:3.5,offset:[95,50,-185]}), 'yard-watch':expedition(7,'yardRaid','Lieutenant Onda'),
+ 'arch-scouts':expedition(8,'archAttack','JFS Morning Bell',{phase:'siege',age:3.6,offset:[140,75,-360]}), 'arch-rendezvous':expedition(8,'archEscape','Lord Hasumi'),
+ 'kessel-strike':expedition(9,'kesselYard','Experimental battleship 2',{phase:'attack',age:4,offset:[235,105,-420]}), 'kessel-extraction':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'reveal',age:5,offset:[210,105,-450]}),
+ 'frostline-fence':expedition(10,'rescueFence','Nami Kade'), 'greyfin-escape':expedition(10,'rescueEscape','CNS Greyfin'),
+ 'choir-expedition':expedition(11,'cellRaid','Lair shield generator 1',{phase:'feeds',offset:[280,290,-950]}), 'cell-homeward':expedition(11,'cellRaid','Choir power cell',{phase:'core',offset:[21,70,-65]}),
+ 'juniper-siege':expedition(12,'juniperLift','Choir siege ship'), 'juniper-lighter':expedition(12,'juniperLift','Survey lighter · Quill and Senet'),
+ 'sphere-city-gun':expedition(12,'sphereCity','Choir gun platform 1'), 'sphere-crystal':expedition(12,'sphereCity','City power crystal 1')
+};

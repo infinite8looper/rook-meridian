@@ -9,13 +9,14 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
 import {scenes} from './previews/scenes.mjs';
 
-const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
+const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
 const filmStills=new Map([[25,'frostline-gate'],[138,'jump-tunnel']]);
-const names=values.video?[]:values.only?.split(',')??Object.keys(scenes);
+const names=values.video||values.audio?[]:values.only?.split(',')??Object.keys(scenes);
 for(const name of names)if(!Object.hasOwn(scenes,name))throw Error('Unknown preview '+name);
 if(values.list){console.log(names.join('\n'));process.exit(0)}
-const root=path.resolve('dist');
+const root=process.env.ROOK_CAPTURE_BUILD;
+if(!root)throw Error('Use npm run previews to start a fresh game build');
 await access(path.join(root,'index.html'));
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
 const server=createServer(async(req,res)=>{
@@ -30,7 +31,7 @@ await mkdir(path.dirname(path.resolve(values.output)),{recursive:true});
 const drafts=await mkdtemp(path.join(path.dirname(path.resolve(values.output)),'.rook-previews-'));
 let chrome,endpoint;
 async function capture(name,url,take){
- const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT'})).json();
+ const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)})).json();
  const ws=new WebSocket(page.webSocketDebuggerUrl),jobs=new Map(),errors=[];
  try{
   await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
@@ -51,10 +52,14 @@ async function capture(name,url,take){
    if(r.exceptionDetails)throw Error(name+' '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text));
    return r.result.value;
   };
+  await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
+  await send('Network.setBlockedURLs',{urls:['*/docs/screenshots/*','*/previews/*']});
   await send('Page.enable');await send('Runtime.enable');await send('Emulation.setFocusEmulationEnabled',{enabled:true});
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false,...scenes[name]?.viewport});
   if(scenes[name]?.viewport?.mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.requestAnimationFrame=()=>0;
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const browserFrame=window.requestAnimationFrame.bind(window);
+   window.requestAnimationFrame=callback=>typeof gameLoop==='function'&&callback===gameLoop?0:browserFrame(callback);
+   ${scenes[name]?.canvas?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:get.call(this,type,...args)};":''}
    Object.defineProperty(window,'localStorage',{value:sessionStorage});let seed=2026;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);`});
   await send('Page.navigate',{url});
@@ -63,15 +68,20 @@ async function capture(name,url,take){
   if(!ready)throw Error('Game failed to start');
   if(take){
    await evaluate(await readFile(new URL('./previews/frostline.js',import.meta.url),'utf8'));
-   if(take==='sound'){
+   if(take==='score'||take==='engines-and-effects'){
+    const data=await evaluate('documentationSound('+JSON.stringify(take)+')');
+    await writeFile(path.join(drafts,take+'.webm'),Buffer.from(data,'base64'));
+   }else if(take==='sound'){
     // The audio pass plays back at wall-clock speed, independent of GPU speed.
     await evaluate('frostlineFlight().then(f=>globalThis.frostlineAudioFlight=f)');
     const data=await evaluate('frostlineSound()');await writeFile(path.join(drafts,'audio.webm'),Buffer.from(data,'base64'));
    }else{
     await evaluate('frostlineFlight().then(f=>globalThis.previewFlight=f)');
+    const samples=new Set();
     for(let i=0;i<180;i++){
      await evaluate('previewFlight.step(true)');
      const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:95});
+     if(i%15===0)samples.add(data);
      await writeFile(path.join(drafts,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
      if(values.stills&&filmStills.has(i)){
       const still=await send('Page.captureScreenshot',{format:'webp',quality:90});
@@ -79,10 +89,12 @@ async function capture(name,url,take){
      }
     }
     const state=await evaluate('previewFlight.result()');
+    if(samples.size<8)throw Error('The flight recording did not capture moving frames');
     if(!state.entered||!state.tunnel||!state.exited)throw Error('Incomplete crossing '+JSON.stringify(state));
    }
    if(errors.length)throw Error(errors.join('\n'));return;
   }
+  if(scenes[name].kind==='documentation')await evaluate(await readFile(new URL('./previews/documentation.js',import.meta.url),'utf8'));
   if(scenes[name].kind==='custody')await evaluate(await readFile(new URL('./previews/custody.js',import.meta.url),'utf8'));
   if(scenes[name].kind==='cockpit')await evaluate(await readFile(new URL('./previews/cockpit.js',import.meta.url),'utf8'));
   await evaluate(await readFile(new URL('./previews/setup.js',import.meta.url),'utf8'));
@@ -92,8 +104,12 @@ async function capture(name,url,take){
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
   const shot=await send('Page.captureScreenshot',{format:'webp',quality:90,...(clip?{clip}:{})});
-  await writeFile(path.join(drafts,name+'.webp'),Buffer.from(shot.data,'base64'));console.log('Captured '+name);
- }finally{for(const job of jobs.values())clearTimeout(job.timer);ws.close();await fetch(endpoint+'/json/close/'+page.id)}
+  const pixels=Buffer.from(shot.data,'base64');
+  const framePath=path.join(drafts,name+'.webp');await writeFile(framePath,pixels);
+  const sample=execFileSync('ffmpeg',['-nostdin','-loglevel','error','-threads','1','-i',framePath,'-vf','scale=32:20','-frames:v','1','-pix_fmt','gray','-f','rawvideo','pipe:1'],{timeout:15000});
+  if(Math.max(...sample)-Math.min(...sample)<16)throw Error(name+' captured a blank or covered frame');
+  console.log('Captured '+name);
+ }finally{for(const job of jobs.values())clearTimeout(job.timer);ws.close();await fetch(endpoint+'/json/close/'+page.id,{signal:AbortSignal.timeout(10000)})}
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
@@ -110,6 +126,14 @@ try{
   if(!endpoint)throw Error('Chrome did not open its debugging port');
  }
  const url='http://127.0.0.1:'+server.address().port+'/';
+ if(values.audio){
+  for(const name of ['score','engines-and-effects']){
+   await capture(name,url,name);
+   execFileSync('ffmpeg',['-loglevel','error','-y','-i',name+'.webm','-c:a','libmp3lame','-q:a','2',name+'.mp3'],{cwd:drafts,stdio:'inherit'});
+   await mkdir(values.output,{recursive:true});await rename(path.join(drafts,name+'.mp3'),path.join(values.output,name+'.mp3'));
+   console.log('Recorded '+name+' from game audio');
+  }
+ }
  if(values.video){
   await capture('frostline-crossing',url,'frames');await capture('frostline-crossing',url,'sound');
   execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','30','-i','%03d.jpg','-i','audio.webm','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','apad','-t','6','-movflags','+faststart','frostline-crossing.mp4'],{cwd:drafts,stdio:'inherit'});
@@ -121,7 +145,9 @@ try{
   await rename(path.join(drafts,'frostline-crossing.mp4'),path.join(values.output,'frostline-crossing.mp4'));
   console.log('Recorded six seconds of cockpit flight and game audio');
  }
- for(const name of names)await capture(name,url);
+ const failed=[];
+ for(const name of names){try{await capture(name,url)}catch(error){console.error(error.message);failed.push(name)}}
+ if(failed.length)throw Error('Incomplete gallery: '+failed.join(', '));
  await mkdir(values.output,{recursive:true});
  for(const name of names)await rename(path.join(drafts,name+'.webp'),path.join(values.output,name+'.webp'));
 }finally{

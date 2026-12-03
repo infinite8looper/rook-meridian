@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
+import path from 'node:path';
+import {parseArgs} from 'node:util';
+const {values}=parseArgs({options:{output:{type:'string'}}});
+const output=values.output||'dist';
 
 execFileSync(process.execPath,['scripts/check.mjs'],{stdio:'inherit'});
 
@@ -15,12 +19,13 @@ const bundle='src/rook-meridian.js';
 new vm.Script(code,{filename:bundle});
 
 // Keep the development files available to browsers with a cached older entry page.
-fs.rmSync('dist',{recursive:true,force:true});
-fs.mkdirSync('dist',{recursive:true});
-for(const file of ['src','assets','LICENSE'])fs.cpSync(file,'dist/'+file,{recursive:true});
+if(!values.output)fs.rmSync(output,{recursive:true,force:true});
+else if(fs.existsSync(output)&&fs.readdirSync(output).length)throw Error('Capture build directory must be empty');
+fs.mkdirSync(output,{recursive:true});
+for(const file of ['src','assets','LICENSE'])fs.cpSync(file,path.join(output,file),{recursive:true,filter:source=>!['assets/previews','assets/audio/previews'].includes(source)});
 const html=entry.replace(scriptTag,
  (tag,file)=>file===scripts[0][1]?'<script src="'+bundle+'?v='+digest+'" defer></script>':'');
-fs.writeFileSync('dist/'+bundle,code);
-fs.writeFileSync('dist/index.html',html);
-fs.writeFileSync('dist/.nojekyll','');
-console.log('Static build ready in dist/. '+scripts.length+' gameplay scripts share '+bundle+'.');
+fs.writeFileSync(path.join(output,bundle),code);
+fs.writeFileSync(path.join(output,'index.html'),html);
+fs.writeFileSync(path.join(output,'.nojekyll'),'');
+console.log('Static build ready in '+output+'. '+scripts.length+' gameplay scripts share '+bundle+'.');

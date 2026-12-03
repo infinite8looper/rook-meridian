@@ -88,7 +88,7 @@
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
-- [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build. The December 3 audit found 87 remaining README references under `docs/screenshots/`.
+- [x] Capture README and documentation screenshots, the gate crossing and both audio demos from the current game on each Pages deployment. Validate preview links and record a content hash for every output.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.
 

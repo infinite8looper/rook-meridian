@@ -1,9 +1,11 @@
+import {documentationScenes} from './documentation-scenes.mjs';
 // Each recipe names a real port, ship, mission step or dialogue cue in the game.
 const room=(chapter,field,location,cue)=>({kind:'room',chapter,field,location,cue});
 const dealer=(ship,system,port)=>({kind:'dealer',ship,system,port});
 const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}};
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
+ ...documentationScenes,
  'aft-courier':{kind:'twinWorld',port:'Gammu',rear:'courier'},
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},

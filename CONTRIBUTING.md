@@ -39,13 +39,18 @@ In the pull request, describe what a pilot can do, how another person can reach 
 
 ## Capture the published game previews
 
-Use Node 22, Chrome and FFmpeg. Build the game, then capture any registered scene or the six-second Frostline flight.
+Use Node 22, Chrome and FFmpeg. Each capture command builds the current checkout in a temporary directory and starts a clean game in Chrome.
 
 ```sh
-npm run build
 npm run previews -- --list
-npm run previews -- --only wager-circuit,wager-announcement
+npm run previews -- --only greyhaven-orbital-lane,postal-timing
 npm run previews -- --video --output dist/assets/previews --stills dist/previews
+npm run previews -- --audio --output dist/assets/audio/previews
+npm run previews
 ```
 
-Running `npm run previews` captures the full registered gallery into `dist/previews`. The Pages workflow renders these scenes and the crossing video before uploading the site. For a new screenshot, add a reproducible pilot, mission cue or camera position in `scripts/previews/`, check the actual frame, and link the published picture in the README. The capture command uses a temporary Chrome profile. Set `CHROME_BIN` for a custom installation or `ROOK_CDP_URL` to use a dedicated running capture browser.
+For a new picture, register a pilot, mission cue, camera and in-game action in `scripts/previews/`. Open the resulting frame and check that the caption describes the action on screen. For a recording, drive the simulation through the event and capture its frames and browser audio. Source illustrations and voice casting references belong in production notes.
+
+Link gameplay media in the README and other documentation to its published Pages path. `npm run check` verifies that each link has a capture recipe. Pages takes the full gallery, movie, and audio from a fresh build on each deployment. The capture receipt in `dist/previews/captures.json` records the revision, browser bundle hash and file hashes. After deployment, the workflow writes those file hashes into documentation URLs so an updated image also gets a new URL in GitHub’s image cache.
+
+Set `CHROME_BIN` for a custom Chrome installation or `ROOK_CDP_URL` for a dedicated capture browser.

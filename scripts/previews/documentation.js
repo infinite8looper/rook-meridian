@@ -1,0 +1,100 @@
+// These pilots run inside the browser capture tab. All drawing and HUD updates
+// belong to the shipped game. No screenshot pixels are inputs to these recipes.
+function documentationPreview(scene,pointShip){
+ const frame=()=>{renderWorld(flightCamera(1/60));overlayFlight();updateHUD()};
+ const at=scene.port||'Newark Station';
+ p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
+ spawnLocal();stationPage('concourse');
+ if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
+ if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}
+ if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
+ if(scene.tab){stationPage(scene.tab);return ()=>{viewerFrame(.016)}}
+ const look=(entity,offset)=>{
+  if(!entity)throw Error('Missing preview subject '+scene.subject);
+  flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(entity.pos,flight.pos)));
+  flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
+ };
+ if(scene.chapter!==undefined){
+  const def=ClassicStory[scene.chapter],stage=def.steps.find(s=>scene.leg&&s.expedition===scene.leg||!scene.leg&&s.kind===scene.stage&&(!scene.target||s.targetName===scene.target));
+  if(!stage)throw Error('Missing story stage for '+scene.subject);
+  p=newPilot('classic');p.chapter=scene.chapter;p.port=null;p.system=stage.system||def.system;
+  p.mission={source:'story',index:p.chapter,step:def.steps.indexOf(stage),system:p.system,n:0};
+  const revision=['foundry','ashby','willard',null,null,null,'krell','yard','arch','kessel','rescue','lair','evac'][p.chapter];
+  if(revision)p.mission[revision+'Revision']=1;
+  if(p.chapter===0)p.mission.foundryRevision=4;
+  if(p.chapter===1)p.mission.ashbyRevision=12;
+  if(p.chapter===12)p.mission.sphereRevision=1;
+  spawnLocal();enterFlight();
+  if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}
+  if(scene.tender){
+   const prison=def.steps.find(s=>s.prison),center=patrolAnchor(prison);
+   p.mission.patrol={ships:{},transport:{pos:center,health:73},sweepTime:45,reportTime:18,repairCalled:true};
+   buildStage(false);
+   for(let i=0;i<2000&&!p.mission.patrol.repairTime;i++)for(const actor of world.filter(e=>e.patrolRole))movePatrolActor(actor,.05);
+  }
+  if(scene.phase){const state=expeditionState();state.phase=scene.phase;state.age=scene.age||0;buildStage(false)}
+  const subject=scene.tender?patrolActor('tender'):scene.subject?world.find(e=>!e.dead&&e.name===scene.subject):obj();
+  look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
+  flight.view=scene.view||'cockpit';return frame;
+ }
+ if(scene.job){
+  let offer;
+  for(boardSeed=0;boardSeed<1500;boardSeed++){
+   offer=jobs().find(job=>job.kind===scene.job&&(!scene.title||job.title===scene.title));
+   if(offer)break;
+  }
+  if(!offer)throw Error('Missing board offer '+scene.job);
+  if(scene.board){stationPage('dispatch');return ()=>{}}
+  startMission('job',0,offer);if(flight.sequence)finishApproach();p.port=null;p.system=p.mission.system;spawnLocal();enterFlight();
+  if(scene.jobPhase){p.mission[scene.state].phase=scene.jobPhase;buildStage(false)}
+  const subject=scene.state==='strike'?strikeActor('core'):obj();
+  if(!subject)throw Error('No objective for '+offer.title);
+  look(subject,scene.offset||[32,16,-100]);flight.view=scene.view||'cockpit';
+  if(scene.trial){
+   const state=p.mission.trial;flight.pos=state.grid.slice();flight.speed=0;
+   for(let i=0;i<600&&state.phase!=='lap';i++)updateFlight(1/60);
+   if(state.phase!=='lap')throw Error('Timing grid did not release the pilot');
+   const gate=world.find(e=>e.trialGate===0);look(gate,V.mul(gate.gateAxis,-270));
+  }
+  return frame;
+ }
+ p.port=null;spawnLocal();enterFlight();
+ if(scene.turret){
+  p.ship=7;p.mounts=[0,0,0];p.turretMounts=Array(5).fill(U.guns.findIndex(g=>g.turret&&!g.beam));p.hull=maxHull();p.shield=maxShield();
+  spawnLocal();enterFlight();flight.view='turret';flight.weaponPanel=true;flight.turretYaw=0;flight.turretPitch=0;updatePlayerEquipment(1);return frame;
+ }
+ if(scene.weapon){
+  const enemy=makeEnemy(V.add(flight.pos,[0,0,155]));focusId=enemy.id;
+  look(enemy,[0,0,-155]);enemy.yaw=Math.PI;enemy.pitch=0;frame();
+  if(scene.weapon==='missile'){secondary();if(flight.missileCD<=0)throw Error('Missile failed to launch')}
+  else{
+   const beam=U.guns.findIndex(g=>g.beam&&!g.turret);
+   if(scene.weapon==='enemy'){enemy.gunIndex=beam;fireNpcGuns(enemy,V.unit(V.sub(flight.pos,enemy.pos)),0)}
+   else{p.ship=U.ships.findIndex(h=>h.weaponClass>=U.guns[beam].tier&&h.mounts>0);p.mounts=[beam];p.gun=beam;flight.energy=1000;updatePlayerEquipment(1);firePrimary('0')}
+   if(!beamShots.length)throw Error('Missing live beam');flight.view='chase';
+  }
+  return frame;
+ }
+ if(scene.hostile){
+  const enemy=makeEnemy(V.add(flight.pos,[8,2,72]));look(enemy,[11,4,-56]);frame();openTargetStatus(enemy.id);
+  ui.querySelector('[data-action="contactscan:'+enemy.id+'"]').click();
+  if(!enemy.scanReport)throw Error('Unscanned interceptor');
+  if(scene.hostile==='scan')return ()=>{};
+  ui.querySelector('.status-pin:not(:disabled)').click();return frame;
+ }
+ if(scene.map){
+  flight.pos=V.add(flight.pos,scene.deep?[58210,-7000,21900]:[0,0,0]);
+  chart.level='local';const waypoint=createWaypoint(V.add(flight.pos,[1800,0,5400]));plotLocalCourse(waypoint);mapPage();
+  if(scene.deep)navigationAction('navship');return paintChart;
+ }
+ if(scene.controls==='saves'){save();pilotSavesPage();return ()=>{}}
+ const body=scene.subject==='hole'?world.find(e=>e.kind==='hole'):scene.subject==='wreck'?world.find(e=>e.kind==='wreck'):laneRoutePort(scene.subject||at);
+ look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
+ flight.view=scene.view||'cockpit';
+ if(scene.controls==='boost'){keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120)}
+ if(scene.controls==='tractor'){
+  const salvage=add('salvage','Scrap Metal',mountToWorld([5,2,48],flight.pos,flight.direction,1),{good:U.goods[0].name,amount:1,r:2.5});
+  focusId=salvage.id;collect(true);if(!salvage.dead)throw Error('Salvage never entered the hold');
+ }
+ return frame;
+}

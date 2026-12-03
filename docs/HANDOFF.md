@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 3 · Live documentation media
+
+The README, browser QA notes and handoff link to captures from the current game. Run `npm run previews` for a fresh build, screenshots, the six-second Frostline crossing and both audio recordings. The preview browser blocks old media URLs. The workflow uses the capture hashes from the published build to refresh documentation links. The [contributing guide](../CONTRIBUTING.md#capture-the-published-game-previews) covers adding and checking a shot.
+
 ## December 3 · Software-rendered orbital approaches
 
 Chrome’s portrait Canvas fallback stalled while painting the old Greyhaven approach. The pilot advanced 5.65 simulated seconds in 110 seconds of real time. Mirrored terrain and cloud tiles now stay on the software raster path and become immutable images after the four quadrants are painted. The same 390 × 844 browser, at device pixel ratio two, landed from the last Highfell relay in 15.56 real seconds at the old radius and 13.75 seconds at the enlarged radius. The median frame intervals were 16.8 and 16.7 ms. Greyhaven, temperate land and sea, gas, ice, desert and volcanic close-ups matched the mutable-tile reference pixel for pixel in the final Canvas comparison. The older canvas path is available on browsers without transferable offscreen canvases. Physical handset timing remains open.
@@ -588,7 +592,7 @@ The campaign’s event-by-event comparison, physical iOS and Android flights, an
 
 The radar opens Contacts, the hull diagram opens the Ship page, and the central readout opens the system it monitors. The Waylark drive readout operates Helm, fighter fire control operates Mounts, and a survey ship can open its active field receiver directly. Capacitor energy now sits beside drive mode, clear of the Controls button. When radio or flight controls occupy the glass they receive the input.
 
-Chrome touch hit tests exercised all nine instrument roles across courier, fighter, hauler and scout cockpits at 1440 × 900, 844 × 390 and 390 × 844. The tests banked the ship and tapped all three readouts, checked the destination page, and watched for an unintended shot or steering input. The artwork still has other fittings to inventory and verify on physical phones. [Center glass screenshot](screenshots/waylark-center-glass.webp)
+Chrome touch hit tests exercised all nine instrument roles across courier, fighter, hauler and scout cockpits at 1440 × 900, 844 × 390 and 390 × 844. The tests banked the ship and tapped all three readouts, checked the destination page, and watched for an unintended shot or steering input. The artwork still has other fittings to inventory and verify on physical phones. [Center glass screenshot](https://infinite8looper.github.io/rook-meridian/previews/waylark-center-glass.webp)
 
 ## December 1 bounty flights
 
@@ -618,13 +622,13 @@ The painted throttle grip and three indicator lamps now operate in the same tran
 
 Enemy beams and projectiles can strike an exposed gun or turret on the pilot’s ship. The physical socket determines which copy takes damage. A lost weapon leaves its socket empty. Surviving copies keep their integrity through pilot saves, refits, hull trades, locker sales, jettison and tractor recovery. Docked repairs list the price for each copy and save the purchase.
 
-A controlled Chrome flight exposed two Writ Mk I guns to a hostile beam. Gun 1 survived at 72% integrity. Gun 2 was shot off. After reloading at Waystation Nine, 24 credits repaired Gun 1. Gun 2’s socket stayed empty. WebGL and Canvas both completed the repair and saved the result. The README includes the [dealer screenshot](screenshots/pilot-weapon-repair.webp). The Waylark still cleared Isar on all three difficulties. On Ace it used five batteries and one nanobot. At Bellwether it reached the mine with two batteries. The Banneret kept five.
+A controlled Chrome flight exposed two Writ Mk I guns to a hostile beam. Gun 1 survived at 72% integrity. Gun 2 was shot off. After reloading at Waystation Nine, 24 credits repaired Gun 1. Gun 2’s socket stayed empty. WebGL and Canvas both completed the repair and saved the result. The README includes the [dealer screenshot](https://infinite8looper.github.io/rook-meridian/previews/weapon-repairs.webp). The Waylark still cleared Isar on all three difficulties. On Ace it used five batteries and one nanobot. At Bellwether it reached the mine with two batteries. The Banneret kept five.
 
 Continue with secondary launcher and capital battery damage, NPC component persistence when mission ships are rebuilt, and the mobile cockpit interaction checklist below. Audit the actual hull and fitting values against original game data.
 
 ## December 1 destructible NPC guns
 
-A pilot can select an individual mount in a fighter or freighter’s scan, sight it from the cockpit or chase camera and shoot it off once the shields drop. Shots resolve against articulated equipment and hull geometry. Destruction affects rendering, fire control, scanning and salvage. The README includes a [cockpit capture](screenshots/tracked-interceptor-gun.webp).
+A pilot can select an individual mount in a fighter or freighter’s scan, sight it from the cockpit or chase camera and shoot it off once the shields drop. Shots resolve against articulated equipment and hull geometry. Destruction affects rendering, fire control, scanning and salvage. The README includes a [cockpit capture](https://infinite8looper.github.io/rook-meridian/previews/tracked-interceptor-gun.webp).
 
 In a controlled Chrome flight, the Sunline I destroyed the selected Parting Saw on an interceptor. The identical gun beside it remained intact. The final shot carried three damage into the hull. The scanner reported 217/220 hull. The same interaction worked in WebGL and Canvas. With precise collisions, the starter ship still cleared Isar on all three difficulties. Ace used all five batteries and finished at 64% hull. At Bellwether both ships reached the mine. The Waylark used all five batteries in 115 seconds. The Banneret kept all five and took 81 seconds.
 
@@ -634,7 +638,7 @@ The subsequent pilot weapon pass is recorded above. Scripted capitals and second
 
 ## December 1 NPC gunnery flight checks
 
-Every gun in a mixed NPC bank now has its own refire time, range and energy draw. Authored port and starboard capital batteries acquire targets, reload and recoil independently. Scanning a firing Briar Front interceptor in Chrome recorded five mounted weapons with ranges from 590 to 1,080 m and 69% remaining charge. [Contact scan](screenshots/raider-equipment-scan.webp)
+Every gun in a mixed NPC bank now has its own refire time, range and energy draw. Authored port and starboard capital batteries acquire targets, reload and recoil independently. Scanning a firing Briar Front interceptor in Chrome recorded five mounted weapons with ranges from 590 to 1,080 m and 69% remaining charge. [Contact scan](https://infinite8looper.github.io/rook-meridian/previews/raider-equipment-scan.webp)
 
 The Waylark cleared the Isar defense on Cadet, Pilot and Ace in 59, 69 and 71 simulated seconds respectively. It finished those runs with four, one and zero shield batteries. Ace also used one nanobot and finished at 82% hull. On Pilot at Bellwether, both ships reached the mine. The Banneret retained all five batteries and its full 197 hull. The Waylark spent all five batteries and had 90 of 100 hull left. These are individual Chrome playthroughs with scripted pilot inputs.
 
