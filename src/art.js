@@ -2,7 +2,7 @@
 const Art={
  images:new Map(),faults:new Set(),readyAt:new Map(),
  url(path){return globalThis.SIRIUS_ART?.[path]||path},
- image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
+ image(path){if(!path||this.faults.has(path))return null;let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}return img.complete&&img.naturalWidth?img:null},
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
  panoramas:new Map(),
@@ -30,8 +30,10 @@ function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
  if(!p)return;
  Art.cache('art/cockpit-aft-'+cockpitFit(ship()).frame+'.webp');
+ activeWorldArt.clear();
  for(const body of world)if(body.kind==='planet'){
   const path=planetSurfacePath(body,p.system),mat=orbitalMaterials[path];
+  activeWorldArt.add(path);if(mat?.[2])activeWorldArt.add(mat[2]);
   Art.cache(path);if(mat){Art.cache(mat[0]);if(mat[2])Art.cache(mat[2]);}
   if(body.texture==='dyson')Art.cache('art/disc-volcanic.webp');
  }

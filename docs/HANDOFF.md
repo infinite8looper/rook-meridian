@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 3 · Suspend checkpoint
+
+The tested baseline is `808ec61` on `main`. All 621 tests passed there. The expansion branch also contains an unfinished per-world atlas generator. It builds terrain and weather from planet class, system and planet name, and feeds those maps to the flight art cache. The changed JavaScript files passed syntax checks. Browser rendering, save compatibility, texture quality and performance still need verification.
+
+1. Resume on `expansion/beams-and-discoveries`. Replace the old ten-map test with pixel comparisons across named worlds and same-class planets. Confirm that reloading a planet and opening its notebook entry produce identical geography. Exercise both the worker and the main-thread fallback in flight.
+2. Implement the always-on cockpit hologram. Centre a small sphere on the pilot’s head inside the cabin and project the live exterior only where the cockpit structure blocks the view. Keep clear glass and physical instruments legible in both seats. Add a subtle raster sweep, brief hit interruptions, persistent projector damage and a repair path. Check the projected and direct views against the same frozen frame in WebGL and Canvas.
+3. After those checks, run the full suite and regenerate documentation media from fresh gameplay. Inspect the exported Frostline movie for the hologram and enlarged Hearth, then verify the published capture. The Bellwether continuation below and the remaining [parity work](TASKS.md) are still open.
+
+The local README whitespace edit and two untracked voice-audition WAVs are separate from this checkpoint.
+
 ## December 3 · Bellwether convoy combat
 
 At the six-second split Pike targets the gunboat. Her two wingmates defend the transport inside 800 m, and the lead interceptor stays within 800 m of the gunboat until it breaks up. Quill keeps his evasive course until the departure order finishes. Eight new recordings cover the split, the surviving force, pump recovery, hull damage and the two wingmen’s loss calls. The original mission uses three ambush interceptors. Rook Meridian keeps its two additional reinforcements.

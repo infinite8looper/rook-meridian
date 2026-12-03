@@ -1,0 +1,88 @@
+// Equirectangular baking uses samples on a unit sphere so both sides of the
+// longitude seam and every longitude at a pole describe the same terrain.
+'use strict';
+function worldAtlasPainter(identity,kind,weather,width,height){
+ let seed=2166136261,stream=5381;
+ for(const ch of identity+'|'+kind+(weather?'|air':'|ground')){
+  seed=Math.imul(seed^ch.codePointAt(0),16777619)>>>0;
+  stream=(Math.imul(stream,33)^ch.codePointAt(0))>>>0;
+ }
+ const random=()=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  stream^=stream<<13;stream^=stream>>>17;stream^=stream<<5;
+  return ((seed^stream)>>>0)/4294967296;
+ };
+ const lattice=new Float32Array(32**3);
+ for(let i=0;i<lattice.length;i++)lattice[i]=random()*2-1;
+ const blend=(a,b,t)=>a+(b-a)*t, smooth=t=>t*t*(3-2*t),unit=t=>Math.max(0,Math.min(1,t));
+ function noise(x,y,z){
+  const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);
+  const a=smooth(x-ix),b=smooth(y-iy),c=smooth(z-iz);
+  const x0=ix&31,x1=(ix+1)&31,y0=(iy&31)*32,y1=((iy+1)&31)*32,z0=(iz&31)*1024,z1=((iz+1)&31)*1024;
+  return blend(blend(blend(lattice[z0+y0+x0],lattice[z0+y0+x1],a),blend(lattice[z0+y1+x0],lattice[z0+y1+x1],a),b),
+   blend(blend(lattice[z1+y0+x0],lattice[z1+y0+x1],a),blend(lattice[z1+y1+x0],lattice[z1+y1+x1],a),b),c);
+ }
+ const colors={
+  terran:[[9,31,65],[21,71,104],[47,116,133],[176,154,104],[60,91,63],[92,104,74],[129,117,96],[213,220,215]],
+  ice:[[30,61,91],[54,102,125],[104,157,180],[175,200,207],[224,234,233],[121,159,180],[227,239,237]],
+  desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
+  volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
+  gas:[[78,69,90],[151,122,115],[222,195,157],[157,106,84],[215,171,127],[241,216,177],[131,144,158]],
+  greyhaven:[[29,41,48],[55,71,74],[87,91,75],[97,88,72],[126,108,87],[164,147,119],[204,197,178]]
+ };
+ const palette=colors[kind==='dyson'?'volcanic':kind]||colors.terran;
+ const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
+ const stops=kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
+ const scale=2.1+random()*2.25,seaLevel=(random()-.5)*.13,bands=14+random()*20,tilt=random()*6.28,polarIce=.84+.1*random();
+ const storms=Array.from({length:5},()=>{
+  const lat=(random()-.5)*2.1,lon=random()*Math.PI*2,cl=Math.cos(lat);
+  return {x:cl*Math.cos(lon),y:Math.sin(lat),z:cl*Math.sin(lon),size:9+random()*18,spin:random()>.5?1:-1};
+ });
+ const cos=new Float64Array(width),sin=new Float64Array(width);
+ for(let i=0;i<width;i++){const lon=((i+.5)/width-.5)*2*Math.PI;cos[i]=Math.cos(lon);sin[i]=Math.sin(lon)}
+ const pixels=new Uint8ClampedArray(width*height*4);
+ function row(j){
+  const lat=(.5-(j+.5)/height)*Math.PI,y=Math.sin(lat),radius=Math.cos(lat);
+  for(let i=0;i<width;i++){
+   const x=radius*cos[i],z=radius*sin[i],index=(j*width+i)*4;
+   const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
+   let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
+   let band=0;
+   if(weather||kind==='gas'){
+    let vortex=0;
+    for(const storm of storms){
+     const dx=x-storm.x,dy=y-storm.y,dz=z-storm.z;
+     const r2=(dx*dx+dy*dy+dz*dz)*storm.size;
+     if(r2<2)vortex+=storm.spin*(dy+.34*(dz*storm.x-dx*storm.z))*Math.exp(-3*r2);
+    }
+    const wind=1.15*Math.sin(3.7*lat+tilt)+warp*.24+vortex*5;
+    const cw=Math.cos(wind),sw=Math.sin(wind);
+    a=x*cw-z*sw;c=x*sw+z*cw;b=y+vortex;
+    band=Math.sin(bands*(lat+radius*(vortex+warp*.12))+tilt);
+   }
+   const plate=noise(a*scale,b*scale,c*scale);
+   const hill=noise(a*11+7,b*11+13,c*11-3),ridge=noise(a*34,b*34+15,c*34+9);
+   const grain=noise(a*105+7,b*105-4,c*105),fine=noise(a*302,b*302,c*302+9);
+   const relief=hill*.26+ridge*.13+grain*.055+fine*.022;
+   if(weather){
+    const bank=unit((plate*.55+hill*.55+ridge*.21+grain*.10+band*.13-.07)*2.2);
+    pixels[index]=240;pixels[index+1]=245;pixels[index+2]=246;pixels[index+3]=255*bank*bank;continue;
+   }
+   let h=.5+seaLevel+.55*plate+relief;
+   if(kind==='gas')h=.51+.16*band+.12*Math.sin(62*b+3*hill)+relief*.64+plate*.19;
+   if(kind==='ice')h+=.1*Math.abs(y)-.13*Math.exp(-55*Math.abs(plate+.36*hill));
+   if(kind==='desert')h+=.06*Math.sin(65*(y+warp*.28)+11*hill);
+   h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;
+   const mix=unit((h-stops[stop-1])/(stops[stop]-stops[stop-1]));
+   const snow=kind==='terran'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
+   const lava=kind==='volcanic'||kind==='dyson'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
+   const detail=(1+(.08*grain+.045*fine)*(kind==='terran'&&h<.45?.2:1));
+   for(let k=0;k<3;k++){
+    const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;
+    pixels[index+k]=blend(color,218+4*k,snow)+lava*[247,84,13][k];
+   }
+   pixels[index+3]=255;
+  }
+ }
+ return {pixels,row};
+}

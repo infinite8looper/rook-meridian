@@ -8,16 +8,70 @@ const orbitalMaterials={
  'art/planet-gas.webp':['art/orbital-weather.webp',4]
 };
 const planetWeatherOpacity={terran:.65,ice:.35,desert:.24,volcanic:.23,gas:.36};
-for(const [kind,opacity] of Object.entries(planetWeatherOpacity)){
- const material=orbitalMaterials['art/planet-'+kind+'.webp'];
- for(let i=0;i<10;i++)orbitalMaterials['art/worlds/'+kind+'-'+i+'.webp']=
-  [...material,'art/worlds/weather-'+i+'.webp',opacity,.00009+i*.000009];
-}
+const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
- const kind=body.texture||'terran';
- if(kind==='greyhaven'||kind==='dyson')return 'art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp';
- const variant=hash(system+'|'+body.name)%10;
- return 'art/worlds/'+kind+'-'+variant+'.webp';
+ const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
+ const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
+ const surface=root+'/terrain',weather=root+'/weather';
+ if(!worldMaps.has(surface)){
+  const material=orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
+  orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
+  worldMaps.set(surface,{identity,kind,weather:false,width:2048,height:1024});
+  worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
+ }
+ return surface;
+}
+let worldWorker=null,worldWorkerUnavailable=false,worldJob=0;
+const worldJobs=new Map();
+async function bakeWorldPixels(spec){
+ if(!worldWorkerUnavailable&&typeof Worker!=='undefined'){
+  try{
+   if(!worldWorker){
+    worldWorker=new Worker(new URL('src/world-atlas-worker.js',document.baseURI));
+    worldWorker.onmessage=({data})=>{
+     const job=worldJobs.get(data.id);if(!job)return;
+     worldJobs.delete(data.id);if(data.error)job.reject(Error(data.error));else job.resolve(data.pixels);
+    };
+    worldWorker.onerror=()=>{
+     worldWorkerUnavailable=true;worldWorker.terminate();worldWorker=null;
+     for(const job of worldJobs.values())job.reject(Error('Planet worker unavailable'));
+     worldJobs.clear();
+    };
+   }
+   return await new Promise((resolve,reject)=>{
+    const id=++worldJob;worldJobs.set(id,{resolve,reject});worldWorker.postMessage({id,...spec});
+   });
+  }catch{worldWorkerUnavailable=true}
+ }
+ // Keep controls responsive on browsers that cannot start a worker.
+ const atlas=worldAtlasPainter(spec.identity,spec.kind,spec.weather,spec.width,spec.height);
+ for(let y=0;y<spec.height;){
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const until=performance.now()+5;
+  do{atlas.row(y++)}while(y<spec.height&&performance.now()<until);
+ }
+ return atlas.pixels;
+}
+function generatedWorldImage(path,spec){
+ const canvas=document.createElement('canvas');
+ // The same decode contract as an image also lets documentation captures wait
+ // for a newly discovered world's real geography before recording it.
+ const ready=new Promise(resolve=>setTimeout(resolve,0)).then(async()=>{
+  const pixels=await bakeWorldPixels(spec);
+  canvas.width=spec.width;canvas.height=spec.height;
+  const g=canvas.getContext('2d');
+  g.putImageData(new ImageData(pixels,spec.width,spec.height),0,0);
+  if(!spec.weather&&spec.kind==='greyhaven'){
+   const district='art/planet-greyhaven.webp';Art.cache(district);
+   const industry=Art.images.get(district);await industry.decode();
+   g.globalAlpha=.65;g.drawImage(industry,0,0,spec.width,spec.height);g.globalAlpha=1;
+  }
+  canvas.complete=true;canvas.naturalWidth=spec.width;
+  if(Art.images.get(path)===canvas)Art.readyAt.set(path,Date.now());
+ });
+ canvas.decode=()=>ready;
+ ready.catch(()=>{if(Art.images.get(path)===canvas)Art.faults.add(path)});
+ return canvas;
 }
 // Limit decoded maps in long free-flight sessions and on memory-constrained devices.
 function trimOrbitalCache(cache,path,release){
@@ -25,7 +79,7 @@ function trimOrbitalCache(cache,path,release){
  const maps=[];
  for(const key of cache.keys())if(key.startsWith('art/worlds/'))maps.push(key);
  if(maps.length<12)return;
- const first=maps[0];release?.(cache.get(first),first);cache.delete(first);
+ const first=maps.find(key=>!activeWorldArt.has(key));if(!first)return;release?.(cache.get(first),first);cache.delete(first);
 }
 // Retain full image resolution when the software renderer looks down through
 // an orbital ring. Subdivide the visible spherical cap around the observer,
