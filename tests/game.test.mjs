@@ -3453,11 +3453,63 @@ test('the surveyed convoy waits for Quill’s call and 500 metre rendezvous, the
  assert.ok(run("bellFoes().filter(sensorVisible).length===6&&q.driveOut&&Math.abs(dist(q.pos,before)-50)<.01"));
 });
 
+test('Quill’s ambush keeps the cover wing on the transport and calls the surviving enemy force',()=>{
+ for(const gunFirst of [true,false]){
+  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+   spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
+   const s=bellState(),transport=bellShip('quill'),pike=bellShip('pike0'),cover=bellShip('pike1');
+   const gunboat=bellShip('ambush-gun'),guard=bellShip('ambush-0'),fighters=bellFoes().filter(e=>!e.gunboat);
+   for(const e of bellFoes())moveBell(e,.01);
+   transport.pos=[5000,0,0];pike.pos=cover.pos=[5000,0,40];gunboat.pos=[6400,0,0];
+   for(const e of fighters)e.pos=[6450,0,50];const assigned=bellOpponent(pike)===gunboat&&!bellOpponent(cover);
+   guard.pos=[5600,0,300];moveBell(guard,.1);const guarding=guard.slotLeader===gunboat.id;
+   fighters[1].pos=[5200,0,0];const covering=bellOpponent(cover)===fighters[1];
+   cover.pos=[5900,0,0];moveBell(cover,.1);const returned=cover.slotLeader===transport.id;`);
+  assert.ok(run('assigned&&guarding&&covering&&returned'));
+  if(gunFirst){
+   run("hurt(gunboat,1e6);updateBell(.1);const before=transport.pos.slice();moveBell(transport,.1)");
+   assert.ok(run("s.heard.includes('fightersLeft')&&s.pump&&!transport.driveOut&&dist(before,transport.pos)>4.9"));
+   run("for(const e of fighters)hurt(e,1e6);updateBell(.1)");
+  }else{
+   run("for(const e of fighters)hurt(e,1e6);updateBell(.1)");
+   assert.ok(run("s.phase==='ambush'&&s.heard.includes('gunLeft')&&!s.pump&&transport.driveOut"));
+   run("hurt(gunboat,1e6);updateBell(.1)");
+   assert.ok(run("s.heard.includes('pumpClear')&&!s.heard.includes('fightersLeft')"));
+  }
+  assert.equal(run('s.phase'),'ambush');
+  run("for(let i=0;i<120&&s.phase==='ambush';i++){updateRadio(1);updateBell(1)}");
+  assert.equal(run('s.phase'),'approach');
+ }
+});
+
+test('Quill’s repairs use surviving hulls, rearm after the departure call and persist across a reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
+  let q=bellShip('quill'),s=bellState();q.health=280;updateBell(.02);const patched=q.health;
+  q.health=265;updateBell(.02);save();startPilot('classic');q=bellShip('quill');s=bellState();updateBell(.02);
+  const held=q.health;bellShip('pike0').health=22;
+  for(const e of bellFoes()){moveBell(e,.01);hurt(e,1e6)}updateBell(.01);
+  const waiting=s.phase==='ambush'&&q.health===265;
+  for(let i=0;i<140&&s.phase==='ambush';i++){updateRadio(1);updateBell(1)}
+  const regroup=[q.health,bellShip('pike0').health];q.health=250;updateBell(.02);const secondPatch=q.health;
+  setBellPhase('screen');hurt(bellShip('pike2'),1e6);updateBell(6.1);buildBell();
+  for(const e of bellFoes())hurt(e,1e6);
+  q.health=305;bellShip('pike1').health=35;updateBell(.1);updateBell(2.01);
+  const clear=[q.health,bellShip('pike0').health,bellShip('pike1').health];
+  save();startPilot('classic');retryBellWindow();`);
+ assert.ok(run('patched===707.5&&held===265&&waiting'));
+ assert.equal(run('regroup.join()'),'950,172');assert.equal(run('secondPatch'),677.5);
+ assert.equal(run('clear.join()'),'685,200,95');
+ assert.ok(run("bellShip('quill').health===685&&!bellShip('pike2')&&p.mission.lostWatch.includes(2)&&bellState().heard.includes('lostThree')"));
+});
+
 test('the three hole interceptors arrive three seconds apart, including after a reload between arrivals',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
   spawnLocal();enterFlight();setBellPhase('ambush');updateBell(7);
   for(const e of bellFoes()){moveBell(e,.01);hurt(e,1e5)}updateBell(.05);
+  for(let i=0;i<120&&bellState().phase==='ambush';i++){updateRadio(1);updateBell(1)}
   const hole=bellHole(),origin=hole.pos.slice();flight.pos=V.add(origin,[3250,0,0]);updateBell(.05);
   const outside=bellState().phase;flight.pos=V.add(origin,[3150,0,0]);updateBell(.05);
   const first=bellShip('screen-0').pos.slice();hurt(bellShip('screen-0'),1e5);updateBell(1.25);save();startPilot('classic');

@@ -82,7 +82,8 @@
 - [x] Restore the surviving mine watch’s regroup, hold and individual landings. Follow the returning pilots from the cockpit and weighhouse, reload during approach and verify each outcome in Pike’s shift roll.
 - [x] Restore the private meeting with Quill, the return to the flight deck, the transport rendezvous, the surveyed ambush and the staggered interceptors at the hole. Fly the crossing with a campaign loadout and retain survivor damage in Greyhaven.
 - [x] Restore the convoy’s 5 km departure and 4 km combat and inbound separation calls. Fly the 1 km jump-hole rendezvous, the 20-second warning, the 2.3 km failure boundary, retry and return.
-- [ ] Compare the gunboat survival branches, relative hull adjustments after each fight, remaining departure radio and Greyhaven landing handoff against the original orders.
+- [x] Fly both gunboat survival branches, protect the transport with two escorts, send Pike against the gunboat, and apply the original relative hull adjustments. Check the radio order, lost wingmen and reloads.
+- [ ] Restore the first-interceptor and drive-status calls, Greyhaven arrival dialogue, timed reflections, separate player and escort lane-exit orders and landing handoff at Tobin’s shop.
 - [ ] Compare race balance and range fire with a human pilot on desktop and a physical phone. Give returning pilots a repeatable event on Hollis’s grid after the campaign leaves Greenwater.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.

@@ -447,9 +447,25 @@ async function preparePreview(scene){
  }else if(scene.kind==='bellConvoy'){
   mission(5,'bellFlight','convoy');p.mission.wagerRevision=4;p.bellSurvey=true;p.port=null;
   spawnLocal();enterFlight();const transport=bellShip('quill');
-  for(let i=0;i<240;i++)for(const escort of world.filter(e=>e.bellRole?.startsWith('pike')))moveBell(escort,1/60);
-  flight.pos=V.add(transport.pos,[-32,14,30]);pointShip(V.unit(V.sub(transport.pos,flight.pos)));
-  flight.view='cockpit';focusId=transport.id;
+  if(scene.ambush){
+   // Start the convoy at the surveyed fix and let its combat orders separate the ships.
+   const fix=bellConvoyFix(bellState());flight.pos=V.add(fix,[0,0,-330]);
+   const shift=V.sub(V.add(flight.pos,[0,15,-90]),transport.pos);
+   for(const ally of world.filter(e=>e.bellRole&&!e.bellFoe))ally.pos=V.add(ally.pos,shift);
+   setBellPhase('run');
+   for(let frame=0;frame<960;frame++)updateFlight(1/120);
+   const gunboat=bellShip('ambush-gun'),pike=bellShip('pike0');
+   if(!gunboat||!pike||bellOpponent(pike)!==gunboat)throw Error('Pike did not break toward the gunboat');
+   const sight=lookAt(transport.pos,gunboat.pos).basis;
+   flight.pos=mountToWorld([-32,14,-86],transport.pos,sight,1);
+   pointShip(V.unit(V.sub(mountToWorld([3,-12,0],transport.pos,sight,1),flight.pos)));
+   focusId=gunboat.id;
+  }else{
+   for(let i=0;i<240;i++)for(const escort of world.filter(e=>e.bellRole?.startsWith('pike')))moveBell(escort,1/60);
+   flight.pos=V.add(transport.pos,[-32,14,30]);pointShip(V.unit(V.sub(transport.pos,flight.pos)));
+   focusId=transport.id;
+  }
+  flight.view='cockpit';
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='bellBerth'){
   mission(5,'bellFlight',scene.freighter?'convoy':'station');p.mission.wagerRevision=4;p.bellSurvey=true;

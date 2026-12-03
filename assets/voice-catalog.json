@@ -21581,6 +21581,134 @@
     }
   },
   {
+    "key": "Orla Pike\nTwo and Three, stay with the Long Measure. Rook, come around with me. I want that gunboat shooting at us.",
+    "line": "Two and Three, stay with the Long Measure. Rook, come around with me. I want that gunboat shooting at us.",
+    "speaker": "Orla Pike",
+    "text": "Two and Three, stay with the Long Measure. Rook, come around with me. I want that gunboat shooting at us.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nThe gunboat’s gone. I’ve still got fighters on the transport. Take the one on his stern.",
+    "line": "The gunboat’s gone. I’ve still got fighters on the transport. Take the one on his stern.",
+    "speaker": "Orla Pike",
+    "text": "The gunboat’s gone. I’ve still got fighters on the transport. Take the one on his stern.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nThat clears the fighters. I can still see the gunboat firing across Quill’s bows.",
+    "line": "That clears the fighters. I can still see the gunboat firing across Quill’s bows.",
+    "speaker": "Orla Pike",
+    "text": "That clears the fighters. I can still see the gunboat firing across Quill’s bows.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nRook, his port side is taking hits. Get between the Long Measure and those guns.",
+    "line": "Rook, his port side is taking hits. Get between the Long Measure and those guns.",
+    "speaker": "Orla Pike",
+    "text": "Rook, his port side is taking hits. Get between the Long Measure and those guns.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nLong Measure, shut the aft pressure doors. Your crew can patch the forward section if we keep them off you.",
+    "line": "Long Measure, shut the aft pressure doors. Your crew can patch the forward section if we keep them off you.",
+    "speaker": "Orla Pike",
+    "text": "Long Measure, shut the aft pressure doors. Your crew can patch the forward section if we keep them off you.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nTwo, come back on channel. Rook, his beacon’s gone. I’ve lost my second.",
+    "line": "Two, come back on channel. Rook, his beacon’s gone. I’ve lost my second.",
+    "speaker": "Orla Pike",
+    "text": "Two, come back on channel. Rook, his beacon’s gone. I’ve lost my second.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Orla Pike\nTail guard, report. I saw the flash all the way up here. That was Three.",
+    "line": "Tail guard, report. I saw the flash all the way up here. That was Three.",
+    "speaker": "Orla Pike",
+    "text": "Tail guard, report. I saw the flash all the way up here. That was Three.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Orla Pike",
+      "slot": 4227085723,
+      "direction": "A woman in her late forties with a rough, low voice. A Northern Irish mining skipper, practical, direct, warm under pressure. Natural British Isles English."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThat did it. The pressure needle’s holding steady. Give me a bearing and I can follow you out.",
+    "line": "That did it. The pressure needle’s holding steady. Give me a bearing and I can follow you out.",
+    "speaker": "Rowan Quill",
+    "text": "That did it. The pressure needle’s holding steady. Give me a bearing and I can follow you out.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
     "key": "Rowan Quill\nThe cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.",
     "line": "The cruise pump’s back up. We can make the hole when those fighters are clear. I owe somebody a gauge and a very large drink.",
     "speaker": "Rowan Quill",

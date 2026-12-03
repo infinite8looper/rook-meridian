@@ -23,6 +23,7 @@ for(const file of docs('.')){
  const updated=original.replace(/(!?\[[^\]\n]*\]\(|\b(?:src|poster|href)=["'])([^\s)"'<>]+)(?=[)"'])/gi,(match,op,url)=>{
   const resource=url.split(/[?#]/)[0];
   const playerMedia=url.startsWith(base)?resource.slice(base.length):null;
+  if(playerMedia==='previews/captures.json'&&(op.startsWith('[')||/^href=/i.test(op)))return match;
   const registered=playerMedia&&files.has(playerMedia);
   const preview=/(?:^|\/)(?:screenshots|previews)\//i.test(resource);
   const embed=(op.startsWith('!')||/^(?:src|poster)=/i.test(op))&&/\.(?:png|webp|jpe?g|avif|gif|webm|mp4)$/i.test(resource);
