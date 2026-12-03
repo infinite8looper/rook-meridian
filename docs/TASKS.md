@@ -53,6 +53,7 @@
 - [x] Restore the Greyhaven arrival, Voll’s surrender route, 3 km lane clearance, transit and direct planetary return. Reload during the relay ride and at the workshop receipt.
 - [x] Restore the Greyhaven homecoming conversation, the service-yard check, the physical rack transfer, the search for Quill and Tobin’s parting exchange. Keep the earlier visit playable for pilots already partway through it.
 - [x] Earn the rank 11 dispatch from the Greyhaven workshop save. Restore the 12-second launch timer, in-space call, radio-controlled clearance and plotted route. Fly to the Wager across the charted public gates.
+- [x] Improve Greenwater course visibility against the Hovis reference. Fit the timing heads to the frames, light the active gate, render cleaved ore and keep the firing platforms off the threat display until armed.
 - [ ] Restore the Wager’s original offer, repeatable reoffer and mission briefing. Compare the launch camera, starting position, countdown and race instructions with the playthrough and original orders.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.

@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 3 · Greenwater race visibility
+
+The live race uses a dark emerald dust field drawn from the Hovis illustration. Each frame has eight metal timing heads and an illuminated lip. The pulse follows the current objective. Inactive ore-lane markers clear from the windshield during a lap. The four range platforms change from friendly to hostile when they start firing and stand down at the finish. Twelve deterministic spoil shapes use the same fractured rock mesh for rendering, weapons and collision. A new chase-camera capture joins the cockpit, approach and observation-window recipes.
+
+Continue with the Wager’s written offer, refusal, and room reoffer, then restore the surveyed race alongside the existing expanded circuit. The recorded offer appears at about 3:22:00 and names the one-lap race, bringing Quill home and the information at stake. The survey has 21 physical rings and scores the first again at the finish. The current 36.83 km circuit remains playable. An instrumented starter flew it through the keyboard controls in 68.8 seconds. The emerald sky follows the game’s Hovis illustration. The recorded Dublin sky is copper. [Recorded offer](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12118s) · [Measured course comparison](CAMPAIGN-REBUILD.md#chapter-six--holliss-wager)
+
 ## December 3 · From Tobin’s counter to the Wager
 
 Resume aboard the Wager. The pilot who brought the panels home earned rank 11 over eleven freight deliveries and reached the ship in Greenwater. The next comparison is the actual first bar offer, the refusal and repeatable reoffer, then the transition onto the starting grid. The original has separate offer and reoffer room scripts, launch orders, an exterior course introduction, a preparation dialog and penalties for jumping the gun. The existing Wager has a playable branching conversation, race, win, loss and rematch. Preserve those paths while restoring the missing instructions and staging. [Bar and departure orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L472-L662) · [Recorded bar visit and launch](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12060s)

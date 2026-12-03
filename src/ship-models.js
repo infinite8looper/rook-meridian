@@ -701,17 +701,25 @@
     }
     return m;
   }
-  function rock(seed=1,ice=false) {
-    const m=mesh(),random=rng(Number(seed)||1),n=10,lat=7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
-    const top=[0,ry*1.01,0],bottom=[0,-ry*.93,0],middle=[0,0,0];
+  function rock(seed=1,ice=false,tailings=false) {
+    const m=mesh(),random=rng(tailings?Math.imul(seed+31,2654435761):Number(seed)||1),n=tailings?14:10,lat=tailings?9:7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
+    const height=tailings?(seed%3===0?.62:.94):1;
+    const top=[0,ry*1.01*height,0],bottom=[0,-ry*.93*height,0],middle=[0,0,0];
     for(let j=1;j<lat;j++) {
       const phi=Math.PI*j/lat,row=[];
       for(let i=0;i<n;i++){
         const a=(i+(j%2)*.42)*TAU/n+phase,R=.8+random()*.25+Math.sin(3*a+j*.75)*.11;
-        row.push([Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz]);
+        const v=[Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz];
+        if(tailings){
+          // Sheared slabs and cleaved shoulders follow one bedding plane per fragment.
+          const cut=v[0]*.63+v[1]*.57+v[2]*.32;
+          if(cut>.55){const chip=cut-.55;v[0]-=chip*.72;v[1]-=chip*.65;v[2]-=chip*.36}
+          v[0]=v[0]*(seed%3===0?1.12:.93)+v[1]*.15;v[1]*=seed%3===0?.62:.94;
+        }
+        row.push(v);
       }rings.push(row);
     }
-    const base=ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random());
+    const base=tailings?mix('#756b57','#a29479',random()):ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random());
     const midpoint=(a,b)=>{
       const v=mul(add(a,b),.5),n=unit(v);
       const fracture=Math.sin(n[0]*17+n[2]*8+phase)*Math.sin(n[1]*11-n[0]*6);
@@ -737,9 +745,15 @@
       sums.set(key,add(normal,m.n.slice(i,i+3)));vertices.push(key);
     }
     for(let i=0;i<vertices.length;i++){
-      const j=i*3,[x,y,z]=m.p.slice(j,j+3),normal=unit(add(unit(sums.get(vertices[i])),mul(m.n.slice(j,j+3),.16)));
+      const j=i*3,[x,y,z]=m.p.slice(j,j+3),normal=unit(add(unit(sums.get(vertices[i])),mul(m.n.slice(j,j+3),tailings?.52:.16)));
       const layer=Math.sin(y*9+z*3+Math.sin(x*6+phase)*1.4),tone=.85+.105*layer+.055*Math.sin(z*18+y*9+phase);
-      for(let k=0;k<3;k++){m.n[j+k]=normal[k];m.c[j+k]=base[k]*tone;}
+      let pigment=base;
+      if(tailings){
+        const seam=y*5.8+x*2.6-z*1.7+Math.sin(z*6+phase)*.40;
+        const ore=Math.pow(Math.max(0,Math.cos(seam*2.3+phase)),7);
+        pigment=mix(base,seed%3===1?'#799385':'#b28b58',ore*.84);
+      }
+      for(let k=0;k<3;k++){m.n[j+k]=normal[k];m.c[j+k]=pigment[k]*tone;}
     }
     return m;
   }
@@ -793,5 +807,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false)=>cached('r'+seed+(ice?'i':''),()=>rock(seed,ice)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false)=>cached('r'+seed+(ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings)),buoy:()=>cached('buoy',buoy)});
 })();

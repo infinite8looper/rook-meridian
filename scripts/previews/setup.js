@@ -397,6 +397,11 @@ async function preparePreview(scene){
   spawnLocal();enterFlight();const gate=wagerGate(15);pointShip(gate.gateAxis);
   flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,-235));flight.vel=V.mul(gate.gateAxis,320);flight.speed=320;
   const rival=wagerRival();rival.pos=mountToWorld([32,6,72],flight.pos,flight.direction,1);
+  if(scene.chase){
+   flight.view='chase';flight.pos=mountToWorld([-36,-19,-95],gate.pos,flight.direction,1);
+   pointShip(V.unit(V.sub(gate.pos,flight.pos)));flight.cam=null;
+   rival.pos=mountToWorld([9,4,44],flight.pos,flight.direction,1);
+  }
   rival.yaw=flight.yaw;rival.pitch=flight.pitch;rival.vel=flight.vel.slice();selectWager();
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else throw Error('Unknown scene '+scene.kind);

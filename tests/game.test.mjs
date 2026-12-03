@@ -5975,3 +5975,18 @@ test('Greenwater directions from Edinburgh use the fourteen-ring inbound lane an
  updateTransit(transit.duration+1);const next=wagerApproachLane().laneRoute==='Leeds → gate:New London'&&!p.wagerRide;`);
  for(const key of ['source','restored','next'])assert.ok(run(key),key);
 });
+
+test('the Wager renders the same cleaved ore mesh used for collisions and arms its platforms only on the closing turns',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null});
+ p.mission={source:'story',index:5,system:'Dublin',step:ClassicStory[5].steps.findIndex(st=>st.kind==='wagerRace'),n:0};spawnLocal();enterFlight();
+ const rock=world.find(e=>e.wagerTailings),platform=world.find(e=>e.wagerPlatform!=null),race=wagerState(),sector=asteroidMesh(rock);
+ const meshes=[];drawContact(rock,{mesh:(key,make)=>meshes.push(make())},{eye:V.add(rock.pos,[0,0,200])},1);
+ const solid=meshes[0]===sector&&sector.p.length>Models.rock(rock.model+11).p.length;
+ const ray=orientedMeshContact(sector,rock.pos,asteroidBasis(rock),rock.scale,V.add(rock.pos,[0,0,-250]),[0,0,1]);
+ const struck=ray?.distance>0;
+ race.phase='lap';race.passed=15;flight.pos=V.add(platform.pos,[0,0,80]);const quiet=isFriendly(platform)&&!isHostile(platform);
+ fireWagerPlatform(platform,2);const held=bolts.length===0;race.passed++;const alarm=isHostile(platform)&&!isFriendly(platform);
+ fireWagerPlatform(platform,2);const fired=bolts.some(b=>b.source===platform.id);
+ race.phase='won';const cease=isFriendly(platform)&&!isHostile(platform);`);
+ for(const key of ['solid','struck','quiet','held','alarm','fired','cease'])assert.ok(run(key),key);
+});

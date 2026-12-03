@@ -182,7 +182,7 @@ function layWagerCourse(){
   for(let j=0;j<5;j++){
    const lateral=(j%2?1:-1)*(280+rand()*760),height=(rand()-.5)*570,length=(rand()-.5)*720,r=25+rand()**2*78;
    const rock=V.add(pos,V.add(V.mul(b[0],lateral),V.add(V.mul(b[1],height),V.mul(axis,length))));
-   add('rock','Wager mine tailings',rock,{fieldRock:true,model:(i+j)%12,r,scale:r,yaw:rand()*6,spin:.01+rand()*.04,ore:1+i%3,good:'Copper'});
+   add('rock','Wager mine tailings',rock,{fieldRock:true,wagerTailings:true,model:(i+j)%12,r,scale:r,yaw:rand()*6,spin:.01+rand()*.04,ore:1+i%3,good:'Copper'});
   }
   if(i>=15&&i%2&&!(p.wagerRangeWrecks||[]).includes(i))add('enemy','Wager range platform '+(i+1),V.add(pos,V.mul(b[0],side*210)),{wagerPlatform:i,structure:true,health:250,maxHealth:250,shield:40,r:20,scale:12,fire:0,gunIndex:0});
  }
@@ -291,8 +291,12 @@ function updateWagerRace(dt){
  }
  if(s.rivalFinish!=null||segmentGap(relativeBefore,V.sub(flight.pos,h.pos),[0,0,0])<8)wagerLose(s.rivalFinish==null);
 }
+function wagerRangeHot(){
+ const race=p?.mission?.wagerRace;
+ return wagerIsRunning()&&race?.phase==='lap'&&race.passed>=16;
+}
 function fireWagerPlatform(e,dt){
- if(!wagerIsRunning())return;const s=wagerState();if(s.phase!=='lap'||s.passed<16)return;
+ if(!wagerRangeHot())return;
  e.fire-=dt;const delta=V.sub(flight.pos,e.pos);
  if(e.fire>0||V.len(delta)>1000)return;
  const lead=V.add(flight.pos,V.mul(flight.vel,.24)),axis=V.unit(V.sub(lead,e.pos));e.fire=1.45;

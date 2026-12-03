@@ -65,6 +65,7 @@ export const scenes={
  'cockpit-schematic':{kind:'cockpit',panel:'schematic'},
  'wager-announcement':room(5,'wager','offer','announce'),
  'wager-circuit':{kind:'race'},
+ 'wager-timing-heads':{kind:'race',chase:true},
  'wager-starboard':{kind:'approach'},
  'wager-finish-window':{kind:'window'},
  'hollis-wager':room(5,'wager','offer','door'),

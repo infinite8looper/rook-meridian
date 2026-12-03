@@ -221,7 +221,7 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
  visit(tree);return touch?{distance:time*travel,normal:mountToWorld(normal,[0,0,0],basis,1),point:mountToWorld(touch,V.mix(from,to,time),basis,scale)}:null;
 }
 
-function asteroidMesh(e){return Models.rock((e.model??0)+11,e.ice);}
+function asteroidMesh(e){return Models.rock((e.model??0)+11,e.ice,e.wagerTailings);}
 function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.

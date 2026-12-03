@@ -1875,7 +1875,7 @@
       const a=TAU*i/48,b=TAU*(i+1)/48,mid=(a+b)/2;
       sector(a,b,1.005,1.074,-.033,.033,'#3e3a35');
       sector(a+.0015,b-.0015,1.044,1.093,-.041,.041,colors[(i*7+Math.floor(i/4))%colors.length]);
-      sector(a+.004,b-.004,1.008,1.028,-.037,.037,'#df8d38',.65);
+      sector(a+.004,b-.004,1.008,1.035,-.042,.042,'#e79c44',.78);
       sector(a+.007,b-.007,1.007,1.011,-.022,.022,'#ffd48a',.88);
       tube(m,point(a,1.129,-.046),point(b,1.129,-.046),.0035,.0035,'#b4a28a',5);
       tube(m,point(a,1.09,-.031),point(b,1.129,-.046),.0045,.0045,'#786452',4);
@@ -1883,6 +1883,20 @@
       if(i%3===0){
         sector(a-.005,a+.005,1.031,1.119,-.05,.05,'#4a4d4c');
         sector(a-.002,a+.002,1.106,1.12,-.052,.052,'#c9a173');
+      }
+    }
+    // Eight timing heads ride on the outer rail. Leads return to the armored
+    // casing on either side of each lens, leaving the scoring aperture clear.
+    for(let i=0;i<8;i++){
+      const a=TAU*i/8;
+      sector(a-.024,a+.024,1.075,1.16,-.054,.054,'#494b49');
+      sector(a-.017,a+.017,1.13,1.166,-.059,.059,'#a4835e');
+      tube(m,point(a,1.121,-.076),point(a,1.121,.076),.016,.016,'#514d43',8);
+      for(const side of [-1,1]){
+        const z=side*.077;
+        tube(m,point(a,1.121,z),point(a,1.121,z+side*.003),.011,.009,'#ffe2a3',8,.9);
+        tube(m,point(a+.011,1.135,z*.74),point(a+.055,1.083,z*.53),.004,.004,'#a98760',5);
+        sector(a-.039,a-.031,1.056,1.092,z*.55,z*.62,'#caa66b');
       }
     }
     return m;
