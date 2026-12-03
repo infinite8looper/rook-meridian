@@ -256,7 +256,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,657 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
+- 1,659 prerecorded Qwen3 dialogue clips across 54 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -498,7 +498,9 @@ Lantern Anchor is cut into the ice. Look for the ore lift above the paired galle
 
 ![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp)
 
-After the Directorate attack, Kade takes a separate route to look for Quill. Land on **Greyhaven** and visit the equipment counter. Tobin has kept Rook’s tool tin and his share of their first engine job. You choose what to tell him and how to spend the 25,000 credits. Kade calls when she arrives. At rank 9 she has a lead for you.
+The Wayfarer hole opens about 21 km from **Greyhaven**. Kade calls as you leave the eastern smog, then again within five kilometres of the planet. Follow the docking course around the industrial coast to its orbital ring. Five commercial lanes cross the system through 45 physical rings. [Greyhaven on final approach](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp)
+
+Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9.
 
 ![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp)
 

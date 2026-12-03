@@ -933,6 +933,8 @@ Object.assign(VoiceBank.clips,{
   "Kade\nI\u2019m going on to Scholar\u2019s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.": "assets/voices/fa5c973f4477e3dc0fa2.mp3",
   "Elias Rook\nNami. When you get there, call me. You don\u2019t have to have news.": "assets/voices/d894510c872067568386.mp3",
   "Kade\nAll right. Even if I\u2019ve got nothing. I\u2019ll call.": "assets/voices/311a7a4047b143088f5a.mp3",
+  "Kade\nRook, Ward reached me on the capital relay. They\u2019ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.": "assets/voices/0871b2728337d92917a0.mp3",
+  "Kade\nI made it to Scholar\u2019s Reach. Quill\u2019s rooms are empty. I\u2019ll ask around. Go see your friend and keep your radio quiet on the way down.": "assets/voices/d26d1b1fc422361b83f0.mp3",
   "Tobin\nWhoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.": "assets/voices/db378bf07dfa13461ad3.mp3",
   "Elias Rook\nIt hung like that when your apprentice arrived. There\u2019s a washer under the cash drawer you kept meaning to put in.": "assets/voices/c7257dd1da903963c544.mp3",
   "Tobin\nWell, look what the weather\u2019s dragged in. Turn round, Elias. You\u2019re bleeding through that jacket. Sit down.": "assets/voices/291530dcbbce434bd6fd.mp3",

@@ -17168,5 +17168,25 @@
     "text": "Lantern is full of people who cut ice for a living. You want my ship, come after me.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0871b2728337d92917a0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 141668978,
+    "speaker": "Nami Kade",
+    "text": "Rook, Ward reached me on the capital relay. They\u2019ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "d26d1b1fc422361b83f0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3530365727,
+    "speaker": "Nami Kade",
+    "text": "I made it to Scholar\u2019s Reach. Quill\u2019s rooms are empty. I\u2019ll ask around. Go see your friend and keep your radio quiet on the way down.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

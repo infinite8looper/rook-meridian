@@ -197,7 +197,7 @@ function bellFoes(){return world.filter(e=>!e.dead&&e.bellFoe)}
 function bellPort(){return world.find(e=>e.bellStation&&!e.dead)}
 function bellHole(){return world.find(e=>e.kind==='hole'&&e.destination==='Leeds')}
 function bellMark(label,pos){return world.find(e=>e.bellMark===label)||add('waypoint',label,pos.slice(),{mission:true,bellMark:label,r:30})}
-function bellLane(){const s=bellState();return s.leg==='station'?world.find(e=>e.oreFrame===s.section):escapeLane('Glasgow Outpost → Leeds',s.section)}
+function bellLane(){const s=bellState();return s.leg==='station'?world.find(e=>e.oreFrame===s.section):p.greyhavenSurvey?(!s.section?greyhavenEscortRing(true):null):escapeLane('Glasgow Outpost → Leeds',s.section)}
 function bellActor(role,name,model,pos,hp,extra={}){
  const s=bellState();if(bellShip(role)||s.lost.includes(role))return;
  const saved=s.ships[role],e=add(extra.bellFoe?'enemy':'traffic',name,pos.slice(),{mission:true,bellRole:role,model,health:hp,maxHealth:hp,shield:extra.bellFoe?42:80,faction:extra.bellFoe?'Rheinland Military':'IMG',gunIndex:extra.bellFoe?5:4,r:8,scale:3,fire:1.3,...extra,...saved});
@@ -210,7 +210,7 @@ function bellActor(role,name,model,pos,hp,extra={}){
    port.shutterCycle={start:worldClock+d.start,from:d.from,until:worldClock+d.until};
   }else{e.pos=b.inside.slice();e.vel=[0,0,0];}
  }
- if(saved?.lane){const lane=escapeLane(saved.lane.route,saved.lane.leg);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.mate};delete e.lane}
+ if(saved?.lane){const lane=resolveEscortLane(saved.lane);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.gridRings?.[saved.lane.exitIndex]??lane.mate};delete e.lane}
 }
 function bellDispatchSave(e){
  const d=e.npcPort;if(!e.bellDeparture||!d)return null;
@@ -231,9 +231,9 @@ function snapshotBell(){
  const s=p?.mission?.bellFlight;if(!s||s.leg!==bellLeg()||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
  for(const e of live)s.ships[e.bellRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
-  lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
+  lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
- if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,route:e.laneRoute,leg:e.laneLeg}}else delete s.transit;
+ if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
 }
 function resumeBellLane(){
  const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
@@ -242,7 +242,7 @@ function resumeBellLane(){
   s.section=frames.find(e=>V.dot(V.sub(e.pos,flight.pos),axis)>=0)?.oreFrame??4;
   delete s.transit;flight.auto=null;selectBell();return;
  }
- const e=escapeLane(saved.route,saved.leg);if(e)transit={...saved.motion,e,gate:e.id};
+ const e=resolveEscortLane(saved);if(e)transit={...saved.motion,e,gate:e.id};
 }
 function oreApproachPoint(frame){
  const axis=frame.gateAxis,offset=V.sub(flight.pos,frame.pos),along=V.dot(offset,axis);
@@ -311,7 +311,7 @@ function exitBellLane(e){
  }
  selectBell();save();return true;
 }
-function boardBellLane(e){if(bellLeg()==='inbound'&&e===bellLane())for(const q of world.filter(a=>a.bellRole&&!a.bellFoe&&!a.dead))q.pendingLane={route:e.laneRoute,leg:e.laneLeg}}
+function boardBellLane(e){if(bellLeg()==='inbound'&&e===bellLane())for(const q of world.filter(a=>a.bellRole&&!a.bellFoe&&!a.dead))q.pendingLane=escortLaneMarker(e)}
 function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&e===bellHole()}
 function holdBell(e){
  if(!bellLeg()||p.system!==p.mission.system)return false;
@@ -340,7 +340,7 @@ function moveBell(e,dt){
  if(bellLeg()==='station'&&bellState().phase==='challenge')return true;
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
-  const l=escapeLane(e.pendingLane.route,e.pendingLane.leg);
+  const l=resolveEscortLane(e.pendingLane);
   if(l&&dist(e.pos,l.pos)>140){steerPatrol(e,l.pos,520,dt);return true}
   delete e.pendingLane;if(l&&startNpcLane(e,l))return true;
  }

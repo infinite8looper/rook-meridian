@@ -28,6 +28,7 @@ export const scenes={
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-gallery-fire':{kind:'lanternRaid'},
  'lantern-repair':room(3,'refuge','lantern','bolt'),
+ 'greyhaven-approach':{kind:'greyhavenArrival'},
  'tobin-reunion':room(3,'refuge','tobin','case'),
  'lantern-ice-berth':{kind:'lanternMine'},
  'lantern-signal-portrait':{kind:'lanternMine',signal:true,viewport:portrait},

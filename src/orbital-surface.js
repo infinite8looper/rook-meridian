@@ -1,5 +1,6 @@
 'use strict';
 const orbitalMaterials={
+ 'art/planet-greyhaven.webp':['art/orbital-land.webp',5],
  'art/planet-terran.webp':['art/orbital-land.webp',0],
  'art/planet-ice.webp':['art/orbital-ice.webp',1],
  'art/planet-desert.webp':['art/orbital-stone.webp',2],
@@ -50,12 +51,12 @@ function orbitalTriangle(ctx,paint,points,coords,alpha){
 }
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
- if(ratio>=2.65||ratio<=1)return;
- const mat=orbitalMaterials[o.texture];if(!mat)return;
+ const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5)return;
  const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
  if(!base||!terrain)return;
- const weather=mat[1]===0?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
- const opacity=smoothStep(clamp((2.65-ratio)/1.05,0,1))*Art.opacity(mat[0]);
+ const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
+ const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
+ const opacity=mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
  if(opacity<.005)return;
  const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
  const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio),sun=V.unit([-.52,.68,-.49]);
@@ -75,7 +76,7 @@ function drawCanvasPlanetSurface(renderer,o){
   orbitalTriangle(c,base,p,uv,opacity);
   const n=a.l.map((v,k)=>(v+b.l[k]+d.l[k])/3),weights=n.map(v=>Math.abs(v)**7),sum=weights[0]+weights[1]+weights[2];
   const layers=[[2,1],[0,2],[0,1]];
-  for(let j=0;j<3;j++){
+  for(let j=0;j<3&&detail>0;j++){
    const weight=weights[j]/(sum||1);if(weight<.03)continue;
    const [u,v]=layers[j],drift=worldClock*.008;
    const coords=(freq,advect)=>p.map(s=>[s.l[u]*freq+(advect ? .22*drift : 0),s.l[v]*freq+(advect ? .07*drift : 0)]);
@@ -99,7 +100,7 @@ function drawCanvasPlanetSurface(renderer,o){
   }
   c.fill();
  };
- c.save();const rings=11,sectors=36,center=vertex(0,0);let prev=Array(sectors).fill(center);
+ c.save();const rings=ratio>3?5:11,sectors=ratio>3?20:36,center=vertex(0,0);let prev=Array(sectors).fill(center);
  for(let row=1;row<=rings;row++){
   const angle=limb*(row/rings)**1.55,ring=Array.from({length:sectors},(_,i)=>vertex(angle,2*Math.PI*i/sectors));
   for(let i=0;i<sectors;i++){const j=(i+1)%sectors;draw(prev[i],ring[i],ring[j]);if(row>1)draw(prev[i],ring[j],prev[j]);}

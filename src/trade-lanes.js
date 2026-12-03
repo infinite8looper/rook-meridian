@@ -41,11 +41,11 @@ function laneCorridor(from,to){
  return null;
 }
 function setupAuthoredLanes(){
- const surveyedIce=p.system==='Magellan'&&p.wayfarerSurvey;
- const routes=surveyedIce?wayfarerLanes.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
+ const survey=p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:null;
+ const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
-  const rings=surveyedIce?wayfarerLanes.find(lane=>lane.from===source).rings.map(([x,z])=>[x,0,z]):null;
+  const rings=survey?survey.find(lane=>lane.from===source&&lane.to===target).rings.map(([x,z])=>[x,0,z]):null;
   const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.

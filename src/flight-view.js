@@ -146,6 +146,7 @@ function drawContact(e,r,camera,t){
  }}
 function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
+ r.spaceDust=p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
  for(const e of world)drawContact(e,r,camera,t);
  drawPassageIce(r,camera,t);
@@ -232,6 +233,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);
  if(st?.kind==='wagerRace'&&!off)[text,hint]=wagerOrders();
  if(st?.expedition&&!off)[text,hint]=expeditionOrders();
+ if(greyhavenApproach()&&!p.port)[text,hint]=p.mission.greyhavenArrival.clearance?['Dock at Greyhaven’s planetary ring.','Tobin keeps his shop at the equipment counter.']:['Set course for Greyhaven.','Stay on Kade’s channel as you leave the jump hole.'];
  if(st?.wayfarer&&!off)[text,hint]=outlawOrders();
  if(st?.escapeFlight&&!off)[text,hint]=escapeOrders();
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();

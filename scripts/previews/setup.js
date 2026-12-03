@@ -63,6 +63,18 @@ async function preparePreview(scene){
   flight.pos=V.add(leader.pos,V.add(V.mul(axis,-73),V.add(V.mul(side,24),[0,9,0])));
   pointShip(V.unit(V.sub(V.mix(leader.pos,wing.pos,.18),flight.pos)));flight.view='chase';focusId=leader.id;
   paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
+ }else if(scene.kind==='greyhavenArrival'){
+  mission(3,'refugeRoom','tobin');p.greyhavenSurvey=1;p.port=null;
+  p.mission.greyhavenArrival={calls:[],heard:[]};spawnLocal();enterFlight();
+  const hole=laneRoutePort('hole:Magellan'),planet=laneRoutePort('Leeds');
+  flight.pos=portalReleasePosition(hole,V.unit(V.mul(hole.pos,-1)));maneuver('dock',planet);
+  for(let i=0;i<3500&&!p.mission.greyhavenArrival.clearance;i++)updateFlight(.05);
+  if(!p.mission.greyhavenArrival.clearance)throw Error('Missed the planetary clearance');
+  // Bank the view towards the illuminated limb during Kade’s clearance call.
+  const toward=V.unit(V.sub(planet.pos,flight.pos)),sun=V.unit([-.52,.68,-.49]);
+  const alongLimb=V.unit(V.sub(sun,V.mul(toward,V.dot(sun,toward))));
+  pointShip(V.unit(V.add(toward,V.mul(alongLimb,.46))));flight.view='cockpit';focusId=planet.id;
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='lanternRaid'){
   mission(3,'wayfarer','raid');p.wayfarerSurvey=1;p.port=null;
   p.mission.lanternDeparture={branch:'after'};spawnLocal();enterFlight();

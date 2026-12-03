@@ -68,6 +68,8 @@ const wayfarerTalk={
  split:['Kade','I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.'],
  wait:['Elias Rook','Nami. When you get there, call me. You don’t have to have news.'],
  promise:['Kade','All right. Even if I’ve got nothing. I’ll call.'],
+ outlawNews:['Kade','Rook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.'],
+ quietApproach:['Kade','I made it to Scholar’s Reach. Quill’s rooms are empty. I’ll ask around. Go see your friend and keep your radio quiet on the way down.'],
  knock:['Tobin','Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.'],
  hinge:['Elias Rook','It hung like that when your apprentice arrived. There’s a washer under the cash drawer you kept meaning to put in.'],
  welcome:['Tobin','Well, look what the weather’s dragged in. Turn round, Elias. You’re bleeding through that jacket. Sit down.'],
@@ -308,7 +310,7 @@ function moveCollector(e){
 
 function outlawRoom(){
  const st=step();
- return st?.refugeRoom&&p.port===st.targetName&&p.system===st.system?st.refugeRoom:null;
+ return !p.mission?.greyhavenArrival?.counter&&st?.refugeRoom&&p.port===st.targetName&&p.system===st.system?st.refugeRoom:null;
 }
 function roomDialogue(room){
  if(room==='lantern')return ['door','bolt','child','lamp',p.lanternMissing?.length?'lost':p.mission?.outlaw?.ice?'daughterFour':'daughter','price','routes'];
@@ -317,6 +319,7 @@ function roomDialogue(room){
 }
 function showOutlawRoom(){
  const room=outlawRoom();if(!room)return;
+ if(room==='tobin'&&greyhavenApproach()){greyhavenApproach().entered=true;payTobinWages()}
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
  const lantern=room==='lantern',choosing=!lantern&&line===3;
@@ -334,7 +337,11 @@ function outlawRoomAction(key){
  else if(key!=='next')return;
  if(line<roomDialogue(room).length-1){m.refugeLine=line+1;showOutlawRoom();return}
  AudioDeck.stopVoice();delete m.refugeLine;
- if(room==='tobin'&&!p.tobinGift){settleTobinAccount();log('Greyhaven · Tobin had kept my pay from our first engine rebuild. Received 25,000 credits.')}
+ if(room==='tobin'){
+  payTobinWages();
+  if(greyhavenApproach()){greyhavenApproach().counter=true;stationPage('outfit');save();return}
+  settleTobinStanding();
+ }
  if(room==='lantern')recordLanternDeparture();
  if(room==='lantern')log('Lantern Anchor · Bell’s daughter counted us in. Bell gave us two ways out of the field.');
  progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
@@ -368,8 +375,13 @@ function guideToLantern(e,dt){
 }
 
 
-function settleTobinAccount(){
- p.credits+=25000;p.tobinGift=true;p.rank=Math.max(8,p.rank||1);
+function payTobinWages(){
+ if(p.tobinGift)return;
+ p.credits+=25000;p.tobinGift=true;
+ log('Greyhaven · Tobin had kept my pay from our first engine rebuild. Received 25,000 credits.');
+}
+function settleTobinStanding(){
+ p.rank=Math.max(8,p.rank||1);
  for(const faction of ['Bounty Hunters Guild','Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Mollys','Gaians','Outcasts'])p.rep[faction]=-90;
  for(const faction of ['Liberty Rogues','Bretonia Police','Bretonia Armed Forces'])p.rep[faction]=0;
  p.rep['Lane Hackers']=30;

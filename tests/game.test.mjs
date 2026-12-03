@@ -169,6 +169,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(outlawRoom()){
    const before=p.mission.step;showOutlawRoom();
    for(let i=0;i<16&&outlawRoom();i++)outlawRoomAction(outlawRoom()==='tobin'&&p.mission.refugeLine===3?'tell':'next');
+   if(p.mission?.greyhavenArrival?.counter)finishGreyhavenShop();
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(atBeckford()){
    showBeckford();const before=p.mission.step;
@@ -510,7 +511,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
  }
  if(p.chapter!==chapter+1)throw Error('Wrong chapter increment '+chapter);
 }
-`);assert.equal(run('p.chapter'),13);assert.equal(run('p.mission'),null);assert.equal(run('completedSteps===allStory().reduce((n,c)=>n+c.steps.length,0)'),true);assert.ok(run('p.credits>=expectedRewards'));});
+`);assert.equal(run('p.chapter'),13);assert.equal(run('p.mission'),null);assert.equal(run('completedSteps'),run('allStory().reduce((n,c)=>n+c.steps.length,0)'));assert.ok(run('p.credits>=expectedRewards'));});
 test('named campaign carrier materializes and remains a real berth after mission completion and reload',()=>{const run=game();run(`stationPage=()=>{mode='station'};p.slot='classic';p.chapter=9;let def=allStory()[9];p.system=def.steps.at(-1).system;p.port=null;spawnLocal();p.mission={source:'story',index:9,kesselRevision:1,step:def.steps.length-1,n:0,system:p.system};buildStage(false);let carrier=obj();`);assert.equal(run('carrier.name'),'Battleship Night Ferry');assert.equal(run('carrier.carrier'),true);assert.equal(run('carrier.model'),37);assert.equal(run('portOwner(carrier)'), 'The Order');run(`flight.pos=V.add(carrier.pos,[0,0,fieldRange(carrier)-1]);interact(carrier);finishApproach();showKesselRoom();while(p.mission)kesselRoomAction('next');p=JSON.parse(JSON.stringify(p));spawnLocal(true)`);assert.equal(run('p.port'),'Battleship Night Ferry');assert.equal(run(`world.filter(e=>e.name==='Battleship Night Ferry').length`),1);assert.equal(run(`world.find(e=>e.name===p.port).carrier`),true);run('launch()');assert.equal(run('flight.sequence.port.name'),'Battleship Night Ferry');run(`p.port='Battleship Night Ferry'`);assert.equal(run(`dealerStock('ship').includes(30)`),true);});
 test('missing named campaign destination cannot be satisfied by an unrelated station',()=>{const run=game();run(`p.slot='classic';let berth=allStory()[0].steps.findIndex(s=>s.kind==='dock');allStory()[0].steps[berth].targetName='Missing story berth';p.mission={source:'story',index:0,step:berth,n:0,system:p.system};buildStage(false);stationPage=()=>{};dockAt(world.find(e=>e.kind==='station'))`);assert.equal(run('objectiveId'),null);assert.equal(run('p.chapter'),0);assert.equal(run('p.mission.step===berth'),true);});
 test('combat equipment salvage preserves weapon identity and excludes structures',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.gunIndex=U.guns.findIndex(g=>g.kind==='nomad');let pod=dropShipEquipment(e,0)`);assert.equal(run('pod.equipmentIndex===e.gunIndex'),true);assert.equal(run('dropShipEquipment(e,1)'),null);run('e.structure=true');assert.equal(run('dropShipEquipment(e,0)'),null);});
@@ -2928,6 +2929,38 @@ test('only the raid leader can ignite the Lantern gallery and a failed sortie re
  const grace=mode==='flight';updateOutlaw(.2);const lost=mode==='dead';respawn();`);
  for(const expr of ['untouched&&unlit&&fire','wreck&&grace&&lost',"mode==='flight'&&!p.lanternGalleryBurned&&!outlawState().raid.hits",
  "world.find(e=>e.iceBattery===1).health===312","p.mission.lanternDeparture.branch==='after'"])assert.ok(run(expr),expr);
+});
+
+test('Greyhaven has forty-five physical relays, an industrial planet, six clear pockets and both later escort entrances',()=>{
+ const run=game();run(`p=newPilot('free');p.system='Leeds';spawnLocal();enterFlight();
+ const planet=laneRoutePort('Leeds'),b=berthFrame(planet),west=hazardZones.find(z=>z.name.startsWith('West Greyhaven')),
+ east=hazardZones.find(z=>z.name.startsWith('East Greyhaven')),two=greyhavenEscortRing(false),six=greyhavenEscortRing(true);
+ const saved=escortLaneMarker(two),dock=berthFrame(planet);
+ const inventory=greyhavenPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(e.pos,[x,0,z])===0});
+ const ranges=greyhavenLanes.map(l=>world.filter(e=>e.laneRoute===l.from+' → '+l.to).length).join();
+ const visible=[west,east].every(z=>passageVisibility(z,z.pockets[0].pos)===9000);
+ spawnLocal();const rebound=resolveEscortLane(saved);`);
+ for(const expr of ["inventory&&ranges==='7,8,7,14,9'","planet.texture==='greyhaven'&&planet.r===3000",
+ "dist(dock.mouth,[13215,0,35862])<.01","west.pockets.length+east.pockets.length===6&&west.visibility===1250&&east.visibility===2000&&visible",
+ "dist(two.pos,[8261,0,55178])===0&&dist(six.pos,[-41998,0,33653])===0","rebound!==two&&dist(two.pos,rebound.pos)===0"])assert.ok(run(expr),expr);
+});
+
+test('Greyhaven reports the warrant two kilometres from the inlet, clears the ring at five kilometres and pays once at the counter',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'Leeds',chapter:3,port:null,greyhavenSurvey:1});
+ p.mission={source:'story',index:3,step:7,system:'Leeds',departureRevision:2,n:0,greyhavenArrival:{calls:[],heard:[]}};
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();enterFlight();const planet=laneRoutePort('Leeds'),a=greyhavenApproach(),before=p.credits;
+ flight.pos=[34882,0,50064];updateGreyhavenArrival();const silent=!a.calls.length;
+ flight.pos[0]+=2;updateGreyhavenArrival();const first=a.calls.includes('outlawNews');
+ flight.pos=V.add(planet.pos,[5001,0,0]);updateGreyhavenArrival();const waiting=!a.clearance;
+ flight.pos[0]-=2;updateGreyhavenArrival();const cleared=a.clearance&&p.rep['Rheinland Military']===-90&&p.rep['Lane Hackers']===0;
+ dockAt(planet);const unpaid=p.credits===before;stationPage('outfit');const paid=p.credits===before+25000;
+ for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('quiet');save();startPilot('classic');
+ const remembered=p.tobinReply==='quiet'&&lastPortTab==='refuge';
+ while(outlawRoom())outlawRoomAction('next');save();startPilot('classic');
+ const browsing=p.mission.greyhavenArrival.counter&&p.chapter===3&&lastPortTab==='outfit'&&p.credits===before+25000;
+ stationPage('concourse');const settled=p.chapter===4&&!p.mission&&p.rep['Lane Hackers']===30;`);
+ for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
 });
 
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{

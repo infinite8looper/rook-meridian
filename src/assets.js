@@ -138,6 +138,7 @@ globalThis.SIRIUS_ART={
   "art/planet-desert.webp": "assets/art/planet-desert.webp",
   "art/planet-gas.webp": "assets/art/planet-gas.webp",
   "art/planet-ice.webp": "assets/art/planet-ice.webp",
+  "art/planet-greyhaven.webp": "assets/art/planet-greyhaven.webp",
   "art/planet-terran.webp": "assets/art/planet-terran.webp",
   "art/planet-volcanic.webp": "assets/art/planet-volcanic.webp",
   "art/port-bretonia.webp": "assets/art/port-bretonia.webp",

@@ -101,6 +101,7 @@ function notebookNote(e){
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
+ if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
  if(e.type==='planet')return 'I logged a '+(e.texture||'terran')+' surface. When I come back, I need the orbital ring on my scope before I start down.';
  if(isLanternNotebookEntry(e)&&p.lanternAcknowledged)return 'I counted '+p.lanternAcknowledged+' flashes from the hoist bridge and gave her one back. She held her lamp steady for a moment. The collar is below the tower, between the service galleries.';
  if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';

@@ -91,7 +91,18 @@ class SpaceRenderer{
      if(surfaceType==2)haze=vec3(.91,.54,.29);
      if(surfaceType==3)haze=vec3(.52,.23,.12);
      if(surfaceType==4)haze=mix(vec3(.6,.58,.52),base,.38);
-     result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));}
+     if(surfaceType==5){
+       haze=vec3(.91,.57,.29);
+       vec3 weights=pow(abs(l),vec3(6.));weights/=weights.x+weights.y+weights.z;
+       vec3 air=orbitalTile(weatherMap,l*6.+vec3(.18,.07,-.08)*weatherPhase,weights);
+       float cloud=smoothstep(.43,.79,dot(air,vec3(.25,.60,.15)))*weatherReady;
+       float town=smoothstep(.07,.24,base.r-base.b)*smoothstep(.17,.55,base.g);
+       vec2 grid=uv*vec2(1280.,640.);
+       float road=pow(max(abs(cos(grid.x*2.7+grid.y*.22)),abs(cos(grid.y*3.5-grid.x*.35))),24.);
+       float lit=town*(.15+.85*road)*(.58+.42*sin(grid.y*.16+sin(grid.x*.07)));
+       base=mix(base,vec3(.57,.49,.38),cloud*.31);
+       result=base*(.22+.89*max(0.,nd))+haze*rim*.46+vec3(.88,.53,.22)*lit*(1.-smoothstep(-.46,.22,nd))*(1.-cloud*.65);
+     }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));}
    else if(mode==2){result=tint;}
    else if(mode==11){
     // Diffuse fabric and skin under the receiving deck work lights.
@@ -163,7 +174,7 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float portalRadius,portalZ,districtMix,cityHere,cityThrough;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float portalRadius,portalZ,districtMix,cityHere,cityThrough;uniform vec3 spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
@@ -173,6 +184,7 @@ class SpaceRenderer{
    if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
   }
   if(city<.5)sky=nebulaLight(sky,d);
+  sky+=spaceDust*(.36+.64*pow(max(0.,1.-abs(d.y)),3.));
   if(city*districtMix>0.){
    // The panorama carries the sphere-scale girders. A mipmapped second atlas
    // supplies individual roofs and conduits at flight-camera resolution.
@@ -293,6 +305,7 @@ class SpaceRenderer{
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
     if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough);c.restore()}
    }
+   if(this.spaceDust){c.save();c.globalCompositeOperation='screen';c.globalAlpha=.65;c.fillStyle=this.spaceDust;c.fillRect(0,0,w,h);c.restore()}
    if(this.fog?.density){
     const opacity=1-Math.exp(-this.fog.density*1200);
     c.save();c.fillStyle=this.fog.color;c.globalAlpha=opacity*.88;c.fillRect(0,0,w,h);
@@ -314,6 +327,7 @@ class SpaceRenderer{
   gl.uniform1f(this.loc(this.sky,'districtMix'),districtMix);gl.uniform1f(this.loc(this.sky,'cityHere'),cityHere?1:0);gl.uniform1f(this.loc(this.sky,'cityThrough'),cityThrough?1:0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,other||this.white);gl.uniform1i(this.loc(this.sky,'throughSky'),1);
   gl.uniform1f(this.loc(this.sky,'portalRadius'),other?portal.radius:0);gl.uniform1f(this.loc(this.sky,'portalZ'),portal?.z||0);
+  gl.uniform3fv(this.loc(this.sky,'spaceDust'),this.spaceDust?rgb(this.spaceDust):[0,0,0]);
   gl.activeTexture(gl.TEXTURE0);gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);this.attr(this.sky,'uv',2,0,0);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1f(this.loc(this.sky,'hasTex'),tex?1:0);gl.uniform3fv(this.loc(this.sky,'tint'),rgb(tint));gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);this.use(this.geo);gl.uniform1i(this.loc(this.geo,'interstellarMap'),4);gl.uniform1f(this.loc(this.geo,'interstellarMix'),filamentMix);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex||this.white);gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
  project(p){const d=V.sub(p,this.cam.eye),[r,u,f]=this.cam.basis,z=V.dot(d,f);return {x:.5+.5*V.dot(d,r)/(this.lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,u)/(this.lens[1]*Math.max(z,.01)),z}}
@@ -345,7 +359,7 @@ class SpaceRenderer{
    gl.uniform1i(this.loc(p,'surfaceType'),orbital[1]);gl.uniform1f(this.loc(p,'surfaceRadius'),scale[0]);
    gl.uniform1f(this.loc(p,'weatherPhase'),worldClock*.008);
    gl.activeTexture(gl.TEXTURE3);
-   const weather=orbital[1]===0?this.tex('art/orbital-weather.webp'):null;
+   const weather=orbital[1]===0||orbital[1]===5?this.tex('art/orbital-weather.webp'):null;
    gl.bindTexture(gl.TEXTURE_2D,weather||this.white);gl.uniform1i(this.loc(p,'weatherMap'),3);
    gl.uniform1f(this.loc(p,'weatherReady'),weather?Art.opacity('art/orbital-weather.webp'):0);
   }
@@ -438,7 +452,7 @@ class SpaceRenderer{
  finish(){const gl=this.gl;
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
-  const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
+  const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
   this.drawCanvasMesh(o)}
   ctx.globalCompositeOperation='screen';for(let i=0;i<this.particles.length;i+=7){const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;let r=clamp(this.particles[i+6]*h/(2*p.z),1.5,160);ctx.drawImage(Art.glow(this.particles.slice(i+3,i+6)),p.x*w-r/2,p.y*h-r/2,r,r)}ctx.globalCompositeOperation='source-over';this.drawBeams();return}
   this.drawFields();

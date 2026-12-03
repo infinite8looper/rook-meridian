@@ -15875,6 +15875,40 @@
     }
   },
   {
+    "key": "Kade\nRook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.",
+    "line": "Rook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.",
+    "speaker": "Kade",
+    "text": "Rook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI made it to Scholar’s Reach. Quill’s rooms are empty. I’ll ask around. Go see your friend and keep your radio quiet on the way down.",
+    "line": "I made it to Scholar’s Reach. Quill’s rooms are empty. I’ll ask around. Go see your friend and keep your radio quiet on the way down.",
+    "speaker": "Kade",
+    "text": "I made it to Scholar’s Reach. Quill’s rooms are empty. I’ll ask around. Go see your friend and keep your radio quiet on the way down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Tobin\nWhoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
     "line": "Whoever you are, give the door a lift before you push. That hinge has been hanging since my apprentice left.",
     "speaker": "Tobin",

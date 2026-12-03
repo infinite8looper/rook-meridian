@@ -70,16 +70,16 @@ function flyIceInterception(e,s,dt){
  return false;
 }
 function saveIceHelm(u){
- if(!u.checkpoint||mode!=='flight'||p.port||transit)return;
+ if(!u.checkpoint&&u!==greyhavenApproach()||mode!=='flight'||p.port||transit)return;
  const target=getE(flight.auto);
- u.helm={role:target?.outlawRole||target?.lanternGuide,port:target?.kind==='hole'?'hole:'+target.destination:target?.kind==='station'?target.name:null,mode:flight.autoMode,vel:flight.vel.slice(),
+ u.helm={role:target?.outlawRole||target?.lanternGuide,lane:target?.kind==='lane'?escortLaneMarker(target):null,port:['hole','gate'].includes(target?.kind)?target.kind+':'+target.destination:['station','planet'].includes(target?.kind)?target.name:null,mode:flight.autoMode,vel:flight.vel.slice(),
   throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
 }
 function resumeIceHelm(){
- const state=p.mission?.outlaw,u=state?.ice||state?.raid,h=u?.helm;
+ const state=p.mission?.outlaw,grey=greyhavenApproach(),u=grey||state?.ice||state?.raid,h=u?.helm;
  const home=step()?.refugeRoom==='lantern';
- if(!h||(!home&&!state.raid&&outlawStage()!=='hunters')||p.system!=='Magellan')return;
- const target=h.role?(home?world.find(e=>e.lanternGuide===h.role&&!e.docked):outlawShip(h.role)):h.port?laneRoutePort(h.port):null;
+ if(!h||!grey&&((!home&&!state?.raid&&outlawStage()!=='hunters')||p.system!=='Magellan'))return;
+ const target=h.lane?resolveEscortLane(h.lane):h.role?(home?world.find(e=>e.lanternGuide===h.role&&!e.docked):outlawShip(h.role)):h.port?laneRoutePort(h.port):null;
  if(target)maneuver(h.mode,target);
  Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
 }

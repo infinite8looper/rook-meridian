@@ -70,6 +70,8 @@ function addLaneRelays(entry,exit,count,positions){
 }
 function coupledExit(entry,delta){
  if(!entry.throughRelay)return getE(entry.mate);
+ if(expeditionLeg()==='homeward'&&greyhavenEscortRing(false)===entry)return getE(entry.gridRings[0]);
+ if(bellLeg()==='inbound'&&greyhavenEscortRing(true)===entry)return getE(entry.gridRings.at(-1));
  if(surveyedCustody()&&gridRing(custodyState().rejoin)===entry)return escortLaneExit(custodyCorridor(custodyState()));
  if(reachWingAtStation()&&gridRing(p.mission.customs.rejoin)===entry)return getE(watchLane().mate);
  const s=outboundAshby()?.outbound;

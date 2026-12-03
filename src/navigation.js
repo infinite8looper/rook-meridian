@@ -126,6 +126,10 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
  const pose=t.age<withdraw?playerLanePose(t.withdraw,t.age):t.age<t.align?playerLanePose(t.entry,t.age-withdraw):playerLanePose(t.passage,t.age-t.align),blend=smoothStep(clamp(t.age/(t.align*(t.hole?1:.72)),0,1));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);f.yaw=t.startYaw+normAngle(Math.atan2(d[0],d[2])-t.startYaw)*blend;f.pitch=t.startPitch+(Math.asin(clamp(d[1],-1,1))-t.startPitch)*blend;f.roll=t.startRoll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=t.age>=t.align;
  if(t.age>=t.align+t.duration){transit=null;f.boost=false;const previous=p.system;
+  if(t.e.destination==='Leeds'&&(p.slot==='free'||outlawStage()==='raid'&&p.mission.outlaw?.raid&&outlawCrossing(t.e))){
+   p.greyhavenSurvey=1;
+   if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
+  }
   if(t.e.destination==='Magellan'&&(p.slot==='free'||p.mission?.outlaw?.collector?.cleared))p.wayfarerSurvey=1;
   if(bellCrossing(t.e))finishBellLeg();else if(expeditionCrossing(t.e))finishExpeditionLeg();else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage();arrive(t.e.destination,{e:t.e,previous,axis:t.axis});
   jumpArrival={age:0,phase:t.duration,hole:t.hole};

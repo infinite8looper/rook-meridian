@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Greyhaven approach and Tobin’s account
+
+A surveyed Wayfarer sortie now arrives about 21.2 km from Greyhaven. Six ports, nine gates and holes, and all 45 physical relays use the Leeds system positions. Its two industrial smog fields have different visibility limits and six clearer pockets. Its surface has an original industrial texture, nightside lights in WebGL and a textured globe in Canvas. Existing pilots already in the old layout keep their course and positions. New free-flight pilots also receive the survey.
+
+Kade calls two kilometres beyond the inlet fix and again within five kilometres of the planet. The second call circulates the warrant. Rook receives 25,000 credits once on entering Tobin’s equipment shop. Finishing the conversation opens the counter. Leaving the counter closes the chapter and updates the faction standings. Reloads return to the conversation or to the open counter. A browser pilot flew from the actual Lantern exit, reloaded on the planetary approach, chose to ask Tobin for time, reloaded during the conversation, bought missile ammunition, reloaded at the counter and left at rank 8 with the payment intact. The rank-9 invitation remains available through ordinary paid work.
+
+Resume at **Chapter Five, the first university contact on Scholar’s Reach**. Compare the offer, refusal, intervening work, reoffer, bar cast and onward shipyard voyage. The late Chapter Five and Six escorts now use original Greyhaven ring 3 towards ring 1 and ring 29 towards ring 36, respectively. Their full flight reviews remain on the tracker. The README approach image is regenerated from the game on Pages. [Leeds system survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BR04/br04.ini) · [Arrival and equipment orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L5294-L5419)
+
 ## December 2 Lantern raid and split at the jump holes
 
 The surveyed Wayfarer flight supports landing before Kade, landing after her, and waiting outside. The berth changes hands one second after Kade docks. Waiting another 65 seconds brings her back out. She launches through the collar seven seconds into all three departures. Two pairs of Directorate heavies approach the ice. The traffic desk calls actual losses and dispatches up to six interceptors at 15-second intervals. The mine and its three fixed batteries can engage independently. Five projectile impacts from the lead fighter ignite the comms gallery. Its fire persists on return. The player can intercept that fighter to save the gallery. Kade takes Scholar’s Reach and Rook takes Greyhaven.

@@ -203,7 +203,7 @@ function expeditionState(){
 function expeditionShips(){return world.filter(e=>e.expeditionRole&&!e.dead)}
 function expeditionShip(role){return world.find(e=>e.expeditionRole===role&&!e.dead)}
 function expeditionPortal(kind,destination){return world.find(e=>e.kind===kind&&e.destination===destination)}
-function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
+function expeditionEntrance(){if(step()?.sphere||step()?.evac||step()?.lair||step()?.president)return null;if(step()?.kessel)return kesselLane();if(step()?.arch)return null;if(step()?.yard)return yardLane();if(step()?.krell)return krellLane();const s=expeditionState();if(s.leg==='homeward'&&p.greyhavenSurvey)return !s.section&&!s.route?greyhavenEscortRing(false):null;return escapeLane(expeditionLanes[s.leg]?.[s.route],s.section)}
 function expeditionMark(name,pos){return world.find(e=>e.expeditionMark===name)||add('waypoint',name,pos.slice(),{mission:true,expeditionMark:name,r:18})}
 function expeditionAnchor(){
  const leg=expeditionLeg();
@@ -216,19 +216,19 @@ function snapshotExpedition(){
  const ships=expeditionShips();if(!ships.length)return;
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
-  pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
- if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,route:e.laneRoute,leg:e.laneLeg}}
+  pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
+ if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const e=escapeLane(t.route,t.leg);if(e)transit={...t.motion,e,gate:e.id};
+ const e=resolveEscortLane(t);if(e)transit={...t.motion,e,gate:e.id};
 }
 function expeditionActor(role,name,model,pos,hull,foe=false,options={}){
  const s=expeditionState(),live=expeditionShip(role);if(live||s.lost.includes(role))return live;
  const e=add(foe?'enemy':'traffic',name,pos,{mission:true,expeditionRole:role,expeditionFoe:foe,model,health:hull,maxHealth:hull,shield:foe?65:150,scale:3,r:8,gunIndex:foe?5:6,
   cloak:0,faction:foe?'Rheinland Military':'Bretonia Police',fire:2,t0:role.length,...options,...s.ships[role]});
- if(e.lane){const ring=escapeLane(e.lane.route,e.lane.leg);if(ring)e.npcLane={...e.lane,entry:ring.id,exit:ring.mate};delete e.lane}
+ if(e.lane){const ring=resolveEscortLane(e.lane);if(ring)e.npcLane={...e.lane,entry:ring.id,exit:ring.gridRings?.[e.lane.exitIndex]??ring.mate};delete e.lane}
  return e;
 }
 function expeditionHostiles(){return expeditionShips().filter(e=>e.expeditionFoe)}
@@ -394,7 +394,7 @@ function holdExpedition(e){
 }
 function boardExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return;
- for(const q of expeditionShips())if(!q.expeditionFoe&&!q.npcLane)q.pendingLane={route:e.laneRoute,leg:e.laneLeg};
+ for(const q of expeditionShips())if(!q.expeditionFoe&&!q.npcLane)q.pendingLane=escortLaneMarker(e);
 }
 function exitExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return false;
@@ -434,7 +434,7 @@ function moveExpedition(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(e.npcLane&&updateNpcLane(e,dt))return true;
  if(e.pendingLane){
-  const entry=escapeLane(e.pendingLane.route,e.pendingLane.leg);
+  const entry=resolveEscortLane(e.pendingLane);
   if(entry&&dist(e.pos,entry.pos)>140){steerPatrol(e,entry.pos,525,dt);return true}
   delete e.pendingLane;if(entry&&startNpcLane(e,entry))return true;
  }

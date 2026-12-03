@@ -37,7 +37,9 @@
 - [x] Survey both Wayfarer ports, six portals, eleven physical trade rings and the ice fields. Verify docking and launch at the working ice mine.
 - [x] Restore the four warrant pairs, both cutter pairs, the physical hail and assistance ranges, the wing separation timers, and survivor accounting on the return to Lantern Anchor.
 - [x] Restore and fly all three Lantern departure branches, the timed interceptor launches, vulnerable comms gallery, three armed platforms and separate exit holes.
-- [ ] Compare the Greyhaven approach, Kade’s two remote transmissions, the landing and equipment-counter reunion, the faction changes and rank-gated dispatch with the original orders and footage.
+- [x] Fly the surveyed 21 km approach to Greyhaven, both remote transmissions, the landing, the equipment-room payment, the room exit and the rank-gated dispatch.
+- [ ] Compare the Chapter Five university contact, offer, refusal, paid-work interval and reoffer with the footage and original orders. Fly from Tobin’s counter through the meeting using a saved pilot.
+- [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [ ] Migrate the remaining checked-in README and gallery images to capture recipes that run against the game on each Pages build.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.
 - [ ] Fly the Verdant rescue under human steering and listen to the distress and damage reports in context.

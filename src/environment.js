@@ -51,6 +51,7 @@ function passageVisibility(z,pos){
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
+ if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();
  if(p.system==='New York'&&p.cressetSurvey){
   const pos=slateSurveyPoint(-7460,0,63000),axis=V.unit(V.sub(slateSurveyPoint(-7459,0,63000),pos));
   const cloud=hazardZones.find(z=>z.name==='Cresset dust cloud');
