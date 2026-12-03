@@ -144,12 +144,18 @@ function showWagerRoom(){
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function wagerRoomAction(action){
+ if(action==='long'||action==='founders'){
+  if(atWager()&&lastPortTab==='concourse'&&wagerIsRunning()&&wagerState().phase==='grid'){
+   p.wagerHomeTrack=p.mission.wagerTrack=action;stationPage('concourse');save();
+  }
+  return;
+ }
  const room=wagerRoom();if(!room||lastPortTab!=='wager')return;
  const m=p.mission,i=m.wagerLine||0,lines=wagerLines(room),key=lines[i];
  if(key==='door'){if(!['watch','fare'].includes(action))return;p.hollisQuestion=action}
  else if(key==='offer'){
   if(action==='later'){m.wagerDeclining=true;m.wagerLine=0;showWagerRoom();return}
-  if(action!=='sign')return;delete p.hollisBookmark;learnMissionRoutes();
+  if(action!=='sign')return;delete p.hollisBookmark;p.wagerHomeTrack=m.wagerTrack||'long';learnMissionRoutes();
   const entry='Accepted · '+currentDef().title;if(!p.log.includes(entry))log(entry);
  }else if(action!=='next')return;
  if(i+1<lines.length){m.wagerLine=i+1;showWagerRoom();return}
@@ -165,25 +171,73 @@ function wagerRoomAction(action){
 
 // The grid and all scoring planes are fixed in Greenwater, including after a missed gate or a reload.
 const wagerGateCount=22,wagerAperture=86;
+// Greenwater survey, in scoring order. Positions and Euler angles come from the
+// Dublin system survey; the mission scores the first ring again at the finish.
+const wagerSurvey=[
+ [-11036,0,-11380,0,120,0],[-12336,0,-10715,0,120,0],[-13557,50,-9898,0,120,0],
+ [-14862,100,-9677,0,80,0],[-15719,125,-10339,0,50,0],[-16276,150,-10991,10,10,2],
+ [-16117,100,-11919,0,-5,0],[-16489,75,-12736,0,30,0],[-16257,0,-13908,0,-40,0],
+ [-15552,-25,-14327,0,-50,0],[-15082,0,-15008,0,-25,0],[-14857,-50,-15825,0,-65,0],
+ [-13942,-200,-16158,0,-70,0],[-13135,-25,-16072,0,-110,0],[-12758,-75,-15511,0,-150,0],
+ [-12320,-25,-14998,0,-100,0],[-11580,0,-15134,0,-90,0],[-11010,50,-14760,0,-115,0],
+ [-10437,100,-14519,0,-155,0],[-10386,200,-13735,0,-175,0],[-10240,-50,-12599,-173,50,-176]
+];
+const wagerBatteries=[
+ [-10937,0,-11228],[-11104,0,-11542],[-10875,100,-14202],
+ [-10072,-50,-12474],[-10682,-25,-12152],[-10469,200,-13473],
+ [-10269,-25,-11975]
+];
+// Tangents from the two neighboring control points in each of Hollis's surveyed
+// four-point flight splines. The initial two gates are straight approaches.
+const foundersTangents=[
+ [-1022,25,688.5,-1574,25,732],[-1103,12.5,264,-1658.5,212.5,-284],
+ [-844.5,275,-568.5,-1010,25,-872],[-700.5,22.5,-713,-232,22.5,-955.5],
+ [23.5,-35,-1099,-117.5,-35,-991.5],[-272.5,-12.5,-1058,-248,-12.5,-799.5],
+ [-83.5,-37.5,-984.5,1091,-37.5,-1075.5],[773,-27.5,-482.5,651,117.5,-442.5],
+ [664.5,12.5,-668,323,27.5,-802.5],[269.5,-25,-866.5,438.5,-25,-573.5],
+ [705.5,-75,-637,1109,-75,-122.5],[749,87.5,-38,870.5,87.5,685.5],
+ [487.5,-25,447,358,-25,744],[268,37.5,553.5,853,37.5,87.5],
+ [740.5,0,94,903.5,0,101],[778.5,37.5,81,992,37.5,278],
+ [664.5,12.5,-44,302.5,12.5,961.5],[-10.5,300,762,158.5,50,899.5],
+ [116.5,-125,1053,-177.5,-125,1036.5],[-967.5,25,2378,-702.5,25,1063.5]
+];
+function wagerSurveyPosition(point){
+ const port=laneRoutePort('Battleship Wager');
+ return [port.pos[0]+point[0]+5000,port.pos[1]+point[1],port.pos[2]+point[2]+12461];
+}
+function foundersRace(){
+ if(p.mission?.wagerRevision||step()?.kind==='wagerRace')return p.mission.wagerTrack==='founders';
+ return p.wagerHomeTrack==='founders'||!p.wagerHomeTrack&&p.wagerCourse===true;
+}
+function wagerCourseDesk(){
+ if(!atWager()||!wagerIsRunning()||wagerState().phase!=='grid')return '';
+ const founders=foundersRace();
+ return '<article class="leftcard section"><h2>Race entry</h2><p>'+ (founders?'Founders’ circuit · 20.53 km. Race control sets a 300 m/s limit. Cross the first ring again at the finish.':'Long circuit · 36.83 km. Finish at the far end of the timing line.')+'</p>'+button(founders?'Enter the long circuit':'Enter the founders’ circuit','wager:'+(founders?'long':'founders'),'act')+'</article>';
+}
 function wagerSector(){
  const anchors={Leeds:{'gate:New London':[19700,470,24100]},'New London':{'gate:Leeds':[-23100,310,17600],'Waterloo Station':[-8500,450,10800],'gate:Dublin':[20400,780,18200]},Dublin:{'gate:New London':[-15500,260,11400],'Battleship Blackwater':[-8800,380,5700]}};
  for(const [name,pos] of Object.entries(anchors[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  if(p.system!=='Dublin')return;
  const port=laneRoutePort('Battleship Wager');if(!port)return;
  port.pos=[16100,650,-13400];port.carrier=true;port.wagerShip=true;port.model=36;port.scale=32;port.r=104;port.yaw=-.4;
- layWagerCourse();
+ layWagerCourse();layFoundersCourse();
 }
 function wagerState(){
  const m=p.mission;
  return m.wagerRace??={phase:'grid',time:0,passed:0,rivalPassed:0,attempt:1,heard:[]};
 }
-function wagerGrid(){return V.add(laneRoutePort('Battleship Wager').pos,[920,90,670])}
-function wagerPoint(i){
+function wagerGrid(){return foundersRace()?wagerSurveyPosition([-10895,0,-11409]):wagerLongGrid()}
+function wagerLongGrid(){return V.add(laneRoutePort('Battleship Wager').pos,[920,90,670])}
+function wagerPoint(i){return foundersRace()?wagerSurveyPosition(wagerSurvey[i%wagerSurvey.length]):wagerLongPoint(i)}
+function wagerLongPoint(i){
  const a=(i+.46)*2*Math.PI/wagerGateCount;
  const width=6200+750*Math.sin(3*a),depth=5450+560*Math.sin(2*a+.5);
- return V.add(wagerGrid(),[(1-Math.cos(a))*width,480*Math.sin(2*a)+240*Math.sin(4*a),Math.sin(a)*depth]);
+ return V.add(wagerLongGrid(),[(1-Math.cos(a))*width,480*Math.sin(2*a)+240*Math.sin(4*a),Math.sin(a)*depth]);
 }
-function wagerGate(i){return world.find(e=>e.wagerGate===i)}
+function wagerGate(i){
+ if(i<0||i>=wagerGateCount)return null;
+ return foundersRace()?world.find(e=>e.wagerSurveyGate===i%wagerSurvey.length):world.find(e=>e.wagerGate===i);
+}
 function wagerRival(){return world.find(e=>e.wagerRival)}
 function wagerIsRunning(){return step()?.kind==='wagerRace'&&p.mission.system===p.system}
 function wagerObjective(){
@@ -193,7 +247,7 @@ function selectWager(){const e=wagerObjective();if(e)focusId=objectiveId=e.id}
 function layWagerCourse(){
  const rand=seeded('Wager copper tailings');
  for(let i=0;i<wagerGateCount;i++){
-  const pos=wagerPoint(i),axis=V.unit(V.sub(wagerPoint((i+1)%wagerGateCount),wagerPoint((i+wagerGateCount-1)%wagerGateCount)));
+  const pos=wagerLongPoint(i),axis=V.unit(V.sub(wagerLongPoint((i+1)%wagerGateCount),wagerLongPoint((i+wagerGateCount-1)%wagerGateCount)));
   add('ring','Wager gate '+(i+1)+' / '+wagerGateCount,pos,{wagerGate:i,gateAxis:axis,yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),scale:wagerAperture,r:wagerAperture});
   const b=lookAt([0,0,0],axis).basis,side=i%2?1:-1;
   for(let j=0;j<5;j++){
@@ -202,6 +256,32 @@ function layWagerCourse(){
    add('rock','Wager mine tailings',rock,{fieldRock:true,wagerTailings:true,model:(i+j)%12,r,scale:r,yaw:rand()*6,spin:.01+rand()*.04,ore:1+i%3,good:'Copper'});
   }
   if(i>=15&&i%2&&!(p.wagerRangeWrecks||[]).includes(i))add('enemy','Wager range platform '+(i+1),V.add(pos,V.mul(b[0],side*210)),{wagerPlatform:i,structure:true,health:250,maxHealth:250,shield:40,r:20,scale:12,fire:0,gunIndex:0});
+ }
+}
+function layFoundersCourse(){
+ const radians=Math.PI/180,rand=seeded('Founders spoil field');
+ for(const [i,point] of wagerSurvey.entries()){
+  // The original track faces local -Z; the flight renderer faces +Z.
+  const [rx,ry,rz]=point.slice(3).map(angle=>angle*radians);
+  const sx=Math.sin(rx),cx=Math.cos(rx),sy=Math.sin(ry),cy=Math.cos(ry),sz=Math.sin(rz),cz=Math.cos(rz);
+  const axis=[-cz*sy*cx-sz*sx,-sz*sy*cx+cz*sx,-cy*cx],right=[-cz*cy,-sz*cy,sy];
+  const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(axis[1]),level=V.basis(yaw,pitch);
+  const roll=Math.atan2(V.dot(right,level[1]),V.dot(right,level[0]));
+  add('ring',i===0?'Founders’ start and finish':'Founders’ gate '+(i+1),wagerSurveyPosition(point),{
+   wagerSurveyGate:i,gateAxis:axis,yaw,pitch,roll,r:wagerAperture,scale:wagerAperture
+  });
+  // Spoil sits above and below the racing line, including where the track doubles back.
+  for(const side of [-1,1]){
+   const pos=V.add(wagerSurveyPosition(point),[(rand()-.5)*1000,side*(420+rand()*480),(rand()-.5)*1000]);
+   const size=35+rand()**2*76;
+   add('rock','Founders’ spoil field',pos,{fieldRock:true,wagerTailings:true,model:i%12,r:size,scale:size,yaw:rand()*6,spin:.015,ore:1+i%3,good:'Copper'});
+  }
+ }
+ for(const [i,point] of wagerBatteries.entries()){
+  const key='founders-'+(i+1);
+  if(!p.wagerRangeWrecks?.includes(key))add('enemy','Founders’ range platform '+(i+1),wagerSurveyPosition(point),{
+   wagerPlatform:key,foundersBattery:true,structure:true,health:250,maxHealth:250,shield:40,r:20,scale:12,fire:0,gunIndex:0
+  });
  }
 }
 function buildWagerRace(){
@@ -214,7 +294,7 @@ function buildWagerRace(){
   s.previous=flight.pos.slice();s.rivalPos=V.add(flight.pos,V.mul(b[0],42));s.rivalYaw=gate.yaw;s.rivalPitch=gate.pitch;
   delete p.mission.legacyRaceGates;
  }
- const loc=s.rivalPos||V.add(grid,[34,0,4]);
+ const loc=s.rivalPos||(foundersRace()?wagerSurveyPosition([-10908,0,-11488]):V.add(grid,[34,0,4]));
  add('racer','Denny Hollis',loc.slice(),{mission:true,wagerRival:true,model:40,hullIndex:U.ships.findIndex(ship=>ship.model===40),scale:2.6,r:8,yaw:s.rivalYaw||0,pitch:s.rivalPitch||0,health:240,shield:100});
  if(s.phase==='grid'&&!s.heard.includes('grid')){s.heard.push('grid');wagerSay('grid')}
  return wagerObjective()||mark;
@@ -237,7 +317,7 @@ function restoreWagerMotion(){
 }
 function wagerCrossing(from,to,gate){
  const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
- const at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch);
+ const at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch,gate.roll||0);
  const x=V.dot(at,basis[0]),y=V.dot(at,basis[1]),edge=gate.scale*(1.082*Math.cos(Math.PI/8)-.018);
  for(let i=0;i<8;i++){const angle=(i+.5)*Math.PI/4;if(x*Math.sin(angle)+y*Math.cos(angle)>edge)return null}
  return fraction;
@@ -245,9 +325,9 @@ function wagerCrossing(from,to,gate){
 function wagerClaim(key){const s=wagerState();if(!s.heard.includes(key)){s.heard.push(key);wagerSay(key)}}
 function stageWagerGrid(){
  const s=wagerState(),grid=wagerGrid(),dir=V.unit(V.sub(wagerPoint(0),grid)),h=wagerRival();
- s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;delete s.manualCamera;
+ s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;delete s.manualCamera;delete s.rivalArc;
  flight.auto=null;flight.throttle=0;flight.cruise=false;flight.charge=0;flight.vel=[0,0,0];flight.speed=0;
- h.pos=V.add(grid,[36,0,0]);h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
+ h.pos=foundersRace()?wagerSurveyPosition([-10908,0,-11488]):V.add(grid,[36,0,0]);h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
  wagerClaim(s.attempt===1?'atGrid':'again');save();
 }
 function wagerWeaponDischarge(){interruptBoardTrial('Weapons discharge');if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true)}
@@ -257,7 +337,38 @@ function wagerLose(foul=false){
  wagerSay(foul?'foul':'lose');notify(s.attempt>2?'Second loss · return to the Wager to restart the event.':'Hollis offers a rematch · return to the grid.',5000);
  selectWager();save();
 }
+function foundersSpline(leg,start,end,t){
+ const tangent=foundersTangents[leg-2];if(!tangent)return V.mix(start,end,t);
+ const u=1-t;
+ return start.map((v,k)=>v*(1+2*t)*u*u+end[k]*(3-2*t)*t*t+tangent[k]*t*u*u-tangent[k+3]*u*t*t);
+}
+function foundersRivalLeg(leg){
+ const apex=i=>{const gate=wagerGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
+ const start=leg?apex(leg-1):wagerSurveyPosition([-10908,0,-11488]),end=apex(leg),lengths=[0];
+ let previous=start;
+ for(let sample=1;sample<=20;sample++){
+  const pos=foundersSpline(leg,start,end,sample/20);lengths.push(lengths[sample-1]+dist(pos,previous));previous=pos;
+ }
+ return {leg,start,end,lengths};
+}
+function flyFoundersRival(h,s,dt){
+ const leg=s.rivalPassed;if(leg>=wagerGateCount)return;
+ const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg));
+ // Hollis lifts off cruise on the approach to the eighteenth crossing.
+ const speed=Math.min(leg===17?150:300,110+s.time*65),length=path.lengths[20];
+ const advance=(s.rivalArc||0)+speed*dt,distance=Math.min(advance,length);
+ let section=1;while(section<20&&path.lengths[section]<distance)section++;
+ const begin=path.lengths[section-1],fraction=(distance-begin)/(path.lengths[section]-begin);
+ const pos=foundersSpline(leg,path.start,path.end,(section-1+fraction)/20),axis=V.unit(V.sub(pos,h.pos));
+ h.pos=pos;h.vel=V.mul(axis,speed);h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
+ s.rivalPos=pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;s.rivalArc=distance;
+ if(advance>=length){
+  s.rivalArc=0;s.rivalPassed++;
+  if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-(advance-length)/speed;
+ }
+}
 function flyWagerRival(h,s,dt){
+ if(foundersRace()){flyFoundersRival(h,s,dt);return}
  const gate=wagerGate(s.rivalPassed);if(!gate)return;
  const b=V.basis(gate.yaw,gate.pitch),apex=V.add(gate.pos,V.mul(b[0],31)),delta=V.sub(apex,h.pos),distance=V.len(delta);
  const pace=s.rivalPassed>=16&&s.rivalPassed<=18?360:515;
@@ -280,7 +391,7 @@ function updateWagerRace(dt){
   if(dist(flight.pos,grid)<85&&s.time>1)stageWagerGrid();return;
  }
  if(s.phase==='countdown'){
-  const dir=V.unit(V.sub(wagerPoint(0),grid)),q=smoothStep(clamp(s.time/3,0,1));flight.pos=V.mix(s.startPos,V.add(grid,[-25,0,0]),q);flight.vel=[0,0,0];flight.speed=0;flight.cruise=false;flight.charge=0;
+  const dir=V.unit(V.sub(wagerPoint(0),grid)),q=smoothStep(clamp(s.time/3,0,1));flight.pos=V.mix(s.startPos,foundersRace()?wagerSurveyPosition([-10880,0,-11443]):V.add(grid,[-25,0,0]),q);flight.vel=[0,0,0];flight.speed=0;flight.cruise=false;flight.charge=0;
   flight.yaw=s.gridYaw+normAngle(Math.atan2(dir[0],dir[2])-s.gridYaw)*q;flight.pitch=s.gridPitch+(Math.asin(dir[1])-s.gridPitch)*q;flight.roll=s.gridRoll*(1-q);flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
   const first=s.attempt===1,go=first?33:10;
   if(first&&s.time>=7&&s.time<16)wagerClaim('rules');if(first&&s.time>=16&&s.time<go-7.2)wagerClaim('answer');
@@ -303,17 +414,36 @@ function updateWagerRace(dt){
   }
   if(s.passed===6)wagerClaim(wagerAhead(s)?'qLead':'qTrail');
   if(s.passed===11)wagerClaim(wagerAhead(s)?'hLead':'hTrail');
-  if(s.passed===16)wagerClaim('guns');if(s.passed===18)wagerClaim('object');
+  if(!foundersRace()&&s.passed===16)wagerClaim('guns');
+  if(s.passed===18&&(!foundersRace()||s.rangeLive))wagerClaim('object');
   selectWager();save();
  }
+ if(foundersRace())updateFoundersBatteries(s,h);
  if(s.rivalFinish!=null||segmentGap(relativeBefore,V.sub(flight.pos,h.pos),[0,0,0])<8)wagerLose(s.rivalFinish==null);
 }
-function wagerRangeHot(){
+function updateFoundersBatteries(s,h){
+ if(s.rangeLive)return;
+ if(s.attempt>1){
+  if(s.passed<11&&s.rivalPassed<11)return;
+ }else{
+  // On the first lap Hollis can call the guns only if Rook beats him to
+  // one of the three firing marks. The rival's trigger uses a 300 m sphere.
+  const checks=s.rangeChecks??={};
+  for(const passage of [16,18,20]){
+   if(checks[passage])continue;
+   if(s.passed>=passage){s.rangeLive=true;break}
+   if(s.rivalPassed>=passage||dist(h.pos,wagerGate(passage-1).pos)<300)checks[passage]=true;
+  }
+  if(!s.rangeLive)return;
+ }
+ s.rangeLive=true;wagerClaim('guns');save();
+}
+function wagerRangeHot(platform){
  const race=p?.mission?.wagerRace;
- return wagerIsRunning()&&race?.phase==='lap'&&race.passed>=16;
+ return wagerIsRunning()&&race?.phase==='lap'&&(foundersRace()?!!race.rangeLive:race.passed>=16)&&(!platform||!!platform.foundersBattery===foundersRace());
 }
 function fireWagerPlatform(e,dt){
- if(!wagerRangeHot())return;
+ if(!wagerRangeHot(e))return;
  e.fire-=dt;const delta=V.sub(flight.pos,e.pos);
  if(e.fire>0||V.len(delta)>1000)return;
  const lead=V.add(flight.pos,V.mul(flight.vel,.24)),axis=V.unit(V.sub(lead,e.pos));e.fire=1.45;

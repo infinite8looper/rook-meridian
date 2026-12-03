@@ -598,7 +598,11 @@ Go To brings you to the Wager’s starboard approach. Request docking to enter b
 | --- | --- |
 | ![Bale lining up with the Wager’s starboard shutters](https://infinite8looper.github.io/rook-meridian/previews/wager-starboard.webp) | ![The Greenwater finish ring seen through the Wager’s brass-framed windows](https://infinite8looper.github.io/rook-meridian/previews/wager-finish-window.webp) |
 
-Bring your ship alongside Hollis on the grid. After the countdown, cross all 22 gates in order. The starting ship can win in cruise. Keep an eye on the disused firing range on the back turn. The bartender calls the race from the windows, but Hollis wants the winner back on the landing deck for a private conversation.
+The **Founders’ circuit** starts nearly six kilometres from the Wager. Follow the 20.53 km course through 21 physical rings. The first ring doubles as the finish. Race control limits the ships to 300 m/s. Hollis follows the bends and lifts off cruise on the back turn. Leading him into the firing range can bring seven old gun platforms to life. You can enter the **36.83 km long circuit** from the landing deck before launch. It has 22 separate rings and allows full cruise speed.
+
+![Rook and Hollis crossing the Founders’ circuit in Greenwater](https://infinite8looper.github.io/rook-meridian/previews/wager-founders-circuit.webp)
+
+Bring your ship alongside Hollis on the grid. The starting ship can win either race. Start turning before you clear each ring to keep your speed through the bends. The bartender calls the race from the windows, but Hollis wants the winner back on the landing deck for a private conversation.
 
 ![Rook approaching gate sixteen in the Greenwater copper tailings](https://infinite8looper.github.io/rook-meridian/previews/wager-circuit.webp)
 

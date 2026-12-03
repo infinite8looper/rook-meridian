@@ -329,7 +329,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(d.steps[0]?.briefing==='yard'){p.mission.yardRevision=1;p.mission.yardLine=yardLines('offer').indexOf('toast');delete p.yardBookmark;delete p.yardCourse;showYardRoom();return}
  if(d.steps[0]?.briefing==='krell'){p.mission.krellRevision=1;p.mission.krellLine=3;delete p.krellBookmark;delete p.krellCourse;showKrellRoom();return}
  if(d.steps[0]?.briefing==='wager'){
-  p.mission.wagerRevision=1;p.mission.wagerReoffer=p.hollisBookmark!=null;p.mission.wagerLine=0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
+  p.mission.wagerRevision=2;p.mission.wagerTrack='founders';p.mission.wagerReoffer=p.hollisBookmark!=null;p.mission.wagerLine=0;delete p.wagerCourse;delete p.wagerDispatch;showWagerRoom();return;
  }
  if(d.steps[0]?.briefing==='quill'){
   p.mission.quillRevision=1;p.mission.universityOffer=true;p.mission.quillReoffer=p.quillBookmark!=null;p.mission.quillLine=0;delete p.quillCourse;delete p.quillPath;delete p.quillPlotPending;showExpeditionRoom();return;
@@ -801,6 +801,7 @@ function updateFlight(dt){
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const boosting=(pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost)&&f.thruster>1&&!auto&&!f.cruise;
  f.boost=boosting;f.thruster=clamp(f.thruster+dt*(boosting?-hardwareSpec('thruster').drain:hardwareSpec('thruster').recharge),0,100);if(boosting)desiredSpeed=Math.max(230,model.speed*2.65*(1+p.up.drive*.1))*hardwareSpec('thruster').speed;
+ if(wagerIsRunning()&&foundersRace()&&wagerState().phase==='lap')desiredSpeed=Math.min(desiredSpeed,300);
  const rate=turn*dt*(f.cruise?.52:1);
  steerPilot(f,clamp(yawInput,-1.8,1.8)*rate,clamp(pitchInput,-1.8,1.8)*rate*.85,
   clamp(-yawInput*.47-strafe*.17,-.86,.86),dt);
@@ -927,7 +928,7 @@ function updateLocalWorld(dt,playerFrom){
   else if(e.awaitingRepair){e.vel=[0,0,0]}
   else if(e.kind==='escort'){if(range<500){e.vel=V.mul(e.axis,27);e.pos=V.add(e.pos,V.mul(e.vel,dt));e.progress+=dt;rememberEscort(e);if(e.progress>=16){progressStage();break}}else e.vel=[0,0,0]}
   else if(e.kind==='racer'){let ring=world.find(q=>q.kind==='ring'&&q.seq>=e.seq);if(ring){let v=V.sub(ring.pos,e.pos),l=V.len(v);e.vel=V.mul(V.unit(v),37);e.pos=V.add(e.pos,V.mul(e.vel,dt));e.yaw=Math.atan2(v[0],v[2]);e.pitch=Math.asin(clamp(v[1]/(l||1),-1,1));if(l<32)e.seq++}else e.vel=[0,0,0]}
-  else if(e.kind==='ring'&&e.wagerGate===undefined&&step()?.kind==='race'&&e.seq===p.mission?.n&&(e.courierGate?passedCourierGate(e,playerFrom,f.pos):range<e.r)){e.dead=true;sound('scan');progressStage();break}
+  else if(e.kind==='ring'&&e.wagerGate===undefined&&e.wagerSurveyGate===undefined&&step()?.kind==='race'&&e.seq===p.mission?.n&&(e.courierGate?passedCourierGate(e,playerFrom,f.pos):range<e.r)){e.dead=true;sound('scan');progressStage();break}
   else if(e.kind==='mine')updateMine(e,dt);
   else if(e.kind==='decoy')updateCountermeasure(e,dt);
   if(!transit&&e.special==='arch'&&range<900)collideArchRock(e);

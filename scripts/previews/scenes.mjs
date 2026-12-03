@@ -66,6 +66,7 @@ export const scenes={
  'wager-terms':room(5,'wager','offer','offer'),
  'wager-announcement':room(5,'wager','offer','announce'),
  'wager-circuit':{kind:'race'},
+ 'wager-founders-circuit':{kind:'race',founders:true,chase:true},
  'wager-timing-heads':{kind:'race',chase:true},
  'wager-starboard':{kind:'approach'},
  'wager-finish-window':{kind:'window'},

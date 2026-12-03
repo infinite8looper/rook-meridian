@@ -55,7 +55,8 @@
 - [x] Earn the rank 11 dispatch from the Greyhaven workshop save. Restore the 12-second launch timer, in-space call, radio-controlled clearance and plotted route. Fly to the Wager across the charted public gates.
 - [x] Improve Greenwater course visibility against the Hovis reference. Fit the timing heads to the frames, light the active gate, render cleaved ore and keep the firing platforms off the threat display until armed.
 - [x] Restore the Wager’s written terms, refusal exchange, repeatable return visit and guidance back to the lounge. Check reload before and after signing.
-- [ ] Rebuild the 20.53 km surveyed Wager circuit and its seven platforms alongside the 36.83 km expanded race. Restore the departure camera, course introduction, preparation briefing and false-start orders.
+- [x] Restore the 20.53 km surveyed Wager circuit beside the 36.83 km long event, including shared start/finish, both grid positions, the rival’s curves and seven firing platforms. Fly and reload both laps through the cockpit controls.
+- [ ] Restore the Wager departure camera, course introduction, spectator radio, preparation briefing, false starts, gate timeout and Hollis’s two range pilots. Compare normal-speed racing with a human pilot.
 - [ ] Compare the blockade and homeward flight at normal speed with a human-steered ship. Review shot timing, individual hull effects and difficulty. Animate the actors’ blocking and hand movements in Tobin’s shop.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.

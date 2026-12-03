@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 3 · Founders’ circuit
+
+New Wager signings default to the surveyed 20.53 km loop. The landing deck also offers the 36.83 km long circuit. Both occupy fixed, separate sites in Greenwater. Existing mid-race saves stay on their course. The original’s 21 physical rings and seven range platforms keep their relative positions around the Wager. Rook and Hollis take separate grid fixes and cross the opening ring again at the finish. The founders’ transponders limit forward speed to 300 m/s. The filmed pilot’s speed indicator reads 297 m/s at cruise. Hollis follows curves derived from the original flight orders and lifts on the eighteenth crossing. His first-lap gun call depends on position at three firing marks.
+
+The earned starter pilot lost a lap while turning only after each gate. With anticipatory steering it crossed all 22 scoring planes in 72.9 seconds on the founders’ circuit and 68.3 on the long circuit. Both flights reloaded at the twelfth crossing using the same saved pilot. Human balance, the two interfering range pilots and the departure sequence remain open.
+
+Resume with launch from the Wager. Follow the exterior cameras and crowd transmissions to the marked grid, restore the preparation dialog and false-start orders, then the thirty-second gate timeout. Compare the first lap with the rematch. [Recorded launch and race](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=12147s) · [Original launch and false-start orders](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M06/m06.ini#L609-L988)
+
 ## December 3 · Hollis’s written wager
 
 The earned rank 11 pilot has reached the Wager. The agreement in the lounge names the one-lap race, Quill’s return to Greyhaven and the artifact information at stake. Rook can leave the table, take other work and come back. The bartender keeps his glass and Hollis holds the second berth. The log records acceptance when Rook signs. Saved conversations resume at the current line, including on the second visit. The existing watch and fare branches carry through to the payout.

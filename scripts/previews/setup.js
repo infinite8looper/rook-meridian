@@ -393,7 +393,7 @@ async function preparePreview(scene){
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
  }else if(scene.kind==='race'){
-  mission(5,'kind','wagerRace');const s=wagerState();Object.assign(s,{phase:'lap',passed:15,rivalPassed:15,time:53.4});
+  mission(5,'kind','wagerRace');p.mission.wagerTrack=scene.founders?'founders':'long';const s=wagerState();Object.assign(s,{phase:'lap',passed:15,rivalPassed:15,time:53.4});
   spawnLocal();enterFlight();const gate=wagerGate(15);pointShip(gate.gateAxis);
   flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,-235));flight.vel=V.mul(gate.gateAxis,320);flight.speed=320;
   const rival=wagerRival();rival.pos=mountToWorld([32,6,72],flight.pos,flight.direction,1);

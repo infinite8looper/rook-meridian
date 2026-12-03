@@ -3204,6 +3204,28 @@ test('Voll’s two wing ships fire three spaced pairs and a saved volley continu
  assert.equal(run("Object.values(s.salvo).every(q=>q.hit)&&!expeditionShip('flag')"),true);
 });
 
+test('the founders’ race uses a single start and finish ring and keeps its firing marks and rival spline through reload',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:5,rank:11,system:'Dublin',port:'Battleship Wager',
+ mission:{source:'story',index:5,step:1,n:0,wagerRevision:2,wagerTrack:'founders',system:'Dublin'}});
+ const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ spawnLocal();stationPage('concourse');const start=wagerGate(0);
+ const length=()=>Array.from({length:wagerGateCount},(_,i)=>dist(i?wagerPoint(i-1):wagerGrid(),wagerPoint(i))).reduce((a,b)=>a+b,0);
+ const original=length(),shared=start===wagerGate(21);wagerRoomAction('long');const expanded=length(),other=start!==wagerGate(0)&&wagerGate(0)!==wagerGate(21);
+ wagerRoomAction('founders');launch();finishApproach();
+ let race=wagerState();const physical=world.filter(e=>e.wagerSurveyGate!=null).length,guns=world.filter(e=>e.foundersBattery);
+ race.phase='lap';race.passed=15;race.rivalPassed=15;race.rivalArc=0;wagerRival().pos=wagerGate(14).pos.slice();
+ updateFoundersBatteries(race,wagerRival());const quiet=!race.rangeLive;
+ race.passed=16;updateFoundersBatteries(race,wagerRival());const hot=guns.every(isHostile)&&world.filter(e=>e.wagerPlatform!=null&&!e.foundersBattery).every(isFriendly);
+ flyWagerRival(wagerRival(),race,.15);save();const saved=race.rivalPos.slice(),arc=race.rivalArc;
+ flyWagerRival(wagerRival(),race,.25);const next=race.rivalPos.slice();startPilot('classic');race=wagerState();
+ const loaded=dist(wagerRival().pos,saved)<1e-6&&race.rivalArc===arc&&race.rangeLive;
+ flyWagerRival(wagerRival(),race,.25);const smooth=dist(wagerRival().pos,next)<1e-6;
+ race.rangeLive=false;race.rangeChecks={};race.passed=15;race.rivalPassed=16;
+ updateFoundersBatteries(race,wagerRival());race.passed=16;updateFoundersBatteries(race,wagerRival());const overtaken=!race.rangeLive;
+ race.phase='won';const safe=world.filter(e=>e.wagerPlatform!=null).every(isFriendly);`);
+ for(const expr of ["original>20525&&original<20527&&expanded>36820&&expanded<36840","physical===21&&guns.length===7&&shared&&other","quiet&&hot&&loaded&&smooth&&overtaken&&safe"])assert.ok(run(expr),expr);
+});
+
 test('Wager scoring requires a forward crossing inside the octagonal frame in gate order',()=>{
  const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,wagerRevision:1,step:1,n:0,system:'Dublin'}});spawnLocal();enterFlight();
  const s=wagerState(),gate=wagerGate(0),b=V.basis(gate.yaw,gate.pitch),line=(n,side)=>V.add(gate.pos,V.add(V.mul(gate.gateAxis,n),V.mul(b[0],side)));
