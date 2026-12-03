@@ -197,6 +197,10 @@ const krellTalk={
  coastAnswer:['Kade','Tell her I kept the pencil she lent me. She can have it back when she shows me what she found.'],
  coastTurn:['Shear One','There’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.'],
  coastClear:['Kade','Thank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.'],
+ azureArrival:['Kade','Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.'],
+ azureWake:['Kade','There goes the last of the grit off our canopy. My father always waited for that sound before he opened his flask.'],
+ azureHorizon:['Kade','There’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.'],
+ azureClear:['Kade','The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.'],
  coast:['Kade','When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.'],
  ticket:['Hasumi','Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.'],
  reply:['Kade','He could never sit still when something needed fixing. I’m glad somebody here remembers him.'],
@@ -299,6 +303,7 @@ const krellPortals={greyRun:['gate','Tau-31'],iceRun:['hole','Tau-29'],fleetRun:
 const krellLanes={greyRun:['Leeds → Stokes Mining Station','Stokes Mining Station → gate:Tau-31'],iceRun:['gate:Leeds → Holman Outpost','Holman Outpost → gate:Tau-23'],coastLane:['hole:Tau-23 → Kyushu']};
 const krellFleetFix=[19500,580,22100],krellRally=[26200,260,18500],krellIceRally=[-26000,540,29200];
 function krellSector(){
+ if(p.system==='Kyushu'&&p.azureSurvey){placeAzureSurvey();return}
  if(p.system==='Tau-23'&&p.verdantSurvey){placeVerdantSurvey();return}
  if(p.system==='Tau-29'&&p.hollowSurvey){placeHollowSurvey();return}
  if(p.system==='Tau-31'&&p.cedarSurvey){placeCedarSurvey();return}
@@ -315,6 +320,7 @@ function krellPortal(){const dest=krellPortals[expeditionLeg()];return dest&&exp
 function krellPort(){const name=({relayRun:'Shinkaku Station',refugeRun:'Cali Base',coastLane:'Kyushu'})[expeditionLeg()];return name&&laneRoutePort(name)}
 function krellLane(){
  const s=expeditionState(),index=({firstLane:0,secondLane:1,start:0,divert:1})[s.phase];
+ if(s.azureFlight)return azureEntry(s);
  if(s.cedarFlight&&(s.phase==='start'&&!s.cedarFlight.laneOpen||s.phase==='divert'&&!s.cedarFlight.constructionOpen))return null;
  if(s.leg==='greyRun'&&!['firstLane','secondLane'].includes(s.phase))return null;
  return index===undefined?null:escapeLane(krellLanes[s.leg]?.[index],s.section);
@@ -423,6 +429,7 @@ function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(phase==='open')return krellPortal();
  if(s.fieldDeparture&&phase==='start')return fieldObjective(s);
+ if(s.azureFlight)return azureObjective(s);
  if(s.verdantApproach&&!s.verdantApproach.marked||s.coastGuide&&!s.coastGuide.course)return expeditionShip('shear0');
  if(s.hollowFlight&&!s.hollowFlight.marked)return expeditionShip('kade');
  if(leg==='greyRun'){
@@ -467,6 +474,7 @@ function krellArrived(point,range){
 }
 function exitKrellLane(e){
  const s=expeditionState();if(e!==krellLane())return false;
+ if(s.azureFlight){s.route++;selectExpedition();save();return true}
  if(s.leg==='iceRun'&&s.phase==='divert'){interruptKrellLane(e);return true}
  s.section++;if(krellLane()){selectExpedition();save();return true}
  if(s.leg==='greyRun'){
@@ -635,6 +643,7 @@ function updateKrellFlight(dt){
  const phase=s.phase,leg=s.leg;
  if(s.fieldDeparture&&phase==='start'){updateFieldDeparture(s);return}
  if(s.fieldDeparture){fieldFight(s,dt);return}
+ if(s.azureFlight){updateAzureFlight(s);return}
  if(s.verdantApproach){updateVerdantApproach(s);return}
  if(s.coastGuide){updateCoastDeparture(s);return}
  if(s.hollowFlight){updateHollowApproach(s);return}
@@ -777,6 +786,13 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.azureFlight){
+  const r=s.azureFlight;
+  if(!r.course)return ['Stay with Kade.','Listen for the ferry frequency.'];
+  if(transit?.lane&&s.route<2)return [s.route?'Ride the harbour line to Azure Coast.':'Ride the factory line to Willow Landing.',s.route?'Watch for the orbital ring at the end of the line.':'Kade is on the ferry frequency.'];
+  if(s.route<2)return [s.route?'Change lanes at Willow Landing.':'Join the factory lane at the marked relay.',s.route?'Take the eastbound line toward Azure Coast.':'Approach the relay from the Drift-23 hole.'];
+  return [r.harbour?'Request the capital’s orbital ring.':'Fly to the orbital landing ring.','Kade will call the harbour watch.'];
+ }
  if(s.verdantApproach){
   const r=s.verdantApproach;
   if(!r.marked)return ['Form up with Shear One.','Listen for his course through the asteroid belt.'];

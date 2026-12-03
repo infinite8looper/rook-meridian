@@ -25562,6 +25562,74 @@
     }
   },
   {
+    "key": "Kade\nAzure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.",
+    "line": "Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.",
+    "speaker": "Kade",
+    "text": "Azure Coast. Switch to the ferry frequency. We can pick up the factory line halfway down and change at Willow Landing.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere goes the last of the grit off our canopy. My father always waited for that sound before he opened his flask.",
+    "line": "There goes the last of the grit off our canopy. My father always waited for that sound before he opened his flask.",
+    "speaker": "Kade",
+    "text": "There goes the last of the grit off our canopy. My father always waited for that sound before he opened his flask.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.",
+    "line": "There’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.",
+    "speaker": "Kade",
+    "text": "There’s the coast. The long island under the white cloud is where we caught the ferry. I thought the lights on this ring were boats.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThe harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.",
+    "line": "The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.",
+    "speaker": "Kade",
+    "text": "The harbour watch read back both our names. Take us down, Rook. I know which door he uses when the bar is busy.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nWhen I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.",
     "line": "When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.",
     "speaker": "Kade",

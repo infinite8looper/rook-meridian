@@ -68,7 +68,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','gasGiant','carrier','wagerShip','prisonWard','yardGantry','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -91,6 +91,7 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
  if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
  if(e.verdantBattery)return 'The lookouts can train both guns separately. Shear knew the voice at the eastern station before the operator identified herself.';
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
@@ -183,6 +184,9 @@ function notebookModel(e,r){
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.id==='golden-anchor-panels')view.raking=true;
+ if(e.gasGiant){
+  view.size*=.55;view.extra=()=>drawVesperRings({pos:view.position,r:view.size,polarBasis:vesperPole},r);
+ }
  if(e.iceBattery||e.verdantBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
   const craft={pos:view.position,direction:V.basis()};

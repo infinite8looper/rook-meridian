@@ -132,6 +132,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
   if(t.e.destination==='Tau-31')p.cedarSurvey=1;
+  if(t.e.destination==='Kyushu')p.azureSurvey=1;
   if(t.e.destination==='Tau-23')p.verdantSurvey=1;
   if(t.e.destination==='Tau-29')p.hollowSurvey=1;
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
@@ -372,7 +373,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 }
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
- const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach;
+ const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
  if(state?.coastGuide?.waiting&&(kind!=='dock'||e!==krellPortal()))delete state.coastGuide.waiting;
  if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
@@ -395,7 +396,7 @@ function maneuver(kind,e=target(),keepCourse=false){
 }
 function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
- const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide;
+ const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(queue)delete queue.waiting;
  if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;

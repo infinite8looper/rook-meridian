@@ -92,6 +92,8 @@ export const scenes={
  'bellwether-pressure-lock':{kind:'approach',port:'Bellwether Mine',progress:.48},
  'bellwether-freight-launch':{kind:'bellBerth',freighter:true},
  'quill-convoy-rendezvous':{kind:'bellConvoy'},
+ 'vesper-ferry-lane':{kind:'azureFlight',shot:'giant'},
+ 'azure-harbour-ring':{kind:'azureFlight',shot:'harbour'},
  'verdant-basalt-approach':{kind:'verdantFlight',shot:'belt'},
  'verdant-landing-gallery':{kind:'verdantFlight',shot:'dock'},
  'sundial-clearing':{kind:'sundialFlight',shot:'reveal'},

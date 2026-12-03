@@ -5,9 +5,10 @@ const orbitalMaterials={
  'art/planet-ice.webp':['art/orbital-ice.webp',1],
  'art/planet-desert.webp':['art/orbital-stone.webp',2],
  'art/planet-volcanic.webp':['art/orbital-stone.webp',3],
- 'art/planet-gas.webp':['art/orbital-weather.webp',4]
+ 'art/planet-gas.webp':['art/orbital-weather.webp',4],
+ 'art/planet-amethyst.webp':['art/orbital-weather.webp',4]
 };
-const planetWeatherOpacity={terran:.65,ice:.35,desert:.24,volcanic:.23,gas:.36};
+const planetWeatherOpacity={terran:.65,ice:.35,desert:.24,volcanic:.23,gas:.36,amethyst:.36};
 const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);

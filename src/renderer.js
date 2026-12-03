@@ -170,6 +170,11 @@ class SpaceRenderer{
      result*=1.-min(.72,shade);
     }
    }
+   else if(mode==15){
+    float radius=length(loc.xz);
+    float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
+    result=col*lines;
+   }
    else {float rock=mode==3||mode==10||mode==14?1.:0.;float density=mode==10?.74:mode==9?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
     if(mode==14){
      vec3 fracture=detail(loc*4.3+vec3(.31,.47,.17),normalize(localN));
@@ -219,7 +224,7 @@ class SpaceRenderer{
    }
    if(loc.z<revealZ)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
@@ -330,7 +335,7 @@ class SpaceRenderer{
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const surfaceSky=sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
@@ -434,7 +439,10 @@ class SpaceRenderer{
   }
   return result;
  }
- mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0,revealZ=null){
+ mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckCartZ=0,revealZ=null,paintCenter=null){
+  if(mode===15&&this.gl&&this.ringMeshes){
+   this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
+  }
   if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
   const gl=this.gl;let obj=this.cache.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
@@ -445,7 +453,7 @@ class SpaceRenderer{
   if(this.projectorContact?.pos===pos&&rad>(this.projectorContacts.get(this.projectorContact)?.radius||0)){
    this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad});
   }
-  if(!gl){this.faces.push({obj,proj,pos,scale,basis,mode,color,texture,revealZ});return}
+  if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ});return}
   const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9?'art/material-hull.webp':mode===3||mode===14?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14?'art/material-rock-surface.webp':mode===0||mode===9?'art/material-hull-surface.webp':null;
@@ -534,7 +542,7 @@ class SpaceRenderer{
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];
-   if(nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
+   if(o.mode!==15&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
    let polygon=[];
    for(let j=i;j<i+9;j+=3){const x=p[j],y=p[j+1],z=p[j+2];polygon.push([offset[0]+matrix[0][0]*x+matrix[0][1]*y+matrix[0][2]*z,offset[1]+matrix[1][0]*x+matrix[1][1]*y+matrix[1][2]*z,offset[2]+matrix[2][0]*x+matrix[2][1]*y+matrix[2][2]*z])}
    if(o.revealZ!=null)polygon=this.clipFace(polygon,p.slice(i,i+9).filter((_,j)=>j%3===2),o.revealZ);
@@ -545,11 +553,11 @@ class SpaceRenderer{
    for(const v of polygon){const x=w*.5+v[0]*sx/v[2],y=h*.5-v[1]*sy/v[2];xy.push(x,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);depth+=v[2]}
    if(maxX<0||minX>w||maxY<0||minY>h)continue;
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
-   const brightness=.38+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+(m.e[i/3]||0);
+   const brightness=o.mode===15?1:.38+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+(m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
    if(fog){red=fog[0]+(red-fog[0])*visibility;green=fog[1]+(green-fog[1])*visibility;blue=fog[2]+(blue-fog[2])*visibility}
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
-   triangles.push({depth:depth/polygon.length,xy,color:'rgb('+red+','+green+','+blue+')'});
+   triangles.push({depth:depth/polygon.length,xy,color:o.mode===15?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'});
   }
   triangles.sort((a,b)=>b.depth-a.depth);
   for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)ctx.lineTo(t.xy[i],t.xy[i+1]);ctx.closePath();ctx.fill()}
@@ -572,6 +580,12 @@ class SpaceRenderer{
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=orbitalMaterials[o.texture]?.[2]||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
   this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}
+  if(this.ringMeshes?.length){
+   const rings=this.ringMeshes;this.ringMeshes=null;this.use(this.geo);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+   for(const args of rings)this.mesh(...args);
+   gl.depthMask(true);gl.disable(gl.BLEND);
+  }
   this.drawFields();
   if(this.cards.length){this.use(this.bill);gl.bindBuffer(gl.ARRAY_BUFFER,this.unit);this.attr(this.bill,'uv',2,0,0);gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);this.cards.sort((a,b)=>b.proj.z-a.proj.z);for(let q of this.cards){let tex=this.tex(q.path);if(!tex)continue;gl.blendFunc(gl.SRC_ALPHA,q.additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform3fv(this.loc(this.bill,'wp'),q.pos);gl.uniform2fv(this.loc(this.bill,'extent'),[q.width*.5,q.width*.5*q.img.height/q.img.width]);gl.uniform2fv(this.loc(this.bill,'rotation'),[Math.cos(q.angle),Math.sin(q.angle)]);gl.uniform1f(this.loc(this.bill,'flip'),q.flip);gl.uniform1f(this.loc(this.bill,'intensity'),q.intensity);gl.drawArrays(gl.TRIANGLES,0,6)}gl.depthMask(true);gl.disable(gl.BLEND)}
   this.drawBeams();

@@ -4,7 +4,7 @@ function isFerryBerth(port){return port.carrier&&port.name==='Battleship Night F
 function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
- if(port.kind==='planet')return true;
+ if(port.kind==='planet')return !port.gasGiant;
  if(port.kind!=='station')return false;
  return port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
@@ -73,6 +73,7 @@ function contactFix(e){return e.landingRing||e.pos}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
+ if(e.gasGiant){const radial=V.unit(V.sub(flight.pos,e.pos));return V.add(e.pos,V.mul(radial,e.r+1100))}
  if(e.oreFrame!==undefined&&bellLeg()==='station'&&e===bellLane())return oreApproachPoint(e);
  if(e.strikeCore){
   const outward=V.sub(flight.pos,e.pos),axis=V.len(outward)>.001?V.unit(outward):[0,1,0];

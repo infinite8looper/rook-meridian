@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='coastLane'&&p.azureSurvey&&m.krellRevision>=3)m.expeditionState.azureFlight={calls:[],heard:[]};
   if(leg==='refugeRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.verdantApproach={calls:[],heard:[]};
   if(leg==='coastRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.coastGuide={calls:[],heard:[]};
   if(leg==='fleetRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.fieldDeparture={calls:[],heard:[]};
@@ -391,7 +392,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
- if(s.fieldDeparture||s.coastGuide)saveFieldHelm(s.fieldDeparture||s.coastGuide);
+ if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
  const approach=s.hollowFlight||s.verdantApproach;
  if(approach){
@@ -413,6 +414,7 @@ function snapshotExpedition(){
 }
 function resumeExpeditionLane(){
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
+ if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight)resumeFieldHelm(p.mission.expeditionState.azureFlight);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
  if(expeditionLeg()==='relayRun'||expeditionLeg()==='refugeRun'){
   const state=p.mission.expeditionState,r=state?.hollowFlight||state?.verdantApproach;
@@ -608,6 +610,7 @@ function holdExpedition(e){
  if(step()?.krell){
   if(p.mission.expeditionState?.fieldDeparture&&expeditionState().phase==='open'&&e===krellPortal())return holdFieldPassage(expeditionState(),e);
   const s=expeditionState();
+  if(s.azureFlight&&e===krellPort())return holdAzureBerth(s,e);
   if(s.verdantApproach&&e===krellPort())return holdVerdantBerth(e);
   if(s.coastGuide&&e===krellPortal()&&s.phase!=='open'){
    if(!inInteractionRange(e,flight.pos))return false;

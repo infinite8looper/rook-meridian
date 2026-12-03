@@ -27,10 +27,12 @@ function worldAtlasPainter(identity,kind,weather,width,height){
   ice:[[30,61,91],[54,102,125],[104,157,180],[175,200,207],[224,234,233],[121,159,180],[227,239,237]],
   desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
   volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
+  amethyst:[[49,41,85],[90,62,141],[148,111,171],[101,77,152],[183,142,197],[214,184,215],[121,123,173]],
   gas:[[78,69,90],[151,122,115],[222,195,157],[157,106,84],[215,171,127],[241,216,177],[131,144,158]],
   greyhaven:[[29,41,48],[55,71,74],[87,91,75],[97,88,72],[126,108,87],[164,147,119],[204,197,178]]
  };
  const palette=colors[kind==='dyson'?'volcanic':kind]||colors.terran;
+ const gaseous=kind==='gas'||kind==='amethyst';
  const lavaColor=[247,84,13];
  const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
  const stops=kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
@@ -49,7 +51,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    const warp=noise(x*2+7,y*2+19,z*2+3),bend=noise(x*3-11,y*3+3,z*3+6);
    let a=x+.29*warp,b=y+.18*bend,c=z+.20*bend;
    let band=0;
-   if(weather||kind==='gas'){
+   if(weather||gaseous){
     let vortex=0;
     for(const storm of storms){
      const dx=x-storm.x,dy=y-storm.y,dz=z-storm.z;
@@ -70,7 +72,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
     pixels[index]=240;pixels[index+1]=245;pixels[index+2]=246;pixels[index+3]=255*bank*bank;continue;
    }
    let h=.5+seaLevel+.55*plate+relief;
-   if(kind==='gas')h=.51+.16*band+.12*Math.sin(62*b+3*hill)+relief*.64+plate*.19;
+   if(gaseous)h=.51+.16*band+.12*Math.sin(62*b+3*hill)+relief*.64+plate*.19;
    if(kind==='ice')h+=.1*Math.abs(y)-.13*Math.exp(-55*Math.abs(plate+.36*hill));
    if(kind==='desert')h+=.06*Math.sin(65*(y+warp*.28)+11*hill);
    h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;

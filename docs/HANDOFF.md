@@ -4,6 +4,10 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Azure Coast
+
+Verdant Gate is backed up at `d7b5042` with all 637 tests passing. Kade’s homecoming now runs from the Drift-23 hole to Willow Landing and the orbital capital. Both Chrome renderers took both lanes and landed after 108.7 simulated seconds over 120.7 km. Canvas restored the pilot seven seconds into the first lane. Each run heard the five radio exchanges, met Hasumi, collected 4,000 credits and checked the changed faction standings. The current-game captures show Vesper off the port side and Kade’s call on the cockpit radio approaching the orbital ring. All 638 tests passed against the source prepared for release. Generated survey arrays now try a wider orbit when a large world occupies every bearing at their usual range. The changes also restore the Verdant convoy checkpoint after loss of the player’s ship. Next compare chapter eight’s dispatch and the meeting with Onda below arrivals at Slate Landing with the original mission and recorded flight. The full backlog remains in [TASKS.md](TASKS.md).
+
 ## December 3 · Verdant Gate
 
 The Cedar release’s 223 media files and game bundle matched the live receipt. The published Frostline film shows the cockpit, the enlarged Hearth, the jump tunnel and the exit. Sundial and Juniper Hollow are on both branches at `3c899a6`. Their [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47224663158) is capturing the current game.

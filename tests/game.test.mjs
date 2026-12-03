@@ -421,6 +421,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      if(arrival.landing&&quill){if(!quill.npcPort)quill.pos=berthFrame(port).exit.slice();moveKrellShip(quill,1)}
      updateKrellFlight(1);updateRadio(1);continue;
     }
+    if(s.azureFlight){
+     const r=s.azureFlight,wing=expeditionShip('kade');
+     if(r.course&&!r.outer)wing.pos=V.add(expeditionPortal('hole','Tau-23').pos,[0,0,15001]);
+     else if(r.outer&&!r.tides)flight.pos=vesperFix.slice();
+     else if(r.tides&&s.route<2){const entry=azureEntry(s);boardExpeditionLane(entry);exitKrellLane(entry)}
+     else if(r.tides)flight.pos=azureRing.slice();
+     updateKrellFlight(1);updateRadio(1);continue;
+    }
     if(krellLane()){
      const ring=krellLane();
      if(s.cedarFlight){
@@ -6956,8 +6964,9 @@ test('Verdant Gate brings only surviving ships through the aperture, with their 
  const contact=mouthClear&&!!outcrop;
  r.heard.push('verdantBearing');updateVerdantApproach(s);const checkpoint=!!s.verdantCheckpoint;
  hurt(expeditionShip('quill'),1e5);const reset=p.mission.step===6&&expeditionShip('quill').health===685&&!expeditionState().verdantApproach.landing;
+ updateVerdantApproach(expeditionState());p.hull=0;respawn();const pilotRestored=p.hull>0&&p.mission.step===6&&expeditionShip('quill').health===685;
  `);
- for(const k of ['roster','guards','map','veins','stone','quiet','watchHail','outside','wait','cancel','contact','checkpoint','reset'])assert.ok(run(k),k);
+ for(const k of ['roster','guards','map','veins','stone','quiet','watchHail','outside','wait','cancel','contact','checkpoint','reset','pilotRestored'])assert.ok(run(k),k);
 });
 
 test('the outbound guide waits for the scientists’ call and physically turns home at the Azure Coast hole',()=>{
@@ -6975,4 +6984,33 @@ test('the outbound guide waits for the scientists’ call and physically turns h
  r.heard.push('coastClear');updateCoastDeparture(s);const clearance=expeditionCrossing(hole);
  `);
  for(const k of ['roster','quiet','received','noFarewell','addressed','returns','pending','cancelled','clearance'])assert.ok(run(k),k);
+});
+
+
+test('the Azure Coast ferry flight listens to Kade’s position, passes Vesper and clears the orbital ring',()=>{
+ const run=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
+ spawnLocal(false,{e:{kind:'hole'},previous:'Tau-23',axis:[0,0,1]});enterFlight();
+ const s=expeditionState(),r=s.azureFlight,coast=krellPort(),kade=expeditionShip('kade'),hole=expeditionPortal('hole','Tau-23'),giant=laneRoutePort('Vesper');
+ const map=azureLanes.every((lane,i)=>world.filter(e=>e.laneRoute===lane.from+' → '+lane.to).length===[12,9,7][i])&&dist(hole.pos,azureRing)>100000;
+ const gate=expeditionPortal('gate','New Tokyo'),lastRelay=gridRing(['Kyushu → gate:New Tokyo',6]);
+ const gateApproach=dist(gate.pos,lastRelay.pos)<4000&&dist(gate.pos,azurePoint(83793,0,-40759))<1;
+ const clear=azureLanes.every(lane=>lane.rings.every(([x,z])=>dist([x,0,z],coast.pos)>coast.r&&dist([x,0,z],giant.pos)>giant.r));
+ const globe=coast.r===45000&&dist(coast.pos,azureRing)>coast.r&&!dockingAllowed(giant)&&giant.texture==='amethyst';
+ flight.pos=V.add(giant.pos,[0,giant.r+1200,0]);interact(giant);
+ const surveyed=mode==='flight'&&p.notebook[JSON.stringify(['planet',['Kyushu','Vesper']])].gasGiant;
+ r.heard.push('azureArrival');kade.pos=V.add(hole.pos,[14999,0,0]);updateAzureFlight(s);
+ const waiting=r.course&&!r.outer&&azureEntry(s).gridIndex===6;
+ kade.pos=V.add(hole.pos,[15001,0,0]);flight.pos=V.add(vesperFix,[0,15001,0]);updateAzureFlight(s);
+ const wake=r.outer&&!r.tides&&r.calls.includes('azureWake');
+ flight.pos=V.add(vesperFix,[0,14999,0]);updateAzureFlight(s);
+ const tides=r.tides&&!r.harbour&&r.calls.includes('coast');
+ const outerEntry=azureEntry(s);transit={lane:true,e:outerEntry};const aboard=krellOrders()[0].includes('Ride the factory');transit=null;
+ exitKrellLane(outerEntry);const transfer=s.route===1&&azureEntry(s).gridIndex===0&&azureEntry(s).laneRoute===azureRelayCourses[1];exitKrellLane(azureEntry(s));
+ flight.pos=V.add(chartOrigin(coast),[0,5001,0]);updateAzureFlight(s);const outside=!r.harbour;
+ flight.pos=V.add(chartOrigin(coast),[0,4999,0]);updateAzureFlight(s);const harbourHail=r.harbour&&r.calls.includes('azureHorizon')&&r.calls.includes('azureClear');
+ flight.pos=berthFrame(coast).exit.slice();const hold=holdAzureBerth(s,coast)&&r.waiting;manualFlight();const cancelled=!r.waiting;
+ r.heard.push('azureClear');updateAzureFlight(s);const approved=p.mission.step===11&&mode==='flight';
+ `);
+ for(const k of ['map','gateApproach','clear','globe','surveyed','waiting','wake','tides','aboard','transfer','outside','harbourHail','hold','cancelled','approved'])assert.ok(run(k),k);
 });

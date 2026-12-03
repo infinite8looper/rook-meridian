@@ -30,7 +30,7 @@ function pilotControlState(id,selection,active){
  else if(available&&id==='mouse')available=flight.view!=='turret';
  else if(available&&!cancelling&&!independent&&id!=='manual'){
   available=!!selection&&!selection.dead&&!selection.docked;
-  if(available&&id==='dock')available=['station','planet','lane','gate','hole'].includes(selection.kind);
+  if(available&&id==='dock')available=!selection.gasGiant&&['station','planet','lane','gate','hole'].includes(selection.kind);
   if(available&&id==='wing'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open&&selection?.outlawRole==='kade')return {selected:false,available:false};
   if(available&&id==='wing')available=['traffic','escort','racer'].includes(selection.kind)&&!isHostile(selection);
  }

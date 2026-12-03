@@ -40,18 +40,22 @@ function fieldSurveyLayout(m){
   north:[-5100,600,-1300],rim:[5800,-950,1000],deep:[-1100,2400,6900],source:[1100,850,2700]
  }:{standard:[0,0,0],west:[-4100,450,5700],east:[4700,-600,6800]};
  const bodies=world.filter(e=>!e.dead&&['planet','station','gate','lane','rock'].includes(e.kind));
+ const origin=contactFix(port);
  let best,gap=-Infinity;
- for(let attempt=0;attempt<16;attempt++){
+ // Some issuing ports sit between a giant and a much larger settled world.
+ // Try every bearing at the usual distance before moving the entire array out.
+ for(let attempt=0;gap<=1300;attempt++){
+  const radius=range*2**Math.floor(attempt/16);
   const [right,up,forward]=V.basis(heading+attempt*Math.PI/8,.12);
   const sites=Object.fromEntries(Object.entries(offsets).map(([key,[x,y,z]])=>[key,
-   V.add(contactFix(port),V.add(V.mul(forward,range+z),V.add(V.mul(right,x),V.mul(up,y))))]));
+   V.add(origin,V.add(V.mul(forward,radius+z),V.add(V.mul(right,x),V.mul(up,y))))]));
   let clearance=Infinity;
   for(const pos of Object.values(sites))for(const body of bodies){
    const radius=hasFixedBerth(body)?berthBodyRadius(body):Math.max(body.r,body.scale*2);
    clearance=Math.min(clearance,dist(pos,body.pos)-radius);
   }
   if(clearance>gap){best=sites;gap=clearance}
-  if(gap>1300)break;
+
  }
  const faulty=rand()<.5?'west':'east',nominal=30+Math.floor(rand()*50);
  const clocks={standard:nominal};

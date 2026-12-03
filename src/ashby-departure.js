@@ -71,6 +71,7 @@ function addLaneRelays(entry,exit,count,positions){
 }
 function coupledExit(entry,delta){
  if(!entry.throughRelay)return getE(entry.mate);
+ if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight&&entry===azureEntry(expeditionState()))return getE(entry.gridRings.at(-1));
  if(expeditionLeg()==='homeward'&&greyhavenEscortRing(false)===entry)return getE(entry.gridRings[0]);
  if(bellLeg()==='inbound'&&greyhavenEscortRing(true)===entry)return getE(entry.gridRings.at(-1));
  if(surveyedCustody()&&gridRing(custodyState().rejoin)===entry)return escortLaneExit(custodyCorridor(custodyState()));

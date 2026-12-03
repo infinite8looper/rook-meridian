@@ -443,6 +443,21 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='azureFlight'){
+  mission(6,'expedition','coastLane');p.mission.krellRevision=3;p.port=null;
+  spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Tau-23',axis:[0,0,1]});enterFlight();
+  const state=expeditionState(),run=state.azureFlight,vesper=laneRoutePort('Vesper'),coast=krellPort();
+  let plotted=-1,ready=false;
+  for(let i=0;i<4800;i++){
+   updateFlight(.05);
+   if(run.course&&!transit&&plotted!==state.route){plotted=state.route;maneuver('dock',azureObjective(state))}
+   ready=scene.shot==='giant'?transit?.lane&&state.route===0&&dist(flight.pos,vesperFix)<16750:run.harbour&&state.route===2&&dist(flight.pos,azureRing)<600;
+   if(ready)break;
+  }
+  if(!ready)throw Error('Missed the '+scene.shot+' on the live ferry run');
+  if(scene.shot==='giant'){flight.view='chase';focusId=vesper.id}
+  else{flight.view='cockpit';focusId=coast.id}
+  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='verdantFlight'){
   mission(6,'expedition','refugeRun');p.mission.krellRevision=3;p.port=null;
   spawnLocal(false,{e:{kind:'hole',portalIndex:1},previous:'Tau-29',axis:[0,0,1]});enterFlight();

@@ -190,6 +190,7 @@ const yardLayout={
 };
 const yardScoutFix=[-20600,610,-9700],yardCloudLip=[11900,640,13200],yardAssembly=[36500,550,18500],yardRally=[-2600,490,34500];
 function yardSector(){
+ if(p.system==='Kyushu'&&p.azureSurvey)return;
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
