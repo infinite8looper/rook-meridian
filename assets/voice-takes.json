@@ -18878,5 +18878,55 @@
     "text": "The gunboat\u2019s broken up. Shift six, you can get clear of the pressure doors.",
     "reference_sha256": "c1bed93fd7f3b34fc9a8b30a05f09a83d540a2f1a7c1b3e6e34b5dddadbd5d02",
     "reference_text": "Stranger on the ore lane, stay between the lamps. The miners who laid that field left the firing circuits live when they quit. We use the gap round the tip."
+  },
+  "078614fca16442c49647.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 126227708,
+    "speaker": "Rowan Quill",
+    "text": "The instruments show a steady passage to Greyhaven. I\u2019m putting the fix on your board, Rook.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "c50a28956926ab043e75.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3305777301,
+    "speaker": "Rowan Quill",
+    "text": "Rook, the trace is narrowing. Bring your ship within one kilometre of the hole so I can hold a solution on both drives.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "ab596b60a1daf1b6148d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2874764128,
+    "speaker": "Rowan Quill",
+    "text": "The two traces have split. I can\u2019t bring us through together now. Break off, Rook. We\u2019ve missed the passage.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "aea40d969e47c3d6ab09.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2929986966,
+    "speaker": "Rowan Quill",
+    "text": "I have both drives on one trace. Take us through, Rook. I\u2019m right behind you.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "f6a74c2595c497f535e7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4138159141,
+    "speaker": "Rowan Quill",
+    "text": "Long Measure to Rook. I\u2019ve lost sight of your ship. Come back alongside so the watch can cover us both.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
   }
 }

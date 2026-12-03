@@ -75,6 +75,7 @@ function drawCanvasPlanetSurface(renderer,o){
  const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
  if(!base)return;
  const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
+ const repeats=Math.max(10,radius/1050);
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
  const atmosphere=mat[2]?orbitalPaint(renderer,mat[2],false):null;
  const opacity=mat[2]||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
@@ -102,9 +103,9 @@ function drawCanvasPlanetSurface(renderer,o){
    const [u,v]=layers[j],drift=worldClock*.008;
    const coords=(freq,advect)=>p.map(s=>[s.l[u]*freq+(advect ? .22*drift : 0),s.l[v]*freq+(advect ? .07*drift : 0)]);
    c.globalCompositeOperation=mat[1]===0?'source-over':'soft-light';
-   orbitalTriangle(c,terrain,p,coords(10,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
+   orbitalTriangle(c,terrain,p,coords(repeats,mat[1]===4),opacity*detail*weight*(mat[2] ? .32 : mat[1]===0 ? .65 : .77));
    c.globalCompositeOperation='soft-light';
-   orbitalTriangle(c,terrain,p,coords(31.7,mat[1]===4),opacity*detail*weight*.36);
+   orbitalTriangle(c,terrain,p,coords(repeats*3.17,mat[1]===4),opacity*detail*weight*.36);
    if(weather)orbitalTriangle(c,weather,p,coords(12,true),opacity*detail*weight*.22);
    c.globalCompositeOperation='source-over';
   }

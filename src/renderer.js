@@ -65,7 +65,9 @@ class SpaceRenderer{
   }
   vec3 lowOrbit(vec3 base,vec3 l,float closeness){
     vec3 w=pow(abs(l),vec3(7.));w/=w.x+w.y+w.z;
-    vec3 drift=vec3(.22,.07,-.15)*weatherPhase,texPos=l*10.;
+    // Keep local ridges and cloud cells in flight metres as the globe grows.
+    float repeats=max(10.,surfaceRadius/1050.);
+    vec3 drift=vec3(.22,.07,-.15)*weatherPhase,texPos=l*repeats;
     if(surfaceType==4){texPos.y*=3.4;texPos+=drift;}
     vec3 field=orbitalTile(relief,texPos,w),fine=orbitalTile(relief,texPos*3.17+vec3(1.7,.59,-2.82),w);
     vec3 terrain=mix(field,fine,.23);float lum=dot(terrain,vec3(.25,.60,.15));
@@ -78,7 +80,15 @@ class SpaceRenderer{
      vec3 cumulus=orbitalTile(weatherMap,l*12.+drift,w);
      float clouds=smoothstep(.32,.72,dot(cumulus,vec3(.25,.6,.15)));
      painted=mix(painted,vec3(.76,.81,.84),weatherReady*clouds*(.13+.68*deck));
-    }else if(surfaceType==3){painted=base*(.52+1.30*lum);}
+    }else if(surfaceType==3||surfaceType==2||surfaceType==1){
+     vec3 sun=normalize(sceneLight);
+     vec3 localSun=vec3(dot(orient[0],sun),dot(orient[1],sun),dot(orient[2],sun));
+     vec3 slope=localSun-l*dot(l,localSun);
+     float sunward=dot(orbitalTile(relief,texPos+slope*.022,w),vec3(.25,.60,.15));
+     float ridge=clamp((dot(field,vec3(.25,.60,.15))-sunward)*2.3,-.27,.27);
+     if(surfaceType==3)painted=base*(.52+1.30*lum);
+     painted*=1.+ridge;
+    }
     else if(surfaceType==4){painted=base*(.63+.68*lum);}
     return mix(base,painted,closeness*hasRelief);
   }

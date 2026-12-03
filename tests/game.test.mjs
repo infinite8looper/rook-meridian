@@ -3451,6 +3451,38 @@ test('the three hole interceptors arrive three seconds apart, including after a 
  assert.ok(run("bellShip('pike1').health===96&&bellShip('pike1').shield===12&&bellShip('quill').health===770"));
 });
 
+test('Quill’s passage warnings follow the hole radii, survive reload and offer the cleared-screen retry',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+  spawnLocal();enterFlight();hurt(bellShip('pike1'),1e5);const setRange=n=>flight.pos=V.add(bellHole().pos,[n,0,0]);
+  setBellPhase('ambush');updateBell(7);for(const e of bellFoes()){moveBell(e,.01);hurt(e,1e5)}updateBell(.1);
+  setRange(2400);setBellPhase('screen');for(const delay of [.02,3,3]){updateBell(delay);for(const e of bellFoes())hurt(e,1e5)}
+  updateBell(.01);updateBell(2.01);let s=bellState();const entryKills=p.kills,entryHull=p.hull;
+  const tick=n=>{for(let i=0;i<Math.round(n*10);i++){updateRadio(.1);updateBell(.1)}};
+  for(let i=0;i<600&&!s.windowOrdered;i++)tick(.1);
+  tick(19.5);const early=!!s.warnedWindow;tick(.6);
+  setRange(2000);tick(40);save();startPilot('classic');s=bellState();`);
+ assert.ok(run("s.warnedWindow&&!early&&s.heard.includes('closing')&&!s.missedWindow&&s.windowTime<1"));
+ run("setRange(2400);tick(23);setRange(999);tick(.1);setRange(3500);tick(42)");
+ assert.ok(run("s.joinedWindow&&!s.missedWindow&&bellCrossing(bellHole())"));
+ run(`retryBellWindow();s=bellState();setRange(2800);tick(80);
+  const denied=s.missedWindow&&holdBell(bellHole());startPilot('classic');`);
+ assert.ok(run("denied&&mode==='dead'&&p.mission.bellFlight.windowLost"));
+ run("respawn();s=bellState()");
+ assert.ok(run("mode==='flight'&&s.phase==='hole'&&!s.missedWindow&&!s.warnedWindow&&p.kills===entryKills&&p.hull===entryHull&&!bellShip('pike1')&&!bellFoes().length"));
+});
+test('convoy separation uses the outbound and picket radii and releases the pilot to attack the gunboat',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',bellSurvey:true,mission:{source:'story',index:5,step:5,n:0,wagerRevision:4,system:'Dublin'}});
+  spawnLocal();enterFlight();const s=bellState(),offset=n=>flight.pos=V.add(bellShip('quill').pos,[n,0,0]);
+  setBellPhase('run');offset(4999);updateBellSeparation(s);const together=!s.separated;
+  offset(5001);updateBellSeparation(s);const outside=s.separated&&bellOrders()[0].includes('Long Measure');
+  offset(4980);updateBellSeparation(s);const returned=!s.separated&&!p.mission.bellCalls.includes('returnToWing');
+  setBellPhase('ambush');s.time=7;offset(5500);updateBellSeparation(s);const free=!s.separated;
+  setBellPhase('screen');offset(4001);updateBellSeparation(s);`);
+ assert.ok(run("together&&outside&&returned&&free&&s.separated"));
+});
+
 test('Quill needs the gunboat cleared and his transport at the hole, and lost pilots are remembered at home',()=>{
  const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:5,system:'Dublin',port:null,mission:{source:'story',index:5,step:5,n:0,wagerRevision:1,system:'Dublin'}});
  spawnLocal();enterFlight();const s=bellState();s.contact=bellAmbush.slice();setBellPhase('ambush');
@@ -4126,6 +4158,28 @@ test('Hearth keeps its physical ring, traffic chart and docking duration as its 
  assert.ok(run("lanes.length===earlierRings.length&&lanes.every((e,i)=>dist(e.pos,earlierRings[i])<.001)&&solids.every(e=>dist(e.pos,home.pos)>home.r+e.r)"));
  assert.ok(run("Math.abs(route.duration-arrival.duration)<1e-8&&dist(dockingRoutePose(route,route.duration/2).pos,dockingRoutePose(arrival,arrival.duration/2).pos)<.001"));
 });
+test('frontier globes preserve the old approach and keep static traffic, lanes and generated jobs above ground',()=>{
+ const run=game(true);
+ run(`for(const [system,[radius]] of Object.entries(frontierHorizons)){
+   p=newPilot('free');p.system=system;p.loc={pos:[125,10,35]};delete p.frontierHorizons;
+   spawnLocal(true);
+   const old=world.find(e=>e.kind==='planet'),frame=berthFrame(old);
+   if(old.r!==1140)throw Error('Moved older pilot at '+system);
+   p.port=old.name;spawnLocal(true);const body=laneRoutePort(p.port),ring=berthFrame(body);
+   if(body.r!==radius||dist(frame.exit,ring.exit)>1e-6||V.dot(frame.axis,ring.axis)<.999999)throw Error('Shifted approach '+system);
+   for(const e of world.filter(e=>e!==body)){
+    if(dist(e.pos,body.pos)<=body.r+e.r)throw Error('Buried '+e.name);
+    const mate=getE(e.mate);
+    if(mate&&segmentGap(e.pos,mate.pos,body.pos)<=body.r+60)throw Error('Buried lane '+e.name);
+   }
+   for(let seed=0;seed<16;seed++){
+    const layout=fieldSurveyLayout({def:{fieldSeed:seed,steps:[{targetName:body.name}]}});
+    const sites=[...Object.values(layout.sites),...contractFlightSites(body.name,seed,3)];
+    if(sites.some(pos=>dist(pos,body.pos)<=body.r+1300))throw Error('Buried job at '+system+' seed '+seed);
+   }
+  }`);
+});
+
 test('a merchant cruises around the far hemisphere and requests a slot only at the ring',()=>{
  const run=game(true);run(`const body=laneRoutePort('Manhattan'),b=berthFrame(body),merchant=world.find(e=>e.kind==='traffic');
  world=[body,laneRoutePort('Newark Station'),merchant];const axis=V.unit(V.sub(b.mouth,body.pos));

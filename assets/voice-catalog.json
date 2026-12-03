@@ -21645,6 +21645,86 @@
     }
   },
   {
+    "key": "Rowan Quill\nLong Measure to Rook. I’ve lost sight of your ship. Come back alongside so the watch can cover us both.",
+    "line": "Long Measure to Rook. I’ve lost sight of your ship. Come back alongside so the watch can cover us both.",
+    "speaker": "Rowan Quill",
+    "text": "Long Measure to Rook. I’ve lost sight of your ship. Come back alongside so the watch can cover us both.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe instruments show a steady passage to Greyhaven. I’m putting the fix on your board, Rook.",
+    "line": "The instruments show a steady passage to Greyhaven. I’m putting the fix on your board, Rook.",
+    "speaker": "Rowan Quill",
+    "text": "The instruments show a steady passage to Greyhaven. I’m putting the fix on your board, Rook.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nRook, the trace is narrowing. Bring your ship within one kilometre of the hole so I can hold a solution on both drives.",
+    "line": "Rook, the trace is narrowing. Bring your ship within one kilometre of the hole so I can hold a solution on both drives.",
+    "speaker": "Rowan Quill",
+    "text": "Rook, the trace is narrowing. Bring your ship within one kilometre of the hole so I can hold a solution on both drives.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe two traces have split. I can’t bring us through together now. Break off, Rook. We’ve missed the passage.",
+    "line": "The two traces have split. I can’t bring us through together now. Break off, Rook. We’ve missed the passage.",
+    "speaker": "Rowan Quill",
+    "text": "The two traces have split. I can’t bring us through together now. Break off, Rook. We’ve missed the passage.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI have both drives on one trace. Take us through, Rook. I’m right behind you.",
+    "line": "I have both drives on one trace. Take us through, Rook. I’m right behind you.",
+    "speaker": "Rowan Quill",
+    "text": "I have both drives on one trace. Take us through, Rook. I’m right behind you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
     "key": "Rowan Quill\nThe fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.",
     "line": "The fighter screen is gone. I’ve got pressure again, Rook. Take me the rest of the way. Orla knew this passage better than either of us.",
     "speaker": "Rowan Quill",

@@ -14,6 +14,8 @@ export const scenes={
  'hearth-from-juniper-lane':{kind:'hearthHorizon'},
  'golden-hollow-horizon':{kind:'twinWorld',system:'Omicron Gamma',port:'Crete',sunlit:true},
  'amber-beacon-horizon':{kind:'twinWorld',system:'Unknown Alpha',port:'Survey 01'},
+ 'rift-eleven-arrival':{kind:'frontierArrival',system:'Omega-11',from:'Stuttgart'},
+ 'sable-hollow-bands':{kind:'twinWorld',system:'Tau-37',port:'Tau-37 I',sunlit:true},
  'twin-world-ice':{kind:'twinWorld',port:'Gammu'},
  'twin-world-highlands':{kind:'twinWorld',port:'Primus'},
  'foundry-orbital-approach':{kind:'custody',shot:'foundry'},

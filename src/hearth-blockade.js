@@ -85,15 +85,7 @@ function placeHearthHorizon(restore,arrival){
  if(p.system!=='New York')return;
  if(!p.hearthHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
  p.hearthHorizon=1;
- const home=laneRoutePort('Manhattan'),frame=berthFrame(home);
- // Hearth traffic uses surveyed bearings from the old chart datum. The
- // independent ring has its own orientation and approach, like a station.
- home.orbitalChart={origin:home.pos.slice(),axis:frame.axis.slice(),mouthRadius:frame.mouthRadius,body:home.r};
- home.landingRing=frame.mouth;
- const radius=42000;
- home.pos=V.add(home.orbitalChart.origin,[0,-radius-1800,0]);
- home.r=home.scale=radius;
- home.polarBasis=V.basis(0,.83,.24);
+ placeChartedPlanet(laneRoutePort('Manhattan'),42000,.83,.24);
 }
 function startHearthSurvey(){
  if(p.hearthSurvey||!step()?.escapeFlight||p.port!=='Manhattan'||p.mission.escapeFlight)return;

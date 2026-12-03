@@ -47,7 +47,7 @@ function courierWaybill(s){
 }
 function courierCargoBody(){const s=p.mission?.courier;return s?.aboard?courierWaybill(s):''}
 function courierLoadingPoint(port){
- const exit=escortExit(port),basis=lookAt(port.pos,exit).basis;
+ const exit=escortExit(port),basis=lookAt(port.orbitalChart?.origin||port.pos,exit).basis;
  const bodies=world.filter(e=>['rock','station','planet'].includes(e.kind));
  let best=exit,bestGap=-Infinity;
  for(const angle of [0,.35,-.35,.78,-.78,1.25,-1.25,1.7,-1.7,Math.PI]){
@@ -99,7 +99,7 @@ function buildCourier(st){
  const m=p.mission,s=courierState();
  if(st.kind==='courierLoad'){
   const port=escortOrigin(st.issuer);s.loadingPoint??=courierLoadingPoint(port);
-  const axis=V.unit(V.sub(s.loadingPoint,port.pos));
+  const axis=V.unit(V.sub(s.loadingPoint,port.orbitalChart?.origin||port.pos));
   const e=addCourierVessel('Dispatch lighter '+s.seal,'loader',s.loadingPoint.slice(),32);
   e.yaw=Math.atan2(axis[0],axis[2]);e.pitch=Math.asin(axis[1]);
   fitCourierRack(e);const packet=courierPacket(e,s);return s.release?packet:e;

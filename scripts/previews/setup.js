@@ -33,6 +33,16 @@ async function preparePreview(scene){
   pointShip(V.unit(V.sub(b.mouth,flight.pos)));flight.view='cockpit';focusId=port.id;
   maneuver('dock',port);
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='frontierArrival'){
+  p.system=scene.from;p.port=null;spawnLocal();enterFlight();
+  const passage=world.find(e=>e.destination===scene.system);
+  flight.pos=passage.pos.slice();transitStart(passage);updateTransit(transit.align+transit.duration+.01);
+  const body=world.find(e=>e.kind==='planet'),ring=berthFrame(body);
+  const bearing=V.unit(V.sub(ring.mouth,flight.pos)),down=V.unit(V.sub(body.pos,flight.pos));
+  pointShip(V.unit(V.add(bearing,V.mul(down,.68))));flight.view='cockpit';focusId=body.id;
+  // Let the exit flare recede while the pilot turns toward the ring.
+  for(let i=0;i<120;i++)updateFlight(1/60);
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='twinWorld'){
   p.system=scene.system||'Unknown Gamma';p.port=null;
   if(scene.rear)p.ship=U.ships.findIndex(h=>cockpitFit(h).frame===scene.rear);
