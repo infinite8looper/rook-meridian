@@ -9,11 +9,11 @@ const academyWings=[
 ];
 const academySlots={kade:[-45,10,-40],ward:[45,10,-40],flank0:[90,-10,-20],flank1:[-90,-10,-20]};
 // Freelancer's local -Z nose and quaternion are rotated into the Meridian survey frame.
-function surveyFormation(fix,heading){
+function surveyFormation(fix,heading,project=slateSurveyPoint){
  const [w,...axis]=heading;
  const position=local=>{
   const turn=V.mul(V.cross(axis,local),2);
-  return slateSurveyPoint(...V.add(fix,V.add(local,V.add(V.mul(turn,w),V.cross(axis,turn)))));
+  return project(...V.add(fix,V.add(local,V.add(V.mul(turn,w),V.cross(axis,turn)))));
  };
  const forward=V.unit(V.sub(position([0,0,-1]),position([0,0,0])));
  return {position,yaw:Math.atan2(forward[0],forward[2]),pitch:Math.asin(clamp(forward[1],-1,1))};
@@ -34,7 +34,7 @@ function buildAcademyWings(s){
 function queueFlightOrders(run,...keys){
  for(const key of keys)if(!run.heard.includes(key)&&!run.calls.includes(key))run.calls.push(key);
 }
-function playFlightOrders(run,bank){
+function playFlightOrders(run,bank,seconds){
  const key=run.calls[0];if(!key)return;
  if(radio?.orderBook===run&&radio.flightOrder===key){
   if(radio.orderVoiced?AudioDeck.isSpeaking():radio.time>0)return;
@@ -42,6 +42,7 @@ function playFlightOrders(run,bank){
  }
  if(!run.calls.length||radio?.time>0&&radio.priority>=1)return;
  const next=run.calls[0],[speaker,line]=bank[next];say(line,speaker,2);radio.orderBook=run;radio.flightOrder=next;radio.orderVoiced=AudioDeck.isSpeaking();
+ if(!radio.orderVoiced&&seconds?.[next])radio.time=Math.max(3.1,seconds[next]+.35);
 }
 function academyPatrolVictim(e,s){
  const run=s.academyRun;

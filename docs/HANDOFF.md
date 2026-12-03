@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 2 Wayfarer warrant interception
+
+A surveyed Wayfarer arrival now brings eight warrant pilots and four Lantern cutters into the same physical engagement as Rook and Kade. The trigger ranges are 1 km past the gate, 2 km for the hail and 4 km for Mair’s assistance. Saved flights keep ship positions, damage, casualties, the active flight order and Rook’s course. A lost wing can restart at the inbound gate. The traffic desk remembers which cutters survived. Two stay outside the mine while Kade and the other surviving pilots approach the collar.
+
+A browser flight from the previous Beckford checkpoint took an unmodified Waylark through all eight hunters, reloaded during the hail and again en route to the collar, waited for clearance and docked with all four cutters accounted for. A separate real-time run played the five incoming calls to completion before the first attack. Both gallery images are generated from the running game.
+
+Resume with the **Lantern departure and Directorate raid**. In the original, landing before Kade and landing after her start different launch orders. A player who stays outside for 65 seconds after Kade docks sees her launch again. Trace the orders through the raiders’ defeat and the split at the exit hole. Use the campaign review and the work tracker for the wider parity backlog. [Original mission triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M04/m04.ini#L4499-L4945)
+
 ## December 2 Wayfarer system survey and Lantern Anchor
 
 The inlet, both ports and the six gate and hole positions now use the Magellan system survey. The two trade lanes contain five and six physical rings. Ships can couple in either direction. The western cloud has a two-kilometre visibility limit. Eastwatch’s ice is in clear space. Lantern Anchor’s collar, doors, mine workings, moving ore lift and ice core use the same surfaces for the renderer and collision checks. The discovered station also appears as a working model in the notebook. The chapter’s laboratory, ice flight and two workshop screenshots now come from the Pages build.

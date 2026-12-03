@@ -15147,6 +15147,171 @@
     }
   },
   {
+    "key": "Kade\nThere you are. I kept looking for a third ship in the ring. I knew he was still in the lab.",
+    "line": "There you are. I kept looking for a third ship in the ring. I knew he was still in the lab.",
+    "speaker": "Kade",
+    "text": "There you are. I kept looking for a third ship in the ring. I knew he was still in the lab.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nFour pairs on the scope. Look behind us, Rook. Two of them have already crossed our wake.",
+    "line": "Four pairs on the scope. Look behind us, Rook. Two of them have already crossed our wake.",
+    "speaker": "Kade",
+    "text": "Four pairs on the scope. Look behind us, Rook. Two of them have already crossed our wake.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nRead the bottom of that warrant, Rook. There’s a price for the engines and no price for the crew. Break off.",
+    "line": "Read the bottom of that warrant, Rook. There’s a price for the engines and no price for the crew. Break off.",
+    "speaker": "Kade",
+    "text": "Read the bottom of that warrant, Rook. There’s a price for the engines and no price for the crew. Break off.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Writ Seven\nLeave their cabins alone. I need both drive numbers legible when I file the claim.",
+    "line": "Leave their cabins alone. I need both drive numbers legible when I file the claim.",
+    "speaker": "Writ Seven",
+    "text": "Leave their cabins alone. I need both drive numbers legible when I file the claim.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Writ Seven",
+      "slot": 3665396915,
+      "direction": "A mature man with a clear midrange, patient Australian English, slightly cold and businesslike. Natural conversational pacing."
+    }
+  },
+  {
+    "key": "Writ Seven\nKeep that receipt handy, Bell. I’ll be asking for the names of everyone who flew with you today.",
+    "line": "Keep that receipt handy, Bell. I’ll be asking for the names of everyone who flew with you today.",
+    "speaker": "Writ Seven",
+    "text": "Keep that receipt handy, Vale. I’ll be asking for the names of everyone who flew with you today.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.0999999999999999,
+      "id": "Writ Seven",
+      "slot": 3665396915,
+      "direction": "A mature man with a clear midrange, patient Australian English, slightly cold and businesslike. Natural conversational pacing."
+    }
+  },
+  {
+    "key": "Kade\nYou could have let them take us. Why put your people through that for strangers?",
+    "line": "You could have let them take us. Why put your people through that for strangers?",
+    "speaker": "Kade",
+    "text": "You could have let them take us. Why put your people through that for strangers?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nShe counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.",
+    "line": "She counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.",
+    "speaker": "Mair Bell",
+    "text": "She counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Mair Bell\nSee the cut in the ice below that long shadow? My father sank the first shaft there. The old ore lift still runs. Follow my lights.",
+    "line": "See the cut in the ice below that long shadow? My father sank the first shaft there. The old ore lift still runs. Follow my lights.",
+    "speaker": "Mair Bell",
+    "text": "See the cut in the ice below that long shadow? My father sank the first shaft there. The old ore lift still runs. Follow my lights.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
+    "key": "Kade\nI see her lamp. She’s flashing the number of ships she can see. Mair, does the pilot answer?",
+    "line": "I see her lamp. She’s flashing the number of ships she can see. Mair, does the pilot answer?",
+    "speaker": "Kade",
+    "text": "I see her lamp. She’s flashing the number of ships she can see. Mair, does the pilot answer?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mair Bell\nGive her one flash. That’ll do. Lantern has the count. Your berth is the lower collar, right under the hoist.",
+    "line": "Give her one flash. That’ll do. Lantern has the count. Your berth is the lower collar, right under the hoist.",
+    "speaker": "Mair Bell",
+    "text": "Give her one flash. That’ll do. Lantern has the count. Your berth is the lower collar, right under the hoist.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.06,
+      "pitch": 1.06,
+      "id": "Mair Bell",
+      "slot": 1807786374,
+      "direction": "An older woman with a deep warm Welsh voice, working a busy radio desk. Direct, understated, wry delivery."
+    }
+  },
+  {
     "key": "Kade\nMy shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.",
     "line": "My shoulder belt won’t release. I think I’ve bent the seat. There’s a repair berth at Slate Anchor. Head that way.",
     "speaker": "Kade",

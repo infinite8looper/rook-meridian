@@ -359,6 +359,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 }
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
+ if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
  if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(!e||e.dead){notify('Select a contact first.');return}
@@ -373,6 +374,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
+ if(p.mission?.outlaw?.ice)delete p.mission.outlaw.ice.waiting;
  if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);notify('Manual flight')}
 function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;

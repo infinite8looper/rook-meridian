@@ -277,7 +277,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
   }
   else if(stage.kind==='scan'||stage.kind==='salvage'){flight.pos=objective.pos.slice();interact(objective)}
-  else if(stage.kind==='dock'){flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
+  else if(stage.kind==='dock'){if(stage.refugeRoom==='lantern'&&p.mission.outlaw?.ice){
+   const guide=world.find(e=>e.lanternGuide==='kade');guide.pos=V.add(objective.pos,[0,0,2200]);
+   for(let i=0;i<90&&!p.mission.outlaw.ice.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
+  }flight.pos=V.add(objective.pos,[0,0,fieldRange(objective)-1]);interact(objective);for(let tick=0;tick<120*20&&mode==='flight'&&flight.dockingWait;tick++)updateFlight(1/120);if(mode==='approach')finishApproach()}
   else if(stage.bellFlight){
    for(let i=0;i<100&&step()===stage;i++){
     const s=bellState(),goal=bellObjective();updateRadio(1);
@@ -421,6 +424,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.wayfarer){
    for(let i=0;i<430&&step()===stage;i++){
     const s=outlawState();
+    if(s.ice){
+     const u=s.ice,kade=outlawShip('kade'),gate=laneRoutePort('gate:New York');
+     if(!u.muster)flight.pos=kade.pos.slice();
+     else if(!u.sent)flight.pos=V.add(gate.pos,[1050,0,0]);
+     else if(!u.hail)flight.pos=outlawShip('wing0').pos.slice();
+     else if(u.joined)for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+     if(u.hail){kade.pos=V.add(flight.pos,[50,0,-100]);outlawShip('cutter0').pos=V.add(flight.pos,[360,0,0])}
+     updateRadio(1);updateOutlaw(1);continue;
+    }
     if(s.collector){
      const kade=outlawShip('kade');if(kade&&!flight.auto&&!s.collector.cleared)maneuver('formation',kade);
      for(let t=0;t<10&&step()===stage;t++)updateFlight(.1);
@@ -2754,6 +2766,78 @@ test('Lantern Anchor has a solid ice core, an accessible collar and a moving shu
  const entry=Object.values(p.notebook).find(e=>e.name==='Mactan Base'),meshes=[];
  const viewer=notebookModel(entry,{mesh(key,build){if(build().p.length)meshes.push(key)}});viewer.extra();`);
  for(const check of ["surface&&surface.distance<245","closed","!open","approach","p.port==='Mactan Base'","meshes.includes('lantern-ice-core')&&meshes.includes('lantern-ore-lift')&&meshes.includes('berth-gallery')"])assert.ok(run(check),check);
+});
+
+function wayfarerWarrantPilot(){
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'Magellan',chapter:3,wayfarerSurvey:1});
+ p.mission={source:'story',index:3,step:4,system:p.system,n:0,departureRevision:2};
+ spawnLocal();enterFlight();const gate=laneRoutePort('gate:New York');flight.pos=V.add(gate.pos,[199,0,0]);
+ const s=outlawState(),u=s.ice;updateOutlaw(.1);updateOutlaw(3.01);`);
+ return run;
+}
+test('four surveyed warrant pairs leave their fixes after one kilometre and issue the demand within two kilometres',()=>{
+ const run=wayfarerWarrantPilot();run(`const lead=outlawShip('wing0'),mair=outlawShip('cutter0');
+ const count=outlawGroup().length,spacing=dist(lead.pos,outlawShip('wing1').pos);
+ flight.pos=V.add(gate.pos,[999,0,0]);updateOutlaw(.1);const held=!u.sent&&!u.hail;
+ flight.pos[0]+=2;updateOutlaw(.1);const sent=u.sent&&!u.hail;
+ flight.pos=V.add(lead.pos,[2001,0,0]);updateOutlaw(.1);const outside=!u.hail;
+ flight.pos[0]-=2;updateOutlaw(.1);const hailed=u.hail&&!u.battle&&!isHostile(lead);
+ for(let i=0;i<100&&!u.battle;i++){updateRadio(1);updateOutlaw(1)}
+ const hostile=isHostile(lead);mair.pos=V.add(flight.pos,[4001,0,0]);outlawShip('kade').pos=flight.pos.slice();
+ for(let i=0;i<20;i++){updateRadio(1);updateOutlaw(1)}
+ const far=!u.aidContact;mair.pos[0]-=2;updateOutlaw(.1);`);
+ assert.equal(run('count'),13);assert.ok(run('Math.abs(spacing-Math.hypot(45,14))<.02'));
+ assert.ok(run('held&&sent&&outside&&hailed&&hostile&&far&&u.aidContact'));
+});
+
+test('a Wayfarer pilot can fire early, lose the wing beyond six kilometres and restore the gate checkpoint',()=>{
+ const run=wayfarerWarrantPilot();run(`const origin=u.checkpoint.pos.slice();hurt(outlawShip('wing1'),1,1,'laser',true);
+ const early=u.firstShot&&u.battle;flight.pos=V.add(outlawShip('kade').pos,[6100,0,0]);updateOutlaw(9.9);
+ const grace=mode==='flight';updateOutlaw(.2);const lost=mode==='dead';respawn();
+ const restored=outlawState().ice;`);
+ assert.ok(run("early&&grace&&lost&&mode==='flight'&&!restored.battle&&dist(origin,flight.pos)<1"));
+});
+
+test('Lantern counts all four incoming cutters and remembers a missing pilot through the repair room and relaunch',()=>{
+ const run=wayfarerWarrantPilot();run(`u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ const last=outlawShip('cutter3');hurt(last,1e5,1e5,'laser',false);
+ for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+ for(let i=0;i<80&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
+ const guides=world.filter(e=>e.lanternGuide),port=laneRoutePort('Mactan Base');
+ const kept=guides.length===4&&!guides.some(e=>e.lanternGuide==='cutter3')&&p.lanternMissing.includes('cutter3');
+ p.port=port.name;const mentions=roomDialogue('lantern').includes('lost');
+ p.lanternMissing=[];const full=roomDialogue('lantern').includes('daughterFour');`);
+ assert.ok(run("p.lanternFour&&kept&&mentions&&full"));
+});
+
+test('rebuilding the Wayfarer scene preserves the active course and formation target across changing entity IDs',()=>{
+ const run=wayfarerWarrantPilot();run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ const kade=outlawShip('kade');maneuver('formation',kade);save();startPilot('classic');
+ const wing=getE(flight.auto)===outlawShip('kade')&&flight.autoMode==='formation'&&flight.auto!==kade.id;
+ let state=outlawState();state.ice.hail=state.ice.sent=state.ice.battle=state.engaged=state.ice.joined=true;
+ for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+ for(let i=0;i<90&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
+ const port=laneRoutePort('Mactan Base');maneuver('dock',port);save();startPilot('classic');
+ const course=flight.autoMode==='dock'&&getE(flight.auto)===laneRoutePort('Mactan Base')&&flight.auto!==port.id;`);
+ assert.ok(run('wing'));assert.ok(run('course'));
+});
+
+test('Lantern holds an early docking request through reload and keeps two cutters outside the collar',()=>{
+ const run=wayfarerWarrantPilot();run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ u.hail=u.sent=u.battle=s.engaged=u.joined=true;
+ for(const foe of outlawGroup().filter(e=>e.outlawFoe))hurt(foe,1e5);
+ for(let i=0;i<90&&outlawStage()==='hunters';i++){updateRadio(1);updateOutlaw(1)}
+ const port=laneRoutePort('Mactan Base'),b=berthFrame(port),guide=role=>world.find(e=>e.lanternGuide===role);
+ flight.pos=b.exit.slice();guide('kade').pos=V.add(port.pos,[3001,0,0]);maneuver('dock',port);
+ const queued=u.waiting&&!flight.sequence;save();startPilot('classic');
+ const home=p.mission.outlaw.ice,restored=home.waiting&&dist(guide('kade').pos,port.pos)>3000;
+ updateLanternClearance(.1);const dark=!home.calls.includes('mineLight');
+ guide('kade').pos=V.add(port.pos,[2999,0,0]);for(let i=0;i<80&&!home.berthOpen;i++){updateRadio(1);updateLanternClearance(1)}
+ const released=home.berthOpen&&!home.waiting&&flight.sequence?.port.name===port.name;
+ for(const role of ['cutter0','cutter2']){const e=guide(role);e.pos=b.exit.slice();guideSurveyedLantern(e,port,.1)}
+ const guarding=!guide('cutter0').npcPort&&!guide('cutter2').npcPort;
+ guide('cutter3').pos=b.exit.slice();guideSurveyedLantern(guide('cutter3'),laneRoutePort('Mactan Base'),.1);`);
+ for(const check of ['queued','restored','dark','released','guarding',"guide('cutter3').npcPort?.port===laneRoutePort('Mactan Base').id"])assert.ok(run(check),check);
 });
 
 test('the Beckford hull breaks apart in flight, preserves its log through reload and opens only the survey gate',()=>{

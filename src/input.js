@@ -156,7 +156,8 @@ function tickSoundtrack(dt){
  const airborne=mode==='flight',room=portMusicRoom(),heading=airborne&&flightBroadcastName();
  const cordon=airborne&&p.hearthSurvey&&step()?.escapeFlight&&p.mission.escapeFlight;
  const collector=airborne&&outlawStage()==='siege'&&p.mission.outlaw?.collector;
- const chase=collector&&p.mission.outlaw.pursuit&&!collector.gaveUp||cordon?.chase&&['siege','rescue'].includes(cordon.phase)||cordon?.academyRun&&cordon.phase==='relay'&&!cordon.academyRun.secondRide;
+ const ice=airborne&&outlawStage()==='hunters'&&p.mission.outlaw?.ice;
+ const chase=ice&&ice.hail&&!ice.battle||collector&&p.mission.outlaw.pursuit&&!collector.gaveUp||cordon?.chase&&['siege','rescue'].includes(cordon.phase)||cordon?.academyRun&&cordon.phase==='relay'&&!cordon.academyRun.secondRide;
  const engaged=airborne&&(cordon?.academyRun?.firstRide&&cordon.phase==='academy'||cordon?.pursuit&&['launch','siege','rescue'].includes(cordon.phase)||step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
     (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
  AudioDeck.tick(dt,{mode:airborne?'flight':mode==='station'?'dock':mode==='cine'||mode==='approach'?'cinematic':'menu',

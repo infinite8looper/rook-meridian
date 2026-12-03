@@ -16948,5 +16948,105 @@
     "text": "I see it, Nami. You go through first. I\u2019ll be right behind you.",
     "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
     "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e6b6230c368934521adb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3870696204,
+    "speaker": "Nami Kade",
+    "text": "There you are. I kept looking for a third ship in the ring. I knew he was still in the lab.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2f16550160f893d11251.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 789992705,
+    "speaker": "Nami Kade",
+    "text": "Four pairs on the scope. Look behind us, Rook. Two of them have already crossed our wake.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "38e941f34ec97dafeab3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 954810867,
+    "speaker": "Nami Kade",
+    "text": "Read the bottom of that warrant, Rook. There\u2019s a price for the engines and no price for the crew. Break off.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2da7e7c9bae92e9cefa7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 765978569,
+    "speaker": "Nami Kade",
+    "text": "You could have let them take us. Why put your people through that for strangers?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "366d06a0eed4959c5639.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 913114784,
+    "speaker": "Writ Seven",
+    "text": "Leave their cabins alone. I need both drive numbers legible when I file the claim.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece."
+  },
+  "8f1288dad4f2798e0708.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2400356570,
+    "speaker": "Writ Seven",
+    "text": "Keep that receipt handy, Vale. I\u2019ll be asking for the names of everyone who flew with you today.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece."
+  },
+  "16508a5928cce6c17541.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 374377049,
+    "speaker": "Mair Bell",
+    "text": "She counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "dd94d60e54c499999215.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3717518862,
+    "speaker": "Mair Bell",
+    "text": "See the cut in the ice below that long shadow? My father sank the first shaft there. The old ore lift still runs. Follow my lights.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
+  },
+  "46068f689962d709c5a7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1174835048,
+    "speaker": "Nami Kade",
+    "text": "I see her lamp. She\u2019s flashing the number of ships she can see. Mair, does the pilot answer?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "07293c78cbf96b421b13.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 120142968,
+    "speaker": "Mair Bell",
+    "text": "Give her one flash. That\u2019ll do. Lantern has the count. Your berth is the lower collar, right under the hoist.",
+    "reference_sha256": "e29c43984045eb2438de115eb90dec483111736daf28a44df4bb4f5e2d8598f7",
+    "reference_text": "Writ Seven, you\u2019re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today."
   }
 }

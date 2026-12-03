@@ -24,6 +24,7 @@ export const scenes={
  'academy-rearguard':{kind:'academyFlight'},
  'beckford-inspection':{kind:'beckfordSiege',shot:'opening'},
  'beckford-examination':{kind:'beckfordLab'},
+ 'wayfarer-warrant':{kind:'iceChallenge'},
  'wayfarer-ice':{kind:'lanternWing'},
  'lantern-repair':room(3,'refuge','lantern','bolt'),
  'tobin-reunion':room(3,'refuge','tobin','case'),
