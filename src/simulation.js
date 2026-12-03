@@ -29,7 +29,7 @@ function updateRadio(dt){
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
 }
 function say(line,speaker='Flight control',priority=0){if(!line||(radio?.priority||0)>priority&&radio.time>0)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
-function newPilot(slot){return {slot,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,...(slot==='free'?{greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
+function newPilot(slot){return {slot,verdantSurvey:1,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,...(slot==='free'?{greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
 function save(){if(!p||mode==='dead')return;const arrival=greyhavenApproach();if(arrival)saveIceHelm(arrival);recordPilotInventory();holdPatrolFormation();saveCustodyDeck();rememberCopperRide();saveFoundryFlight();savePatrol();rememberDepotRally();saveAshbyWing();rememberCourierFormation();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();snapshotHunt();rememberWatchReceiver();snapshotCustoms();snapshotCustody();rememberHomebound();saveWitness();saveWitnessDeparture();savePassage();rememberReturnShips();saveDefense();rememberRepairShips();snapshotEscape();snapshotOutlaws();snapshotExpedition();snapshotBell();saveWagerMotion();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank||0};try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
@@ -628,6 +628,7 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  if(step()?.archRoom&&archRoom()){stationPage('concourse');save();return}
  if(step()?.yardRoom&&yardRoom()){stationPage('concourse');save();return}
  if(step()?.krell&&e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg())&&krellArrived(e.pos,e.r+850))finishExpeditionLeg();
+ if(step()?.krellRoom==='refuge'&&p.verdantSurvey&&krellRoom()){showKrellRoom();return}
  if(step()?.krellRoom&&krellRoom()){stationPage('concourse');save();return}
  if(bellRoom()==='mine'){showBellRoom();return}
  if(bellRoom()==='home'){
@@ -769,6 +770,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
   if(e.collectorCruiser)e.health=Math.max(e.health,e.maxHealth*.4);
   if(e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
  }
+ if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
  if(e.icePilot&&(e.outlawRole==='kade'||e.outlawRole==='cutter0'||!e.outlawFoe&&!p.mission?.outlaw?.ice?.joined))e.health=Math.max(e.health,e.maxHealth*.10);
@@ -920,6 +922,7 @@ function updateLocalWorld(dt,playerFrom){
    if(e.trafficContact&&clearTrafficContact(e,dt))continue;
   }
   if(e.lanternMine&&p.mission?.outlaw?.raid&&p.mission.outlaw.engaged)moveLanternBattery(e,dt);
+  if(e.verdantBattery){const enemy=isHostile(e)?flight:npcOpponent(e);if(enemy)updateDefenseBattery(e,enemy,dt);continue}
   if(e.iceBattery!==undefined){moveLanternBattery(e,dt);continue}
   if(e.yardBattery&&e.depotSlot!==undefined){updateDefenseBattery(e,flight,dt);continue}
   if(e.strikeRole){

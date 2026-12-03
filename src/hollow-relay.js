@@ -101,8 +101,7 @@ function holdHollowBerth(e){
  else if(!run.marked)notify('Stay with the convoy for Kade’s course.');
  return true;
 }
-function moveHollowTransport(e,s,dt){
- const run=s.hollowFlight;
+function moveQuillToBerth(e,run,dt){
  if(e.expeditionRole!=='quill'||!run.landing)return false;
  const port=krellPort();
  if(e.npcPort){

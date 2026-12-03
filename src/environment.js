@@ -54,6 +54,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();
  if(p.system==='Cambridge'&&p.scholarsReachSurvey)placeScholarsClouds();
+ if(p.system==='Tau-23'&&p.verdantSurvey)placeVerdantBelt();
  if(p.system==='Tau-29'&&p.hollowSurvey)placeHollowFields();
  if(p.system==='Tau-31'&&p.cedarSurvey)placeCedarIce(hazardZones[0]);
  if(p.system==='Omega-3'&&p.riftSurvey)placeWickCloud();
@@ -104,7 +105,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Chugoku'||p.system==='Honshu')populateYardRocks();
  for(const z of hazardZones){if(z.clearIce)continue;
   if(z.barrier)populateWayfarerIce(z);else if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice'&&p.system==='Cambridge')populateScholarsIce(z);else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
-  for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation')e.good='Diamonds'}
+  for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation'&&!e.verdantStone)e.good='Diamonds'}
  }
 }
 function populateWickIce(zone){

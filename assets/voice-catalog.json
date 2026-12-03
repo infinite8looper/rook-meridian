@@ -25015,10 +25015,107 @@
     }
   },
   {
+    "key": "Shear One\nVerdant Gate is the dark rock below the belt. Look for three little lights around it. Those are people watching us through gunsights.",
+    "line": "Verdant Gate is the dark rock below the belt. Look for three little lights around it. Those are people watching us through gunsights.",
+    "speaker": "Shear One",
+    "text": "Verdant Gate is the dark rock below the belt. Look for three little lights around it. Those are people watching us through gunsights.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nOur transponders are still broadcasting the warrant. Do those people know who we are?",
+    "line": "Our transponders are still broadcasting the warrant. Do those people know who we are?",
+    "speaker": "Kade",
+    "text": "Our transponders are still broadcasting the warrant. Do those people know who we are?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThey know my ship. Stay on this frequency and let me give them the names.",
+    "line": "They know my ship. Stay on this frequency and let me give them the names.",
+    "speaker": "Shear One",
+    "text": "They know my ship. Stay on this frequency and let me give them the names.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nFlight approaching from the east, hold your fire. Shear, I have two freighters behind you. Who are they carrying?",
+    "line": "Flight approaching from the east, hold your fire. Shear, I have two freighters behind you. Who are they carrying?",
+    "speaker": "Lane control",
+    "text": "Flight approaching from the east, hold your fire. Shear, I have two freighters behind you. Who are they carrying?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
     "key": "Shear One\nVerdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
     "line": "Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
     "speaker": "Shear One",
     "text": "Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nThe colonel is on his way down. Your whole flight has landing clearance. Follow the amber strip cut into the rock.",
+    "line": "The colonel is on his way down. Your whole flight has landing clearance. Follow the amber strip cut into the rock.",
+    "speaker": "Lane control",
+    "text": "The colonel is on his way down. Your whole flight has landing clearance. Follow the amber strip cut into the rock.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Shear One\nRowan, take Long Measure in. Mara, stay on his wing until he folds his aerials. I’ll bring the others round.",
+    "line": "Rowan, take Long Measure in. Mara, stay on his wing until he folds his aerials. I’ll bring the others round.",
+    "speaker": "Shear One",
+    "text": "Rowan, take Long Measure in. Mara, stay on his wing until he folds his aerials. I’ll bring the others round.",
     "profile": {
       "names": [
         "Tessa"
@@ -25366,6 +25463,39 @@
     }
   },
   {
+    "key": "Kade\nDid you see Mara put her coat over the radio? First time since Greyhaven she hasn’t had to keep one ear on it.",
+    "line": "Did you see Mara put her coat over the radio? First time since Greyhaven she hasn’t had to keep one ear on it.",
+    "speaker": "Kade",
+    "text": "Did you see Mara put her coat over the radio? First time since Greyhaven she hasn’t had to keep one ear on it.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThat was my bunk before it was a chart room. The heater rattles. I did warn them. Come up on my left for the crossing.",
+    "line": "That was my bunk before it was a chart room. The heater rattles. I did warn them. Come up on my left for the crossing.",
+    "speaker": "Shear One",
+    "text": "That was my bunk before it was a chart room. The heater rattles. I did warn them. Come up on my left for the crossing.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
     "key": "Rowan Quill\nKrell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.",
     "line": "Krell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.",
     "speaker": "Rowan Quill",
@@ -25379,6 +25509,56 @@
       "id": "Rowan Quill",
       "slot": 7,
       "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nTell her I kept the pencil she lent me. She can have it back when she shows me what she found.",
+    "line": "Tell her I kept the pencil she lent me. She can have it back when she shows me what she found.",
+    "speaker": "Kade",
+    "text": "Tell her I kept the pencil she lent me. She can have it back when she shows me what she found.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nThere’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.",
+    "line": "There’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.",
+    "speaker": "Shear One",
+    "text": "There’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.",
+    "line": "Thank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.",
+    "speaker": "Kade",
+    "text": "Thank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

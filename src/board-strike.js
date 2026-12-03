@@ -102,7 +102,7 @@ function visitStrikeCore(e,visit){
   visit('depot-fragment-'+side,Landmarks.brokenDepot(side),pos,V.basis(side*.48*drift,-side*.36*drift,side*.42*drift));
  }
 }
-function hasStrikeGeometry(e){return e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined)}
+function hasStrikeGeometry(e){return e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.verdantBattery)}
 function strikeContact(e,against){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  if(e.depot)return against(Landmarks.freightDepot(),e.pos,basis,e.scale);

@@ -443,6 +443,23 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='verdantFlight'){
+  mission(6,'expedition','refugeRun');p.mission.krellRevision=3;p.port=null;
+  spawnLocal(false,{e:{kind:'hole',portalIndex:1},previous:'Tau-29',axis:[0,0,1]});enterFlight();
+  const run=expeditionState().verdantApproach,port=krellPort(),quill=expeditionShip('quill');
+  let requested=false,reached=false;
+  for(let i=0;i<3600;i++){
+   updateFlight(.05);
+   if(run.marked&&!requested){maneuver('dock',port);requested=true}
+   reached=scene.shot==='belt'?dist(flight.pos,port.pos)<8100:quill.npcPort?.phase==='approach'&&quill.npcPort.age>1.1;
+   if(reached)break;
+  }
+  if(!reached)throw Error('Verdant survey capture missed '+scene.shot);
+  if(scene.shot==='dock'){
+   const b=berthFrame(port);flight.pos=mountToWorld([125,75,215],b.mouth,b.basis,1);
+   pointShip(V.unit(V.sub(V.mix(b.mouth,port.pos,.54),flight.pos)));flight.view='chase';focusId=port.id;
+  }else{flight.view='cockpit';focusId=port.id}
+  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='sundialFlight'){
   mission(6,'expedition','fleetRun');p.mission.krellRevision=3;p.krellWire='brass';p.port='Shinkaku Station';
   spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);

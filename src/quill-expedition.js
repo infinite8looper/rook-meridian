@@ -356,6 +356,8 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='refugeRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.verdantApproach={calls:[],heard:[]};
+  if(leg==='coastRun'&&p.verdantSurvey&&m.krellRevision>=3)m.expeditionState.coastGuide={calls:[],heard:[]};
   if(leg==='fleetRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.fieldDeparture={calls:[],heard:[]};
   if(leg==='relayRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.hollowFlight={calls:[],heard:[]};
   if(leg==='iceRun'&&p.cedarSurvey&&m.krellRevision>=3)m.expeditionState.cedarFlight={calls:[],heard:[]};
@@ -389,11 +391,13 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
- if(s.fieldDeparture)saveFieldHelm(s.fieldDeparture);
- if(s.hollowFlight){
-  const q=expeditionShip('quill');s.hollowFlight.berth=q&&!q.docked?escortPortVisit(q):null;
+ if(s.fieldDeparture||s.coastGuide)saveFieldHelm(s.fieldDeparture||s.coastGuide);
+ if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
+ const approach=s.hollowFlight||s.verdantApproach;
+ if(approach){
+  const q=expeditionShip('quill');approach.berth=q&&!q.docked?escortPortVisit(q):null;
   if(mode==='flight'){
-   const r=s.hollowFlight;r.onApproach=flight.autoMode==='dock'&&getE(flight.auto)===krellPort();
+   const r=approach;r.onApproach=flight.autoMode==='dock'&&getE(flight.auto)===krellPort();
    if(r.waiting||r.onApproach)r.helm={vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
    else delete r.helm;
   }
@@ -409,8 +413,9 @@ function snapshotExpedition(){
 }
 function resumeExpeditionLane(){
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
- if(expeditionLeg()==='relayRun'){
-  const r=p.mission.expeditionState?.hollowFlight;
+ if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
+ if(expeditionLeg()==='relayRun'||expeditionLeg()==='refugeRun'){
+  const state=p.mission.expeditionState,r=state?.hollowFlight||state?.verdantApproach;
   if(r?.onApproach)maneuver('dock',krellPort());
   if(r?.helm)Object.assign(flight,r.helm,{vel:r.helm.vel.slice(),speed:V.len(r.helm.vel)});
  }
@@ -534,6 +539,7 @@ function protectExpeditionHull(){
 function finishExpeditionLeg(){
  const run=p.mission?.expeditionState?.wickAssault;
  if(expeditionLeg()==='breakout'&&run?.calls?.length)p.mission.wickRelayCalls=run.calls.slice();
+ if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
  protectExpeditionHull();
  for(const e of expeditionShips()){
   if(e.expeditionFoe)continue;
@@ -601,6 +607,14 @@ function holdExpedition(e){
  }
  if(step()?.krell){
   if(p.mission.expeditionState?.fieldDeparture&&expeditionState().phase==='open'&&e===krellPortal())return holdFieldPassage(expeditionState(),e);
+  const s=expeditionState();
+  if(s.verdantApproach&&e===krellPort())return holdVerdantBerth(e);
+  if(s.coastGuide&&e===krellPortal()&&s.phase!=='open'){
+   if(!inInteractionRange(e,flight.pos))return false;
+   flight.auto=null;flight.throttle=0;flight.cruise=false;
+   if(!s.coastGuide.waiting){s.coastGuide.waiting=true;notify('Holding at the aperture for Kade’s clearance');save()}
+   return true;
+  }
   if(p.mission.expeditionState?.hollowFlight&&e===krellPort())return holdHollowBerth(e);
   if(p.mission.expeditionState?.cedarFlight&&holdCedarRing(e))return true;
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
@@ -887,7 +901,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='hollowCheckpoint'||key==='fieldCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

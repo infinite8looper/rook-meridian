@@ -39,6 +39,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
  if(e.strikeCore){
   return recordObservation('installation',[system,e.name],e.name,source,{variant:e.variant,result:e.resultText},system);
@@ -67,7 +68,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','carrier','wagerShip','prisonWard','yardGantry','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -90,6 +91,8 @@ function notebookReconcile(){
  }
 }
 function notebookNote(e){
+ if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
+ if(e.verdantBattery)return 'The lookouts can train both guns separately. Shear knew the voice at the eastern station before the operator identified herself.';
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
  if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
@@ -145,11 +148,11 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
- if(e.hollowRelay){
-  const scale=.026,port={...e,kind:'station',pos:[0,0,0],r:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
+ if(e.hollowRelay||e.verdantGate){
+  const scale=e.verdantGate ? .016 : .026,port={...e,kind:'station',pos:[0,0,0],r:e.verdantGate?200:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
   const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};
-  return {mesh:Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
-   visitHollowRelay(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+  return {mesh:e.verdantGate?Landmarks.verdantColony():Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
+   (e.verdantGate?visitVerdantGate:visitHollowRelay)(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
    shutterLeaves(port,b,(mesh,pos,basis,size)=>visitor.mesh('juniper-book-shutter',()=>mesh,pos,size,basis,9));
   }};
  }
@@ -168,7 +171,7 @@ function notebookModel(e,r){
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
- else if(e.type==='installation')mesh=e.iceBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
+ else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
@@ -180,7 +183,7 @@ function notebookModel(e,r){
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.id==='golden-anchor-panels')view.raking=true;
- if(e.iceBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
+ if(e.iceBattery||e.verdantBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
   const craft={pos:view.position,direction:V.basis()};
   const ratio=scale/pilotHullScale;

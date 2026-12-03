@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Verdant Gate
+
+The Cedar release’s 223 media files and game bundle matched the live receipt. The published Frostline film shows the cockpit, the enlarged Hearth, the jump tunnel and the exit. Sundial and Juniper Hollow are on both branches at `3c899a6`. Their [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47224663158) is capturing the current game.
+
+Verdant Gate now has a surveyed basalt belt, armed lookouts, three unfinished relays and inhabited terraces cut into the rock. Surviving escorts and their damage carry through the jump. Chrome flew from 16.9 km out, heard all fourteen incoming and outbound calls, docked behind Quill, met the guard, left the scientists with Krell, and crossed to Azure Coast with Kade. Canvas restored Quill during docking. The two runs chose different questions for Krell and recovered them on reload. All 637 tests passed on the staged Verdant build, including recovery of a saved approach and the full campaign traversal. Two live capture recipes show the belt and gallery. Next compare Azure Coast’s approach past the gas giant and the factory, its orbital ring and Hasumi’s ferry bar. The full remaining list is in [TASKS.md](TASKS.md).
+
 ## December 3 · Sundial fleet
 
 All 635 tests passed against the staged Sundial build. The browser flight reached Drift-23 in both renderers. Rook landed 116 gun hits in WebGL and 122 in Canvas, took incoming damage, and brought both science transports to the hole. Canvas also restored the approach helm from a save. The two gallery recipes captured the live fleet reveal and torpedo chase. In the launch frame, the exhaust joins the nozzle, and the chase camera keeps its last position as the round hits the flagship. The impact transition has a regression test.

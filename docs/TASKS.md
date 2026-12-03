@@ -101,7 +101,9 @@
 - [x] Restore Drift-31’s surveyed arrival, Cedar Hollow’s unanswered hail and the hidden fleet. Compare the original 4.5 km and 3 km proximity triggers, escort breakaway and the flight to the unfinished lane. Verify the two science ships pass the disruption before the gunboats split the convoy.
 - [x] Restore the Drift-29 arrival, the 2 km radio approach and Quill’s physical docking. Check the freighter’s shutter and the pilot’s queue across a reload, and verify both operator choices. See the [recorded flight comparison](CAMPAIGN-REBUILD.md).
 - [x] Fly Juniper Hollow’s post-launch split and the staggered Sundial reveal. Check the 17 km, 3 km and 500 m triggers, the friendly pilots’ rails, physical torpedo impact, both legs of the scientists’ escape, the 5 km and 1 km reunions and the 2 km jump hail.
-- [ ] Review the Drift-23 crossing and Verdant Gate refuge against the original footage. Bring surviving escorts through the jump, recover the approach to the weapon platforms and colony, and verify both the guard encounter and Krell’s hospitality before the Azure Coast journey.
+- [x] Follow the surviving escorts through Drift-23, check the three guard platforms, the 4.5 km landing challenge and Quill’s berth. Meet the guard and Krell, reload either chart-room decision, then hear Quill at 7 km and see Shear turn back at the Azure Coast hole.
+- [ ] Rebuild the Azure Coast flight from the far jump hole, past Kade’s childhood landmarks and through the correct depot relay line to the capital’s orbital ring. Verify the planet arrival, ferry conversation, payment, faction consequences and independent-work interval.
+- [ ] Finish the off-route Drift-23 mining works, cargo depots, discoverable wrecks, patrol paths and the two controlled approaches to its working gate. Compare trade stock and equipment at each port.
 
 ## Required end state — original baseline plus expansion
 

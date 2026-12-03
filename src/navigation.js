@@ -5,7 +5,7 @@ function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
 function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
 function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
- for(let e of world.filter(c=>c.kind==='traffic'&&!c.gateWatch)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ for(let e of world.filter(c=>c.kind==='traffic'&&!c.gateWatch&&!c.structure)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
@@ -132,6 +132,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
    if(outlawStage()==='raid')p.mission.greyhavenArrival={calls:[],heard:[]};
   }
   if(t.e.destination==='Tau-31')p.cedarSurvey=1;
+  if(t.e.destination==='Tau-23')p.verdantSurvey=1;
   if(t.e.destination==='Tau-29')p.hollowSurvey=1;
   if(t.e.destination==='Omega-3')p.riftSurvey=1;
   if(t.e.destination==='Cambridge')p.scholarsReachSurvey=1;
@@ -371,7 +372,9 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 }
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
- if(p.mission?.expeditionState?.hollowFlight?.waiting&&(kind!=='dock'||e!==krellPort()))delete p.mission.expeditionState.hollowFlight.waiting;
+ const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach;
+ if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
+ if(state?.coastGuide?.waiting&&(kind!=='dock'||e!==krellPortal()))delete state.coastGuide.waiting;
  if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.driftBlockade.waiting;
  if(p.mission?.escapeFlight?.academyRun)delete p.mission.escapeFlight.academyRun.pendingDock;
@@ -392,7 +395,8 @@ function maneuver(kind,e=target(),keepCourse=false){
 }
 function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
- if(p.mission?.expeditionState?.hollowFlight)delete p.mission.expeditionState.hollowFlight.waiting;
+ const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide;
+ if(queue)delete queue.waiting;
  if(p.mission?.expeditionState?.cedarFlight)delete p.mission.expeditionState.cedarFlight.waiting;
  if(p.mission?.expeditionState?.driftBlockade?.waiting)delete p.mission.expeditionState.driftBlockade.waiting;
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
@@ -463,7 +467,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
-  }else if(e.yardGantry||e.hollowRelay){
+  }else if(e.yardGantry||e.hollowRelay||e.verdantGate){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));

@@ -415,10 +415,10 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      }
      updateKrellFlight(1);updateRadio(1);continue;
     }
-    if(s.hollowFlight){
-     const port=krellPort(),quill=expeditionShip('quill');
-     if(s.hollowFlight.marked)flight.pos=berthFrame(port).exit.slice();
-     if(s.hollowFlight.landing&&quill){if(!quill.npcPort)quill.pos=berthFrame(port).exit.slice();moveKrellShip(quill,1)}
+    if(s.hollowFlight||s.verdantApproach){
+     const port=krellPort(),quill=expeditionShip('quill'),arrival=s.hollowFlight||s.verdantApproach;
+     if(arrival.marked)flight.pos=berthFrame(port).exit.slice();
+     if(arrival.landing&&quill){if(!quill.npcPort)quill.pos=berthFrame(port).exit.slice();moveKrellShip(quill,1)}
      updateKrellFlight(1);updateRadio(1);continue;
     }
     if(krellLane()){
@@ -6859,10 +6859,10 @@ test('Juniper Hollow queues the pilot behind Quill, resumes the approach and let
  const cancelled=!r.waiting;holdHollowBerth(port);r.heard.push('hollowFirst');updateHollowApproach(s);
  const firstBerthHeld=!!s.hollowCheckpoint&&!r.landing&&!q.npcPort;
  r.heard.push('hollowClear');updateHollowApproach(s);
- q.pos=berthFrame(port).exit.slice();moveHollowTransport(q,s,.05);moveHollowTransport(q,s,.75);
+ q.pos=berthFrame(port).exit.slice();moveQuillToBerth(q,r,.05);moveQuillToBerth(q,r,.75);
  const at=q.pos.slice(),age=q.npcPort.age;save();startPilot('classic');s=expeditionState();r=s.hollowFlight;port=krellPort();q=expeditionShip('quill');
  const restored=q.npcPort.port===port.id&&q.npcPort.age===age&&dist(at,q.pos)<.001&&r.waiting&&!!s.hollowCheckpoint;
- moveHollowTransport(q,s,120);updateNpcPort(q,120);const berth=r.docked&&q.docked&&q.npcPort.phase==='docked'&&p.mission.step===3;
+ moveQuillToBerth(q,r,120);updateNpcPort(q,120);const berth=r.docked&&q.docked&&q.npcPort.phase==='docked'&&p.mission.step===3;
  manualFlight();updateHollowApproach(s);const released=p.mission.step===4&&mode==='flight'&&!flight.sequence&&!s.hollowCheckpoint;
  `);
  for(const key of ['closed','marked','approach','stationHailed','queued','cancelled','firstBerthHeld','restored','berth','released'])assert.ok(run(key),key);
@@ -6929,4 +6929,50 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
  fieldFight(s,.05);const last=r.holeHail&&r.calls.includes('fieldJump')&&!r.jumpCleared;r.heard.push('fieldJump');fieldFight(s,.05);const open=expeditionCrossing(hole)&&!s.fieldCheckpoint&&!transit;
  `);
  for(const key of ['empty','wing','loaded','launched','attached','bare','restore','continuous','struck','free','reserve','bend','retry','hold','cancelled','last','open'])assert.ok(run(key),key);
+});
+
+test('Verdant Gate brings only surviving ships through the aperture, with their hull and shields, and clears the physical colony',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,mission:{source:'story',step:5,index:6,n:0,system:'Tau-29',krellRevision:3}});
+ spawnLocal();enterFlight();let s=expeditionState();s.fieldDeparture.shear=true;s.fieldDeparture.reserve=true;buildFieldShear(s);
+ const hurtBoat=expeditionShip('shear2');hurtBoat.health=287;hurtBoat.shield=31;krellCasualty(expeditionShip('shear1'));
+ const q=expeditionShip('quill');q.health=685;q.shield=17;finishExpeditionLeg();
+ p.system=p.mission.system='Tau-23';spawnLocal(false,{e:{kind:'hole'},previous:'Tau-29',axis:[0,0,1]});enterFlight();
+ s=expeditionState();const r=s.verdantApproach,port=krellPort(),survivors=expeditionShips().filter(e=>e.expeditionRole.startsWith('shear'));
+ const roster=survivors.length===4&&!!expeditionShip('shear4')&&!expeditionShip('shear1')&&expeditionShip('shear2').health===287&&expeditionShip('shear2').shield===31&&expeditionShip('quill').health===685&&expeditionShip('quill').shield===17;
+ const lookouts=world.filter(e=>e.verdantBattery&&e.faction==='Outcasts'),guards=lookouts.length===3&&lookouts.every(e=>isFriendly(e)&&!isHostile(e)&&hasStrikeGeometry(e));
+ const map=world.filter(e=>e.constructionFrame).length===3&&world.filter(e=>e.channelLamp).length===8&&world.filter(e=>e.verdantBattery).length===10&&dist(flight.pos,port.pos)>14500;
+ const veins=['Niobium','Beryllium'].every(g=>world.some(e=>e.verdantStone&&e.good===g))&&hazardZones.filter(z=>z.kind==='minefield').length===3&&environmentAt(port.pos).radiation===0;
+ const chips=Models.rock(11,false,false,true),stone=chips!==Models.rock(11)&&chips===asteroidMesh({model:0,verdantStone:true})&&chips.p.length>Models.rock(11).p.length*3;
+ const b=berthFrame(port),rot=V.basis(port.yaw,port.pitch,port.roll);
+ const bearing=V.unit(V.sub(port.pos,flight.pos));flight.pos=V.sub(port.pos,V.mul(bearing,4502));updateVerdantApproach(s);
+ const quiet=!r.hailed;flight.pos=V.sub(port.pos,V.mul(bearing,4498));updateVerdantApproach(s);
+ const watchHail=r.hailed&&!r.cleared&&r.calls.includes('hail');
+ const outside=holdVerdantBerth(port)===false;flight.pos=b.exit.slice();const wait=holdVerdantBerth(port)&&r.waiting;manualFlight();
+ const cancel=!r.waiting;
+ const mouthClear=!berthBodyContact(port,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,b.exit,V.mul(b.axis,-1),dist(b.exit,b.inside)-.1));
+ const outcrop=berthBodyContact(port,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,mountToWorld([58,0,-300],port.pos,rot,1),rot[2],600));
+ const contact=mouthClear&&!!outcrop;
+ r.heard.push('verdantBearing');updateVerdantApproach(s);const checkpoint=!!s.verdantCheckpoint;
+ hurt(expeditionShip('quill'),1e5);const reset=p.mission.step===6&&expeditionShip('quill').health===685&&!expeditionState().verdantApproach.landing;
+ `);
+ for(const k of ['roster','guards','map','veins','stone','quiet','watchHail','outside','wait','cancel','contact','checkpoint','reset'])assert.ok(run(k),k);
+});
+
+test('the outbound guide waits for the scientists’ call and physically turns home at the Azure Coast hole',()=>{
+ const run=game();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Tau-23',port:null,chapter:6,mission:{source:'story',step:9,index:6,n:0,system:'Tau-23',krellRevision:3}});
+ spawnLocal();enterFlight();const s=expeditionState(),r=s.coastGuide,hole=krellPortal(),guide=expeditionShip('shear0'),port=laneRoutePort('Cali Base');
+ const roster=expeditionShips().length===2&&!expeditionShip('quill')&&krellObjective()===guide;
+ r.heard.push('coastLead');flight.pos=V.add(hole.pos,[0,0,7005]);updateCoastDeparture(s);const quiet=r.course&&!r.called;
+ flight.pos=V.add(hole.pos,[0,0,6999]);updateCoastDeparture(s);const received=r.calls.includes('callBack')&&!r.farewell;
+ r.heard.push('coastAnswer');flight.pos=V.add(hole.pos,[0,0,1001]);updateCoastDeparture(s);const noFarewell=!r.farewell;
+ flight.pos=V.add(hole.pos,[0,0,999]);updateCoastDeparture(s);const addressed=r.farewell&&!r.turning&&r.calls.includes('coastTurn');
+ r.heard.push('coastTurn');updateCoastDeparture(s);guide.pos=hole.pos.slice();const originalGap=dist(guide.pos,port.pos);moveCoastGuide(guide,s,.25);
+ const returns=r.turning&&dist(guide.pos,port.pos)<originalGap&&!expeditionCrossing(hole);
+ flight.pos=hole.pos.slice();const pending=holdExpedition(hole)&&r.waiting;manualFlight();const cancelled=!r.waiting;
+ r.heard.push('coastClear');updateCoastDeparture(s);const clearance=expeditionCrossing(hole);
+ `);
+ for(const k of ['roster','quiet','received','noFarewell','addressed','returns','pending','cancelled','clearance'])assert.ok(run(k),k);
 });

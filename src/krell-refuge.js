@@ -164,7 +164,13 @@ const krellTalk={
  shear:['Shear One','Quill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.'],
  armor:['Kade','Shear’s first salvo opened the armor on that battleship. Watch the cruisers crossing beneath her.'],
  meet:['Shear One','The last contact is down. Come to my survey fix. Your scientists are there and the hole is steady.'],
+ verdantBearing:['Shear One','Verdant Gate is the dark rock below the belt. Look for three little lights around it. Those are people watching us through gunsights.'],
+ verdantKade:['Kade','Our transponders are still broadcasting the warrant. Do those people know who we are?'],
+ verdantCodes:['Shear One','They know my ship. Stay on this frequency and let me give them the names.'],
+ verdantWatch:['Lane control','Flight approaching from the east, hold your fire. Shear, I have two freighters behind you. Who are they carrying?'],
  hail:['Shear One','Verdant Gate, this is Shear One, bringing Rowan Quill and his company. Please tell the colonel we got them here.'],
+ verdantPermit:['Lane control','The colonel is on his way down. Your whole flight has landing clearance. Follow the amber strip cut into the rock.'],
+ verdantBerth:['Shear One','Rowan, take Long Measure in. Mara, stay on his wing until he folds his aerials. I’ll bring the others round.'],
  mask:['Kade','Everyone on that landing crew is wearing a pressure hood, and this meter says the air is fine. Stay together until we know the custom.'],
  halt:['Shear One','You wait at the yellow line. Nobody sees the colonel carrying a sidearm. I’ve known him thirty years. That includes me.'],
  stand:['Elias Rook','Then let him come down to the line. Quill spent his fare getting here. He deserves to hear his own name from somebody.'],
@@ -185,7 +191,12 @@ const krellTalk={
  go:['Elias Rook','I’ll take the request to him. Rowan stays with his instruments, and this time Mara knows where he is.'],
  together:['Kade','Make that two seats on the ferry. I haven’t been down to that coast since my father was alive.'],
  guide:['Shear One','My last job for the day. I’ll show you the tide hole to Azure Coast. Once you see the pilot light you can take it from there.'],
+ coastTable:['Kade','Did you see Mara put her coat over the radio? First time since Greyhaven she hasn’t had to keep one ear on it.'],
+ coastLead:['Shear One','That was my bunk before it was a chart room. The heater rattles. I did warn them. Come up on my left for the crossing.'],
  callBack:['Rowan Quill','Krell reached Hasumi. He’ll meet you in the ferry bar on the planet. Mara has spread both notebooks over our table already.'],
+ coastAnswer:['Kade','Tell her I kept the pencil she lent me. She can have it back when she shows me what she found.'],
+ coastTurn:['Shear One','There’s your pilot light. I’m turning back for Verdant Gate. When you see Hasumi, ask him who still owes him a ferry token.'],
+ coastClear:['Kade','Thank you, Shear. Rook, I have the Azure Coast aperture. You go first. I’m right behind you.'],
  coast:['Kade','When I was small, my father made me read the tide boards from the approach lane. Said I’d want to find my own way home someday.'],
  ticket:['Hasumi','Your father sat in that chair, Captain. He put the ferry ticket under a short table leg so my tea stopped spilling. The leg is still short.'],
  reply:['Kade','He could never sit still when something needed fixing. I’m glad somebody here remembers him.'],
@@ -288,6 +299,7 @@ const krellPortals={greyRun:['gate','Tau-31'],iceRun:['hole','Tau-29'],fleetRun:
 const krellLanes={greyRun:['Leeds → Stokes Mining Station','Stokes Mining Station → gate:Tau-31'],iceRun:['gate:Leeds → Holman Outpost','Holman Outpost → gate:Tau-23'],coastLane:['hole:Tau-23 → Kyushu']};
 const krellFleetFix=[19500,580,22100],krellRally=[26200,260,18500],krellIceRally=[-26000,540,29200];
 function krellSector(){
+ if(p.system==='Tau-23'&&p.verdantSurvey){placeVerdantSurvey();return}
  if(p.system==='Tau-29'&&p.hollowSurvey){placeHollowSurvey();return}
  if(p.system==='Tau-31'&&p.cedarSurvey){placeCedarSurvey();return}
  const layouts={
@@ -403,13 +415,15 @@ function buildKrellFlight(){
    krellWing('outerWing',6,at,1);
   }
   krellShear(V.add(at,[100,-80,-350]));
- }else if(leg==='refugeRun'||leg==='coastRun')krellActor('shear0','Shear One',22,start,[80,50,140],450);
+ }else if(s.verdantApproach)buildVerdantScreen(s,start);
+ else if(leg==='refugeRun'||leg==='coastRun')krellActor('shear0','Shear One',22,start,[80,50,140],450);
  return krellObjective();
 }
 function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(phase==='open')return krellPortal();
  if(s.fieldDeparture&&phase==='start')return fieldObjective(s);
+ if(s.verdantApproach&&!s.verdantApproach.marked||s.coastGuide&&!s.coastGuide.course)return expeditionShip('shear0');
  if(s.hollowFlight&&!s.hollowFlight.marked)return expeditionShip('kade');
  if(leg==='greyRun'){
   if(s.examinerFlight&&(phase==='start'||phase==='challenge'||s.withdraw&&phase==='agents'))return expeditionShip('kade');
@@ -621,6 +635,8 @@ function updateKrellFlight(dt){
  const phase=s.phase,leg=s.leg;
  if(s.fieldDeparture&&phase==='start'){updateFieldDeparture(s);return}
  if(s.fieldDeparture){fieldFight(s,dt);return}
+ if(s.verdantApproach){updateVerdantApproach(s);return}
+ if(s.coastGuide){updateCoastDeparture(s);return}
  if(s.hollowFlight){updateHollowApproach(s);return}
  if(leg==='greyRun'){
   if(s.examinerFlight&&['start','challenge','agents'].includes(phase)){updateExaminerFlight(s);return}
@@ -688,7 +704,8 @@ function shearBroadside(s,dt){
 function moveKrellShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.fieldDeparture&&moveFieldShip(e,s,dt))return true;
- if(s.hollowFlight&&moveHollowTransport(e,s,dt))return true;
+ if(s.coastGuide&&moveCoastGuide(e,s,dt))return true;
+ if((s.hollowFlight||s.verdantApproach)&&moveQuillToBerth(e,s.hollowFlight||s.verdantApproach,dt))return true;
  if(s.cedarFlight&&moveCedarShip(e,s,dt))return true;
  if(s.driftBlockade&&moveDriftShip(e,s,dt))return true;
  if(s.examinerFlight&&moveExaminerFlight(e,s,dt))return true;
@@ -720,6 +737,7 @@ function krellCasualty(e){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
  if(s.fieldCheckpoint){retryExpeditionFlight('fieldCheckpoint');notify(e.name+' lost · Shear flight restored');return true}
+ if(s.verdantCheckpoint){retryExpeditionFlight('verdantCheckpoint');notify(e.name+' lost · Verdant Gate approach restored');return true}
  if(s.hollowCheckpoint){retryExpeditionFlight('hollowCheckpoint');notify(e.name+' lost · Juniper Hollow approach restored');return true}
  if(s.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');notify(e.name+' lost · construction approach restored');return true}
  if(s.driftBlockade&&s.driftCheckpoint){
@@ -759,6 +777,12 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.verdantApproach){
+  const r=s.verdantApproach;
+  if(!r.marked)return ['Form up with Shear One.','Listen for his course through the asteroid belt.'];
+  return [r.cleared?'Land at Verdant Gate.':'Escort the scientists to Verdant Gate.',r.hailed?'Keep the channel clear for the landing watch.':'Stay with the science boats through the three lookouts.'];
+ }
+ if(s.coastGuide)return [s.phase==='open'?'Take the Azure Coast hole.':s.coastGuide.course?'Fly to the Azure Coast hole.':'Join Shear One outside the colony.',s.coastGuide.turning?'Shear is returning to Verdant Gate.':'Kade and Shear are on your wing.'];
  if(s.fieldDeparture&&s.phase==='fleet'&&!s.fieldDeparture.battle)return ['Hold with Kade.',s.fieldDeparture.shear?'Watch Shear’s run on the Sundial.':'Identify the contacts across the clearing.'];
  if(s.fieldDeparture&&s.phase==='open')return [s.fieldDeparture.jumpCleared?'Take the Drift-23 hole.':'Fly to the Drift-23 hole.','Keep the science boats close and listen for Shear’s clearance.'];
  if(s.fieldDeparture&&s.phase==='start'){
