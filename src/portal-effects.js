@@ -2,8 +2,9 @@
 // Field geometry stays in the gate's coordinate frame as the pilot banks or flies past.
 function gateFieldState(e,t){
  const engaged=transit?.e===e,charging=engaged?smoothStep(clamp(transit.age/Math.max(.45,transit.align),0,1)):0;
+ const npcCharge=clamp(((e.chargedUntil||0)-t)/.6,0,1);
  return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
-  kind:e.kind,phase:t+e.id*.731,charge:charging,offline:e.kind==='lane'&&laneOffline(e)};
+  kind:e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
 }
 function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;

@@ -92,6 +92,8 @@ export const scenes={
  'bellwether-pressure-lock':{kind:'approach',port:'Bellwether Mine',progress:.48},
  'bellwether-freight-launch':{kind:'bellBerth',freighter:true},
  'quill-convoy-rendezvous':{kind:'bellConvoy'},
+ 'sundial-clearing':{kind:'sundialFlight',shot:'reveal'},
+ 'shear-torpedo-run':{kind:'sundialFlight',shot:'torpedo'},
  'juniper-hollow-berth':{kind:'hollowBerth'},
  'cedar-fallow-reveal':{kind:'cedarFallow'},
  'silver-crossing-gallery':{kind:'driftGallery'},

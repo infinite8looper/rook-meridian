@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 834597381,
+  "record": {
+    "key": "Shear Three\nI see her. Second round away. I\u2019m pulling up over your tail.",
+    "line": "I see her. Second round away. I\u2019m pulling up over your tail.",
+    "speaker": "Shear Three",
+    "text": "I see her. Second round away. I\u2019m pulling up over your tail.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Shear Three",
+      "slot": 692052319,
+      "direction": "A young man with a light Mancunian accent, low pitch and an unhurried delivery, keeping an eye on his wingmate as he talks."
+    },
+    "audition_seed": 834597381
+  }
+}

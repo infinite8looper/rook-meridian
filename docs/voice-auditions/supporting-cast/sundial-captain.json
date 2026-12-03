@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 603432702,
+  "record": {
+    "key": "Sundial captain\nTransport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "line": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "speaker": "Sundial captain",
+    "text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    },
+    "audition_seed": 603432702
+  }
+}

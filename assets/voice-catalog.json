@@ -24234,6 +24234,706 @@
     }
   },
   {
+    "key": "Kade\nDapple Mare, Sunday Best, I have you both. Rowan, there you are. Did she get an answer?",
+    "line": "Dapple Mare, Sunday Best, I have you both. Rowan, there you are. Did she get an answer?",
+    "speaker": "Kade",
+    "text": "Dapple Mare, Sunday Best, I have you both. Rowan, there you are. Did she get an answer?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nShe held the photograph up to the camera. He tapped the lid twice and sent a position. I used to do that with a spoon when his hearing went.",
+    "line": "She held the photograph up to the camera. He tapped the lid twice and sent a position. I used to do that with a spoon when his hearing went.",
+    "speaker": "Rowan Quill",
+    "text": "She held the photograph up to the camera. He tapped the lid twice and sent a position. I used to do that with a spoon when his hearing went.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nShe read him Mara’s figures. He corrected the last decimal and sent a position. There’s only one man I know who would do both in the same breath.",
+    "line": "She read him Mara’s figures. He corrected the last decimal and sent a position. There’s only one man I know who would do both in the same breath.",
+    "speaker": "Rowan Quill",
+    "text": "She read him Mara’s figures. He corrected the last decimal and sent a position. There’s only one man I know who would do both in the same breath.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nWe can find him from here. Give those boys my regards when you get them home, Tobin.",
+    "line": "We can find him from here. Give those boys my regards when you get them home, Tobin.",
+    "speaker": "Kade",
+    "text": "We can find him from here. Give those boys my regards when you get them home, Tobin.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThere used to be a weather station here. We mapped this edge with paper streamers on the ends of the sample arms.",
+    "line": "There used to be a weather station here. We mapped this edge with paper streamers on the ends of the sample arms.",
+    "speaker": "Rowan Quill",
+    "text": "There used to be a weather station here. We mapped this edge with paper streamers on the ends of the sample arms.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nOne of those streamers was my glove lining. I’d been looking for it all winter.",
+    "line": "One of those streamers was my glove lining. I’d been looking for it all winter.",
+    "speaker": "Mara Senet",
+    "text": "One of those streamers was my glove lining. I’d been looking for it all winter.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nRed wool. It showed up on the camera when the white tape didn’t. I put it back in your locker afterward.",
+    "line": "Red wool. It showed up on the camera when the white tape didn’t. I put it back in your locker afterward.",
+    "speaker": "Rowan Quill",
+    "text": "Red wool. It showed up on the camera when the white tape didn’t. I put it back in your locker afterward.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nNext time we pass a place that sells them, Mara, remind me I owe you a pair.",
+    "line": "Next time we pass a place that sells them, Mara, remind me I owe you a pair.",
+    "speaker": "Rowan Quill",
+    "text": "Next time we pass a place that sells them, Mara, remind me I owe you a pair.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe paper would have been moving here. I’m getting a hard reflection straight ahead and there’s no rock marked on my chart.",
+    "line": "The paper would have been moving here. I’m getting a hard reflection straight ahead and there’s no rock marked on my chart.",
+    "speaker": "Rowan Quill",
+    "text": "The paper would have been moving here. I’m getting a hard reflection straight ahead and there’s no rock marked on my chart.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nHold that bearing. I’ve got the same outline on my return. It’s moving across the stars.",
+    "line": "Hold that bearing. I’ve got the same outline on my return. It’s moving across the stars.",
+    "speaker": "Mara Senet",
+    "text": "Hold that bearing. I’ve got the same outline on my return. It’s moving across the stars.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?",
+    "line": "Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?",
+    "speaker": "Rowan Quill",
+    "text": "Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nEveryone stay on this frequency. Rook, let them ask the first question.",
+    "line": "Everyone stay on this frequency. Rook, let them ask the first question.",
+    "speaker": "Kade",
+    "text": "Everyone stay on this frequency. Rook, let them ask the first question.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sundial captain\nTransport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "line": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "speaker": "Sundial captain",
+    "text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    }
+  },
+  {
+    "key": "Kade\nI have both transport captains on the line. Neither of them called for a doctor.",
+    "line": "I have both transport captains on the line. Neither of them called for a doctor.",
+    "speaker": "Kade",
+    "text": "I have both transport captains on the line. Neither of them called for a doctor.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nTheir launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.",
+    "line": "Their launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.",
+    "speaker": "Elias Rook",
+    "text": "Their launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Shear One\nLong Measure, I have the two soft corners of your photograph. My flight has you in sight.",
+    "line": "Long Measure, I have the two soft corners of your photograph. My flight has you in sight.",
+    "speaker": "Shear One",
+    "text": "Long Measure, I have the two soft corners of your photograph. My flight has you in sight.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nLong Measure, I have a reading in your own hand. Right to left. Do you have room for four more on this frequency?",
+    "line": "Long Measure, I have a reading in your own hand. Right to left. Do you have room for four more on this frequency?",
+    "speaker": "Shear One",
+    "text": "Long Measure, I have a reading in your own hand. Right to left. Do you have room for four more on this frequency?",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThat’s our answer. Mara, leave this channel open. Whatever happens, I want them to hear us.",
+    "line": "That’s our answer. Mara, leave this channel open. Whatever happens, I want them to hear us.",
+    "speaker": "Rowan Quill",
+    "text": "That’s our answer. Mara, leave this channel open. Whatever happens, I want them to hear us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Shear One\nCome in underneath their glare. Hold the bright line along the bottom of the battleship. I’ll count you in.",
+    "line": "Come in underneath their glare. Hold the bright line along the bottom of the battleship. I’ll count you in.",
+    "speaker": "Shear One",
+    "text": "Come in underneath their glare. Hold the bright line along the bottom of the battleship. I’ll count you in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Sundial captain\nPalinode, there are four more contacts behind the port bow. Turn about. Let me know when you can read their transponders.",
+    "line": "Palinode, there are four more contacts behind the port bow. Turn about. Let me know when you can read their transponders.",
+    "speaker": "Sundial captain",
+    "text": "Palinode, there are four more contacts behind the port bow. Turn about. Let me know when you can read their transponders.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    }
+  },
+  {
+    "key": "Sundial captain\nI can see their exhaust with my own eyes. Why have I still got a blank page on the bridge?",
+    "line": "I can see their exhaust with my own eyes. Why have I still got a blank page on the bridge?",
+    "speaker": "Sundial captain",
+    "text": "I can see their exhaust with my own eyes. Why have I still got a blank page on the bridge?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    }
+  },
+  {
+    "key": "Palinode watch\nSundial, the nearest one just dropped his doors. I’m taking our launch across his nose.",
+    "line": "Sundial, the nearest one just dropped his doors. I’m taking our launch across his nose.",
+    "speaker": "Palinode watch",
+    "text": "Sundial, the nearest one just dropped his doors. I’m taking our launch across his nose.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    }
+  },
+  {
+    "key": "Shear One\nKeep her coming. Two, the long plate just above the water tanks. Give me a steady light when you have it.",
+    "line": "Keep her coming. Two, the long plate just above the water tanks. Give me a steady light when you have it.",
+    "speaker": "Shear One",
+    "text": "Keep her coming. Two, the long plate just above the water tanks. Give me a steady light when you have it.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear Two\nSteady light. The round is clear of my rail. Three, watch the boat turning underneath.",
+    "line": "Steady light. The round is clear of my rail. Three, watch the boat turning underneath.",
+    "speaker": "Shear Two",
+    "text": "Steady light. The round is clear of my rail. Three, watch the boat turning underneath.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Shear Two",
+      "slot": 3495688781,
+      "direction": "A woman in her thirties with a light Dublin accent and a warm middle register. Give precise, calm radio bearings in clear, connected speech."
+    }
+  },
+  {
+    "key": "Shear Three\nI see her. Second round away. I’m pulling up over your tail.",
+    "line": "I see her. Second round away. I’m pulling up over your tail.",
+    "speaker": "Shear Three",
+    "text": "I see her. Second round away. I’m pulling up over your tail.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Shear Three",
+      "slot": 692052319,
+      "direction": "A young man with a light Mancunian accent, low pitch and an unhurried delivery, keeping an eye on his wingmate as he talks."
+    }
+  },
+  {
+    "key": "Palinode watch\nThey’ve already fired. Captain, turn your port quarter away from them. You have about two seconds.",
+    "line": "They’ve already fired. Captain, turn your port quarter away from them. You have about two seconds.",
+    "speaker": "Palinode watch",
+    "text": "They’ve already fired. Captain, turn your port quarter away from them. You have about two seconds.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    }
+  },
+  {
+    "key": "Sundial captain\nPort control has gone off the board. Find out how many people were still down there.",
+    "line": "Port control has gone off the board. Find out how many people were still down there.",
+    "speaker": "Sundial captain",
+    "text": "Port control has gone off the board. Find out how many people were still down there.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    }
+  },
+  {
+    "key": "Palinode watch\nThey’ve split the long plate. I can see the frames underneath and there’s gas coming out between them.",
+    "line": "They’ve split the long plate. I can see the frames underneath and there’s gas coming out between them.",
+    "speaker": "Palinode watch",
+    "text": "They’ve split the long plate. I can see the frames underneath and there’s gas coming out between them.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    }
+  },
+  {
+    "key": "Shear One\nKade, take their fighters with us. Long Measure and Dapple Mare, get under the fleet and run for the second fix.",
+    "line": "Kade, take their fighters with us. Long Measure and Dapple Mare, get under the fleet and run for the second fix.",
+    "speaker": "Shear One",
+    "text": "Kade, take their fighters with us. Long Measure and Dapple Mare, get under the fleet and run for the second fix.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Palinode watch\nGuns are local now. We’ll keep the launch clear until the flagship gets her doors shut.",
+    "line": "Guns are local now. We’ll keep the launch clear until the flagship gets her doors shut.",
+    "speaker": "Palinode watch",
+    "text": "Guns are local now. We’ll keep the launch clear until the flagship gets her doors shut.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    }
+  },
+  {
+    "key": "Shear Two\nClear of the flagship. Coming back for the cruiser on your left, One.",
+    "line": "Clear of the flagship. Coming back for the cruiser on your left, One.",
+    "speaker": "Shear Two",
+    "text": "Clear of the flagship. Coming back for the cruiser on your left, One.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Shear Two",
+      "slot": 3495688781,
+      "direction": "A woman in her thirties with a light Dublin accent and a warm middle register. Give precise, calm radio bearings in clear, connected speech."
+    }
+  },
+  {
+    "key": "Shear Three\nI’ll take her high side. Rook, there’s room underneath if you want it.",
+    "line": "I’ll take her high side. Rook, there’s room underneath if you want it.",
+    "speaker": "Shear Three",
+    "text": "I’ll take her high side. Rook, there’s room underneath if you want it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Shear Three",
+      "slot": 692052319,
+      "direction": "A young man with a light Mancunian accent, low pitch and an unhurried delivery, keeping an eye on his wingmate as he talks."
+    }
+  },
+  {
+    "key": "Sundial captain\nEmergency power, all hands. Put the people from the port deck in the first boats. I’ll stay on the bridge.",
+    "line": "Emergency power, all hands. Put the people from the port deck in the first boats. I’ll stay on the bridge.",
+    "speaker": "Sundial captain",
+    "text": "Emergency power, all hands. Put the people from the port deck in the first boats. I’ll stay on the bridge.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 1.02,
+      "id": "Sundial captain",
+      "slot": 633804448,
+      "direction": "A woman of about fifty. Low German-accented English, breath voiced and unhurried. She gives orders quietly to officers standing at her shoulder."
+    }
+  },
+  {
+    "key": "Palinode watch\nBridge to boat crews, we’ve lost the main bus. If you can hear me, carry on to the nearest friendly ship.",
+    "line": "Bridge to boat crews, we’ve lost the main bus. If you can hear me, carry on to the nearest friendly ship.",
+    "speaker": "Palinode watch",
+    "text": "Bridge to boat crews, we’ve lost the main bus. If you can hear me, carry on to the nearest friendly ship.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    }
+  },
+  {
+    "key": "Rowan Quill\nThe last trace on our scope just went dark. We’re at the second fix. All I can hear now is Mara counting the two of us.",
+    "line": "The last trace on our scope just went dark. We’re at the second fix. All I can hear now is Mara counting the two of us.",
+    "speaker": "Rowan Quill",
+    "text": "The last trace on our scope just went dark. We’re at the second fix. All I can hear now is Mara counting the two of us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Kade\nLong Measure is coming up ahead. Shear One, are those lights on her port side another picket?",
+    "line": "Long Measure is coming up ahead. Shear One, are those lights on her port side another picket?",
+    "speaker": "Kade",
+    "text": "Long Measure is coming up ahead. Shear One, are those lights on her port side another picket?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nSunlight off oxygen ice. There are a few pockets that will burn if a hot exhaust goes through them.",
+    "line": "Sunlight off oxygen ice. There are a few pockets that will burn if a hot exhaust goes through them.",
+    "speaker": "Shear One",
+    "text": "Sunlight off oxygen ice. There are a few pockets that will burn if a hot exhaust goes through them.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Shear One\nI lost a wingman there on my first run. Keep your turns wide and follow me to the hole.",
+    "line": "I lost a wingman there on my first run. Keep your turns wide and follow me to the hole.",
+    "speaker": "Shear One",
+    "text": "I lost a wingman there on my first run. Keep your turns wide and follow me to the hole.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nMara and I can both see you now. Rook, tell your friend we owe him more than a photograph.",
+    "line": "Mara and I can both see you now. Rook, tell your friend we owe him more than a photograph.",
+    "speaker": "Rowan Quill",
+    "text": "Mara and I can both see you now. Rook, tell your friend we owe him more than a photograph.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Shear One\nTell him yourself when we’re across. There are spare bunks and hot food on the far side.",
+    "line": "Tell him yourself when we’re across. There are spare bunks and hot food on the far side.",
+    "speaker": "Shear One",
+    "text": "Tell him yourself when we’re across. There are spare bunks and hot food on the far side.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nEveryone still on this channel, check your seals. Rook, stay behind Shear One.",
+    "line": "Everyone still on this channel, check your seals. Rook, stay behind Shear One.",
+    "speaker": "Kade",
+    "text": "Everyone still on this channel, check your seals. Rook, stay behind Shear One.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI’ve got the hole on my board. There’s a bright patch just to the right of it. Does anyone else see that?",
+    "line": "I’ve got the hole on my board. There’s a bright patch just to the right of it. Does anyone else see that?",
+    "speaker": "Rowan Quill",
+    "text": "I’ve got the hole on my board. There’s a bright patch just to the right of it. Does anyone else see that?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Shear One\nYou have the dark side of the mouth, Rook. Take your people through. I’ll be on the same channel when you get across.",
+    "line": "You have the dark side of the mouth, Rook. Take your people through. I’ll be on the same channel when you get across.",
+    "speaker": "Shear One",
+    "text": "You have the dark side of the mouth, Rook. Take your people through. I’ll be on the same channel when you get across.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Shear One",
+      "slot": 3495683687,
+      "direction": "An adult voice with a bright nasal register, brisk clipped English, clear military radio diction and controlled urgency."
+    }
+  },
+  {
     "key": "Bartender\nJuniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.",
     "line": "Juniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.",
     "speaker": "Bartender",

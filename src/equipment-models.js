@@ -182,7 +182,27 @@
     }return normalize(m);
   }
   function bias(i){return i%2?1:-1;}
-  function projectile(item){const m=fresh(),heavy=item?.kind==='torpedo',r=heavy?.18:.11;ztube(m,0,0,-.8,.55,r,r,silver,10);ztube(m,0,0,.55,.95,r,.008,gold,10);ztube(m,0,0,-.86,-.8,r*.8,r*.8,dark,10);for(const size of [[r*4,.035,.4],[.035,r*4,.4]])block(m,[0,0,-.5],size,steel);return normalize(m);}
+  function projectile(item){
+    const m=fresh(),heavy=item?.kind==='torpedo',r=heavy?.19:.12,n=heavy?32:24;
+    const sections=[[-.92,.68],[-.85,.89],[-.72,.96],[-.62,1],[-.15,1],[.27,.98],[.47,.94],[.62,.83],[.74,.66],[.86,.39],[.95,.06]];
+    for(let i=1;i<sections.length;i++){
+      const [a,ra]=sections[i-1],[b,rb]=sections[i];
+      ztube(m,0,0,a,b,ra*r,rb*r,i<3?dark:i<6?'#879196':i<8?'#a99d81':'#515d66',n);
+    }
+    for(const z of [-.69,-.61,-.37,.23,.29,.43])ztube(m,0,0,z,z+.014,r*(z>.3?.96:1.012),r*(z>.3?.96:1.012),z===.23?gold:steel,n);
+    // Four swept stabilisers. Their roots follow the casing and the tips
+    // taper to a narrow edge. The exhaust exits just behind their trailing edge.
+    for(let i=0;i<4;i++){
+      const a=i*TAU/4+Math.PI/4,rad=[Math.cos(a),Math.sin(a),0],side=[-rad[1],rad[0],0];
+      const at=(reach,z,w)=>add(add(mul(rad,reach*r),mul(side,w)),[0,0,z]);
+      const outline=w=>[at(.85,-.78,w),at(2.05,-.85,w*.4),at(1.85,-.58,w*.5),at(.96,-.25,w)];
+      const A=outline(-.015),B=outline(.015),center=avg([...A,...B]);join(m,A,B,steel);cap(m,A,white,0,center);cap(m,B,silver,0,center);
+      const line=at(1.01,-.02,0);frustum(m,line,add(line,[0,0,.17]),.008,.008,gold,6);
+    }
+    ztube(m,0,0,-.97,-.90,r*.74,r*.69,steel,n);
+    ztube(m,0,0,-.975,-.973,r*.55,r*.55,'#e6ab71',n,.76);
+    return normalize(m);
+  }
   function launcherRack(item){const m=fresh(),heavy=item.kind==='torpedo';block(m,[0,-.48,0],[heavy?.9:1.35,.18,2.7],steel);for(const x of (heavy?[0]:[-.32,.32])){block(m,[x,-.34,0],[.1,.1,3],dark);for(const z of [-.9,.9])block(m,[x,-.22,z],[.36,.18,.14],silver);}block(m,[0,-.58,-.5],[.5,.15,.8],dark);return m;}
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}

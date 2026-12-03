@@ -1,0 +1,289 @@
+'use strict';
+
+// The contact fix is intentionally thirteen hundred metres ahead of the
+// flagship. Reaching the fix brings a broadside into view across the clearing.
+const sundialPosition=[-22187,150,-18508],sundialHeading=[-.039383,-.002138,.999208,.005350];
+const sundialGroups=[
+ {at:[-22187,0,-17608],ships:[['cruiser','IDS Palinode','cruiser',2,[0,0,0]],['patrolGun0','Palinode gunboat One','gunboat',9,[100,0,300]],['patrolGun1','Palinode gunboat Two','gunboat',2,[-100,0,300]]]},
+ {at:[-22687,100,-18108],ships:[['portCruiser','IDS Reeve','cruiser',4,[0,0,0]],['outerWing0','Reeve One','fighter',4,[-55,50,188]],['outerWing1','Reeve Two','fighter',4,[55,50,189]],['outerWing2','Reeve Three','fighter',4,[-110,60,225]]]},
+ {at:[-21687,0,-17608],ships:[['outerCruiser','IDS Tern','cruiser',14,[0,0,0]],['outerWing3','Tern One','fighter',14,[-55,50,188]],['outerWing4','Tern Two','fighter',14,[55,50,189]],['outerWing5','Tern Three','fighter',14,[-110,60,225]]]}
+];
+function buildSundialScreen(s){
+ const hull=(role,name,kind,delay,formation,offset)=>{
+  const at=formation.position(offset),saved=s.ships[role],e=kind==='fighter'
+   ?krellActor(role,name,15,at,[0,0,0],145,true,{passSlot:Number(role.slice(-1))})
+   :krellHeavy(role,name,at,kind);
+  if(!e)return;
+  e.sundialScreen=true;e.revealDelay=delay;
+  if(!saved)Object.assign(e,{yaw:formation.yaw,pitch:formation.pitch,cloak:1});
+ };
+ const formation=at=>surveyFormation(at,sundialHeading,(x,y,z)=>[x,y,z]);
+ hull('sundial','IDS Sundial','flag',0,formation(sundialPosition),[0,0,0]);
+ for(const group of sundialGroups){
+  const wing=formation(group.at);
+  for(const [role,name,kind,delay,offset] of group.ships)hull(role,name,kind,delay,wing,offset);
+ }
+}
+function rememberHollowOrbit(){
+ const orbit={};
+ for(const role of ['kade','senet','tobin']){
+  const ship=expeditionShip(role);
+  if(ship)orbit[role]={pos:ship.pos.slice(),yaw:ship.yaw,pitch:ship.pitch,roll:ship.roll};
+ }
+ p.mission.hollowOrbit=orbit;
+}
+function buildFieldParty(s){
+ const orbit=p.mission.hollowOrbit||{},berth=berthFrame(laneRoutePort('Shinkaku Station'));
+ const kade=krellActor('kade','Nami Kade',6,berth.exit,[0,40,85],700);
+ const quill=krellActor('quill','Quill · Long Measure',41,[-20599,100,2989],[0,0,0],950,false,{r:17,scale:4.4,hullIndex:U.ships.findIndex(h=>h.model===41)});
+ const senet=krellActor('senet','Senet · Dapple Mare',10,berth.exit,[65,20,120],850,false,{r:15,scale:4.5});
+ const tobin=krellTobin(berth.exit);
+ for(const craft of [kade,senet,tobin]){
+  if(craft&&!s.ships[craft.expeditionRole]&&orbit[craft.expeditionRole])Object.assign(craft,orbit[craft.expeditionRole]);
+ }
+ if(quill&&!s.ships.quill){quill.yaw=Math.atan2(berth.axis[0],berth.axis[2]);quill.pitch=Math.asin(berth.axis[1])}
+}
+function fieldObjective(s){
+ if(!s.fieldDeparture.course)return expeditionShip('kade');
+ return expeditionMark('Krell’s transmitted coordinates',hollowFleetFix());
+}
+function updateFieldDeparture(s){
+ const r=s.fieldDeparture,report=p.krellWire==='ink'?'fieldReading':'fieldPhoto';
+ queueFlightOrders(r,'sail','fieldCount',report,'bye','fieldGoodbye','farewellCrew');
+ playFlightOrders(r,krellTalk,fieldClipSeconds);
+ if(!r.course&&r.heard.includes(report)){r.course=true;selectExpedition();save()}
+ if(!r.tobinAway&&r.heard.includes('farewellCrew')){
+  r.tobinAway=true;queueFlightOrders(r,'cover');save();
+ }
+ if(!r.tobinAway)return;
+ const range=dist(flight.pos,hollowFleetFix());
+ if(range<=17000&&!r.outer){r.outer=true;queueFlightOrders(r,'fieldPaper','fieldGlove','fieldRed','fieldWarm');save()}
+ if(range<=3000&&!r.near){r.near=true;queueFlightOrders(r,'fieldQuiet','fieldShadow');save()}
+ if(range<=500&&r.heard.includes('fieldShadow')){
+  r.sighted=true;flight.auto=null;flight.cruise=false;flight.throttle=0;flight.charge=0;
+  krellPhase('fleet',hollowFleetFix());
+ }
+}
+function moveFieldTobin(e,s,dt){
+ const r=s.fieldDeparture;
+ if(!r.tobinAway){followWingSlot(e,dt,[-80,30,75]);return true}
+ const gate=expeditionPortal('gate','Tau-31');
+ r.gateAxis??=gateTravelAxis(gate,V.sub(gate.pos,e.pos),e.vel);
+ const d=r.gateAxis;
+ if(!r.gateEntry){
+  const approach=V.sub(gate.pos,V.mul(d,230));
+  if(!steerPatrol(e,approach,455,dt))return true;
+  r.gateEntry=true;save();
+ }
+ gate.chargedUntil=worldClock+.6;
+ if(steerPatrol(e,V.add(gate.pos,V.mul(d,38)),110,dt)){
+  effect3D('jump',gate.pos,38);krellDepartShip(e);save();
+ }
+ return true;
+}
+
+const fieldClipSeconds={
+ fieldMouth:6.72,fieldJump:5.6,
+ bye:5.52,cover:4.32,sail:8.96,farewellCrew:6.24,armor:5.04,
+ meet:6.24,pocket:6.48,fieldCount:5.44,fieldPhoto:9.20,fieldReading:9.04,
+ fieldGoodbye:4.16,fieldPaper:7.28,fieldGlove:4.96,fieldRed:7.28,fieldWarm:5.84,
+ fieldQuiet:8.08,fieldShadow:6.32,fleetWindow:8.32,fleetHold:3.44,fleetBoard:8.16,
+ fleetSick:4.00,fleetLatch:5.84,shearCall:4.72,shearDial:5.68,shearKnow:6.56,
+ shearLow:5.68,fleetTurn:6.24,fleetGlass:5.04,shearPicket:6.88,shearArmed:6.00,
+ shearTwo:6.32,shearThree:4.40,fleetMiss:5.52,fleetVents:4.96,shearBreach:6.16,
+ shearBreak:6.48,fleetRails:6.08,shearFree:5.36,shearHigh:4.72,fleetLost:6.88,
+ fleetPay:6.56,fieldSafe:9.28,fieldClose:4.80,fieldGas:6.16,fieldSlow:5.76,
+ fieldAlive:6.08,fieldOwe:4.96,fieldHold:4.64
+};
+
+function buildFieldShear(s){
+ const r=s.fieldDeparture,wing=surveyFormation([-19790,1000,-20400],[.293520,-.016404,.954519,.049698],(x,y,z)=>[x,y,z]);
+ const offsets=[[0,0,0],[-45,0,14],[45,0,14],[-90,0,26],[90,0,26]];
+ for(let i=0;i<(r.reserve?5:4);i++){
+  const at=wing.position(offsets[i]),role='shear'+i;
+  krellActor(role,i?'Shear '+(i+1):'Shear One',22,at,[0,0,0],450,false,{passSlot:i,shearRail:i<4,gunIndex:U.guns.findIndex(g=>g.name==='Shear Repeater'),yaw:wing.yaw,pitch:wing.pitch});
+ }
+}
+function shearRack(e){return hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true)}
+function fieldSalvo(s,dt){
+ const r=s.fieldDeparture,flag=expeditionShip('sundial');s.salvo??={};
+ if(r.firing&&flag)for(let i=0;i<4;i++){
+  const key='shear'+i,boat=expeditionShip(key);
+  if(!boat||s.salvo[key]||s.age-r.interceptAt<1.4*i||dist(boat.pos,flag.pos)>1600)continue;
+  const basis=V.basis(flag.yaw,flag.pitch,flag.roll),to=mountToWorld([-.79,.18,.88-i*.36],flag.pos,basis,flag.scale);
+  const rack=shearRack(boat),from=rack.pos;
+  if(V.dot(rack.basis[2],V.unit(V.sub(to,from)))<.98)continue;
+  s.salvo[key]={from,to,t:0,bodyScale:.52,duration:Math.max(1.5,dist(from,to)/205)};
+  soundAt('missile',from,{kind:'torpedo'});
+ }
+ advanceExpeditionSalvo(s,dt,'sundial',145,'shear-torpedo');
+ if(r.hitAt==null&&Object.values(s.salvo).some(shot=>shot.hit)){
+  r.hitAt=s.age;queueFlightOrders(r,'shearBreach','shearBreak');save();
+ }
+}
+function fieldFight(s,dt){
+ const r=s.fieldDeparture;
+ if(s.phase==='fleet'){
+  queueFlightOrders(r,'fleetWindow','fleetHold','fleetBoard','fleetSick','fleetLatch');
+  if(!r.shear&&r.heard.includes('fleetLatch')){
+   r.shear=true;r.shearAt=s.age;buildFieldShear(s);
+   queueFlightOrders(r,p.krellWire==='ink'?'shearDial':'shearCall','shearKnow','shearLow','fleetTurn','fleetGlass','shearPicket','shearArmed','shearTwo','shearThree','fleetMiss','fleetVents');save();
+  }
+  if(!r.firing&&r.heard.includes('shearPicket')){r.firing=true;r.interceptAt=s.age;save()}
+  if(r.firing)fieldSalvo(s,dt);
+  if(!r.running&&r.heard.includes('shearBreach')){r.running=true;save()}
+  if(!r.battle&&r.heard.includes('shearBreak')){
+   r.battle=true;r.battleAt=s.age;queueFlightOrders(r,'fleetRails','armor','shearFree','shearHigh');
+   selectExpedition();save();s.fieldCheckpoint=JSON.parse(JSON.stringify(p));save();
+  }
+  if(r.battle){
+   if(!expeditionShip('sundial'))queueFlightOrders(r,'fleetLost');
+   if(!expeditionShip('cruiser'))queueFlightOrders(r,'fleetPay');
+   if(!r.reserve&&['shear1','shear2','shear3'].some(role=>s.lost.includes(role))){r.reserve=true;buildFieldShear(s);save()}
+   if(!expeditionHostiles().length){
+    if(!r.victory){r.victory=true;repairKrellConvoy();queueFlightOrders(r,'fieldSafe','meet');save()}
+    if(r.heard.includes('meet'))krellPhase('rally');
+   }
+  }
+ }else if(s.phase==='rally'){
+  const quill=expeditionShip('quill'),leader=expeditionShip('shear0');
+  if(quill&&leader&&dist(quill.pos,leader.pos)<=5000)queueFlightOrders(r,'fieldClose','fieldGas','fieldSlow');
+  if(quill&&r.heard.includes('fieldSlow')&&dist(quill.pos,flight.pos)<=1000){
+   queueFlightOrders(r,'fieldAlive','fieldOwe','fieldHold');
+  }
+  if(r.heard.includes('fieldHold'))krellPhase('open');
+ }else if(s.phase==='open'){
+  const hole=krellPortal();
+  if(dist(flight.pos,hole.pos)<=2000&&!r.holeHail){r.holeHail=true;repairKrellConvoy();queueFlightOrders(r,'fieldMouth','pocket','fieldJump');save()}
+  if(r.heard.includes('fieldJump')&&!r.jumpCleared){r.jumpCleared=true;delete s.fieldCheckpoint;save()}
+  if(r.waiting&&r.jumpCleared&&krellArrived(hole.pos,hole.r+850)){
+   delete r.waiting;transitStart(hole);save();
+  }
+ }
+ playFlightOrders(r,krellTalk,fieldClipSeconds);
+}
+function fieldBattleTarget(e,s){
+ if(!s.fieldDeparture.battle)return null;
+ const friends=expeditionShips().filter(q=>!q.expeditionFoe&&(q.expeditionRole==='kade'||q.expeditionRole.startsWith('shear')));
+ if(!e.expeditionFoe)return nearest(expeditionHostiles(),e.pos);
+ if(!e.capital&&e.passSlot%3===0)return null;
+ return nearest(friends,e.pos)||null;
+}
+function moveFieldShip(e,s,dt){
+ const r=s.fieldDeparture,role=e.expeditionRole;
+ if(role==='tobin')return moveFieldTobin(e,s,dt);
+ if(e.sundialScreen&&!r.battle){
+  if(s.phase==='fleet')e.cloak=clamp(1-(s.age-e.revealDelay)/1.8,0,1);
+  if(role==='patrolGun0'&&r.firing)steerPatrol(e,[-23004,360,-18283],145,dt);
+  else e.vel=[0,0,0];
+  return true;
+ }
+ if(role==='quill'||role==='senet'){
+  if(!r.running){followWingSlot(e,dt,role==='quill'?[-120,45,-160]:[120,35,-115]);return true}
+  if(s.phase==='open')return false;
+  const first=[-22187,1000,-21364],offset=role==='quill'?[-95,0,60]:[80,45,-85];
+  r.pastFleet??={};
+  if(!r.pastFleet[role]){
+   if(steerPatrol(e,V.add(first,offset),460,dt)){r.pastFleet[role]=true;save()}
+  }else steerPatrol(e,V.add(hollowRallyFix(),offset),470,dt);
+  return true;
+ }
+ if(role.startsWith('shear')&&s.phase==='fleet'&&!r.battle){
+  const flag=expeditionShip('sundial');if(!flag)return true;
+  const side=e.passSlot%2?-1:1,slot=[side*(780+e.passSlot*40),160+e.passSlot*23,-430+e.passSlot*50];
+  const station=V.add(flag.pos,slot);
+  if(s.salvo?.[role]){
+   const away=V.add(station,[side*780,420,280]);steerPatrol(e,away,190,dt);
+  }else if(dist(e.pos,station)>8)steerPatrol(e,station,235,dt);
+  else{
+   const dir=V.unit(V.sub(flag.pos,e.pos)),blend=1-Math.exp(-dt*2.3);
+   e.vel=[0,0,0];e.yaw+=normAngle(Math.atan2(dir[0],dir[2])-e.yaw)*blend;e.pitch+=(Math.asin(dir[1])-e.pitch)*blend;
+  }
+  return true;
+ }
+ if(r.battle&&s.phase==='fleet'&&role!=='tobin'){
+  const foe=fieldBattleTarget(e,s);
+  if(!e.expeditionFoe&&foe&&dist(foe.pos,e.pos)>650){steerPatrol(e,foe.pos,390,dt);return true}
+  if(e.sundialScreen&&e.capital&&foe){updateDefenseBattery(e,foe,dt);return true}
+ }
+ return false;
+}
+
+const fieldCloakBands=new WeakMap();
+function sundialCloakBand(mesh,cut){
+ // Intersect real hull triangles with the advancing plane. Bin occupied arcs
+ // so protruding gun platforms and gaps in the silhouette remain visible.
+ const bounds=contactTree(mesh),depth=bounds.hi[2]-bounds.lo[2],bins=28;
+ const index=clamp(Math.round(40*(cut-bounds.lo[2])/(depth||1)),0,40);
+ let cached=fieldCloakBands.get(mesh);
+ if(!cached){cached=new Map();fieldCloakBands.set(mesh,cached)}
+ if(cached.has(index))return cached.get(index);
+ const z=bounds.lo[2]+depth*index/40,points=Array(bins).fill(null);
+ const cx=(bounds.lo[0]+bounds.hi[0])*.5,cy=(bounds.lo[1]+bounds.hi[1])*.5,xyz=mesh.p;
+ for(let i=0;i<xyz.length;i+=9){
+  for(let edge=0;edge<3;edge++){
+   const a=i+3*edge,b=i+3*((edge+1)%3),da=xyz[a+2]-z,db=xyz[b+2]-z;
+   if((da<0)===(db<0))continue;
+   const t=da/(da-db),x=xyz[a]+t*(xyz[b]-xyz[a]),y=xyz[a+1]+t*(xyz[b+1]-xyz[a+1]);
+   const bin=Math.min(bins-1,Math.floor((Math.atan2(y-cy,x-cx)+Math.PI)*bins/(2*Math.PI)));
+   const old=points[bin],radius=Math.hypot(x-cx,y-cy);
+   if(!old||radius>old.radius)points[bin]={x,y,radius};
+  }
+ }
+ cached.set(index,points);return points;
+}
+function drawSundialCloak(e,r,b,hull,cut){
+ const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*e.cloak);
+ const points=band.map(p=>p&&mountToWorld([p.x,p.y,cut],e.pos,b,e.scale));
+ for(let i=0;i<points.length;i++){
+  const a=points[i],next=points[(i+1)%points.length];if(!a)continue;
+  if(next)r.beam(a,next,i%4?'#bb83ff':'#eee4ff',e.scale*(.007+.011*strength));
+  if(i%4===0)r.glow(a,'#b685ff',e.scale*(.045+.11*strength));
+ }
+}
+function sundialCamera(s,chase){
+ const r=s.fieldDeparture,flag=expeditionShip('sundial');if(!flag)return chase;
+ const axis=V.basis(flag.yaw,flag.pitch,flag.roll);
+ const wake=mountToWorld([-6.5,1.75,3.8],flag.pos,axis,flag.scale),stern=mountToWorld([-5.6,2.25,-2.4],flag.pos,axis,flag.scale);
+ const towards=V.mix(wake,stern,smoothStep(clamp(s.age/24,0,1)));
+ let cut=lookAt(towards,flag.pos,.91);
+ const leader=expeditionShip('shear0');
+ if(r.shear&&leader){
+  const b=V.basis(leader.yaw,leader.pitch,leader.roll),eye=mountToWorld([-42,17,-55],leader.pos,b,1);
+  cut=blendCamera(cut,lookAt(eye,V.add(leader.pos,V.mul(b[2],78)),1),smoothStep(clamp((s.age-r.shearAt)/3.2,0,1)));
+ }
+ const torpedo=s.salvo?.shear0;
+ if(torpedo){
+  const path=V.unit(V.sub(torpedo.to,torpedo.from)),axes=lookAt(torpedo.from,torpedo.to).basis;
+  const round=V.mix(torpedo.from,torpedo.to,clamp(torpedo.t/torpedo.duration,0,1));
+  const eye=mountToWorld([6.5,2.0,-7.5],round,axes,1);
+  cut=blendCamera(cut,lookAt(eye,V.add(round,V.mul(path,3.2)),.92),smoothStep(clamp(torpedo.t/.85,0,1)));
+ }
+ if(r.hitAt!=null){
+  const vent=mountToWorld([-.79,.18,.45],flag.pos,axis,flag.scale);
+  const eye=mountToWorld([-4.1,1.1,2.3],flag.pos,axis,flag.scale);
+  cut=blendCamera(cut,lookAt(eye,vent,.93),smoothStep(clamp((s.age-r.hitAt)/2.4,0,1)));
+ }
+ const enter=smoothStep(clamp(s.age/1.35,0,1)),leave=r.battle?smoothStep(clamp(1-(s.age-r.battleAt)/1.9,0,1)):1;
+ return blendCamera(chase,cut,enter*leave);
+}
+
+function holdFieldPassage(s,hole){
+ if(!inInteractionRange(hole,flight.pos))return false;
+ const r=s.fieldDeparture;
+ if(r.jumpCleared&&krellArrived(hole.pos,hole.r+850))return false;
+ flight.auto=null;flight.throttle=0;flight.cruise=false;
+ if(!r.waiting){r.waiting=true;notify('Holding at the Drift-23 hole for Shear’s flight');save()}
+ return true;
+}
+function saveFieldHelm(r){
+ if(mode!=='flight'||transit)return;
+ const auto=getE(flight.auto);
+ r.helm={role:auto?.expeditionRole,mark:auto?.expeditionMark,portal:auto?.destination,mode:flight.autoMode,vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
+}
+function resumeFieldHelm(r){
+ const h=r.helm;if(!h)return;
+ const e=h.role?expeditionShip(h.role):h.mark?world.find(q=>q.expeditionMark===h.mark):h.portal?krellPortal():null;
+ if(e&&h.mode)maneuver(h.mode,e);
+ Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
+}

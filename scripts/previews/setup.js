@@ -443,6 +443,20 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='sundialFlight'){
+  mission(6,'expedition','fleetRun');p.mission.krellRevision=3;p.krellWire='brass';p.port='Shinkaku Station';
+  spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
+  const state=expeditionState(),run=state.fieldDeparture;
+  let plotted=false,ready=false;
+  for(let i=0;i<6200;i++){
+   updateFlight(.05);
+   if(run.course&&!plotted){maneuver('goto',krellObjective());plotted=true}
+   const shot=state.salvo?.shear0;
+   ready=scene.shot==='reveal'?state.phase==='fleet'&&state.age>=1.05:shot&&shot.t>=shot.duration*.38&&!shot.hit;
+   if(ready)break;
+  }
+  if(!ready)throw Error('Missed live Sundial '+scene.shot);
+  paint=()=>{renderWorld(flightCamera(0),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='hollowBerth'){
   mission(6,'expedition','relayRun');p.mission.krellRevision=3;p.port=null;
   spawnLocal(false,{e:{kind:'hole',portalIndex:1},previous:'Tau-31',axis:[0,0,1]});enterFlight();

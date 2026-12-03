@@ -180,7 +180,7 @@ function drawContact(e,r,camera,t){
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);const sphere=step()?.sphere&&p.system==='Omicron Major',inside=camera.eye[2]>=120;
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  r.spaceDust=p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:null);
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,p.system==='Omega-3'&&p.riftSurvey?riftSun:null,p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  for(const e of world){
@@ -192,10 +192,9 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
-  r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);
-  const burn=smoothStep(clamp((b.age-.055)/.12,0,1)),heavy=b.missileKind==='torpedo',ion=b.missileKind==='disruptor';
-  if(burn){const nozzle=V.sub(b.pos,V.mul(a,.62)),end=V.sub(nozzle,V.mul(a,burn*(heavy?13:ion?8:6)));
-   r.beam(nozzle,end,ion?'#75bcff':heavy?'#f09761':'#ffcb83',(heavy?.83:.43)*burn);r.glow(nozzle,ion?'#c4eeff':'#fff0bd',(heavy?5:3)*burn)}
+  const body=missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
+  r.mesh('flying-missile-'+b.missileKind,()=>body,b.pos,.22,basis);
+  drawRocketPlume(r,b.pos,a,body,.22,b.missileKind,smoothStep(clamp((b.age-.055)/.12,0,1)));
   continue;
  }for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}
  for(const q of debris){

@@ -19748,5 +19748,435 @@
     "text": "Rowan, you kept the last envelope from that station in the back of your atlas. I wondered what it was doing there.",
     "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
     "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "38f13a562ccc1e4759cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 955333206,
+    "speaker": "Nami Kade",
+    "text": "Dapple Mare, Sunday Best, I have you both. Rowan, there you are. Did she get an answer?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "16d6ca8a375f750ebc0a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 383175306,
+    "speaker": "Nami Kade",
+    "text": "We can find him from here. Give those boys my regards when you get them home, Tobin.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "aa2618f62899b8f8363a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2854623478,
+    "speaker": "Rowan Quill",
+    "text": "She held the photograph up to the camera. He tapped the lid twice and sent a position. I used to do that with a spoon when his hearing went.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "4a6bf2b698e4adc7bb2d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1248588470,
+    "speaker": "Rowan Quill",
+    "text": "She read him Mara\u2019s figures. He corrected the last decimal and sent a position. There\u2019s only one man I know who would do both in the same breath.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "bf452fb54ee1aa800057.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3208982453,
+    "speaker": "Rowan Quill",
+    "text": "There used to be a weather station here. We mapped this edge with paper streamers on the ends of the sample arms.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "95dc544c81554ffb45ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2514244684,
+    "speaker": "Rowan Quill",
+    "text": "Red wool. It showed up on the camera when the white tape didn\u2019t. I put it back in your locker afterward.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "49c9eddef1e6b21d4104.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1237970398,
+    "speaker": "Rowan Quill",
+    "text": "Next time we pass a place that sells them, Mara, remind me I owe you a pair.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "bd2b1bddfcd1390af091.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3173719005,
+    "speaker": "Rowan Quill",
+    "text": "The paper would have been moving here. I\u2019m getting a hard reflection straight ahead and there\u2019s no rock marked on my chart.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "a4fecb4f732b45b4831a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2768161615,
+    "speaker": "Mara Senet",
+    "text": "One of those streamers was my glove lining. I\u2019d been looking for it all winter.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "7d877bd2224039315bd7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2106031058,
+    "speaker": "Mara Senet",
+    "text": "Hold that bearing. I\u2019ve got the same outline on my return. It\u2019s moving across the stars.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "e1769d6f864b4d53f716.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3782647151,
+    "speaker": "Sundial captain",
+    "text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "71aec5d7c3df03bbe09c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1907279319,
+    "speaker": "Sundial captain",
+    "text": "Palinode, there are four more contacts behind the port bow. Turn about. Let me know when you can read their transponders.",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "38222b034e3fb0063e4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 941763331,
+    "speaker": "Sundial captain",
+    "text": "I can see their exhaust with my own eyes. Why have I still got a blank page on the bridge?",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "9a1aad1a958e40c8ce2c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2585439514,
+    "speaker": "Sundial captain",
+    "text": "Port control has gone off the board. Find out how many people were still down there.",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "f5f2e762255a927c64c1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4126336866,
+    "speaker": "Sundial captain",
+    "text": "Emergency power, all hands. Put the people from the port deck in the first boats. I\u2019ll stay on the bridge.",
+    "reference_sha256": "03dece90a68a81d01eb256f03fe113cdbfe0f012e7799689ce7f042fbf3cf83e",
+    "reference_text": "Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard."
+  },
+  "9b7a9ce2df611126a232.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2608504034,
+    "speaker": "Palinode watch",
+    "text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose.",
+    "reference_sha256": "2a88a00be71cccc24f93673796cc73eb77efffa1f61c793b435ec51605ad4703",
+    "reference_text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose."
+  },
+  "6c34eb1ccf29b648b853.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1815407388,
+    "speaker": "Palinode watch",
+    "text": "They\u2019ve already fired. Captain, turn your port quarter away from them. You have about two seconds.",
+    "reference_sha256": "2a88a00be71cccc24f93673796cc73eb77efffa1f61c793b435ec51605ad4703",
+    "reference_text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose."
+  },
+  "feb012546f4c2c90c52d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4272951892,
+    "speaker": "Palinode watch",
+    "text": "They\u2019ve split the long plate. I can see the frames underneath and there\u2019s gas coming out between them.",
+    "reference_sha256": "2a88a00be71cccc24f93673796cc73eb77efffa1f61c793b435ec51605ad4703",
+    "reference_text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose."
+  },
+  "b651d6d513a6818206b6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3058816725,
+    "speaker": "Palinode watch",
+    "text": "Guns are local now. We\u2019ll keep the launch clear until the flagship gets her doors shut.",
+    "reference_sha256": "2a88a00be71cccc24f93673796cc73eb77efffa1f61c793b435ec51605ad4703",
+    "reference_text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose."
+  },
+  "834ada6326a80ceeb9af.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2202720867,
+    "speaker": "Palinode watch",
+    "text": "Bridge to boat crews, we\u2019ve lost the main bus. If you can hear me, carry on to the nearest friendly ship.",
+    "reference_sha256": "2a88a00be71cccc24f93673796cc73eb77efffa1f61c793b435ec51605ad4703",
+    "reference_text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose."
+  },
+  "18548134152bac219ae3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 408191284,
+    "speaker": "Shear Two",
+    "text": "Steady light. The round is clear of my rail. Three, watch the boat turning underneath.",
+    "reference_sha256": "99f56b2a62bc0d43e06163ab66e3a6676292616970a5b8aa5d547e8ee9e6e484",
+    "reference_text": "Steady light. The round is clear of my rail. Three, watch the boat turning underneath."
+  },
+  "ae5622c4c99eff0d56aa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2924880580,
+    "speaker": "Shear Two",
+    "text": "Clear of the flagship. Coming back for the cruiser on your left, One.",
+    "reference_sha256": "99f56b2a62bc0d43e06163ab66e3a6676292616970a5b8aa5d547e8ee9e6e484",
+    "reference_text": "Steady light. The round is clear of my rail. Three, watch the boat turning underneath."
+  },
+  "fc2614eb5f0c70038d9b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4230354155,
+    "speaker": "Shear Three",
+    "text": "I see her. Second round away. I\u2019m pulling up over your tail.",
+    "reference_sha256": "56b25208116ab8a0191698281408c19d161da5d94c882bfb435c39a89d3b7294",
+    "reference_text": "I see her. Second round away. I\u2019m pulling up over your tail."
+  },
+  "ca6b722cc7373cbe9470.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3396039212,
+    "speaker": "Shear Three",
+    "text": "I\u2019ll take her high side. Rook, there\u2019s room underneath if you want it.",
+    "reference_sha256": "56b25208116ab8a0191698281408c19d161da5d94c882bfb435c39a89d3b7294",
+    "reference_text": "I see her. Second round away. I\u2019m pulling up over your tail."
+  },
+  "642dec8ef95ced092a58.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1680731278,
+    "speaker": "Rowan Quill",
+    "text": "Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "7c41f41369c3b189e35f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2084697107,
+    "speaker": "Rowan Quill",
+    "text": "That\u2019s our answer. Mara, leave this channel open. Whatever happens, I want them to hear us.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "d8dc316ae081426a4c4a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3638309226,
+    "speaker": "Rowan Quill",
+    "text": "The last trace on our scope just went dark. We\u2019re at the second fix. All I can hear now is Mara counting the two of us.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "71090ad9e923a6323c1c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1896418009,
+    "speaker": "Rowan Quill",
+    "text": "Mara and I can both see you now. Rook, tell your friend we owe him more than a photograph.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "b0e72ac8ffa42ba7c2c7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2967939784,
+    "speaker": "Nami Kade",
+    "text": "Everyone stay on this frequency. Rook, let them ask the first question.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a3764d4e4026b640b5a8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2742439246,
+    "speaker": "Nami Kade",
+    "text": "I have both transport captains on the line. Neither of them called for a doctor.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "6a55bf494f85b53824e8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1784004425,
+    "speaker": "Nami Kade",
+    "text": "Long Measure is coming up ahead. Shear One, are those lights on her port side another picket?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "94cc8d0f4621debb4b38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2496433423,
+    "speaker": "Nami Kade",
+    "text": "Everyone still on this channel, check your seals. Rook, stay behind Shear One.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "86f0b168c1b440afc5db.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2263921000,
+    "speaker": "Elias Rook",
+    "text": "Their launch clamps are still shut, Nami. Whatever they\u2019re about to send us, it isn\u2019t a doctor.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "2e6aeed506728ecb7bfe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 778759893,
+    "speaker": "Shear One",
+    "text": "Long Measure, I have the two soft corners of your photograph. My flight has you in sight.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "5a17a3f0e3cfd293be95.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1511498736,
+    "speaker": "Shear One",
+    "text": "Long Measure, I have a reading in your own hand. Right to left. Do you have room for four more on this frequency?",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "881679ffdf62f1a6e7b3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2283174399,
+    "speaker": "Shear One",
+    "text": "Come in underneath their glare. Hold the bright line along the bottom of the battleship. I\u2019ll count you in.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "d0ff986419bf38fab598.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3506411620,
+    "speaker": "Shear One",
+    "text": "Keep her coming. Two, the long plate just above the water tanks. Give me a steady light when you have it.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "81e1805f16321aafec04.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2179039327,
+    "speaker": "Shear One",
+    "text": "Kade, take their fighters with us. Long Measure and Dapple Mare, get under the fleet and run for the second fix.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "0c6614714369327b37ea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 208016497,
+    "speaker": "Shear One",
+    "text": "Sunlight off oxygen ice. There are a few pockets that will burn if a hot exhaust goes through them.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "a8328ca4dc6bb72b1657.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2821885092,
+    "speaker": "Shear One",
+    "text": "I lost a wingman there on my first run. Keep your turns wide and follow me to the hole.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "85786226e6d79a2790ca.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2239259174,
+    "speaker": "Shear One",
+    "text": "Tell him yourself when we\u2019re across. There are spare bunks and hot food on the far side.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
+  },
+  "8be160b139ee03b2c6ef.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2346803377,
+    "speaker": "Rowan Quill",
+    "text": "I\u2019ve got the hole on my board. There\u2019s a bright patch just to the right of it. Does anyone else see that?",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "c98bef5efe854238462d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3381391198,
+    "speaker": "Shear One",
+    "text": "You have the dark side of the mouth, Rook. Take your people through. I\u2019ll be on the same channel when you get across.",
+    "reference_sha256": "13d9ffcdb60a65545447b202cc493392907f8315f1f0da65fee6d3e8b7f2a281",
+    "reference_text": "Keep your wing close to our guide. The safe route through the gas is narrow."
   }
 }

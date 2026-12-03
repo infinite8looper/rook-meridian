@@ -714,7 +714,13 @@ When the squadron clears the Drift-29 hole, **Juniper Hollow** is 14.5 km away. 
 
 ![Quill asking the operator at Juniper Hollow to send a private message](https://infinite8looper.github.io/rook-meridian/previews/juniper-relay.webp?capture=93bd3e358054c206)
 
-Fly the transports through the methane field. Shear wing makes a torpedo pass on the *Sundial* while the scientists head for cover. You can leave the flight camera with **Return to flight**. At Verdant Gate, a photograph gets Quill past the colonel’s guard. In the chart room, you can ask Krell what happened to the missing surveyors or what he owes the pilots who helped you.
+On departure, Quill’s reply depends on the evidence you gave the operator. Tobin takes Sunday Best back through the Drift-31 gate. Fly 20 km with the scientists to the transmitted coordinates. The *Sundial* appears first. Look along her flanks as three cruisers, two gunboats and six fighters become visible.
+
+| The *Sundial* breaking cloak | Shear’s torpedo run |
+| --- | --- |
+| ![The Sundial’s hull emerging through its violet cloak](https://infinite8looper.github.io/rook-meridian/previews/sundial-clearing.webp) | ![A torpedo leaving Shear flight for the battleship’s port quarter](https://infinite8looper.github.io/rook-meridian/previews/shear-torpedo-run.webp) |
+
+Shear wing answers with the same signal you used at Juniper Hollow. Watch their rails empty on the torpedo run, or use **Return to flight** to stay in your cockpit. When the plate ruptures, Quill and Senet run beneath the fleet. Help Kade and Shear clear the escorts, find the science ships at their second fix, and bring them through the Drift-23 hole. At Verdant Gate, a photograph gets Quill past the colonel’s guard. In the chart room, ask Krell about the missing surveyors or the pilots who helped them.
 
 | Shear flight attacking the *Sundial* | Rook questioning Krell |
 | --- | --- |

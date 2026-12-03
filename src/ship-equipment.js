@@ -175,12 +175,27 @@ function visitPlayerEquipment(craft,r){
  const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
+function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
+ if(burn<=0)return;
+ const heavy=kind==='torpedo',ion=kind==='disruptor';
+ const nozzle=V.add(pos,V.mul(axis,contactTree(mesh).lo[2]*size)),length=burn*size*(heavy?18:13);
+ const core=V.sub(nozzle,V.mul(axis,length*.22)),mid=V.sub(nozzle,V.mul(axis,length*.61)),end=V.sub(nozzle,V.mul(axis,length));
+ r.beam(nozzle,core,ion?'#c6efff':'#ffdc94',size*.28*burn);
+ r.beam(core,mid,ion?'#8bd5ff':'#ffa362',size*.21*burn);
+ r.beam(mid,end,ion?'#6898c7':'#c27558',size*.09*burn);
+ r.glow(nozzle,ion?'#d2f5ff':'#fff2c7',size*(heavy?4:3)*burn);
+}
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}
 function renderNpcEquipment(e,r=renderer){
  if(dist(r.cam.eye,e.pos)>650||e.structure||e.capital)return;
  visitNpcEquipment(e,r);
 }
 function visitNpcEquipment(e,r){
+ if(e.shearRail){
+  const rack=shearRack(e);
+  r.mesh('shear-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.69,rack.basis);
+  if(!p.mission?.expeditionState?.salvo?.[e.expeditionRole])r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),rack.pos,.52,rack.basis);
+ }
  const mounts=npcWeaponMounts(e);
  for(const mount of mounts){const spec=U.guns[mount.index],pose=npcMountPose(e,mount,mounts),age=simTime-(e.mountFired?.[mount.key]??-100);
  r.fitting?.(mount);

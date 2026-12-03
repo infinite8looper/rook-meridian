@@ -221,7 +221,7 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
@@ -231,7 +231,7 @@ class SpaceRenderer{
    float depth=(portalZ-eye.z)/d.z;
    if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
   }
-  if(city<.5)sky=nebulaLight(sky,d);
+  if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
   sky+=spaceDust*(.36+.64*pow(max(0.,1.-abs(d.y)),3.));
   if(city*districtMix>0.){
    // The panorama carries the sphere-scale girders. A mipmapped second atlas
@@ -330,7 +330,7 @@ class SpaceRenderer{
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
- begin(camera,sky,tint,quality=1,portal=null,star=null){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const surfaceSky=sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
@@ -386,6 +386,7 @@ class SpaceRenderer{
     const pts=this.clipFace(ring,ring.map(pt=>this.project(pt).z),.01);
     if(pts.length>=3){c.save();c.beginPath();pts.forEach((pt,i)=>{const v=this.project(pt);if(i)c.lineTo(v.x*w,v.y*h);else c.moveTo(v.x*w,v.y*h)});c.closePath();c.clip();paint(other,cityThrough);c.restore()}
    }
+   if(skyExposure<1){c.save();c.globalAlpha=1-skyExposure;c.fillStyle="#000";c.fillRect(0,0,w,h);c.restore()}
    if(this.spaceDust){c.save();c.globalCompositeOperation='screen';c.globalAlpha=.65;c.fillStyle=this.spaceDust;c.fillRect(0,0,w,h);c.restore()}
    if(this.fog?.density){
     const opacity=1-Math.exp(-this.fog.density*1200);
@@ -411,7 +412,7 @@ class SpaceRenderer{
    this.faces=[];return;
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
-  gl.uniform1f(this.loc(this.sky,'atmospheric'),surfaceSky?1:0);
+  gl.uniform1f(this.loc(this.sky,'atmospheric'),surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);

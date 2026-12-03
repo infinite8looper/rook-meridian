@@ -403,8 +403,18 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.krell){
    // Each simulated relay advances the transports too. Cedar control waits
    // for Sunday Best's actual exit and the following pump-watch exchange.
-   for(let i=0;i<(stage.expedition==='iceRun'?480:180)&&step()===stage;i++){
+   for(let i=0;i<(stage.expedition==='fleetRun'?750:stage.expedition==='iceRun'?480:180)&&step()===stage;i++){
     const s=expeditionState(),goal=krellObjective();if(!goal)throw Error('No objective in '+s.leg+'/'+s.phase);
+    if(s.fieldDeparture){
+     flight.pos=V.add(goal.pos,[0,50,0]);
+     if(s.phase==='fleet'&&s.fieldDeparture.battle)for(const foe of expeditionHostiles().slice())hurt(foe,1e5);
+     for(const craft of expeditionShips().filter(e=>!e.expeditionFoe))moveKrellShip(craft,1);
+     if(s.phase==='open'&&s.fieldDeparture.jumpCleared){
+      for(const role of ['quill','senet'])expeditionShip(role).pos=V.add(flight.pos,[0,50,0]);
+      interact(goal);while(transit)updateTransit(.2);continue;
+     }
+     updateKrellFlight(1);updateRadio(1);continue;
+    }
     if(s.hollowFlight){
      const port=krellPort(),quill=expeditionShip('quill');
      if(s.hollowFlight.marked)flight.pos=berthFrame(port).exit.slice();
@@ -6856,4 +6866,67 @@ test('Juniper Hollow queues the pilot behind Quill, resumes the approach and let
  manualFlight();updateHollowApproach(s);const released=p.mission.step===4&&mode==='flight'&&!flight.sequence&&!s.hollowCheckpoint;
  `);
  for(const key of ['closed','marked','approach','stationHailed','queued','cancelled','firstBerthHeld','restored','berth','released'])assert.ok(run(key),key);
+});
+
+test('the methane departure keeps Tobin at the gate and holds each fleet reveal for its radio and range',()=>{
+ const run=game(true);
+ run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,krellWire:'ink',mission:{source:'story',step:5,index:6,n:0,system:'Tau-29',krellRevision:3}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.fieldDeparture;
+ const hidden=expeditionHostiles().length===12&&expeditionHostiles().every(e=>!sensorVisible(e)&&!isHostile(e));
+ const picket=expeditionShip('patrolGun0'),hp=picket.health;hurt(picket,10000);const safe=picket.health===hp;
+ updateFieldDeparture(s);const signed=r.calls.includes('fieldReading')&&!r.calls.includes('fieldPhoto')&&krellObjective()===expeditionShip('kade');
+ r.heard.push('fieldReading');flight.pos=V.add(hollowFleetFix(),[17001,0,0]);updateFieldDeparture(s);
+ const marked=r.course&&dist(krellObjective().pos,hollowFleetFix())===0&&!r.tobinAway;
+ r.heard.push('farewellCrew');updateFieldDeparture(s);const far=r.tobinAway&&!r.outer;
+ flight.pos=V.add(hollowFleetFix(),[16999,0,0]);updateFieldDeparture(s);const outer=r.outer&&!r.near;
+ const tug=expeditionShip('tobin'),gate=expeditionPortal('gate','Tau-31');for(let i=0;i<1000&&!tug.dead;i++)moveFieldTobin(tug,s,.1);
+ const atGate=tug.dead&&dist(tug.pos,gate.pos)<40&&dist(tug.pos,expeditionPortal('hole','Tau-31').pos)>14000;
+ flight.pos=V.add(hollowFleetFix(),[2999,0,0]);updateFieldDeparture(s);const near=r.near&&!r.sighted;
+ flight.pos=V.add(hollowFleetFix(),[499,0,0]);updateFieldDeparture(s);const waiting=!r.sighted;
+ r.heard.push('fieldShadow');flight.pos=V.add(hollowFleetFix(),[501,0,0]);updateFieldDeparture(s);const rangeHeld=!r.sighted;
+ flight.pos=V.add(hollowFleetFix(),[499,0,0]);updateFieldDeparture(s);const revealed=r.sighted&&s.phase==='fleet';
+ const groups=[];for(const t of [1,3,5,10,15]){
+  s.age=t;for(const foe of expeditionHostiles())moveFieldShip(foe,s,.1);groups.push(expeditionHostiles().filter(sensorVisible).length);
+ }
+ const hull=expeditionShip('sundial'),before=hull.cloak;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;
+ const reload=expeditionShip('sundial').cloak===before&&expeditionHostiles().length===12&&!expeditionShip('tobin')&&!r.battle;
+ const mesh=Landmarks.sundial(),outline=sundialCloakBand(mesh,0);const band=outline.some(Boolean)&&sundialCloakBand(mesh,0)===outline;
+ `);
+ for(const key of ['hidden','safe','signed','marked','far','outer','atGate','near','waiting','rangeHeld','revealed','reload','band'])assert.ok(run(key),key);
+ assert.equal(run('groups.join()'),'1,3,7,8,12');
+});
+
+test('Shear torpedoes use their mounted rails and recover a mid-salvo save before the transports escape',()=>{
+ const run=game(true);
+ run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,mission:{source:'story',step:5,index:6,n:0,system:'Tau-29',krellRevision:3}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.fieldDeparture;r.course=r.tobinAway=r.sighted=true;krellPhase('fleet',hollowFleetFix());s.age=18;
+ const empty=!expeditionShip('shear0');r.heard.push('fleetLatch');fieldFight(s,.05);
+ const wing=expeditionShips().filter(e=>e.shearRail).length===4;let lead=expeditionShip('shear0'),flag=expeditionShip('sundial');
+ for(let i=0;i<500;i++)for(const e of expeditionShips().filter(e=>e.shearRail))moveFieldShip(e,s,.05);
+ const meshes=[];visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const loaded=meshes.includes('rack-missile-torpedo');
+ const rail=shearRack(lead),hull=flag.health; r.heard.push('shearPicket');fieldFight(s,.1);
+ const launched=dist(rail.pos,s.salvo.shear0.from)<.001&&s.salvo.shear0.t>0&&!s.salvo.shear0.hit;
+ const body=missileBody('torpedo'),jet=[],scale=s.salvo.shear0.bodyScale;
+ drawRocketPlume({beam:(a,b)=>jet.push([a,b]),glow:()=>{}},rail.pos,rail.basis[2],body,scale,'torpedo',1);
+ const attached=scale===.52&&dist(jet[0][0],V.add(rail.pos,V.mul(rail.basis[2],contactTree(body).lo[2]*scale)))<.0001&&
+  jet.slice(1).every(([a],i)=>dist(a,jet[i][1])<.0001);
+ meshes.length=0;visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const bare=meshes.includes('shear-torpedo-rail')&&!meshes.includes('rack-missile-torpedo');
+ const elapsed=s.salvo.shear0.t;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ const restore=s.salvo.shear0.t===elapsed&&expeditionShip('shear0').shearRail;
+ const shot=s.salvo.shear0,chase=lookAt([0,0,0],[0,0,1]);shot.t=shot.duration-.001;
+ const beforeImpact=sundialCamera(s,chase);shot.t=shot.duration;shot.hit=true;r.hitAt=s.age;s.age+=.001;
+ const afterImpact=sundialCamera(s,chase),continuous=dist(beforeImpact.eye,afterImpact.eye)<1&&V.dot(beforeImpact.basis[2],afterImpact.basis[2])>.999;
+ shot.hit=false;shot.t=elapsed;delete r.hitAt;
+ s.age+=10;fieldFight(s,10);const struck=s.salvo.shear0.hit&&flag.health<hull&&!r.battle;
+ r.heard.push('shearBreach','shearBreak');fieldFight(s,.05);const free=r.battle&&r.running&&!!s.fieldCheckpoint&&isHostile(flag);
+ hurt(expeditionShip('shear2'),1e5);fieldFight(s,.05);const reserve=r.reserve&&expeditionShip('shear4')&&!expeditionShip('shear2');
+ const q=expeditionShip('quill');q.pos=V.add([-22187,1000,-21364],[-95,0,60]);moveFieldShip(q,s,.1);
+ const bend=r.pastFleet.quill;hurt(q,1e5);s=expeditionState();r=s.fieldDeparture;const retry=r.battle&&!r.reserve&&!!expeditionShip('shear2')&&!r.pastFleet?.quill;
+ r.victory=true;krellPhase('open');const hole=krellPortal();flight.pos=hole.pos.slice();
+ const hold=holdFieldPassage(s,hole)&&r.waiting&&!expeditionCrossing(hole);manualFlight();const cancelled=!r.waiting;
+ fieldFight(s,.05);const last=r.holeHail&&r.calls.includes('fieldJump')&&!r.jumpCleared;r.heard.push('fieldJump');fieldFight(s,.05);const open=expeditionCrossing(hole)&&!s.fieldCheckpoint&&!transit;
+ `);
+ for(const key of ['empty','wing','loaded','launched','attached','bare','restore','continuous','struck','free','reserve','bend','retry','hold','cancelled','last','open'])assert.ok(run(key),key);
 });

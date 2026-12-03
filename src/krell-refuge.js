@@ -116,6 +116,49 @@ const krellTalk={
  ink:['Mara Senet','Tell him the second hand on the stone writes from right to left. He’ll know Rowan let me read it.'],
  ink2:['Bartender','Right to left. Extraordinary what passes for a signature in your line of work. They’ll meet you outside the field.'],
  stir:['Kade','I’ll top off our batteries while the transmitter cools. Let’s use the time she just bought us.'],
+ fieldCount:['Kade','Dapple Mare, Sunday Best, I have you both. Rowan, there you are. Did she get an answer?'],
+ fieldPhoto:['Rowan Quill','She held the photograph up to the camera. He tapped the lid twice and sent a position. I used to do that with a spoon when his hearing went.'],
+ fieldReading:['Rowan Quill','She read him Mara’s figures. He corrected the last decimal and sent a position. There’s only one man I know who would do both in the same breath.'],
+ fieldGoodbye:['Kade','We can find him from here. Give those boys my regards when you get them home, Tobin.'],
+ fieldPaper:['Rowan Quill','There used to be a weather station here. We mapped this edge with paper streamers on the ends of the sample arms.'],
+ fieldGlove:['Mara Senet','One of those streamers was my glove lining. I’d been looking for it all winter.'],
+ fieldRed:['Rowan Quill','Red wool. It showed up on the camera when the white tape didn’t. I put it back in your locker afterward.'],
+ fieldWarm:['Rowan Quill','Next time we pass a place that sells them, Mara, remind me I owe you a pair.'],
+ fieldQuiet:['Rowan Quill','The paper would have been moving here. I’m getting a hard reflection straight ahead and there’s no rock marked on my chart.'],
+ fieldShadow:['Mara Senet','Hold that bearing. I’ve got the same outline on my return. It’s moving across the stars.'],
+ fleetWindow:['Rowan Quill','Mara, there are people in those windows. A man just walked past one. How long have they been sitting here watching us?'],
+ fleetHold:['Kade','Everyone stay on this frequency. Rook, let them ask the first question.'],
+ fleetBoard:['Sundial captain','Transport Long Measure, this is Captain Orel of the Sundial. Stop your engines. My medical officer is coming aboard.'],
+ fleetSick:['Kade','I have both transport captains on the line. Neither of them called for a doctor.'],
+ fleetLatch:['Elias Rook','Their launch clamps are still shut, Nami. Whatever they’re about to send us, it isn’t a doctor.'],
+ shearCall:['Shear One','Long Measure, I have the two soft corners of your photograph. My flight has you in sight.'],
+ shearDial:['Shear One','Long Measure, I have a reading in your own hand. Right to left. Do you have room for four more on this frequency?'],
+ shearKnow:['Rowan Quill','That’s our answer. Mara, leave this channel open. Whatever happens, I want them to hear us.'],
+ shearLow:['Shear One','Come in underneath their glare. Hold the bright line along the bottom of the battleship. I’ll count you in.'],
+ fleetTurn:['Sundial captain','Palinode, there are four more contacts behind the port bow. Turn about. Let me know when you can read their transponders.'],
+ fleetGlass:['Sundial captain','I can see their exhaust with my own eyes. Why have I still got a blank page on the bridge?'],
+ shearPicket:['Palinode watch','Sundial, the nearest one just dropped his doors. I’m taking our launch across his nose.'],
+ shearArmed:['Shear One','Keep her coming. Two, the long plate just above the water tanks. Give me a steady light when you have it.'],
+ shearTwo:['Shear Two','Steady light. The round is clear of my rail. Three, watch the boat turning underneath.'],
+ shearThree:['Shear Three','I see her. Second round away. I’m pulling up over your tail.'],
+ fleetMiss:['Palinode watch','They’ve already fired. Captain, turn your port quarter away from them. You have about two seconds.'],
+ fleetVents:['Sundial captain','Port control has gone off the board. Find out how many people were still down there.'],
+ shearBreach:['Palinode watch','They’ve split the long plate. I can see the frames underneath and there’s gas coming out between them.'],
+ shearBreak:['Shear One','Kade, take their fighters with us. Long Measure and Dapple Mare, get under the fleet and run for the second fix.'],
+ fleetRails:['Palinode watch','Guns are local now. We’ll keep the launch clear until the flagship gets her doors shut.'],
+ shearFree:['Shear Two','Clear of the flagship. Coming back for the cruiser on your left, One.'],
+ shearHigh:['Shear Three','I’ll take her high side. Rook, there’s room underneath if you want it.'],
+ fleetLost:['Sundial captain','Emergency power, all hands. Put the people from the port deck in the first boats. I’ll stay on the bridge.'],
+ fleetPay:['Palinode watch','Bridge to boat crews, we’ve lost the main bus. If you can hear me, carry on to the nearest friendly ship.'],
+ fieldSafe:['Rowan Quill','The last trace on our scope just went dark. We’re at the second fix. All I can hear now is Mara counting the two of us.'],
+ fieldClose:['Kade','Long Measure is coming up ahead. Shear One, are those lights on her port side another picket?'],
+ fieldGas:['Shear One','Sunlight off oxygen ice. There are a few pockets that will burn if a hot exhaust goes through them.'],
+ fieldSlow:['Shear One','I lost a wingman there on my first run. Keep your turns wide and follow me to the hole.'],
+ fieldAlive:['Rowan Quill','Mara and I can both see you now. Rook, tell your friend we owe him more than a photograph.'],
+ fieldOwe:['Shear One','Tell him yourself when we’re across. There are spare bunks and hot food on the far side.'],
+ fieldHold:['Kade','Everyone still on this channel, check your seals. Rook, stay behind Shear One.'],
+ fieldMouth:['Rowan Quill','I’ve got the hole on my board. There’s a bright patch just to the right of it. Does anyone else see that?'],
+ fieldJump:['Shear One','You have the dark side of the mouth, Rook. Take your people through. I’ll be on the same channel when you get across.'],
  sail:['Bartender','Juniper Hollow calling your flight. Your answer came back. Someone answered with two taps on a metal case. That’s his signal.'],
  fleet:['Directorate examiner','There you are. Forward batteries, hold the center. I want the survey ships able to dock when this is over.'],
  shear:['Shear One','Quill, I have your bearings. Take the two civilian ships into the rock. My people will meet Rook on the battleship’s flank.'],
@@ -301,6 +344,12 @@ function krellShear(center){
 }
 function buildKrellFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=krellEntry(),at=s.contact||start;
+ if(s.fieldDeparture){
+  buildFieldParty(s);
+  if(!['rally','open'].includes(phase))buildSundialScreen(s);
+  if(s.fieldDeparture.shear)buildFieldShear(s);
+  return krellObjective();
+ }
  const departure=s.examinerFlight;
  krellActor('kade','Nami Kade',6,departure?[12864,0,35593]:start,departure?[0,0,0]:[74,40,92],700);
  if(!['coastRun','coastLane'].includes(leg)){
@@ -360,6 +409,7 @@ function buildKrellFlight(){
 function krellObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(phase==='open')return krellPortal();
+ if(s.fieldDeparture&&phase==='start')return fieldObjective(s);
  if(s.hollowFlight&&!s.hollowFlight.marked)return expeditionShip('kade');
  if(leg==='greyRun'){
   if(s.examinerFlight&&(phase==='start'||phase==='challenge'||s.withdraw&&phase==='agents'))return expeditionShip('kade');
@@ -569,6 +619,8 @@ const cobaltClipSeconds={cobaltLedger:7.12,cobaltName:3.6,cobaltStamp:7.44,cobal
 function updateKrellFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();
  const phase=s.phase,leg=s.leg;
+ if(s.fieldDeparture&&phase==='start'){updateFieldDeparture(s);return}
+ if(s.fieldDeparture){fieldFight(s,dt);return}
  if(s.hollowFlight){updateHollowApproach(s);return}
  if(leg==='greyRun'){
   if(s.examinerFlight&&['start','challenge','agents'].includes(phase)){updateExaminerFlight(s);return}
@@ -614,10 +666,11 @@ function updateKrellFlight(dt){
 }
 function shearCameraActive(){
  const s=p?.mission?.expeditionState;
- return !!(s?.leg==='fleetRun'&&s.phase==='fleet'&&s.age<9&&!s.manualCamera&&p.mission.system===p.system&&expeditionShip('sundial'));
+ return !!(s?.leg==='fleetRun'&&s.phase==='fleet'&&(s.fieldDeparture?(!s.fieldDeparture.battle||s.age<s.fieldDeparture.battleAt+1.9):s.age<9)&&!s.manualCamera&&p.mission.system===p.system&&expeditionShip('sundial'));
 }
 function shearCamera(chase){
  const s=expeditionState(),flag=expeditionShip('sundial'),t=clamp(s.age/9,0,1);
+ if(s.fieldDeparture)return sundialCamera(s,chase);
  const eye=V.add(flag.pos,[-236+22*t,89+18*t,-92+34*t]),aim=V.add(flag.pos,[35,-6,-38]);
  return blendCamera(chase,lookAt(eye,aim,.93),smoothStep(clamp(s.age/1.8,0,1))*smoothStep(clamp((9-s.age)/1.8,0,1)));
 }
@@ -634,6 +687,7 @@ function shearBroadside(s,dt){
 }
 function moveKrellShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.fieldDeparture&&moveFieldShip(e,s,dt))return true;
  if(s.hollowFlight&&moveHollowTransport(e,s,dt))return true;
  if(s.cedarFlight&&moveCedarShip(e,s,dt))return true;
  if(s.driftBlockade&&moveDriftShip(e,s,dt))return true;
@@ -665,6 +719,7 @@ function krellCasualty(e){
  if(role.startsWith('tug')||role.startsWith('shear')&&role!=='shear0'){
   (m.krellLost??=[]).push(role);krellDepartShip(e);selectExpedition();save();return true;
  }
+ if(s.fieldCheckpoint){retryExpeditionFlight('fieldCheckpoint');notify(e.name+' lost · Shear flight restored');return true}
  if(s.hollowCheckpoint){retryExpeditionFlight('hollowCheckpoint');notify(e.name+' lost · Juniper Hollow approach restored');return true}
  if(s.cedarCheckpoint){retryExpeditionFlight('cedarCheckpoint');notify(e.name+' lost · construction approach restored');return true}
  if(s.driftBlockade&&s.driftCheckpoint){
@@ -704,6 +759,12 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
+ if(s.fieldDeparture&&s.phase==='fleet'&&!s.fieldDeparture.battle)return ['Hold with Kade.',s.fieldDeparture.shear?'Watch Shear’s run on the Sundial.':'Identify the contacts across the clearing.'];
+ if(s.fieldDeparture&&s.phase==='open')return [s.fieldDeparture.jumpCleared?'Take the Drift-23 hole.':'Fly to the Drift-23 hole.','Keep the science boats close and listen for Shear’s clearance.'];
+ if(s.fieldDeparture&&s.phase==='start'){
+  if(!s.fieldDeparture.course)return ['Rendezvous outside Juniper Hollow.','Listen for Quill’s reply from the relay.'];
+  return ['Fly to Krell’s transmitted coordinates.',s.fieldDeparture.near?'Keep Senet’s reflection on the nose.':'Stay with the scientists through the methane field.'];
+ }
  if(s.hollowFlight){
   if(!s.hollowFlight.marked)return ['Stay with Kade.','Listen for the course to Juniper Hollow.'];
   if(s.hollowFlight.landing)return ['Follow Long Measure to Juniper Hollow.','Quill has the first berth. Dock to queue behind him.'];

@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='fleetRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.fieldDeparture={calls:[],heard:[]};
   if(leg==='relayRun'&&p.hollowSurvey&&m.krellRevision>=3)m.expeditionState.hollowFlight={calls:[],heard:[]};
   if(leg==='iceRun'&&p.cedarSurvey&&m.krellRevision>=3)m.expeditionState.cedarFlight={calls:[],heard:[]};
   if(leg==='greyRun'&&p.greyhavenSurvey&&p.greyhavenHorizon&&m.krellRevision>=3)m.expeditionState.examinerFlight={calls:[],heard:[]};
@@ -388,6 +389,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.fieldDeparture)saveFieldHelm(s.fieldDeparture);
  if(s.hollowFlight){
   const q=expeditionShip('quill');s.hollowFlight.berth=q&&!q.docked?escortPortVisit(q):null;
   if(mode==='flight'){
@@ -406,6 +408,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
  if(expeditionLeg()==='relayRun'){
   const r=p.mission.expeditionState?.hollowFlight;
   if(r?.onApproach)maneuver('dock',krellPort());
@@ -549,7 +552,7 @@ function expeditionCrossing(e){
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
  if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal();
  if(step()?.yard)return s.phase==='open'&&e===yardPortal();
- if(step()?.krell)return s.phase==='open'&&e===krellPortal();
+ if(step()?.krell)return s.phase==='open'&&(!s.fieldDeparture||s.fieldDeparture.jumpCleared)&&e===krellPortal();
  return leg==='yards'&&s.route===2&&(!s.departure||s.departure.cleared===2)&&e===expeditionPortal('gate','Omega-3')||
   leg==='breakout'&&s.phase==='hole'&&(!s.wickAssault?.calls||s.wickAssault.open)&&e===expeditionPortal('hole','Cambridge')||
   leg==='defectors'&&s.phase==='hole'&&e===expeditionPortal('hole','Leeds');
@@ -597,6 +600,7 @@ function holdExpedition(e){
   }
  }
  if(step()?.krell){
+  if(p.mission.expeditionState?.fieldDeparture&&expeditionState().phase==='open'&&e===krellPortal())return holdFieldPassage(expeditionState(),e);
   if(p.mission.expeditionState?.hollowFlight&&e===krellPort())return holdHollowBerth(e);
   if(p.mission.expeditionState?.cedarFlight&&holdCedarRing(e))return true;
   const berth=e===krellPort()&&['relayRun','refugeRun'].includes(expeditionLeg());
@@ -668,6 +672,7 @@ function expeditionVictim(e){
   const n=e.passSlot||0;if(expeditionLeg()==='yardConvoy'&&n%3!==0)return yardShip('heron');
   return n%3===1?yardShip('onda'):n%3===2?yardShip('kade'):null;
  }
+ if(step()?.krell&&p.mission.expeditionState?.fieldDeparture)return fieldBattleTarget(e,p.mission.expeditionState);
  if(step()?.krell&&p.mission.expeditionState?.cedarFlight)return cedarVictim(e);
  if(step()?.krell&&p.mission.expeditionState?.driftBlockade)return driftGateVictim(e,p.mission.expeditionState);
  if(step()?.krell&&expeditionState().phase==='challenge')return null;
@@ -801,19 +806,20 @@ function expeditionSalvo(s){
   launches[key]={from:origin,to:impact,t:0,duration:Math.max(2,dist(origin,impact)/135)};
  }
 }
-function advanceExpeditionSalvo(s,dt,role='flag',damage=205){
+function advanceExpeditionSalvo(s,dt,role='flag',damage=205,kind='explosive'){
  const flag=expeditionShip(role);
  for(const shot of Object.values(s.salvo||{})){
   if(shot.hit)continue;shot.t+=dt;
-  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',shot.to,35);hurt(flag,damage,255,'explosive',false)}}
+  if(shot.t>=shot.duration){shot.hit=true;if(flag&&!flag.dead){effect3D('detonation',shot.to,35);if(kind==='shear-torpedo')soundAt('explosion',shot.to,{size:35});hurt(flag,damage,255,kind,false)}}
  }
 }
 function drawExpeditionSalvo(r){
  for(const shot of Object.values(p?.mission?.expeditionState?.salvo||{})){
   if(shot.hit||!expeditionLeg())continue;
   const pos=V.mix(shot.from,shot.to,clamp(shot.t/shot.duration,0,1)),b=lookAt(shot.from,shot.to).basis;
-  r.mesh('expedition-torpedo',()=>missileBody('torpedo'),pos,.9,b);
-  for(let i=0;i<6;i++)r.glow(V.sub(pos,V.mul(b[2],2.5+i*2)),i?'#e9ad69':'#fff3bb',(5-i*.7));
+  const body=missileBody('torpedo'),size=shot.bodyScale||.9;
+  r.mesh('expedition-torpedo',()=>body,pos,size,b);
+  drawRocketPlume(r,pos,b[2],body,size,'torpedo',smoothStep(clamp(shot.t/.14,0,1)));
  }
 }
 function vollCameraActive(){
@@ -840,6 +846,7 @@ function drawPhasingShip(e,r,b){
  if(!hull)hull=e.evacHeavy?Landmarks.choirLaunchVessel():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat():imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
+ if(e.sundialScreen){drawSundialCloak(e,r,b,hull,cut);return}
  r.glow(mountToWorld([0,0,cut],e.pos,b,e.scale),'#a5dafa',e.scale*.7*Math.sin(Math.PI*e.cloak));
 }
 function buildDigInterdictors(state){
@@ -880,7 +887,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='hollowCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='hollowCheckpoint'||key==='fieldCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

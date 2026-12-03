@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Sundial fleet
+
+All 635 tests passed against the staged Sundial build. The browser flight reached Drift-23 in both renderers. Rook landed 116 gun hits in WebGL and 122 in Canvas, took incoming damage, and brought both science transports to the hole. Canvas also restored the approach helm from a save. The two gallery recipes captured the live fleet reveal and torpedo chase. In the launch frame, the exhaust joins the nozzle, and the chase camera keeps its last position as the round hits the flagship. The impact transition has a regression test.
+
+Juniper Hollow is backed up at `a735b0b` on the expansion branch. The next leg now reaches Drift-23. From the receiving gallery, Quill gives the 20.1 km course on his own transmission. Tobin takes the Drift-31 gate. The fleet of twelve appears in separate groups. Four Shear pilots make their torpedo run from physical rails. After the first hit, both science ships fly under the fleet to their second fix. Rook regroups with them and gets the hole clearance over the radio. The prerecords include four new cast voices. The two gameplay capture recipes use the live broadcast camera. The next source and footage comparison is the Verdant Gate arrival.
+
 ## December 3 · Juniper Hollow
 
 All 631 tests passed on the Cedar Hollow checkpoint. The four Greyhaven-to-Cedar sections are on both branches at `880bc4a`. The [Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47217251598) is regenerating the gallery. Verify the deployed receipt, bundle and media before publishing another change to main.

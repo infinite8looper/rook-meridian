@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1726241067,
+  "record": {
+    "key": "Palinode watch\nSundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose.",
+    "line": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose.",
+    "speaker": "Palinode watch",
+    "text": "Sundial, the nearest one just dropped his doors. I\u2019m taking our launch across his nose.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Palinode watch",
+      "slot": 923732735,
+      "direction": "An adult man with a light Austrian accent and a clear middle tenor. A shipboard officer reporting what he can see through binoculars. Keep a natural pace and clipped endings."
+    },
+    "audition_seed": 1726241067
+  }
+}
