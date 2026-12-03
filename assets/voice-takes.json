@@ -17418,5 +17418,185 @@
     "text": "I\u2019m back on your wing. See that narrow light down in the cut? Somebody on the ground is still there.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "cd2b44551868d6463117.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3442164821,
+    "speaker": "Nell Ives",
+    "text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "reference_sha256": "78807e666a392ac0a77dbf2672ed9e9e182890821d2826d7a2f606d902808f10",
+    "reference_text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went."
+  },
+  "b52d489bc2a4c7be2c30.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3039643803,
+    "speaker": "Nell Ives",
+    "text": "Yes, Doctor. Sam\u2019s on the hoist. I\u2019ll go back for the last pair on the lamps.",
+    "reference_sha256": "78807e666a392ac0a77dbf2672ed9e9e182890821d2826d7a2f606d902808f10",
+    "reference_text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went."
+  },
+  "b11d47c7ff0370677af5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2971486151,
+    "speaker": "Nell Ives",
+    "text": "Two panels in the orange rack, Doctor. Your freighter\u2019s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.",
+    "reference_sha256": "78807e666a392ac0a77dbf2672ed9e9e182890821d2826d7a2f606d902808f10",
+    "reference_text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went."
+  },
+  "2ade05eb2ee3a11f73cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 719193579,
+    "speaker": "Nell Ives",
+    "text": "Six from the trench, two from the lamp run. Eight out of eight. I\u2019ve got the last one by the sleeve.",
+    "reference_sha256": "78807e666a392ac0a77dbf2672ed9e9e182890821d2826d7a2f606d902808f10",
+    "reference_text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went."
+  },
+  "5edbbef98db0c8684fb8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1591459577,
+    "speaker": "Mara Senet",
+    "text": "Put your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "8900f04c09d699327826.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2298540108,
+    "speaker": "Mara Senet",
+    "text": "You come here with a stolen find and tell me to leave with you. How do I know you didn\u2019t set fire to Rowan\u2019s rooms?",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "c2c3a0643bebb1db9c6c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3267600484,
+    "speaker": "Mara Senet",
+    "text": "Nell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "f8090101fbb70cf30b68.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4161339649,
+    "speaker": "Mara Senet",
+    "text": "My father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I\u2019m coming.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "5586fa9601c7b7f82b05.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1434909334,
+    "speaker": "Mara Senet",
+    "text": "Close up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "677c31b34d97215b9478.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1736192435,
+    "speaker": "Nami Kade",
+    "text": "I signed for some pretty strange equipment in the service. If we\u2019d had that, I wouldn\u2019t have lost a patrol at Beckford.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e4fc646855763ddbadfc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3841746024,
+    "speaker": "Nami Kade",
+    "text": "Stay close. There\u2019s nobody at the landing desk, and they\u2019ve left the kettle on. I can see a work light farther down.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "b8505cd13e269b14d508.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3092274385,
+    "speaker": "Nami Kade",
+    "text": "Listen. Somebody\u2019s tapping at the back of the cut. Come on, Elias. Let\u2019s find her.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "cd38b56eb54ee17b63b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3443045742,
+    "speaker": "Nami Kade",
+    "text": "There was a woman on my watch who kept a photograph of her son in her locker. They\u2019ve stripped the locker. Nobody at the office remembers her name. I remember his.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5e9929142e903ea09172.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1587095828,
+    "speaker": "Elias Rook",
+    "text": "I kept watching the place where the first ship came through. For a second I could see the stars through its wings.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "9dfb81ab901b8a79c264.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2650505643,
+    "speaker": "Elias Rook",
+    "text": "Gear down. This cut looked a lot wider from up there. I can see a row of hooks inside. Somebody\u2019s been moving loads through here.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "8a259c41cd6a06040d77.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2317720641,
+    "speaker": "Elias Rook",
+    "text": "My mother had a lamp with a switch like that. Used to leave it burning on the step when she went to work nights.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "33cefa4f66923a8faaf6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 869202511,
+    "speaker": "Elias Rook",
+    "text": "There\u2019s another cut inside it. Shallower. Somebody went back over the part the first hand missed.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "166e4f6685f19a8606f8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 376328038,
+    "speaker": "Elias Rook",
+    "text": "Both pins are home. I can feel them through the sill. The panels are riding with me, Mara.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

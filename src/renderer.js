@@ -103,6 +103,23 @@ class SpaceRenderer{
        base=mix(base,vec3(.57,.49,.38),cloud*.31);
        result=base*(.22+.89*max(0.,nd))+haze*rim*.46+vec3(.88,.53,.22)*lit*(1.-smoothstep(-.46,.22,nd))*(1.-cloud*.65);
      }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));}
+   else if(mode==13){
+    float grazing=step(.1,tint.r-tint.b);
+    vec3 lamp=normalize(mix(vec3(.10,1.,.65),vec3(-.95,.05,.46),grazing));
+    vec3 grain=detail(loc*.72,nn);
+    float edge=max(0.,dot(nn,lamp));
+    result=col*(.77+edge*.75)*(hasTex>0.?(.81+.5*grain):vec3(1.));
+    result+=grazing*max(0.,col.r-col.b)*.18*vec3(1.,.84,.62);
+   }
+   else if(mode==12){
+    // Large bedding planes cross several metres. Fine fractures keep their own scale.
+    vec3 p=loc+vec3(.14*sin(loc.z*.32),.11*sin(loc.x*.72+loc.z*.51),0.);
+    vec3 grain=detail(p*1.34,nn),bedding=detail(p*.32+vec3(.37,.09,.62),nn);
+    vec3 stone=mix(grain,bedding,.41);
+    float sky=.52+.22*nn.y+.40*max(dot(nn,normalize(vec3(-.79,.38,-.48))),0.);
+    vec3 surface=mix(col*.72,mix(stone,col,.19),hasTex)*sky;
+    result=mix(surface,vec3(.70,.49,.37),.63*(1.-exp(-.0015*length(fromEye))));
+   }
    else if(mode==2){result=tint;}
    else if(mode==11){
     // Diffuse fabric and skin under the receiving deck work lights.
@@ -174,10 +191,11 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float portalRadius,portalZ,districtMix,cityHere,cityThrough;uniform vec3 spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric;uniform vec3 spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
+  if(atmospheric>.5){gl_FragColor=vec4(sky,1.);return;}
   float city=cityHere;
   if(portalRadius>0.&&abs(d.z)>.000001){
    float depth=(portalZ-eye.z)/d.z;
@@ -268,10 +286,10 @@ class SpaceRenderer{
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null){this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];let gl=this.gl,tex=this.tex(sky);
-  const other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
+  const surfaceSky=sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
   const districtMix=district?Art.opacity(districtPath):0;
-  const filamentPath='art/nebula-filaments.webp',filaments=(!cityHere||portal)&&this.tex(filamentPath);
+  const filamentPath='art/nebula-filaments.webp',filaments=!surfaceSky&&(!cityHere||portal)&&this.tex(filamentPath);
   const filamentMix=filaments?Art.opacity(filamentPath):0;
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
@@ -321,6 +339,7 @@ class SpaceRenderer{
    this.faces=[];return;
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
+  gl.uniform1f(this.loc(this.sky,'atmospheric'),surfaceSky?1:0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);
   gl.uniform1i(this.loc(this.sky,'interstellarMap'),4);gl.uniform1f(this.loc(this.sky,'interstellarMix'),filamentMix);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,district||this.white);gl.uniform1i(this.loc(this.sky,'districtMap'),2);
@@ -423,7 +442,8 @@ class SpaceRenderer{
   // world-space arrays for every vertex and reject back faces before projection.
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
   const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
-  const light=basis.map((axis,i)=>V.dot(axis,[-.52,.69,-.49])/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
+  const lamp=o.mode===13?(o.color==='#ffffff'?[.1,.83,.54]:[-.90,.05,.44]):[-.52,.69,-.49];
+  const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
   const visibility=fog?Math.exp(-this.fog.density*.65*V.len(relative)):1;
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;

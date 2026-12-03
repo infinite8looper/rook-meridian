@@ -281,6 +281,14 @@ async function preparePreview(scene){
    }
    paint=()=>{};
   }
+ }else if(scene.kind==='goldenGround'){
+  mission(4,'quillRoom','dig');p.riftSurvey=1;p.mission.universityOffer=true;spawnLocal();
+  beginGoldenVisit();const visit=p.mission.goldenVisit;
+  Object.assign(visit,{room:scene.room,travel:scene.travel||0,shotTime:7,rakingLight:scene.cue==='panelCut'});
+  p.mission.quillLine=goldenLines().indexOf(scene.cue);
+  if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
+  showGoldenScene();
+  paint=()=>{if(scene.cue==='panelCut')viewerFrame(0);else if(!goldenBackdrop(visit.room,scene.cue))renderGoldenCanyon(visit)};
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={

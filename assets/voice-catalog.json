@@ -17127,6 +17127,318 @@
     }
   },
   {
+    "key": "Elias Rook\nI kept watching the place where the first ship came through. For a second I could see the stars through its wings.",
+    "line": "I kept watching the place where the first ship came through. For a second I could see the stars through its wings.",
+    "speaker": "Elias Rook",
+    "text": "I kept watching the place where the first ship came through. For a second I could see the stars through its wings.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nI signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
+    "line": "I signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
+    "speaker": "Kade",
+    "text": "I signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nGear down. This cut looked a lot wider from up there. I can see a row of hooks inside. Somebody’s been moving loads through here.",
+    "line": "Gear down. This cut looked a lot wider from up there. I can see a row of hooks inside. Somebody’s been moving loads through here.",
+    "speaker": "Elias Rook",
+    "text": "Gear down. This cut looked a lot wider from up there. I can see a row of hooks inside. Somebody’s been moving loads through here.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nStay close. There’s nobody at the landing desk, and they’ve left the kettle on. I can see a work light farther down.",
+    "line": "Stay close. There’s nobody at the landing desk, and they’ve left the kettle on. I can see a work light farther down.",
+    "speaker": "Kade",
+    "text": "Stay close. There’s nobody at the landing desk, and they’ve left the kettle on. I can see a work light farther down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nMy mother had a lamp with a switch like that. Used to leave it burning on the step when she went to work nights.",
+    "line": "My mother had a lamp with a switch like that. Used to leave it burning on the step when she went to work nights.",
+    "speaker": "Elias Rook",
+    "text": "My mother had a lamp with a switch like that. Used to leave it burning on the step when she went to work nights.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nListen. Somebody’s tapping at the back of the cut. Come on, Elias. Let’s find her.",
+    "line": "Listen. Somebody’s tapping at the back of the cut. Come on, Elias. Let’s find her.",
+    "speaker": "Kade",
+    "text": "Listen. Somebody’s tapping at the back of the cut. Come on, Elias. Let’s find her.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Mara Senet\nPut your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?",
+    "line": "Put your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?",
+    "speaker": "Mara Senet",
+    "text": "Put your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere’s another cut inside it. Shallower. Somebody went back over the part the first hand missed.",
+    "line": "There’s another cut inside it. Shallower. Somebody went back over the part the first hand missed.",
+    "speaker": "Elias Rook",
+    "text": "There’s another cut inside it. Shallower. Somebody went back over the part the first hand missed.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nYou come here with a stolen find and tell me to leave with you. How do I know you didn’t set fire to Rowan’s rooms?",
+    "line": "You come here with a stolen find and tell me to leave with you. How do I know you didn’t set fire to Rowan’s rooms?",
+    "speaker": "Mara Senet",
+    "text": "You come here with a stolen find and tell me to leave with you. How do I know you didn’t set fire to Rowan’s rooms?",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Kade\nThere was a woman on my watch who kept a photograph of her son in her locker. They’ve stripped the locker. Nobody at the office remembers her name. I remember his.",
+    "line": "There was a woman on my watch who kept a photograph of her son in her locker. They’ve stripped the locker. Nobody at the office remembers her name. I remember his.",
+    "speaker": "Kade",
+    "text": "There was a woman on my watch who kept a photograph of her son in her locker. They’ve stripped the locker. Nobody at the office remembers her name. I remember his.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nell Ives\nDoctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "line": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "speaker": "Nell Ives",
+    "text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Nell Ives",
+      "slot": 872599460,
+      "direction": "A woman in her thirties, a warm middle register with a low Yorkshire lilt. A field technician in a loud excavation, speaking clearly and personally to her supervisor. Quiet urgency, no shouting."
+    }
+  },
+  {
+    "key": "Mara Senet\nNell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.",
+    "line": "Nell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.",
+    "speaker": "Mara Senet",
+    "text": "Nell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Nell Ives\nYes, Doctor. Sam’s on the hoist. I’ll go back for the last pair on the lamps.",
+    "line": "Yes, Doctor. Sam’s on the hoist. I’ll go back for the last pair on the lamps.",
+    "speaker": "Nell Ives",
+    "text": "Yes, Doctor. Sam’s on the hoist. I’ll go back for the last pair on the lamps.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Nell Ives",
+      "slot": 872599460,
+      "direction": "A woman in her thirties, a warm middle register with a low Yorkshire lilt. A field technician in a loud excavation, speaking clearly and personally to her supervisor. Quiet urgency, no shouting."
+    }
+  },
+  {
+    "key": "Mara Senet\nMy father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I’m coming.",
+    "line": "My father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I’m coming.",
+    "speaker": "Mara Senet",
+    "text": "My father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I’m coming.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Nell Ives\nTwo panels in the orange rack, Doctor. Your freighter’s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.",
+    "line": "Two panels in the orange rack, Doctor. Your freighter’s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.",
+    "speaker": "Nell Ives",
+    "text": "Two panels in the orange rack, Doctor. Your freighter’s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Nell Ives",
+      "slot": 872599460,
+      "direction": "A woman in her thirties, a warm middle register with a low Yorkshire lilt. A field technician in a loud excavation, speaking clearly and personally to her supervisor. Quiet urgency, no shouting."
+    }
+  },
+  {
+    "key": "Elias Rook\nBoth pins are home. I can feel them through the sill. The panels are riding with me, Mara.",
+    "line": "Both pins are home. I can feel them through the sill. The panels are riding with me, Mara.",
+    "speaker": "Elias Rook",
+    "text": "Both pins are home. I can feel them through the sill. The panels are riding with me, Mara.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Nell Ives\nSix from the trench, two from the lamp run. Eight out of eight. I’ve got the last one by the sleeve.",
+    "line": "Six from the trench, two from the lamp run. Eight out of eight. I’ve got the last one by the sleeve.",
+    "speaker": "Nell Ives",
+    "text": "Six from the trench, two from the lamp run. Eight out of eight. I’ve got the last one by the sleeve.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Nell Ives",
+      "slot": 872599460,
+      "direction": "A woman in her thirties, a warm middle register with a low Yorkshire lilt. A field technician in a loud excavation, speaking clearly and personally to her supervisor. Quiet urgency, no shouting."
+    }
+  },
+  {
+    "key": "Mara Senet\nClose up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.",
+    "line": "Close up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.",
+    "speaker": "Mara Senet",
+    "text": "Close up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
     "key": "Ship computer\nWeak survey transmission. Two reflections inside the canyon.",
     "line": "Weak survey transmission. Two reflections inside the canyon.",
     "speaker": "Ship computer",

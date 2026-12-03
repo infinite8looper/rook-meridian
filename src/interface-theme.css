@@ -300,3 +300,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .return-tools{display:flex;gap:5px}.return-tools button{flex:1}
 
 .border-brief svg{display:block;width:100%;max-height:35vh;background-color:#091c26;background-image:linear-gradient(#6ea6ba19 1px,transparent 1px),linear-gradient(90deg,#6ea6ba19 1px,transparent 1px);background-size:8% 16%;border:1px solid #416371;border-radius:4px}
+.golden-inspection .modelbox{align-self:center;flex:1 1 auto;min-height:145px;max-height:43vh;width:min(620px,94%);margin:8px 0}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.golden-inspection{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.9fr);grid-template-rows:auto 1fr;gap:8px;padding:10px}
+ .golden-inspection .modelbox{grid-area:1/1/3/2;width:100%;height:100%;max-height:none;margin:0}
+ .golden-inspection .hearth-top,.golden-inspection .hearth-dialogue{grid-column:2;width:100%;padding:6px}
+ .golden-inspection .hearth-top h1{font-size:18px}
+ .golden-inspection .hearth-dialogue p{font-size:14px}
+}
+
+@media(max-aspect-ratio:3/4){
+ .golden-ground-art .story-camera{background-position:var(--subject,50%) center;transition:background-position 1.4s ease-in-out}
+}
+@media(prefers-reduced-motion:reduce){
+ .golden-ground-art .story-camera{transition:none}
+}

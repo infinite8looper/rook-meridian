@@ -99,6 +99,7 @@ function notebookNote(e){
  if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
+ if(e.id==='golden-anchor-panels')return 'Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
  if(e.type==='artifact')return U.artifacts.find(a=>a.id===e.id)?.lore||'I kept a sketch after the recovery.';
  if(e.type==='hardware'){const h=notebookHardware(e);return h?.description||'I kept the factory unit in my equipment record.'}
  if(e.type==='planet'&&e.texture==='greyhaven')return 'From orbit I can follow the old freight railways by their lights. The ring is out over the western coast. Tobin used to send me up there for parts.';
@@ -144,6 +145,7 @@ function notebookModel(e,r){
  if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
+ else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
@@ -157,6 +159,7 @@ function notebookModel(e,r){
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
  const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
+ if(e.id==='golden-anchor-panels')view.raking=true;
  if(e.iceBattery)view.extra=()=>drawDefenseBattery({pos:view.position,scale:view.size,yaw:0,pitch:0,roll:0,yardBattery:true},r,gameClock);
  if(e.type==='ship'&&e.id===p.ship){
   const craft={pos:view.position,direction:V.basis()};

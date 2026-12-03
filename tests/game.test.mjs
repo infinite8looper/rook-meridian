@@ -118,7 +118,7 @@ test('every refreshed board includes a rank-one assignment',()=>{const run=game(
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
  // This walkthrough fast-forwards world and dialogue handlers without flying or
  // servicing the pilot. Separate flight tests exercise incoming fire and death.
- run(`takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
+ run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
@@ -163,7 +163,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }if(expeditionRoom()){
    const before=p.mission.step;showExpeditionRoom();
    for(let i=0;i<60&&expeditionRoom();i++){
-    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];expeditionRoomAction(key==='offer'?'join':key==='empty'?'paper':key==='beacon'?'shelf':'next');
+    const key=expeditionLines(expeditionRoom())[p.mission.quillLine||0];if(key==='panelCut')expeditionRoomAction('light');expeditionRoomAction(({offer:'join',empty:'paper',beacon:'shelf',fieldFootsteps:'walk',stone:p.mission.goldenVisit?'show':'next',panelCut:'trace',trenchLeave:'ramp',rackCall:'stow',rackRelease:'board'})[key]||'next');
    }
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(outlawRoom()){
@@ -5717,4 +5717,33 @@ test('Kade credits the spoken relief balance once, including across a saved tran
   run(`for(let i=0;i<1000;i++)updatePortDeparture(1)`);
   assert.equal(run("repairCraft('kade').docked&&dist(repairCraft('cruiser0').pos,fix)<.1"),true);
  }
+});
+
+test('Golden Anchor keeps the inspected cut and loaded rack through reload, including with a full hold',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');p.chapter=4;p.riftSurvey=1;p.cargo.Food=holdSize();
+ const index=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='dig'),st=ClassicStory[4].steps[index];
+ p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:index,system:p.system,n:0,quillRevision:1,universityOffer:true};
+ mountViewer=()=>{};spawnLocal();showExpeditionRoom();
+ const advance=()=>expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp'})[goldenCue()]||'next');
+ for(let i=0;i<40&&goldenCue()!=='panelCut';i++)advance();
+ expeditionRoomAction('trace');const locked=goldenCue()==='panelCut';
+ expeditionRoomAction('light');startPilot('classic');const lamp=p.mission.goldenVisit.rakingLight;
+ expeditionRoomAction('trace');
+ for(let i=0;i<30&&goldenCue()!=='rackCall';i++)advance();
+ expeditionRoomAction('next');const waiting=goldenCue()==='rackCall'&&!p.senetPanels;
+ const capacity=load();expeditionRoomAction('stow');startPilot('classic');expeditionRoomAction('stow');
+ const secured=p.senetPanels==='aboard'&&load()===capacity&&goldenCue()==='rackSeat';
+ const notes=Object.values(p.notebook).filter(e=>e.id==='golden-anchor-panels');
+ for(let i=0;i<8&&goldenCue()!=='rackRelease';i++)advance();expeditionRoomAction('board');`);
+ for(const expr of ['locked','lamp','waiting','secured','notes.length===1','p.senetPrint&&!p.mission.goldenVisit&&mode==="approach"'])assert.ok(run(expr),expr);
+});
+
+test('a legacy excavation save retains its dialogue cursor',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=4;p.riftSurvey=1;
+ const i=ClassicStory[4].steps.findIndex(s=>s.quillRoom==='dig'),st=ClassicStory[4].steps[i];
+ p.system=st.system;p.port=st.targetName;p.mission={source:'story',index:4,step:i,system:p.system,n:0,universityOffer:true,quillLine:9};
+ spawnLocal();showExpeditionRoom();`);
+ assert.ok(run("!p.mission.goldenVisit&&expeditionLines('dig')[p.mission.quillLine]==='plate'"));
 });

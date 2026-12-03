@@ -42,7 +42,8 @@
 - [x] Restore the Scholar’s Reach launch, research yards, battleship, five surveyed trade lanes, two ice clouds and border clearance. Fly both mission lanes with a reload during the ride and the hail. Verify independent docking at the battleship.
 - [x] Separate the battleship and station reports, open the Rift-3 lane after two seconds, and restore the six-call Glass Anchor freight hold at 3 km. Fly through a mid-call reload and the release of the dig fix.
 - [x] Survey the Rift-3 arrival, Glass Anchor lane and excavation approach. Restore the four rings from 13 through 10 and the 22.5 km ride. Fly the 19, 14, 10 and 5 km planetary calls, the 3 km ring contact, the timed decloak and the landing after the fight.
-- [ ] Restore the separate landing-pad and dig-site meetings with Kade, Senet’s inspection and the attack that drives the expedition off Golden Anchor. Compare each interaction and shot to the original ground sequence. Verify both visits and reloads before launch.
+- [x] Restore the canyon, dig and evacuation pad as separate visits. Verify the beacon, work light, inspection, headcount, rescue cargo and reload before relaunch.
+- [ ] Animate the approach on foot, crew evacuation and the panel rack crossing the hatch. Check the acting and physical movement against the Golden Anchor playthrough.
 - [ ] Match the orbital evacuation, picket formations, pursuit, hiding and Wick Sound arrival to their original triggers. The existing shelter route is flyable on the new survey.
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [ ] Finish the Scholar’s Reach mining fields, celestial bodies and atmospheric hazards, civilian traffic and patrols against the Cambridge survey.

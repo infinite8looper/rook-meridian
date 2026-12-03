@@ -212,3 +212,8 @@ The eight recordings catalogued under `meridian-homebound` cover Ward’s naviga
 The four `juniper-escort` recordings cover the Juniper station controller’s order, Ward’s recollection of the closed range, and Rook asking how Ashby’s family will find him.
 
 The academy pursuit adds separate Larch Four and Larch Five voices. Their cover and breakaway calls reuse the synthetic references in the supporting cast directory. Ward reports their individual losses. The radio queue remembers the current line across lane changes and save reloads. The lab releases docking clearance after Van Esch finishes his recording. [Cast references](voice-auditions/supporting-cast/index.html) · [Installed recordings](voice-review.html)
+
+
+### Golden Anchor excavation and evacuation
+
+The three rooms add eighteen Qwen3 recordings shared by Kade, Elias Rook, Mara Senet and field technician Nell Ives. Nell’s original synthetic VoiceDesign reference and its direction are under `docs/voice-auditions/supporting-cast/nell-ives` with MP3 and JSON extensions. Her first report is the reference line. Further takes use the same reference through the Qwen3 base model. The shipped bank contains 1,700 recordings across 55 identities.

@@ -59,6 +59,24 @@ const quillTalk={
  reveal:['Kade','Four fighters! They’re coming out of cloak between us and the landing shelf. Break right.'],
  land:['Kade','That’s the last fighter. Bring your ship down. I want to speak to Senet before another flight comes through.'],
  descent:['Kade','There’s no field beacon on the chart. Come under the cloud with me. We’ll have to find the entrance before we can set down.'],
+ cloakWake:['Elias Rook','I kept watching the place where the first ship came through. For a second I could see the stars through its wings.'],
+ cloakService:['Kade','I signed for some pretty strange equipment in the service. If we’d had that, I wouldn’t have lost a patrol at Beckford.'],
+ canyonGear:['Elias Rook','Gear down. This cut looked a lot wider from up there. I can see a row of hooks inside. Somebody’s been moving loads through here.'],
+ canyonPad:['Kade','Stay close. There’s nobody at the landing desk, and they’ve left the kettle on. I can see a work light farther down.'],
+ fieldLatch:['Elias Rook','My mother had a lamp with a switch like that. Used to leave it burning on the step when she went to work nights.'],
+ fieldFootsteps:['Kade','Listen. Somebody’s tapping at the back of the cut. Come on, Elias. Let’s find her.'],
+ panelCut:['Mara Senet','Put your light low. Start at the notch on the middle crescent. The hand that made the first two went clean through the stone dust. See where this one stops?'],
+ panelReading:['Elias Rook','There’s another cut inside it. Shallower. Somebody went back over the part the first hand missed.'],
+ panelTrust:['Mara Senet','You come here with a stolen find and tell me to leave with you. How do I know you didn’t set fire to Rowan’s rooms?'],
+ panelWitness:['Kade','There was a woman on my watch who kept a photograph of her son in her locker. They’ve stripped the locker. Nobody at the office remembers her name. I remember his.'],
+ trenchReport:['Nell Ives','Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.'],
+ trenchOrder:['Mara Senet','Nell, get everybody off the lower grid. Count them at the ramp. Pull the two loose panels. We can leave the rest where they stood.'],
+ trenchReply:['Nell Ives','Yes, Doctor. Sam’s on the hoist. I’ll go back for the last pair on the lamps.'],
+ trenchLeave:['Mara Senet','My father thought I should teach. I wanted to be the person who could go back to the wall and check. Give me that print. I’m coming.'],
+ rackCall:['Nell Ives','Two panels in the orange rack, Doctor. Your freighter’s full with the crew. Rook, I can pin the rack across your service rails. Open the hatch for me.'],
+ rackSeat:['Elias Rook','Both pins are home. I can feel them through the sill. The panels are riding with me, Mara.'],
+ rackCount:['Nell Ives','Six from the trench, two from the lamp run. Eight out of eight. I’ve got the last one by the sleeve.'],
+ rackRelease:['Mara Senet','Close up, Nell. Elias, take her out. Whatever happens up there, those two stones have got to reach Rowan.'],
  beacon:['Ship computer','Weak survey transmission. Two reflections inside the canyon.'],
  ridge:['Elias Rook','That glint on the upper ridge is our own beacon bouncing off the hoist. Let me put the receiver on the other reflection.'],
  shelf:['Kade','There. A lamp under the shelf. Follow the cable down to the cut. The dig is inside the rock.'],
@@ -127,13 +145,14 @@ function expeditionLines(room){
   const opening=p.mission.quillReoffer?['backAtTable']:['changed','coat','answer','ash','room'];
   return [...opening,'offer',...(p.mission.universityOffer?['acceptInterview']:[]),'cover','late','pilot','empty',...(p.vossQuestion==='paper'?['askPaper','paper']:['askPilot','trust']),'found','warning','destination','museum','leave'];
  }
- case 'dig':return ['descent','beacon','shelf','dig','voss','alone','stone','identify',p.havenStone?.evidence==='ticket'?'ticket':'ladder','plate','ink','alphabet','letters','prior','doubtCloak','insist','shock','away'];
+ case 'dig':if(p.mission.goldenVisit)return goldenLines();return ['descent','beacon','shelf','dig','voss','alone','stone','identify',p.havenStone?.evidence==='ticket'?'ticket':'ladder','plate','ink','alphabet','letters','prior','doubtCloak','insist','shock','away'];
  case 'darkroom':return ['photo','shipper','theft','why','map','window','reason','still','siren','run'];
  case 'shop':return ['host','intro','notes','shelter','thanks'];
  }
 }
 function showExpeditionRoom(){
  const room=expeditionRoom();if(!room)return;
+ if(room==='dig'&&beginGoldenVisit()){showGoldenScene();return}
  clearTimeout(notify.timer);$('#toast').classList.remove('show');
  const d=quillRooms[room],lines=expeditionLines(room),i=p.mission.quillLine||0,key=lines[i];
  const missed=key==='beacon'&&p.mission.ridgeEcho,[actor,line]=quillTalk[missed?'ridge':key];
@@ -155,6 +174,7 @@ function showExpeditionRoom(){
 }
 function expeditionRoomAction(action){
  const room=expeditionRoom();if(!room||mode!=='station'||lastPortTab!=='expedition')return;
+ if(room==='dig'&&p.mission.goldenVisit){goldenAction(action);return}
  const m=p.mission,i=m.quillLine||0,lines=expeditionLines(room),key=lines[i];
  if(key==='offer'){
   if(action==='later'){m.quillDeclining=true;m.quillLine=0;showExpeditionRoom();return}
@@ -174,7 +194,7 @@ function expeditionRoomAction(action){
  }
  if(room==='pub')log('Voss’s blue docket · a museum delegation has already asked for the Golden Anchor excavation.');
  if(room==='dig'){p.senetPrint=true;log('Golden Anchor · Senet identified the missing Pryce stone. Its markings differ from the original field print.')}
- if(room==='shop'){p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
+ if(room==='shop'){if(p.senetPanels==='aboard'){p.senetPanels='delivered';log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.')}p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
  progressStage();if(room==='dig'){launch();return}stationPage('concourse');save();
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}

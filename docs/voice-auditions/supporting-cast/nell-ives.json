@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 4084365267,
+  "record": {
+    "key": "Nell Ives\nDoctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "line": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "speaker": "Nell Ives",
+    "text": "Doctor, the repeater just came back. Twelve drives over the cut, maybe more. They were already inside the fence when the first alarm went.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Nell Ives",
+      "slot": 872599460,
+      "direction": "A woman in her thirties, a warm middle register with a low Yorkshire lilt. A field technician in a loud excavation, speaking clearly and personally to her supervisor. Quiet urgency, no shouting."
+    },
+    "audition_seed": 4084365267
+  }
+}
