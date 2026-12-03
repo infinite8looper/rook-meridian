@@ -74,8 +74,9 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
   if(sunwardGate)sunwardGate.pos=[-20500,460,-23100];
-  add('wreck','Cresset Relay',[-37200,250,-36900],{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
-  if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordPosition.slice(),{beckford:true,r:83,scale:32,model:2});
+  const relaySite=p.cressetSurvey?slateSurveyPoint(-16419,0,75074):[-37200,250,-36900];
+  add('wreck','Cresset Relay',relaySite,{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
+  if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordSite(),{beckford:true,collectorBerth:!!p.cressetSurvey,r:83,scale:32,model:2});
  }
  placeJuniperPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();setupAuthoredLanes();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreWitnessDeparture();spawnArtifacts();setupEnvironment();restoreIsarWreck();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  if(restore&&p.loc?.pos?.every(Number.isFinite)){flight.pos=p.loc.pos.slice();flight.yaw=p.loc.yaw||0;flight.pitch=p.loc.pitch||0;flight.roll=p.loc.roll||0;flight.controlBank=p.loc.controlBank||0}
@@ -623,6 +624,7 @@ function finishLaunch(announce=false){delete flight.broadcastReturn;flight.vel=V
 function fieldRange(e){return e.r+(e.kind==='planet'?140:e.kind==='station'?85:e.kind==='gate'||e.kind==='hole'||e.kind==='lane'?75:e.kind==='salvage'?115:105)}
 function navigate(e){if(!e)return;if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
 function interact(e=target()||obj(),auto=false){if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
+ if(e.beckfordFix){if(!auto)maneuver('goto',e);return}
  if(isBorderHardware(e)){if(!auto)scanBorderDevice(e);return}
  if(e.arrestLead||e.arrestRole==='watch'){if(!auto)readArrestLead(e,e.arrestLead?'scan':'interact');return}
  if(e.warrantRole==='lead'){if(!auto)readWarrantLead(e,e.kind==='beacon'?'relay':'interact');return}

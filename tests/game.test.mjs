@@ -2534,6 +2534,32 @@ test('a pilot berthed early at Beckford restores at the intake with unfinished d
  assert.ok(run("waiting&&departure&&atBeckford()&&p.resoluteBoatCrews===1"));
 });
 
+test('the Cresset run follows seven surveyed rings and restores an active approach through the dust',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+ p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+ spawnLocal();launch();finishApproach();const lane=escapeLane(escapeRoutes[1]),rings=lane.gridRings.map(getE);
+ const length=rings.slice(1).reduce((total,e,i)=>total+dist(e.pos,rings[i].pos),0);
+ const axis=V.unit(V.sub(rings.at(-1).pos,lane.pos));
+ const ride=gridLaneRide(lane,lane.pos,[0,0,0],V.add(rings.at(-1).pos,V.mul(axis,95)),axis,60);
+ const accurate=rings.slice(1).every((e,i)=>dist(V.add(ride.legs[i].start,V.mul(ride.legs[i].dir,ride.legs[i].length)),e.pos)<.001);
+ escapePhase('dust');let lab=laneRoutePort('Beckford Research Station'),s=escapeState();
+ const clear=environmentAt(lab.pos),fog=environmentAt(rings.at(-1).pos),first=escapeObjective();
+ const berth=berthFrame(lab),shutters=berthSurface(lab,berth.exit,V.mul(berth.axis,-1),150);
+ const core=Landmarks.collectionStation(),pieces=[-1,0,1,2].map(i=>Landmarks.collectionStation(i));
+ const hardware=shutters&&hasFixedBerth(lab)&&hasShutters(lab)&&dist(berth.exit,navigationPoint(lab))<.001&&
+   core.p.length===pieces.reduce((n,m)=>n+m.p.length,0)&&pieces.every(m=>m.p.length>300);
+ flight.pos=first.pos.slice();maneuver('goto',first);updateEscapeFlight(.1);save();
+ const data=JSON.stringify(p);readStore=()=>JSON.parse(data);startPilot('classic');s=escapeState();
+ const retained=s.approachFix===1&&getE(flight.auto)===escapeObjective()&&escapeObjective().name==='Cold antenna';
+ flight.pos=escapeObjective().pos.slice();updateEscapeFlight(.1);flight.pos=escapeObjective().pos.slice();updateEscapeFlight(.1);
+ lab=laneRoutePort('Beckford Research Station');const berthed=s.approachFix===3&&escapeObjective()===lab;
+ const labSite=lab.pos.slice();p.beckfordDestroyed=true;p.beckfordWreckAge=4;spawnLocal(true);
+ const wreck=world.find(e=>e.collectorFragment&&e.part<0),persisted=dist(labSite,wreck.pos)<4&&!laneRoutePort('Beckford Research Station');`);
+ assert.equal(run('rings.length'),7);assert.equal(run('Math.round(length)'),45003);
+ assert.ok(run('accurate&&retained&&berthed&&persisted&&hardware'));
+ assert.ok(run('clear.sensorRange===5000&&fog.sensorRange===1000&&clear.cressetDust<fog.cressetDust'));
+});
+
 test('old Chapter Four saves keep their patrol kills or their existing escape progress',()=>{
  for(const stage of [0,1,2]){
   const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=3;p.system='New York';p.mission={source:'story',index:3,step:${stage},n:${stage===0?2:0},system:p.system};

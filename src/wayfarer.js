@@ -53,6 +53,7 @@ const wayfarerTalk={
 
 const surveyPositions={'New York|Magellan':[-52600,920,-56400],'Magellan|New York':[-25600,400,-29200],'Magellan|Leeds':[13100,-490,21700],'Magellan|Manchester':[-8900,520,10800]};
 const beckfordPosition=[-44500,470,-43500];
+function beckfordSite(){return p.cressetSurvey?slateSurveyPoint(-10216,0,77380):beckfordPosition.slice()}
 function surveyGate(destination){return world.find(e=>e.destination===destination&&e.kind===(destination==='Magellan'?'gate':'hole'))}
 function outlawStage(){return step()?.wayfarer}
 function outlawState(){
@@ -78,7 +79,7 @@ function outlawActor(role,name,model,pos,hull,faction,foe=false,options={}){
 }
 function outlawFix(){
  const leg=outlawStage();
- if(leg==='siege')return beckfordPosition;
+ if(leg==='siege')return beckfordSite();
  if(leg==='hunters'){
   const inbound=world.find(e=>e.kind==='gate'&&e.destination==='New York');
   return V.mix(inbound.pos,laneRoutePort('Freeport 4').pos,.48);
@@ -137,7 +138,7 @@ function moveOutlaw(e,dt){
   else if(!e.docked){effect3D('jump',e.pos,30);e.docked=true;s.departed=true;save()}return true;
  }
  if(e.outlawFoe||outlawVictim(e))return false;
- if(s.leg==='siege'&&e.outlawRole==='kade'&&s.cue>=4&&!p.beckfordDestroyed){steerPatrol(e,V.add(beckfordPosition,[105,-35,35]),80,dt);return true}
+ if(s.leg==='siege'&&e.outlawRole==='kade'&&s.cue>=4&&!p.beckfordDestroyed){steerPatrol(e,V.add(beckfordSite(),[105,-35,35]),80,dt);return true}
  followWingSlot(e,dt,e.outlawRole==='kade'?[52,18,75]:[e.outlawRole==='cutter1'?100:-90,34,-115]);return true;
 }
 function outlawLoss(e,credit){
@@ -214,14 +215,15 @@ function holdOutlawRoute(e){
 }
 function placeBeckfordWreck(){
  if(!p.beckfordDestroyed||p.system!=='New York')return;
+ const site=beckfordSite();
  for(let part=-1;part<3;part++){
-  const e=add(part<0?'wreck':'beckfordDebris',part<0?'Beckford pressure hull':'Beckford collector '+(part+1),beckfordPosition.slice(),{part,collectorFragment:true,entry:part<0?'New York/Beckford pressure hull':undefined,salvaged:part<0&&!!p.beckfordLedger,r:part<0?35:17,scale:83*.82});
+  const e=add(part<0?'wreck':'beckfordDebris',part<0?'Beckford pressure hull':'Beckford collector '+(part+1),site.slice(),{part,site,collectorFragment:true,entry:part<0?'New York/Beckford pressure hull':undefined,salvaged:part<0&&!!p.beckfordLedger,r:part<0?35:17,scale:83*.82});
   moveCollector(e);
  }
 }
 function moveCollector(e){
  const age=Math.min(p.beckfordWreckAge??18,18),angle=e.part*2*Math.PI/3+.4,arm=e.part>=0;
- e.pos=V.add(beckfordPosition,arm?[Math.cos(angle)*age*4,age*(e.part-1)*1.8,Math.sin(angle)*age*4]:[0,-age*.7,0]);
+ e.pos=V.add(e.site,arm?[Math.cos(angle)*age*4,age*(e.part-1)*1.8,Math.sin(angle)*age*4]:[0,-age*.7,0]);
  e.yaw=age*(arm?.025:.009);e.roll=age*(arm?(e.part-1)*.014:.008);
 }
 

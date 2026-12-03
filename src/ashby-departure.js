@@ -48,6 +48,7 @@ function placedVigilant(){
 }
 function juniperLanePath(route){
  if(!p.juniperGrid||p.system!=='New York')return null;
+ if(p.cressetSurvey&&route===escapeRoutes[1])return [cressetRings[0],cressetRings.at(-1)].map(([x,z])=>slateSurveyPoint(x,0,z));
  if(p.foundryReturnSurvey&&route==='Fort Bush → Pittsburgh')return [slateSurveyPoint(8145,0,-53071),slateSurveyPoint(47207,0,-75413)];
  if(p.slateSurvey&&route===prisonerLanes[1])return [slateSurveyPoint(5929,0,-49085),slateSurveyPoint(46237,0,5058)];
  if(p.hearthSurvey&&route==='Manhattan → Detroit Munitions')return [slateSurveyPoint(-38557,0,-26255),slateSurveyPoint(-89518,0,-13639)];
@@ -186,7 +187,7 @@ function gridLaneRide(entry,from,velocity,end,axis,releaseSpeed){
  const capture={from:from.slice(),end:line,startVelocity:velocity.slice(),finishVelocity:V.mul(axis,160),axis,duration:captureTime,brakeTime:.14};
  const cruise=2500,up=1.6,down=1.8,upDistance=(160+cruise)*up/2,downDistance=(cruise+releaseSpeed)*down/2;
  let legs,total=dist(line,end);
- if(p.borderSurvey&&entry.laneRoute===passageRoute){
+ if((p.borderSurvey&&entry.laneRoute===passageRoute)||(p.cressetSurvey&&entry.laneRoute===escapeRoutes[1])){
   const ids=entry.gridRings,index=entry.gridIndex,forward=V.dot(axis,V.sub(getE(ids.at(-1)).pos,getE(ids[0]).pos))>0;
   const remaining=forward?ids.slice(index+1):ids.slice(0,index).reverse();
   const points=[line,...remaining.map(id=>getE(id).pos),end];total=0;

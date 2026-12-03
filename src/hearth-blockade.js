@@ -29,6 +29,10 @@ function wantedByConcord(faction){
  return p.slot==='classic'&&p.chapter===3&&p.havenWarrant&&['Liberty Navy','Liberty Police, Inc.','Liberty Security Force'].includes(faction);
 }
 const escapeRoutes=['Manhattan → West Point Military Academy','West Point Military Academy → Cresset Relay'];
+const cressetRings=[[-34808,29961],[-31990,36911],[-29171,43862],[-26353,50812],[-23535,57762],[-20982,64456],[-17899,71663]];
+const beckfordApproach=[
+ ['Outer dust fix',-14900,73896,6137.65],['Cold antenna',-14504,75987,4808.59],['Collector approach',-10339,76753,3000]
+];
 // The orbital survey uses the same rotation as the Juniper and Slate corridors.
 const hearthPorts={
  'Newark Station':[-35763,0,-25450],'Trenton Outpost':[-30642,0,-29671],
@@ -58,7 +62,7 @@ function placeHearthOrbit(){
 }
 function startHearthSurvey(){
  if(p.hearthSurvey||!step()?.escapeFlight||p.port!=='Manhattan'||p.mission.escapeFlight)return;
- p.hearthSurvey=p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=p.copperSurvey=1;
+ p.cressetSurvey=p.hearthSurvey=p.juniperGrid=p.slateSurvey=p.foundryReturnSurvey=p.copperSurvey=1;
  spawnLocal();
  // Keep discovered hole and wreck fixes registered to their new chart positions.
  for(const e of world.filter(discoveryContact)){
@@ -86,7 +90,7 @@ function snapshotEscape(){
   lane:e.npcLane?{...e.npcLane,route:getE(e.npcLane.entry)?.laneRoute,leg:getE(e.npcLane.entry)?.laneLeg}:null};
  if(flight.cordonHelm&&mode==='flight'&&!p.port&&!transit&&p.hearthSurvey){
   const leader=getE(flight.auto);
-  s.helm={role:leader?.escapeRole,route:leader?.laneRoute,leg:leader?.laneLeg,forward:leader?.laneForward,boat:leader?.boatIndex,
+  s.helm={role:leader?.escapeRole,route:leader?.laneRoute,leg:leader?.laneLeg,forward:leader?.laneForward,boat:leader?.boatIndex,fix:leader?.beckfordFix,lab:leader?.beckford,
    mode:flight.autoMode,queued:!!flight.berthQueued,vel:flight.vel.slice(),throttle:flight.throttle,cruise:flight.cruise,charge:flight.charge};
  }
  if(transit?.lane&&!transit.formation&&['academy','relay'].includes(s.phase)){
@@ -106,7 +110,7 @@ function resumeEscapeLane(){
  flight.cordonHelm=!!p.hearthSurvey;
  const h=s.helm,t=s.transit;
  if(h&&!t){
-  const goal=h.role?escapeShip(h.role):h.route?world.find(e=>e.laneRoute===h.route&&e.laneLeg===h.leg&&!!e.laneForward===!!h.forward):h.boat!==undefined?world.find(e=>e.boatIndex===h.boat):null;
+  const goal=h.fix?world.find(e=>e.beckfordFix):h.lab?laneRoutePort('Beckford Research Station'):h.role?escapeShip(h.role):h.route?world.find(e=>e.laneRoute===h.route&&e.laneLeg===h.leg&&!!e.laneForward===!!h.forward):h.boat!==undefined?world.find(e=>e.boatIndex===h.boat):null;
   if(goal)maneuver(h.mode,goal);
   Object.assign(flight,{berthQueued:h.queued,vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,cruise:h.cruise,charge:h.charge});
  }
@@ -165,6 +169,7 @@ function escapeObjective(){
  if(s.phase==='launch')return escapeLane('Manhattan → Fort Bush');
  if(['siege','rescue'].includes(s.phase))return escapeShip('flag')||escapeLane(escapeRoutes[0]);
  if(s.phase==='academy'||s.phase==='relay')return escapeLane(escapeRoutes[s.phase==='academy'?0:1],s.leg)||laneRoutePort('Cresset Relay');
+ if(p.cressetSurvey&&s.phase==='dust'&&(s.approachFix||0)<beckfordApproach.length)return world.find(e=>e.beckfordFix);
  return laneRoutePort('Beckford Research Station');
 }
 function buildEscape(){
@@ -193,10 +198,18 @@ function buildEscape(){
  }
  if(s.phase==='relay'&&s.pursued)for(let i=0;i<4;i++)escapeActor('academy'+i,'Academy pursuit · '+(i+1),6,V.add(academy.pos,[(i-1)*120,160+i*22,-340-i*45]),120,{blockadeFoe:true,passSlot:i});
  if(s.phase==='dust'&&!s.wardAway)escapeActor('ward','Ellis Ward',6,V.add(flight.pos,[-65,90,80]),460);
+ if(p.cressetSurvey&&s.phase==='dust')markBeckfordApproach(s);
  if(s.boats&&['rescue','academy'].includes(s.phase))restoreResoluteBoats(s);
  return escapeObjective();
 }
 function selectEscapeObjective(){const e=escapeObjective();objectiveId=e?.id;if(!target()||!isHostile(target()))focusId=e?.id}
+function markBeckfordApproach(s){
+ const fix=beckfordApproach[s.approachFix||0],old=world.find(e=>e.beckfordFix);
+ if(!fix){if(old)world=world.filter(e=>e!==old);return}
+ const [name,x,z]=fix,pos=slateSurveyPoint(x,0,z);
+ if(old){Object.assign(old,{name,pos});return}
+ add('beacon',name,pos,{mission:true,beckfordFix:true,r:8,scale:2});
+}
 function escapePhase(phase){
  const s=escapeState();snapshotEscape();s.phase=phase;s.age=0;s.cue=0;s.leg=0;
  buildEscape();selectEscapeObjective();save();
@@ -461,7 +474,17 @@ function updateEscapeFlight(dt){
   escapeSequence([[10,flankLoss===2?'bothLost':flankLoss?'lost':'survived'],[22,'warrant'],[36,'part'],[50,'lab']]);
   if(s.cue>=3)s.wardAway=true;
   const lab=laneRoutePort('Beckford Research Station');
-  if(s.cue===4&&s.age>=59&&dist(flight.pos,lab.pos)<1450){
+  const range=dist(flight.pos,lab.pos);
+  if(p.cressetSurvey){
+   const previous=s.approachFix||0;let index=previous;
+   while(index<beckfordApproach.length&&range<beckfordApproach[index][3])index++;
+   if(index!==previous){
+    const following=getE(flight.auto)?.beckfordFix&&flight.autoMode==='goto';
+    s.approachFix=index;markBeckfordApproach(s);selectEscapeObjective();
+    if(following)maneuver('goto',escapeObjective());save();
+   }
+  }
+  if(s.cue===4&&s.age>=59&&range<(p.cressetSurvey?2500:1450)){
    const kade=escapeShip('kade');snapshotEscape();releaseEscapeGroup([]);
    if(kade){kade.reliefWatch=0;kade.routeDestination=lab.id;if(dist(kade.pos,lab.pos)<lab.r+240)startNpcPortVisit(kade,lab)}
    const queued=flight.berthQueued||flight.auto===lab.id&&flight.autoMode==='dock';flight.berthQueued=false;progressStage();if(queued)maneuver('dock',lab);
@@ -476,5 +499,6 @@ function escapeOrders(){
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
  if(phase==='academy')return ['Escape through the academy lane.','Dock with the marked ring. Ward and Kade will follow.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];
- return ['Lead Kade into the badlands.','Fly to Beckford on the quiet side of the relay.'];
+ const fix=p.cressetSurvey&&beckfordApproach[s.approachFix||0];
+ return ['Lead Kade into the badlands.',fix?'Fly to '+fix[0]+' on the Beckford approach.':'Fly to Beckford on the quiet side of the relay.'];
 }

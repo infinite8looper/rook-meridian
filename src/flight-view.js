@@ -30,7 +30,7 @@ function drawPilotHull(r){
 }
 function regionArt(){let house=sys().house.toLowerCase();return inLairPocket()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':p.system==='Alaska'?'frostline':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 function drawContact(e,r,camera,t){
- if(e.dead||e.docked)return;
+ if(e.dead||e.docked||e.beckfordFix)return;
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
  if(e.scanStarted!==undefined&&range<1600)drawHullScan(e,r,rot,simTime);
  if(hasFixedBerth(e))renderBerth(e,r,t);
@@ -136,6 +136,7 @@ function renderWorld(camera,cinematic=false){const r=renderer,t=worldClock;r.fog
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal);
  for(const e of world)drawContact(e,r,camera,t);
  drawPassageIce(r,camera,t);
+ drawCressetDust(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   r.mesh('flying-missile-'+b.missileKind,()=>missileBody(b.missileKind),b.pos,.22,lookAt(b.pos,V.add(b.pos,a)).basis);

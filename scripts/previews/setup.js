@@ -28,6 +28,13 @@ async function preparePreview(scene){
   }
   if(state.room!==scene.room)throw Error('Missing Hearth meeting '+scene.room);
   paint=()=>{};
+ }else if(scene.kind==='beckfordApproach'){
+  mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();escapePhase('dust');spawnLocal(true);enterFlight();
+  const lab=laneRoutePort('Beckford Research Station'),berth=berthFrame(lab);
+  flight.pos=V.add(berth.exit,V.add(V.mul(berth.axis,110),V.add(V.mul(berth.basis[0],93),[0,34,0])));
+  updateEscapeFlight(.1);escapeCall('lab');focusId=lab.id;
+  pointShip(V.unit(V.sub(lab.pos,flight.pos)));flight.view='cockpit';
+  paint=()=>{renderWorld(flightCamera(1/30));overlayFlight();updateHUD()};
  }else if(scene.kind==='cordonFlyby'){
   mission(3,'escapeFlight',true);p.port='Manhattan';spawnLocal();launch();finishApproach();
   const state=escapeState();

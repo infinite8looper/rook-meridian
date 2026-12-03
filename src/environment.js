@@ -42,14 +42,31 @@ function zoneDepth(z,pos){
  return smoothStep(clamp((1-radius)/.25,0,1));
 }
 function passageVisibility(z,pos){
- let visibility=1750;
+ const base=z.visibility||1750;let visibility=base;
  for(const pocket of z.pockets){
   const depth=(pocket.r-dist(pos,pocket.pos))/(pocket.edge*pocket.r);
-  if(depth>0)visibility=Math.max(visibility,1750+(pocket.visibility-1750)*smoothStep(clamp(depth,0,1)));
+  if(depth>0)visibility=Math.max(visibility,base+(pocket.visibility-base)*smoothStep(clamp(depth,0,1)));
  }
  return visibility;
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='New York'&&p.cressetSurvey){
+  const pos=slateSurveyPoint(-7460,0,63000),axis=V.unit(V.sub(slateSurveyPoint(-7459,0,63000),pos));
+  const cloud=hazardZones.find(z=>z.name==='Cresset dust cloud');
+  Object.assign(cloud,{pos,r:55000,axes:[55000,20000,35000],cos:axis[0],sin:axis[2],color:'#0a071e',visibility:1000});
+  cloud.pockets=[[-16608,74974,.5,2000],[-10844,78091,.5,5000],[-16161,85302,.7,1500]].map(([x,z,edge,visibility])=>({pos:slateSurveyPoint(x,0,z),r:3000,edge,visibility}));
+  const fixes=beckfordApproach.map(([,x,z])=>slateSurveyPoint(x,0,z)),[endX,endZ]=cressetRings.at(-1);
+  const path=[slateSurveyPoint(endX,0,endZ),...fixes,beckfordSite()];
+  const rand=seeded('Cresset basalt outcrops');
+  for(let i=0;i<60;i++){
+   const leg=i%(path.length-1),center=V.mix(path[leg],path[leg+1],rand()),a=rand()*Math.PI*2;
+   const span=220+rand()*1000,r=12+rand()**2*60;
+   const pos=V.add(center,[Math.cos(a)*span,(rand()-.5)*640,Math.sin(a)*span]);
+   if(cloud.pockets.some(p=>dist(pos,p.pos)<p.r*.72+r)||path.slice(1).some((q,j)=>segmentGap(path[j],q,pos)<r+140))continue;
+   if(world.some(e=>['station','wreck','lane','gate','rock'].includes(e.kind)&&dist(pos,e.pos)<r+e.r+80))continue;
+   add('rock','Cresset basalt '+(i+1),pos,{fieldRock:true,r,scale:r,model:i%12,yaw:rand()*6,spin:rand()*.016,ore:2});
+  }
+ }
  if(p.system==='California'&&p.borderSurvey){
   const cloud=hazardZones.find(z=>z.name==='Sable Passage');placePassageCloud(cloud);
   const marks=passageSurvey.map(point=>passagePoint(...point));
@@ -117,14 +134,27 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   const far=passageVisibility(z,pos);
   // Five per cent of a hull's contrast remains at the published fog limit.
   result.density=Math.max(result.density,depth*Math.log(20)/(.65*far));
-  result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;result.crystals=depth*1750/far;continue;
+  result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;
+  if(z.visibility)result.cressetDust=depth*z.visibility/far;else result.crystals=depth*1750/far;
+  continue;
  }
- if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.kind==='gas'?'#4a3831':'#243b45'}if(z.kind==='mist'){result.density=Math.max(result.density,depth*.00032);result.color='#31595b';result.sensorRange=Math.min(result.sensorRange,8600-depth*3300)}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='haze'){result.density=Math.max(result.density,depth*.00037);result.color='#47405f';result.sensorRange=Math.min(result.sensorRange,7600-depth*2600)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(z.dose??(p.system==='Omega-41'?5:2.5))}return result}
+ if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.color||(z.kind==='gas'?'#4a3831':'#243b45')}if(z.kind==='mist'){result.density=Math.max(result.density,depth*.00032);result.color='#31595b';result.sensorRange=Math.min(result.sensorRange,8600-depth*3300)}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='haze'){result.density=Math.max(result.density,depth*.00037);result.color='#47405f';result.sensorRange=Math.min(result.sensorRange,7600-depth*2600)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(z.dose??(p.system==='Omega-41'?5:2.5))}return result}
 // Stable dust positions give the pilot a visual speed reference even in thick fog.
 const passageIceDust=(()=>{
  const rand=seeded('Sable Passage suspended ice');
  return Array.from({length:150},()=>[rand()*1000,rand()*1000,rand()*1000,rand()*6.28]);
 })();
+function drawCressetDust(r,camera,t){
+ const density=r.fog.cressetDust;if(!density)return;
+ const eye=camera.eye,wrap=v=>v-600*Math.floor((v+300)/600);
+ for(let i=0;i<20;i++){
+  const [x,y,z,phase]=passageIceDust[i],offset=[wrap(x-eye[0]+t*.8),wrap(y-eye[1]),wrap(z-eye[2]+t*.6)];
+  const range=V.len(offset);if(range>=300||range<=100)continue;
+  const fade=smoothStep(clamp((range-100)/100,0,1))*smoothStep(clamp((300-range)/65,0,1));
+  const light=density*fade*(.12+.055*Math.sin(t*.6+phase));
+  r.glow(V.add(eye,offset),[light*.55,light*.32,light],60+phase*6);
+ }
+}
 function drawPassageIce(r,camera,t){
  const opacity=r.fog.crystals;if(!opacity)return;
  const wrap=v=>v-1000*Math.floor((v+500)/1000),eye=camera.eye;

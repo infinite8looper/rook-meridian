@@ -54,6 +54,7 @@ function setupAuthoredLanes(){
    const entry=add('lane',from.name+' → '+to.name+' · '+(i+1),start,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i,laneForward:true}),exit=add('lane',to.name+' → '+from.name+' · '+(i+1),end,{r:42,scale:16,yaw,pitch,laneRoute:route,laneLeg:i});entry.mate=exit.id;exit.mate=entry.id;
    // Survey endpoints are rounded to metres. Each original relay spans 7.5 km.
    if(grid&&p.borderSurvey&&route===passageRoute)addLaneRelays(entry,exit,borderRings.length,borderRings.map(([x,z])=>copperSurveyPoint(x,z)));
+   else if(grid&&p.cressetSurvey&&route===escapeRoutes[1])addLaneRelays(entry,exit,cressetRings.length,cressetRings.map(([x,z])=>slateSurveyPoint(x,0,z)));
    else if(grid)addLaneRelays(entry,exit,1+Math.round(dist(start,end)/7500));
    // Debris should not occupy the newly authored transport corridor.
    for(const rock of world.filter(e=>e.kind==='rock')){const length=dist(entry.pos,exit.pos),along=clamp(V.dot(V.sub(rock.pos,entry.pos),axis),0,length),center=V.add(entry.pos,V.mul(axis,along));if(dist(rock.pos,center)<rock.r+70){let side=V.unit(V.sub(rock.pos,center));if(V.len(side)<.1)side=[0,1,0];rock.pos=V.add(center,V.mul(side,rock.r+100));}}
