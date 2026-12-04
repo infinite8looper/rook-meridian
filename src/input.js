@@ -172,7 +172,7 @@ function tickSoundtrack(dt){
  const veil=p?.mission?.expeditionState?.veilFleet;
  const array=airborne&&p.mission?.expeditionState?.vigilArray&&p.mission.expeditionState;
  const prison=airborne&&p.mission?.expeditionState?.prisonEscape;
- const watch=airborne&&p.mission?.expeditionState?.vigilAmbush&&p.mission.expeditionState;
+ const watch=airborne&&p.mission?.expeditionState?.vigilAmbush?p.mission.expeditionState:null;
  const engaged=airborne&&(mine?.phase==='battle'&&mine.clearTime==null||blockade?.phase==='battle'||blockade?.phase==='attack'&&!breaking||evacuation?.attack&&!evacuation.route||dig==='fight'||dig==='reveal'||cordon?.academyRun?.firstRide&&cordon.phase==='academy'||cordon?.pursuit&&['launch','siege','rescue'].includes(cordon.phase)||step()?.kind==='cruiserRun'&&p.mission.sunwardFlight?.squadron&&p.mission.sunwardFlight.phase==='relief'||surveyedPursuit()&&p.mission.hunt?.phase==='chase'||simTime-flight.lastHit<3||world.some(e=>!e.dead&&!e.docked&&
     (e.kind==='enemy'||e.retaliating||e.aggressed||e.expeditionRole||e.kind==='traffic')&&dist(e.pos,flight.pos)<1350&&isHostile(e)));
  const ground=mode==='station'&&lastPortTab==='expedition'&&p.mission?.goldenVisit;

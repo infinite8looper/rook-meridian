@@ -120,6 +120,12 @@ test('gun purchase mutation cannot bypass reputation restriction',()=>{const run
 test('owned hardware and guns remain refittable after standing falls',()=>{const run=game();run(`mode='station';p.ship=4;p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.hardware.shield='balanced';p.rep[portOwner(p.port)]=-100;let before=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),true);assert.equal(run('p.credits===before'),true);assert.equal(run('refitBank(0,0)'),true);});
 test('contract acceptance enforces rank and employer standing before departure',()=>{const run=game();run(`let job={title:'Restricted',rankRequired:40,employer:'Ageira Technologies',system:p.system,reward:1,steps:[{kind:'scan',text:'Scan'}]};let previousMode=mode;startMission('job',0,job)`);assert.equal(run('p.mission'),null);assert.equal(run('mode===previousMode'),true);run(`p.rank=40;p.rep['Ageira Technologies']=-1;startMission('job',0,job)`);assert.equal(run('p.mission'),null);run(`p.rep['Ageira Technologies']=0;startMission('job',0,job)`);assert.equal(run('p.mission.def.title'),'Restricted');});
 test('every refreshed board includes a rank-one assignment',()=>{const run=game();assert.equal(run(`(()=>{p.port=sys().base;for(boardSeed=0;boardSeed<100;boardSeed++)if(!jobs().some(job=>job.rankRequired===1))return false;return true})()`),true);});
+test('the launch soundtrack can play during projector ignition before the flight radio is active',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('free');spawnLocal();stationPage('concourse');launch();
+ let scored;AudioDeck.tick=(dt,hints)=>{scored=hints};tickSoundtrack(1/60);`);
+ assert.equal(run("mode==='approach'&&scored.mode==='cinematic'&&!scored.clearedBerth"),true);
+});
+
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
  // This walkthrough fast-forwards world and dialogue handlers without flying or
  // servicing the pilot. Separate flight tests exercise incoming fire and death.
