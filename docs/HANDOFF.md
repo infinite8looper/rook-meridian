@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Scale and procedural detail direction
+
+Jeremy wants live flight to reach the visual quality of the cutscene art. The new section at the top of TASKS.md covers inhabited station capacity, much larger planets and local separation, flight and combat balance at those distances, and seeded individual variation in rock shapes, equipment and hull wear. Check a pilot’s actual travel and decision time alongside any dimensions. The surveyed gas yards are a navigable baseline. Their visual scale and material work remain open.
+
+The gas-yard chart is pushed at `ac898ae`. Chapter Ten fleet work continues from that checkpoint. Both browsers have now flown from Brass Spire to Eisenmark through the battle, including a mid-combat restore. Finish the source checks, final photos and regression suite before backing up the encounter. The next original segment is the orbital flight past the Eisenmark naval patrols.
+
 ## December 3 · Veil-13 gas yards and war graves
 
 The two-sun chart has three inhabited berths, eight passages, thirteen surveyed relays, eleven working pumps, storage and assay facilities, 28 capital fragments, eleven lost fighters and a fifty-unit machinery lighter. The western anchorage leaks radiation. Three oxygen pockets have explosive condensate that stays cleared across a reload. The gas changes from 1.6 km visibility to 8 km around the fleet. A fitted ship and its shots pass through an open cruiser frame and hit the actual ribs. The paired prototype guns, ammunition and the counterfoil all use persistent discovery records.
