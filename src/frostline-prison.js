@@ -77,17 +77,21 @@ function updatePrisonIce(){
 function updatePrisonDrift(dt){
  const at=flight.pos,cloud=hazardZones.find(z=>z.cloudScatter&&z.pockets);
  if(!cloud||dist(at,cloud.pos)>cloud.r||cloud.pockets.some(p=>dist(p.pos,at)<p.r-200)){delete flight.prisonDrift;return}
- const pieces=flight.prisonDrift??=[];
- for(let i=0;i<20;i++){
+ flight.prisonDrift=driftingFragments(flight.prisonDrift,dt,'Frostline drift',20,200,15,3);
+}
+function driftingFragments(pieces=[],dt,name,count,radius,maxSpeed,maxSpin){
+ const at=flight.pos;
+ for(let i=0;i<count;i++){
   let piece=pieces[i];
   if(piece)piece.pos=V.add(piece.pos,V.mul(piece.vel,dt));
-  if(piece&&dist(piece.pos,at)<=200){piece.roll+=piece.spin*dt;continue}
-  const cycle=(piece?.cycle||0)+1,rand=seeded('Frostline drift/'+at.map(v=>Math.floor(v/200)).join('/')+'/'+i+'/'+cycle);
+  if(piece&&dist(piece.pos,at)<=radius){piece.roll+=piece.spin*dt;continue}
+  const cycle=(piece?.cycle||0)+1,rand=seeded(name+'/'+at.map(v=>Math.floor(v/radius)).join('/')+'/'+i+'/'+cycle);
   const axis=()=>{const y=2*rand()-1,a=rand()*2*Math.PI,r=Math.sqrt(1-y*y);return [r*Math.cos(a),y,r*Math.sin(a)]};
-  const pos=V.add(at,V.mul(axis(),90+rand()*110));
-  pieces[i]={pos,vel:V.mul(axis(),15*rand()),spin:(2*rand()-1)*3,roll:rand()*6.28,yaw:rand()*6.28,
+  const pos=V.add(at,V.mul(axis(),90+rand()*(radius-90)));
+  pieces[i]={pos,vel:V.mul(axis(),maxSpeed*rand()),spin:(2*rand()-1)*maxSpin,roll:rand()*6.28,yaw:rand()*6.28,
    size:.45+1.5*rand(),model:i%12,cycle};
  }
+ return pieces;
 }
 function drawPrisonDrift(r){
  const pieces=flight.prisonDrift;if(!pieces)return;
@@ -241,7 +245,7 @@ function drawPrisonIceCard(e,r,range){
  let card=prisonIceCards.get(e);
  if(!card||card.density!==density||V.dot(card.axis,axis)<(projected>90?.9998:.996)){
   const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),frame=V.basis(yaw,pitch);
-  const mesh=asteroidMesh(e,projected<180),sun=axes.map(v=>V.dot(v,V.unit(V.sub(frostlineStar.lightPos,e.pos))));
+  const mesh=asteroidMesh(e,projected<180),sun=axes.map(v=>V.dot(v,V.unit(V.sub(e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos))));
   const sheet=shadePrisonIce(mesh,frame,sun,density);
   card={img:sheet,density,axis};prisonIceCards.set(e,card);
  }

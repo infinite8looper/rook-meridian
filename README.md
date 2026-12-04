@@ -270,7 +270,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 2,394 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
+- 2,412 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -980,13 +980,23 @@ Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join forma
 | --- | --- |
 | ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=f353f427455b6990) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=865be98703990237) |
 
-After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines.
+
+| The receiving airlock | A fragment of the inner mantle |
+| --- | --- |
+| ![The lock seen from the inside of the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-inner-airlock.webp?capture=d02fae397b400e8a) | ![A folded fragment drifting past the wing](https://infinite8looper.github.io/rook-meridian/previews/sphere-mantle.webp?capture=d02fae397b400e8a) |
+
+[See the hypergate draw power from Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/sphere-transfer.webp?capture=d02fae397b400e8a).
 
 | Approaching the city | Back at the Hearth arrivals bar |
 | --- | --- |
 | ![A power crystal outside the Choir city](https://infinite8looper.github.io/rook-meridian/previews/sphere-crystal.webp?capture=a2d7ed75f6108e1e) | ![Kade, Rook and Ward after the pardon](https://infinite8looper.github.io/rook-meridian/previews/hearth-afterwatch.webp?capture=84cae9ae6731fe33) |
 
-Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log, the pardon appears in the news archive, and your ship and equipment carry forward into free flight.
+Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log. The presidential pardon restores your standing with the Hearth navy, police and security officers, and individual companies and border factions react differently. Step outside to collect 20,000 credits and keep flying with your ship and equipment.
+
+| The Solitary Star citation | Petra Ilan meets Rook |
+| --- | --- |
+| ![The evening bulletin shows President Ivers with the two decorated pilots](https://infinite8looper.github.io/rook-meridian/previews/hearth-commendation.webp?capture=d02fae397b400e8a) | ![Kade introduces the border envoy at the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-border-envoy.webp?capture=d02fae397b400e8a) |
 
 ### Exploring beyond the story
 
@@ -1045,7 +1055,7 @@ The source repository includes an MIT license. Embedded font notices are retaine
 
 Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix remains on the parity checklist. Ambient ships now cease fire at neutral standing, support you at friendly standing, and attack at hostile standing. Mission enemies keep their scripted hostility.
 
-The Hollow Choir awards ranks for story assignments and independent earnings. Free flight and post-campaign ranks follow net-worth milestones. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. Original post-campaign rank thresholds and individual market requirements are still being audited.
+The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Weapon counters and commodity markets are still being audited.
 
 Combat salvage can include the defeated ship’s weapon. Tractor it into the equipment locker, fit it at a dealer, or jettison spare copies from the cargo manifest. Mounted copies cannot be jettisoned. Drop rates are still provisional.
 

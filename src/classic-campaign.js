@@ -223,7 +223,7 @@
         action("dock","Join Quill, Senet and the president in the laboratory.","",{system:"Omicron Minor",targetName:"Toledo",lairRoom:"lab"})
       ], []),
     mission(13, "The Hypergate", "Omicron Minor", "Toledo · Night Ferry · Dyson sphere · Nomad city",
-      "The scientists have found the far side of the gate. Orrel needs a pilot to carry their key.", 30000, [],
+      "The scientists have found the far side of the gate. Orrel needs a pilot to carry their key.", 20000, [],
       [
         action("dock","Join the flight at Juniper Beacon.","",{system:"Omicron Minor",targetName:"Toledo",briefing:"evac",evacRoom:"offer"}),
         action("expedition","Defend the evacuation above Juniper Beacon.","",{system:"Omicron Minor",expedition:"juniperDefense",evac:true}),

@@ -222,7 +222,7 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.prisonIceCell)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
+function asteroidTemplate(e){if(e.mantleCell)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
 function asteroidVariant(e){
  if(e.geologySeed==null)return null;
  let variant=asteroidVariants.get(e);
@@ -239,7 +239,7 @@ function cleavedRockPoint(point,v){
  return point.map((x,k)=>(x-cut*v.plane[k])*v.axes[k]);
 }
 function asteroidMesh(e,coarse=false){
- const base=coarse?Landmarks.prisonIce(e.model,false):asteroidTemplate(e),v=asteroidVariant(e),key=coarse?'coarse':'mesh';
+ const base=coarse&&e.prisonIceCell?Landmarks.prisonIce(e.model,false):asteroidTemplate(e),v=asteroidVariant(e),key=coarse?'coarse':'mesh';
  if(!v)return base;
  if(v[key])return v[key];
  // Same fault, bedding and inverse-transpose normal as the GPU. Generate the

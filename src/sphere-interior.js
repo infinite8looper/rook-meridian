@@ -1,0 +1,193 @@
+'use strict';
+
+// The receiving airlock and city have their own coordinate system and sun.
+const innerInlet=[-25000,0,0],innerCity=[-18412,0,18955];
+const innerSun={pos:[0,0,0],radius:2000,color:'#c8ffbe'};
+const innerDebris={name:'Choir mantle',fragmentName:'Choir mantle fragment',pos:innerSun.pos,r:80000,reach:2000,empty:.5,ore:'Alien Organisms'};
+const innerFragments=[[.6,.2,-.2,90],[.2,.8,.3,60],[-.3,-.3,.8,30],[-.6,-.8,.7,10]];
+function innerDebrisExcluded(pos,r){
+ return dist(pos,innerCity)<8000+r||dist(pos,innerInlet)<300+r||V.len(pos)<10000+r;
+}
+function updateInnerDebris(dt){
+ streamSurveyStones('Choir sphere','mantleCell',[innerDebris],innerFragments,innerDebrisExcluded);
+ const at=flight.pos;
+ if(V.len(at)>innerDebris.r+150||innerDebrisExcluded(at,-150)){delete flight.mantleDrift;return}
+ flight.mantleDrift=driftingFragments(flight.mantleDrift,dt,'Choir mantle',10,150,10,2);
+}
+function drawInnerDrift(r){
+ for(const piece of flight.mantleDrift||[]){
+  if(V.len(piece.pos)>innerDebris.r||innerDebrisExcluded(piece.pos,piece.size))continue;
+  const size=piece.size*smoothStep(clamp((150-dist(piece.pos,flight.pos))/25,0,1));
+  if(size>.05)r.mesh('choir fragment '+piece.model,()=>Landmarks.mantleFragment(piece.model),piece.pos,size,V.basis(piece.yaw,.26,piece.roll),7,'#ffffff','art/material-choir.webp');
+ }
+}
+const innerCrystals=[
+ [-12155.06,0.66,17538.96],
+ [-16247.31,0.66,24563.04],
+ [-23351.99,0.66,22568.33],
+ [-24787.49,0.66,17654.23],
+ [-18156.79,0.66,13442.07]
+];
+const innerPlatforms=[
+ [-12505.16,-28.65,15998.43],[-10607.89,-28.65,17178.33],[-11793.13,-28.65,19073.49],
+ [-14779.8,-28.65,23934.01],[-15594.19,-28.65,26014.53],[-17673.6,-28.65,25194.5],
+ [-22406.53,-28.65,23839.74],[-24616.92,-28.65,23514.24],[-24285.67,-28.65,21303.66],
+ [-25125.96,-28.65,19198.24],[-26330.45,-28.65,17316.49],[-24444.78,-28.65,16116.21],
+ [-19720.0,-28.65,13294.49],[-18011.56,-28.65,11854.69],[-16575.42,-28.65,13567.56]
+];
+const innerSeconds={"innerRoof":6.72,"innerLight":5.84,"innerShell":7.6,"innerWork":10.0,"innerBearing":7.2,"innerFleet":8.32,"innerRadar":4.88,"innerWake":6.96,"innerSplit":6.64,"innerPair":3.36,"innerDebt":6.32,"innerStreets":5.52,"innerGlass":7.76,"innerBusy":7.6,"innerFive":7.76,"innerCover":7.52,"innerFirst":6.56,"innerSecond":5.6};
+const innerIntro=['innerRoof','innerLight','innerShell','innerWork','innerBearing','innerFleet','innerRadar','innerWake','innerSplit','innerPair','innerDebt'];
+function innerSphereActive(){return p?.system==='Omicron Major'&&expeditionLeg()==='sphereCity'&&!!p.mission.insideWall}
+function placeInnerSphere(){
+ world=[];hazardZones=[{name:'Central star corona',kind:'radiation',pos:[0,0,0],r:11000,star:{lethalRadius:10000}}];
+ add('lairHull','Receiving airlock',innerInlet.slice(),{spherePart:'outerAirlock',pitch:Math.PI/2,r:650});
+ add('lairHull','Choir city',innerCity.slice(),{spherePart:'sphereCity',r:6100,scale:2.1});
+ flight.pos=V.add(innerInlet,[0,0,440]);
+ flight.direction=V.basis();
+}
+function innerSeal(s){
+ const field=world.find(q=>q.spherePart==='cityField');
+ if(!field&&s.innerFlight.opened==null)add('lairHull','City shield',innerCity.slice(),{spherePart:'cityField',r:4650,scale:4650/920});
+ if(field&&s.innerFlight.opened!=null)world=world.filter(q=>q!==field);
+}
+function buildInnerSphere(s){
+ const r=s.innerFlight,wing=p.mission.sphereWing,gun=U.guns.findIndex(g=>g.name==='Lucero Mk II');
+ innerSeal(s);
+ const pilots=[...sortieOfficers.map(([role,name,,model],i)=>[role,name,model,25*(i+1)])];
+ for(const [group,[name]] of sortiePairs.entries())for(let i=0;i<2;i++){
+  const role='sortie'+group+'-'+i;
+  if(wing[role])pilots.push([role,name+(i?' Two':' Lead'),'Anubis',[-100,-50,-75,-25][group],group,i]);
+ }
+ for(const [role,name,type,height,group,i] of pilots){
+  const before=wing[role]||{},hardware={};
+  for(const key of ['health','shield','fittingHealth','missileStock','torpedoStock','mineStock','cmStock','disruptorStock','rackFeed'])if(before[key]!=null)hardware[key]=before[key];
+  const slot=[group==null?0:group%2?65:-65,height,i?-60:0];
+  rescueActor(role,name,Models.shipIndex(type),V.add(innerInlet,V.add(slot,[0,0,540])),group==null?990:group===0?970:680,false,
+   {innerSlot:slot,innerGroup:group,passSlot:i||0,gunIndex:gun,gunLoadout:[gun,gun,gun],...(group===0?{launcherIndex:U.secondaries.findIndex(w=>w.kind==='torpedo')}:{}),...hardware});
+ }
+ for(const [i,pos] of innerCrystals.entries())rescueActor('crystal'+i,'City power crystal '+(i+1),39,pos.slice(),920,true,
+  {innerCrystal:i,spherePart:'cityPowerSupply',r:485,scale:1,structure:true,shield:0,faction:'Nomads'});
+ for(const [i,pos] of innerPlatforms.entries())rescueActor('cityGun'+i,'Choir gun platform '+(i+1),39,pos.slice(),1500,true,
+  {cityGun:i,spherePart:'cityGun',r:276,scale:1,structure:true,shield:0,blockadeFoe:true,faction:'Nomads',gunIndex:reliefGunIndex(true)});
+ for(const wave of r.raids||[]){
+  const gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+  for(let i=0;i<wave.count;i++){
+   const role='innerRaid'+wave.id+'-'+i;
+   rescueActor(role,'Choir city interceptor '+(wave.id+1)+' · '+(i+1),38,V.add(wave.at,[(i%3-1)*67,40*Math.floor(i/3),i*30]),285,true,
+    {innerRaid:wave.id,passSlot:i,shield:0,faction:'Nomads',gunIndex:gun,gunLoadout:[gun,gun,gun]});
+  }
+ }
+ return innerObjective(s);
+}
+function innerObjective(s){
+ const r=s.innerFlight;
+ if(r.opened!=null)return null;
+ if(r.marked||r.first)return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
+ return r.bearing?world.find(e=>e.spherePart==='sphereCity'):null;
+}
+function innerVictim(e,s){
+ const r=s.innerFlight;
+ if(r.opened!=null||e.innerCrystal!=null)return null;
+ if(e.cityGun!=null){
+  if(!r.bearing)return null;
+  return nearest([flight,...expeditionShips().filter(q=>!q.expeditionFoe)],e.pos);
+ }
+ if(e.innerRaid!=null){
+  const attacking=expeditionHostiles().filter(q=>q.innerRaid!=null&&q.passSlot<3).slice(0,3);
+  if(attacking.includes(e))return flight;
+  return expeditionShip(e.passSlot%2?'ward':'kade');
+ }
+ return nearest(expeditionHostiles().filter(q=>q.innerRaid!=null&&dist(q.pos,e.pos)<1800),e.pos);
+}
+function moveInnerActor(e,s,dt){
+ const r=s.innerFlight;
+ if(e.cityGun!=null){
+  const victim=innerVictim(e,s);
+  if(victim&&dist(victim.pos,e.pos)<3200)updateDefenseBattery(e,victim,dt);
+  return true;
+ }
+ if(e.spherePart)return true;
+ if(r.opened!=null){
+  if(e.innerRaid!=null){
+   if(s.phase==='stream')steerPatrol(e,innerCoupling,Math.min(1700,210+s.age*85),dt);
+   else e.vel=[0,0,0];
+  }else followWingSlot(e,dt,e.innerSlot);
+  return true;
+ }
+ const victim=innerVictim(e,s);
+ if(victim){
+  if(dist(e.pos,victim.pos)>650){steerPatrol(e,victim.pos,e.innerRaid!=null?325:310,dt);return true}
+  return false;
+ }
+ if(e.innerRaid!=null)return true;
+ if((e.expeditionRole==='kade'||e.expeditionRole==='ward')&&r.split){followWingSlot(e,dt,[e.expeditionRole==='kade'?-100:100,50,-200]);return true}
+ if(r.depart&&e.expeditionRole!=='kade'&&e.expeditionRole!=='ward'){
+  const dir=V.unit(V.sub(innerInlet,innerCity)),goal=V.add(innerCity,V.add(V.mul(dir,4900),e.innerSlot));
+  steerPatrol(e,goal,310,dt);
+ }else{e.vel=[0,0,0]}
+ return true;
+}
+const innerCoupling=V.add(innerCity,[0,520,0]);
+function innerOrders(s){
+ const r=s.innerFlight;
+ if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
+ if(r.marked||r.first)return ['Break two of the city’s power supplies.',(r.first?1:0)+' / 2 disabled'];
+ return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
+}
+function updateInnerSphere(s,dt){
+ const r=s.innerFlight;r.clock+=dt;
+ if(!s.innerCheckpoint&&mode==='flight'){save();s.innerCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ if(r.clock>=2&&!r.intro){r.intro=true;queueFlightOrders(r,...innerIntro);save()}
+ if(!r.bearing&&r.heard.includes('innerBearing')){r.bearing=true;selectExpedition();save()}
+ if(!r.depart&&r.heard.includes('innerFleet')){r.depart=true;save()}
+ if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
+ const range=dist(flight.pos,innerCity);
+ if(r.opened==null&&r.bearing&&dist(flight.pos,innerInlet)>6000&&r.clock>=(r.nextRaid||0)){
+  const live=expeditionHostiles().filter(q=>q.innerRaid!=null).length;
+  r.nextRaid=r.clock+22;
+  if(live<6){
+   r.raids??=[];const id=r.raids.length,angle=id*2.399+1.1;
+   r.raids.push({id,at:V.add(flight.pos,[1320*Math.cos(angle),350*Math.sin(angle*.6),1320*Math.sin(angle)]),count:Math.min(8-live,3+id%3)});
+   buildInnerSphere(s);save();
+  }
+ }
+ if(range<9000&&r.near==null){r.near=r.clock;save()}
+ if(range<8000&&!r.city){r.city=true;queueFlightOrders(r,'innerStreets','innerGlass');save()}
+ const destroyed=s.lost.filter(k=>/^crystal[0-4]$/.test(k)).length;
+ if(r.opened==null&&r.near!=null&&!r.first&&!r.marked&&r.clock-r.near>=60){
+  r.marked=true;queueFlightOrders(r,'innerBusy','innerFive','innerCover');save()
+ }
+ if(!r.first&&destroyed){r.first=true;queueFlightOrders(r,'innerFirst');selectExpedition();save()}
+ if(r.opened==null&&destroyed>=2){
+  r.opened=r.clock;queueFlightOrders(r,'innerSecond');expeditionPhase('commit');
+ }
+ if(s.phase==='start'&&(r.first||r.heard.includes('innerFive')))expeditionPhase('feeds');
+ if(mode==='flight')playFlightOrders(r,sphereTalk,innerSeconds);
+ if(s.phase==='commit'&&r.heard.includes('innerSecond')){
+  r.entry=flight.pos.slice();r.entryYaw=flight.yaw;r.entryPitch=flight.pitch;
+  flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;flight.vel=[0,0,0];
+  queueFlightOrders(r,'rise','hot','hold','committed');expeditionPhase('coupling');
+ }
+ if(s.phase==='coupling'){
+  const t=smoothStep(clamp(s.age/27,0,1)),top=V.add(innerCoupling,[0,270,0]);
+  const path=V.mix(r.entry,top,t);path[1]+=Math.sin(t*Math.PI)*1100;
+  const dir=V.unit(V.sub(innerCoupling,path));
+  poseCoreLock(path,r.entryYaw+normAngle(Math.atan2(dir[0],dir[2])-r.entryYaw)*t,r.entryPitch+(Math.asin(dir[1])-r.entryPitch)*t,0);
+  if(t===1&&r.heard.includes('committed')){
+   p.folioMounted=false;p.cellCustody='Hypergate';sound('hypergate');effect3D('jump',innerCoupling,180);
+   queueFlightOrders(r,'light','network','fold');expeditionPhase('stream');
+  }
+ }else if(s.phase==='stream'&&s.age>=24&&r.heard.includes('fold')){
+  for(const e of expeditionHostiles().filter(q=>q.innerRaid!=null)){
+   effect3D('jump',e.pos,38);e.dead=true;s.lost.push(e.expeditionRole);delete s.ships[e.expeditionRole];
+  }
+  queueFlightOrders(r,'still','watch','where','home');expeditionPhase('watch');
+ }else if(s.phase==='watch'&&r.heard.includes('home'))finishExpeditionLeg();
+}
+function innerFinalCamera(chase){
+ const s=expeditionState(),angle=.65+s.age*.035,entry=s.phase==='coupling',after=s.phase==='watch';
+ const aim=after?V.mix(flight.pos,expeditionShip('kade')?.pos||flight.pos,.4):entry?flight.pos:innerCoupling;
+ const offset=entry?[180,75,-220]:after?[50,24,-73]:[Math.sin(angle)*1020,395,-Math.cos(angle)*1020];
+ const view=lookAt(V.add(aim,offset),aim,.96);
+ return blendCamera(chase,view,smoothStep(clamp(s.age/2.25,0,1)));
+}

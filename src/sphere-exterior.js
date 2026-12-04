@@ -141,7 +141,7 @@ function updateOuterSphere(s,dt){
   const roll=Math.atan2(V.dot(right,level[1]),V.dot(right,level[0]));
   const release={view:flight.view,mouseFlight:flight.mouseFlight,energy:flight.energy,thruster:flight.thruster,
    yaw,pitch,roll,direction:V.basis(yaw,pitch,roll),vel:transform(flight.vel),speed:flight.speed,throttle:flight.throttle};
-  const exit=transform(flight.pos);
+  const exit=V.add(innerInlet,transform(flight.pos));p.mission.insideWall=true;
   finishExpeditionLeg();spawnLocal();
   Object.assign(flight,release,{pos:exit});expeditionState().receivingMist=1.3;
   enterFlight(true,true,true);save();return;

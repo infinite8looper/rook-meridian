@@ -156,20 +156,40 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     "Zoners":[2,3,4],"Independent Miners Guild":[3,17,19],"Gas Miners Guild":[2,3,18],
     "The Order":[30,30],"Nomads":[38,38],"Robots":[3,14],"Monkeys":[1,2]
   };
-  const publicHomes={
-    Starflier:"Manhattan",Startracker:"Manhattan|Denver|Los Angeles|Houston",Hawk:"Kyoto Base|Honshu|Kyushu",
-    Falcon:"Hamburg|New Berlin|Stuttgart|Baden-Baden|Kurile",Eagle:"Freeport 9",
-    Patriot:"California Minor|Manhattan|Denver|Houston|Los Angeles",
-    Defender:"Battleship Koyukuk|Battleship Red River|Battleship Platte|Battleship Atchafalaya",
-    Rhino:"Denver|Manhattan|Pittsburgh|Houston|Los Angeles",
-    Cavalier:"Cambridge|Leeds|New London|Battleship Wager",Crusader:"Battleship Broadland|Battleship Blackwater|Battleship Ridings|Battleship Fens",
-    Clydesdale:"Cambridge|Leeds|New London",Drake:"New Tokyo|Honshu|Kyushu",Dragon:"Battleship Suwa|Battleship Asahi|Battleship Asama",
-    Drone:"New Tokyo|Junyo",Banshee:"Hamburg|New Berlin|Stuttgart",Valkyrie:"Battleship Wetterstein",
-    Humpback:"Holstein|Hamburg|New Berlin|Stuttgart|Harris",Piranha:"Sheffield Station|New London|Leeds|Cambridge",
-    Barracuda:"Honshu|Kyushu|New Tokyo|Curacao",Hammerhead:"Freistadt Base",Dagger:"Buffalo Base",
-    Stiletto:"Bruchsal Base",Sabre:"Malta|Vogtland Base",Dromedary:"Mactan Base",Legionnaire:"Trafalgar Base",
-    Centurion:"Cadiz Base",Titan:"Crete|Leon Base",Bloodhound:"Rochester Base",Wolfhound:"Arranmore Base|Montezuma Base",
-    Mule:"Alcatraz Depot",Anubis:"Toledo|Order Anchorage|Battleship Night Ferry"
+  // Pilot rank and shipyards from the retail ship market. Manhattan also
+  // replaces starter hulls, and the Order maintains its expansion anchorage.
+  const hullMarkets={
+    Starflier:[1,"Manhattan"],
+    Startracker:[4,"Manhattan|Denver|Los Angeles|Houston"],
+    Hawk:[13,"Kyoto Base|Honshu|Kyushu"],
+    Falcon:[24,"Hamburg|New Berlin|Stuttgart|Baden-Baden|Kurile"],
+    Eagle:[30,"Freeport 9"],
+    Patriot:[1,"California Minor|Manhattan|Denver|Houston|Los Angeles"],
+    Defender:[2,"Battleship Koyukuk|Battleship Red River|Battleship Platte|Battleship Atchafalaya"],
+    Rhino:[1,"Denver|Manhattan|Pittsburgh|Houston|Los Angeles"],
+    Cavalier:[6,"Cambridge|Leeds|New London|Battleship Wager"],
+    Crusader:[8,"Battleship Broadland|Battleship Blackwater|Battleship Ridings|Battleship Fens"],
+    Clydesdale:[4,"Cambridge|Leeds|New London"],
+    Drake:[10,"New Tokyo|Honshu|Kyushu"],
+    Dragon:[13,"Battleship Suwa|Battleship Asahi|Battleship Asama"],
+    Drone:[10,"New Tokyo|Junyo"],
+    Banshee:[20,"Hamburg|New Berlin|Stuttgart"],
+    Valkyrie:[22,"Battleship Wetterstein"],
+    Humpback:[20,"Holstein|Hamburg|New Berlin|Stuttgart|Harris"],
+    Piranha:[4,"Sheffield Station|New London|Leeds|Cambridge|Liverpool Border Station"],
+    Barracuda:[13,"Honshu|Kyushu|New Tokyo|Curacao"],
+    Hammerhead:[26,"Freistadt Base"],
+    Dagger:[4,"Buffalo Base"],
+    Stiletto:[20,"Bruchsal Base"],
+    Sabre:[30,"Malta|Vogtland Base"],
+    Dromedary:[10,"Mactan Base"],
+    Legionnaire:[8,"Trafalgar Base"],
+    Centurion:[28,"Cadiz Base"],
+    Titan:[32,"Crete|Leon Base"],
+    Bloodhound:[2,"Rochester Base"],
+    Wolfhound:[13,"Arranmore Base|Montezuma Base"],
+    Mule:[4,"Alcatraz Depot"],
+    Anubis:[16,"Toledo|Order Anchorage|Battleship Night Ferry"]
   };
   // Weapon families stock regional armourers and grow rarer with their class.
   // Upper-class wreck weapons enter circulation at remote salvage exchanges.
@@ -199,7 +219,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
   const outlaws=new Set(["Corsairs","Outcasts","Liberty Rogues","Lane Hackers","Junkers","Red Hessians","Mollys","LWB","Unioners","Golden Chrysanthemums","Hogosha","Xenos","Gaians","Farmers Alliance","Bundschuh","Blood Dragons"]);
   const shipVendors=new Map(),gunVendors=new Map();
   const add=(store,key,value)=>{let vals=store.get(key);if(!vals)store.set(key,vals=[]);if(!vals.includes(value))vals.push(value)};
-  U.ships.forEach((ship,i)=>(ship.yards||(publicHomes[ship.registry]||"Manhattan").split('|')).forEach(port=>add(shipVendors,port,i)));
+  U.ships.forEach((ship,i)=>(ship.yards||(hullMarkets[ship.registry]?.[1]||"Manhattan").split('|')).forEach(port=>add(shipVendors,port,i)));
   const hash=s=>{let v=2166136261;for(const ch of String(s))v=Math.imul(v^ch.charCodeAt(0),16777619);return v>>>0};
   U.guns.forEach((gun,i)=>{
     if(gun.yards){gun.yards.forEach(port=>add(gunVendors,port,i));return}
@@ -332,5 +352,6 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     }
     return outletCache.get(key).slice();
   }
-  return {profile,dealer,quote,outlets};
+  function hullMarketRank(ship){return hullMarkets[ship?.registry]?.[0]}
+  return {profile,dealer,quote,outlets,hullMarketRank};
 })();
