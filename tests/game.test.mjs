@@ -2091,6 +2091,43 @@ test('bay three lines up with the parked ship and the transfer crew plant their 
  assert.ok(motion.footSlip<1e-7&&motion.minGround>=0&&motion.endpointLift<1e-7&&motion.gripError<1e-7,JSON.stringify(motion));
 });
 
+test('the receiving medic keeps a hand on the turning pressure wheel and the dial follows the valve',()=>{
+ const run=game();const sample=run(`(()=>{
+   cinema={deckAge:0}; let parts={},maxGripError=0,angles=[];
+   renderer.mesh=(key,make,pos,scale,basis)=>{parts[key]={pos,basis}};
+   for(const time of [12.2,12.4,13,13.4,14,14.7,15.1,13.4]){
+     cinema.deckAge=time;renderCustodyDeck();
+     const arm=parts['custody-forearm-medic1'],wheel=parts['custody-valve'],dial=parts['custody-needle'];
+     const palm=mountToWorld([0,-.295,0],arm.pos,arm.basis,1),rim=mountToWorld([.065,0,0],wheel.pos,wheel.basis,1);
+     maxGripError=Math.max(maxGripError,dist(palm,rim));
+     angles.push(Math.atan2(dial.basis[0][1],dial.basis[0][0]));
+   }
+   return {maxGripError,angles};
+ })()`);
+ assert.ok(sample.maxGripError<.001,JSON.stringify(sample));
+ assert.equal(sample.angles[3],sample.angles.at(-1));
+ assert.ok(sample.angles[6]-sample.angles[0]>2.4);
+ for(let i=1;i<7;i++)assert.ok(sample.angles[i]>=sample.angles[i-1]);
+});
+
+test('the photographed deck materials stay inside their atlas and leave unpainted fittings intact',()=>{
+ const run=game();const result=run(`(()=>{
+   const meshes=[Landmarks.custodyBerth(),Landmarks.custodyCart(),Landmarks.rescuePod(),
+     Landmarks.deckUniform('medic'),Landmarks.deckHead('medic'),Landmarks.deckLimb('sleeve',true,-1)];
+   return meshes.map(m=>{
+     let mapped=0,unmapped=0;
+     for(let i=0;i<m.p.length/3;i+=3){
+       const coordinates=Array.from({length:6},(_,j)=>m.uv[i*2+j]);
+       if(coordinates.every(v=>v===undefined))unmapped++;
+       else if(coordinates.every(v=>Number.isFinite(v)&&v>=0&&v<=1))mapped++;
+       else throw Error('Partial triangle or invalid material coordinate');
+     }
+     return mapped>0&&unmapped>0;
+   });
+ })()`);
+ assert.ok(result.every(Boolean));
+});
+
 test('the Juniper rescue attempt remembers destroyed ships, damaged ships and the second patrol section',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=1;p.system='New York';

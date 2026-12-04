@@ -271,33 +271,45 @@ function deckJointAngles(height,reach,length,forward){
   const axis=Math.atan2(reach,height),bend=forward*Math.acos(clamp(Math.hypot(height,reach)/(2*length),0,1));
   return [axis+bend,axis-bend];
 }
-function renderDeckCrew(role,x,z,walk,offset,pushing){
+function custodyPressureCheck(seconds){
+  const ease=(start,end)=>smoothStep(clamp((seconds-start)/(end-start),0,1));
+  const reach=ease(11.1,12.2)*(1-ease(15.2,16.2)),turn=ease(12.35,14.65)*Math.PI/3;
+  const valve=[.20,1.32,-1.48],dial=[-.09,1.33,-1.465];
+  const grip=V.add(valve,[.065*Math.cos(turn),.065*Math.sin(turn),0]);
+  return {reach,turn,valve,dial,grip,pressure:ease(12.65,15.05)};
+}
+function renderDeckCrew(role,x,z,walk,offset,pushing,check){
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
   const gait=Math.min(1,walk/.45,(13-walk)/.45),bob=.015*Math.cos(phase*2);
   const body=V.basis(Math.sin(phase)*.055*gait,pushing?-.16:-.025,Math.cos(phase)*.018*gait);
-  const waist=[x+.015*Math.cos(phase)*gait,.905+bob,z];
+  const feet=[custodyFoot(walk,offset+.65),custodyFoot(walk,offset)];
+  // At mid-stance a planted leg almost straightens; the pelvis descends as the feet separate.
+  const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2))));
+  const waist=[x+.015*Math.cos(phase)*gait,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
   const twill='art/deck-twill.webp';
   const meshLimb=(part,at,axes,side)=>{
-    const handedness=part==='forearm'||part==='thigh'?side:1;
-    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,11,'#ffffff',twill);
+    const handedness=part==='forearm'||part==='thigh'||part==='sleeve'?side:1;
+    const sleeve=part==='sleeve';
+    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,sleeve?24:11,'#ffffff',sleeve?'art/deck-uniforms.webp':twill);
   };
   const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
-  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,11,'#ffffff',twill);
+  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,24,'#ffffff','art/deck-uniforms.webp');
   const clock=cinema.deckAge||0,attention=smoothStep(clamp((clock-3.0-offset*3)/2.7,0,1))*(1-smoothStep(clamp((clock-9.2-offset*2)/3.4,0,1)));
-  const lookYaw=pushing?.12*Math.sin(clock*.52):Math.sign(x)*(-.55*attention+.13*Math.sin(clock*.65+offset*7));
-  const lookPitch=pushing?-.16-.13*attention:-.10*attention+.035*Math.cos(clock*.8);
+  const lookYaw=pushing?.12*Math.sin(clock*.52)+.21*check.reach:Math.sign(x)*(-.55*attention+.13*Math.sin(clock*.65+offset*7));
+  const lookPitch=pushing?-.16-.13*attention-.24*check.reach:-.10*attention+.035*Math.cos(clock*.8);
   const axes=V.basis(lookYaw,lookPitch,-.025*Math.sin(phase)*gait).map(axis=>worldWeaponAxis(axis,body));
-  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,11);
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,24,'#ffffff','art/deck-faces.webp');
   for(const side of [-1,1]){
-    const foot=custodyFoot(walk,offset+(side<0?.65:0)),hip=[x+side*.108,.872+bob,z];
+    const foot=feet[side<0?0:1],hip=[x+side*.108,hipY,z];
     const ankle=[hip[0],.13+foot.lift,z+foot.reach];
     const [thigh,shin]=deckJointAngles(hip[1]-ankle[1],foot.reach,.405,1);
     const knee=mountToWorld([0,-.405,0],hip,V.basis(0,thigh),1);
     limb('thigh',hip,thigh,side);limb('shin',knee,shin);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
-    const hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
+    let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
+    if(pushing&&side>0)hand=V.mix(hand,V.add([0,0,z+1.88],check.grip),check.reach);
     const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
     const back=[side*.16,0,-1],bend=V.unit(V.sub(back,V.mul(axis,V.dot(back,axis))));
     const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
@@ -323,8 +335,11 @@ function drawTransferCart(r,pos,basis,scale,travel){
 function renderCustodyDeck(){
   const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
-  const eye=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
-  const camera=lookAt(eye,[-.45,1.03,z-.25],.90);
+  const tracking=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
+  const inspection=smoothStep(clamp((t-7.1)/5.2,0,1));
+  const eye=V.mix(tracking,[1.85,1.72,z-2.17],inspection);
+  const subject=V.mix([-.45,1.03,z-.25],[.01,1.30,z-1.59],inspection);
+  const camera=lookAt(eye,subject,.90-.13*inspection);
   r.fog=null;r.begin(camera,'art/sky-liberty.webp','#677d91',prefs.quality);
   // The enclosing shell is behind the actors throughout this interior tracking shot.
   // Its mesh origin is near the trolley and cannot order the shell in the Canvas painter.
@@ -337,8 +352,12 @@ function renderCustodyDeck(){
   renderPlayerEquipment({pos:parked,direction:basis});
   drawTransferCart(r,[0,0,z],basis,1,walk);
   r.mesh('rescue-pod',Landmarks.rescuePod,[0,1.18,z],.91,V.basis());
-  r.glow([0,1.94,z-.91],'#eca052',.14+.08*Math.sin(t*3));
-  renderDeckCrew('medic',0,z-1.88,walk,0,true);
+  const check=custodyPressureCheck(t),onCart=point=>V.add(point,[0,0,z]);
+  r.mesh('custody-valve',Landmarks.pressureWheel,onCart(check.valve),1,V.basis(0,0,check.turn));
+  r.mesh('custody-dial',Landmarks.pressureDial,onCart(check.dial),1,basis);
+  r.mesh('custody-needle',Landmarks.pressureNeedle,onCart(check.dial),1,V.basis(0,0,.32+check.pressure*2.42));
+  r.glow([0,2.15,z-1.135],check.pressure>.96?'#93c8aa':'#eca052',.048+.018*Math.sin(t*3));
+  renderDeckCrew('medic',0,z-1.88,walk,0,true,check);
   renderDeckCrew('port watch',-1.65,z+.68,walk,.24,false);
   renderDeckCrew('guard',1.65,z+.98,walk,.46,false);
   r.finish();
@@ -360,7 +379,7 @@ function beginCustodyHandoff(){
   }
   if(deck.expanded)frames.push(take('posting'),take('orders'),take('goodbye'));
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
-  Art.cache('art/slate-receiving-deck.webp');
+  for(const art of ['slate-receiving-deck','deck-twill','deck-faces','deck-uniforms','deck-engineering'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
   },deck);

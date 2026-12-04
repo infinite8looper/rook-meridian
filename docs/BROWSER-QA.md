@@ -3,6 +3,10 @@
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
 
+### Slate prisoner transfer, December 4
+
+Chrome took fresh wide and inspection captures in both WebGL and forced Canvas from game bundle `88a49609c4792dcc`. Each renderer also drew 23 samples along the 17-second shot, from the initial view of the parked ship to the medic releasing the valve. The images changed through the movement and the WebGL error flag stayed clear. This samples poses and visibility. Playback speed on a phone still needs measurement. The software close-up shows an interior depth-order problem at the hangar wall and arm. The physical regression test independently measures the articulated palm against the rotating wheel and checks the needle angle when the cinematic time is restored.
+
 When the browser-control host is unavailable, use a dedicated Chrome profile and the dependency-free Node 22 smoke script. Do not point it at a browser containing personal tabs.
 
 Start a preview from the repository (`npm run preview`). In another terminal on macOS:

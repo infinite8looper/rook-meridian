@@ -357,6 +357,10 @@ Slate Reach Command receives Ashby in bay three under the battleship’s starboa
 | --- | --- |
 | ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=13b7918a6dd8b658) | ![The medic wheeling Ashby’s pod past the parked freighter](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp?capture=5ba3494b6994b148) |
 
+When the trolley slows, the medic takes one hand off the rail to turn the pod’s return valve. The pressure needle rises as the seal equalizes.
+
+![The receiving medic checks the pressure on Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-medical-inspection.webp)
+
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
 ![A pressure lock on the prisoner handoff route](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=13b7918a6dd8b658)

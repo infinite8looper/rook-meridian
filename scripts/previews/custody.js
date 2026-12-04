@@ -9,11 +9,11 @@ function custodyPreview(shot,mission,pointShip){
   if(!transit||entry.gridRings.length!==7)throw Error('Foundry landing corridor missing');
   return ()=>{renderFlightFrame(1/30);updateHUD()};
  }
- const handoff=['berth','trolley','unload','receipt'].includes(shot);
+ const handoff=['berth','trolley','inspection','unload','receipt'].includes(shot);
  mission(1,handoff?'ashbyHandoff':'kind',handoff?true:'custody');
  Object.assign(p.mission,{ashbyRevision:9,prisoner:true,wardRelieved:handoff});
  p.port=null;p.ashbyQuestion='windows';p.ashbyClearance=true;
- if(shot==='berth'||shot==='trolley')p.ship=U.ships.findIndex(h=>h.model===45);
+ if(shot==='berth'||shot==='trolley'||shot==='inspection')p.ship=U.ships.findIndex(h=>h.model===45);
  startHomebound();homeboundState().laneMarked=true;
  spawnLocal();enterFlight();
  if(handoff){
@@ -30,7 +30,7 @@ function custodyPreview(shot,mission,pointShip){
    while(!cinema.frames[cinema.index].signsCustody)advanceScene();
    return ()=>{showCustodyReceipt();resizeOverlay()};
   }
-  cinema.deckAge=shot==='trolley'?6:3.7;
+  cinema.deckAge=shot==='inspection'?13.4:shot==='trolley'?6:3.7;
   return ()=>{renderCustodyDeck();resizeOverlay()};
  }
  const s=custodyState();

@@ -371,7 +371,27 @@
       // Dished pressure heads and a straight welded barrel between the cradles.
       const stations=[[-.52,.12],[-.49,.28],[-.42,.43],[-.32,.51],[-.21,.52],[.21,.52],[.32,.51],[.42,.43],[.49,.28],[.52,.12]];
       const rings=stations.map(([offset,r])=>[z+offset,r,r,.35]);
+      const claddingStart=m.p.length;
       curvedShell(m,.20,rings,false,(j,k,n)=>k>n*.52?mix(enamel,'gun',.24):j===4&&k===3+index?mix(enamel,hull,.24):enamel);
+      m.surfaceAtlas='art/deck-engineering.webp';
+      mapSurfaceTriangles(m,claddingStart,m.p.length,(x,y,pz,center)=>{
+        if(Math.abs(center[2]-z)>.325)return null;
+        const u=(pz-z+.325)/.65,angle=Math.atan2(y-.35,Math.abs(x-.20));
+        return atlasQuarter(1,center[0]>.2?u:1-u,.5-angle/Math.PI);
+      });
+      for(const side of [-1,1]){
+        // Lower pipe racks, insulated saddle frames and bolted lifting lugs.
+        for(const [height,run] of [[.08,.49],[.14,.52]]){
+          const px=.20+side*run;
+          tube(m,[px,height,z-.44],[px,height,z+.44],.017,.017,'#847c68',9);
+          for(const dz of [-.29,.29])box(m,[px,height,z+dz],[.067,.052,.038],'gun');
+        }
+        for(const dz of [-.26,.26]){
+          const x=.20+side*.515;
+          tube(m,[x,.36,z+dz-.021],[x,.36,z+dz+.021],.041,.041,'edge',10);
+          tube(m,[x,.36,z+dz+.022],[x,.36,z+dz+.032],.021,.021,'gun',6);
+        }
+      }
       for(const offset of [-.26,.26]){
         ring(m,.535,.026,.048,24,collar,'z',[.20,.35,z+offset]);
         for(const side of [-1,1])tube(m,[.2+side*.46,.13,z+offset],[.20+side*.55,.065,z+offset],.041,.057,'gun',6);

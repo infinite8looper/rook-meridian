@@ -77,6 +77,7 @@ export const scenes={
  'juniper-retrieval':{kind:'custody',shot:'intercept'},
  'slate-reach-lane':{kind:'custody',shot:'naval'},
  'slate-bay-three':{kind:'custody',shot:'berth'},
+ 'slate-medical-inspection':{kind:'custody',shot:'inspection'},
  'slate-custody-transfer':{kind:'custody',shot:'trolley'},
  'ashby-unloading':{kind:'custody',shot:'unload'},
  'ashby-receipt':{kind:'custody',shot:'receipt'},

@@ -1,4 +1,7 @@
 globalThis.SIRIUS_ART={
+  "art/deck-engineering.webp": "assets/art/deck-engineering.webp",
+  "art/deck-uniforms.webp": "assets/art/deck-uniforms.webp",
+  "art/deck-faces.webp": "assets/art/deck-faces.webp",
   "art/deck-twill.webp": "assets/art/deck-twill.webp",
   "art/apron-yard.webp": "assets/art/apron-yard.webp",
   "art/apron-ore.webp": "assets/art/apron-ore.webp",
