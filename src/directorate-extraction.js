@@ -8,7 +8,17 @@ const kesselTalk = {
   time: ['Hasumi', 'Von Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.'],
   silent: ['Elias Rook', 'You said he was alive. Did he call?'],
   offer: ['Hasumi', 'Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?'],
+  hold: ['Elias Rook', 'Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.'],
+  number: ['Hasumi', 'Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.'],
+  pocket: ['Kade', 'Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.'],
+  copiesReady: ['Kade', 'Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.'],
+  pencil: ['Hasumi', 'Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.'],
+  choiceAgain: ['Hasumi', 'I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?'],
+  laterAgain: ['Elias Rook', 'Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.'],
+  keepBoth: ['Kade', 'All right. I’ll keep them in the lining with my ticket. Come and get me before you go.'],
   passport: ['Hasumi', 'You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.'],
+  address: ['Elias Rook', 'Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?'],
+  recognition: ['Hasumi', 'He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.'],
   folio: ['Kade', 'I have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.'],
   pad: ['Elias Rook', 'You can tell me over supper. I remember which door to come in now.'],
   collar: ['Kade', 'Wait. Your collar’s caught under the strap. There. Come back with him, Elias.'],
@@ -46,6 +56,14 @@ const kesselTalk = {
 };
 
 const kesselFlightTalk = {
+  veilWing: ['Aki Noda', 'Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.'],
+  veilRelief: ['Kaoru Imai', 'I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.'],
+  veilSounding: ['Aki Noda', 'I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.'],
+  veilReliefSounding: ['Kaoru Imai', 'There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.'],
+  veilHold: ['Hasumi', 'Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.'],
+  veilClear: ['Hasumi', 'There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.'],
+  veilReminder: ['Hasumi', 'Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.'],
+  veilMissed: ['Hasumi', 'The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.'],
   change: ['Hasumi', 'Rook, leave the gate be. The Directorate took the Veil depots this morning. They have the gates, the control rooms, everything.'],
   path: ['Hasumi', 'One of the ore inspectors showed the Serpents a hole that opens straight onto Eisenmark. The survey hasn’t put it on a chart yet. We’ll take you to it.'],
   apart: ['Kade', 'There’s a tug coming up for me. You ought to get moving too. Give me a call when you can.'],
@@ -105,13 +123,19 @@ const kesselDeckTalk = {
 };
 
 const kesselRooms={
- map:{place:'Brass Spire Station',title:'Three rings on Sunday',art:'arch-empty-chair',button:'Meet Hasumi and Kade'},
+ map:{place:'Brass Spire · station bar',title:'Three rings on Sunday',art:'spire-border-papers',button:'Meet Hasumi and Kade'},
  scales:{place:'Eisenmark landing market',title:'The Vahls’ scales',art:'eisenmark-scales',button:'Visit the weighmaster’s stall'},
  terrace:{place:'Juniper Rest · west terraces',title:'The pump keeper',art:'juniper-pump',button:'Climb the green stairs'},
  shop:{place:'Amber Rest Station',title:'Two copies',art:'amber-print-room',button:'Find the rebel print room'},
  deck:{place:'Battleship Night Ferry',title:'The pressure test',art:'night-ferry-deck',button:'Meet the flight deck crew'}
 };
+function openKesselInvitation(){
+ if(p.kesselInvited)return;
+ setCampaignStandings([['Blood Dragons',65]],'Hasumi’s invitation to Brass Spire');
+ p.kesselInvited=true;
+}
 function plotKesselMeeting(){
+ openKesselInvitation();
  p.kesselCourse=true;const path=systemPath(p.system,'Chugoku');learnPassagePath(path);
  p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Chugoku'?null:'Chugoku';
  const dest=routeTarget()||yardPort();if(dest)focusId=objectiveId=dest.id;
@@ -126,7 +150,12 @@ function kesselLines(room){
  return [...(p.mission?.kesselRecalled||[]),...kesselRoomLines(room)];
 }
 function kesselRoomLines(room){
- if(room==='map')return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport','folio','pad','collar'];
+ if(room==='map'){
+  if(!p.mission&&p.kesselConversation==='decline')return ['hold','number','pocket'];
+  if(!p.mission&&p.kesselConversation==='deferAgain')return ['laterAgain','keepBoth'];
+  if(!p.mission&&p.kesselConversation==='return')return ['copiesReady','pencil','choiceAgain'];
+  return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport',...(p.mission?.kesselRevision>=2?['address','recognition']:[]),'folio','pad','collar'];
+ }
  if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','forgive','terrace','rings'];
  if(room==='terrace')return ['coat','trade','wire','consent','wet','leave'];
  if(room==='shop')return ['grease','list','manifest','plot','cost','promise','carbon'];
@@ -138,20 +167,28 @@ function kesselCurrent(room){
 }
 function showKesselRoom(){
  const room=kesselRoom();if(!room)return;
+ if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
- if(key==='offer')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
+ if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
+ if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
+ if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
  showPortDialogue('kessel',kesselRooms[room],key.startsWith('radio/')?kesselFlightTalk[key.slice(6)]:talk[key],buttons);
 }
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
  const m=p.mission,key=kesselCurrent(room);
- if(key==='offer'){
-  if(action==='later'){p.kesselBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
-  if(action==='sign')startMission('story',9,{signed:true});return;
+ if(!m&&(key==='offer'||key==='choiceAgain')){
+  if(action==='later'){
+   p.kesselConversation=key==='offer'?'decline':'deferAgain';
+   p.kesselBookmark=kesselRoomLines(room)[0];
+   if(key==='offer')log('Brass Spire bar · Hasumi is holding the Eisenmark address.');
+   showKesselRoom();
+  }else if(action==='sign')startMission('story',9,{signed:true});
+  return;
  }
  if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
@@ -159,6 +196,10 @@ function kesselRoomAction(action){
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
  const lines=kesselLines(room),next=lines[lines.indexOf(key)+1];
  if(next){if(m)m.kesselLine=next;else p.kesselBookmark=next;showKesselRoom();return}
+ if(!m){
+  p.kesselConversation='return';delete p.kesselBookmark;
+  AudioDeck.stopVoice();stationPage('concourse');save();return;
+ }
  delete m.kesselLine;delete m.kesselRecalled;AudioDeck.stopVoice();
  if(room==='deck')p.rank=Math.max(18,p.rank||1);
  progressStage();stationPage('concourse');save();
@@ -288,10 +329,13 @@ function makeKesselCarrier(){
 function buildKesselFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=kesselAnchor(),home=s.checkpoint||start;
  if(['kesselDepart','kesselVeil'].includes(leg)){
+  if(s.veilDeparture||leg==='kesselVeil'&&p.mission.veilCrossing)buildVeilWing(s);
+  else{
   kesselActor('hasumi','Lord Hasumi',12,V.add(home,[-90,36,110]),860);
   kesselWing('serpent','Serpent escort',3,start,false,12);
   const lead=expeditionShip('serpent0');
   if(!p.reliefLeadLost&&lead)Object.assign(lead,{name:'Aki Noda · Silver lead',model:44,hullIndex:U.ships.findIndex(h=>h.model===44)});
+  }
   if(leg==='kesselVeil'&&phase!=='start'){
    const hostile=['screen','withdraw'].includes(phase);
    for(let i=0;i<3;i++)kesselCapital('line'+i,'Directorate northern division '+(i+1),V.add(kesselFleet,[520+i*460,125,600+i*380]),hostile);
@@ -346,7 +390,7 @@ function kesselObjective(){
  if(s.phase==='open')return kesselPortal();
  if(s.phase==='berth')return kesselBerth();
  switch(s.leg){
-  case 'kesselDepart':return expeditionShip('hasumi');
+  case 'kesselDepart':return s.veilDeparture?.formed?kesselPortal():expeditionShip('hasumi');
   case 'kesselVeil':return s.phase==='screen'?kesselTargets('picket')[0]||expeditionShip('hasumi'):s.phase==='start'?expeditionShip('hasumi'):kesselNavFix();
   case 'kesselCapital':return laneRoutePort('hole:Sigma-13');
   case 'kesselPapers':return s.phase==='start'?expeditionShip('marta'):kesselNavFix();
@@ -361,6 +405,7 @@ function kesselObjective(){
 }
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
+ if(s.veilDeparture)return veilDepartureOrders(s);
  const orders={start:step().text,lane:'Dock with the marked trade lane.',open:'Take the marked passage.',berth:'Dock at the cleared berth.',
   fleet:'Identify the northern division.',screen:'Cover the Serpents as they break contact.',withdraw:'Break contact and lead the flight toward the derelict gas tender.',wrecks:'Cross the irradiated war graveyard.',inspect:'Hold beside Tin Kettle while Marta gives her manifest.',
   approach:'Fly to the marked transmission.',attack:s.leg==='kesselYard'?'Destroy the experimental battleships.':'Defend Amber Rest against the first patrol.',
@@ -368,7 +413,7 @@ function kesselOrders(){
  return [s.phase==='reveal'?'Hold outside the carrier’s gun line.':orders[s.phase],s.phase==='attack'&&s.leg==='kesselYard'?kesselTargets('prototype').length+' experimental ships at berth':e?.name||''];
 }
 function updateKesselFlight(dt){
- const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;speakExpedition();
+ const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.veilDeparture){updateVeilDeparture(s,dt);return}speakExpedition();
  const near=(e,r)=>e&&dist(e.pos,flight.pos)<r;
  if(leg==='kesselDepart'&&phase==='start'){
   queueExpedition('apart','change','path');
@@ -434,6 +479,7 @@ function kesselVictim(e){
  return expeditionShips().filter(q=>!q.expeditionFoe&&dist(e.pos,q.pos)<900).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0]||null;
 }
 function moveKesselShip(e,dt){
+ if(e.veilSlot!=null&&expeditionState().veilDeparture)return moveVeilDeparture(e,expeditionState(),dt);
  if(e.kesselHull)return true;
  if(e.kesselCapital){
   if(e.expeditionRole==='pursuit'){

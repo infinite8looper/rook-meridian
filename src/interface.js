@@ -4,7 +4,7 @@ function button(label,action,cls='act',title='',disabled=false){return '<button 
 let storyBackdrop=null;
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
- const cast=art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
+ const cast=art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
  const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',cast[speaker]?1.10:1.035);
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab){
@@ -55,6 +55,7 @@ function stationTabs(){
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+ if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
  if((tab==='concourse'||tab==='wickDeck')&&atWickDeck()){showWickDeck();return}
@@ -205,7 +206,10 @@ function barBody(){const owner=sys().ports?.find(o=>o.name===p.port)?.owner||loc
 function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?aff.map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · '):'Neutral in all recorded jurisdictions.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+ashbyLogEntry()+clippingArchive()+folioLog()+kesselLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(p.mission?.bellFlight?.returnEntry&&(bellLeg()==='inbound'||bellLandingFlight())){
+function deathPage(){if(p.mission?.expeditionState?.veilCheckpoint){
+ const missed=p.mission.expeditionState.veilDeparture?.failed;
+ page='loss';shell('Brass Spire flight recorder',missed?'The Directorate picket has closed the passage':'Ship lost on the Veil approach',button('Retry from the Brass Spire launch','respawn','act primary'));return
+ }if(p.mission?.bellFlight?.returnEntry&&(bellLeg()==='inbound'||bellLandingFlight())){
  page='loss';shell('Greyhaven approach',p.mission.bellFlight.transportLost?'The Long Measure was lost':'Ship lost on the convoy approach',button('Retry from the Greyhaven passage','respawn','act primary'));return
  }if(p.mission?.bellFlight?.windowEntry){
  const s=p.mission.bellFlight,reason=s.missedWindow?'The Greyhaven passage closed':s.windowLost?'The Long Measure was lost':'Ship lost at the Greyhaven passage';

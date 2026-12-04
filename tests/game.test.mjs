@@ -369,6 +369,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    for(let i=0;i<600&&step()===stage;i++){
     const s=expeditionState(),goal=kesselObjective();if(!goal)throw Error('Missing extraction objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
+    if(s.veilDeparture){const scout=expeditionShip('serpent0');if(scout)moveKesselShip(scout,1)}
     if(kesselLane()){exitExpeditionLane(kesselLane());continue}
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===kesselBerth()){dockAt(goal);continue}
@@ -387,6 +388,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     }
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===archBerth()){dockAt(goal);continue}
+    if(s.cedarEscort&&['regroup','open'].includes(s.phase))for(const e of expeditionShips().filter(e=>e.cedarPilot))e.pos=V.add(archPortal().pos,[20,10,50]);
     if(s.silverFlight?.battle&&s.phase==='ridge')moveArchShip(expeditionShip('onda'),1);
     if(s.phase==='patrol')for(const fighter of archActors('advance'))hurt(fighter,1e5);
     if(['siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
@@ -4221,6 +4223,85 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
 });
 
+test('drive exhaust follows each live nozzle, opens the Lintel cuffs under power and leaves a dead drive dark',()=>{
+ const run=game();run(`const pos=[4,5,6],basis=V.basis(.47,-.28,.1),index=44,model=Models.ship(index),calls=[];
+ const render={cam:{eye:[8,10,-40]},project:()=>({x:.5,y:.5,z:45}),gl:{},jets:[],cache:new Map(),glow(){},
+ mesh(k,build,at,scale,orient){if(!this.cache.has(k))this.cache.set(k,{m:build()});if(k==='engine-petal-cuff')calls.push({at,scale})}};
+ const exhaust=power=>{calls.length=0;render.jets=[];drawShip(index,pos,2.25,basis,null,power,render);return render.jets};
+ const idle=exhaust(.3).map(j=>j.length),nozzle=calls[0].at.slice(),power=exhaust(2.8);`);
+ assert.equal(run('power.length'),2);assert.equal(run('calls.length'),2);
+ assert.ok(run('power.every((j,i)=>j.length>idle[i]*2&&V.dot(j.axis,basis[2])<-.9999)'));
+ assert.ok(run('dist(nozzle,calls[0].at)>.09'));
+ assert.ok(run('power.every((j,i)=>{const a=model.exhaust[i];return dist(j.origin,mountToWorld([a.x,a.y,a.z],pos,basis,2.25))<1e-8})'));
+ run("render.jets=[];drawShip(44,pos,2.25,basis,null,1,render,true)");assert.equal(run('render.jets.length'),1);
+ assert.equal(run('exhaust(0).length'),0);assert.equal(run('model.hardpoints.length'),4);
+ assert.ok(run('model.exhaust.every(s=>s.cuff>0&&s.fuel.length===3)'));
+});
+
+test('the Veil scout leaves only on Hasumi’s approach and carries battle damage across the hole',()=>{
+ const run=game();run(`p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};spawnLocal();enterFlight();
+ const st=expeditionState(),r=st.veilDeparture,hole=kesselPortal(),lead=expeditionShip('hasumi'),scout=expeditionShip('serpent0');
+ p.rep['Kruger Minerals']=-65;p.rep['Hogosha']=30;updateKesselFlight(.1);
+ flight.pos=hole.pos.slice();lead.pos=V.add(hole.pos,[2050,0,0]);r.formed=true;
+ updateKesselFlight(.1);holdExpedition(hole);`);
+ assert.equal(run('expeditionShips().length'),7);assert.equal(run('r.breakaway'),undefined);assert.equal(run('r.waiting'),true);
+ assert.equal(run("p.rep['Kruger Minerals']===0&&p.rep['Hogosha']===30"),true);
+ run("manualFlight();lead.pos=V.add(hole.pos,[1990,0,0]);updateKesselFlight(.1)");
+ assert.equal(run('r.waiting'),undefined);assert.ok(run('r.breakaway>=0'));assert.equal(run('expeditionCrossing(hole)'),false);
+ run("for(const ship of expeditionShips())hurt(ship,99999,99999,'beam',false);scout.shield=27;scout.pos=veilSounding.slice();moveVeilDeparture(scout,st,.1);scout.pos=hole.pos.slice();moveVeilDeparture(scout,st,.1)");
+ assert.equal(run('lead.health'),258);assert.equal(run('expeditionShip("serpent2").health'),387);
+ assert.equal(run('r.scoutAcross.health'),255);assert.equal(run('r.scoutAcross.shield'),27);
+ run("let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');buildKesselFlight()");
+ assert.equal(run("!!expeditionShip('serpent0')"),false);
+ run("const saved=expeditionState();rememberVeilWing(saved);saved.veilDeparture.heard.push('veilClear');updateKesselFlight(.01)");
+ assert.equal(run('expeditionCrossing(kesselPortal())'),true);assert.equal(run('Object.keys(p.mission.veilCrossing).length'),7);
+ run("p.mission.step++;p.system=p.mission.system='Sigma-13';spawnLocal();buildKesselFlight()");
+ assert.equal(run("expeditionShip('serpent0').shield"),27);assert.equal(run("expeditionShip('serpent0').health"),255);
+});
+
+test('the Veil departure warning and missed slot resume at the saved launch with its original inventory',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;p.reliefLeadLost=true;
+ p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};spawnLocal();enterFlight();updateKesselFlight(.1);
+ const st=expeditionState(),r=st.veilDeparture,credits=p.credits;r.formed=true;r.breakaway=59;updateKesselFlight(.5);`);
+ assert.equal(run("r.calls.includes('veilReminder')"),false);
+ run("updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilReminder')"),true);
+ run("r.breakaway=124;updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilMissed')"),false);
+ run("updateKesselFlight(.5)");assert.equal(run("r.calls.includes('veilMissed')"),true);assert.equal(run("!!r.failed"),false);
+ run("r.calls=[];r.heard.push('veilMissed');p.credits+=200;updateKesselFlight(.1);let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.equal(run("page"),'loss');run("respawn()");assert.equal(run('p.credits'),run('credits'));
+ assert.equal(run("expeditionState().veilDeparture.breakaway"),undefined);assert.match(run("expeditionShip('serpent0').name"),/Kaoru/);
+});
+
+test('Hasumi waits through a declined offer, independent port visits and a second decision',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:9,rank:17,system:'Chugoku',port:'Kyoto Base',ondaAccount:'hearing',ondaWakeVisited:true,folioCustody:'Kade'});
+ p.rep['Rheinland Military']=-80;p.rep['Rheinland Police']=-65;p.rep['Kruger Minerals']=-40;spawnLocal();stationPage('bar');
+ const wallet=p.credits,act=kesselRoomAction;const readTo=cue=>{for(let i=0;kesselCurrent('map')!==cue&&i<18;i++)act('next');return kesselCurrent('map')};
+ let stored;readStore=()=>JSON.parse(stored);const reload=()=>{stored=JSON.stringify(p);startPilot('classic')};`);
+ assert.equal(run("readTo('photo')"),'photo');assert.equal(run("readTo('offer')"),'offer');
+ run("act('later');act('next');reload()");assert.equal(run("kesselCurrent('map')"),'number');
+ assert.equal(run('lastPortTab'),'kessel');assert.equal(run("p.rep['Rheinland Police']"),-65);
+ run("act('next');act('next');stationPage('market');reload()");
+ assert.equal(run('lastPortTab'),'concourse');assert.equal(run('!!p.mission'),false);
+ run("stationPage('bar')");assert.equal(run("kesselCurrent('map')"),'copiesReady');
+ run("readTo('choiceAgain')");assert.match(run('ui.innerHTML'),/data-action="kessel:sign"/);assert.match(run('ui.innerHTML'),/data-action="kessel:later"/);
+ run("act('later');readTo('keepBoth');act('next');stationPage('bar');readTo('pencil');reload()");
+ assert.equal(run("kesselCurrent('map')"),'pencil');
+ run("readTo('choiceAgain');act('sign');reload()");
+ assert.equal(run("kesselCurrent('map')"),'passport');assert.equal(run('p.mission.kesselRevision'),2);
+ assert.equal(run("p.rep['Rheinland Military']===0&&p.rep['Rheinland Police']===0&&p.rep['Kruger Minerals']===-40"),true);
+ assert.equal(run('wallet===p.credits'),true);assert.equal(run('p.folioCustody'),'Kade');
+ run("act('next');reload()");assert.equal(run("kesselCurrent('map')"),'address');
+ run("readTo('collar');act('next')");assert.equal(run('expeditionLeg()'),'kesselDepart');assert.equal(run('!!p.kesselAtTable'),false);
+});
+
+test('the first border offer accepts old bookmarks and preserves a signed legacy briefing',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});spawnLocal();stationPage('bar');kesselRoomAction('sign');`);
+ assert.equal(run("kesselCurrent('map')"),'passport');assert.equal(run("p.log.filter(s=>s.startsWith('Accepted')).length"),1);
+ run("delete p.brassSpireSurvey;p.mission.kesselRevision=1;kesselRoomAction('next')");
+ assert.equal(run("kesselCurrent('map')"),'folio');
+});
+
 test('older extraction assignments retain their commission, rendezvous and combat progress',()=>{
  const run=game();run("mountViewer=()=>{}");
  for(const [before,after] of [[0,8],[1,10],[2,10],[3,12]]){
@@ -7448,4 +7529,52 @@ test('Onda’s valve, the museum door and the escape deck retain both choices th
   run("archRoomAction('release');finishApproach();");
   assert.equal(run('mode'),'flight');assert.equal(run('p.ondaFell'),true);assert.equal(run('expeditionLeg()'),'archEscape');
  }
+});
+
+test('the western rescue waits for the right transmission, real rendezvous and every surviving ship',()=>{
+ const run=game(true);
+ run(`const mem=new Map();localStorage.getItem=k=>mem.get(k)||null;localStorage.setItem=(k,v)=>mem.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',ondaFell:true,archFolio:true,folioCustody:'Rook',mission:{source:'story',index:8,step:4,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:'deck'}}});
+ spawnLocal();enterFlight();const refresh=()=>{s=expeditionState();r=s.cedarEscort;hole=archPortal()};
+ let s,r,hole;refresh();flight.pos=cedarRoofFlight.slice();flight.direction=V.basis(.67,-.1,.3);
+ const tick=()=>{if(radio)radio.time=0;updateArchFlight(.1)};
+ const hear=key=>{for(let i=0;i<60&&!r.heard.includes(key);i++)tick();if(!r.heard.includes(key))throw Error('Missing '+key)};
+ tick();hear('slipAway');flight.pos=V.add(hole.pos,[17001,0,0]);tick();`);
+ assert.equal(run('expeditionShips().length'),4);assert.equal(run('s.phase'),'west');
+ run('flight.pos=V.add(hole.pos,[16999,0,0]);tick();');
+ assert.equal(run("archActors('directorate').length"),6);assert.equal(run("archActors('directorate').filter(e=>e.gunboat).length"),2);
+ assert.ok(Math.abs(run('dist(flight.pos,r.meeting.kade)')-8300)<.01);
+ assert.ok(run('r.meeting.groups.every(at=>Math.abs(dist(flight.pos,at)-8400)<.01)'));
+ run("const k=expeditionShip('kade');flight.pos=k.pos.slice();tick();");
+ assert.equal(run('s.phase'),'contact');
+ run("flight.pos=V.add(k.pos,[2501,0,0]);hear('cedarMyLight');tick()");
+ assert.equal(run('s.phase'),'rendezvous');
+ run("flight.pos=V.add(k.pos,[2499,0,0]);tick();hurt(k,1e5,1e5,'laser',false);");
+ assert.equal(run('s.phase'),'rescue');assert.equal(run('k.health'),run('k.maxHealth*.9'));
+ run("hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);for(const e of archActors('directorate'))hurt(e,1e5,1e5,'laser',false);tick();const still=expeditionShip('kadeWing2');still.shield=7;still.health=102;save();startPilot('classic');refresh();");
+ assert.equal(run('s.phase'),'regroup');assert.equal(run("!!expeditionShip('cedarWing2')"),false);
+ run("hear('ranks');flight.pos=hole.pos.slice();const hasumi=expeditionShip('hasumi');hasumi.pos=V.add([-59027,0,16706],[1001,0,0]);tick();");
+ assert.equal(run("r.calls.includes('cedarCrossNow')"),false);
+ run("for(const e of expeditionShips().filter(e=>e.cedarPilot))e.pos=hole.pos.slice();expeditionShip('kadeWing2').pos=V.add(hole.pos,[1300,0,0]);hear('cedarCrossNow');tick();maneuver('dock',hole);");
+ assert.equal(run('s.phase'),'open');assert.equal(run('!!transit'),false);assert.equal(run('r.waiting'),true);
+ run("manualFlight();tick();");assert.equal(run('!!r.waiting'),false);
+ run("maneuver('dock',hole);expeditionShip('kadeWing2').pos=V.add(hole.pos,[350,0,0]);tick();while(transit)updateTransit(.1);refresh();");
+ assert.equal(run('s.leg'),'archReturn');assert.equal(run("expeditionShips().filter(e=>e.cedarPilot).length"),6);assert.equal(run("!!expeditionShip('cedarWing2')"),false);
+ assert.equal(run("expeditionShip('kadeWing2').health"),102);assert.equal(run("expeditionShip('kadeWing2').shield"),7);
+ run("flight.pos=V.add(yardPort().pos,[2501,0,0]);hear('isar');tick();");assert.equal(run('r.tracks'),undefined);
+ run("flight.pos=V.add(yardPort().pos,[2499,0,0]);tick();");
+ assert.equal(run('r.tracks.join()'),'0,0');
+ run("const chiefs=[expeditionShip('hasumi'),expeditionShip('kade')];for(let i=0;i<4;i++)for(const [wing,chief] of chiefs.entries()){chief.pos=cedarPatrolTracks[wing][r.tracks[wing]].slice();moveArchShip(chief,.1)}");
+ assert.equal(run('r.tracks.join()'),'0,0');assert.equal(run('Math.round(V.len(chiefs[0].vel))'),40);
+ run("hear('cedarRequest');tick();");assert.equal(run('!!archBerth()'),false);
+ run("hear('received');tick();");assert.equal(run('archBerth()===yardPort()'),true);
+});
+test('destruction during the Folio escape restores the cleared gallery launch and inventory',()=>{
+ const run=game(true);run(`const mem=new Map();localStorage.getItem=k=>mem.get(k)||null;localStorage.setItem=(k,v)=>mem.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',ondaFell:true,cedarTagPhoto:true,cedarTagChoice:'photograph',archFolio:true,folioCustody:'Rook',bots:4,mission:{source:'story',index:8,step:4,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:'deck'}}});
+ spawnLocal();enterFlight();flight.pos=berthFrame(archPort()).exit.slice();updateArchFlight(.1);
+ p.bots=1;p.hull=4;hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);respawn();`);
+ assert.equal(run('p.bots'),4);assert.equal(run('p.folioCustody'),'Rook');assert.equal(run('p.cedarTagPhoto'),true);
+ assert.equal(run("!!expeditionShip('cedarWing2')"),true);assert.equal(run('expeditionShips().length'),4);
+ assert.equal(run('dist(flight.pos,berthFrame(archPort()).exit)'),0);
 });

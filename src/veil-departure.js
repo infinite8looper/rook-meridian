@@ -1,0 +1,105 @@
+'use strict';
+
+const veilLaunch=[-1092,488,348],veilClimb=[-1000,1500,350],veilSounding=[7962,-100,2831];
+const veilLaunchBasis=cameraBasis([.0506,.943,.1671,-.2832]);
+const veilTightSlots=[[0,0,50],[0,0,-300],[100,0,-100],[-100,0,-100],[200,0,0],[-200,0,0],[0,0,350]];
+const veilAttackSlots=[[-45,0,-14],[45,0,-14],[-90,0,-26],[90,0,-26],[-135,0,-40]];
+const veilStrikeNames=['Yae Kondo','Toru Abe','Chiyo Nakata','Makoto Ishii','Rei Ogawa'];
+
+function buildVeilWing(s){
+ const depart=s.leg==='kesselDepart',r=s.veilDeparture,crossing=p.mission.veilCrossing;
+ const origin=depart?veilLaunch:V.add(kesselAnchor(),[-65,40,160]);
+ for(let i=0;i<7;i++){
+  const scout=i===1,role=i===0?'hasumi':'serpent'+(i-1);
+  if(depart&&scout&&r.scoutAcross)continue;
+  const name=i===0?'Lord Hasumi':scout?(p.reliefLeadLost?'Kaoru Imai · relief lead':'Aki Noda · Silver lead'):veilStrikeNames[i-2];
+  const model=i===0?12:scout&&!p.reliefLeadLost?44:i%2?11:12;
+  const hull=i===0?860:scout?510:430;
+  const pos=mountToWorld(veilTightSlots[i],origin,veilLaunchBasis,1);
+  kesselActor(role,name,model,pos,hull,{veilSlot:i,passSlot:i,faction:'Blood Dragons',gunIndex:8,
+   vesselClass:scout?'Forward scout':i===0?'Flight leader':'Strike fighter',hullIndex:U.ships.findIndex(h=>h.model===model),...(!depart?crossing?.[role]:{})});
+ }
+}
+
+function veilDepartureOrders(s){
+ const r=s.veilDeparture;
+ if(s.phase==='open')return ['Cross to Veil-13.','The scout has cleared the far side.'];
+ if(r.breakaway!=null)return ['Stand by at the unregistered passage.',r.scoutAcross?'Hasumi is reading back the clearance.':'Watch the scout enter below the ring.'];
+ if(r.formed)return ['Lead the wing to the Veil-13 passage.','Fly your own bearing or select Hasumi and join formation.'];
+ return ['Rendezvous with Hasumi.','The five strike pilots and the scout are assembling outside Brass Spire.'];
+}
+
+function updateVeilDeparture(s,dt){
+ const r=s.veilDeparture,lead=expeditionShip('hasumi'),hole=kesselPortal();
+ if(mode!=='flight'||!lead||!hole)return;
+ if(!s.veilCheckpoint){
+  setCampaignStandings(['Rheinland Military','Rheinland Police','Kruger Minerals','Daumann Heavy Construction','Republican Shipping'].map(f=>[f,0]),'Brass Spire border dispatch');
+  save();s.veilCheckpoint=JSON.parse(JSON.stringify(p));save();
+ }
+ if(s.age>=5)queueFlightOrders(r,'change','path',p.reliefLeadLost?'veilRelief':'veilWing');
+ if(!r.formed&&r.heard.includes('change')){r.formed=true;selectExpedition();save()}
+ if(r.formed&&r.breakaway==null&&dist(lead.pos,hole.pos)<2000){
+  r.breakaway=0;queueFlightOrders(r,p.reliefLeadLost?'veilReliefSounding':'veilSounding','veilHold');selectExpedition();save();
+ }
+ if(r.breakaway!=null&&!transit){
+  r.breakaway+=dt;
+  if(r.scoutAcross)queueFlightOrders(r,'veilClear');
+  if(r.breakaway>=60)queueFlightOrders(r,'veilReminder');
+  if(r.breakaway>=125)queueFlightOrders(r,'veilMissed');
+  if(r.heard.includes('veilMissed')){
+   r.failed=true;flight.auto=null;flight.throttle=0;save();mode='dead';deathPage();return;
+  }
+ }
+ playFlightOrders(r,kesselFlightTalk);
+ if(s.phase!=='open'&&r.heard.includes('veilClear')){
+  s.phase='open';selectExpedition();save();
+  if(r.waiting){delete r.waiting;maneuver('dock',hole)}
+ }
+}
+
+function moveVeilDeparture(e,s,dt){
+ const i=e.veilSlot,r=s.veilDeparture,hole=kesselPortal(),lead=expeditionShip('hasumi');
+ if(i===1&&r.breakaway!=null){
+  const at=r.scoutAligned?hole.pos:veilSounding;
+  steerPatrol(e,at,r.scoutAligned?120:370,dt);
+  if(!r.scoutAligned&&dist(e.pos,at)<100)r.scoutAligned=true;
+  else if(r.scoutAligned&&dist(e.pos,hole.pos)<32){
+   r.scoutAcross={health:e.health,shield:e.shield};e.dead=true;delete s.ships[e.expeditionRole];
+   effect3D('jump',hole.pos,45);soundAt('jump',hole.pos);save();
+  }
+  return true;
+ }
+ if(!i){
+  const guiding=flight.autoMode==='formation'&&getE(flight.auto)?.veilSlot!=null;
+  if(s.age>=3&&(!r.formed||guiding)){
+   const at=r.climbed?V.add(hole.pos,[-85,25,120]):veilClimb;
+   if(!r.climbed&&dist(e.pos,veilClimb)<500)r.climbed=true;
+   steerPatrol(e,at,r.climbed?(dist(e.pos,flight.pos)>1550?110:460):130,dt);
+  }else if(r.formed)followWingSlot(e,dt,r.breakaway==null?[100,0,-300]:[0,0,-100]);
+  return true;
+ }
+ if(r.breakaway!=null){if(lead&&i>=2)followWingSlot(e,dt,veilAttackSlots[i-2],lead);return true}
+ if(!r.formed||flight.autoMode==='formation'&&getE(flight.auto)?.veilSlot!=null){
+  if(lead)followWingSlot(e,dt,V.sub(veilTightSlots[i],veilTightSlots[0]),lead);
+ }else{
+  // After Hasumi’s first call the original slots are assigned to two strikers,
+  // Hasumi, the scout, and the remaining three strikers, around the pilot.
+  const position=i===1?3:i<=3?i-2:i;
+  followWingSlot(e,dt,V.sub(veilTightSlots[position],[0,0,200]));
+ }
+ return true;
+}
+
+function holdVeilDeparture(s,e){
+ if(e!==kesselPortal())return null;
+ if(s.phase==='open'||!inInteractionRange(e,flight.pos))return false;
+ flight.auto=null;flight.throttle=0;flight.cruise=false;flight.charge=0;
+ if(!s.veilDeparture.waiting){s.veilDeparture.waiting=true;notify('Hold for Hasumi and the scout’s clearance.');save()}
+ return true;
+}
+
+function rememberVeilWing(s){
+ const wing=Object.fromEntries(expeditionShips().filter(e=>e.veilSlot!=null).map(e=>[e.expeditionRole,{health:e.health,shield:e.shield}]));
+ if(s.veilDeparture.scoutAcross)wing.serpent0={...s.veilDeparture.scoutAcross};
+ p.mission.veilCrossing=wing;
+}

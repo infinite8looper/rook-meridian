@@ -10948,10 +10948,179 @@
     }
   },
   {
+    "key": "Elias Rook\nKeep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "line": "Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "speaker": "Elias Rook",
+    "text": "Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nOf course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "line": "Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "speaker": "Hasumi",
+    "text": "Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nGive me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "line": "Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "speaker": "Kade",
+    "text": "Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nHere. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "line": "Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "speaker": "Kade",
+    "text": "Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nSix. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "line": "Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "speaker": "Hasumi",
+    "text": "Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nI need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "line": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "speaker": "Hasumi",
+    "text": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nGive me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "line": "Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "speaker": "Elias Rook",
+    "text": "Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nAll right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "line": "All right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "speaker": "Kade",
+    "text": "All right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Hasumi\nYou have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "line": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "speaker": "Hasumi",
     "text": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nNumber six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "line": "Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "speaker": "Elias Rook",
+    "text": "Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nHe’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
+    "line": "He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
+    "speaker": "Hasumi",
+    "text": "He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
     "profile": {
       "names": [
         "Rishi"
@@ -11527,6 +11696,134 @@
       "id": "Anja Reiss",
       "slot": 97816698,
       "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Aki Noda\nFive strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "line": "Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "speaker": "Aki Noda",
+    "text": "Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nI’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "line": "I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "speaker": "Kaoru Imai",
+    "text": "I’ve got Aki’s place, Hasumi. Five strike pilots behind us. Rook, watch my port wing when we turn out of the rocks.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Aki Noda\nI’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "line": "I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "speaker": "Aki Noda",
+    "text": "I’ve got the other side on the sounder. Breaking off. I’ll cross below the equator of the hole so you can see my flash.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nThere’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "line": "There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "speaker": "Kaoru Imai",
+    "text": "There’s the return on my sounder. I’m crossing low. Watch for the light on the other side, then follow me through.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Hasumi\nBring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "line": "Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "speaker": "Hasumi",
+    "text": "Bring the five in close, Rook. The freighters used to come through here two abreast with every running light out.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThere’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "line": "There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "speaker": "Hasumi",
+    "text": "There’s her flash. Go through now, Rook. Hold that bearing until the stars come back.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nRook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "line": "Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "speaker": "Hasumi",
+    "text": "Rook, are you still with us? I can see your transponder on this side of the hole. Take the passage while the far side is clear.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nThe picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "line": "The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "speaker": "Hasumi",
+    "text": "The picket has turned. We can’t bring a ship across in front of them. Break off, Rook. I’m calling our scout home.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
     }
   },
   {
@@ -14071,6 +14368,237 @@
       "id": "Elias Rook",
       "slot": 0,
       "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nA distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "line": "A distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "speaker": "Hasumi",
+    "text": "A distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nTwo Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "line": "Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "speaker": "Hasumi",
+    "text": "Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nElias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "line": "Elias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "speaker": "Kade",
+    "text": "Elias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "line": "I can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "speaker": "Kade",
+    "text": "I can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "line": "I’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "speaker": "Kade",
+    "text": "I’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nI see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "line": "I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "speaker": "Hasumi",
+    "text": "I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nItsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "line": "Itsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "speaker": "Kade",
+    "text": "Itsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nKade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "line": "Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "speaker": "Kade",
+    "text": "Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nHe was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "line": "He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "speaker": "Hasumi",
+    "text": "He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nYou were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "line": "You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "speaker": "Kade",
+    "text": "You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nThe western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "line": "The western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "speaker": "Hasumi",
+    "text": "The western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nI used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "line": "I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "speaker": "Kade",
+    "text": "I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sumi Hara\nI heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "line": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "speaker": "Sumi Hara",
+    "text": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Hasumi\nOnda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "line": "Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "speaker": "Hasumi",
+    "text": "Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
     }
   },
   {

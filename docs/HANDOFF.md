@@ -4,6 +4,32 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Lintel inspection and directional exhaust
+
+The wing departure is backed up at `6cfcf32`. Each operating nozzle now emits along its own thrust axis. The Lintel carries four seated guns, opening engine collars, service lines, cooling fins and landing feet. Its HUD contact uses the scout’s real hull. Chrome inspected idle, boost and engine cutoff from the nose, side and stern in WebGL and Canvas. Rebuilding the nozzle as one continuous shell removed the dark triangles at the aft rim in Canvas. All 664 tests passed on the staged build. The dealer, flight scout and external equipment photographs came from browser bundle `45d1d4a943c36641`.
+
+All 251 public files from the governor’s gallery release matched the Pages receipt at `7c27235`. Release the checked departure and exhaust build next. The Veil chart and fleet remain in development. The original BW05 survey and M10 orders place the screening fleet within a 5 km clearing, with 8 km visibility inside a 1.6 km blue gas cloud. The consecutive playthrough segments show sustained close combat beside the capital hulls and a retry before the eventual breakaway.
+
+## December 3 · The seven-ship Veil departure
+
+The bar handover is backed up at `2aceb84`. The departure now has Hasumi, a named scout and five strike pilots. Aki takes the lead in her Lintel if she survived. Kaoru takes her place otherwise. Both browser flights came from the station bar and physically crossed the passage. The scout broke away at 1,995 m and 1,996 m. Both restored a save on approach. Canvas missed the slot, heard Hasumi’s two timed calls, reloaded the failure, and flew the successful trip through the retry button. A separate damage check verified the three protected hull thresholds, saved scout and exact carryover of all seven ships. Eight other prerecorded lines accompany the flight. All 663 tests passed on the staged candidate. The documentation capture came from browser bundle `c4fde6b0ae6897d5`.
+
+Continue with the Veil-13 system chart, enduring gas yards, wrecks and lanes and the two battleships, four cruisers, eight fighters and independent reserves. An exterior detail pass is underway on the Lintel and live drive exhaust. Verify the current Pages run and publish the tested changes when its capture receipt is available.
+
+## December 3 · The Eisenmark address
+
+The western rescue is backed up at `0117126`. The new Chapter Ten bar has a separate refusal, repeatable return and signed address handover, ten cast recordings and a new illustration. WebGL declined twice, visited the ship dealer and restored the current speaker from disk. Canvas accepted at the first offer. Kade kept the Folio and the two Directorate services recognized Rook’s papers. All 661 tests passed on the staged build. Both README photographs came from game bundle `f686e5bef3f40751`.
+
+The seven-ship departure is in progress. Complete its flight checks, source comparisons and captures before moving into the Veil-13 fleet. The gallery release is in the Pages queue; verify its capture receipt before the next deployment.
+
+## December 3 · The western passage and Brass Spire patrols
+
+The 657-test gallery visit is backed up at `5a247df`. All 246 public files matched the Silver Spire receipt at `149d943`. [Pages is building the gallery release](https://github.com/infinite8looper/rook-meridian/actions/runs/47254072549) from `7c27235`. Verify its published receipt before the next main push.
+
+The returning flight forms on Rook. The western approach brings in Kade’s three ships, two gunboats and four escorts. The fifth transmission identifies Kade as the objective. Rook must close to 2.5 km. The western passage waits for the memorial exchange, Hasumi’s clearance and the surviving escort. Hulls, shields and casualties carry through. At home each lead flies its own four-point circuit while the mast counts the ships. Rook’s witness account can finish at the table if the landing interrupts it. Both browser renderers fought the gunboats and delivered the Folio after midflight reloads. The later passage hold also passed with one wingmate lost and another delayed. Fourteen new prerecorded lines support this leg. All 659 tests passed on the staged tree. WebGL and Canvas closed to 2,486 m, landed 63 and 76 weapons hits respectively, carried the surviving hulls and shields across the passage, and received the 10,000-credit debrief. Three fresh captures came from browser build `e93466dacc42785e`.
+
+Next compare the Chapter Ten bar, reoffer and independent systems with the original playthrough and M10 mission definitions. Follow the seven-ship departure through the two approach fixes and timers, then the split fleet in Veil-13. Flight, dialog, art and free-play tasks remain listed in TASKS.md.
+
 ## December 3 · Onda’s service tag and the escape deck
 
 The fortress and receiving gallery are on GitHub at `1333e44`. The next ground visit follows Onda through the empty corridor into the museum, then takes the back lift to Rook’s fitted ship. Both ways of recording the heating-valve mark survive a reload, change Rook’s notebook and give Sumi a different line at home. Older saves inside the museum retain their place. Nine prerecorded Qwen voice takes and an original corridor illustration accompany the visit. All 657 tests passed on the staged build. WebGL and Canvas each followed the 26 ground cues and reloaded the actual page at the valve and the service lift. The photographic and remembered accounts both reached launch with Rook holding the Folio. Three documentation views were captured from browser bundle 1404554c891562c7. The service-tag, pressure-door and launch documentation scenes run the actual ground controls. The landing gear and service trolley stand on the tiled floor 8.4 m below the receiving axis.
