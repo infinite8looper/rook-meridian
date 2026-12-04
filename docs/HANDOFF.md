@@ -4,6 +4,32 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Pilot-side projector and individual asteroid geology
+
+The holographic shell is a click-through foreground layer over all three actual instrument screens, the controls and the aft sill. Its two coil families have six fine traces between major windings. Contacts are scanned at 30 Hz when healthy and 14–30 Hz as the receiver wears. The scanned rows tear on a hit. The port-side emitter lights the shell around both seats on launch, then the picture settles into focus. The reduced-motion setting uses a fade. All 675 tests passed on the exported candidate. The 54-frame Waystation launch, 360-frame Frostline crossing and fresh gallery captures came from browser bundle `7607ef8d77da4c75`. WebGL and Canvas both showed the forward seat lit before the aft seat, recovered from damage and passed a click through the hologram to the actual Orders tab. A screen-pixel comparison at 1200 × 750 found visible lines across all three instrument interiors.
+
+In Verdant’s field 362 rocks had 362 stable seeds. With the same camera and lighting, two greenstones from one family differed on 29.45% of image pixels. Rendering one rock’s collision mesh and its GPU deformation changed zero pixels above four color levels. Its sampled ray hit at 127.36 m in both renderers. The complete fleet is backed up at `c428271`. Release these changes together and check the public capture receipt. Jeremy’s latest request replaces the shared faction landing photograph with distinct views at every station and planet. Orbital stations must open onto the local space environment. Continue the Eisenmark orbital chart and patrol after the docking work.
+
+## December 3 · Division in the clearing
+
+Both Chrome renderers flew the seven-ship departure, fought the Veil-13 division, restored a mid-battle save and escaped solo. Aki’s flight destroyed all eight interceptors, called both reserves and took 223 simulation seconds from arrival to crossing. Kaoru’s flight destroyed a flagship, drew the second reserve with six interceptors down and crossed in 196 seconds. Hull damage registered in both fights. The six-second recall, four-cruiser victory, formation loss, late passage and retry have separate regression checks. The two roughly 490 m flagships have individual plating, crew-sized windows, recessed boat bays and moving batteries. Flight, contact geometry and notebook inspection use the same hull. Fifteen cast recordings accompany the encounter.
+
+All 672 tests passed on the exported candidate. Its live cockpit photograph came from browser bundle `49281edd51985d7b`. All 256 public files from the prior release at `6966e45` matched its receipt. The cockpit projector is undergoing Jeremy’s requested spherical field, raster and signal-loss pass. Verify the front and aft seats, clear glass and working instruments before rolling out the next release. The next system leg is the Eisenmark naval patrol and its orbital lanes. Procedural rock shapes, hull wear, station scale, further art and remaining campaign work stay on the tracker.
+
+## December 3 · Scale and procedural detail direction
+
+Jeremy wants live flight to reach the visual quality of the cutscene art. The new section at the top of TASKS.md covers inhabited station capacity, much larger planets and local separation, flight and combat balance at those distances, and seeded individual variation in rock shapes, equipment and hull wear. Check a pilot’s actual travel and decision time alongside any dimensions. The surveyed gas yards are a navigable baseline. Their visual scale and material work remain open.
+
+The gas-yard chart is pushed at `ac898ae`. Chapter Ten fleet work continues from that checkpoint. Both browsers have now flown from Brass Spire to Eisenmark through the battle, including a mid-combat restore. Finish the source checks, final photos and regression suite before backing up the encounter. The next original segment is the orbital flight past the Eisenmark naval patrols.
+
+## December 3 · Veil-13 gas yards and war graves
+
+The two-sun chart has three inhabited berths, eight passages, thirteen surveyed relays, eleven working pumps, storage and assay facilities, 28 capital fragments, eleven lost fighters and a fifty-unit machinery lighter. The western anchorage leaks radiation. Three oxygen pockets have explosive condensate that stays cleared across a reload. The gas changes from 1.6 km visibility to 8 km around the fleet. A fitted ship and its shots pass through an open cruiser frame and hit the actual ribs. The paired prototype guns, ammunition and the counterfoil all use persistent discovery records.
+
+Chrome flew in from Heartwater in WebGL and from the Directorate in Canvas. Between them the pilots rode all three relay chains, docked, reloaded, launched into the cloud, recovered two Dust Adders and crossed the independent western hole. Radiation lowered hull strength during both salvage runs. The full exported chart passed 668 tests. The two documentation photographs were rendered inside browser bundle `43e6948456e3ccaf`.
+
+The western rescue, bar visit, seven-ship departure and exhaust are backed up at `c2e674b` and are in [Pages run 47259064364](https://github.com/infinite8looper/rook-meridian/actions/runs/47259064364) at `6966e45`. Check its public capture receipt before the next main release. The actual Chapter Ten battle is in progress. Finish both reserve groups, alternate victories, the scout’s return, the time-limited solo passage and failure recovery before moving inland to Eisenmark.
+
 ## December 3 · Lintel inspection and directional exhaust
 
 The wing departure is backed up at `6cfcf32`. Each operating nozzle now emits along its own thrust axis. The Lintel carries four seated guns, opening engine collars, service lines, cooling fins and landing feet. Its HUD contact uses the scout’s real hull. Chrome inspected idle, boost and engine cutoff from the nose, side and stern in WebGL and Canvas. Rebuilding the nozzle as one continuous shell removed the dark triangles at the aft rim in Canvas. All 664 tests passed on the staged build. The dealer, flight scout and external equipment photographs came from browser bundle `45d1d4a943c36641`.

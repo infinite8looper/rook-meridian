@@ -135,6 +135,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 
 /* Each live screen is mapped into the glass cutout in the photographed panel. */
+#ui.flight>.cockpit-projector{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:.9}
+#ui.flight[data-broadcast="true"]>.cockpit-projector{visibility:hidden}
 .deck-stage{position:absolute;left:0;top:0;width:1000px;height:600px;transform-origin:0 0;pointer-events:none;color:#c4d9d4}
 #ui.flight{touch-action:none}
 .touch-helm{display:flex;align-items:center;gap:4px}

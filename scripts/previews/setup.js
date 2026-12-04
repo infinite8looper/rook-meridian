@@ -28,6 +28,14 @@ async function preparePreview(scene){
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='projectorLaunch'){
+  p=newPilot('free');p.system='New York';p.port='Newark Station';p.hearthSurvey=1;
+  spawnLocal();flight.view='cockpit';stationPage('concourse');
+  const launchButton=ui.querySelector('[data-action="launch"]');if(!launchButton)throw Error('No launch control at Waystation Nine');
+  launchButton.click();
+  if(flight.sequence?.kind!=='launch'||flight.projectorLaunchAt==null)throw Error('No launch clearance for the projector capture');
+  for(let i=0;i<6;i++)approachFrame(1/20);
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='orbitalApproach'){
   p.system='New York';p.port=null;spawnLocal();enterFlight();
   const port=laneRoutePort(scene.port),b=berthFrame(port);
@@ -457,7 +465,21 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
- }else if(scene.kind==='veilScout'){
+ }else if(scene.kind==='veilIndustry'){
+  p.system='Sigma-13';p.port=null;spawnLocal();enterFlight();
+  const grave=scene.shot==='grave';
+  const subject=grave?world.find(e=>e.veilPart==='cruiser bow'&&dist(e.pos,veilGrave)<450):world.find(e=>e.name==='Guild gas pump 10');
+  if(!subject)throw Error('Missing surveyed Veil installation for '+scene.shot);
+  const basis=V.basis(subject.yaw,subject.pitch,subject.roll);
+  flight.pos=mountToWorld(grave?[85,34,-72]:[44,-26,45],subject.pos,basis,1);
+  const at=mountToWorld(grave?[0,0,0]:[0,-4,0],subject.pos,basis,1);
+  pointShip(V.unit(V.sub(at,flight.pos)));focusId=subject.id;
+  updateEnvironment(0);observeContact(subject,'Visual identification');
+  // Photograph the live mesh from the pilot's inspection position.
+  const camera=lookAt(flight.pos,at,grave?.68:.66);
+  showHUD();focusId=subject.id;
+  paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
+ }else if(scene.kind==='veilScout'||scene.kind==='veilBattle'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
   spawnLocal();stationPage('bar');kesselRoomAction('sign');
   for(let i=0;i<14&&kesselRoom()==='map';i++)kesselRoomAction('next');
@@ -470,9 +492,25 @@ async function preparePreview(scene){
    if(s.veilDeparture.breakaway!=null&&dist(scout.pos,hole.pos)<230)break;
   }
   if(scout.dead||dist(scout.pos,hole.pos)>=230)throw Error('Scout did not sound the aperture');
-  const outward=V.unit(V.sub(scout.pos,hole.pos));
-  flight.pos=V.add(scout.pos,V.add(V.mul(outward,58),[22,18,-12]));flight.vel=[0,0,0];flight.view='cockpit';
-  pointShip(V.unit(V.sub(V.add(scout.pos,[0,-6,0]),flight.pos)));focusId=scout.id;showHUD();
+  if(scene.kind==='veilScout'){
+   const outward=V.unit(V.sub(scout.pos,hole.pos));
+   flight.pos=V.add(scout.pos,V.add(V.mul(outward,58),[22,18,-12]));flight.vel=[0,0,0];
+   pointShip(V.unit(V.sub(V.add(scout.pos,[0,-6,0]),flight.pos)));focusId=scout.id;
+  }else{
+   for(let i=0;i<6500&&p.system==='Chugoku';i++){
+    updateFlight(.05);if(s.phase==='open'&&!transit&&flight.auto!==hole.id)maneuver('dock',hole);
+   }
+   const battle=expeditionState();
+   if(!battle.veilFleet||expeditionHostiles().length!==14)throw Error('Veil division did not assemble');
+   maneuver('goto',veilFightObjective(battle));
+   for(let i=0;i<5500&&!battle.veilFleet.engaged;i++)updateFlight(.05);
+   if(!battle.veilFleet.engaged)throw Error('The wing did not receive the attack order');
+   const flagship=expeditionShip('line1'),b=V.basis(flagship.yaw,flagship.pitch,flagship.roll);
+   manualFlight();flight.pos=mountToWorld([-5.5,1.65,3.1],flagship.pos,b,flagship.scale);
+   flight.vel=[0,0,0];flight.throttle=0;
+   pointShip(V.unit(V.sub(flagship.pos,flight.pos)));focusId=flagship.id;
+  }
+  flight.view='cockpit';showHUD();
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cedarEscort'){
   const home=scene.shot==='circuits';

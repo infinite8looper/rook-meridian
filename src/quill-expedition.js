@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
   if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{},battle:{losses:0,reported:0,hits:{}}};
@@ -400,7 +401,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
- if(s.veilDeparture)saveFieldHelm(s.veilDeparture);
+ if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
@@ -419,12 +420,13 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(s.veilFleet&&e.capital?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- if(p.mission?.expeditionState?.veilDeparture)resumeFieldHelm(p.mission.expeditionState.veilDeparture);
+ const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&p.mission.expeditionState?.archDeparture)resumeFieldHelm(p.mission.expeditionState.archDeparture);
@@ -608,7 +610,7 @@ function holdExpedition(e){
   if(['gate','hole','station','planet','lane'].includes(e.kind)){flight.auto=null;flight.throttle=0;notify(rescueOrders()[0]);return true}
  }
  if(step()?.kessel){
-  const state=expeditionState();if(state.veilDeparture){const hold=holdVeilDeparture(state,e);if(hold!=null)return hold}
+  const state=expeditionState();if(state.veilDeparture||state.veilFleet){const hold=holdVeilDeparture(state,e);if(hold!=null)return hold}
   if(e===kesselLane())return false;
   if(e===kesselBerth()||expeditionCrossing(e)){
    const role=({kesselDepart:'hasumi',kesselPapers:'marta',kesselWater:'marta',kesselRelief:'otto',kesselYard:'otto',kesselFerry:'otto'})[expeditionLeg()];
@@ -952,7 +954,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

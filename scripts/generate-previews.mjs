@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {scenes} from './previews/scenes.mjs';
+import {scenes,previewFilename} from './previews/scenes.mjs';
 
 const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
 if(values.list){console.log(Object.keys(scenes).join('\n'));process.exit(0)}
@@ -33,7 +33,7 @@ try{
   files.push(path.relative(media,path.join(dir,name)));outputs.push(path.join(destination,name));
  }
  const base=full?(values.output||'dist'):'dist';
- if(full||values.only)for(const name of values.only?.split(',')??Object.keys(scenes))include(gallery,name+'.webp',full?path.join(base,'previews'):values.output||'dist/previews');
+ if(full||values.only)for(const name of values.only?.split(',')??Object.keys(scenes))include(gallery,previewFilename(name),full?path.join(base,'previews'):values.output||'dist/previews');
  if(full||values.video){
   include(movie,'frostline-crossing.mp4',full?path.join(base,'assets/previews'):values.output||'dist/assets/previews');
   if(full||values.stills)for(const name of ['frostline-gate.webp','jump-tunnel.webp'])include(gallery,name,full?path.join(base,'previews'):values.stills);

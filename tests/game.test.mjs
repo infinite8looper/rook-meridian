@@ -4631,6 +4631,40 @@ test('the cabin projector starts online, survives shield hits and needs service 
  assert.ok(run("quote>0&&projectorIntegrity()===1&&p.credits===1000-quote&&supplies().repair[1]===0"));
  assert.ok(run("projectorGraticule().every(arc=>arc.every(point=>Math.abs(V.len(point)-projectorRadius)<1e-9))"));
 });
+test('the winding and a contact on the same bearing share a curved surface as the pilot turns and leans',()=>{
+ const run=game();run(`flight.direction=V.basis();const w=1200,h=750,optics=aft=>cockpitOptics(w,h,{aft});
+ const aligned=(aft,bank,lean)=>{
+  renderer.cam.basis=V.basis(aft?Math.PI:0,.09,.06);flight.controlBank=bank;flight.consoleLean=lean;
+  const opt=optics(aft),local=shellPoint(aft?Math.PI-.12:.12,.21),xyz=renderer.cam.basis.map(axis=>V.dot(local,axis));
+  const expected=opt.field(local),contact=opt.contact({x:.5+.5*xyz[0]/(renderer.lens[0]*xyz[2]),y:.5-.5*xyz[1]/(renderer.lens[1]*xyz[2]),z:7000});
+  return Math.hypot(expected[0]-contact[0],expected[1]-contact[1])<1e-7;
+ };`);
+ assert.ok(run('aligned(false,0,0)&&aligned(false,.6,.9)&&aligned(true,-.5,0)'));
+ run("renderer.cam.basis=V.basis();flight.consoleLean=0;flight.controlBank=0;const angle=shellPoint(.42,.32),rest=optics(false).field(angle);flight.consoleLean=1;const shifted=optics(false).field(angle)");
+ assert.ok(run('Math.hypot(rest[0]-shifted[0],rest[1]-shifted[1])>2&&optics(false).field([0,0,-.28])===null'));
+ assert.ok(run(`projectorGraticule().some(arc=>arc.some((p,i)=>{
+  if(i<4||i+4>=arc.length)return false;
+  const [a,b,c]=[arc[i-4],p,arc[i+4]].map(optics(false).field);
+  if(!a||!b||!c||[a,b,c].some(q=>q[0]<0||q[0]>w||q[1]<0||q[1]>h))return false;
+  return Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/Math.hypot(c[0]-a[0],c[1]-a[1])>2;
+ }))`));
+});
+test('the port emitter wakes once on launch, reaches the pilot first and the aft quarters last',()=>{
+ const run=game();
+ run(`const port=world.find(e=>e.kind==='station');p.port=port.name;mode='station';simTime=7;
+ stationTransition('launch',port,()=>enterFlight(true));const powerAt=flight.projectorLaunchAt;
+ const frontView=()=>{renderer.cam.basis=flight.direction;return cockpitOptics(1200,750,{aft:false})};
+ const q=frontView().field(V.mul(projectorEmitter,projectorRadius)),head=frontView().emitterAngle(2*q[0]/1200-1,1-2*q[1]/750);
+ renderer.cam.basis=[V.mul(flight.direction[0],-1),flight.direction[1],V.mul(flight.direction[2],-1)];
+ const aft=cockpitOptics(1200,750,{aft:true}).emitterAngle(0,0);`);
+ assert.equal(run('powerAt'),7);assert.equal(run('projectorIgnition().front'),0);
+ assert.ok(run('head<.002&&aft>2.5&&projectorGraticule(true).length>=100'));
+ run('simTime+=.95;const early=projectorIgnition();finishApproach();checkProjector()');
+ assert.ok(run('early.front>head&&early.front<aft&&flight.projectorLaunchAt===powerAt&&projectorIgnition().front===early.front'));
+ run('simTime+=1.7;flight.view="chase";flight.view="cockpit"');
+ assert.equal(run('projectorIgnition()'),null);
+ run('stationTransition("dock",port,()=>{});');assert.equal(run('flight.projectorLaunchAt'),7);
+});
 test('the projector derives its wire sections from each hull’s own vertices',()=>{
  const run=game();run(`const hull=Models.ship(0),sections=hullWireSections(hull);
  const points=new Set();
@@ -4811,14 +4845,24 @@ test('Go To plans a tangent before a large planet enters the old center range an
  assert.equal(run('flight.auto'),null);assert.ok(run('clearance')>10);assert.ok(run('dist(flight.pos,navFix.pos)')<80);
 });
 
+test('rocks sharing a geological template keep individual fractures and bedding after a return flight',()=>{
+ const run=game(true);
+ run(`p.system='New York';spawnLocal();const field=world.filter(e=>e.kind==='rock'),twins=field.filter(e=>e.model===field[0].model).slice(0,2);
+ const [a,b]=twins,[ma,mb]=twins.map(asteroidMesh),v=asteroidVariant(a),base=asteroidTemplate(a),seed=a.geologySeed;`);
+ assert.ok(run('twins.length===2&&a.geologySeed!==b.geologySeed&&asteroidTemplate(b)===base'));
+ assert.ok(run('ma.p.some((x,i)=>Math.abs(x-mb.p[i])>.16)&&ma.c.some((x,i)=>Math.abs(x-mb.c[i])>.06)'));
+ assert.ok(run(`Array.from({length:32},(_,j)=>j*39).every(i=>dist(cleavedRockPoint(base.p.slice(i,i+3),v),ma.p.slice(i,i+3))<1e-6&&Math.abs(V.len(ma.n.slice(i,i+3))-1)<1e-6)`));
+ run("p=JSON.parse(JSON.stringify(p));p.system='California';spawnLocal();p.system='New York';spawnLocal(true);const after=world.find(e=>e.geologySeed===seed),recovered=asteroidMesh(after)");
+ assert.ok(run('after!==a&&ma.p.every((x,i)=>x===recovered.p[i])&&ma.c.every((x,i)=>x===recovered.c[i])'));
+});
 test('asteroid shots and moving hulls follow the same rotating rock surface as the renderer',()=>{
  const run=game();run(`world=[];const rock=add('rock','Ice outcrop',[0,0,50],{model:4,ice:true,scale:20,r:30,yaw:.6,spin:.12});
  const ray=[0,0,1],from=[0,0,0],depth=()=>entityRayHit(from,ray,rock);
  const initialDepth=depth(),outerGap=entityRayHit([29,0,0],ray,rock);
- worldClock+=5;const later=depth(),reference=orientedMeshContact(Models.rock(15,true),rock.pos,asteroidBasis(rock),20,from,ray).distance;
+ worldClock+=5;const later=depth(),reference=orientedMeshContact(asteroidMesh(rock),rock.pos,asteroidBasis(rock),20,from,ray).distance;
  flight.direction=V.basis();flight.vel=[0,0,200];flight.pos=[0,0,85];sweepFlightSolids(from,flight.pos);`);
  assert.equal(run('outerGap'),null);assert.ok(Math.abs(run('later-reference'))<1e-8);assert.ok(Math.abs(run('later-initialDepth'))>.01);
- assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.equal(run('asteroidMesh(rock)===Models.rock(15,true)'),true);
+ assert.ok(run('flight.pos[2]>0&&flight.pos[2]<later'));assert.ok(run('asteroidMesh(rock)!==Models.rock(15,true)&&asteroidMesh(rock)===asteroidMesh(rock)'));
 });
 
 test('a moving fitted freighter strikes an idle pilot and clears the same pilot overhead',()=>{
@@ -7577,4 +7621,118 @@ test('destruction during the Folio escape restores the cleared gallery launch an
  assert.equal(run('p.bots'),4);assert.equal(run('p.folioCustody'),'Rook');assert.equal(run('p.cedarTagPhoto'),true);
  assert.equal(run("!!expeditionShip('cedarWing2')"),true);assert.equal(run('expeditionShips().length'),4);
  assert.equal(run('dist(flight.pos,berthFrame(archPort()).exit)'),0);
+});
+
+test('Veil pilots use eight distinct passage mouths and thirteen lane relays between two stars',()=>{
+ const run=game();run("p.system='Sigma-13';spawnLocal();enterFlight()");
+ assert.ok(run("chartedVeil()&&world.every(e=>e.kind!=='planet')&&world.filter(e=>e.kind==='station').length===3"));
+ assert.equal(run("world.filter(e=>e.destination).length"),8);
+ assert.ok(run("veilPorts.every(([name,x,z,yaw,y=0])=>dist(laneRoutePort(name).pos,[x,y,z])===0&&Math.abs(laneRoutePort(name).yaw-yaw*Math.PI/180)<1e-8)"));
+ assert.equal(run("world.filter(e=>e.kind==='lane').length"),13);
+ assert.ok(run("veilLanes.every(l=>l.rings.every(([x,z],i)=>world.some(e=>e.laneRoute===l.from+' → '+l.to&&e.gridIndex===i&&dist(e.pos,[x,0,z])===0)))"));
+ assert.ok(run("!environmentAt(flight.pos).stellarDamage&&veilSuns.every(s=>environmentAt(s.lethalCenter).stellarDamage===10000&&!environmentAt(V.add(s.lethalCenter,[s.lethalRadius+1,0,0])).stellarDamage)"));
+ assert.equal(run('environmentAt(veilBattle).sensorRange'),8000);
+ assert.equal(run('environmentAt([-35000,0,-25000]).sensorRange'),1600);
+ assert.equal(run('environmentAt(veilGrave).radiation'),.2);
+ run("delete p.veilSurvey;p.loc={pos:[40,50,60]};spawnLocal(true)");
+ assert.ok(run("!chartedVeil()&&world.some(e=>e.kind==='planet')&&flight.pos.join(',')==='40,50,60'"));
+ run("p.loc=null;p.port='Yanagi Depot';spawnLocal(true)");assert.ok(run("chartedVeil()"));
+ run("delete p.veilSurvey;p.port=sys().planet;spawnLocal(true)");assert.ok(run("!chartedVeil()&&world.some(e=>e.name===p.port)"));
+});
+
+test('the Veil gas yards rotate real intakes and offer six paired prototypes amid eleven fighters',()=>{
+ const run=game(true);run("p.system='Sigma-13';spawnLocal();enterFlight();const pump=world.find(e=>e.veilPart==='pump'),parts=[];");
+ assert.equal(run("world.filter(e=>e.veilPart==='pump').length"),11);
+ assert.equal(run("world.filter(e=>e.kind==='kesselWreck').length"),28);
+ assert.equal(run("world.filter(e=>e.veilFighter).length"),11);
+ assert.equal(run("world.filter(e=>e.veilFighter&&!e.salvaged).length"),6);
+ run("for(const t of [0,1])visitVeilSolid(pump,(k,m,at,b,s)=>parts.push({k,m,at,b,s}),t);observeContact(pump,'Survey');");
+ assert.ok(run('parts[0].m===parts[2].m&&parts[1].m===parts[3].m&&V.dot(parts[1].b[0],parts[3].b[0])<.8'));
+ assert.ok(run("Object.values(p.notebook).some(n=>n.veilPart==='pump')"));
+ assert.ok(run("strikeContact(pump,(m,at,b,size)=>orientedMeshContact(m,at,b,size,mountToWorld([12,0,-60],pump.pos,V.basis(pump.yaw),1),V.basis(pump.yaw)[2],80))"));
+ run("const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),gunSlot=U.guns.findIndex(g=>g.name===f.loot),mines=p.mines;flight.pos=V.add(f.pos,[0,20,0]);focusId=f.id;collect(true);");
+ assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ run("save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);const again=world.find(e=>e.entry===f.entry);searchWreck(again);");
+ assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ run("const lighter=world.find(e=>e.name==='Lost freight lighter');searchWreck(lighter)");
+ assert.ok(run("p.wreckCargo[lighter.entry]===50-holdSize()&&!lighter.salvaged"));
+});
+
+test('Veil oxygen clusters are local to the three pockets and burned condensate stays clear after reload',()=>{
+ const run=game();run("p.system='Sigma-13';spawnLocal();enterFlight();flight.pos=[9309,0,17064];updateVeilOxygen();const gas=nearest(world.filter(e=>e.oxygenKey));");
+ assert.ok(run("gas&&dist(gas.pos,flight.pos)<300"));
+ run("const start=p.shield;flight.pos=V.add(gas.pos,[0,0,gas.trigger/2]);updateEnvironment(.05)");
+ assert.ok(run("p.veilBurned[gas.oxygenKey]&&gas.dead&&p.shield<start"));
+ run("p.loc={pos:flight.pos.slice()};p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("!world.some(e=>e.oxygenKey===gas.oxygenKey)&&world.some(e=>e.oxygenKey)"));
+ run("flight.pos=veilClearing.slice();updateVeilOxygen()");assert.ok(run("world.every(e=>!e.oxygenKey)"));
+});
+
+test('a fitted ship and its shots can pass through an open cruiser frame and hit its ribs',()=>{
+ const run=game();run(`p.system='Sigma-13';spawnLocal();enterFlight();const frame=world.find(e=>e.veilPart==='cruiser spine');
+ world=[frame];frame.pos=[0,0,0];frame.yaw=frame.pitch=frame.roll=0;flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
+ const arc=x=>weaponRayContact([x,0,-65],[0,0,1],frame,130);
+ const pass=x=>{flight.pos=[x,0,65];flight.vel=[0,0,130];sweepFlightSolids([x,0,-65],flight.pos,.05);return flight.pos[2]};`);
+ assert.equal(run('arc(0)'),null);assert.ok(run('arc(15)'));
+ assert.equal(run('pass(0)'),65);assert.ok(run('pass(15)<0'));
+});
+
+function freshVeilFleet(run){
+ run(`p=newPilot('classic');p.chapter=9;p.system='Sigma-13';
+ p.mission={source:'story',index:9,kesselRevision:2,step:2,n:0,system:p.system,veilCrossing:{serpent0:{health:310,shield:23}}};
+ spawnLocal();enterFlight();const s=expeditionState(),v=s.veilFleet,lead=expeditionShip('hasumi'),scout=expeditionShip('serpent0'),hole=kesselPortal();
+ flight.pos=V.add(laneRoutePort('hole:Chugoku').pos,[0,0,130]);updateKesselFlight(.05);`);
+}
+
+test('the Veil division waits on station, releases its cruisers after each escort loss and calls both reserve formations separately',()=>{
+ const run=game();freshVeilFleet(run);
+ assert.equal(run("expeditionShips().filter(e=>e.veilPicket!=null).length"),14);
+ assert.equal(run("expeditionShips().filter(e=>e.veilFlagship).length"),2);assert.equal(run("scout.health"),310);
+ run("flight.pos=V.add(veilBattle,[4499,0,0]);updateKesselFlight(.1)");
+ assert.ok(run("v.sighted&&!v.engaged&&v.calls.includes('veilStrike')"));
+ run("lead.pos=flight.pos.slice();v.heard.push('veilStrike');updateKesselFlight(.05);for(let i=0;i<110;i++)updateKesselFlight(1)");
+ assert.ok(run("v.engaged&&!v.recalled&&!v.reserves.some(Boolean)"));
+ run("const cruiser=expeditionShip('line3'),at=cruiser.pos.slice();hurt(expeditionShip('picket0'),1e5);updateKesselFlight(.05);moveVeilBattleShip(cruiser,s,1)");
+ assert.ok(run("v.screenLosses===1&&dist(cruiser.pos,at)<.001"));
+ run("hurt(expeditionShip('picket1'),1e5);updateKesselFlight(.05);hurt(expeditionShip('line0'),1e6);updateKesselFlight(.05);");
+ assert.ok(run("v.reserves[0]&&!v.reserves[1]&&expeditionShips().filter(e=>e.veilPicket===0).length===7&&!v.recalled"));
+ run("hurt(expeditionShip('line1'),1e6);updateKesselFlight(.05);");
+ assert.ok(run("v.reserves.every(Boolean)&&expeditionShips().filter(e=>e.veilPicket===1).length===7"));
+ run("for(let i=0;i<7;i++)updateKesselFlight(1);scout.health=300;snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("expeditionState().veilFleet.recalled&&expeditionShip('serpent0').health===300&&!expeditionShip('line1')"));
+ assert.equal(run("expeditionShips().filter(e=>typeof e.veilPicket==='number').length"),14);
+});
+
+test('all eight screen losses or all four cruisers can open a retreat without destroying a flagship',()=>{
+ for(const cruisers of [false,true]){
+  const run=game();freshVeilFleet(run);run("v.engaged=true;s.phase='screen';flight.pos=lead.pos.slice();");
+  run(cruisers?"for(let i=2;i<6;i++)hurt(expeditionShip('line'+i),1e6)":"for(let i=0;i<8;i++)hurt(expeditionShip('picket'+i),1e5)");
+  run("updateKesselFlight(5.99)");assert.equal(run("!!v.recalled"),false);
+  run("updateKesselFlight(.02)");assert.ok(run("v.recalled&&expeditionShip('line0')&&expeditionShip('line1')"));
+  assert.equal(run('v.reserves[0]'),!cruisers);assert.equal(run('v.reserves[1]'),cruisers);
+ }
+});
+
+test('the Veil breakaway keeps its 6 km formation limit, two border distances and solo departure window',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run("v.engaged=true;flight.pos=V.add(lead.pos,[6001,0,0]);updateKesselFlight(.1)");
+ assert.equal(run("mode"),'dead');assert.equal(run("v.failed"),'separated');assert.ok(run("s.veilBattleCheckpoint"));
+ run("respawn();const s2=expeditionState(),r=s2.veilFleet,far=kesselPortal();r.recalled=true;r.engaged=true;s2.phase='withdraw';flight.pos=V.add(far.pos,[6501,0,0]);r.heard.push('grave');updateKesselFlight(.05);");
+ assert.equal(run("!!r.repaired"),false);
+ run("flight.pos=V.add(far.pos,[6499,0,0]);updateKesselFlight(.05);");assert.ok(run("r.repaired"));
+ run("flight.pos=V.add(far.pos,[1699,0,0]);updateKesselFlight(.05);");assert.ok(run("r.atHole&&!r.turnHome"));
+ run("r.heard.push('border');updateKesselFlight(.05);");assert.ok(run("expeditionCrossing(far)&&r.turnHome"));
+ run("r.windowAge=59.5;updateKesselFlight(.5);r.windowAge=124.5;updateKesselFlight(.5)");
+ assert.ok(run("r.calls.includes('veilLastWindow')&&r.calls.includes('veilClosed')"));
+ run("r.heard.push('veilClosed');updateKesselFlight(.05)");assert.equal(run("r.failed"),'closed');
+});
+
+test('the two Veil battleships have individual plating and carry their flight hull into the notebook',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run("const flags=expeditionShips().filter(e=>e.veilFlagship),[first,second]=flags.map(vesselHullMesh);flags.forEach(e=>observeContact(e,'Survey'));");
+ assert.ok(run("first!==second&&first.c.some((v,i)=>v!==second.c[i])"));
+ assert.ok(run("flags.every(e=>{const book=Object.values(p.notebook).find(n=>n.name===e.name);const view=notebookModel(book,{});return view.mesh===vesselHullMesh(e)&&view.mode===18})"));
+ assert.ok(run("first.e.filter(v=>v>.55).length>500&&Math.abs((contactTree(first).hi[2]-contactTree(first).lo[2])*flags[0].scale-490)<20"));
+ run("snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("expeditionShips().filter(e=>e.veilFlagship).every(e=>vesselHullMesh(e)===(e.name===flags[0].name?first:second))"));
 });

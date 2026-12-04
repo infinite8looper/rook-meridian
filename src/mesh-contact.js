@@ -221,7 +221,42 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
  visit(tree);return touch?{distance:time*travel,normal:mountToWorld(normal,[0,0,0],basis,1),point:mountToWorld(touch,V.mix(from,to,time),basis,scale)}:null;
 }
 
-function asteroidMesh(e){return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone);}
+const asteroidVariants=new WeakMap();
+function asteroidTemplate(e){return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
+function asteroidVariant(e){
+ if(e.geologySeed==null)return null;
+ let variant=asteroidVariants.get(e);
+ if(!variant){
+  const rand=seeded('geology/'+e.geologySeed),angle=rand()*Math.PI*2,y=rand()*2-1,xz=Math.sqrt(1-y*y);
+  variant={plane:[Math.cos(angle)*xz,y,Math.sin(angle)*xz],depth:.31+rand()*.31,
+   axes:[.66+.34*rand(),.63+.37*rand(),.73+.27*rand()],phase:rand()*Math.PI*2};
+  asteroidVariants.set(e,variant);
+ }
+ return variant;
+}
+function cleavedRockPoint(point,v){
+ const cut=Math.max(0,V.dot(point,v.plane)-v.depth)*.73;
+ return point.map((x,k)=>(x-cut*v.plane[k])*v.axes[k]);
+}
+function asteroidMesh(e){
+ const base=asteroidTemplate(e),v=asteroidVariant(e);
+ if(!v)return base;
+ if(v.mesh)return v.mesh;
+ // Same fault, bedding and inverse-transpose normal as the GPU. Generate the
+ // CPU surface only if Canvas or a physical collision actually needs it.
+ const p=new Float32Array(base.p.length),n=new Float32Array(p.length),c=new Float32Array(p.length);
+ const [nx,ny,nz]=v.plane;
+ for(let i=0;i<p.length;i+=3){
+  const x=base.p[i],y=base.p[i+1],z=base.p[i+2],d=x*nx+y*ny+z*nz-v.depth,cut=Math.max(0,d)*.73;
+  const tilt=d>0?(nx*base.n[i]+ny*base.n[i+1]+nz*base.n[i+2])*(.73/.27):0;
+  const bx=(base.n[i]+nx*tilt)/v.axes[0],by=(base.n[i+1]+ny*tilt)/v.axes[1],bz=(base.n[i+2]+nz*tilt)/v.axes[2],len=Math.hypot(bx,by,bz)||1;
+  p[i]=(x-cut*nx)*v.axes[0];p[i+1]=(y-cut*ny)*v.axes[1];p[i+2]=(z-cut*nz)*v.axes[2];
+  n[i]=bx/len;n[i+1]=by/len;n[i+2]=bz/len;
+  const layer=Math.cos(15*d+2*Math.sin(y*4+v.phase)+v.phase),vein=Math.max(0,layer)**6;
+  for(let k=0;k<3;k++)c[i+k]=base.c[i+k]*(.89+.13*layer)+vein*(e.ice?.09:.065)+(d>0?.035:0);
+ }
+ return v.mesh={p,n,c,e:base.e};
+}
 function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.

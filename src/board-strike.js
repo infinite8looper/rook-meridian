@@ -102,9 +102,15 @@ function visitStrikeCore(e,visit){
   visit('depot-fragment-'+side,Landmarks.brokenDepot(side),pos,V.basis(side*.48*drift,-side*.36*drift,side*.42*drift));
  }
 }
-function hasStrikeGeometry(e){return e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.verdantBattery||e.spireBattery)}
+function hasStrikeGeometry(e){return e.veilPart||e.veilFighter||e.strikeCore||e.depot||e.yardBattery&&(e.strikeRole||e.depotSlot!==undefined||e.iceBattery!==undefined||e.verdantBattery||e.spireBattery)}
 function strikeContact(e,against){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.veilFighter)return against(shipMesh(e.model),e.pos,basis,e.scale);
+ if(e.veilPart){
+  let first=null;visitVeilSolid(e,(_key,mesh,pos,axes,size)=>{
+   const hit=against(mesh,pos,axes,size);if(hit&&(!first||hit.distance<first.distance))first=hit;
+  });return first;
+ }
  if(e.depot)return against(Landmarks.freightDepot(),e.pos,basis,e.scale);
  if(e.strikeCore){
   let first=null;
@@ -122,7 +128,7 @@ function strikeContact(e,against){
  }
  return first;
 }
-function strikeRadius(e){if(e.depot)return contactTree(Landmarks.freightDepot()).radius*e.scale;if(e.variant===3&&e.strikeCore)return e.scale*4.3;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
+function strikeRadius(e){if(e.veilPart)return e.r;if(e.veilFighter)return contactTree(shipMesh(e.model)).radius*e.scale;if(e.depot)return contactTree(Landmarks.freightDepot()).radius*e.scale;if(e.variant===3&&e.strikeCore)return e.scale*4.3;return e.strikeCore?contactTree(strikeCoreMesh(e.variant)).radius*e.scale:e.scale*2}
 const strikeOutcomes=['Shift evacuated · civilian pump in service','Demolished · depot spine fractured','Recorder recovered · archive offline'];
 function restoreStrikeSite(record){
  return add('installation',record.name,record.pos.slice(),{strikeCore:true,strikeResult:true,siteKey:record.key,

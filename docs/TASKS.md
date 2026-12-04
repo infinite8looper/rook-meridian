@@ -1,8 +1,23 @@
 # Work tracker
 
+## Physical scale, surface detail and procedural variety
+
+- [ ] Use a person, a fitted fighter and a laden freighter as size references. Measure the live hull, landing gear, pressure doors, docking aperture, hangar floor, storage, crew decks and living quarters. Design physically plausible capacity for each station role. Fly a freighter through the doors and park several ships in a hangar. Match the inhabited areas, windows and exterior geometry.
+- [ ] Increase planetary radii and local separations together. Preserve a distinct experience of passing a planet, seeing its limb turn, beginning an orbital approach and finally docking. Measure near-side and far-side flights, traffic-lane legs and exploration away from the main corridors. Keep gates and wormholes fast across interstellar distances.
+- [ ] Balance the flight model and encounters against those measured distances. Time manual flight, cruise charge, acceleration, braking, autopilot and lane travel. Check detection and identification ranges, weapon reach, projectile speeds and lifetimes, fighter intercept positions, formation and escort distances, docking alignment and collision margins. Fly a courier run, a rescue, a dogfight by a capital ship and an off-route discovery. Record minutes spent making decisions and minutes spent simply waiting.
+- [ ] Compare the live game with the cutscene art at the same framing and lighting. Review hull curvature, panel joins, layered armour, bearings, lines, valves, fasteners, exposed equipment, lit windows, surface relief and damage. Add materials with appropriate roughness and bump or normal maps, sized in world units. Inspect grazing light and moving silhouettes at inspection range, in a flyby and across the cockpit window. Check level-of-detail transitions in motion in both browser renderers.
+- [ ] Generate stable variations per object. Give each rock its own fractured shape, strata and surface pattern inside its geological family. Vary manufactured items within the same design. Generate individual wear, repairs, panel replacements, grime, heat staining and markings for ships of the same class. Preserve each ship’s appearance through docking, save/load and notebook inspection.
+- [x] Generate an individual fracture plane, bedding, proportions and mineral exposure for each field rock. Compare a WebGL rock with the collision mesh and another of its family under the same view. Reload and revisit the same rock.
+- [ ] Prefer seeded on-demand geometry, material variation and texture generation. Cache reusable parts and generate detail as it comes into view. Where a device needs prebuilt assets, combine variants with per-instance seeds. Fly a dense field, orbit two same-class ships side by side and inspect a yard full of similar equipment. Check seams, repetition, popping, frame times and memory on desktop and mobile.
+- [ ] Refresh the README and notebook evidence from the live game after each accepted scale or material pass. Use matched cockpit, exterior, docking and close inspection shots so improvements and remaining gaps are visible.
+
+- [x] Compare the two named Veil battleships from the cockpit and notebook. Each has a roughly 490 m hull, crew-scale windows, recessed boat bays, external pipes and its own replacement plates. Inspect other vessel classes and fleet performance separately.
+
 ## Cockpit visibility, planetary variety and exploration after the campaign
 
 - [x] Trace the live exterior as sparse labeled wireframes on a refreshed sphere inside the cockpit. Apply subtle emitter gaps and edge softness, leave the backdrop transparent, preserve both seats’ instruments, interrupt the raster on hits, persist projector failure and restore it through station service.
+- [x] Anchor the contacts, labels, curved emitter windings and stepped raster to a spherical surface inside both cockpit views. Put the shell in front of the three instrument faces and preserve their click targets. Compare the signal after shield and hull hits, complete failure and station repair.
+- [x] Check launch from a real port through the expanding ignition wave, final focus and flight handoff. Verify the aft seat, skip, damaged hardware, reduced-motion setting and a fresh documentation animation.
 - [ ] Evaluate projector readability and frame times on physical mobile hardware during combat and docking.
 - [x] Give the four cockpit families distinct aft glazing, structure and instruments. Turn the camera around the same seat and operate the return switch in free flight, docking and launch on desktop and portrait browser emulation.
 - [ ] Evaluate the rear warning lamps in a sustained dogfight and the rear sill switch on physical handsets.
@@ -122,7 +137,8 @@
 - [x] Play the first Chapter Ten bar invitation, decline it, visit a dealer, hear the reoffer, take the address and restore the current speaker after reloading. Check the border papers against both Directorate services.
 - [x] Fly the seven-ship Veil departure with Hasumi and the scout, including the two approach fixes, scout’s jump, three clearance calls, late-pilot reminder and missed crossing.
 - [x] Inspect the Lintel’s four mounts, moving engine collars and individual exhaust trails in exterior flight and the dealer. Check idle, boost and shutdown from three angles in both renderers.
-- [ ] Survey the Veil-13 fleet and both reserve groups, the radioactive anchorage, independent stations, gas platforms, passages and onward routes.
+- [x] Fly the Veil-13 public gates and three relay routes, dock, reload, salvage a pair of prototypes from its radioactive anchorage and leave through an independent passage. Check the three oxygen fields, eleven pumps and full-shape collision with the capital wreckage.
+- [x] Fly the Veil-13 division, both reserve groups, the separate withdrawal conditions and the time-limited onward crossing.
 - [ ] Audit the Chapter Nine return, including its 10,000-credit end payment and original political consequences. Preserve existing commissions on earlier saves.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 

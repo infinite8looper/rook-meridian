@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
-import {scenes} from './previews/scenes.mjs';
+import {scenes,previewFilename} from './previews/scenes.mjs';
 
 const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
@@ -105,6 +105,22 @@ async function capture(name,url,take){
   await evaluate('preparePreview('+JSON.stringify(scenes[name])+')');
   if(errors.length)throw Error(name+' '+errors.join('\n'));
   if(await evaluate("mode==='menu'&&page==='pause'"))throw Error(name+' lost focus before capture');
+  if(scenes[name].motion){
+   const {frames,hz}=scenes[name].motion,dir=path.join(drafts,name);
+   await mkdir(dir);
+   const sweep=new Set();
+   for(let i=0;i<frames;i++){
+    const phase=await evaluate('gameLoop(lastRender+1000/'+hz+');projectorIgnition()?.front??-1');
+    if(phase>0&&phase<Math.PI)sweep.add(Math.floor(phase*10));
+    const {data}=await send('Page.captureScreenshot',{format:'jpeg',quality:93});
+    await writeFile(path.join(dir,String(i).padStart(3,'0')+'.jpg'),Buffer.from(data,'base64'));
+   }
+   if(sweep.size<10||!await evaluate('!projectorIgnition()&&projectorOnline()&&projectorLayer.isConnected&&!projectorLayer.hidden'))
+    throw Error('The launch capture missed the expanding wave or the focused display');
+   if(errors.length)throw Error(errors.join('\n'));
+   execFileSync('ffmpeg',['-nostdin','-loglevel','error','-framerate',String(hz),'-i','%03d.jpg','-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','-an',path.join(drafts,previewFilename(name))],{cwd:dir});
+   console.log('Recorded '+name+' across '+frames+' live cockpit frames');return;
+  }
   const selector=scenes[name].clip;
   const clip=selector&&await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:Math.floor(r.left)-14,y:Math.floor(r.top)-12,width:Math.ceil(r.width)+28,height:Math.ceil(r.height)+24,scale:1}})()`);
   const shot=await send('Page.captureScreenshot',{format:'webp',quality:90,...(clip?{clip}:{})});
@@ -153,7 +169,7 @@ try{
  for(const name of names){try{await capture(name,url)}catch(error){console.error(error.message);failed.push(name)}}
  if(failed.length)throw Error('Incomplete gallery: '+failed.join(', '));
  await mkdir(values.output,{recursive:true});
- for(const name of names)await rename(path.join(drafts,name+'.webp'),path.join(values.output,name+'.webp'));
+ for(const name of names)await rename(path.join(drafts,previewFilename(name)),path.join(values.output,previewFilename(name)));
 }finally{
  if(chrome&&chrome.exitCode===null&&chrome.pid){const closed=new Promise(r=>chrome.once('exit',r));chrome.kill();await closed}
  server.close();server.closeAllConnections();await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:200});await rm(drafts,{recursive:true,force:true});

@@ -10,6 +10,7 @@ export const scenes={
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
  'aft-hauler':{kind:'twinWorld',port:'Primus',rear:'hauler'},
+ 'projector-ignition':{kind:'projectorLaunch',motion:{frames:54,hz:18},viewport:{width:1080,height:676}},
  'cockpit-sphere-projector':{kind:'twinWorld',port:'Gammu',sunlit:true},
  'waystation-nine-berth':{kind:'orbitalApproach',port:'Newark Station',distance:135},
  'hearth-landing-ring':{kind:'orbitalApproach',port:'Manhattan',distance:180},
@@ -161,3 +162,5 @@ export const scenes={
  'wick-observation':{kind:'wickGallery',cue:'reason'},
  'wick-observation-portrait':{kind:'wickGallery',cue:'reason',viewport:portrait}
 };
+
+export function previewFilename(name){return name+(scenes[name].motion?'.mp4':'.webp')}

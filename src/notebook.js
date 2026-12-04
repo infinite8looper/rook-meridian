@@ -42,6 +42,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -54,8 +55,8 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
-  const design=e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
-  return recordObservation('capital',[design,e.model??0,e.vesselClass||''],e.vesselClass||e.name,source,{design,model:e.model??0},system);
+  const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
+  return recordObservation('capital',[design,e.model??0,e.veilFlagship?e.name:e.vesselClass||''],e.veilFlagship?e.name:e.vesselClass||e.name,source,{design,model:e.model??0},system);
  }
  if(['traffic','racer','escort','enemy'].includes(e.kind)){
   if(e.structure||e.capital&&!Number.isInteger(e.hullIndex))return false;
@@ -72,14 +73,14 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
  if(flight.notebookCheck>worldClock&&flight.notebookCheck-worldClock<2)return;
  flight.notebookCheck=worldClock+1;
  for(const e of world){
-  if(e.dead||e.docked||!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
+  if(e.dead||e.docked||!e.veilPart&&!notebookGroups[e.kind]&&e.kind!=='salvage'&&!isFlightVessel(e))continue;
   const range=e.kind==='planet'?e.r+1300:Math.max(850,(e.r||0)+400);
   const inRange=dist(flight.pos,e.pos)<=Math.min(range,environment.sensorRange);
   const atRing=e.landingRing&&dist(flight.pos,e.landingRing)<=Math.min(1300,environment.sensorRange);
@@ -113,6 +114,9 @@ function notebookNote(e){
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
  if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
+ if(e.veilPart==='pump')return 'I watched the impeller turn below the pressure bottles. The workboats unload at the guild office. There is nowhere to berth out here.';
+ if(e.veilPart)return e.veilPart.startsWith('flag')||e.veilPart.startsWith('cruiser')?'You can see clean through the split frames. The bow and stern have been drifting apart longer than I have been alive.':'The tank bands are still visible through the gas. I kept the bearing with the chart so I could find my way back.';
+ if(e.veilFighter)return 'There were eleven fighters out here. A few still had both guns locked to their rails. The rest had been picked clean before we came.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
@@ -165,6 +169,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.veilPart){
+  const mesh=veilSolidMesh(e.veilPart),tree=contactTree(mesh),size=4.4/Math.max(...V.sub(tree.hi,tree.lo)),position=V.mul(V.mix(tree.lo,tree.hi,.5),-size);
+  return {mesh,size,position,fieldOnly:true,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
+ }
  if(e.cedarRetreat){
   const port={...e,kind:'station',pos:[49,-1849,-31],yaw:-71*Math.PI/180,pitch:0,roll:2*Math.PI/180},basis=V.basis(port.yaw,port.pitch,port.roll),b=berthFrame(port);
   const size=.0038,visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(V.add(pos,[0,310,0]),size),size*k,axes,...mat)};
@@ -197,6 +205,7 @@ function notebookModel(e,r){
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
+ else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}

@@ -11,7 +11,7 @@ function buildVeilWing(s){
  const origin=depart?veilLaunch:V.add(kesselAnchor(),[-65,40,160]);
  for(let i=0;i<7;i++){
   const scout=i===1,role=i===0?'hasumi':'serpent'+(i-1);
-  if(depart&&scout&&r.scoutAcross)continue;
+  if(depart&&scout&&r.scoutAcross||s.veilFleet?.homeward[role])continue;
   const name=i===0?'Lord Hasumi':scout?(p.reliefLeadLost?'Kaoru Imai · relief lead':'Aki Noda · Silver lead'):veilStrikeNames[i-2];
   const model=i===0?12:scout&&!p.reliefLeadLost?44:i%2?11:12;
   const hull=i===0?860:scout?510:430;
@@ -94,12 +94,13 @@ function holdVeilDeparture(s,e){
  if(e!==kesselPortal())return null;
  if(s.phase==='open'||!inInteractionRange(e,flight.pos))return false;
  flight.auto=null;flight.throttle=0;flight.cruise=false;flight.charge=0;
- if(!s.veilDeparture.waiting){s.veilDeparture.waiting=true;notify('Hold for Hasumi and the scout’s clearance.');save()}
+ const run=s.veilDeparture||s.veilFleet;
+ if(!run.waiting){run.waiting=true;notify('Hold for Hasumi and the scout’s clearance.');save()}
  return true;
 }
 
 function rememberVeilWing(s){
  const wing=Object.fromEntries(expeditionShips().filter(e=>e.veilSlot!=null).map(e=>[e.expeditionRole,{health:e.health,shield:e.shield}]));
  if(s.veilDeparture.scoutAcross)wing.serpent0={...s.veilDeparture.scoutAcross};
- p.mission.veilCrossing=wing;
+ p.mission.veilCrossing=wing;p.veilSurvey=1;
 }

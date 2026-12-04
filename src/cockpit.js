@@ -406,7 +406,7 @@ function windshieldBox(w,h,frame){
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
  };
 }
-const projectorMasks=new WeakMap(),projectorArcs=[];
+const projectorMasks=new WeakMap(),projectorArcs=[],projectorMinorArcs=[];
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits
 // inside the canopy in every hull, including when the pilot looks aft.
 const projectorRadius=.28;
@@ -420,14 +420,126 @@ function shellPoint(az,el){
  const level=projectorRadius*Math.cos(el);
  return [level*Math.sin(az),projectorRadius*Math.sin(el),level*Math.cos(az)];
 }
-function projectorGraticule(){
- if(projectorArcs.length)return projectorArcs;
- const direction=(az,el)=>shellPoint(az*Math.PI/180,el*Math.PI/180);
- for(let az=0;az<360;az+=20)projectorArcs.push(Array.from({length:37},(_,i)=>direction(az,i*5-90)));
- for(let el=-75;el<90;el+=15)projectorArcs.push(Array.from({length:73},(_,i)=>direction(i*5-180,el)));
- return projectorArcs;
+function projectorGraticule(minor=false){
+ const arcs=minor?projectorMinorArcs:projectorArcs;
+ if(arcs.length)return arcs;
+ const major=[-64,-46,-29,-13,4,21,39,58,75];
+ const latitudes=[];
+ for(let i=0;i<major.length;i++){
+  if(!minor)latitudes.push(major[i]);
+  else if(i>0)for(let step=1;step<7;step++)latitudes.push(major[i-1]+(major[i]-major[i-1])*step/7);
+ }
+ if(minor)for(const lat of [-80,-76,-72,-68,78,81,84])latitudes.push(lat);
+ // Each electrode energizes a small circle on the shell. An inclined pair
+ // of winding axes makes their traces bow across the nose and aft lookout.
+ for(const axis of [[.23,.91,.34],[.92,-.12,.37]]){
+  const normal=V.unit(axis),u=V.unit(V.cross(normal,[0,0,1])),v=V.cross(normal,u);
+  for(const latitude of latitudes){
+   const angle=latitude*Math.PI/180,center=V.mul(normal,projectorRadius*Math.sin(angle)),radius=projectorRadius*Math.cos(angle);
+   arcs.push(Array.from({length:97},(_,i)=>{
+    const phase=i*Math.PI/48;
+    return V.add(center,V.add(V.mul(u,radius*Math.cos(phase)),V.mul(v,radius*Math.sin(phase))));
+   }));
+  }
+ }
+ return arcs;
 }
-let projectorLayer=null,projectorFringe=null,projectorPixelTile=null;
+function cockpitOptics(w,h,frame){
+ const axes=renderer.cam.basis.map(axis=>flight.direction.map(v=>V.dot(axis,v)));
+ const [sx,sy]=renderer.lens;
+ // Head travel in metres within the seat, independent of the distance to
+ // a contact. The same turn or lean moves metal and projected ink differently.
+ const offset=[clamp(flight.controlBank||0,-1,1)*.003,-(frame.aft?0:flight.consoleLean||0)*.009,.0015];
+ const eye=axes.map(a=>V.dot(offset,a));
+ const emitter=axes.map(a=>V.dot(a,projectorEmitter));
+ const eyeSquared=V.dot(eye,eye),eyeDotEmitter=V.dot(eye,emitter);
+ function pixel(x,y,z){
+  z-=eye[2];if(z<projectorRadius*.2)return null;
+  const u=(x-eye[0])/z,v=(y-eye[1])/z;
+  const edge=1-.009*Math.min(2,u*u+v*v);
+  return [(1+u*edge/sx)*w/2,(1-v*edge/sy)*h/2];
+ }
+ return {
+  // Angle from the physical emitter to this pixel's intersection with the shell.
+  emitterAngle:(u,v)=>{
+   let x=u*sx,y=v*sy;const barrel=1-.009*Math.min(2,x*x+y*y);x/=barrel;y/=barrel;
+   const length=Math.hypot(x,y,1),ahead=(eye[0]*x+eye[1]*y+eye[2])/length;
+   const travel=Math.sqrt(ahead*ahead+projectorRadius**2-eyeSquared)-ahead;
+   const cosine=(eyeDotEmitter+travel*(emitter[0]*x+emitter[1]*y+emitter[2])/length)/projectorRadius;
+   return Math.acos(clamp(cosine,-1,1));
+  },
+  field:point=>pixel(V.dot(point,axes[0]),V.dot(point,axes[1]),V.dot(point,axes[2])),
+  contact:q=>{
+   if(q.z<=.2)return null;
+   const x=(2*q.x-1)*sx,y=(1-2*q.y)*sy,z=projectorRadius/Math.hypot(x,y,1);
+   return pixel(x*z,y*z,z);
+  }
+ };
+}
+// Direction of the emitter on the port coaming, in the ship's frame.
+const projectorEmitter=V.unit([-.38,-.43,1]);
+const projectorRimU=V.unit(V.cross(projectorEmitter,[0,1,0])),projectorRimV=V.cross(projectorEmitter,projectorRimU);
+let projectorIgnitionRaster=null;
+function projectorIgnition(at=flight.projectorLaunchAt){
+ if(at==null)return null;
+ const age=simTime-at-.36;
+ if(age>=2.15||age<-.37)return null;
+ return {front:Math.PI*smoothStep(clamp(age/1.57,0,1)),focus:smoothStep(clamp((age-.70)/1.45,0,1)),age};
+}
+function lightProjectorShell(ctx,layer,optics,boot){
+ const w=layer.width,h=layer.height;
+ if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,'+clamp(boot.age/.52,0,1)+')';
+  ctx.fillRect(0,0,w,h);ctx.restore();return;
+ }
+ // Rasterize the angular wave at the coarse resolution of the starter coils.
+ // The arc reaches an aft-looking pilot from the opposite side of the seat.
+ const cols=144,rows=Math.max(40,Math.round(cols*h/w));
+ if(!projectorIgnitionRaster||projectorIgnitionRaster.mask.height!==rows){
+  const make=()=>{const cv=document.createElement('canvas');cv.width=cols;cv.height=rows;return cv};
+  const mask=make(),rim=make();
+  projectorIgnitionRaster={mask,rim,coverage:mask.getContext('2d').createImageData(cols,rows),light:rim.getContext('2d').createImageData(cols,rows)};
+ }
+ const {mask,rim,coverage,light}=projectorIgnitionRaster,front=boot.front,focus=boot.focus;
+ // Before the scan locks, neighboring columns converge on the same address.
+ if(focus<1&&front>0){
+  const fringe=projectorFringe.getContext('2d');fringe.clearRect(0,0,w,h);fringe.save();
+  const spread=1-focus;fringe.filter='blur('+(1.6*spread+.1)+'px)';fringe.globalAlpha=.32*spread;
+  fringe.drawImage(layer,Math.sin(boot.age*12)*2*spread,spread);fringe.restore();ctx.drawImage(projectorFringe,0,0);
+ }
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const i=4*(y*cols+x),angle=optics.emitterAngle(2*(x+.5)/cols-1,1-2*(y+.5)/rows),gap=front-angle;
+  const on=smoothStep(clamp((gap+.014)/.080,0,1)),settled=clamp(gap/.42,0,1);
+  coverage.data[i+3]=front===0?0:255*on*(.69+.31*Math.max(settled,focus));
+  const core=Math.exp(-((gap/.075)**2)),echo=Math.exp(-(((gap-.13)/.06)**2));
+  light.data[i]=196+38*(1-front/Math.PI);light.data[i+1]=220;light.data[i+2]=185;
+  light.data[i+3]=front===0?0:255*(.92*core+.30*echo)*(1-focus);
+ }
+ mask.getContext('2d').putImageData(coverage,0,0);rim.getContext('2d').putImageData(light,0,0);
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0,w,h);
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.085;ctx.drawImage(rim,0,0,w,h);ctx.restore();
+ if(front<=0||front>=Math.PI)return;
+ // The highest current follows the windings. Between them a thin double
+ // trace marks the advancing charge front without filling the windshield.
+ const trace=projectorFringe.getContext('2d');trace.clearRect(0,0,w,h);trace.save();
+ trace.drawImage(projectorField,0,0);trace.globalCompositeOperation='source-in';trace.drawImage(rim,0,0,w,h);trace.restore();
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(projectorFringe,0,0);
+ ctx.scale(w/overlay.clientWidth,h/overlay.clientHeight);
+ for(const [lag,power] of [[0,.63],[.032,.27]]){
+  const theta=Math.max(0,front-lag),axial=projectorRadius*Math.cos(theta),radial=projectorRadius*Math.sin(theta);
+  ctx.beginPath();let drawing=false;
+  for(let j=0;j<=144;j++){
+   const a=j*Math.PI/72,u=radial*Math.cos(a),v=radial*Math.sin(a);
+   const q=optics.field(projectorEmitter.map((n,k)=>axial*n+u*projectorRimU[k]+v*projectorRimV[k]));
+   if(!q){drawing=false;continue}ctx[drawing?'lineTo':'moveTo'](...q);drawing=true;
+  }
+  ctx.strokeStyle='rgba(183,227,200,'+power*(1-focus)+')';ctx.lineWidth=lag?.9:1.55;
+  ctx.setLineDash(lag?[2,5]:[15,2,3,2]);ctx.stroke();
+ }
+ ctx.restore();
+}
+let projectorLayer=null,projectorFringe=null,projectorField=null,projectorReturns=null,projectorPixelTile=null;
+let projectorSample=null;
 function projectorMask(frame){
  const {im,fit}=frame;
  if(projectorMasks.has(im))return projectorMasks.get(im);
@@ -438,20 +550,18 @@ function projectorMask(frame){
  // phosphor image is magnified to the full windshield.
  g.globalCompositeOperation='destination-in';
  for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
- // The canopy alpha locates the metal. Leave the actual displays, switches,
- // lever and lamps clear, even when the pilot leans down to operate them.
+ // Instruments and their bezels also obscure the world, including where an
+ // aperture in the art accepts a live DOM display. The shell passes in front.
  const plate=g.getImageData(0,0,mask.width,mask.height);
  for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
- g.putImageData(plate,0,0);
- g.globalCompositeOperation='destination-out';
- if(!frame.aft){
-  for(const name of ['center','port','starboard','rail']){
-   g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
-   g.closePath();g.fill();g.lineWidth=6;g.stroke();
-  }
-  for(const [x,y] of deck.lamps){g.beginPath();g.arc(x,y,10,0,Math.PI*2);g.fill();}
-  g.beginPath();g.ellipse(deck.lever[0]*700,deck.lever[1]*394,20,28,0,0,Math.PI*2);g.fill();
+ g.putImageData(plate,0,0);g.globalCompositeOperation='source-over';g.fillStyle='white';
+ if(!frame.aft)for(const name of ['center','port','starboard','rail']){
+  g.beginPath();for(const [i,[x,y]] of deck[name].entries())g[i?'lineTo':'moveTo'](x,y);
+  g.closePath();g.fill();
  }
+ mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
+ const field=mask.field.getContext('2d');
+ field.fillStyle='rgba(255,255,255,.22)';field.fillRect(0,0,mask.width,mask.height);field.drawImage(mask,0,0);
  // Separate the narrow strip bordering a window or instrument. Optical
  // softness and slight misregistration belong only to that strip.
  const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
@@ -464,11 +574,17 @@ function projectorMask(frame){
  projectorMasks.set(im,mask);return mask;
 }
 function drawCockpitProjector(w,h,frame){
- if(!projectorOnline()||!renderer.canvas.width)return;
- projectorLayer??=document.createElement('canvas');
- const factor=Math.min(1,1440/w),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
+ if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
+ if(!projectorLayer){
+  projectorLayer=document.createElement('canvas');projectorLayer.className='cockpit-projector';
+  projectorLayer.setAttribute('aria-hidden','true');
+ }
+ if(projectorLayer.parentNode!==ui)ui.appendChild(projectorLayer);
+ projectorLayer.hidden=false;
+ const factor=Math.min(1,1440/w,1100/h),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
  projectorFringe??=document.createElement('canvas');
- for(const layer of [projectorLayer,projectorFringe]){
+ projectorField??=document.createElement('canvas');
+ for(const layer of [projectorLayer,projectorFringe,projectorField]){
   if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
  }
  const g=projectorLayer.getContext('2d'),mask=projectorMask(frame);
@@ -480,27 +596,78 @@ function drawCockpitProjector(w,h,frame){
   return u>=0&&u<mask.width&&v>=0&&v<mask.height?mask.coverage[(v*mask.width+u)*4+3]/255:0;
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
- g.lineWidth=1.15;drawProjectorContacts(g,w,h,coverage);
- // Cabin-fixed bearings and the moving scanline share the exterior camera lens.
- const [right,up,forward]=renderer.cam.basis.map(axis=>flight.direction.map(v=>V.dot(axis,v)));
- const [sx,sy]=renderer.lens;
- function strokeArc(arc){
-  g.beginPath();let drawing=false;
-  for(const point of arc){
-   const z=V.dot(point,forward);
-   if(z<projectorRadius*.20){drawing=false;continue}
-   const x=(.5+.5*V.dot(point,right)/(sx*z))*w,y=(.5-.5*V.dot(point,up)/(sy*z))*h;
-   g[drawing?'lineTo':'moveTo'](x,y);drawing=true;
-  }
-  g.stroke();
+ const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d');
+ const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
+ // Store one vector scan at the emitter's native resolution. The flight
+ // controls and the view through the glass still update every frame.
+ projectorReturns??=document.createElement('canvas');
+ const nativeScale=Math.min(factor,1180/w,760/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
+ if(!projectorSample||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
+    projectorSample.focus!==focusId||projectorReturns.width!==sw||projectorReturns.height!==sh){
+  if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
+  const returns=projectorReturns.getContext('2d');
+  returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
+  drawProjectorContacts(returns,w,h,coverage,optics);returns.restore();
+  projectorSample={tick,flight,aft:frame.aft,focus:focusId};
  }
- g.strokeStyle='rgba(179,191,187,.115)';g.lineWidth=1/factor;g.setLineDash([1/factor,5/factor]);
- for(const arc of projectorGraticule())strokeArc(arc);
- g.setLineDash([]);
- const scanPitch=((simTime*2.4)%1-.5)*Math.PI,checking=flight.projectorCheckUntil>simTime;
- g.strokeStyle=checking?'rgba(205,218,197,.42)':'rgba(172,196,185,.15)';
- g.lineWidth=(checking?2:1)/factor;
- strokeArc(Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,scanPitch)));
+ g.drawImage(projectorReturns,0,0,w,h);
+ field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
+ function strokeArc(ctx,arc){
+  ctx.beginPath();let drawing=false;
+  for(const point of arc){
+   const q=optics.field(point);if(!q){drawing=false;continue}
+   ctx[drawing?'lineTo':'moveTo'](q[0],q[1]);drawing=true;
+  }
+  ctx.stroke();
+ }
+ // Continuous winding with a broken higher-energy return down its middle.
+ const windings=projectorGraticule();
+ // Cache the fine winding in the pilot's reference frame. System heading
+ // can change every frame without moving the eye relative to the windings.
+ const minorPose=renderer.cam.basis.flatMap(axis=>flight.direction.map(v=>Math.round(V.dot(axis,v)*2000)));
+ minorPose.push(Math.round((flight.controlBank||0)*100),Math.round((flight.consoleLean||0)*100),frame.aft,w,h,...renderer.lens);
+ const minorKey=minorPose.join(',');
+ if(projectorField.minorKey!==minorKey){
+  const path=new Path2D();
+  for(const arc of projectorGraticule(true)){
+   let drawing=false;
+   for(const p of arc){
+    const q=optics.field(p);if(!q){drawing=false;continue}
+    path[drawing?'lineTo':'moveTo'](...q);drawing=true;
+   }
+  }
+  projectorField.minorKey=minorKey;projectorField.minorPath=path;
+ }
+ field.strokeStyle='rgba(162,192,177,.113)';field.lineWidth=.80/factor;field.stroke(projectorField.minorPath);
+ field.lineWidth=1.1/factor;field.strokeStyle='rgba(172,199,187,.23)';
+ for(const arc of windings)strokeArc(field,arc);
+ field.lineWidth=1.05/factor;field.strokeStyle='rgba(199,214,193,.25)';field.setLineDash([4/factor,18/factor]);
+ for(const arc of windings)strokeArc(field,arc);
+ field.setLineDash([]);
+ // Ceramic emitter taps sit at fixed angular intervals. A dark lip under
+ // each lit tap keeps its bearing legible against both daylight and metal.
+ for(const [j,arc] of windings.entries()){
+  for(let i=3+j%4;i<96;i+=12){
+   const a=optics.field(arc[i]),b=optics.field(arc[i+1]);
+   if(!a||!b||a[0]<0||a[0]>w||a[1]<0||a[1]>h)continue;
+   const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);field.save();field.translate(...a);field.rotate(angle);
+   field.fillStyle='rgba(17,35,32,.49)';field.fillRect(-2,-1.2,5,3.6);
+   field.fillStyle='rgba(201,221,199,.60)';field.fillRect(-1.6,-1.1,3.2,1.15);field.fillRect(-.55,.05,1.1,1.25);field.restore();
+  }
+ }
+ // The transmitter steps through latitude addresses. The two falling
+ // exposures immediately behind the active winding are residual phosphor.
+ const row=Math.floor(simTime*(64+32*integrity))%128;
+ const checking=flight.projectorCheckUntil>simTime;
+ function rasterRow(address){
+  const el=((address+128)%128/127-.5)*Math.PI;
+  return Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,el));
+ }
+ for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
+  field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
+  field.lineWidth=(lag===0?1.2:1)/factor;strokeArc(field,rasterRow(row-lag));
+ }
+ field.restore();
  // The emitter has a fine pixel pitch. Cut gaps out of the vector ink
  // itself so empty space on the display stays completely transparent.
  if(!projectorPixelTile){
@@ -509,13 +676,33 @@ function drawCockpitProjector(w,h,frame){
   dots.fillStyle='rgba(0,0,0,.20)';dots.fillRect(0,3,4,1);
   dots.fillStyle='rgba(0,0,0,.14)';dots.fillRect(3,0,1,3);
  }
- g.globalCompositeOperation='destination-out';g.fillStyle=g.createPattern(projectorPixelTile,'repeat');g.fillRect(0,0,w,h);
- const hitAge=simTime-(flight.projectorHitAt??-Infinity);
- if(hitAge>=0&&hitAge<.28){
-  g.globalCompositeOperation='destination-out';
-  g.fillStyle='rgba(0,0,0,'+((1-hitAge/.28)*.85)+')';
-  for(let i=0;i<4;i++)g.fillRect(0,((Math.floor(hitAge*32)*.17+i*.273)%1)*h,w,(1+i)*h*.009);
+ for(const ctx of [g,field]){
+  ctx.save();
+  if(ctx===field)ctx.scale(width/w,height/h);
+  ctx.globalCompositeOperation='destination-out';ctx.fillStyle=ctx.createPattern(projectorPixelTile,'repeat');ctx.fillRect(0,0,w,h);ctx.restore();
  }
+ const hitAge=simTime-(flight.projectorHitAt??-Infinity),hit=hitAge>=0?clamp(1-hitAge/.32,0,1):0;
+ // A weak receiver loses consecutive addresses before it loses sync. Drop
+ // just those curved rows. A healthy unit occasionally repeats a single row.
+ const epoch=Math.floor(simTime*16),phase=epoch%89;
+ if(hit>0||phase<(1-integrity)*15+1){
+  const strength=Math.max(hit,1-integrity,.13),start=(epoch*37)%113+7;
+  g.globalCompositeOperation='destination-out';g.strokeStyle='rgba(0,0,0,'+(.28+.67*strength)+')';
+  g.lineWidth=(1.5+5*strength)/factor;
+  for(let i=0;i<3;i++)strokeArc(g,rasterRow(start+i*3));
+  // During recovery one address reads the adjacent column for a few ticks.
+  // Copy a narrow curved strip of the live return with a small lateral slip.
+  const lower=rasterRow(start),upper=rasterRow(start+1);
+  g.save();g.beginPath();
+  for(let i=1;i<lower.length;i++){
+   const q=[lower[i-1],lower[i],upper[i],upper[i-1]].map(optics.field);
+   if(q.some(v=>!v))continue;
+   g.moveTo(...q[0]);for(let j=1;j<4;j++)g.lineTo(...q[j]);g.closePath();
+  }
+  g.clip();g.globalCompositeOperation='source-over';g.globalAlpha=.34+.31*strength;
+  g.drawImage(projectorReturns,(epoch%2?1:-1)*(1+3*strength),0,w,h);g.restore();
+ }
+ if(hit>0){g.fillStyle='rgba(0,0,0,'+(.30*hit)+')';g.fillRect(0,0,w,h)}
  g.restore();
  function clip(layer,stencil){
   layer.save();layer.globalCompositeOperation='destination-in';layer.scale(width/w,height/h);
@@ -528,13 +715,13 @@ function drawCockpitProjector(w,h,frame){
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();
  clip(fringe,mask.edge);clip(g,mask.core);
  g.drawImage(projectorFringe,0,0);
- pen.save();pen.globalAlpha=.90;pen.drawImage(projectorLayer,0,0,w,h);pen.restore();
+ clip(field,mask.field);g.save();g.globalAlpha=1-hit*.48;g.drawImage(projectorField,0,0);g.restore();
+ const boot=projectorIgnition();if(boot)lightProjectorShell(g,projectorLayer,optics,boot);
 }
 function paintAftSeat(w,h,frame){
  leaveDeck();
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- drawCockpitProjector(w,h,frame);
  const nose=flight.direction[2];
  const selected=target();
  let contact=selected&&sensorVisible(selected)&&V.dot(V.sub(contactFix(selected),flight.pos),nose)<0?selected:null;
@@ -572,16 +759,17 @@ function paintAftSeat(w,h,frame){
  }
  button.style.left=x+'px';button.style.top=py+'px';button.style.width=134*scale+'px';
  button.style.transform='translate(-50%,-50%) rotate('+roll+'rad)';
+ drawCockpitProjector(w,h,frame);
 
 }
 function paintPilot(w,h,frame){
  if(!frame?.aft&&ui.aftReturn){ui.aftReturn.remove();delete ui.aftReturn;}
- if(!frame){leaveDeck();return}
+ if(!frame){if(projectorLayer)projectorLayer.hidden=true;leaveDeck();return}
  if(frame.aft){paintAftSeat(w,h,frame);return}
  const {fit,im,width,height,left,top,roll}=frame,g=pen;
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
- g.restore();drawCockpitProjector(w,h,frame);g.save();seat();
  cockpitHardware(g,fit,w<h);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll);
+ drawCockpitProjector(w,h,frame);
 }
