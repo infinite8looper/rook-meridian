@@ -237,6 +237,7 @@ function sendYardInvitation(){
  if(p.slot!=='classic'||p.mission||radio?.time>0)return;
  const key=p.chapter===7&&p.metHasumi&&!waitingForHasumi()&&!p.yardCalled?'invitation':p.chapter===8&&p.heronSecured&&!waitingForOnda()&&!p.ondaCalled?'next':null;
  if(!key)return;
+ if(key==='next'&&p.brassSpireSurvey&&!p.ondaCourse)plotOndaReturn();
  if(key==='invitation'&&p.hoshinSurvey&&!p.yardCourse)plotYardInvitation();
  p[key==='next'?'ondaCalled':'yardCalled']=true;const [who,line]=yardTalk[key];say(line,who,1);log(who+' · '+line);save();
 }

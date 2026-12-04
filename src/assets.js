@@ -10,6 +10,7 @@ globalThis.SIRIUS_ART={
   "art/orbital-weather.webp": "assets/art/orbital-weather.webp",
   "art/orbital-ice.webp": "assets/art/orbital-ice.webp",
   "art/orbital-stone.webp": "assets/art/orbital-stone.webp",
+  "art/arch-supper-chart.webp": "assets/art/arch-supper-chart.webp",
   "art/arch-empty-chair.webp": "assets/art/arch-empty-chair.webp",
   "art/eisenmark-scales.webp": "assets/art/eisenmark-scales.webp",
   "art/juniper-pump.webp": "assets/art/juniper-pump.webp",

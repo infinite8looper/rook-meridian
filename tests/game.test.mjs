@@ -380,6 +380,11 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   else if(stage.arch){
    for(let i=0;i<300&&step()===stage;i++){
     const s=expeditionState(),goal=archObjective();if(!goal)throw Error('Missing Arch objective '+s.phase);flight.pos=goal.pos.slice();
+    if(s.archDeparture){
+     const hole=archPortal();if(s.archDeparture.marked){flight.pos=V.add(hole.pos,[0,100,0]);expeditionShip('onda').pos=V.add(hole.pos,[100,0,0])}
+     if(archDepartureReady()){interact(hole);while(transit)updateTransit(.2);continue}
+     updateArchFlight(1);updateRadio(1);continue;
+    }
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===archBerth()){dockAt(goal);continue}
     if(['patrol','siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
@@ -7251,4 +7256,35 @@ test('the Brass Spire watch releases the convoy on Kade’s fifth call and settl
   stationPage('yard');for(let j=0;j<40&&p.mission;j++){const key=yardLines('hold')[p.mission.yardLine||0];yardRoomAction(key==='choiceEnd'?'lend':'next')}
   const settled=p.chapter===8&&p.heronSecured&&p.yardRescued.join()==='Masu'&&p.credits===cash+11600&&p.rep['Blood Dragons']===65;
  return {picket,stationary,ordered,moved,specific,reload,permitted,land,boarded,quay,persisted,gallery,once,settled};})()`);for(const [name,value] of Object.entries(result))assert.ok(value,name);
+});
+
+test('Onda keeps the second offer at the bar across a reload and waits for independent earnings',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,rank:15,system:'Chugoku',port:'Kyoto Base',heronSecured:true,yardSlip:'copy'});beginStoryInterval();spawnLocal();stationPage('concourse');`);
+ assert.equal(run('p.storyWork.target-pilotWorth()'),30000);
+ run('p.credits+=29999;startMission("story",8)');assert.equal(run('archRoom()'),null);
+ run("p.credits++;stationPage('arch');while(archLines('map')[p.archBookmark||0]!=='offer')archRoomAction('next');archRoomAction('later');save();startPilot('classic');stationPage('arch')");
+ assert.equal(run('p.mission'),null);assert.equal(run('p.rank'),16);assert.match(run('ui.innerHTML'),/Sumi needed the table back/);
+ run("archRoomAction('next');archRoomAction('next');archRoomAction('sign')");
+ assert.equal(run("archLines('map')[p.mission.archLine]"),'ask');assert.equal(run('p.mission.archRevision'),2);
+ run("while(archRoom())archRoomAction('next')");assert.equal(run('p.archDeferred'),undefined);assert.equal(run('expeditionLeg()'),'archDeparture');
+});
+
+test('Silent Arch departure records the flight orders at their own ranges and restores the pilot’s hold',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Chugoku',port:null,mission:{source:'story',index:8,system:'Chugoku',step:1,n:0,archRevision:2}});
+ spawnLocal();enterFlight();AudioDeck.setVoice(false);let s=expeditionState(),r=s.archDeparture,onda=expeditionShip('onda'),hole=archPortal();
+ const advance=()=>{if(radio)radio.time=0;updateArchDeparture(s)},range=n=>{flight.pos=V.add(hole.pos,[-n,0,0])};
+ range(14001);advance();advance();`);
+ assert.equal(run('r.marked&&!r.called'),true);assert.equal(run("!!expeditionShip('kade')"),false);
+ run('range(13999);advance();range(3001);for(let i=0;i<9;i++)advance()');
+ assert.equal(run('r.heard.join(",")'),'archPassage,archWhere,archPatrolChannel,archAnswerBack,archReason,archIsarNews,archPower,archFollow');assert.equal(run('!!r.near'),false);
+ run('range(2999);advance();advance();advance();range(1001);advance()');
+ assert.equal(run("r.heard.at(-1)"),'archQuietApproach');assert.equal(run('!!r.aperture'),false);
+ run("range(999);advance();advance();advance();range(42);holdArchDeparture(hole);manualFlight()");
+ assert.equal(run('!!r.waiting'),false);
+ run("holdArchDeparture(hole);save();startPilot('classic');s=expeditionState();r=s.archDeparture;onda=expeditionShip('onda');hole=archPortal()");
+ assert.equal(run('r.waiting'),true);assert.equal(run('r.heard.length'),10);assert.equal(run('archDepartureReady()'),false);
+ run("hurt(onda,2000,2000,'pulse',false);onda.pos=V.add(hole.pos,[45,0,0]);updateArchDeparture(s);while(transit)updateTransit(.1)");
+ assert.equal(run('p.system'),'Tohoku');assert.equal(run("expeditionShip('onda').health"),666);assert.equal(run("expeditionShip('onda').shield"),0);
 });

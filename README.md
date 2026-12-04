@@ -802,6 +802,12 @@ The **Glasswing** carries 148 units in eight sealed freight pods. Slate Landing,
 
 At rank 16, return to **Brass Spire**. Onda spreads a chart on the night shift’s supper table and asks Rook to fly with him before he answers one question about Kade. The conversation remembers who received the signed inspection slip. You can take time to refit before joining him outside.
 
+If you leave the chart on the table, Onda moves it to the end of the bar. You can return after a trade run or refit. Once you agree to go, launch and listen for his survey bearing. Select the eastern passage and use **Dock** to take your ship there. At 14 km Kade calls from Brass Spire. If you reach the aperture before Onda finishes his approach, your pilot holds there for clearance. You can disengage with **Manual flight**.
+
+| Onda’s return offer | Kade on the yard channel |
+| --- | --- |
+| ![Onda beside the chart after Rook returns to the bar](https://infinite8looper.github.io/rook-meridian/previews/arch-reoffer.webp) | ![Kade transmitting to Rook’s cockpit on the approach to Silent Arch](https://infinite8looper.github.io/rook-meridian/previews/arch-yard-channel.webp) |
+
 Aki Noda brings four strike fighters from **Silver Spire**. The flight has to clear the outer patrol before it can draw the governor’s escorts off the landing gallery. The Jade battleship and its two gunboats cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
 
 | The shielded gallery | Cockpit view inside the service bore |

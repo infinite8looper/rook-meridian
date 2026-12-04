@@ -443,6 +443,29 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='archPassage'){
+  Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',heronSecured:true,yardSlip:'copy',rank:16});
+  p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);spawnLocal();stationPage('arch');
+  for(const key of archLines('map')){if(key==='offer')break;archRoomAction('next')}
+  archRoomAction('later');stationPage('arch');
+  if(scene.shot==='reoffer'){
+   if(!ui.textContent.includes(archTalk.returnChart[1]))throw Error('Missing second offer at the bar');
+   paint=()=>{};
+  }else{
+   for(const key of archLines('map'))archRoomAction(key==='offer'?'sign':'next');
+   launch();while(mode==='approach')approachFrame(.1);
+   const state=expeditionState(),run=state.archDeparture,hole=archPortal();
+   let directed=false;
+   for(let i=0;i<4500;i++){
+    updateFlight(.05);
+    if(run.marked&&!directed){maneuver('dock',hole);directed=true}
+    if(radio?.flightOrder==='archFollow'&&dist(flight.pos,hole.pos)<1900)break;
+   }
+   if(radio?.flightOrder!=='archFollow')throw Error('Missed Kade on the yard channel');
+   flight.view='cockpit';focusId=hole.id;pointShip(V.unit(V.sub(hole.pos,flight.pos)));showHUD();
+   await new Promise(resolve=>setTimeout(resolve,1400));
+   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  }
  }else if(scene.kind==='spireHome'){
   mission(7,'expedition','yardHome');p.mission.yardRevision=2;p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
   spawnLocal();const mouth=expeditionPortal('hole','Honshu');

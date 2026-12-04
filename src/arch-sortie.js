@@ -12,6 +12,17 @@ const archTalk={
  alone:['Onda','I haven’t. She asked for the book. She didn’t ask to take part in what I may have to do to get it. I’d like her to have that choice.'],
  reply:['Elias Rook','She might have liked you to ask her.'],
  pocket:['Onda','You’re probably right. Come up on the old yard frequency when you launch. I’ll be waiting outside.'],
+ returnChart:['Onda','I moved the chart to the end of the bar. Sumi needed the table back. There’s a ring from somebody’s tea right over the governor’s bedroom.'],
+ returnNames:['Elias Rook','Last time I was here you could name every worker on that launch. I want to know who’s still at the retreat before we open fire.'],
+ archPassage:['Onda','That passage goes to Silent Arch. I was still an apprentice when a survey crew found it twenty years ago. My copy of their bearing is yours now.'],
+ archWhere:['Kade','Elias? The desk stamped two flight plans while I was downstairs. Yours has the destination left blank. Is Onda there?'],
+ archPatrolChannel:['Onda','I’m here, Nami. We’re going to Takase’s retreat. The museum porters tracked the Folio all the way to his door this time.'],
+ archAnswerBack:['Kade','I’ve seen where he keeps his guns. My instructor used the approach to that rock to teach us when to turn a flight around.'],
+ archReason:['Onda','His crew cleared customs for Eisenmark this morning. By the time a court here gets my petition he’ll be drinking somebody else’s coffee.'],
+ archIsarNews:['Kade','Then let me call that customs officer. A bad seal could keep the governor at the dock for hours. Just give me his name.'],
+ archPower:['Onda','My people are already strapped in at Silver Spire. They’re going in with me. I want the book for you, Nami. I’m going there for Takase. You know what that means.'],
+ archFollow:['Kade','Onda. When we were kids, you always called me after you got home. Call me this time too. Both of you.'],
+ archQuietApproach:['Onda','Ease over to the east face. We’ll come out close enough to the retreat for a sentry to hear us on an open set. From here on, use the yard channel.'],
  lift:['Onda','Rook, I have your light. The hole for Silent Arch is off the far shoulder of the belt. Stay clear of the patrol lanes.'],
  pass:['Elias Rook','Still carrying that night pass? I saw the corner of it sticking through your pocket.'],
  pocketReply:['Onda','I keep meaning to leave it on the shelf. Then I get out on the apron and wonder how I’m going to get home from work without it.'],
@@ -84,7 +95,7 @@ const archTalk={
 };
 
 const archRooms={
- map:{place:'Brass Spire Station',title:'The folded chart',art:'brass-spire-hold',button:'Speak to Onda in private'},
+ map:{place:'Brass Spire Station',title:'The folded chart',art:'arch-supper-chart',button:'Speak to Onda in private'},
  chamber:{place:'Cedar Spire Station',title:'The governor’s gallery',art:'arch-audience',button:'Enter the governor’s gallery'},
  home:{place:'Brass Spire Station',title:'The empty chair',art:'arch-empty-chair',button:'Sit down with Kade'}
 };
@@ -94,6 +105,7 @@ function archRoom(){
  const st=step();return st?.archRoom&&p.system===st.system&&p.port===st.targetName?st.archRoom:null;
 }
 function archLines(room){
+ if(room==='map'&&p.archDeferred)return ['returnChart','returnNames','offer','ask','alone','reply','pocket'];
  if(room==='map')return ['sheet',p.yardSlip==='copy'?'rubbing':'original','news','price','seat','offer','ask','alone','reply','pocket'];
  if(room==='chamber')return ['hall','father','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence'];
  return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names','fury','debt','read','contact','lead'];
@@ -116,7 +128,7 @@ function archRoomAction(action){
  const room=archRoom();if(!room||mode!=='station'||lastPortTab!=='arch')return;
  const m=p.mission,keys=archLines(room),i=m?.archLine??p.archBookmark??0,key=keys[i];
  if(key==='offer'){
-  if(action==='later'){p.archBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save()}
+  if(action==='later'){if(p.brassSpireSurvey){if(!p.archDeferred)log('Brass Spire · Asked Onda to hold the chart while I finish my work.');p.archDeferred=true;p.archBookmark=0}else p.archBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign'&&!m)startMission('story',8,{signed:true});return;
  }
  if(key==='choose'){if(!['handle','hearing'].includes(action))return;p.ondaAccount=action}
@@ -124,7 +136,7 @@ function archRoomAction(action){
  if(key==='take'){p.archFolio=true;p.folioCustody='Rook';log('The Meridian Folio · received from Lieutenant Onda.')}
  if(key==='read'){p.folioCustody='Kade';log('The Meridian Folio · Kade accepted custody for the scientists.')}
  if(i+1<keys.length){if(m)m.archLine=i+1;else p.archBookmark=i+1;showArchRoom();return}
- delete m.archLine;AudioDeck.stopVoice();
+ delete m.archLine;if(room==='map')delete p.archDeferred;AudioDeck.stopVoice();
  if(room==='chamber'){p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
  if(room==='home'){p.rank=Math.max(17,p.rank||1);log('Brass Spire · '+archTalk[p.ondaAccount][1])}
  progressStage();if(room==='chamber')launch();else stationPage('concourse');save();
@@ -186,7 +198,7 @@ function archStart(){
 function buildArchFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,origin=archStart(),center=s.checkpoint||origin;
  if(leg==='archDeparture'||leg==='archAttack'){
-  archActor('onda','Lieutenant Onda',12,V.add(center,[75,25,95]),740);
+  archActor('onda','Lieutenant Onda',12,s.archDeparture?[-1549,719,726]:V.add(center,[75,25,95]),740,leg==='archAttack'&&p.mission.archCrossingShield!=null?{shield:p.mission.archCrossingShield}:{});
  }else archActor('hasumi','Lord Hasumi',12,V.add(center,[-75,40,85]),820);
  if(leg==='archAttack'){
   archWing('first',3,origin,false);
@@ -211,6 +223,7 @@ function buildArchFlight(){
 }
 function archObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(s.archDeparture)return archDepartureObjective(s);
  if(phase==='open')return archPortal();
  if(leg==='archDeparture')return expeditionShip('onda');
  if(leg==='archAttack'){
@@ -249,6 +262,7 @@ function restoreArchRoute(){
 }
 function archOrders(){
  const s=expeditionState(),phase=s.phase;
+ if(s.archDeparture)return archDepartureOrders(s);
  const orders={
   archDeparture:{start:'Rendezvous with Onda outside Brass Spire.',open:'Fly to the Silent Arch jump hole with Onda.'},
   archAttack:{start:'Join the Serpent fighters at the hole.',refuge:'Meet the relief flight outside Silver Spire.',approach:'Fly ahead to the outer patrol line.',patrol:'Break the advance patrol.',ridge:'Fly to the governor’s retreat.',siege:'Destroy the four shield feeds protecting the landing gallery.',berth:'Dock with the gallery while the wing covers you.'},
@@ -263,6 +277,7 @@ function archOrders(){
 }
 function updateArchFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();const phase=s.phase,leg=s.leg;
+ if(s.archDeparture){updateArchDeparture(s);return}
  const near=(pos,r)=>dist(flight.pos,pos)<r;
  if(leg==='archDeparture'){
   if(phase==='start'){queueExpedition('lift','pass','pocketReply');if(yardNear(expeditionShip('onda'),720))archPhase('open','hole')}
@@ -320,6 +335,7 @@ function archVictim(e){
 }
 function archCasualty(e){
  const m=p.mission,s=expeditionState(),role=e.expeditionRole;
+ if(s.archLaunchCheckpoint&&role==='onda'){retryExpeditionFlight('archLaunchCheckpoint');notify('Onda’s flight lost · Brass Spire launch restored');return true}
  if(!['onda','kade','hasumi'].includes(role)){
   if(role==='relief0'){m.expeditionCalls=(m.expeditionCalls||[]).filter(k=>archTalk[k]?.[0]!=='Aki Noda');queueExpedition('missing')}
   (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true;

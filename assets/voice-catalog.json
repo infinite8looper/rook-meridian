@@ -12578,6 +12578,188 @@
     }
   },
   {
+    "key": "Onda\nI moved the chart to the end of the bar. Sumi needed the table back. There’s a ring from somebody’s tea right over the governor’s bedroom.",
+    "line": "I moved the chart to the end of the bar. Sumi needed the table back. There’s a ring from somebody’s tea right over the governor’s bedroom.",
+    "speaker": "Onda",
+    "text": "I moved the chart to the end of the bar. Sumi needed the table back. There’s a ring from somebody’s tea right over the governor’s bedroom.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nLast time I was here you could name every worker on that launch. I want to know who’s still at the retreat before we open fire.",
+    "line": "Last time I was here you could name every worker on that launch. I want to know who’s still at the retreat before we open fire.",
+    "speaker": "Elias Rook",
+    "text": "Last time I was here you could name every worker on that launch. I want to know who’s still at the retreat before we open fire.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nThat passage goes to Silent Arch. I was still an apprentice when a survey crew found it twenty years ago. My copy of their bearing is yours now.",
+    "line": "That passage goes to Silent Arch. I was still an apprentice when a survey crew found it twenty years ago. My copy of their bearing is yours now.",
+    "speaker": "Onda",
+    "text": "That passage goes to Silent Arch. I was still an apprentice when a survey crew found it twenty years ago. My copy of their bearing is yours now.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nElias? The desk stamped two flight plans while I was downstairs. Yours has the destination left blank. Is Onda there?",
+    "line": "Elias? The desk stamped two flight plans while I was downstairs. Yours has the destination left blank. Is Onda there?",
+    "speaker": "Kade",
+    "text": "Elias? The desk stamped two flight plans while I was downstairs. Yours has the destination left blank. Is Onda there?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nI’m here, Nami. We’re going to Takase’s retreat. The museum porters tracked the Folio all the way to his door this time.",
+    "line": "I’m here, Nami. We’re going to Takase’s retreat. The museum porters tracked the Folio all the way to his door this time.",
+    "speaker": "Onda",
+    "text": "I’m here, Nami. We’re going to Takase’s retreat. The museum porters tracked the Folio all the way to his door this time.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nI’ve seen where he keeps his guns. My instructor used the approach to that rock to teach us when to turn a flight around.",
+    "line": "I’ve seen where he keeps his guns. My instructor used the approach to that rock to teach us when to turn a flight around.",
+    "speaker": "Kade",
+    "text": "I’ve seen where he keeps his guns. My instructor used the approach to that rock to teach us when to turn a flight around.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nHis crew cleared customs for Eisenmark this morning. By the time a court here gets my petition he’ll be drinking somebody else’s coffee.",
+    "line": "His crew cleared customs for Eisenmark this morning. By the time a court here gets my petition he’ll be drinking somebody else’s coffee.",
+    "speaker": "Onda",
+    "text": "His crew cleared customs for Eisenmark this morning. By the time a court here gets my petition he’ll be drinking somebody else’s coffee.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nThen let me call that customs officer. A bad seal could keep the governor at the dock for hours. Just give me his name.",
+    "line": "Then let me call that customs officer. A bad seal could keep the governor at the dock for hours. Just give me his name.",
+    "speaker": "Kade",
+    "text": "Then let me call that customs officer. A bad seal could keep the governor at the dock for hours. Just give me his name.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nMy people are already strapped in at Silver Spire. They’re going in with me. I want the book for you, Nami. I’m going there for Takase. You know what that means.",
+    "line": "My people are already strapped in at Silver Spire. They’re going in with me. I want the book for you, Nami. I’m going there for Takase. You know what that means.",
+    "speaker": "Onda",
+    "text": "My people are already strapped in at Silver Spire. They’re going in with me. I want the book for you, Nami. I’m going there for Takase. You know what that means.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nOnda. When we were kids, you always called me after you got home. Call me this time too. Both of you.",
+    "line": "Onda. When we were kids, you always called me after you got home. Call me this time too. Both of you.",
+    "speaker": "Kade",
+    "text": "Onda. When we were kids, you always called me after you got home. Call me this time too. Both of you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nEase over to the east face. We’ll come out close enough to the retreat for a sentry to hear us on an open set. From here on, use the yard channel.",
+    "line": "Ease over to the east face. We’ll come out close enough to the retreat for a sentry to hear us on an open set. From here on, use the yard channel.",
+    "speaker": "Onda",
+    "text": "Ease over to the east face. We’ll come out close enough to the retreat for a sentry to hear us on an open set. From here on, use the yard channel.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Onda\nRook, I have your light. The hole for Silent Arch is off the far shoulder of the belt. Stay clear of the patrol lanes.",
     "line": "Rook, I have your light. The hole for Silent Arch is off the far shoulder of the belt. Stay clear of the patrol lanes.",
     "speaker": "Onda",

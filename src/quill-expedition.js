@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[]};
   if(leg==='yardHome'&&chartedBrassSpire()&&m.yardRevision>=2)m.expeditionState.spireArrival={calls:[],heard:[]};
   if(leg==='yardConvoy'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heronEscort={calls:[],heard:[]};
   if(leg==='yardRaid'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heartwaterFlight={calls:[],heard:[]};
@@ -396,6 +397,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.archDeparture)saveFieldHelm(s.archDeparture);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
@@ -418,6 +420,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='archDeparture'&&p.mission.expeditionState?.archDeparture)resumeFieldHelm(p.mission.expeditionState.archDeparture);
  if(expeditionLeg()==='yardHome'&&p.mission.expeditionState?.spireArrival)resumeFieldHelm(p.mission.expeditionState.spireArrival);
  if(expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
@@ -553,6 +556,7 @@ function finishExpeditionLeg(){
  if(p.mission.expeditionState?.serpentFlight||p.mission.expeditionState?.heronEscort){
   p.mission.serpentShields=Object.fromEntries(expeditionShips().filter(e=>!e.dead&&!e.expeditionFoe).map(e=>[e.expeditionRole,e.shield]));
  }
+ if(p.mission.expeditionState?.archDeparture)p.mission.archCrossingShield=expeditionShip('onda').shield;
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
  protectExpeditionHull();
  for(const e of expeditionShips()){
@@ -570,7 +574,7 @@ function expeditionCrossing(e){
  if(step()?.lair)return s.phase==='open'&&leg==='cellRaid'&&e===cellPortal();
  if(step()?.president)return s.phase==='open'&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
- if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal();
+ if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal()&&(!s.archDeparture||archDepartureReady());
  if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole())&&(!s.heronEscort||heronWingAtHole());
  if(step()?.krell)return s.phase==='open'&&(!s.fieldDeparture||s.fieldDeparture.jumpCleared)&&e===krellPortal();
  return leg==='yards'&&s.route===2&&(!s.departure||s.departure.cleared===2)&&e===expeditionPortal('gate','Omega-3')||
@@ -607,6 +611,7 @@ function holdExpedition(e){
   if(['gate','hole','station','planet','lane'].includes(e.kind)){flight.auto=null;flight.throttle=0;notify(kesselOrders()[0]);return true}
  }
  if(step()?.arch){
+  if(expeditionState().archDeparture&&e===archPortal())return holdArchDeparture(e);
   if(e===archBerth())return false;
   if(['gate','hole','station','planet','lane'].includes(e.kind)&&!expeditionCrossing(e)){
    flight.auto=null;flight.throttle=0;notify(archOrders()[0]);return true;

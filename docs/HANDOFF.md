@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Onda’s departure for Silent Arch
+
+Brass Spire is backed up at `786e6fd`. The [Pages release](https://github.com/infinite8looper/rook-meridian/actions/runs/47242797802) is regenerating its captures. Check its public receipt for `2a04fa7` before the next main push. The previous release matched all 236 public hashes.
+
+The rank-16 trade, offer, rejection, reload, reoffer and 15.5 km launch-to-hole flight passed in Chrome with WebGL and Canvas. Both runs heard ten ordered transmissions, including Kade on the remote channel. An interrupted docking hold could be cancelled and reissued. Onda came through 82 m from the aperture with 666 hull and empty shields. All 649 tests passed. Both documentation previews were captured from browser build `5c64455b5849841c`. The bar now has its own folded chart illustration. Next trace the four optional 2.5 km interception zones, the real Silver Spire rendezvous, its fighter flights and the governor’s defenses. See [CAMPAIGN-REBUILD.md](CAMPAIGN-REBUILD.md) and [TASKS.md](TASKS.md).
+
 ## December 3 · Brass Spire arrival
 
 The shipyard escape is backed up at `08d426e` with 645 passing tests. All 236 public files in the Heartwater release matched its capture receipt, including the game bundle and the Frostline recording. In WebGL and Canvas, Rook flew from the Heartwater shipyard via the four pursuing fighters to Brass Spire, restored the formation in the rock field, received clearance at 1,997 m, heard all ten transmissions and docked through the receiving cut. Both runs recovered Masu and Iri, earned 10,000 credits on landing and another 3,200 after the signed-slip decision. Reloading on the ground preserved the account. Ten offline Qwen takes include Miki Ito’s first two lines.
