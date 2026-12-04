@@ -12,7 +12,10 @@
 - [x] Stage Otto, Anja and the five press pilots through the eleven inbound survey lights, build the ten defending capital ships and fit all four conditional interceptor groups.
 - [x] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
 
-- [ ] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
+- [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
+
+- [x] Carry Rook and both signed prints to the carrier’s next anchorage. Verify the 10,000-credit settlement and access to the next briefing after reloading.
+- [ ] Compare Chapter Eleven’s carrier offer, launch clearances, Texas transit and meeting in the Badlands against the mission and playthrough.
 
 ## Docked interiors and visual continuity
 

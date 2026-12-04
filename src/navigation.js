@@ -117,9 +117,11 @@ function placeJumpArrival({e,previous,axis}){
  const inward=V.unit(V.mul(reciprocal.pos,-1));
  const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
  const wickReturn=previous==='Omega-3'&&p.system==='Cambridge'&&e.kind==='hole'&&p.mission?.wickPassage&&expeditionLeg()==='defectors';
- flight.pos=wickReturn?[67162,78,-49450]:portalReleasePosition(reciprocal,direction);
- flight.yaw=Math.atan2(direction[0],direction[2]);flight.pitch=Math.asin(direction[1]);
- flight.vel=V.mul(direction,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
+ const tideArrival=chartedTidehaven()&&previous==='Frankfurt'&&e.portalIndex===1&&expeditionLeg()==='kesselFerry';
+ flight.pos=tideArrival?[70390,100,-28142]:wickReturn?[67162,78,-49450]:portalReleasePosition(reciprocal,direction);
+ const heading=tideArrival?V.basis(tidehavenEntry.yaw,tidehavenEntry.pitch)[2]:direction;
+ flight.yaw=Math.atan2(heading[0],heading[2]);flight.pitch=Math.asin(heading[1]);
+ flight.vel=V.mul(heading,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
  placeWitnessArrival(previous);
 }
 function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)return updateFormationLane(dt);if(t.lane&&laneOffline(t.e)){releaseDisruptedLane();return true}if(t.lane)return updatePlayerLane(dt);t.age+=dt;let f=flight,d=t.axis;
@@ -472,6 +474,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
+ if(chartedTidehaven())skirt(tidehavenSun.pos,tidehavenSun.atmosphere,null,null,true);
  if(chartedForge())skirt(forgeSun.pos,forgeSun.atmosphere,null,null,true);
  if(chartedEisenmark())skirt(eisenmarkSun.pos,eisenmarkSun.atmosphere,null,null,true);
  if(chartedVeil())for(const sun of veilSuns)skirt(sun.lethalCenter,sun.atmosphere,null,null,true);

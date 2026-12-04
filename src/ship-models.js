@@ -662,7 +662,9 @@
       engine(m,s*.36,.02,-1.83,.157,hull,'ice');
     }
     for(const [z,w,h,d,y] of [[-.54,.64,.17,1.04,.29],[-.64,.48,.13,.60,.43],[-.68,.35,.12,.31,.54],[-.73,.59,.075,.20,.635]]) {
-      box(m,[0,y,z],[w,h,d],hull);
+      const end=d*.5;
+      body(m,0,[[z-end,w*.34,h*.36,y],[z-end*.73,w*.5,h*.50,y],
+        [z+end*.64,w*.48,h*.50,y],[z+end,w*.30,h*.35,y]],hull,mix(hull,'steel',.5),'gun');
     }
     for(let j=-2;j<=2;j++)box(m,[j*.089,.645,-.622],[.06,.028,.018],'ice',.8);
     for(const x of [-.10,.16])tube(m,[x,.62,-.70],[x,.88+Math.abs(x),-.71],.024,.008,'edge',6);
@@ -686,6 +688,21 @@
           const z=-1.34+j*.235;
           box(m,[s*.65,.231,z],[.16,.038,.17],'gun');
           for(let slat=0;slat<4;slat++)box(m,[s*(.59+slat*.04),.253,z],[.014,.012,.137],'edge');
+        }
+        // Feed lines carry power from the dorsal radiators into the recessed cloak emitters.
+        for(const z of [-1.1,-.54,.02,.58]){
+          const x=s*.49;
+          cylinderZ(m,x,.222,z-.13,z+.13,.066,.055,'gun',12);
+          for(const dz of [-.1,.065])cylinderZ(m,x,.222,z+dz,z+dz+.023,.071,.071,'edge',12);
+          tube(m,[x,.235,z+.12],[s*.40,.285,z+.20],.023,.019,'steel',9);
+          tube(m,[s*.40,.285,z+.20],[s*.33,.26,z+.20],.019,.019,'gun',9);
+        }
+        for(let deck=0;deck<2;deck++){
+          const x=s*(deck?.247:.326),y=deck?.44:.302;
+          for(let i=0;i<7;i++){
+            const z=(deck?-.84:-.87)+i*(deck?.063:.111);
+            box(m,[x,y,z],[.011,.022,.044],i%3?'#aec9bc':'#524f46',i%3?.65:.08);
+          }
         }
         tube(m,[s*.50,-.15,-1.48],[s*.52,-.19,.82],.022,.026,'gun',10);
         for(let j=0;j<6;j++){

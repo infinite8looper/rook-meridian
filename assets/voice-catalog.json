@@ -13160,6 +13160,54 @@
     }
   },
   {
+    "key": "von Kessel\nRook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "line": "Rook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "speaker": "von Kessel",
+    "text": "Rook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Hasumi\nHold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "line": "Hold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "speaker": "Hasumi",
+    "text": "Hold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nNight Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "line": "Night Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "speaker": "Hasumi",
+    "text": "Night Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
     "key": "Hasumi\nThe ship off your bow is ours. We’re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
     "line": "The ship off your bow is ours. We’re lowering the cloak. Stay clear of the port guns, they have a target. Both pilots, land aboard Night Ferry at once.",
     "speaker": "Hasumi",
@@ -13473,6 +13521,22 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nFeel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "line": "Feel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "speaker": "Orrel",
+    "text": "Feel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
     }
   },
   {

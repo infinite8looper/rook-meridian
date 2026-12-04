@@ -148,7 +148,7 @@ function renderBerth(port,r,t){
  const b=berthFrame(port);
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
- if(isFerryBerth(port)&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal')return;
+ if(isFerryBerth(port)&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'&&expeditionState().age<6.7)return;
  if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
  if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));

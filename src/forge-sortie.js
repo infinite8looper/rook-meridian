@@ -44,6 +44,7 @@ function moveForgeWing(e,s,dt){
 }
 function forgeSurveyFix(){return kesselLocal('Press flight staging light',forgeRally)}
 function forgeSortieOrders(s){
+ if(s.forgeSortie.legacyStrike)return null;
  if(s.phase==='start'||s.phase==='survey')return ['Fly with Otto to the survey light.','Five print-shop pilots are waiting outside the mine perimeter.'];
  if(s.phase==='inbound')return ['Fly the marked passage in single file.','Lamp '+(s.section+1)+' of '+forgeBuoys.inbound.length+' · use local engines'];
  if(s.phase==='attack'){
@@ -177,7 +178,7 @@ function loseForgeSortie(r,reason){
 }
 function forgeHullDamage(e,s,kind){
  const r=s.forgeSortie;
- if(kind==='yard-fuse')return;
+ if(r.legacyStrike||kind==='yard-fuse')return;
  if(e.expeditionRole==='otto'||e.expeditionRole==='anja'){e.health=Math.max(e.health,e.maxHealth*.5);return}
  if(e.expeditionRole?.startsWith('rebel')){e.health=Math.max(e.health,e.maxHealth*.01);return}
  if(!e.kesselHull)return;
@@ -218,6 +219,7 @@ function forgeWingTarget(e){
 }
 function moveForgeStrike(e,s,dt){
  const r=s.forgeSortie,role=e.expeditionRole;
+ if(r.legacyStrike)return false;
  if(role==='anja'&&r.finalRun){
   const dest=forgeSlips[r.impactSlip-1].hull;
   const gap=dist(e.pos,dest);

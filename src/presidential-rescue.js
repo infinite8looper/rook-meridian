@@ -90,7 +90,7 @@ const presidentialRooms={
  report:{title:'The open envelope',place:'Night Ferry · recovery deck',art:'night-ferry-letter',button:'Meet the president'}
 };
 const ferryName='Battleship Night Ferry';
-function rescueOriginSystem(){return p.mission?.ferryOrigin||p.campaignPorts?.find(port=>port.name===ferryName)?.system||'Hamburg'}
+function rescueOriginSystem(){return p.mission?.ferryOrigin||(p.ferryCrossed&&p.chapter===10?'Texas':p.campaignPorts?.find(port=>port.name===ferryName)?.system)||'Hamburg'}
 function presidentialRoom(){
  if(p.slot!=='classic')return null;
  if(!p.mission)return p.chapter===10&&p.system===rescueOriginSystem()&&p.port===ferryName?'brief':null;

@@ -34,9 +34,20 @@ function documentationPreview(scene,pointShip){
    buildStage(false);
    for(let i=0;i<2000&&!p.mission.patrol.repairTime;i++)for(const actor of world.filter(e=>e.patrolRole))movePatrolActor(actor,.05);
   }
-  if(scene.phase){const state=expeditionState();state.phase=scene.phase;state.age=scene.age||0;buildStage(false)}
+  if(scene.leg==='kesselFerry'&&scene.phase){
+   AudioDeck.setVoice(false);
+   // Run the ambush and its radio exchange so both hulls, weapons and shutters share the live clock.
+   for(let i=0;i<2100&&(expeditionState().phase!==scene.phase||expeditionState().age<(scene.age||0));i++)updateFlight(.05);
+   if(expeditionState().phase!==scene.phase)throw Error('The extraction never reached '+scene.phase);
+  }else if(scene.phase){const state=expeditionState();state.phase=scene.phase;state.age=scene.age||0;buildStage(false)}
   const subject=scene.tender?patrolActor('tender'):scene.subject?world.find(e=>!e.dead&&e.name===scene.subject):obj();
-  look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
+  if(scene.leg==='kesselFerry'&&scene.phase==='berth'){
+   const port=kesselBerth(),b=berthFrame(port);
+   flight.pos=mountToWorld([75,31,385],b.mouth,b.basis,1);flight.vel=[0,0,0];flight.throttle=0;flight.speed=0;
+   pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
+   for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
+   for(let i=0;i<30;i++)updateFlight(.05);
+  }else look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
   flight.view=scene.view||'cockpit';return frame;
  }
  if(scene.job){

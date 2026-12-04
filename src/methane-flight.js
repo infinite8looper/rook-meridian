@@ -232,13 +232,13 @@ function sundialCloakBand(mesh,cut){
  }
  cached.set(index,points);return points;
 }
-function drawSundialCloak(e,r,b,hull,cut){
- const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*e.cloak);
+function drawCloakBand(e,r,b,hull,cut,cloak,edge,highlight){
+ const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*cloak);
  const points=band.map(p=>p&&mountToWorld([p.x,p.y,cut],e.pos,b,e.scale));
  for(let i=0;i<points.length;i++){
   const a=points[i],next=points[(i+1)%points.length];if(!a)continue;
-  if(next)r.beam(a,next,i%4?'#bb83ff':'#eee4ff',e.scale*(.007+.011*strength));
-  if(i%4===0)r.glow(a,'#b685ff',e.scale*(.045+.11*strength));
+  if(next)r.beam(a,next,i%4?edge:highlight,e.scale*(.007+.011*strength));
+  if(i%4===0)r.glow(a,edge,e.scale*(.045+.11*strength));
  }
 }
 function sundialCamera(s,chase){

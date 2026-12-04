@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Tidehaven and Night Ferry
+
+The published Cedar corridor and hangar build at `95f08d2` was verified against all 264 files in the Pages receipt. Main’s automatic media links are at `9406e9d`. The shipyard strike and evacuation passed 690 tests and are backed up on the expansion branch at `dd85d7b`. The broad campaign walkthrough now flies the five print pilots through both surveyed mine channels.
+
+The next build restores Tidehaven, the two battleship reveals and Otto's landing. Both Chrome renderers flew from the print quay through both mine channels and into the carrier hangar, restoring seven saves each. That run exposed the missing transfer and pay. The corrected WebGL flight reached the second anchorage and paid 10,000. A separate regression restores a save at the signed-plan exchange, then checks the chapter, carrier, balance and next briefing on two reloads. Review the revised live artwork and the complete suite. Keep rebuilding Chapter Eleven from the carrier dispatch through the Badlands and the prison extraction. The GoF2 proposal remains deferred and the larger visual and free-flight lists remain active.
+
 ## December 4 · Shipyard strike and evacuation
 
 The press flight approach passed all 689 tests and was pushed as `8157875`. The next build gives the five pilots names, cast recordings and a conversation on the print floor. Their farewells play in combat. Anja flies to a different mooring according to the prototype Rook destroys first. Hulls and fitting slips fail separately, and the damaged frames persist after a return. The six possible chains passed a regression that reloads halfway through each and checks the wreckage. The Chrome WebGL and Canvas flights each restored four saves, heard all five final calls, destroyed six prototypes and escaped to Hamburg. The outbound route opened at 255 and 257 simulation seconds. Check the full suite and the Pages receipt before the next release. Next, reproduce the Hamburg pursuit, carrier reveal, boarding and arrival conversation from the recorded session and mission file. The larger campaign and presentation audit remains open.
