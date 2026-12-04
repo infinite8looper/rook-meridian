@@ -5,6 +5,12 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.launcher){
+  const index=U.secondaries.findIndex(s=>s.registry===scene.launcher);
+  armTab='secondary';stationPage('outfit');
+  const control=ui.querySelector('[data-action="pickware:'+index+'"]');
+  if(!control)throw Error('Missing launcher at '+at);control.click();return ()=>viewerFrame(.016);
+ }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
  if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
@@ -356,6 +362,15 @@ function documentationPreview(scene,pointShip){
  if(scene.weapon){
   const enemy=makeEnemy(V.add(flight.pos,[0,0,155]));focusId=enemy.id;
   look(enemy,[0,0,-155]);enemy.yaw=Math.PI;enemy.pitch=0;frame();
+  if(scene.weapon==='emp'){
+   const index=U.secondaries.findIndex(s=>s.registry==='Eraser');p.secondary=index;p.launcherOwned.push(index);
+   enemy.shield=enemy.maxShield=140;secondary();
+   const shot=bolts.find(b=>b.missileKind==='emp');if(!shot)throw Error('EMP failed to launch');
+   for(let i=0;i<130&&shot.age<shot.ttl;i++)updateProjectile(shot,1/120);
+   const pulse=eventsFX.find(e=>e.type==='emp');if(!pulse||enemy.shield>=140)throw Error('Shield contact missing');
+   for(let i=0;i<10;i++)updateFlight(1/120);
+   look(enemy,[14,5,-72]);flight.view='cockpit';return frame;
+  }
   if(scene.weapon==='missile'){secondary();if(flight.missileCD<=0)throw Error('Missile failed to launch')}
   else{
    const beam=U.guns.findIndex(g=>g.beam&&!g.turret);

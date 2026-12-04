@@ -157,8 +157,8 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
    if(V.dot(rack.basis[2],axis)<.65)return;
    origin=rack.pos;heading=rack.basis[2];e.missileStock--;e.rackFeed=1.4;
   }
-  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
-  soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
+  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
+  soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';
    if(radio?.line!==warning||radio.time<=0)say(warning,'Ship computer');

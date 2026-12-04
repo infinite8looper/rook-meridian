@@ -312,11 +312,14 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
       guns.push(basic[h%basic.length],basic[(h+3)%basic.length]);
     }
     if(p.carrier&&p.owner==='The Order')ships.push(30);
-    let secondaries=[0];
-    if(military||black||p.type==="planet")secondaries.push(1,5,10);
-    if(military||black||profileData.security<.6)secondaries.push(2,6);
-    if(/battleship|shipyard|freeport/i.test(p.name)||black)secondaries.push(3,8,11);
-    if(["Crete","Tripoli Shipyard","Ruiz Base","Freeport 9","Order Anchorage","Toledo"].includes(p.name))secondaries.push(4,7,9);
+    let secondaries=LauncherMarkets.stock(p.name);
+    if(!secondaries){
+      secondaries=[0];
+      if(military||black||p.type==="planet")secondaries.push(1,5,10);
+      if(military||black||profileData.security<.6)secondaries.push(2,6);
+      if(/battleship|shipyard|freeport/i.test(p.name)||black)secondaries.push(3,8,11);
+      if(["Crete","Tripoli Shipyard","Ruiz Base","Freeport 9","Order Anchorage","Toledo"].includes(p.name))secondaries.push(4,7,9);
+    }
     // Local refit yards stock the new scout; major markets offer heavier variants.
     U.ships.forEach((ship,index)=>{if(!ship.yards&&ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
     U.guns.forEach((gun,index)=>{if(!gun.yards&&gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});

@@ -130,6 +130,34 @@ test('original shipyards use individual hull ranks independently of weapon class
  assert.equal(run("Regions.hullMarketRank(U.ships.find(s=>s.expansion))"),undefined);
 });
 
+test('retail launcher sales and ammunition follow separate rank, port and standing clearances',()=>{
+ const run=game();run(`const stock=(sys,port)=>Regions.dealer(sys,port).secondaries.map(i=>U.secondaries[i].registry);
+ let seeker=U.secondaries.findIndex(s=>s.registry==='Firestalker'),emp=U.secondaries.findIndex(s=>s.registry==='Neutralizer');
+ p.slot='classic';p.chapter=0;beginStoryInterval();p.rank=30;p.system='Omicron Gamma';p.port='Crete';p.credits=120000;
+ p.rep[portOwner(p.port)]=74;mode='station';p.secondary=seeker;p.missiles=0;let wallet=p.credits;
+ mountViewer=()=>{};refreshStation=()=>{};equipAction('supply','missiles')`);
+ assert.deepEqual(Array.from(run("stock('New York','Manhattan')")),['Javelin','Stalker','Eraser']);
+ assert.ok(run("stock('Frankfurt','Bruchsal Base').includes('Sunslayer')&&!stock('Omicron Gamma','Crete').includes('Sunslayer')"));
+ assert.deepEqual(Array.from(run(`stock('Tohoku',"Takase's Arch")`)),[]);
+ assert.ok(run("stock('Tohoku','Ryuku Base').includes('Keystone')&&U.secondaries[12].registry==='Keystone'"));
+ assert.ok(run('p.missiles===0&&p.credits===wallet'));
+ assert.match(run("marketRestriction('launcher',U.secondaries[seeker])"),/standing 75/);
+ run("p.rep[portOwner(p.port)]=75;equipAction('supply','missiles')");assert.equal(run('p.missiles'),4);
+ run("p.secondary=emp;p.missiles=0;p.rep[portOwner(p.port)]=-10;equipAction('supply','missiles')");assert.equal(run('p.missiles'),4);
+ assert.match(run("marketRestriction('launcher',U.secondaries[emp])"),/standing 0/);
+ run(`p.port="Takase's Arch";p.system='Tohoku';equipAction('supply','missiles')`);assert.equal(run('p.missiles'),4);
+});
+test('an EMP rocket hits the shield from its rack, then leaves exposed armor largely intact',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();p.secondary=U.secondaries.findIndex(s=>s.registry==='Eraser');
+ const targetShip=makeEnemy([0,0,150]);focusId=targetShip.id;targetShip.health=targetShip.maxHealth=500;targetShip.shield=100;targetShip.shieldType='graviton';
+ const shoot=()=>{flight.missileCD=0;secondary();const shot=bolts.at(-1);for(let i=0;i<120&&shot.age<shot.ttl;i++)updateProjectile(shot,1/60);return shot};
+ const shot=shoot(),shieldAfter=targetShip.shield,hullAfter=targetShip.health;targetShip.shield=0;shoot();`);
+ assert.equal(run('shot.missileKind'),'emp');assert.equal(run('flight.missileCD'),1);
+ assert.ok(run('hullAfter===500&&Math.abs(shieldAfter-(100-shot.shieldDamage))<.001'));
+ assert.ok(run('Math.abs(targetShip.health-(500-shot.damage))<.001&&eventsFX.some(f=>f.type==="emp")'));
+ assert.equal(run("secondaryLockRange(U.secondaries.find(s=>s.registry==='Hornet'))"),3000);
+});
+
 test('market clearance checks rank and seller standing separately',()=>{const run=game();run(`let high=U.guns.find(g=>g.tier===10);p.credits=6500;p.rank=1;`);assert.match(run(`marketRestriction('gun',high)`),/Pilot rank/);run('p.rank=40');assert.match(run(`marketRestriction('gun',high)`),/standing 25/);run('p.rep[portOwner(p.port)]=25');assert.equal(run(`marketRestriction('gun',high)`),'');});
 test('gun purchase mutation cannot bypass reputation restriction',()=>{const run=game();run(`mode='station';p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=-35;counter.type='gun';counter.stock='dealer';counter.selected.gun=dealerStock('gun')[0];let before=p.credits,owned=JSON.stringify(inventoryCounts());checkout('transact')`);assert.equal(run('p.credits===before'),true);assert.equal(run('JSON.stringify(inventoryCounts())===owned'),true);});
 test('owned hardware and guns remain refittable after standing falls',()=>{const run=game();run(`mode='station';p.ship=4;p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.hardware.shield='balanced';p.rep[portOwner(p.port)]=-100;let before=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),true);assert.equal(run('p.credits===before'),true);assert.equal(run('refitBank(0,0)'),true);});
@@ -1199,12 +1227,12 @@ test('idle NPC mounts return smoothly to rest and rotate with a banking hull',()
 });
 
 test('external missile rack empties its fired rail and feeds a replacement during cooldown',()=>{
- const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=8;let ready=missileRackRounds(),start=missileLaunchPosition();secondary();let immediate=missileRackRounds();simTime+=.85;let halfway=missileRackRounds().find(r=>r.slot===0);simTime+=.55;let loaded=missileRackRounds().find(r=>r.slot===0)`);
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=8;let ready=missileRackRounds(),start=missileLaunchPosition();secondary();let immediate=missileRackRounds();simTime+=1.2;let halfway=missileRackRounds().find(r=>r.slot===0);simTime+=.8;let loaded=missileRackRounds().find(r=>r.slot===0)`);
  assert.equal(run('ready.length'),4);assert.equal(run('immediate.length'),3);assert.equal(run('immediate.some(r=>r.slot===0)'),false);assert.ok(Math.abs(run('halfway.feed')-.5)<1e-8);assert.equal(run('loaded.feed'),1);assert.ok(run('dist(start,bolts[0].pos)')<1e-10);assert.equal(run('p.missiles'),7);
 });
 test('missile racks respect remaining ammunition and single-rail torpedo launchers',()=>{
  const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=1;secondary()`);assert.equal(run('missileRackRounds().length'),0);
- run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=1.4');assert.equal(run('missileRackRounds().length'),1);
+ run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=2');assert.equal(run('missileRackRounds().length'),1);
 });
 
 test('the Foundry payment and conversation survive reload and change the next briefing',()=>{

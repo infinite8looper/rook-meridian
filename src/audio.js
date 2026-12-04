@@ -479,7 +479,7 @@
     const distance=Math.max(0,detail.distance||0),volume=(detail.external?.57:1)/Math.sqrt(detail.voices||1)/(1+(distance/420)**1.35);
     const heavy=detail.size>=85?'capital':detail.size>=48?'freighter':'fighter';
     if(name==='explosion')explosionTakes[heavy]=explosionTakes[heavy]%3+1;
-    const clip=name==='explosion'?heavy+'-'+explosionTakes[heavy]:name==='jump'?detail.transit||'gate':name==='missile'?detail.kind||'missile':name==='laser'?detail.kind||'laser':name;
+    const clip=name==='explosion'?heavy+'-'+explosionTakes[heavy]:name==='jump'?detail.transit||'gate':name==='missile'?({homing:'missile',emp:'disruptor'}[detail.kind]||detail.kind||'missile'):name==='laser'?detail.kind||'laser':name;
     const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole'].includes(clip)||name==='explosion';
     if(sampled&&samples?.play('effects/'+clip,effects,at,.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);

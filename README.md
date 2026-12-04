@@ -261,7 +261,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 20 dedicated turrets, and 13 secondary launchers.
+- 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 20 dedicated turrets, and 18 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
@@ -1055,7 +1055,14 @@ The source repository includes an MIT license. Embedded font notices are retaine
 
 Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix remains on the parity checklist. Ambient ships now cease fire at neutral standing, support you at friendly standing, and attack at hostile standing. Mission enemies keep their scripted hostility.
 
-The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Weapon counters and commodity markets are still being audited.
+The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Gun counters and commodity markets are still being audited.
+
+Hearth sells the Dead Letter EMP launcher. Its one-second firing cycle lets you strip a shield and follow up with the gun bank. The Quiet Bell and Blackout carry progressively heavier electromagnetic payloads. Galehound and Dayhound fill the gaps between the lightest and heaviest homing rounds. The dealer lists the shield and hull effects separately. A yard can sell ammunition for a launcher it does not carry.
+
+| Dead Letter on the Hearth counter | An EMP round hitting a shield |
+| --- | --- |
+| ![Dead Letter launcher in the Hearth equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/hearth-emp-counter.webp?capture=84af20ce113cadca) | ![EMP discharge after a live missile strike](https://infinite8looper.github.io/rook-meridian/previews/emp-shield-impact.webp?capture=2d3ea8463367afad) |
+
 
 Combat salvage can include the defeated ship’s weapon. Tractor it into the equipment locker, fit it at a dealer, or jettison spare copies from the cargo manifest. Mounted copies cannot be jettisoned. Drop rates are still provisional.
 

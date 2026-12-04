@@ -130,7 +130,7 @@
     return normalize(m);
   }
   const familyNotes={laser:'A straight optical path ends at a recessed focusing lens.',plasma:'A broad magnetic chamber holds the discharge behind a heavily shielded muzzle.',pulse:'Two energized arms form the emitter of this shield-stripping pulse gun.',photon:'A precision optical assembly contains a multi-element photon emitter.',particle:'Staged accelerator housings surround the central particle channel.',neutron:'A thick, armored containment assembly encloses the neutron emitter.',tachyon:'Spaced field rings surround a narrow tachyon projector.',prototype:'Experimental field hardware combines exposed conductors with a reinforced firing head.',nomad:'A luminous crystalline organ grows inside the weapon’s curved alien shell.',missile:'A clustered launcher holds individual conventional missile canisters.',homing:'Seeker-equipped rounds sit in independent tracking-missile cells.',torpedo:'A large launch cradle supports a heavy anti-ship torpedo.',disruptor:'A short launch pack carries cruise-disruption rounds.'};
-  const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f'};
+  const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f',emp:'#88e6ed'};
   function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
     if(kind==='nomad'){
       crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
@@ -149,13 +149,14 @@
       for(let j=0;j<4;j++){const a=j*TAU/4;const P=(r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z],pts=[P(.12,-1.45),P(.43,-.85),P(.49,-.14),P(.38,.73),P(.21,1.49+zshift)];for(let k=1;k<pts.length;k++){frustum(m,pts[k-1],pts[k],k===1?.06:.15,k===4?.018:.15,'#746e95',6);frustum(m,add(pts[k-1],[.024,.024,0]),add(pts[k],[.024,.024,0]),.018,.018,accent,5,.8);}}
       return normalize(m);
     }
-    if(['missile','homing','torpedo','disruptor'].includes(kind)){
+    if(['missile','homing','torpedo','disruptor','emp'].includes(kind)){
       const single=kind==='torpedo',hw=single?.45:.23,rows=single?1:kind==='disruptor'?1:2,cols=single?1:tier>5?3:2;
       block(m,[0,-.27,-.29],[single?.92:cols*.45,.24,1.52],steel);
       for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
         const x=(i-(cols-1)/2)*.46,y=(j-(rows-1)/2)*.45+.05+bias(i)*.021;
         ztube(m,x,y,-1.3,.84,hw,hw,armor,8);for(const z of [-1.13,-.48,.56])ztube(m,x,y,z,z+.11,hw*1.06,hw*1.06,dark,8);
         ztube(m,x,y,.84,.874,hw*.88,hw*.88,black,10);ztube(m,x,y,.88,1.22,hw*.67,hw*.60,silver,10);ztube(m,x,y,1.22,1.61+(single?.15:0),hw*.60,.024,kind==='homing'?'#324d5a':accent,10,kind==='disruptor'?.09:0);
+        if(kind==='emp')for(const z of [.96,1.08,1.20])ztube(m,x,y,z,z+.035,hw*.70,hw*.70,accent,16,.32);
       }return normalize(m);
     }
     // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
@@ -209,6 +210,7 @@
       ztube(m,0,0,a,b,ra*r,rb*r,i<3?dark:i<6?'#879196':i<8?'#a99d81':'#515d66',n);
     }
     for(const z of [-.69,-.61,-.37,.23,.29,.43])ztube(m,0,0,z,z+.014,r*(z>.3?.96:1.012),r*(z>.3?.96:1.012),z===.23?gold:steel,n);
+    if(item?.kind==='emp')for(const z of [.31,.37,.43])ztube(m,0,0,z,z+.025,r,r,'#80d6e8',n,.42);
     // Four swept stabilisers. Their roots follow the casing and the tips
     // taper to a narrow edge. The exhaust exits just behind their trailing edge.
     for(let i=0;i<4;i++){

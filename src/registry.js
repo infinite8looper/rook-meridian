@@ -209,7 +209,12 @@ globalThis.Registry = (() => {
     "Starkiller": "Starbreaker",
     "Sunslayer": "Noonday Bell",
     "Wasp": "Yellowjacket",
-    "Hornet": "Red Needle"
+    "Hornet": "Red Needle",
+    "Windstalker": "Galehound",
+    "Sunstalker": "Dayhound",
+    "Eraser": "Dead Letter",
+    "Sweeper": "Quiet Bell",
+    "Neutralizer": "Blackout"
   };
   const people = {
     "Edison Trent": "Elias Rook",

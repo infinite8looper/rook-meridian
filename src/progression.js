@@ -70,6 +70,7 @@ function pilotRank(){
  return p.rank;
 }
 function marketRequirements(type,item){
+ if(type==='launcher'||type==='ammo'){const required=LauncherMarkets.requirements(item,type==='ammo');if(required)return required}
  const rank=type==='ship'&&Regions.hullMarketRank(item);
  if(rank)return {rank,standing:-100};
  const tier=item?.weaponClass||item?.tier||1;

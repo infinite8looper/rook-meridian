@@ -823,7 +823,17 @@ function firePrimary(singleMount=null,settled=false){if(flight.cruise||flight.ch
  if(g.beam)fireBeam(origin,axis,g,key,mountPose.basis[0]);else launchBolt(origin,V.mul(axis,speed),{ttl:g.range/speed,col:g.color,damage:g.damage,shieldDamage:g.shieldDamage,weaponKind:g.kind,radius:1.55,endpoint:V.add(origin,V.mul(axis,g.range))});firedSounds.add(weaponSound(g))}}
  if(firedSounds.size){for(const kind of firedSounds)sound(kind==='plasma'?'plasma':'laser',{kind,voices:firedSounds.size});wagerWeaponDischarge()}return firedSounds.size>0}
 function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.charge>0||flight.missileCD>0)return;if(!p.missiles){notify('Missile rack empty');return}const spec=U.secondaries[p.secondary],t=missileTarget(),status=missileReadiness(t);if(status!=='MISSILE READY'){notify(status);return}
- const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity();flight.rackShot={slot,time:simTime,secondary:p.secondary};flight.rackNext=(slot+1)%missileRackCapacity();p.missiles--;wagerWeaponDischarge();flight.missileCD=1.4;const speed=secondarySpeed(spec),seekerAngle=spec.kind==='torpedo'?60:spec.kind==='missile'?85:120;launchBolt(launchPosition,V.mul(missileRackFrame().basis[2],speed),{missileModel:true,missileKind:spec.kind,ttl:Math.max(6.5,launcherLockRange/speed+.25),col:'#ffa664',radius:3.6,damage:spec.damage,weaponKind:'explosive',track:spec.tracking,lock:t.id,speed,seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'});sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})}
+ const launchPosition=missileLaunchPosition(),slot=(flight.rackNext||0)%missileRackCapacity(),reload=secondaryRefire(spec);
+ flight.rackShot={slot,time:simTime,secondary:p.secondary,reload};flight.rackNext=(slot+1)%missileRackCapacity();
+ p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
+ const speed=secondarySpeed(spec),seekerAngle=spec.kind==='torpedo'?60:['missile','emp'].includes(spec.kind)?85:120;
+ launchBolt(launchPosition,V.mul(missileRackFrame().basis[2],speed),{
+  missileModel:true,missileKind:spec.kind,ttl:Math.max(6.5,secondaryLockRange(spec)/speed+.25),
+  col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
+  weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,speed,
+  seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'
+ });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
+}
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+max*.65);if(!hull)p.shieldRecovery=0;sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
  if(k==='cm'){if(!p.cm){notify('Countermeasures empty');return}p.cm--;deployCountermeasure(null,hardwareSpec('countermeasure'));sound('cm');notify('Countermeasures away')}
  if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;wagerWeaponDischarge();let e=add('mine','Proximity mine',forwardPoint(-18),{owner:'player',vel:V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45)),scale:1.8,r:4,life:hardwareSpec('mine').lifetime,mineSpec:{...hardwareSpec('mine')},armedAt:simTime+(hardwareSpec('mine').arming||1.2)});sound('mine');notify('Mine deployed')}save()}

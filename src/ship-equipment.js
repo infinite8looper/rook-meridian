@@ -162,7 +162,7 @@ function missileLaunchPosition(){return missileSlotPosition((flight.rackNext||0)
 function missileRackRounds(craft=flight){
  const capacity=missileRackCapacity(),next=(craft.rackNext||0)%capacity,rounds=[];
  for(let i=0;i<Math.min(capacity,p.missiles);i++){const slot=(next+i)%capacity,shot=craft.rackShot,age=simTime-(shot?.time??-100);let feed=1;
-  if(shot?.slot===slot&&shot.secondary===p.secondary&&age<1.4){if(age<.3)continue;feed=smoothStep(clamp((age-.3)/1.1,0,1));}
+  if(shot?.slot===slot&&shot.secondary===p.secondary&&age<shot.reload){const progress=age/shot.reload;if(progress<.2)continue;feed=smoothStep(clamp((progress-.2)/.8,0,1));}
   rounds.push({slot,feed,pos:missileSlotPosition(slot,feed,craft)});
  }
  return rounds;
@@ -179,7 +179,7 @@ function visitPlayerEquipment(craft,r){
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
  if(burn<=0)return;
- const heavy=kind==='torpedo',ion=kind==='disruptor';
+ const heavy=kind==='torpedo',ion=kind==='disruptor'||kind==='emp';
  const nozzle=V.add(pos,V.mul(axis,contactTree(mesh).lo[2]*size)),length=burn*size*(heavy?18:13);
  const core=V.sub(nozzle,V.mul(axis,length*.22)),mid=V.sub(nozzle,V.mul(axis,length*.61)),end=V.sub(nozzle,V.mul(axis,length));
  r.beam(nozzle,core,ion?'#c6efff':'#ffdc94',size*.28*burn);

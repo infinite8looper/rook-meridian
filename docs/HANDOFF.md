@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Launcher dealers and electromagnetic rounds
+
+All 303 published files for the outer sphere matched the deployed receipt. The complete finale and shipyards reached main in `b1c5297`. [Pages release and current-game captures](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361). The new independent receipt watcher is `/private/tmp/rook-verify-homecoming-deploy.py`; it writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
+The launcher pass restores five models, the retail weapon and ammunition counters, launch distances and firing cycles. The original 12 launcher assortments represent 1,147 stock rows across 171 distinct named berths, including two configured research/mining stations with no docking object in their retail systems. A direct comparison of the live dealer function at all 171 configured berths matched all 1,147 offers. This includes 166 permanently charted Rook Meridian ports. Takase's Arch maps to the empty story counter, and the moving Night Ferry carries its historical seven launchers. Expansion yards and the Keystone remain available at their existing locations. Both browser renderers bought a Dead Letter from the Hearth dealer, bought four rounds, reloaded the pilot, launched, struck a shield for 66.015 points with zero hull damage and reloaded with three rounds. Two new documentation shots were captured from game bundle `c3b2c0550bb52861`. The full suite passed all 736 tests, and the build verified 338 documentation media links.
+
+Continue into the gun markets. The retail equipment and infocard tables identify 142 sold forward guns matching existing records and 78 original turret models. Each of the 220 has one purchase rank/standing pair but its availability depends on the berth, with different equipment on the early and late Order carrier. `/private/tmp/rook-gun-design.py` checks the mapping against the archive. The class-ten EMP hardware and wreck ammunition are separate post-campaign recovery work. The wider task list is in TASKS.
+
 ## December 4 · Homecoming and post-campaign shipyards
 
 The inner city and Hearth homecoming are backed up on the development branch at `8052cb3`. Both browser renderers reached free flight, restored their saves, and settled different answers to the final offer. This version passed 732 tests. The public Chapter Twelve build was verified against all 293 published files. Main subsequently reached `32e868e`, the outer sphere. [Outer-sphere Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47327985535)
