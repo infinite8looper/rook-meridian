@@ -83,6 +83,17 @@ const evacuationTalk={
  answer:['von Kessel','There is a boy at the scales who thinks every uniform means somebody is coming to take his mother. I would like him to grow out of that. Count me in.'],
  ready:['Nami Kade','Come find me on the flight line when you’re ready. Take the time to get that ship right. I want to see it come back.'],
  form:['Orrel','All four flights, take your stations. The gate is just outside the cloud. The Ferry won’t fit, so this is as far as she can take us.'],
+ ferryGone:['Nami Kade','Night Ferry is dropping astern. I can still see her two lamps. After the next turn, we will have to find our own way home.'],
+ gateBearing:['Orrel','Look along the edge of the bank. The gate sits in a clearing about twenty-four kilometres from our berth. Hold the line on me until we can see it.'],
+ gateFeint:['Orrel','The carrier is taking our old transponders to the far edge of the system. The Choir may spend a few minutes chasing the empty seats.'],
+ gateWager:['von Kessel','My first commander would have called this a bad wager. Of course he is the man who taught me to light up a dead transponder.'],
+ gateStake:['Orrel','If we get through, we go straight for their world. I would sooner put every ship on that one chance than ask them to come out and meet us by twos.'],
+ gateStone:['Nami Kade','I have the gate. Three points, a black space between them. They look as if they grew there. I cannot find a single joint.'],
+ gateSilence:['Ellis Ward','Nothing moving on the scopes. That is a lot of empty sky for something worth this much to them.'],
+ gateLook:['Orrel','Leave the guns on. Someone was listening when we left Juniper.'],
+ gateHeavy:['Nami Kade','Contact on the near side. The long flash alongside the gate is a battleship coming out of cover.'],
+ gateVolley:['Ellis Ward','Two sets of fighters. I will keep them off the bomber crews. Rook, put your guns on the big ship.'],
+ gateCross:['Orrel','The battleship is gone. Rook, take us through the middle. All flights, follow Rook. Do not wait for the last fighter.'],
  contact:['Ellis Ward','The home gate has company. Hostile ships are forming up across the opening. Clear them before we send the bombers across.'],
  through:['Nami Kade','The mouth is clear. Go ahead, Alpha. I’m right behind you.'],
  lost:['Orrel','We lost a ship on the evacuation run. Fall back. We’ll pick it up from the last protected position.']
@@ -188,6 +199,7 @@ function evacuationAction(action){
  if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
  if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
+ if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
  delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
@@ -195,6 +207,14 @@ function evacuationAction(action){
 const evacuationFerry=[-18600,2100,-20900],evacuationGate=[-9000,670,-38500];
 function evacOrbit(offset=[0,0,0]){return V.add(cellColony,V.add([-3200,850,-7200],offset))}
 function evacuationSector(){
+ if(p.system==='Omicron Minor'||p.system==='Omicron Major'){
+  const other=p.system==='Omicron Minor'?'Omicron Major':'Omicron Minor';
+  const passage=expeditionPortal('gate',other);
+  if(passage&&(p.juniperFerryChart||p.slot==='free'||p.chapter>=13)){
+   Object.assign(passage,{choirGate:true,scale:84,r:258});
+   if(p.system==='Omicron Minor'){passage.pos=juniperFix(46983,0,-10694);passage.yaw=Math.PI/2}
+  }
+ }
  if(p.system!=='Omicron Minor'||!p.mission?.evacRevision&&!p.evacFerryMoored&&!p.juniperFerryChart)return;
  const surface=laneRoutePort('Toledo');surface.pos=cellColony.slice();surface.texture='ice';
  const ferry=laneRoutePort(ferryName)||(lairCarrierSystem()===p.system&&campaignDockTarget({targetName:ferryName,carrier:true}));
@@ -219,6 +239,7 @@ function evacHeavy(role,name,pos,options={}){
 function evacWing(prefix,count,pos){rescueWing(prefix,'Choir interceptor',count,pos,38,{hull:230,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')})}
 function buildEvacuationFlight(){
  const s=expeditionState(),phase=s.phase,defense=s.leg==='juniperDefense',escort=s.leg==='juniperLift',origin=s.origin??=flight.pos.slice();
+ if(s.gateSortie)return buildGateSortie(s);
  if(s.liftRun)return buildJuniperLift(s);
  if(s.ridgeFlight)return buildRidgeDefense(s);
  rescueActor('kade','Nami Kade',6,V.add(origin,[120,40,140]),990);
@@ -244,6 +265,7 @@ function buildEvacuationFlight(){
 }
 function evacuationObjective(){
  const s=expeditionState(),phase=s.phase;
+ if(s.gateSortie)return sortieObjective(s);
  if(s.liftRun)return liftObjective(s);
  if(s.ridgeFlight)return ridgeObjective(s);
  if(phase==='berth')return evacBerth();
@@ -260,6 +282,10 @@ function evacuationObjective(){
 }
 function evacuationOrders(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(s.gateSortie){
+  const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:'Destroy the Choir battleship guarding the gate.',open:'Lead the four flights through the alien gate.'};
+  return [orders[phase],sortieObjective(s)?.name||''];
+ }
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
   return [s.phase==='berth'?'The scientists are aboard. Land on Night Ferry.':s.liftRun.arrival?'Hold outside the stern until the lighter clears the bay.':s.phase==='start'?'Rendezvous within 300 m of the survey lighter.':'Escort Quill and Senet to Night Ferry.',lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+num(dist(lighter.pos,ferry.pos)/1000)+' km to carrier':ferry.name];
@@ -272,7 +298,7 @@ function evacPhase(phase,...calls){
  s.protected={phase,point:flight.pos.slice(),lost:s.lost.slice(),ships:JSON.parse(JSON.stringify(s.ships)),sortie:s.sortie?.slice()};save();
 }
 function updateEvacuationFlight(dt){
- const s=expeditionState(),phase=s.phase;s.age+=dt;if(s.liftRun){updateJuniperLift(s,dt);return}if(s.ridgeFlight){updateRidgeDefense(s,dt);return}speakExpedition();
+ const s=expeditionState(),phase=s.phase;s.age+=dt;if(s.gateSortie){updateGateSortie(s,dt);return}if(s.liftRun){updateJuniperLift(s,dt);return}if(s.ridgeFlight){updateRidgeDefense(s,dt);return}speakExpedition();
  if(s.leg==='juniperDefense'){
   if(phase==='start'){queueExpedition('orbit');if(dist(flight.pos,evacOrbit())<1100)evacPhase('screen','amber')}
   if(phase==='screen'&&s.age>=39)evacPhase('capital','shadow','split');
@@ -298,13 +324,14 @@ function updateEvacuationFlight(dt){
  }
 }
 function evacuationVictim(e){
- const s=expeditionState();if(s.liftRun)return liftVictim(e);if(s.ridgeFlight)return ridgeVictim(e,s);if(e.evacTransport)return null;
+ const s=expeditionState();if(s.gateSortie)return sortieVictim(e,s);if(s.liftRun)return liftVictim(e);if(s.ridgeFlight)return ridgeVictim(e,s);if(e.evacTransport)return null;
  if(e.expeditionRole==='ward'&&s.leg==='juniperLift'&&s.phase!=='berth')return expeditionShip('diversion');
  if(e.expeditionRole.startsWith('tail'))return expeditionShip('lighter');
  return rescueVictim(e);
 }
 function moveEvacuationShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.gateSortie)return moveSortieShip(e,s,dt);
  if(s.liftRun)return moveLiftShip(e,s,dt);
  if(s.ridgeFlight)return moveRidgeShip(e,s,dt);
  if(e.evacTransport){
@@ -334,6 +361,7 @@ function moveEvacuationShip(e,dt){
 }
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.gateSortie){s.lost.push(role);delete s.ships[role];save();return true}
  if(s.liftRun){
   if(e.evacTransport&&s.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');notify('The survey lighter was lost · flight recorder restored');return true}
   s.lost.push(role);delete s.ships[role];save();return true;

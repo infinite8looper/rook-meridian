@@ -30,7 +30,8 @@ function buildJuniperLift(s){
  const ferry=laneRoutePort(ferryName);
  if(r.shutters&&!ferry.shutterCycle){const c=r.shutters;ferry.shutterCycle={from:c.from,start:worldClock-c.elapsed,until:worldClock+c.remaining}}
  if(!s.lightDocked){
-  const e=rescueActor('lighter','Survey lighter · Quill and Senet',Models.shipIndex('Armored Transport'),juniperFix(1999,0,-1727),950,false,{r:19,scale:8,evacTransport:true});
+  const turret=U.guns.findIndex(g=>g.turret&&g.kind==='laser'&&g.tier===3);
+  const e=rescueActor('lighter','Survey lighter · Quill and Senet',Models.shipIndex('Armored Transport'),juniperFix(1999,0,-1727),950,false,{r:19,scale:8,evacTransport:true,gunSlots:0,turretLoadout:Array(9).fill(turret)});
   if(e&&r.berth&&!e.npcPort){e.npcPort={...r.berth,port:ferry.id,ticket:++portQueueTicket};e.docked=r.berth.phase==='docked'}
  }
  evacHeavy('diversion','Choir siege ship',juniperFix(8050,-50,-5180),{cloak:1});
@@ -58,7 +59,16 @@ function moveLiftShip(e,s,dt){
   if(gap<350)r.waitForEscort=false;
   if(s.phase==='start'||r.waitForEscort)e.cruiseDisabled=1;
   else e.cruiseDisabled=Math.max(0,(e.cruiseDisabled||0)-dt);
-  updateNpcRoute(e,dt,ferry);if(e.npcPort)e.npcPort.holdDocked=true;return true;
+  updateNpcRoute(e,dt,ferry);
+  if(e.npcPort){e.npcPort.holdDocked=true;return true}
+  if(!e.cruise&&dist(e.pos,cellColony)<5500){
+   const threat=nearest(expeditionHostiles().filter(q=>q.liftRaid===2&&q.cloak<.15),e.pos);
+   if(threat){
+    const aim=V.unit(V.sub(threat.pos,e.pos));updateNpcEquipment(e,aim,dt,threat);
+    fireNpcGuns(e,aim,threat,true,threat.pos,dt);
+   }
+  }
+  return true;
  }
  if(e.expeditionRole==='kade'){followWingSlot(e,dt,[-100,50,-200]);return true}
  if(e.expeditionRole==='orrel'){steerPatrol(e,navigationPoint(ferry),410,dt);return true}

@@ -954,11 +954,19 @@ Quill has the helm of the last armored transport. Senet takes a page of the scho
 
 | Slate joins the escort | Quill taking the carrier's stern bay |
 | --- | --- |
-| ![Slate Lead meeting Kade in the glass field](https://infinite8looper.github.io/rook-meridian/previews/juniper-relief-join.webp?capture=49478f92c9115f99) | ![The armored survey lighter approaching the carrier's open stern bay](https://infinite8looper.github.io/rook-meridian/previews/juniper-ferry-approach.webp?capture=49478f92c9115f99) |
+| ![Slate Lead meeting Kade in the glass field](https://infinite8looper.github.io/rook-meridian/previews/juniper-relief-join.webp?capture=4d51d2ad7e955e49) | ![The armored survey lighter approaching the carrier's open stern bay](https://infinite8looper.github.io/rook-meridian/previews/juniper-ferry-approach.webp?capture=4d51d2ad7e955e49) |
+
+Nine independently tracking laser turrets cover the lighter’s deck and underside. They can engage the pursuit while Quill steers the ship.
 
 The chairs are stacked in the crew mess. Join Orrel on the flight deck for the four-flight briefing. Ward gives the bomber crews their holding order and von Kessel volunteers for the crossing.
 
-![Quill and Senet’s survey lighter in flight](https://infinite8looper.github.io/rook-meridian/previews/juniper-lighter.webp?capture=49478f92c9115f99)
+![Quill and Senet’s survey lighter in flight](https://infinite8looper.github.io/rook-meridian/previews/juniper-lighter.webp?capture=4d51d2ad7e955e49)
+
+Meet Orrel off the carrier’s stern and join his formation for the 24 km crossing. The bombers hold back as two fighter wings come out of cover at the gate. Take the Choir battleship out to get jump clearance. Surviving interceptors can still shoot while you line up.
+
+| The gate beyond the bank | The guarding battleship |
+| --- | --- |
+| ![The three ridges and luminous inner passage of the Choir gate](https://infinite8looper.github.io/rook-meridian/previews/juniper-home-gate.webp?capture=4d51d2ad7e955e49) | ![The Choir battleship coming into view beside the gate](https://infinite8looper.github.io/rook-meridian/previews/juniper-gate-broadside.webp?capture=4d51d2ad7e955e49) |
 
 ### Inside the sphere
 

@@ -65,6 +65,25 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='choirIngress'){
+   p.mission.sortieChart=1;p.juniperSurvey=p.juniperFerryChart=1;p.port=ferryName;stationFerry(p.system);
+   p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   const s=expeditionState(),r=s.gateSortie,gate=evacGate(),orrel=expeditionShip('orrel');
+   maneuver('formation',orrel);
+   for(let i=0;i<4300;i++){
+    updateFlight(.05);
+    if(scene.subject==='Choir home gate'&&r.seenAt!=null){
+     const b=V.basis(gate.yaw,gate.pitch,gate.roll),eye=mountToWorld([2.2,1.6,-11],gate.pos,b,gate.scale);
+     look(gate,V.sub(eye,gate.pos),V.mul(b[1],-150));flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+    }
+    if(scene.subject==='Choir gate battleship'&&r.marked){
+     const cap=expeditionShip('gateCapital');
+     if(cap&&cap.cloak<.1){look(cap,[295,120,-200],[0,-69,0]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame}
+    }
+   }
+   throw Error('Gate flight never reached '+scene.subject);
+  }
   if(scene.leg==='juniperLift'){
    p.mission.liftChart=1;p.juniperFerryChart=p.juniperSurvey=1;p.port='Toledo';stationFerry(p.system);
    p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();

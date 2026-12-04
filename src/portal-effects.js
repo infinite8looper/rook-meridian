@@ -3,8 +3,8 @@
 function gateFieldState(e,t){
  const engaged=transit?.e===e,charging=engaged?smoothStep(clamp(transit.age/Math.max(.45,transit.align),0,1)):0;
  const npcCharge=clamp(((e.chargedUntil||0)-t)/.6,0,1);
- return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
-  kind:e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
+ return {pos:e.pos,basis:V.basis(e.yaw,e.pitch,e.roll),radius:e.scale*(e.choirGate?1.22:e.kind==='hole'?2.7:e.kind==='lane'?1.45:1.94),
+  kind:e.choirGate?'hypergate':e.kind,phase:t+e.id*.731,charge:Math.max(charging,npcCharge),offline:e.kind==='lane'&&laneOffline(e)};
 }
 function renderGateField(e,r,t){
  if(e.kind==='ring'||dist(r.cam.eye,e.pos)>e.scale*790)return;
@@ -13,6 +13,15 @@ function renderGateField(e,r,t){
  if(e.kind==='hole')field.basis=lookAt(e.pos,r.cam.eye).basis;
  r.field?.(field);
  if(e.kind==='hole')return;
+ if(e.choirGate){
+  r.mesh('choir-jump-frame',Models.choirGate,e.pos,e.scale,field.basis,7,'#ffffff','art/material-choir.webp');
+  for(let k=0;k<24;k++){
+   const a=Math.PI/2+k*Math.PI/12,radius=1.29+.10*Math.cos(3*(a-Math.PI/2)),wave=.5+.5*Math.cos(field.phase*2-k*Math.PI/4);
+   const ring=mountToWorld([radius*Math.cos(a),radius*Math.sin(a),.13],e.pos,field.basis,e.scale);
+   r.glow(ring,'#9ae7b6',e.scale*(.012+.035*wave+.05*field.charge));
+  }
+  return;
+ }
  if(e.kind==='gate'){
   r.mesh('gate-rotor',Models.gateRotor,e.pos,e.scale,gateRotorBasis(e,field));
  }
@@ -67,19 +76,19 @@ function gateRotorBasis(e,field){
  const angle=field.phase*.12+field.charge*field.charge*1.4;
  return V.basis(e.yaw,e.pitch,(e.roll||0)+angle);
 }
-function navigationFrameMesh(e){return e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil():e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
+function navigationFrameMesh(e){return e.choirGate?Models.choirGate():e.constructionFrame?Landmarks.constructionCoil(e.constructionStage):e.sparIndex!==undefined?Landmarks.brokenOreCoil():e.channelLamp?Landmarks.channelBeacon():e.kind==='lane'?Models.tradeLane():Models.gate();}
 function transitFrameContact(e,from,axis,limit=Infinity){
- const lane=e.kind==='lane',bound=e.scale*(lane?2.22:2.7);
+ const lane=e.kind==='lane',bound=e.scale*(e.choirGate?3.15:lane?2.22:2.7);
  const entry=raySphere(from,axis,e.pos,bound);if(entry===null||entry>limit)return null;
  const basis=V.basis(e.yaw,e.pitch,e.roll);
  const frame=orientedMeshContact(navigationFrameMesh(e),e.pos,basis,e.scale,from,axis,limit);
- if(lane||e.oreAid)return frame;
+ if(lane||e.oreAid||e.choirGate)return frame;
  const rotor=gateRotorBasis(e,gateFieldState(e,worldClock));
  return orientedMeshContact(Models.gateRotor(),e.pos,rotor,e.scale,from,axis,frame?.distance??limit)||frame;
 }
 function transitPilotContact(e,sweep){
  const basis=V.basis(e.yaw,e.pitch,e.roll);
- if(e.kind==='lane'||e.oreAid)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
+ if(e.kind==='lane'||e.oreAid||e.choirGate)return sweep.mesh(navigationFrameMesh(e),e.pos,basis,e.scale);
  const frame=sweep.mesh(Models.gate(),e.pos,basis,e.scale);
  const rotor=sweep.mesh(Models.gateRotor(),e.pos,gateRotorBasis(e,gateFieldState(e,worldClock)),e.scale);
  return rotor&&(!frame||rotor.distance<frame.distance)?rotor:frame;

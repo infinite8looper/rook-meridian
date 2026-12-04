@@ -340,7 +340,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.evac){
    for(let i=0;i<700&&step()===stage;i++){
-    const s=expeditionState();if(s.ridgeFlight)for(const q of expeditionShips())moveRidgeShip(q,s,.5);const goal=evacuationObjective();if(!goal)throw Error('Missing evacuation objective '+s.phase);
+    const s=expeditionState();if(s.ridgeFlight)for(const q of expeditionShips())moveRidgeShip(q,s,.5);if(s.gateSortie)for(const q of expeditionShips())moveSortieShip(q,s,.5);const goal=evacuationObjective();if(!goal)throw Error('Missing evacuation objective '+s.phase);
     flight.pos=goal.pos.slice();if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===evacBerth()){dockAt(goal);continue}
     if(goal.expeditionFoe&&s.phase!=='reinforcement')hurt(goal,1e5);
@@ -4607,6 +4607,34 @@ test('Juniper survey lighter joins the relief pair, takes the stern bay and rest
  run("let t=0,middle=false,bay=false;for(;t<600&&!s.lightDocked;t+=.2){flight.pos=V.add(lighter.pos,[50,55,-95]);advance(.2);if(!middle&&t>16||!bay&&lighter.npcPort?.phase==='approach'){if(t>16&&!middle)middle=true;else bay=true;const pos=lighter.pos.slice(),open=shutterOpening(ferry),speed=lighter.cruise;save();worldClock+=30;refresh();if(!lighter||dist(pos,lighter.pos)>.01||Math.abs(open-shutterOpening(ferry))>.001||!!lighter.cruise!==!!speed)throw Error('Lost transport or shutter state')}}");
  assert.ok(run("s.phase==='berth'&&s.lightDocked&&middle&&bay&&r.arrival"),run("JSON.stringify({t,phase:s.phase,arr:r.arrival,pos:lighter?.pos,at:ferry.pos,frame:navigationPoint(ferry),visit:lighter?.npcPort?.phase,bay})"));
  run("respawn();s=expeditionState();r=s.liftRun;");assert.ok(run("s.phase==='run'&&r.arrival&&!s.lightDocked&&!s.liftCheckpoint.mission.expeditionState.liftCheckpoint"));
+});
+test('the gate sortie carries four pairs to a masked capital and grants passage with fighters still alive',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,juniperSurvey:1,juniperFerryChart:1,
+  mission:{source:'story',index:12,step:5,n:0,system:'Omicron Minor',sortieChart:1,evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();
+  let s=expeditionState(),r=s.gateSortie,gate=evacGate();const leader=expeditionShip('orrel'),at=d=>{flight.pos=V.add(gate.pos,[0,0,d])};
+  flight.pos=V.add(leader.pos,[321,0,0]);updateEvacuationFlight(.1);`);
+ assert.ok(run("s.phase==='start'&&expeditionShips().length===12&&gate.choirGate"));
+ run("flight.pos=V.add(leader.pos,[319,0,0]);updateEvacuationFlight(.1);updateEvacuationFlight(15);const after15=r.calls.concat(r.heard);updateEvacuationFlight(10);at(6501);updateEvacuationFlight(.1);");
+ assert.ok(run("s.phase==='approach'&&after15.includes('gateBearing')&&!after15.includes('gateStake')&&r.calls.includes('gateStake')&&!expeditionShip('gateCapital')"));
+ run("at(6499);updateEvacuationFlight(.1);let cap=expeditionShip('gateCapital');hurt(cap,1e5);");
+ assert.ok(run("!sensorVisible(cap)&&cap.health===cap.maxHealth&&expeditionHostiles().length===1&&!expeditionCrossing(gate)"));
+ run("at(2499);updateEvacuationFlight(.1);updateEvacuationFlight(2.2);moveSortieShip(cap,s,.1);hurt(cap,1250,1250);const hp=cap.health;save();startPilot('classic');s=expeditionState();r=s.gateSortie;gate=evacGate();cap=expeditionShip('gateCapital');");
+ assert.ok(run("r.marked&&sortieObjective(s)===cap&&s.phase==='guard'&&cap.health===hp&&expeditionHostiles().length===7"));
+ run("hurt(cap,1e5);updateEvacuationFlight(.05);");
+ assert.ok(run("expeditionCrossing(gate)&&s.phase==='open'&&expeditionHostiles().length===6"));
+ run("const b=V.basis(gate.yaw,gate.pitch,gate.roll),surface=mountToWorld([0,1.40,0],gate.pos,b,gate.scale),ray=k=>V.sub(k,V.mul(b[2],500));");
+ assert.ok(run("!transitFrameContact(gate,ray(gate.pos),b[2],1000)&&!!transitFrameContact(gate,ray(surface),b[2],1000)"));
+ run("observeContact(gate,'Pilot scan');respawn();");assert.ok(run("expeditionState().phase==='start'&&!expeditionShip('gateCapital')"));
+});
+test('nine separate armored transport turrets sit on the hull and track an attacking fighter',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{system:'Omicron Minor',port:null,chapter:12,juniperSurvey:1,juniperFerryChart:1,
+  mission:{source:'story',index:12,step:3,system:'Omicron Minor',n:0,liftChart:1,evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();
+  const lighter=expeditionShip('lighter'),mounts=npcWeaponMounts(lighter),b=V.basis(lighter.yaw,lighter.pitch,lighter.roll);
+  const seats=mounts.map(m=>npcSocket(lighter,m,b).anchor);const targetShip=expeditionShip('raid2-1');targetShip.pos=V.add(lighter.pos,[20,220,190]);
+  const dir=V.unit(V.sub(targetShip.pos,lighter.pos));for(let i=0;i<80;i++){advanceNpcWeapons(lighter,.05);updateNpcEquipment(lighter,dir,.05,targetShip);fireNpcGuns(lighter,dir,targetShip,true,targetShip.pos,.05)}`);
+ assert.ok(run("mounts.length===9&&mounts.every(m=>m.turret&&U.guns[m.index].tier===3)&&seats.every((a,i)=>seats.every((b,j)=>i===j||dist(a,b)>.3))"));
+ assert.ok(run("Object.keys(lighter.mountAim).length===9&&bolts.some(b=>b.source===lighter.id&&b.mount.startsWith('t'))"));
 });
 test('Juniper orbital wings replace their own losses until the recall and restore the flagship attack',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);

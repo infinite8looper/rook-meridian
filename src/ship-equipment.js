@@ -6,7 +6,7 @@ function turretSocket(model,slot){
  if(!turretSockets.has(mesh))turretSockets.set(mesh,[]);
  const sockets=turretSockets.get(mesh);if(sockets[slot])return sockets[slot];
  const {lo,hi}=contactTree(mesh),side=slot%2?-1:1,down=[0,-side,0];
- const pair=Math.floor(slot/2),deck=[[0,.23],[-.40,.55],[.42,.63]][pair%3];
+ const pair=Math.floor(slot/2),deck=[[0,.23],[-.40,.55],[.42,.63],[-.64,.31],[.64,.36]][pair%5];
  const width=hi[0]-lo[0],depth=hi[2]-lo[2],center=(lo[0]+hi[0])*.5;
  let best=null;
  // Favor a broad, level panel near the desired longitudinal station. Some

@@ -840,6 +840,38 @@
       if(i===segments-1)quad(m,p[1],p[2],p[6],p[5],col,em,inside);
     }
   }
+  function choirGate() {
+    const m=mesh(),limbs=3;
+    const point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
+    for(let arm=0;arm<limbs;arm++){
+      const origin=Math.PI/2+arm*TAU/limbs;
+      // The collar grows into three curved buttresses. Its underside remains
+      // continuous all the way around the opening.
+      for(let j=0;j<32;j++){
+        const t=j/32,end=(j+1)/32;
+        function station(u){
+          const a=origin+TAU*u/limbs,crown=Math.pow(Math.max(0,Math.sin(Math.PI*u)),4);
+          const radius=1.29+.10*Math.cos(TAU*u),outer=1.65+1.35*crown;
+          const reach=.24+.44*crown,twist=.03+.17*crown;
+          return [point(a,radius,-reach*.54),point(a,radius,reach*.54),point(a+twist*.45,radius+.19,reach),
+            point(a+twist,outer-.16,reach*.54),point(a+twist,outer,.02),point(a+twist,outer-.12,-reach*.77),
+            point(a+twist*.45,radius+.22,-reach),point(a,radius-.02,-reach*.64)];
+        }
+        const a=station(t),b=station(end),inside=point(origin+TAU*(t+end)/(2*limbs),1.47,0);
+        for(let face=0;face<8;face++){
+          const next=(face+1)%8,color=['#40483c','#819076','#707660','#566455','#363f35','#66705a','#8d9877','#465842'][face];
+          quad(m,a[face],a[next],b[next],b[face],tint(color,.87+.13*Math.sin(j*5+face)),0,inside);
+          if(face===2||face===5){
+            const q=(x,y)=>between(between(a[face],a[next],y),between(b[face],b[next],y),x);
+            const lift=p=>[p[0],p[1],p[2]+(face===2?.008:-.008)];
+            quad(m,lift(q(.08,.20)),lift(q(.08,.27)),lift(q(.91,.27)),lift(q(.91,.20)),j%4?'#344a43':'#9aa98b',.08,inside);
+          }
+        }
+        if(j%4===0)tube(m,a[1],a[2],.009,.013,'#cabda0',6);
+      }
+    }
+    return m;
+  }
   function gate() {
     const m=mesh(),metal='#9da9ad';
     for(const z of [-.25,.25]) {
@@ -1107,5 +1139,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false)=>cached('r'+seed+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false)=>cached('r'+seed+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone)),buoy:()=>cached('buoy',buoy)});
 })();
