@@ -130,3 +130,11 @@ test('the shale field has a sampled walking bass and mallet rhythm before the co
  notes.length=0;advance(38.2);run("AudioDeck.tick(.05,{mode:'flight',siltField:true,combat:true})");
  assert.ok(notes.some(([voice,,,,length])=>voice==='horn'&&length===.72));
 });
+
+test('Glass Hollow shares its three-note call between the shelf ensemble and the bar quartet',()=>{
+ for(const [mode,room,voices] of [['flight','',['cello','viola','clarinet','harp']],['station','bar',['upright','pizz','clarinet','brush']]]){
+  const {run,notes,advance}=audio(true);run("AudioDeck.setMusic(true);AudioDeck.setSystem('Omicron Beta','Edge')");
+  for(let i=0;i<760;i++){advance(i*.05);run(`AudioDeck.tick(.05,{mode:'${mode}',room:'${room}',gloaming:true})`)}
+  const parts=new Set(notes.map(([voice])=>voice));for(const part of voices)assert.ok(parts.has(part),part);
+ }
+});

@@ -130,9 +130,8 @@ function buildSiltPilot(role,slot,pos){
   missileStock:role==='scout'?20:0,launcherIndex:role==='scout'?U.secondaries.findIndex(w=>w.registry==='Catapult'):undefined,
   disruptorIndex:U.secondaries.findIndex(w=>w.registry===(role==='scout'?'Hornet':'Wasp')),disruptorStock:5,cmStock:20,mineStock:spec.mines,mineDelay:8,cargo:{},aggressed:false,retaliating:false,laneTarget:null});
 }
-function inspectSiltStores(e){
- const spec=siltFleets[e.siltRole];
- const bins=[['launcher/'+e.disruptorIndex,e.disruptorStock],['mine/'+spec.mine,e.mineStock],['countermeasure/spangle',e.cmStock]];
+function inspectPatrolStores(e,mine){
+ const bins=[['launcher/'+e.disruptorIndex,e.disruptorStock],['mine/'+mine,e.mineStock],['countermeasure/spangle',e.cmStock]];
  if(Number.isInteger(e.launcherIndex))bins.unshift(['launcher/'+e.launcherIndex,e.missileStock]);
  const rows=[];
  for(const [id,count] of bins){
@@ -142,26 +141,27 @@ function inspectSiltStores(e){
  }
  e.scanReport.magazines=rows.join(', ');
 }
-function siltMine(spec,pos,vel,life,safe,ownerSlot){
- const owner=world.find(e=>e.siltSlot===ownerSlot&&!e.dead);
- return add('mine',spec.cartridge,pos,{siltMine:spec.id,siltOwner:ownerSlot,owner:'npc',ownerId:owner?.id,vel,r:1.2,scale:.65,
+function patrolMine(spec,pos,vel,life,safe,ownerSlot,shelf=false){
+ const owner=world.find(e=>(shelf?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
+ const record=shelf?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
+ return add('mine',spec.cartridge,pos,{...record,owner:'npc',ownerId:owner?.id,vel,r:1.2,scale:.65,
   life,mineSpec:spec,armedAt:simTime,safeUntil:simTime+safe});
 }
-function laySiltMine(e,dt){
+function layPatrolMine(e,dt,mine){
  e.mineDelay=Math.max(0,e.mineDelay-dt);
  if(!e.mineStock||e.mineDelay)return;
  const enemy=npcOpponent(e)||(isHostile(e)?flight:null);if(!enemy)return;
  const axis=V.basis(e.yaw,e.pitch,e.roll)[2],delta=V.sub(enemy.pos,e.pos),range=V.len(delta);
  if(range<52||range>155||V.dot(axis,delta)>-.72*range)return;
- const spec=Hardware.mine.find(m=>m.id===siltFleets[e.siltRole].mine);
- siltMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.siltSlot);
+ const spec=Hardware.mine.find(m=>m.id===mine);
+ patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.shelfSlot??e.siltSlot,!!e.shelfRole);
  e.mineStock--;e.mineDelay=12;soundAt('mine',e.pos);
 }
 function updateSiltPatrol(dt){
  if(!chartedDawnWorlds()||p.mission||p.port||flight.sequence||transit||warp||!zoneDepth(siltSound,flight.pos))return false;
  const state=p.siltPatrol??={wait:20,nextSlot:0};
  const wing=world.filter(e=>e.siltRole&&!e.dead);
- for(const e of wing)laySiltMine(e,dt);
+ for(const e of wing)layPatrolMine(e,dt,siltFleets[e.siltRole].mine);
  state.wait-=dt;if(state.wait>0)return true;
  state.wait=wing.some(isHostile)?35:20;
  if(wing.length>=4)return true;
@@ -189,6 +189,6 @@ function restoreSiltPatrol(restore,arrival){
  if(!chartedDawnWorlds()||!restore||arrival||p.port){delete p.siltPatrol;return}
  for(const {role,slot,...saved} of state.ships||[])if(siltFleets[role]&&saved.pos?.every(Number.isFinite))Object.assign(buildSiltPilot(role,slot,saved.pos),saved);
  for(const mine of state.mines||[]){
-  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)siltMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner);
+  const spec=Hardware.mine.find(m=>m.id===mine.id);if(spec)patrolMine(spec,mine.pos,mine.vel,mine.life,mine.safe,mine.owner);
  }
 }

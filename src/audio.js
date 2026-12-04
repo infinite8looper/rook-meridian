@@ -315,6 +315,8 @@
     homeward:[['cello','harp','horn','viola'],['pizz','viola','flute','harp']],
     colony:   [['cello','harp','viola','flute']],
     silt:     [['upright','marimba','clarinet','viola']],
+    gloaming: [['cello','harp','clarinet','viola']],
+    shelfBar: [['upright','pizz','clarinet','brush']],
     elegy:   [['cello','viola','horn','harp']],
     chase:   [['spiccato','viola','horn','snare'],['viola','spiccato','horn','drum']],
     combat:  [['spiccato','horn','viola','drum'],['spiccato','viola','horn','snare']]
@@ -323,7 +325,7 @@
   function scoreScene(mode,state,combat,now){
     if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
-    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':mode==='flight'&&state.siltField?'silt':suites[state.room]?state.room:'flight';
+    const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':mode==='flight'&&state.colonyWreck?'colony':mode==='flight'&&state.siltField?'silt':mode==='flight'&&state.gloaming?'gloaming':state.gloaming&&state.room==='bar'?'shelfBar':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;
     const key=themeKey+'|'+kind+'|'+(state.room?state.port||'':'');
     if(key!==sceneKey){
@@ -358,6 +360,20 @@
     const root=sceneKind==='homeward'?[0,fifth,third,0][bar%4]:theme.prog[(bar+(movement%3)*2)%theme.prog.length],chord=n=>degree(root+n);
     const swing=sceneKind==='bar'&&pos%2?stepSeconds*.16:0;
     const note=(voice,pitch,beats,gain,pan,delay=0,pad=false)=>musicNote(at+swing+delay,voice,pitch,beats*stepSeconds,gain*soft,pan,pad?'pad':'lead');
+    if(sceneKind==='gloaming'){
+      // A three-note call passes between viola and clarinet over the freight run.
+      if(pos===0&&bar%2===0)note(bass,degree(0)-12,meter*1.64,.20,-.17,0,true);
+      if(pos===meter-1&&bar%2===0)note(chordVoice,chord(fifth)+12,1.7,.16,.22);
+      if(pos===1&&bar%4!==3)note(bar%4===2?lead:color,degree([third,1,0][bar%4]),meter*1.22,.18,bar%4===2?.3:-.26,0,true);
+      return;
+    }
+    if(sceneKind==='shelfBar'){
+      if(pos===0||pos===2)note(bass,chord(pos===0?0:fifth)-12,1.5,.26,-.16);
+      if(pos===1||pos===meter-1)note(chordVoice,chord(third),.76,.21,.23);
+      if(pos===0&&bar%4!==3)note(lead,degree([third,1,0][bar%4])+12,meter*.88,.23,.12);
+      if(pos===meter-1)percussion(color,at+stepSeconds*.10,.16,-.31);
+      return;
+    }
     if(sceneKind==='silt'){
       if(pos===0)note(bass,chord(0)-12,meter*.81,.24,-.23);
       if(pos===1||pos===meter-1)note(chordVoice,chord(pos===1?fifth:third)+12,.8,.14,.32);

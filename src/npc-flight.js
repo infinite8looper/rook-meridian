@@ -62,7 +62,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
  if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const orbitalEntry=!entry&&(destination.landingRing||isFerryBerth(destination));
+ const orbitalEntry=!entry&&(destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const waypoint=entry?.pos||(orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
@@ -78,9 +78,12 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
  e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const canCruise=!slowTurn&&!detour&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ const forming=e.shelfRole==='trader'&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const escortGap=forming?dist(e.pos,flight.pos):0;
+ const canCruise=(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  if(canCruise){if(!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}}else{e.cruise=false;e.cruiseCharge=0;}
- const speed=e.trafficHold?0:Math.min(clearance*.8,e.cruise?565:normal)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
+ const pace=forming&&escortGap>230?normal*.45:e.cruise?565:normal;
+ const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  for(const body of world){

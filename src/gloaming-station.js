@@ -31,7 +31,7 @@ function visitShelfWorks(e,r,basis,t=worldClock){
 }
 function shelfOpponent(e){
  if(isHostile(e)&&dist(e.pos,flight.pos)<1500)return flight;
- return npcOpponent(e);
+ return nearest(world.filter(q=>q.shelfRole==='miner'&&!q.dead&&dist(q.pos,e.pos)<1300),e.pos)||npcOpponent(e);
 }
 function shelfWeapon(e,base){
  const station=!!e.shelfBerth,velocity=station?1000:1222.2;

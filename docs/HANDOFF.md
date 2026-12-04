@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Follow a packet through Glass Hollow
+
+Glass Hollow and both armed fold watches are backed up at `f3e4100` and passed all 773 tests. The Alborada promotion `8970f2d` is generating fresh media on Pages in workflow 47384256192. The separate public receipt verifier writes to `/private/tmp/rook-alborada-public.log`. Promote the newer development checkpoint after that verifier finishes.
+
+Both Chrome renderers flew alongside a packet carrying 39 units of consumer goods. Its scan identified all six weapons. After an approach save at 1.2 seconds, the same hull docked, reloaded its hold with 39 cases of Nightbloom, launched and flew all the way into the northern fold. At the approach the cockpit was 76 metres from the trader. All nine encounter zones are active, including the two freight corridors and both native patrol loops. The merchants pace a friendly formation through the rocks. The incoming ship, cargo, reserve ordnance and physical mines persist through a flight save. A sampled flight and bar score share a regional phrase. See `/private/tmp/rook-glass-packet-{webgl,canvas}.log` and `/private/tmp/rook-shelf-traffic-full.log`. The cockpit screenshot comes from the working traffic simulation.
+
+Next restore Omega-7’s lost silver transport, long freight train and three Corsair raiders at their surveyed positions. The local original chart is `/private/tmp/rook-source-bw03.ini`. The train’s four pods held 5, 5, 5 and 4 engine components. Ship records give the armored transport nine turrets and the train six. Check which fittings remain fixed using the equipment and wreck definitions. All eleven Veil-13 fighter wrecks already exist. Continue across compaction until Jeremy asks to pause.
+
 ## December 4 · Glass Hollow and the fold watches
 
 The full convoy checkpoint `13302a4` passed all 771 tests. Use it for the next Pages promotion after public verification of Alborada. The independent release watcher is still checking `8970f2d`.

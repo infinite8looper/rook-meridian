@@ -50,6 +50,17 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.shelfPacket){
+  p.port=null;p.rep.Outcasts=40;spawnLocal();enterFlight();
+  flight.pos=[1162,40,-6647];updateEnvironment(0);
+  p.shelfTraffic={next:0,wait:{shelf:180,'north trade':0}};
+  for(let i=0;i<8&&!world.some(e=>e.shelfRole==='trader');i++)updateShelfTraffic(30);
+  const packet=world.find(e=>e.shelfRole==='trader');if(!packet)throw Error('No packet entered the northern freight approach');
+  const basis=V.basis(packet.yaw,packet.pitch,packet.roll);
+  look(packet,V.sub(mountToWorld([-14,8,25],packet.pos,basis,1),packet.pos),[0,-1.8,0]);flight.view='cockpit';flight.speed=0;
+  updateEnvironment(0);scanTarget();if(!packet.scanReport?.magazines||!Object.keys(packet.scanReport.cargo).length)throw Error('Missing packet manifest');
+  return frame;
+ }
  if(scene.shelfWorks){
   p.port=null;p.rep.Outcasts=20;spawnLocal();enterFlight();
   const hub=world.find(e=>e.shelfBerth),watch=world.find(e=>e.shelfBattery),base=scene.shelfWorks==='berth',subject=base?hub:watch;

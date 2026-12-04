@@ -9293,7 +9293,7 @@ test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittin
  const friendly=!isHostile(scout)&&!isHostile(hunter),opposed=npcOpponent(scout)?.siltRole==='hunter';
  scout.pos=V.add(flight.pos,[100,0,0]);scout.yaw=0;scout.pitch=0;scout.roll=0;
  hunter.pos=V.add(scout.pos,[0,0,-95]);hunters[1].pos=V.add(scout.pos,[0,0,900]);scout.mineDelay=0;
- laySiltMine(scout,1);const mine=world.find(e=>e.siltMine),deployed=mine?.siltMine==='gavel'&&mine.ownerId===scout.id;
+ layPatrolMine(scout,1,siltFleets[scout.siltRole].mine);const mine=world.find(e=>e.siltMine),deployed=mine?.siltMine==='gavel'&&mine.ownerId===scout.id;
  scout.health-=37;scout.shield=58;hunter.dead=true;scout.missileStock=14;scout.cmStock=6;
  saveSiltPatrol();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);
  const restored=world.find(e=>e.siltRole==='scout'),remaining=world.filter(e=>e.siltRole==='hunter');
@@ -9394,4 +9394,47 @@ test('a pilot alongside the former Hollow Dusk berth adopts the larger excavatio
  visitShelfWorks(upgraded,{mesh:(key,build,pos)=>{if(key==='shelf ore lift')lifts.push(pos.slice())}},V.basis(),4);`);
  assert.ok(run('preserved&&p.shelfWorksChart===1&&upgraded.shelfBerth&&contact.distance>143&&contact.distance<155'));
  assert.ok(run('lifts.length===4&&lifts[0][1]!==lifts[2][1]&&Math.abs(lifts[0][1]+lifts[1][1]-28)<.001'));
+});
+
+test('Hollow Dusk selects native formation sizes, areas, ship grades and manifests',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const hub=world.find(e=>e.shelfBerth),native=shelfZones.map(a=>a.id);
+ const cuts=shelfPaths.map(route=>route.segments.length);
+ const bearings=shelfPaths.every(route=>route.segments.every(([a,b])=>inShelfArea(route,V.mix(a,b,.5))));
+ const kits=[['guard',17],['guard',14],['miner',15],['miner',14]].map(([role,level],i)=>{
+  const e=buildShelfPilot(role,level,i,shelfAreas[3],[2000,800+i*40,7000]);const mounts=npcWeaponMounts(e);return [U.ships[e.hullIndex].registry,mounts.length,e.missileStock,e.mineStock,e.disruptorStock]});
+ const rolls=[shelfEncounterSize('scout',()=>0),shelfEncounterSize('scout',()=>.99),shelfEncounterSize('guard',()=>0),shelfEncounterSize('guard',()=>.99),shelfEncounterSize('miner',()=>0),shelfEncounterSize('miner',()=>.99),shelfEncounterSize('trader')];
+ const manifests=Array.from({length:80},(_,slot)=>shelfFreight(slot,70,false)),goods=new Set(manifests.flatMap(m=>Object.keys(m)));
+ const fixed=world.filter(e=>e.kind==='traffic'&&!e.shelfRole&&!e.structure).length;
+ const clock={next:20,wait:{}};p.shelfTraffic=clock;flight.pos=[-9500,2000,-6400];updateEnvironment(0);
+ Math.random=()=>.35;updateShelfTraffic(19.99);const early=clock.next;updateShelfTraffic(.02);
+ const sounders=world.filter(e=>e.shelfRole==='scout'&&e.shelfLevel===16);
+ const savedSlots=sounders.map(e=>e.shelfSlot);updateShelfTraffic(1);
+ const unchanged=savedSlots.join()===world.filter(e=>e.shelfRole==='scout'&&e.shelfLevel===16).map(e=>e.shelfSlot).join();`);
+ assert.equal(run('native.length'),9);assert.equal(run('cuts.join()'),'1,1,5,4');assert.ok(run('bearings&&fixed===0'));
+ assert.equal(run('JSON.stringify(kits)'),'[["Sabre",6,20,20,5],["Stiletto",6,8,20,5],["Eagle",6,20,20,5],["Falcon",5,20,20,5]]');
+ assert.equal(run('rolls.join()'),'1,2,2,3,3,4,1');
+ assert.ok(run('goods.size===14&&[...goods].every(n=>U.goods.some(g=>g.name===n))&&manifests.every(m=>Object.values(m)[0]<=70)'));
+ assert.ok(run('early===20&&sounders.length===1&&unchanged'));
+});
+
+test('a shelf packet keeps its approach through a save and loads station exports for its outbound fold',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.rep.Outcasts=35;spawnLocal();enterFlight();
+ const port=world.find(e=>e.shelfBerth),berth=berthFrame(port);flight.pos=V.add(port.pos,[0,100,-500]);
+ p.shelfTraffic={next:4,wait:{berth:8}};
+ let packet=buildShelfPilot('trader',16,3,shelfAreas[0],V.add(berth.exit,V.mul(berth.axis,600)));packet.shelfOutbound=false;packet.shelfHome=packet.pos.slice();
+ const original=JSON.stringify(packet.cargo);
+ for(let i=0;i<1000&&!packet.npcPort;i++)sailShelfPilot(packet,.1);
+ const approach=packet.npcPort?.phase==='approach';updateNpcPort(packet,.5);const pos=packet.pos.join(),age=packet.npcPort.age;saveShelfTraffic();
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);packet=world.find(e=>e.shelfSlot===3);const fresh=world.find(e=>e.shelfBerth);
+ const restored=packet.pos.join()===pos&&packet.npcPort.age===age&&packet.npcPort.port===fresh.id&&packet.npcPort.berthRoute.frame.mesh;
+ for(let i=0;i<2000&&packet.npcPort;i++)updateNpcPort(packet,.05);
+ sailShelfPilot(packet,.1);const exports=Object.keys(packet.cargo),departed=packet.shelfOutbound;
+ const escort=buildShelfPilot('miner',15,4,shelfAreas[2],V.add(packet.pos,[50,0,0]));
+ flight.pos=V.add(escort.pos,[0,0,-70]);scanShip(escort);const report=escort.scanReport.magazines;
+ escort.vel=[0,0,0];escort.yaw=escort.pitch=escort.roll=0;packet.pos=V.add(escort.pos,[0,0,-90]);
+ escort.mineDelay=0;layPatrolMine(escort,.1,escort.shelfMineType);const mine=world.find(e=>e.shelfMine);saveShelfTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const minerAgain=world.find(e=>e.shelfSlot===4),again=world.find(e=>e.shelfMine);`);
+ assert.ok(run('approach&&restored&&departed&&exports.length===1&&["Alien Organisms","Cardamine"].includes(exports[0])'));
+ assert.ok(run("report.includes('20 ×')&&mine.ownerId===escort.id&&minerAgain.mineStock===19&&minerAgain.scanned&&again.ownerId===minerAgain.id&&again.shelfMine==='mooring'"));
 });
