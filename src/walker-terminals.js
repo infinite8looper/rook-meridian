@@ -12,11 +12,11 @@ function placeSaffronTerminals(restore,arrival){
  // A pilot already flying at one of the former small stations can finish that visit.
  if(!p.saffronTerminalChart&&restore&&p.loc&&!p.port&&!arrival)return;
  p.saffronTerminalChart=1;
- surveyClaimClearings();
  for(const spec of saffronHarbors){
   const port=laneRoutePort(spec.name);if(!port)continue;
   Object.assign(port,{saffronTerminal:spec.number+1,r:spec.radius+47,scale:1});
  }
+ surveyClaimClearings();
 }
 function saffronBaySlot(port,craft=flight){
  const saved=craft===flight?p.saffronBays?.[port.name]:craft.harborBay;
@@ -29,13 +29,15 @@ function saffronBayFrame(port,slot){
  return {planet:false,origin:port.pos,basis,axis,body:port.r,mouthRadius:spec.radius,mouth:at(spec.radius),
   inside:at(spec.radius-24),exit:at(spec.radius+125),bound:28,mesh:null,key:'receiving bay '+(slot+1),scale:1,slot};
 }
+function saffronBayOccupied(port,slot,craft){
+ if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name)&&saffronBaySlot(port)===slot)return true;
+ return world.some(e=>e!==craft&&!e.dead&&(e.npcPort?.port===port.id&&e.harborBay===slot||e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot));
+}
 function assignSaffronBay(port,craft){
  const spec=saffronHarbors[port.saffronTerminal-1];
- const held=new Set(world.filter(e=>e!==craft&&!e.dead&&e.npcPort?.port===port.id).map(e=>e.harborBay));
- if(craft!==flight&&(flight.sequence?.port===port||flight.portRequest?.port===port.id||p.port===port.name))held.add(saffronBaySlot(port));
  let best=0,score=Infinity;
  for(let i=0;i<spec.berths.length;i++){
-  const cost=dist(craft.pos,saffronBayFrame(port,i).exit)+(held.has(i)?100000:0);
+  const cost=dist(craft.pos,saffronBayFrame(port,i).exit)+(saffronBayOccupied(port,i,craft)?100000:0);
   if(cost<score){score=cost;best=i}
  }
  if(craft===flight)(p.saffronBays??={})[port.name]=best;else craft.harborBay=best;

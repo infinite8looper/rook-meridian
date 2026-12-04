@@ -66,6 +66,26 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.corporateFreight){
+  const vault=scene.corporateFreight==='vault',route=vault?2:3;
+  p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[route].center.slice();
+  const state=p.claimTraffic={next:0,wait:{}};spawnClaimFormation(route,state,0,vault);
+  const train=world.find(e=>e.claimTrain);if(!train)throw Error('No corporate freight dispatch');
+  const mine=claimFreightPort(train),gate=laneRoutePort('gate:Stuttgart'),axes=V.basis(gate.yaw);
+  let ready=false;
+  for(let i=0;i<10000&&!ready;i++){
+   worldClock+=.12;flyClaimTrain(train,.12);
+   for(const e of world)if(e.claimEscort&&!e.dead)flyClaimEscort(e,.12);
+   ready=vault?train.claimVisit?.phase==='dock'&&train.claimVisit.age>4.2:train.claimPassage?.age>7.0;
+  }
+  if(!ready)throw Error('Corporate freight missed '+scene.corporateFreight);
+  const b=vault?claimFreightFrame(mine,train.claimVisit.slot,train):{mouth:gate.pos,basis:axes};
+  const eye=mountToWorld(vault?[65,37,162]:[123,61,115],b.mouth,b.basis,1);
+  const aim=V.mix(train.pos,b.mouth,vault?.26:.32);
+  look(train,V.sub(eye,train.pos),V.sub(aim,train.pos));flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  if(train.scanReport?.weapons.length!==(vault?9:6))throw Error('Incomplete freight scan');
+  return frame;
+ }
  if(scene.claimTransfer){
   p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[0].center.slice();
   for(let i=0;i<100&&!world.some(e=>e.claimTrain);i++)updateClaimTraffic(90);

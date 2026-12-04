@@ -9642,9 +9642,9 @@ test('the Saffron terminals have twelve separate covered receiving bays with ope
   const spec=saffronHarbors[port.saffronTerminal-1];
   const clear=spec.berths.map((_,i)=>{
    const b=saffronBayFrame(port,i),from=V.add(b.mouth,V.mul(b.axis,28)),inward=V.mul(b.axis,-1);
-   const before=berthSurface(port,from,inward,95)?.distance;
+   const before=berthSurface(port,from,inward,145)?.distance;
    reserveShutters(port,2,i);worldClock+=1.4;
-   const open=berthSurface(port,from,inward,95)?.distance;
+   const open=berthSurface(port,from,inward,145)?.distance;
    const next=(i+1)%spec.berths.length,other=shutterOpening(port,next);
    worldClock+=5;
    return [before,open,other,dist(from,b.inside)];
@@ -9746,4 +9746,74 @@ test('guild freight passes the outlaw post peacefully and its escorts defend the
  const armed=shots.every(b=>large.some(m=>m.key===b.mount)&&b.weaponIndex===train.gunIndex);
  `);
  assert.ok(run('neutral&&rival&&isHostile(train)&&isHostile(wing)&&shots.length>=2&&armed'),run('JSON.stringify([neutral,rival,isHostile(train),isHostile(wing),shots.length,armed])'));
+});
+
+test('corporate freight lines exchange local mine exports and enter the Stuttgart ring perpendicular to its face',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:4,wait:{}};
+ const gate=laneRoutePort('gate:Stuttgart'),axis=V.basis(gate.yaw)[2],outcomes=[];
+ for(const route of [2,3]){
+  const line=claimRuns[route],mine=laneRoutePort(line.port),exports=CommodityMarkets.stock(p.system,mine.name);
+  const hauler=createClaimTrain(route,route,route,line.center.slice(),true),allowed=Object.keys(hauler.cargo).every(n=>line.goods.includes(n));
+  const guard=createClaimEscort(route,route+7,route,V.add(hauler.pos,[90,24,-140]),0);
+  const guardFit=npcWeaponMounts(guard).map(m=>U.guns[m.index].registry).join(),gun=U.guns[guard.gunIndex],weapons=npcWeaponMounts(hauler).length;
+  let crossed=false,departedCargo=false,previous=-500,atGate=0;
+  for(let i=0;i<11000&&!hauler.dead;i++){
+   worldClock+=.12;flyClaimTrain(hauler,.12);
+   if(!hauler.toFace)departedCargo=Object.keys(hauler.cargo).every(n=>exports.includes(n));
+   if(hauler.claimPassage?.age>2.5){
+    const delta=V.sub(hauler.pos,gate.pos),along=V.dot(delta,axis);
+    if(V.len(V.sub(delta,V.mul(axis,along)))>.001||V.dot(V.basis(hauler.yaw,hauler.pitch,hauler.roll)[2],axis)<.99999)throw Error('Freight missed the gate bore');
+    crossed||=previous<0&&along>=0;previous=along;atGate++;
+   }
+  }
+  outcomes.push([allowed,departedCargo,guardFit,guard.shieldType,guard.missileStock,guard.disruptorStock,weapons,crossed,hauler.dead,atGate,gun.name]);
+ }`);
+ assert.ok(run("outcomes.every(([goods,loaded,fit,shield,missiles,wasps,guns,crossed,departed,samples])=>goods&&loaded&&fit===Array(4).fill('Adv. Flashpoint').join()&&shield==='Graviton'&&missiles===0&&wasps===5&&guns===6&&crossed&&departed&&samples>35)"),run('JSON.stringify(outcomes)'));
+});
+
+test('the entire armored transport fits into each mine vault and leaves with its own nine turrets and escorts',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:0,wait:{}};
+ const stock=claimRuns.slice(2).every(r=>r.goods.every(n=>U.goods.some(g=>g.name===n))),checks=[];
+ for(const route of [2,3]){
+  const mine=laneRoutePort(claimRuns[route].port);
+  for(const slot of [0,1]){
+   const ship=createClaimTrain(route,slot,0,claimRuns[route].center.slice(),true,true),b=claimFreightFrame(mine,slot,ship);
+   ship.pos=b.exit.slice();ship.yaw=Math.atan2(-b.axis[0],-b.axis[2]);ship.pitch=ship.roll=0;ship.vel=[0,0,0];
+   beginClaimTransfer(ship,mine,slot);const fixed=npcWeaponMounts(ship).map(m=>U.guns[m.index].registry);
+   for(let i=0;i<150&&ship.claimVisit.phase==='dock';i++){worldClock+=.1;advanceClaimTransfer(ship,mine,.1)}
+   const hull=contactTree(vesselHullMesh(ship)),front=hull.hi[2]*ship.scale,rear=-hull.lo[2]*ship.scale;
+   const hadClearance=ship.harborBay===slot&&saffronBayOccupied(mine,slot,flight)&&!claimMoorOwner(mine,slot);
+   const rays=[];
+   for(const x of [-15,0,15])for(const y of [-6,6]){
+    const from=mountToWorld([x,y,6],b.mouth,b.basis,1);
+    rays.push(berthSurface(mine,from,V.mul(b.axis,-1),125)?.distance||Infinity);
+   }
+   const occupied=dist(ship.pos,b.mouth),room=Math.min(...rays)-6;
+   checks.push([room-occupied-front,occupied-rear,hadClearance,fixed.join(),ship.health,ship.shield]);
+   ship.dead=true;worldClock+=35;
+  }
+ }
+ const roll=Math.random;Math.random=()=>.99;flight.pos=claimRuns[2].center.slice();spawnClaimFormation(2,p.claimTraffic,0,true);Math.random=roll;
+ const flotilla=world.filter(e=>!e.dead&&e.haulGroup===0),bond=flotilla.find(e=>e.claimArmored);
+ flight.pos=V.add(bond.pos,[0,140,0]);scanShip(bond);const library=Object.values(p.notebook).find(e=>e.claimArmored);
+ notebookModel(library,renderer).extra();`);
+ assert.ok(run('stock&&checks.every(([front,rear,held,guns,hull,shield])=>front>1&&rear>1&&held&&guns===[...Array(6).fill("Adv. Starbeam Turret"),...Array(3).fill("Starbeam Turret")].join()&&hull>400&&shield===0)'),run('JSON.stringify(checks)'));
+ assert.ok(run("flotilla.length===4&&bond.scanReport.ship==='Armored transport'&&!!library"));
+});
+
+test('a restored bond carrier keeps the opening of its assigned pressure doors and the load lamps stay mounted to the hull',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:1,wait:{}};
+ let bond=createClaimTrain(3,0,0,claimRuns[3].center.slice(),true,true),port=claimFreightPort(bond);
+ const bay=claimFreightFrame(port,1,bond);bond.pos=bay.exit.slice();beginClaimTransfer(bond,port,1);worldClock+=.67;advanceClaimTransfer(bond,port,.67);
+ const open=shutterOpening(port,1);saveClaimTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ bond=world.find(e=>e.claimArmored);port=claimFreightPort(bond);
+ const resumed=shutterOpening(port,1),other=shutterOpening(port,0);
+ const types=[bond,createClaimTrain(2,1,1,claimRuns[2].center.slice(),true)].map(e=>{
+  const geom=shipMesh(e.model),marks=manifestPanelSeats(e);
+  const gap=marks.map(m=>{const ray=m.basis[2],from=V.add(m.foot,V.mul(ray,.5));return Math.abs(meshContact(geom,from,V.mul(ray,-1),1).distance-.5)});
+  const lamps=()=>{let n=0;visitFreightPanels(e,{mesh(){},glow(){n++}});return n};
+  e.claimVisit={phase:'unload',age:6,duration:8};const low=lamps();e.claimVisit={phase:'load',age:9,duration:10};return [marks.length,gap,low,lamps()];
+ });`);
+ assert.ok(run('open>.3&&open<.7&&Math.abs(open-resumed)<.0001&&other===0'));
+ assert.ok(run('types.every(([n,gap,low,high])=>n===4&&gap.every(d=>d<1e-6)&&low>0&&high>low)'),run('JSON.stringify(types)'));
 });

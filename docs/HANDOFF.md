@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Corporate ore dispatch
+
+The guild freight checkpoint is pushed at `841f884` and passed all 792 tests. The two corporate freight cylinders now dispatch commercial trains or armored carriers using the native 30-second population intervals, 25% train and 10% armored encounter chances. Company traffic carries its original faction manifests and picks up only local exports. The armored version has six advanced and three standard turrets and a mandatory fighter escort. Mounted cargo panels have load lamps and individual inspection markings. The two mines have 88 m deep pressure vaults with exterior catwalks, protected service lines and interior guide lamps.
+
+Four Chrome flights finished both cargo types at both mines. The trains exported 102 silver and 168 copper. The armored carriers exported 112 silver and 72 cobalt. Both armored pilots scanned all nine fitted turrets. Both saved and resumed partway through the exchange and three seconds into gate entry. The departure track passed through the gate center normal to its face. Flight logs are `/private/tmp/rook-{corporate,bond}-{kruger-gl,daumann-canvas}.log`. Two live capture recipes cover the assay vault and the loaded train crossing the gate. Automated checks also probe the armored hull’s front and rear clearance in all four vaults, test the individual bay door’s exact opening after reload and check the mounting and load indication on the hull panels.
+
+Next give working freighters and guards prerecorded hails and continue the fifty unimplemented patrol cylinders. The retail BW03 system has eighteen trade and patrol routes in total. Never treat the route name alone as its faction. Compare the encounter and faction rows on each leg. Keep the Pages verifier running for `47406414905` before promoting the tested development commits.
+
 ## December 4 · Two working guild weigh trains
 
 The three harbors at `bb3fa74` passed all 789 tests. Silver and copper trains now run from Slate Gate to the corresponding excavators. Both use six fixed-installation turrets, the original single/double formation weights and up to three Hawk escorts. The original guild is neutral toward the Red Hessian couriers. Corsairs, Outcasts and Nomads draw fire, and a pilot who attacks the convoy draws its escorts. The loaded ship uses a working bow fitting on both trips. A scanned train has its own notebook model.

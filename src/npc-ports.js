@@ -3,6 +3,7 @@ let portQueueTicket=0;
 function portCorridorBusy(port,ship=null){
  if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
  const slot=port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
+ if(slot!=null&&world.some(e=>e!==ship&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot))return true;
  if(flight.sequence?.port?.id===port.id&&(slot==null||saffronBaySlot(port)===slot))return true;
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
  const ticket=ship?.npcPort?.ticket??request?.ticket??Infinity;

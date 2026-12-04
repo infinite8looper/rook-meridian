@@ -22,6 +22,8 @@ export const documentationScenes={
  'silversmith-assay-quay':flight({system:'Omega-7',port:'Elbich Mining Facility',harbor:'freight'}),
  'saffron-outlaw-packet':flight({system:'Omega-7',port:'Freistadt Base',walkerPacket:'west'}),
  'saffron-ore-transfer':flight({system:'Omega-7',claimTransfer:true}),
+ 'assay-bond-vault':flight({system:'Omega-7',corporateFreight:'vault'}),
+ 'furnace-train-gate':flight({system:'Omega-7',corporateFreight:'gate'}),
  'union-silver-transfer':flight({system:'Omega-7',port:'Freistadt Base',freightMoor:0}),
  'saffron-cutters':flight({system:'Omega-7',walkerRig:0}),
  'east-furnace-platform':flight({system:'Omega-7',walkerPlatform:true}),

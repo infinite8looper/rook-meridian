@@ -49,7 +49,11 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
- if(e.claimTrain)return recordObservation('encounterHull','guild-weigh-train','Guild weigh train',source,{model:e.model,claimTrain:true},system);
+ if(e.claimTrain){
+  if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
+  const run=claimRuns[e.claimRoute],name=run.port?run.name+' freight train':'Guild weigh train';
+  return recordObservation('encounterHull',run.port?run.port+' train':'guild-weigh-train',name,source,{model:e.model,claimTrain:true,claimRoute:e.claimRoute},system);
+ }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
@@ -161,7 +165,12 @@ function notebookNote(e){
   if(item.role.toLowerCase().includes('freighter'))return 'The hold takes '+item.cargo+' units. I counted '+item.mounts+' forward mounts. Coming up astern, I look for the turret before I close on a freighter like this.';
   return 'I sketched the '+item.role.toLowerCase()+' profile beside the cargo figures. '+item.cargo+' units in the hold, '+item.mounts+' forward mounts. That is the combination I want to remember at the dealer.';
  }
- if(e.claimTrain)return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
+ if(e.claimTrain){
+  const run=claimRuns[e.claimRoute];
+  if(e.claimArmored)return 'Six guns of the heavier pattern, three of the lighter. The driver backs the whole ship out of the vault before turning for the gate.';
+  if(run?.port)return 'These six-gun trains use the loading arm at '+DisplayNames.text(run.port)+'. At the gate even the escort gives the driver room to line up.';
+  return 'I watched the scale lamps count down to an empty hold before the first ore came back. Six guns stay on the train, even when the owner sends a fighter along.';
+ }
  if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
  if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+Math.round(item.range)+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
  if(e.type==='cartridge')return cartridgeNote(cartridges.get(e.id));
@@ -248,8 +257,9 @@ function notebookModel(e,r){
   return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
  if(e.claimTrain){
-  const gun=U.guns.findIndex(w=>w.registry==='Freight train turret'),scale=32,size=.053;
-  const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:Array(6).fill(gun)};
+  const gun=U.guns.findIndex(w=>w.registry===(e.claimArmored?'Adv. Starbeam Turret':'Freight train turret')),scale=e.claimArmored?15:32,size=1.7/scale;
+  const turrets=Array(6).fill(gun);if(e.claimArmored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
+  const train={...e,kind:'traffic',id:-1,pos:[0,0,0],yaw:0,pitch:0,roll:0,scale,gunSlots:0,gunIndex:gun,turretLoadout:turrets};
   const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
   return {mesh:shipMesh(e.model),size:scale*size,position:[0,0,0],extra:()=>visitNpcEquipment(train,visitor)};
  }

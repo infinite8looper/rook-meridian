@@ -338,7 +338,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Follow both Red Hessian couriers through their native doglegs, guild exchange and unregulated folds. Restore an incoming ship during its approach and an outgoing ship inside the fold passage.
 - [x] Rebuild the three Saffron stations at freight scale. Fly the twelve independent receiving doors, distinguish the copper mill from the silver assay works, and restore a courier using its assigned bay.
 - [x] Fly both guild weigh trains through the silver and copper exchanges with physical freight couplings, six installed turrets, optional fighter escorts and persistent partial loads.
-- [ ] Restore the two corporate freight routes and remaining patrol routes in Omega-7. Follow a commercial train and a nine-turret armored transport from the Stuttgart gate through their separate freight and berth exchanges.
+- [x] Restore both corporate trade paths. Fly six-gun trains and nine-gun armored carriers from each mine to the Stuttgart gate, with physical pressure vaults, corporate escorts and local exports.
+- [ ] Restore the remaining 50 patrol cylinders across twelve Saffron routes. Account for different pilot loadouts and faction weights on individual legs, including the Corsair assignment on the first Hessian-labelled loop.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

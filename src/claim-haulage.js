@@ -2,14 +2,27 @@
 
 const claimRuns=[
  {rig:0,name:'Silver weigh train',center:[-3455,0,-3480],yaw:-24,length:9811},
- {rig:2,name:'Copper weigh train',center:[-2268,0,-2257],yaw:-45,length:9229}
+ {rig:2,name:'Copper weigh train',center:[-2268,0,-2257],yaw:-45,length:9229},
+ {port:'Elbich Mining Facility',faction:'Kruger Minerals',name:'Assay line',center:[19468,0,-6830],yaw:47,length:21190,
+  goods:['Consumer Goods','Diamonds','Food Rations','H-Fuel','Mining Machinery','Oxygen','Pharmaceuticals','Silver','Water']},
+ {port:'Briesen Mining Facility',faction:'Daumann Heavy Construction',name:'Furnace line',center:[25450,0,3878],yaw:147,length:6987,
+  goods:['Boron','Cobalt','Consumer Goods','Copper','Diamonds','Food Rations','H-Fuel','High-Temperature Alloy','Hydrocarbons','Mining Machinery','MOX','Niobium','Oxygen','Pharmaceuticals','Polymers','Light Arms','Water']}
 ].map(run=>{
  const a=run.yaw*Math.PI/180,half=[-Math.sin(a)*run.length/2,0,-Math.cos(a)*run.length/2];
  return {...run,line:[V.sub(run.center,half),V.add(run.center,half)]};
 });
+const freightPaint=[
+ ['#8b7662','#91794f','#8b806d','#797464'],
+ ['#547778','#6a8582','#506b70','#72857d'],
+ ['#ad7659','#a26b4e','#967054','#b4815c']
+];
+function freightLivery(e){
+ const fleet=Math.max(0,(e.claimRoute??0)-1);
+ return freightPaint[fleet][hash(e.name||e.faction||'freight')%4];
+}
 function claimMoorOwner(port,slot,except=null){
  if(!p.claimTraffic)return null;
- return world.find(e=>e!==except&&!e.dead&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot)||null;
+ return world.find(e=>e!==except&&!e.claimArmored&&!e.dead&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot)||null;
 }
 function claimJawClosure(e){
  const s=e.claimVisit;if(!s)return 0;
@@ -18,9 +31,14 @@ function claimJawClosure(e){
  return smoothStep(clamp((s.age-s.duration+freightLatchTime)/freightLatchTime,0,1));
 }
 function claimFreightPort(e){
+ const run=claimRuns[e.claimRoute];
+ if(run.port)return laneRoutePort(e.toFace?run.port:'gate:Stuttgart');
  return e.toFace?world.find(q=>q.walkerRig===claimRuns[e.claimRoute].rig):laneRoutePort('Freistadt Base');
 }
 function claimFreightFrame(port,slot,craft){
+ if(craft.claimArmored){
+  const b=saffronBayFrame(port,slot);b.inside=V.sub(b.mouth,V.mul(b.axis,44));return b;
+ }
  if(guildMoor(port)){
   const b=walkerMoorFrame(port,craft);
   // Trains need their turning and braking envelope outside the excavator's arms.
@@ -38,11 +56,15 @@ let claimClearings=[];
 function surveyClaimClearings(){
  const craft={model:Models.names.indexOf('Train'),scale:32,mooring:'medium'};
  claimClearings=claimRuns.map(run=>{
-  const rig=world.find(e=>e.walkerRig===run.rig),b=claimFreightFrame(rig,0,craft);
+  const rig=run.port?laneRoutePort(run.port):world.find(e=>e.walkerRig===run.rig),b=claimFreightFrame(rig,0,craft);
   return [run.line[0],b.exit,b.mouth];
  });
 }
 function freeClaimMoor(port,e){
+ if(e.claimArmored){
+  const slot=assignSaffronBay(port,e);
+  return saffronBayOccupied(port,slot,e)?null:slot;
+ }
  const count=guildMoor(port)?1:saffronHarbors[port.saffronTerminal-1].moors.filter(m=>m.type===e.mooring).length;
  let best=null,score=Infinity;
  for(let i=0;i<count;i++){
@@ -53,37 +75,47 @@ function freeClaimMoor(port,e){
  return best;
 }
 function claimShipment(e,atFace){
- const rig=world.find(q=>q.walkerRig===claimRuns[e.claimRoute].rig),seed=hash(e.name+'/'+(e.haulTrip||0));
+ const run=claimRuns[e.claimRoute],seed=hash(e.name+'/'+(e.haulTrip||0));
+ if(run.port){
+  const stock=atFace?CommodityMarkets.stock('Omega-7',run.port):null;
+  const goods=stock?run.goods.filter(name=>stock.includes(name)):run.goods;
+  return {name:goods[seed%goods.length],quantity:64+seed%129};
+ }
+ const rig=world.find(q=>q.walkerRig===run.rig);
  const goods=['Oxygen','Food Rations','Engine Components','H-Fuel'];
  return {name:atFace?rig.walkerMineral:goods[seed%goods.length],quantity:64+seed%129};
 }
-function createClaimTrain(route,slot,group,pos,toFace){
- const model=Models.names.indexOf('Train'),gun=U.guns.findIndex(w=>w.registry==='Freight train turret');
+function createClaimTrain(route,slot,group,pos,toFace,armored=false){
+ const model=Models.names.indexOf(armored?'Armored Transport':'Train');
+ const gun=U.guns.findIndex(w=>w.registry===(armored?'Adv. Starbeam Turret':'Freight train turret'));
+ const turrets=Array(6).fill(gun);if(armored)turrets.push(...Array(3).fill(U.guns.findIndex(w=>w.registry==='Starbeam Turret')));
  const e=makeEnemy(pos,false,slot%4,{model}),strength=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
- const health=Math.round(10500*.04*strength);
- Object.assign(e,{kind:'traffic',claimRoute:route,claimTrain:true,haulSlot:slot,haulGroup:group,toFace,name:claimRuns[route].name+' '+(slot+1),
-  faction:'Independent Miners Guild',vesselClass:'Ore train',model,hullIndex:U.ships.findIndex(h=>h.registry==='Humpback'),scale:32,r:83,mooring:'medium',personality:'merchant',
-  health,maxHealth:health,shield:0,maxShield:0,shieldType:'Unshielded freight frame',fitClass:5,gunSlots:0,gunIndex:gun,gunLoadout:[],turretLoadout:Array(6).fill(gun),
+ const health=Math.round((armored?2600*4.1084:10500)*.04*strength);
+ Object.assign(e,{kind:'traffic',claimRoute:route,claimTrain:true,claimArmored:armored,haulSlot:slot,haulGroup:group,toFace,name:claimRuns[route].name+(armored?' bond carrier ':' ')+(slot+1),
+  faction:claimRuns[route].faction||'Independent Miners Guild',vesselClass:armored?'Armored transport':'Ore train',model,hullIndex:U.ships.findIndex(h=>h.registry==='Humpback'),scale:armored?15:32,r:armored?38:83,mooring:armored?null:'medium',personality:'merchant',
+  health,maxHealth:health,shield:0,maxShield:0,shieldType:'Unshielded freight frame',fitClass:5,gunSlots:0,gunIndex:gun,gunLoadout:[],turretLoadout:turrets,
   launcherIndex:null,disruptorIndex:null,disruptorStock:0,missileStock:0,cmStock:0,retaliating:false,aggressed:false,laneTarget:null,haulTrip:0});
  const lot=claimShipment(e,!toFace);e.cargo={[lot.name]:lot.quantity};
  return e;
 }
 function createClaimEscort(route,slot,group,pos,place){
- const hull=U.ships.find(h=>h.registry==='Hawk'),gun=U.guns.findIndex(w=>w.registry==='Vampire 2');
+ const corporate=!!claimRuns[route].port,hull=U.ships.find(h=>h.registry==='Hawk'),gun=U.guns.findIndex(w=>w.registry===(corporate?'Adv. Flashpoint':'Vampire 2'));
  const e=makeEnemy(pos,false,slot%4,{model:hull.model}),strength=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
- const health=Math.round(3300*1.601613*.04*strength),shield=Math.round(2884*.15*strength);
+ const health=Math.round(3300*1.601613*.04*strength),shield=Math.round((corporate?1539:2884)*.15*strength);
  return Object.assign(e,{kind:'traffic',claimEscort:true,claimRoute:route,haulSlot:slot,haulGroup:group,escortPlace:place,name:'Assay flight '+(slot+1),
-  faction:'Independent Miners Guild',vesselClass:hull.name,model:hull.model,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,shield,maxShield:shield,shieldType:'Positron',
-  gunSlots:3,gunLoadout:[gun,gun,gun],gunIndex:gun,turretLoadout:[],fitClass:7,launcherIndex:U.secondaries.findIndex(w=>w.registry==='Catapult'),
-  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),missileStock:20,disruptorStock:5,mineStock:20,mineDelay:8,cmStock:20,cargo:{},aggressed:false,retaliating:false,laneTarget:null});
+  faction:claimRuns[route].faction||'Independent Miners Guild',vesselClass:hull.name,model:hull.model,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,shield,maxShield:shield,shieldType:corporate?'Graviton':'Positron',
+  gunSlots:corporate?4:3,gunLoadout:Array(corporate?4:3).fill(gun),gunIndex:gun,turretLoadout:[],fitClass:7,launcherIndex:corporate?null:U.secondaries.findIndex(w=>w.registry==='Catapult'),
+  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),missileStock:corporate?0:20,disruptorStock:5,mineStock:20,mineDelay:8,cmStock:20,cargo:{},aggressed:false,retaliating:false,laneTarget:null});
 }
 function claimOpponent(e){
- const rivals=['Corsairs','Outcasts','Nomads'];
+ const rivals=claimRuns[e.claimRoute].port?['Bundschuh','Red Hessians','Xenos','Nomads',...(e.faction==='Kruger Minerals'?['Gas Miners Guild']:[])]:['Corsairs','Outcasts','Nomads'];
  return nearest(world.filter(q=>q!==e&&!q.dead&&!q.docked&&isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<1200),e.pos)||null;
 }
 function flyClaimEscort(e,dt){
+ if(e.claimPassage){flyFreightGate(e,dt);return}
  const leader=world.find(q=>q.claimTrain&&q.haulGroup===e.haulGroup&&!q.dead);
  if(!leader){
+  if(claimRuns[e.claimRoute].port){flyFreightGate(e,dt);return}
   const hub=laneRoutePort('Freistadt Base');
   if(e.routePrevious===hub?.id)e.dead=true;else if(hub)updateNpcRoute(e,dt,hub);
   return;
@@ -100,6 +132,7 @@ function flyClaimEscort(e,dt){
 function beginClaimTransfer(e,port,slot){
  const s={port:port.name,slot,phase:'dock',age:0,duration:9+freightLatchTime,from:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll};
  e.claimVisit=s;e.cruise=false;e.cruiseCharge=0;
+ if(e.claimArmored){e.harborBay=slot;reserveShutters(port,s.duration,slot)}
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Train docking · hold clear of the loading arm')}
 }
 function advanceClaimTransfer(e,port,dt){
@@ -127,17 +160,41 @@ function advanceClaimTransfer(e,port,dt){
    if(q>=1){s.phase='load';s.age=0;s.duration=10}
   }else{
    const count=Math.floor(s.outgoing.quantity*q);if(count)e.cargo[s.outgoing.name]=count;
-   if(q>=1){s.phase='release';s.age=0;s.duration=9+freightLatchTime}
+   if(q>=1){
+    s.phase='release';s.age=0;s.duration=9+freightLatchTime;
+    if(e.claimArmored)reserveShutters(port,s.duration,s.slot);
+   }
   }
  }
 }
 function flyClaimTrain(e,dt){
- const port=claimFreightPort(e);if(!port||(!guildMoor(port)&&!port.saffronTerminal))return;
+ const port=claimFreightPort(e);if(!port)return;
+ if(port.kind==='gate'){flyFreightGate(e,dt);return}
+ if(!guildMoor(port)&&!port.saffronTerminal)return;
  if(e.claimVisit){advanceClaimTransfer(e,port,dt);return}
  const available=freeClaimMoor(port,e),slot=available??0,b=claimFreightFrame(port,slot,e);
  const point=available!=null?b.exit:mountToWorld([220+(e.haulSlot%3)*85,115,210],b.exit,b.basis,1);
  if(dist(e.pos,point)<35&&available!=null){beginClaimTransfer(e,port,available);return}
  updateNpcRoute(e,dt,{id:-1,pos:point,offLane:true,escortCheckpoint:true,r:0});
+}
+function flyFreightGate(e,dt){
+ const gate=laneRoutePort('gate:Stuttgart'),axis=V.basis(gate.yaw,gate.pitch,gate.roll)[2];
+ const pre=V.sub(gate.pos,V.mul(axis,340));
+ if(!e.claimPassage){
+  const busy=world.some(q=>q!==e&&!q.dead&&q.claimPassage)||transit?.e===gate;
+  const fix=busy?mountToWorld([(e.haulSlot%2?1:-1)*(170+35*(e.haulSlot%3)),68,-160],pre,V.basis(gate.yaw),1):pre;
+  if(busy||dist(e.pos,fix)>25){updateNpcRoute(e,dt,{id:-1,offLane:true,escortCheckpoint:true,r:0,pos:fix});return}
+  e.claimPassage={age:0,from:e.pos.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll};
+  e.cruise=false;e.cruiseCharge=0;
+  if(flight.autoMode==='formation'&&flight.auto===e.id){manualFlight();flight.throttle=0;notify('Gate clearance · hold for the departing convoy')}
+ }
+ const s=e.claimPassage;s.age+=dt;
+ const q=smoothStep(clamp(s.age/2.5,0,1));
+ e.yaw=s.yaw+normAngle(gate.yaw-s.yaw)*q;e.pitch=s.pitch+(gate.pitch-s.pitch)*q;e.roll=s.roll+(gate.roll-s.roll)*q;
+ if(s.age<2.5){e.pos=V.mix(s.from,pre,q);e.vel=V.mul(V.sub(pre,s.from),6*(s.age/2.5)*(1-s.age/2.5)/2.5);return}
+ const pose=playerLanePose({from:pre,end:V.add(gate.pos,V.mul(axis,118)),startVelocity:[0,0,0],finishVelocity:V.mul(axis,150),duration:6},Math.min(6,s.age-2.5));
+ Object.assign(e,pose);gate.chargedUntil=worldClock+.6;
+ if(s.age>=8.5){e.dead=true;burst(gate.pos,'#9ccaff',14,25);soundAt('jump',gate.pos,{transit:'gate'})}
 }
 function updateClaimTraffic(dt){
  if(!chartedWalker()||!p.saffronTerminalChart||p.port||p.mission||transit||warp||flight.sequence)return false;
@@ -149,19 +206,21 @@ function updateClaimTraffic(dt){
  let inside=false;
  for(const [i,run] of claimRuns.entries()){
   if(segmentGap(...run.line,flight.pos)>750)continue;
-  inside=true;state.wait[i]=(state.wait[i]??90)-dt;
+  const interval=run.port?30:90;
+  inside=true;state.wait[i]=(state.wait[i]??interval)-dt;
   if(state.wait[i]>0)continue;
   const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<4200);
-  state.wait[i]=near.some(isHostile)?20:90;
-  if(near.some(e=>e.claimRoute===i)||Math.random()>=.33)continue;
-  spawnClaimFormation(i,state,near.length);
+  state.wait[i]=near.some(isHostile)?20:interval;
+  if(near.some(e=>e.claimRoute===i))continue;
+  const roll=Math.random();if(roll>=(run.port ? .35 : .33))continue;
+  spawnClaimFormation(i,state,near.length,!!run.port&&roll>=.25);
  }
  return inside;
 }
-function spawnClaimFormation(i,state,nearbyCount){
+function spawnClaimFormation(i,state,nearbyCount,armored=false){
  const run=claimRuns[i],axis=V.unit(V.sub(run.line[1],run.line[0])),side=V.unit(V.cross([0,1,0],axis));
- const along=V.dot(V.sub(flight.pos,run.line[0]),axis),toFace=state.next%2===0,count=Math.random()<5/8?1:2,group=state.next;
- const escorts=Math.floor(Math.random()*2)+Math.floor(Math.random()*3);
+ const along=V.dot(V.sub(flight.pos,run.line[0]),axis),toFace=state.next%2===0,count=armored||Math.random()<5/8?1:2,group=state.next;
+ const escorts=Math.floor(Math.random()*2)+(armored?1+Math.floor(Math.random()*2):Math.floor(Math.random()*3));
  if(count+escorts+nearbyCount>5)return;
  for(let attempt=0;attempt<10;attempt++){
   const d=clamp(along+(attempt%2?-1:1)*(1200+attempt*55),190,run.length-190);
@@ -169,7 +228,7 @@ function spawnClaimFormation(i,state,nearbyCount){
   const guardSlots=Array.from({length:escorts},(_,j)=>V.add(lead,V.add(V.mul(side,(j%2?-1:1)*(200+j*48)),V.add([0,56+j*30,0],V.mul(axis,-175-j*75)))));
   if([...positions,...guardSlots].some(pos=>dist(pos,flight.pos)<600||world.some(q=>!q.dead&&dist(q.pos,pos)<q.r+145)))continue;
   for(const pos of positions){
-   const e=createClaimTrain(i,state.next++,group,pos,toFace),dir=V.mul(axis,toFace?1:-1);
+   const e=createClaimTrain(i,state.next++,group,pos,toFace,armored),dir=V.mul(axis,toFace?1:-1);
    e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=0;e.vel=V.mul(dir,65);
   }
   for(const [j,pos] of guardSlots.entries()){
@@ -191,16 +250,27 @@ function alertClaimFormation(e){
 }
 function saveClaimTraffic(){
  const state=p.claimTraffic;if(!state||!chartedWalker())return;
+ state.doors=[];
+ for(const e of world){
+  if(e.dead||!e.claimArmored||!e.claimVisit)continue;
+  const s=e.claimVisit,door=claimFreightPort(e)?.harborCycles?.[s.slot];
+  if(door)state.doors.push({port:s.port,slot:s.slot,from:door.from,elapsed:worldClock-door.start,remaining:door.until-worldClock});
+ }
  state.trains=world.filter(e=>(e.claimTrain||e.claimEscort)&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.claimRoute,slot:e.haulSlot,group:e.haulGroup,toFace:e.toFace,place:e.escortPlace,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
-  cargo:{...e.cargo},haulTrip:e.haulTrip,claimVisit:e.claimVisit,retaliating:e.retaliating,aggressed:e.aggressed,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
+  cargo:{...e.cargo},armored:!!e.claimArmored,haulTrip:e.haulTrip,claimVisit:e.claimVisit,claimPassage:e.claimPassage,retaliating:e.retaliating,aggressed:e.aggressed,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
  state.mines=world.filter(e=>e.claimMine&&!e.dead).map(e=>({slot:e.claimOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
 }
 function restoreClaimTraffic(restore,arrival){
  const state=p.claimTraffic;if(!state)return;
  if(!chartedWalker()||!p.saffronTerminalChart||arrival||!restore){delete p.claimTraffic;return}
- for(const {route,slot,group,toFace,place,...data} of state.trains||[]){
+ for(const {route,slot,group,toFace,place,armored,...data} of state.trains||[]){
   if(!claimRuns[route]||!data.pos?.every(Number.isFinite))continue;
-  Object.assign(place!=null?createClaimEscort(route,slot,group,data.pos,place):createClaimTrain(route,slot,group,data.pos,toFace),data);
+  const e=Object.assign(place!=null?createClaimEscort(route,slot,group,data.pos,place):createClaimTrain(route,slot,group,data.pos,toFace,armored),data);
+  if(armored&&e.claimVisit)e.harborBay=e.claimVisit.slot;
+ }
+ for(const door of state.doors||[]){
+  const port=laneRoutePort(door.port);if(!port?.saffronTerminal)continue;
+  (port.harborCycles??={})[door.slot]={from:door.from,start:worldClock-door.elapsed,until:worldClock+door.remaining};
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
  for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.slot,'claim');

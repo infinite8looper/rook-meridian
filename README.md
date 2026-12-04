@@ -1115,6 +1115,14 @@ Slate Gate has eight numbered receiving bays around its customs concourse. Reque
 | --- | --- |
 | ![Copper settling vessels and ore rails at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/indigo-ore-gantry.webp?capture=cce87c5b1678c4a0) | ![The assay dish and radiators at Amber Gate](https://infinite8looper.github.io/rook-meridian/previews/silversmith-assay-quay.webp?capture=d8ad12190e531ba3) |
 
+### Following freight through the Copperfield gate
+
+Amber Gate ships silver. Indigo Anchor ships copper and cobalt. Follow either company’s freight line to watch a train couple to an exterior arm or an armored carrier dock inside a pressure vault. Scan the carrier to identify six Tuned Lucent turrets and three Lucent turrets. Its Shrike escorts carry four guns apiece. Each cargo panel lights in sequence as the freight changes hands. On departure the pilot backs clear of the bay, returns to the Copperfield gate and lines up with the open bore.
+
+| Armored carrier entering Amber Gate | Loaded train crossing the Copperfield gate |
+| --- | --- |
+| ![The carrier’s running lights and the open pressure vault, seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/assay-bond-vault.webp?capture=3f38d3d1fec5ae35) | ![A copper train crossing the energized gate with its cargo visible on Rook’s scanner](https://infinite8looper.github.io/rook-meridian/previews/furnace-train-gate.webp?capture=a04f815f504b26b7) |
+
 ### Following the outlaw post
 
 The Ash Post flies the western fold and the Rill Post flies the eastern fold. Both call at Slate Gate. With friendly standing, select a courier and join formation to follow it through the dogleg in the cloud. Scan the ship to see its six guns, disruptor rounds, mines, decoys, current cargo and declared destination. Its next outbound shipment is already aboard when the ship emerges from the station.
