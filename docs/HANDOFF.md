@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Lintel inspection and directional exhaust
+
+The wing departure is backed up at `6cfcf32`. Each operating nozzle now emits along its own thrust axis. The Lintel carries four seated guns, opening engine collars, service lines, cooling fins and landing feet. Its HUD contact uses the scout’s real hull. Chrome inspected idle, boost and engine cutoff from the nose, side and stern in WebGL and Canvas. Rebuilding the nozzle as one continuous shell removed the dark triangles at the aft rim in Canvas. All 664 tests passed on the staged build. The dealer, flight scout and external equipment photographs came from browser bundle `45d1d4a943c36641`.
+
+All 251 public files from the governor’s gallery release matched the Pages receipt at `7c27235`. Release the checked departure and exhaust build next. The Veil chart and fleet remain in development. The original BW05 survey and M10 orders place the screening fleet within a 5 km clearing, with 8 km visibility inside a 1.6 km blue gas cloud. The consecutive playthrough segments show sustained close combat beside the capital hulls and a retry before the eventual breakaway.
+
 ## December 3 · The seven-ship Veil departure
 
 The bar handover is backed up at `2aceb84`. The departure now has Hasumi, a named scout and five strike pilots. Aki takes the lead in her Lintel if she survived. Kaoru takes her place otherwise. Both browser flights came from the station bar and physically crossed the passage. The scout broke away at 1,995 m and 1,996 m. Both restored a save on approach. Canvas missed the slot, heard Hasumi’s two timed calls, reloaded the failure, and flew the successful trip through the retry button. A separate damage check verified the three protected hull thresholds, saved scout and exact carryover of all seven ships. Eight other prerecorded lines accompany the flight. All 663 tests passed on the staged candidate. The documentation capture came from browser bundle `c4fde6b0ae6897d5`.

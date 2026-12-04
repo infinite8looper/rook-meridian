@@ -4223,6 +4223,21 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
 });
 
+test('drive exhaust follows each live nozzle, opens the Lintel cuffs under power and leaves a dead drive dark',()=>{
+ const run=game();run(`const pos=[4,5,6],basis=V.basis(.47,-.28,.1),index=44,model=Models.ship(index),calls=[];
+ const render={cam:{eye:[8,10,-40]},project:()=>({x:.5,y:.5,z:45}),gl:{},jets:[],cache:new Map(),glow(){},
+ mesh(k,build,at,scale,orient){if(!this.cache.has(k))this.cache.set(k,{m:build()});if(k==='engine-petal-cuff')calls.push({at,scale})}};
+ const exhaust=power=>{calls.length=0;render.jets=[];drawShip(index,pos,2.25,basis,null,power,render);return render.jets};
+ const idle=exhaust(.3).map(j=>j.length),nozzle=calls[0].at.slice(),power=exhaust(2.8);`);
+ assert.equal(run('power.length'),2);assert.equal(run('calls.length'),2);
+ assert.ok(run('power.every((j,i)=>j.length>idle[i]*2&&V.dot(j.axis,basis[2])<-.9999)'));
+ assert.ok(run('dist(nozzle,calls[0].at)>.09'));
+ assert.ok(run('power.every((j,i)=>{const a=model.exhaust[i];return dist(j.origin,mountToWorld([a.x,a.y,a.z],pos,basis,2.25))<1e-8})'));
+ run("render.jets=[];drawShip(44,pos,2.25,basis,null,1,render,true)");assert.equal(run('render.jets.length'),1);
+ assert.equal(run('exhaust(0).length'),0);assert.equal(run('model.hardpoints.length'),4);
+ assert.ok(run('model.exhaust.every(s=>s.cuff>0&&s.fuel.length===3)'));
+});
+
 test('the Veil scout leaves only on Hasumi’s approach and carries battle damage across the hole',()=>{
  const run=game();run(`p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;
  p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};spawnLocal();enterFlight();

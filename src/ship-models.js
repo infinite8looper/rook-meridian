@@ -108,12 +108,18 @@
   function cylinderZ(m,x,y,z0,z1,r0,r1,col,n=8,em=0) {tube(m,[x,y,z0],[x,y,z1],r0,r1,col,n,em);}
   function engine(m,x,y,back,radius,plate,core='ice') {
     // Recessed nozzle lip, alternating ceramic and steel collars, converging exhaust petals.
-    cylinderZ(m,x,y,back+.75*radius,back+.35*radius,radius*.88,radius,'steel',12);
-    cylinderZ(m,x,y,back+.38*radius,back+.14*radius,radius*1.02,radius,'dark',12);
-    cylinderZ(m,x,y,back+.14*radius,back-.13*radius,radius,radius*.86,'edge',12);
-    cylinderZ(m,x,y,back-.135*radius,back-.15*radius,radius*.74,radius*.74,'black',12);
-    cylinderZ(m,x,y,back-.155*radius,back-.165*radius,radius*.59,radius*.59,core,12,.95);
-    cylinderZ(m,x,y,back-.17*radius,back-.18*radius,radius*.32,radius*.32,'#e7fcff',10,1);
+    // A continuous open shell avoids overlapping end caps as the camera banks.
+    const profile=[[.88,.75],[1,.38],[1.02,.33],[1,.14],[.86,-.13],[.73,-.13],[.67,.04],[.55,.045],[.32,.045]];
+    const finishes=['steel','edge','dark','edge','steel','gun','black',core];
+    const point=(j,k)=>{const angle=TAU*k/20,[r,z]=profile[j];return [x+Math.cos(angle)*radius*r,y+Math.sin(angle)*radius*r,back+z*radius]};
+    for(let k=0;k<20;k++){
+      for(let j=0;j<profile.length-1;j++){
+        const a=point(j,k),b=point(j,k+1),c=point(j+1,k+1),d=point(j+1,k);
+        // The contour winds from the engine case into the recessed throat.
+        quad(m,d,c,b,a,finishes[j],j===7?.86:0);
+      }
+      tri(m,[x,y,back+.045*radius],point(8,k+1),point(8,k),'#def8ff',1);
+    }
     for(let i=0;i<10;i++) {
       const a=i*TAU/10, n=[Math.cos(a),Math.sin(a),0];
       const A=[x+n[0]*radius*.87,y+n[1]*radius*.87,back+.69*radius],B=[x+n[0]*radius*.93,y+n[1]*radius*.93,back+.18*radius];
@@ -127,7 +133,7 @@
       tube(m,elbow,feed,radius*.065,radius*.055,'#a97852',8);
       cylinderZ(m,pipe[0],pipe[1],back+.45*radius,back+.52*radius,radius*.085,radius*.085,'edge',8);
     }
-    m.exhaust.push({x,y,z:back-.18*radius,r:radius*.59});
+    m.exhaust.push({x,y,z:back-.18*radius,r:radius*.59,fuel:rgb(core)});
   }
   function cockpit(m,x,y,z,scale,glazing='glass') {
     const R=(zz,w,h,cy)=>[z+zz*scale,w*scale,h*scale,y+cy*scale];
@@ -296,17 +302,54 @@
     return m;
   }
   function lintel(stripe='#ac623e'){
-    const m=mesh(),hull='#a8aea8';
-    body(m,0,[[-1.78,.37,.30,.01],[-1.2,.52,.42,.05],[.60,.46,.31,0],[1.23,.19,.14,-.03]],hull,'steel','dark');
-    cockpit(m,0,.31,.26,.76);box(m,[0,.39,-.79],[.48,.14,.76],stripe);
+    const m=mesh(),hull='#c3c4b4',ceramic='#6b625a',copper='#ae7357';
+    body(m,0,[[-1.78,.37,.30,.01],[-1.49,.49,.37,.04],[-1.1,.52,.42,.05],[-.53,.48,.40,.05],[.27,.48,.34,.02],[.70,.40,.26,0],[1.23,.19,.14,-.03]],hull,'steel','dark');
+    body(m,0,[[-1.69,.23,.07,.32],[-1.32,.32,.13,.38],[-.72,.31,.12,.41],[-.29,.20,.06,.40]],'#aca797','gun','dark');
+    cockpit(m,0,.35,.27,.83);box(m,[0,.53,-.95],[.28,.032,.42],'gun');
+    for(let n=0;n<6;n++)box(m,[0,.552,-1.11+n*.058],[.25,.027,.018],n%3?'edge':ceramic);
     for(const side of [-1,1]){
-      const x=side*.85;
+      const x=side*.85,accent=mix(copper,stripe,.33);
       wing(m,side,1.75,-.94,.15,1,hull,stripe,-.15);
-      body(m,x,[[-1.75,.30,.31,-.03],[-1.33,.35,.40,-.02],[.85,.25,.24,0],[2.13,.10,.095,.08]],stripe,'steel','dark');
+      body(m,x,[[-1.75,.30,.31,-.03],[-1.43,.35,.38,-.02],[-1.12,.34,.40,-.02],[-.42,.31,.31,.015],[.53,.27,.26,.03],[1.08,.21,.18,.055],[1.83,.13,.11,.075],[2.13,.10,.095,.08]],accent,mix(hull,'steel',.53),'gun');
       engine(m,x,-.02,-1.78,.285,'gun','ice');
-      fin(m,[[x,.2,-1.5],[x+side*.28,.88,-1.69],[x+side*.26,.83,-1.4],[x,.2,-.64]],.065,hull,stripe);
-      for(let j=0;j<4;j++)box(m,[x,.35,-1.19+j*.17],[.29,.04,.066],'seam');
-      gun(m,x,.20,1.40);gun(m,side*1.43,.06,-.25);
+      m.exhaust.at(-1).cuff=.285;
+      // Feed pipes run from the pump housing to the back of the engine jacket.
+      for(const y of [-.09,.045]){
+        const pipeX=x+side*.315;
+        tube(m,[pipeX,y,-1.42],[pipeX+side*.052,y,-1.20],.028,.031,copper,10);
+        tube(m,[pipeX+side*.052,y,-1.20],[pipeX+side*.027,y,-.66],.031,.027,copper,10);
+        tube(m,[pipeX+side*.027,y,-.66],[x+side*.25,y,-.38],.027,.023,'steel',10);
+        for(const z of [-1.13,-.84])box(m,[pipeX+side*.039,y,z],[.076,.076,.036],'edge');
+      }
+      body(m,x,[[-1.39,.14,.05,.32],[-1.13,.20,.078,.373],[-.71,.19,.072,.35],[-.47,.12,.035,.31]],hull,ceramic);
+      for(let j=0;j<6;j++)box(m,[x,.456-j*.009,-1.13+j*.073],[.25,.022,.029],j%2?'seam':'gun');
+      for(const z of [-.43,.03,.50]){
+        const y=.335-(z+.43)*.04;
+        box(m,[x,y,z],[.30,.034,.32],hull);
+        box(m,[x+side*.115,y+.021,z],[.031,.014,.21],stripe);
+        for(const end of [-.105,.105])box(m,[x-side*.098,y+.023,z+end],[.026,.012,.028],'gun');
+      }
+      // A structural foot holds the outer gun over the swept wing spar.
+      body(m,side*1.40,[[-1.20,.08,.06,.135],[-1.02,.15,.095,.143],[-.84,.14,.088,.14],[-.60,.07,.055,.13]],'steel',hull);
+      fin(m,[[x,.2,-1.50],[x+side*.28,.88,-1.69],[x+side*.26,.83,-1.40],[x,.2,-.64]],.065,hull,stripe);
+      tube(m,[x-side*.23,.32,-1.21],[x+side*.121,.56,-1.45],.035,.029,'gun',10);
+      tube(m,[x+side*.12,.56,-1.45],[x+side*.184,.68,-1.48],.019,.017,'edge',10);
+      // The lower keel and docking shoe remain visible when the fighter banks.
+      body(m,side*.41,[[-1.27,.11,.10,-.24],[-.99,.14,.13,-.27],[.40,.105,.12,-.23],[.90,.07,.08,-.16]],'gun',ceramic);
+      box(m,[side*.41,-.382,-.80],[.14,.043,.29],'steel');
+      gun(m,x,.20,1.40);gun(m,side*1.40,.20,-.89);
+    }
+    return m;
+  }
+  function nozzleCuff(){
+    const m=mesh(),point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z];
+    for(let i=0;i<16;i++){
+      const a=TAU*i/16,b=a+TAU/16-.026;
+      const outer=[point(a,1.015,.20),point(b,1.015,.20),point(b+.035,.83,-.29),point(a+.035,.83,-.29)];
+      const inner=[point(a,.93,.20),point(b,.93,.20),point(b+.035,.75,-.29),point(a+.035,.75,-.29)];
+      quad(m,...outer,i%3?'#7e807b':'#a1927e',0,[0,0,0]);
+      quad(m,...inner,'#3f444b');quad(m,outer[2],outer[3],inner[3],inner[2],'#ac9174');
+      quad(m,outer[0],inner[0],inner[3],outer[3],'gun');
     }
     return m;
   }
@@ -834,5 +877,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false)=>cached('r'+seed+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false)=>cached('r'+seed+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone)),buoy:()=>cached('buoy',buoy)});
 })();

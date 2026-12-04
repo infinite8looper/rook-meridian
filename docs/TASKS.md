@@ -121,6 +121,7 @@
 - [x] Fly out with Hasumi’s four ships, meet Kade’s flight and the two Directorate gunboats, hear the memorial exchange and return through the western hole. Fly both patrol circuits and verify clearance, saved formations and the final debrief.
 - [x] Play the first Chapter Ten bar invitation, decline it, visit a dealer, hear the reoffer, take the address and restore the current speaker after reloading. Check the border papers against both Directorate services.
 - [x] Fly the seven-ship Veil departure with Hasumi and the scout, including the two approach fixes, scout’s jump, three clearance calls, late-pilot reminder and missed crossing.
+- [x] Inspect the Lintel’s four mounts, moving engine collars and individual exhaust trails in exterior flight and the dealer. Check idle, boost and shutdown from three angles in both renderers.
 - [ ] Survey the Veil-13 fleet and both reserve groups, the radioactive anchorage, independent stations, gas platforms, passages and onward routes.
 - [ ] Audit the Chapter Nine return, including its 10,000-credit end payment and original political consequences. Preserve existing commissions on earlier saves.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.

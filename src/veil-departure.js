@@ -17,7 +17,7 @@ function buildVeilWing(s){
   const hull=i===0?860:scout?510:430;
   const pos=mountToWorld(veilTightSlots[i],origin,veilLaunchBasis,1);
   kesselActor(role,name,model,pos,hull,{veilSlot:i,passSlot:i,faction:'Blood Dragons',gunIndex:8,
-   hullIndex:U.ships.findIndex(h=>h.model===model),...(!depart?crossing?.[role]:{})});
+   vesselClass:scout?'Forward scout':i===0?'Flight leader':'Strike fighter',hullIndex:U.ships.findIndex(h=>h.model===model),...(!depart?crossing?.[role]:{})});
  }
 }
 
