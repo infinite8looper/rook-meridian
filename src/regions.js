@@ -331,7 +331,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     // Local refit yards stock the new scout; major markets offer heavier variants.
     U.ships.forEach((ship,index)=>{if(!ship.yards&&ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
     U.guns.forEach((gun,index)=>{if(!gun.yards&&gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
-    U.goods.forEach(g=>{if(g.expansion&&g.supply.includes(s.house))stock.push(g.name)});
+    U.goods.forEach(g=>{if(g.expansion&&!CommodityMarkets.external(s.name,p.name)&&g.supply.includes(s.house))stock.push(g.name)});
     U.secondaries.forEach((launcher,index)=>{if(launcher.yards?.includes(p.name))secondaries.push(index)});
     const result={ships:[...new Set(ships)],guns:[...new Set(guns)].sort((a,b)=>U.guns[a].tier-U.guns[b].tier||a-b),
       secondaries:knownIndex(U.secondaries,secondaries),goods:goodsIndices(stock),exports:union(profileData.exports,special.exports),imports:union(profileData.imports,special.imports)};

@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Alongside Union Silver One
+
+The commodity checkpoint is on the development branch at `2d49785`. The commodity suite passed all 783 tests. All four guild excavators now offer medium and large external moorings and their individual ore supplies. The pilot’s bow fitting is seated on the actual hull mesh. Eight powered jaws on the selected side share their geometry with the collision system. The freighter stays nose-in while the jaws open, backs away from the rail, then turns outboard. The working deck camera and both transitions use the same live scene.
+
+Chrome pilots flew from Slate Gate, bought three silver aboard Union Silver One for 42 credits, saved and restored alongside, then flew back to sell for 420. Run logs are `/private/tmp/rook-ore-moor-final-{gl,canvas}.log`. The focused tests check every eligible hull fitting, both release trajectories and all four ore counters. The documentation capture is `union-silver-transfer`. The next work is the BW03 freight and patrol population. The source has 58 patrol and trade cylinders across 18 named routes. Keep the public watcher for main revision `47f6529` running until it verifies the deployed gallery and game bundle.
+
 ## December 4 · Original freight markets
 
 The excavator checkpoint passed all 781 tests, and the interrupted Chrome launch recovery is backed up at `381102b`. Both are merged into `main` at `47f6529`. Replacement Pages run `47406414905` is monitored in `/private/tmp/rook-saffron-public.log`. Verify the public receipt before the following promotion.

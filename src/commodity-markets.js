@@ -730,5 +730,5 @@ globalThis.CommodityMarkets=(()=>{
   const factor=desk[0][name]??desk[1][name]??1;
   return Math.max(1,Math.round(basePrices[name]*factor));
  }
- return {stock,price};
+ return {stock,price,external:(system,port)=>system==='Omega-7'&&Object.hasOwn(miners,port)};
 })();

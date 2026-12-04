@@ -18,6 +18,74 @@ const walkerBuildings=[
 ];
 const walkerDeckSeats=Array.from({length:7},(_,i)=>{const a=i*Math.PI*2/7;return [24*Math.sin(a),7,24*Math.cos(a)]});
 const minerShoulder=54,minerForearm=62;
+function guildMoor(e){return e?.walkerRig!=null&&e.walkerRig<4}
+function dockedWalkerRig(){return p.system==='Omega-7'&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
+const freightSockets=new WeakMap(),freightLatchTime=.95;
+function freightSocket(craft){
+ const mesh=shipMesh(craft.model);
+ if(!freightSockets.has(mesh)){
+  const front=contactTree(mesh).hi[2],start=front+1;
+  const hit=meshContact(mesh,[0,0,start],[0,0,-1]);
+  let seat=[0,0,hit?start-hit.distance:front];
+  if(!hit){
+   for(let i=2;i<mesh.p.length;i+=3)if(mesh.p[i]===front){seat=mesh.p.slice(i-2,i+1);break}
+  }
+  seat=V.mul(seat,pilotHullScale);
+  const reach=front*pilotHullScale+2.2;
+  freightSockets.set(mesh,{seat,reach,length:reach-seat[2]});
+ }
+ return freightSockets.get(mesh);
+}
+function walkerMoorFrame(port,craft=ship()){
+ const basis=V.basis(port.yaw,port.pitch,port.roll),side=craft.mooring==='large'?1:-1;
+ const mouth=mountToWorld([side*20,-3,68.2],port.pos,basis,1),axis=basis[2];
+ const socket=freightSocket(craft),nose=socket.reach;
+ const offset=V.sub(V.mul(basis[0],socket.seat[0]),V.mul(basis[1],socket.seat[1]));
+ const at=n=>V.add(mouth,V.mul(axis,n));
+ return {planet:false,basis,axis,origin:mouth,mouth,body:port.r,mouthRadius:nose+18,inside:V.add(at(nose),offset),exit:V.add(at(146+nose),offset),
+  bound:6,scale:1,mesh:null,key:'external freight moor'};
+}
+function walkerTransferCamera(port){
+ const b=V.basis(port.yaw,port.pitch,port.roll),side=ship().mooring==='large'?1:-1;
+ const eye=mountToWorld([side*43,9,90],port.pos,b,1),at=mountToWorld([side*18,-4,62],port.pos,b,1);
+ return lookAt(eye,at,.96,b[1]);
+}
+function renderWalkerTransfer(port,dt){
+ p.walkerGasTime=(p.walkerGasTime||0)+dt;
+ const frame=walkerMoorFrame(port),b=frame.basis,axis=V.mul(frame.axis,-1);
+ Object.assign(flight,{pos:frame.inside.slice(),yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:-deckRoll(b),
+  direction:[V.mul(b[0],-1),b[1],axis],vel:[0,0,0],speed:0,throttle:0});
+ renderWorld(walkerTransferCamera(port),true,r=>drawPilotHull(r));
+}
+function walkerJawClosure(e,side){
+ if(side!==(ship().mooring==='large'?1:-1)||!ship().mooring)return 0;
+ const s=flight.sequence;
+ if(s?.port===e)return smoothStep(clamp((s.kind==='launch'?freightLatchTime-s.t:s.t-s.berthRoute.duration)/freightLatchTime,0,1));
+ return mode==='station'&&p.port===e.name?1:0;
+}
+function visitWalkerJaws(e,r,basis){
+ for(const side of [-1,1]){
+  const width=side<0?3:4.6,length=Math.hypot(width-.18,1.24),closure=walkerJawClosure(e,side);
+  const angle=.12+(Math.atan2(width-.18,-1.24)-.12)*closure;
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4,radial=[Math.cos(a),Math.sin(a),0],radius=width+.8;
+   const pos=mountToWorld([side*20+radial[0]*radius,-3+radial[1]*radius,68.2],e.pos,basis,1);
+   const local=[-radial[0]*Math.sin(angle),-radial[1]*Math.sin(angle),-Math.cos(angle)];
+   const dir=worldWeaponAxis(local,basis),axes=lookAt([0,0,0],dir,basis[2]).basis;
+   r.mesh('freight jaw '+side,()=>Landmarks.freightJaw(length),pos,1,axes,23);
+  }
+ }
+}
+function showWalkerMoor(port,tab){
+ const view=tab==='moorWindow';mode='station';page='station';lastPortTab=view?'moorWindow':'market';
+ const tabs='<nav class="tabs">'+button('Commodity exchange','dock:market',view?'tab':'tab active')+button('Transfer camera','dock:moorWindow',view?'tab active':'tab')+'</nav>';
+ const body=view?'':counterBody('goods'),foot=esc(ship().name)+' · '+esc(ship().mooring)+' mooring · '+esc(walkerWorkOrder(port));
+ if(view){
+  setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Transfer camera</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
+ }else{shell('Freight transfer',port.name,body,foot,tabs,'');overlay.style.display='none';mountViewer()}
+ renderWalkerTransfer(port,0);
+}
 function isWalkerRig(e){return e.walkerRig!=null||!!e.walkerPlatform}
 function placeWalkerWorks(){
  const rad=Math.PI/180,faces=walkerFaces.map(([x,y,z,pitch,yaw,roll],i)=>add('rock','Excavation face '+(i+1),[x,y,z],{
@@ -61,6 +129,7 @@ function walkerArms(e,t,basis){
 function visitWalkerRig(e,r,basis,t=p.walkerGasTime||0){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
  r.mesh('walker excavator '+e.walkerRig,()=>Landmarks.walkerMiner(e.walkerRig),e.pos,1,basis,23);
+ if(guildMoor(e))visitWalkerJaws(e,r,basis);
  for(const arm of walkerArms(e,t,basis)){
   const a=lookAt(arm.root,arm.joint).basis,b=lookAt(arm.joint,arm.tip).basis;
   r.mesh('miner link upper',()=>Landmarks.miningLink(minerShoulder),arm.root,1,a,23);
@@ -148,6 +217,7 @@ function scanWalkerRig(e){
  });
  e.scanned=true;e.scanStarted=simTime;e.scanReport={time:simTime,weapons,ship:e.name,role:e.walkerPlatform?'Service platform':'Mining vessel',
   faction:e.faction,shield:0,shieldType:'Pressure bulkheads',activity:walkerWorkOrder(e),cargo:{}};
+ if(guildMoor(e))e.scanReport.activity+=' · medium and large freight moors';
  observeContact(e,'Installation scan');notify('Survey complete · '+weapons.length+' emplacements · '+e.scanReport.activity,4200);save();return true;
 }
 

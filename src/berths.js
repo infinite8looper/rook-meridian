@@ -5,11 +5,13 @@ function usesFleetHangar(port){return port.fleetBerth||isFerryBerth(port)}
 function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
+ if(guildMoor(port))return true;
  if(port.kind==='planet')return !port.gasGiant&&!port.uninhabited;
  if(port.kind!=='station')return false;
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
+ if(guildMoor(port))return port.r;
  if(port.cedarRetreat)return 2800;
  if(port.kind==='planet')return port.r;
  if(port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest)return port.r;
@@ -26,6 +28,7 @@ function berthOuterRadius(port){
  return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+50):body+140;
 }
 function berthFrame(port){
+ if(guildMoor(port))return walkerMoorFrame(port);
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
  let origin=port.pos,basis=stern,mouthRadius=body+34,depth=22,scale=1,mesh=Landmarks.berthGallery,key='berth-gallery',bound=66;
@@ -97,7 +100,7 @@ function navigationPoint(e){
  if(e.kind==='station')return mountToWorld([0,0,-e.r-145],e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
  return e.pos;
 }
-function nearBerthEntry(port,pos){return (port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
+function nearBerthEntry(port,pos){return (guildMoor(port)||port.kind==='station'||port.kind==='planet')&&dist(pos,navigationPoint(port))<48}
 function deckRoll(basis){
  const nose=basis[2],upright=V.basis(Math.atan2(nose[0],nose[2]),Math.asin(clamp(nose[1],-1,1)));
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
@@ -191,6 +194,7 @@ function galleryCarPose(port,t){
 }
 // Share the visible station surfaces between weapon rays and moving hulls.
 function berthBodyContact(port,against,includeHoists=true){
+ if(guildMoor(port))return walkerRigContact(port,against);
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
  if(port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){

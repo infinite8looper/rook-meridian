@@ -182,6 +182,11 @@ function ordnanceRack(type,craft=flight){
 }
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
+ if(ship().mooring){
+  const socket=freightSocket(ship()),seat=mountToWorld(socket.seat,craft.pos,craft.direction,1);
+  r.fitting?.('Freight coupler');
+  r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,craft.direction);
+ }
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
  r.fitting?.(mount.label,mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);

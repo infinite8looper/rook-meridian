@@ -26,6 +26,7 @@
    ['Expedition',freighter,{hull:1.35,shield:1.35,cargo:1.25,speed:1.03,turn:.96,price:2.4}]
   ]){const b=U.ships[base],ship={...b,name:name+' '+suffix,registry:name+' '+suffix,maker:region+' frontier yards',region,livery,expansion:true,role:suffix==='Expedition'?'Freighter':suffix==='Interceptor'?'Light fighter':'Heavy fighter'};
    for(const [key,mult] of Object.entries(stats))ship[key]=key==='turn'?+(b[key]*mult).toFixed(2):Math.round(b[key]*mult);
+   if(suffix==='Expedition')ship.mooring=['Anvil','Wayfarer'].includes(name)?'large':'medium';
    ship.weaponClass=Math.min(10,b.weaponClass+(suffix==='Vanguard'?2:1));ship.price=Math.max(4800,ship.price);ship.description=suffix==='Expedition'?'Long-range cargo refit with reinforced shielding and expanded stores. Its large hold rewards planned trading routes.':suffix==='Interceptor'?'Fast interception refit. Trades cargo volume for speed and a responsive helm.':'Armored escort refit. Stronger shields and heavier mounts come at the cost of turning response.';U.ships.push(ship);
   }
  }
@@ -72,7 +73,7 @@ Universe.ships.push(
  {...Universe.ships[8],name:'Mainspring',registry:'Mainspring',model:40,maker:'Wager racing cooperative',role:'Circuit racer',yards:['Battleship Wager'],
   hull:135,shield:115,speed:129,turn:2.04,cargo:12,mounts:2,turrets:0,weaponClass:4,repairCapacity:10,price:15200,livery:'#54b8be',expansion:true,
   description:'Two outboard engines frame the narrow cockpit. Mae Hollis set the Wager record with the original airframe. You feel the turn early, but the thin armor gives you little time under fire.'},
- {...Universe.ships[10],name:'Sounder',registry:'Sounder',model:41,maker:'Bellwether ore fleet',role:'Survey transport',yards:['Bellwether Mine','Leeds'],
+ {...Universe.ships[10],name:'Sounder',mooring:'medium',registry:'Sounder',model:41,maker:'Bellwether ore fleet',role:'Survey transport',yards:['Bellwether Mine','Leeds'],
   hull:456,shield:205,speed:79,turn:.98,cargo:116,mounts:3,turrets:2,weaponClass:5,repairCapacity:22,price:29500,livery:'#be8050',expansion:true,
   description:'A pressure hull borrowed from the ore fleet surrounds a shock-mounted instrument deck. The receiver stands on the port boom. Quill flew the Long Measure, an early Sounder, for twenty-three years.'}
 );
@@ -91,7 +92,7 @@ Universe.goods.push({name:transitPlate.name,base:transitPlate.base,supply:[],dem
 
 
 // Built around the twin tow forks used by Tobin and the Greyhaven tug watch.
-Universe.ships.push({...Universe.ships[10],name:'Capstan',registry:'Capstan',model:42,maker:'Greyhaven Towage',role:'Armored salvage tug',
+Universe.ships.push({...Universe.ships[10],name:'Capstan',mooring:'medium',registry:'Capstan',model:42,maker:'Greyhaven Towage',role:'Armored salvage tug',
  yards:['Leeds','Holman Outpost','Shinkaku Station'],hull:485,shield:188,speed:83,turn:1.21,cargo:85,mounts:2,turrets:2,weaponClass:5,
  repairCapacity:24,price:31800,livery:'#d89648',expansion:true,
  description:'The forward forks lock against a disabled ship while the winch takes up slack. A raised wheelhouse gives the pilot a clear view over a tow. Tobin bought the Sunday Best from his old yard when it closed.'});
@@ -104,7 +105,7 @@ Universe.guns.push(
   description:'Shear pilots wanted a gun that could reach across a capital ship’s broadside without forcing them to fly straight. The hot orange rounds carry well across the methane field.'}
 );
 
-Universe.ships.push({...Universe.ships[10],name:'Glasswing',registry:'Glasswing',model:43,maker:'Quiet Landing Shipyard',role:'Bonded packet transport',
+Universe.ships.push({...Universe.ships[10],name:'Glasswing',mooring:'medium',registry:'Glasswing',model:43,maker:'Quiet Landing Shipyard',role:'Bonded packet transport',
  yards:['Yukawa Shipyard','Shinagawa Station','Kyoto Base'],hull:590,shield:226,speed:72,turn:.88,cargo:148,mounts:3,turrets:2,weaponClass:6,
  repairCapacity:25,price:46500,livery:'#958373',expansion:true,
  description:'Eight sealed cargo pods ride a narrow pressure spine. The raised aft bridge lets the master watch every seal from her seat. The governor chartered Glass Heron, the third hull from Quiet Landing.'});
@@ -123,7 +124,7 @@ Universe.ships.push({...Universe.ships[12],name:'Lintel',registry:'Lintel',model
 Universe.secondaries.push({name:'Keystone',registry:'Keystone',kind:'torpedo',tier:6,damage:248,tracking:.21,ammoPrice:270,price:4320,
  yards:['Kyoto Base','Ryuku Base'],expansion:true,description:'A Silver Spire strike torpedo for exposed power feeds and large, slow targets. Its heavy casing trades turning ability for a harder impact.'});
 
-Universe.ships.push({...Universe.ships[7],name:'Bale',registry:'Bale',model:45,maker:'Eisenmark Water Board',role:'Utility freighter',
+Universe.ships.push({...Universe.ships[7],name:'Bale',mooring:'medium',registry:'Bale',model:45,maker:'Eisenmark Water Board',role:'Utility freighter',
  yards:['New Berlin','Holstein','Bruchsal Base'],hull:455,shield:210,speed:81,turn:.99,cargo:98,mounts:2,turrets:2,weaponClass:6,
  repairCapacity:28,price:46500,livery:'#7d9a95',expansion:true,
  description:'The water board ordered a shallow-draft freighter with three removable pressure drums and a bridge offset to port. Marta Seifert operates the Tin Kettle between the capital and Juniper Rest.'});

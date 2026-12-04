@@ -1105,6 +1105,12 @@ At the Slate Gate exchange in Rift-7, copper costs 80 credits per unit. Fly it t
 
 ![Copper, cobalt and locally available salvage robotics at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/east-furnace-copper-counter.webp?capture=df84604c3392b32b)
 
+### Taking silver aboard at the face
+
+Fly a Sounder or another ship fitted with a freight coupler to Union Silver One and request docking. The pilot lines up with one of two external moorings. Eight jaws close on the bow fitting while the cutters keep working. Use the transfer camera to watch from the outer rail. Silver costs 14 credits a unit aboard the excavator and sells for 140 at Slate Gate. Union Copper Two and Three sell copper, and Union Silver Four also sells silver.
+
+![A Sounder latched to Union Silver One from the excavator’s transfer camera](https://infinite8looper.github.io/rook-meridian/previews/union-silver-transfer.webp?capture=775672d968dffd5a)
+
 ### Working the Saffron claims
 
 Fly south from the guild station and hail Union Silver One. Vera Keene can tell you where she last saw the missing silver hauler. Tomas Renn works the assay claim, and Luz Arroyo runs the East Furnace shift. Scan their ships to identify the working mineral and individual gun ranges. A second hail asks for news and records the lead in Rook’s log.

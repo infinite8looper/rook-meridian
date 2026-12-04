@@ -5,6 +5,16 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.freightMoor!=null){
+  p.ship=U.ships.findIndex(h=>h.registry==='Sounder');p.hull=maxHull();p.shield=maxShield();
+  enterFlight();const rig=world.find(e=>e.walkerRig===scene.freightMoor),b=walkerMoorFrame(rig);
+  flight.pos=b.exit.slice();pointShip(V.mul(b.axis,-1));maneuver('dock',rig);
+  for(let i=0;i<400&&mode==='flight';i++)updateFlight(.05);
+  if(mode!=='approach')throw Error('No clearance at '+rig.name);
+  while(mode==='approach')approachFrame(.2);
+  if(p.port!==rig.name)throw Error('Failed to moor to '+rig.name);
+  stationPage('moorWindow');return ()=>renderWalkerTransfer(rig,1/60);
+ }
  if(scene.commodity){
   stationPage('market');const item=U.goods.findIndex(g=>g.name===scene.commodity);
   const select=ui.querySelector('[data-action="pickware:'+item+'"]');
