@@ -234,10 +234,14 @@ function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
 }
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}
 function renderNpcEquipment(e,r=renderer){
- if(dist(r.cam.eye,e.pos)>650||e.structure||e.capital)return;
+ if(dist(r.cam.eye,e.pos)>(e.claimTrain?2200:650)||e.structure||e.capital)return;
  visitNpcEquipment(e,r);
 }
 function visitNpcEquipment(e,r){
+ if(e.claimTrain){
+  const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
+  r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
+ }
  if(e.launcherIndex!=null){
   const spec=U.secondaries[e.launcherIndex],rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
   r.mesh('badlands-missile-rail',()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);

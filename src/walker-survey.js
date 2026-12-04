@@ -91,6 +91,7 @@ const walkerSeams=[
  [10166,13082,5000,'Copper',2,8,12]
 ];
 function insideWalkerClearing(site,pos,r){
+ if(p.saffronTerminalChart&&claimClearings.some(([entry,fix,face])=>segmentGap(entry,fix,pos)<245+r||segmentGap(fix,face,pos)<180+r))return true;
  if(site.clear?.some(([x,y,z,radius])=>dist(pos,[x,y,z])<radius+r))return true;
  if(site.lane){
   const bearing=92*Math.PI/180,x=pos[0]-10789,z=pos[2]-1410;
@@ -121,7 +122,7 @@ function updateWalkerDrift(dt){
    continue;
   }
   if(previous[i]?.entity)previous[i].entity.dead=true;
-  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&(isWalkerRig(e)||e.walkerBuilding||['station','rock','wreck','gate','hole'].includes(e.kind))&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
+  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&(isFlightVessel(e)||isWalkerRig(e)||e.walkerBuilding||['station','rock','wreck','gate','hole'].includes(e.kind))&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
   const seam=walkerSeams.find(([x,z,r])=>dist(piece.pos,[x,0,z])<r);
   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=seam&&rand()<1/seam[4];
   const count=rich?(seam[5]||1)+Math.floor(rand()*((seam[6]||1)-(seam[5]||1)+1)):0;

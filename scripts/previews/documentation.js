@@ -66,6 +66,18 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.claimTransfer){
+  p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[0].center.slice();
+  for(let i=0;i<100&&!world.some(e=>e.claimTrain);i++)updateClaimTraffic(90);
+  const train=world.find(e=>e.claimTrain&&e.toFace);if(!train)throw Error('No train serving the silver face');
+  const mine=claimFreightPort(train),b=claimFreightFrame(mine,0,train);
+  for(let i=0;i<4500&&!(train.cargo.Silver>0);i++){worldClock+=.12;flyClaimTrain(train,.12)}
+  if(train.claimVisit?.phase!=='load'||!train.cargo.Silver)throw Error('No silver crossed the loading jaws');
+  look(train,mountToWorld([136,74,-12],[0,0,0],b.basis,1),V.mul(b.axis,-38));
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  if(!train.scanReport?.cargo.Silver)throw Error('Missing silver on the live manifest');
+  return frame;
+ }
  if(scene.walkerRig!=null||scene.walkerPlatform){
   p.port=null;spawnLocal();enterFlight();
   const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);

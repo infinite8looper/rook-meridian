@@ -9,7 +9,7 @@ function dropShipEquipment(e,roll){
  if(e.model===38&&e.mission)return null;
  roll??=Math.random();
  if(e.structure||e.capital||roll>=.25)return null;
- const mounts=npcWeaponMounts(e),slot=Math.min(mounts.length-1,Math.floor(Math.max(0,roll)*4*mounts.length)),mount=mounts[slot];
+ const mounts=npcWeaponMounts(e).filter(m=>!U.guns[m.index].npcOnly),slot=Math.min(mounts.length-1,Math.floor(Math.max(0,roll)*4*mounts.length)),mount=mounts[slot];
  if(!mount)return null;
  const max=fittingStrength(mount.index),remaining=e.fittingHealth?.[mount.key]??max;
  return equipmentCanister(mount.index,V.add(e.pos,[12,4,0]),max-remaining);

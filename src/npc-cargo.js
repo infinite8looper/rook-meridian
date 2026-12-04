@@ -24,7 +24,11 @@ function scanShip(e){
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
- if(e.siltRole||e.shelfRole||e.walkerPacket)inspectPatrolStores(e,e.walkerPacket?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.claimTrain){
+  e.scanReport.ship='Freight train';e.scanReport.role='Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
+  const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:'Clearing the moor'})[phase]:'Hauling on the claim route';
+ }
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:'Freistadt Base';
  if(e.frontierSlot!=null){
   Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});

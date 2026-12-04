@@ -22,19 +22,21 @@ function guildMoor(e){return e?.walkerRig!=null&&e.walkerRig<4}
 function dockedWalkerRig(){return p.system==='Omega-7'&&p.port&&world.find(e=>guildMoor(e)&&e.name===p.port)}
 const freightSockets=new WeakMap(),freightLatchTime=.95;
 function freightSocket(craft){
- const mesh=shipMesh(craft.model);
- if(!freightSockets.has(mesh)){
+ const mesh=shipMesh(craft.model),scale=craft.scale||pilotHullScale;
+ if(!freightSockets.has(mesh))freightSockets.set(mesh,new Map());
+ const fittings=freightSockets.get(mesh);
+ if(!fittings.has(scale)){
   const front=contactTree(mesh).hi[2],start=front+1;
   const hit=meshContact(mesh,[0,0,start],[0,0,-1]);
   let seat=[0,0,hit?start-hit.distance:front];
   if(!hit){
    for(let i=2;i<mesh.p.length;i+=3)if(mesh.p[i]===front){seat=mesh.p.slice(i-2,i+1);break}
   }
-  seat=V.mul(seat,pilotHullScale);
-  const reach=front*pilotHullScale+2.2;
-  freightSockets.set(mesh,{seat,reach,length:reach-seat[2]});
+  seat=V.mul(seat,scale);
+  const reach=front*scale+2.2;
+  fittings.set(scale,{seat,reach,length:reach-seat[2]});
  }
- return freightSockets.get(mesh);
+ return fittings.get(scale);
 }
 function walkerMoorFrame(port,craft=ship()){
  const basis=V.basis(port.yaw,port.pitch,port.roll),side=craft.mooring==='large'?1:-1;
@@ -58,22 +60,27 @@ function renderWalkerTransfer(port,dt){
  renderWorld(walkerTransferCamera(port),true,r=>drawPilotHull(r));
 }
 function walkerJawClosure(e,side){
+ const train=side<0?claimMoorOwner(e,0):null;
+ if(train)return claimJawClosure(train);
  if(side!==(ship().mooring==='large'?1:-1)||!ship().mooring)return 0;
  const s=flight.sequence;
  if(s?.port===e)return smoothStep(clamp((s.kind==='launch'?freightLatchTime-s.t:s.t-s.berthRoute.duration)/freightLatchTime,0,1));
  return mode==='station'&&p.port===e.name?1:0;
 }
+function visitFreightJaws(r,key,mouth,basis,width,closure){
+ const length=Math.hypot(width-.18,1.24),angle=.12+(Math.atan2(width-.18,-1.24)-.12)*closure;
+ for(let j=0;j<8;j++){
+  const a=j*Math.PI/4,radial=[Math.cos(a),Math.sin(a),0],radius=width+.8;
+  const pos=mountToWorld(V.mul(radial,radius),mouth,basis,1);
+  const local=[-radial[0]*Math.sin(angle),-radial[1]*Math.sin(angle),-Math.cos(angle)];
+  const dir=worldWeaponAxis(local,basis),axes=lookAt([0,0,0],dir,basis[2]).basis;
+  r.mesh(key,()=>Landmarks.freightJaw(length),pos,1,axes,23);
+ }
+}
 function visitWalkerJaws(e,r,basis){
  for(const side of [-1,1]){
-  const width=side<0?3:4.6,length=Math.hypot(width-.18,1.24),closure=walkerJawClosure(e,side);
-  const angle=.12+(Math.atan2(width-.18,-1.24)-.12)*closure;
-  for(let j=0;j<8;j++){
-   const a=j*Math.PI/4,radial=[Math.cos(a),Math.sin(a),0],radius=width+.8;
-   const pos=mountToWorld([side*20+radial[0]*radius,-3+radial[1]*radius,68.2],e.pos,basis,1);
-   const local=[-radial[0]*Math.sin(angle),-radial[1]*Math.sin(angle),-Math.cos(angle)];
-   const dir=worldWeaponAxis(local,basis),axes=lookAt([0,0,0],dir,basis[2]).basis;
-   r.mesh('freight jaw '+side,()=>Landmarks.freightJaw(length),pos,1,axes,23);
-  }
+  const mouth=mountToWorld([side*20,-3,68.2],e.pos,basis,1);
+  visitFreightJaws(r,'freight jaw '+side,mouth,basis,side<0?3:4.6,walkerJawClosure(e,side));
  }
 }
 function showWalkerMoor(port,tab){

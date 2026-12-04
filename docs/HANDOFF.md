@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Two working guild weigh trains
+
+The three harbors at `bb3fa74` passed all 789 tests. Silver and copper trains now run from Slate Gate to the corresponding excavators. Both use six fixed-installation turrets, the original single/double formation weights and up to three Hawk escorts. The original guild is neutral toward the Red Hessian couriers. Corsairs, Outcasts and Nomads draw fire, and a pilot who attacks the convoy draws its escorts. The loaded ship uses a working bow fitting on both trips. A scanned train has its own notebook model.
+
+The WebGL pilot watched 139 engine components leave the train and 139 silver come aboard. The Canvas pilot watched 183 components exchanged for 183 copper. Both saved and resumed during loading and again during discharge at the guild arm. Both bow fittings reached the jaw mouth with zero measurable gap. An initial copper flight circled in the streamed asteroid field. A narrow maintained cut now runs to the actual mooring fix, with the field intact to either side. Logs are `/private/tmp/rook-freight-cut-{silver,copper}.log`. A second WebGL pilot flew copper with one escort. The three focused tests exercise partial holds, both coupling ends, arm allocation, a queued second train, independent pressure bays, mine ownership, neutrality and actual turret fire. The README capture comes from the running build and shows the scanner during the exchange.
+
+Next implement the commercial mine routes at the Stuttgart gate, including the nine-gun armored transport, corporate Hawks and mine-specific manifests. Afterwards continue the remaining patrol cylinders and the wider parity and visual audit in TASKS. Monitor public Pages run `47406414905` before promoting the later validated source. Continue through handoffs until explicitly asked to pause.
+
 ## December 4 · The three Saffron receiving stations
 
 The outlaw packets are backed up at `963254a` and passed all 787 tests. The previous external-mooring checkpoint passed all 785. Three built stations now have twelve separate landable openings, individual pressure shutters, bay markers, crew decks and live ore carts. The guild has eight bays around an inhabited concourse, plus four medium freight arms and a heavy arm. Each mine has two bays and two arms. Indigo Anchor has three settling vessels and a filter floor. Amber Gate has an articulated tracking dish, a laboratory and two radiator wings. The nine larger arms are built. The next feature is merchant traffic physically coupling to them.

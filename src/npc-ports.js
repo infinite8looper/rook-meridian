@@ -1,6 +1,7 @@
 'use strict';
 let portQueueTicket=0;
 function portCorridorBusy(port,ship=null){
+ if(!ship&&guildMoor(port)&&pilotMoorOccupied(port))return true;
  const slot=port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
  if(flight.sequence?.port?.id===port.id&&(slot==null||saffronBaySlot(port)===slot))return true;
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
@@ -8,6 +9,7 @@ function portCorridorBusy(port,ship=null){
  if(ship&&request&&(slot==null||slot===saffronBaySlot(port))&&request.ticket<ticket)return true;
  return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(slot==null||other.harborBay===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
 }
+function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){
  flight.portRequest=null;flight.dockingWait=null;
  for(const button of ui.querySelectorAll('[data-launch-label]')){
@@ -26,6 +28,7 @@ function updatePortDeparture(dt){
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
   if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
+  if(npc.claimTrain||npc.claimEscort){advanceParkedClaim(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);

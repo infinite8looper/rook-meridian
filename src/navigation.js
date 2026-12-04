@@ -7,7 +7,7 @@ function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p
 function regionalTraffic(){
  if(p.system==='Omicron Beta'&&p.shelfWorksChart&&!p.mission)world=world.filter(e=>!['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'].includes(e.name));
  const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
- for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
@@ -376,6 +376,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.p
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
+  if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);

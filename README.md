@@ -1123,6 +1123,10 @@ The Ash Post flies the western fold and the Rill Post flies the eastern fold. Bo
 
 ### Taking silver aboard at the face
 
+Guild weigh trains carry supplies from Slate Gate to Union Silver One and Union Copper Three. Join a train in formation, then hold clear as it couples to the excavator. Refresh the cargo scan to see supplies leave the hold and ore come aboard. On the return leg the train uses an external arm at Slate Gate while smaller ships continue through the pressure doors.
+
+![A guild train loading silver through the jaws of an operating excavator, seen from the pilot’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-ore-transfer.webp?capture=ee023d17292711d7)
+
 Fly a Sounder or another ship fitted with a freight coupler to Union Silver One and request docking. The pilot lines up with one of two external moorings. Eight jaws close on the bow fitting while the cutters keep working. Use the transfer camera to watch from the outer rail. Silver costs 14 credits a unit aboard the excavator and sells for 140 at Slate Gate. Union Copper Two and Three sell copper, and Union Silver Four also sells silver.
 
 ![A Sounder latched to Union Silver One from the excavator’s transfer camera](https://infinite8looper.github.io/rook-meridian/previews/union-silver-transfer.webp?capture=775672d968dffd5a)

@@ -60,7 +60,7 @@ function inverseTrafficMass(e){
  const rating=U.ships[e.hullIndex??e.model]?.hull||100;
  return 1/(rating*(e.scale/pilotHullScale)**3);
 }
-function onTrafficTrack(e){return e.mission||e.npcPort||e.npcLane}
+function onTrafficTrack(e){return e.mission||e.npcPort||e.npcLane||e.claimVisit}
 function shareTrafficImpulse(own,e,positionChange,velocityChange,normal){
  const ownWeight=inverseTrafficMass(own),otherWeight=inverseTrafficMass(e);
  const share=otherWeight/(ownWeight+otherWeight);

@@ -181,3 +181,8 @@ Universe.guns.push({registry:'Nomad Laser D19',name:'Choir strike emitter',kind:
  npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:1,
  damage:1956*.15,shieldDamage:1956*.075,color:'#998bff',range:600,projectileSpeed:750,
  description:'Three emitters share the interceptor’s hull. Each releases one violet bolt per second.'});
+
+Universe.guns.push({registry:'Freight train turret',name:'Foundry carriage turret',kind:'laser',tier:5,turret:true,
+ npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:2,
+ damage:81.5*.15,shieldDamage:81.5*.075,color:'#f2c78a',range:1200,projectileSpeed:1000,
+ description:'A permanently fitted twin-axis weapon fed by the train’s industrial power bus.'});

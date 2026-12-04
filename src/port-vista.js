@@ -236,7 +236,7 @@ function updatePortVista(dt,advanceTraffic){
   worldClock+=dt;
   for(const npc of world){
    if(npc.kind!=='traffic'||npc.mission||npc.structure||npc.dead||updateNpcPort(npc,dt)||updateNpcLane(npc,dt))continue;
-   if(npc.walkerPacket)flyWalkerPacket(npc,dt);else if(npc.shelfRole)sailShelfPilot(npc,dt);else updateNpcRoute(npc,dt);
+   if(npc.claimTrain||npc.claimEscort)advanceParkedClaim(npc,dt);else if(npc.walkerPacket)flyWalkerPacket(npc,dt);else if(npc.shelfRole)sailShelfPilot(npc,dt);else updateNpcRoute(npc,dt);
   }
  }
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;

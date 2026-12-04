@@ -12,6 +12,7 @@ function placeSaffronTerminals(restore,arrival){
  // A pilot already flying at one of the former small stations can finish that visit.
  if(!p.saffronTerminalChart&&restore&&p.loc&&!p.port&&!arrival)return;
  p.saffronTerminalChart=1;
+ surveyClaimClearings();
  for(const spec of saffronHarbors){
   const port=laneRoutePort(spec.name);if(!port)continue;
   Object.assign(port,{saffronTerminal:spec.number+1,r:spec.radius+47,scale:1});
@@ -52,7 +53,15 @@ function visitSaffronTerminal(port,r,t=p.walkerGasTime||0){
   const local=(z,h)=>V.add(port.pos,V.add(V.mul(axis,z),V.mul(rotation[1],h)));
   const start=local(core*.64,y*.57+6.4),end=local(moor.radius-15,y+6.4);
   const track=lookAt(start,end,1,rotation[1]).basis,length=dist(start,end);
-  const run=6+(.5-.5*Math.cos(t*.12+i*1.7+spec.number))*(length-12);
+  const owner=claimMoorOwner(port,i),visit=owner?.claimVisit;
+  const phase=visit?.phase,duty=!visit?0:phase==='dock'?smoothStep(clamp(visit.age/6,0,1)):phase==='release'?1-smoothStep(clamp(visit.age/6,0,1)):1;
+  const travel=.5-.5*Math.cos(t*.12+i*1.7+spec.number),run=6+(travel+(1-travel)*duty)*(length-12);
+  const mouth=local(moor.radius,moor.y),frame=lookAt(mouth,V.add(mouth,axis),1,rotation[1]).basis;
+  visitFreightJaws(r,'terminal freight jaw '+moor.type,mouth,frame,moor.type==='large'?4.6:3.8,owner?claimJawClosure(owner):0);
+  if(r.glow&&visit){
+   const color=phase==='load'?'#a4d6c1':phase==='unload'?'#b0c7db':'#d6a45f';
+   for(const sign of [-1,1])r.glow(mountToWorld([sign*5,2,1],mouth,frame,1),color,1+.35*Math.cos(t*5));
+  }
   const cart=V.add(start,V.add(V.mul(track[2],run),V.mul(track[1],1.25)));
   r.mesh('Saffron ore cart '+spec.number,()=>Landmarks.harborCart(spec.number),cart,1,track,17);
   const wheels=V.basis(0,run/.86,0).map(v=>worldWeaponAxis(v,track));

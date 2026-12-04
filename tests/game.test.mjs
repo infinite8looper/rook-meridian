@@ -9674,3 +9674,76 @@ test('two ships receive independent Saffron bays and an older in-flight save kee
  `);
  assert.ok(run("assigned===2&&npcBay===6&&phase==='approach'&&thirdBerthFree&&route.frame.slot===2&&alternate!==2&&alternate!==6&&lit===1&&legacy&&upgraded===1"),run('JSON.stringify([assigned,npcBay,phase,thirdBerthFree,route.frame.slot,alternate,lit,legacy,upgraded])'));
 });
+
+test('the two guild weigh trains transfer physical holds at both ends and resume on the loading jaws',()=>{
+ for(const route of [0,1]){
+  const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:1,wait:{}};
+  const route=${route},run=claimRuns[route],mineral=route?'Copper':'Silver';
+  let train=createClaimTrain(route,0,0,run.center.slice(),true);
+  const measurements=[],seen=new Set();
+  let reloads=0,claimed=false,largeFree=false,originalBayFree=false,fullOre=0,partial=0;
+  for(let i=0;i<6000&&train.haulTrip<2;i++){
+   worldClock+=.12;flyClaimTrain(train,.12);
+   const s=train.claimVisit;if(!s)continue;
+   const event=train.haulTrip+'/'+s.phase,port=claimFreightPort(train);
+   if(s.phase==='unload'||s.phase==='load'){
+    const b=claimFreightFrame(port,s.slot,train),socket=freightSocket(train);
+    const tip=mountToWorld(V.add(socket.seat,[0,0,socket.length]),train.pos,V.basis(train.yaw,train.pitch,train.roll),1);
+    measurements.push(dist(tip,b.mouth));
+    if(train.toFace){
+     p.ship=U.ships.findIndex(h=>h.registry==='Sounder');claimed=portCorridorBusy(port);
+     p.ship=U.ships.findIndex(h=>h.registry==='Anvil Expedition');largeFree=!portCorridorBusy(port);
+    }else originalBayFree=!portCorridorBusy(port);
+    if(!seen.has(event)&&s.age>3){
+     seen.add(event);
+     if(train.toFace&&s.phase==='load'){partial=train.cargo[mineral];fullOre=s.outgoing.quantity}
+     const saved=JSON.stringify([s,train.cargo]);saveClaimTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+     train=world.find(e=>e.claimTrain);if(saved!==JSON.stringify([train.claimVisit,train.cargo]))throw Error('Cargo or coupling changed on reload');
+     reloads++;
+    }
+   }
+  }
+  flight.pos=V.add(train.pos,[0,93,0]);scanShip(train);
+  const mounts=npcWeaponMounts(train),seats=mounts.map(m=>npcSocket(train,m,V.basis()).anchor.join('/'));
+  const report=train.scanReport,book=Object.values(p.notebook),yard=dropShipEquipment(train,0);
+  `);
+  assert.ok(run('train.haulTrip===2&&partial>0&&partial<fullOre&&reloads===4&&claimed&&largeFree&&originalBayFree'));
+  assert.ok(run('measurements.length>100&&measurements.every(n=>n<.00001)&&!train.cargo[mineral]&&Object.values(train.cargo)[0]>0'));
+  assert.ok(run("new Set(seats).size===6&&report.weapons.every(w=>w.range===1200&&w.rate===2)&&book.some(e=>e.claimTrain)&&book.some(e=>e.name==='Foundry carriage turret')&&yard===null"));
+ }
+});
+
+test('double weigh trains queue for a shared jaw and their fighter escorts retain ammunition and mine ownership',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[0].center.slice();
+ const state=p.claimTraffic={next:0,wait:{}},roll=Math.random;
+ Math.random=()=>.8;spawnClaimFormation(0,state,1);const refused=state.next===0;spawnClaimFormation(0,state,0);Math.random=roll;
+ const trains=world.filter(e=>e.claimTrain),guards=world.filter(e=>e.claimEscort),rig=claimFreightPort(trains[0]);
+ const b=claimFreightFrame(rig,0,trains[0]);
+ trains[0].pos=b.exit.slice();flyClaimTrain(trains[0],.1);
+ trains[1].pos=b.exit.slice();flyClaimTrain(trains[1],.1);
+ const queued=trains[0].claimVisit.slot===0&&!trains[1].claimVisit&&freeClaimMoor(rig,trains[1])===null;
+ const guard=guards[0];guard.retaliating=true;guard.yaw=0;guard.pitch=0;guard.roll=0;
+ flight.pos=V.sub(guard.pos,[0,0,90]);guard.mineDelay=0;layPatrolMine(guard,.1,'mooring');scanShip(guard);
+ const scanned=guard.scanReport.weapons.map(w=>U.guns[w.index].registry),magazines=guard.scanReport.magazines;
+ const slot=guard.haulSlot;saveClaimTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const restored=world.find(e=>e.claimEscort&&e.haulSlot===slot),mine=world.find(e=>e.claimMine);
+ `);
+ assert.ok(run('refused&&trains.length===2&&guards.length===3&&queued'));
+ assert.ok(run("scanned.join()===Array(3).fill('Vampire 2').join()&&magazines.includes('19')&&restored.mineStock===19&&restored.missileStock===20&&restored.disruptorStock===5&&restored.cmStock===20&&mine.ownerId===restored.id"));
+});
+
+test('guild freight passes the outlaw post peacefully and its escorts defend the train when attacked',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:3,wait:{}};
+ const train=createClaimTrain(0,0,0,[0,2500,0],true),wing=createClaimEscort(0,1,0,[150,2500,0],0);
+ const packet=walkerPacket(walkerPacketRoutes[0],3,[0,2500,390],0,false);
+ const neutral=!isHostile(train)&&!claimOpponent(train);
+ packet.faction='Corsairs';const rival=claimOpponent(wing)===packet;packet.dead=true;
+ train.yaw=train.pitch=train.roll=0;flight.pos=V.add(train.pos,[0,250,400]);hurt(train,1,1,'laser');
+ const axes=V.unit(V.sub(flight.pos,train.pos));for(let i=0;i<40;i++){
+  advanceNpcWeapons(train,.05);updateNpcEquipment(train,axes,.05,flight);fireNpcGuns(train,axes,null,true,flight.pos,.05);
+ }
+ const shots=bolts.filter(b=>b.source===train.id),large=npcWeaponMounts(train);
+ const armed=shots.every(b=>large.some(m=>m.key===b.mount)&&b.weaponIndex===train.gunIndex);
+ `);
+ assert.ok(run('neutral&&rival&&isHostile(train)&&isHostile(wing)&&shots.length>=2&&armed'),run('JSON.stringify([neutral,rival,isHostile(train),isHostile(wing),shots.length,armed])'));
+});
