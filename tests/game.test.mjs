@@ -4593,6 +4593,21 @@ test('Juniper’s requisition preserves the evidence, dealer reoffer and clearan
  }
 });
 const startEvacuationLeg=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,folioAwake:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Minor',evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();`;
+test('Juniper survey lighter joins the relief pair, takes the stern bay and restores its approach',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,juniperSurvey:1,juniperFerryChart:1,
+   mission:{source:'story',index:12,step:3,n:0,system:'Omicron Minor',liftChart:1,evacRevision:1}});
+  stationFerry(p.system);spawnLocal();enterFlight();let s=expeditionState(),r=s.liftRun,lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
+  const refresh=()=>{startPilot('classic');s=expeditionState();r=s.liftRun;lighter=expeditionShip('lighter');ferry=laneRoutePort(ferryName)};
+  const advance=dt=>{worldClock+=dt;moveLiftShip(lighter,s,dt);updateEvacuationFlight(dt);updateRadio(dt)};
+  flight.pos=V.add(lighter.pos,[301,0,0]);updateEvacuationFlight(.1);`);
+ assert.ok(run("lighter.model===Models.shipIndex('Armored Transport')&&expeditionShip('escort6-0').model===Models.shipIndex('Anubis')&&!sensorVisible(expeditionShip('raid1-1'))&&s.phase==='start'&&expeditionHostiles().length===10&&expeditionShips().filter(e=>e.liftWing!=null).length===14&&holdEvacuation(ferry)"));
+ run("flight.pos=V.add(lighter.pos,[299,0,0]);updateEvacuationFlight(.1);const slate=expeditionShip('escort6-0'),kade=expeditionShip('kade');kade.pos=V.add(slate.pos,[1499,0,0]);lighter.health=400;updateEvacuationFlight(.1);");
+ assert.ok(run("s.phase==='run'&&r.relief&&lighter.health===.75*lighter.maxHealth&&r.calls.includes('pikaCount')&&dist(ferry.pos,juniperFix(25289,0,-20155))<.1"));
+ run("let t=0,middle=false,bay=false;for(;t<600&&!s.lightDocked;t+=.2){flight.pos=V.add(lighter.pos,[50,55,-95]);advance(.2);if(!middle&&t>16||!bay&&lighter.npcPort?.phase==='approach'){if(t>16&&!middle)middle=true;else bay=true;const pos=lighter.pos.slice(),open=shutterOpening(ferry),speed=lighter.cruise;save();worldClock+=30;refresh();if(!lighter||dist(pos,lighter.pos)>.01||Math.abs(open-shutterOpening(ferry))>.001||!!lighter.cruise!==!!speed)throw Error('Lost transport or shutter state')}}");
+ assert.ok(run("s.phase==='berth'&&s.lightDocked&&middle&&bay&&r.arrival"),run("JSON.stringify({t,phase:s.phase,arr:r.arrival,pos:lighter?.pos,at:ferry.pos,frame:navigationPoint(ferry),visit:lighter?.npcPort?.phase,bay})"));
+ run("respawn();s=expeditionState();r=s.liftRun;");assert.ok(run("s.phase==='run'&&r.arrival&&!s.lightDocked&&!s.liftCheckpoint.mission.expeditionState.liftCheckpoint"));
+});
 test('Juniper orbital wings replace their own losses until the recall and restore the flagship attack',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
   p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:null,juniperSurvey:1,

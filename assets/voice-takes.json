@@ -24108,5 +24108,175 @@
     "text": "The two scientists and their freight are on the runway. Get Rook to the service hatch while the ring is still open.",
     "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
     "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "25902d8d96b15514ea7c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 630205837,
+    "speaker": "Nami Kade",
+    "text": "Rowan, you can leave the brass stand. We have room for you and Mara and one hand case. What is it?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f27751009242816d53cc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4067905792,
+    "speaker": "Nami Kade",
+    "text": "Rook, the lighter is just outside the ring. Come up on its port side. We need to get Rowan and Mara through the bank together.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f4f0634a23332e41f096.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4109394762,
+    "speaker": "Nami Kade",
+    "text": "Ward has the fighters turning back over the mountains. The stars ahead of us have gone green. Keep an eye on the glass.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "5fd1684e78ac0ef9415c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1607559246,
+    "speaker": "Nami Kade",
+    "text": "I hear two of you, Slate. How many made the crossing ahead of the lighter?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "f9b99a30cefbdd22db23.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4189690416,
+    "speaker": "Nami Kade",
+    "text": "I was going to ask about a particular ship. It can wait until we are aboard.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "955b2e213697bae940c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2505780769,
+    "speaker": "Nami Kade",
+    "text": "Night Ferry has our names. Let the lighter go inside, then take the same opening. I will meet you below.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4735108641f2f7769d24.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1194659974,
+    "speaker": "Nami Kade",
+    "text": "All the chairs in the mess are stacked against the wall. Ward must have brought the crews straight to the briefing. Come on.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "290b88f0a21f41e92d66.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 688621808,
+    "speaker": "Slate Lead",
+    "text": "Kade, there you are. Two ships from the relief watch, coming alongside. I can take your outer wing all the way to Night Ferry.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "bbce4822323253ea4a06.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3150858274,
+    "speaker": "Slate Lead",
+    "text": "Four transports. Twenty-four fighters by the deck count. They left the lights on in the empty berths. Nobody had the heart to turn them off.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "56cb47fa805bbb6bc2d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1456162810,
+    "speaker": "Slate Lead",
+    "text": "There are the two white lamps on the stern. I am leaving you the whole approach. It has been a long way since Foundry, Elias.",
+    "reference_sha256": "3ad5f12f8b9d4bf11b1511f4a294fc6ca845cb6147af2e470b11dc7bf0feab9c",
+    "reference_text": "The east cut is empty. Just two miners with their drills out. Do you want us back?"
+  },
+  "e44790e84e707d0c5bda.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3829895400,
+    "speaker": "Orrel",
+    "text": "All crews over Juniper, cover the last launches. Kade, stay with the scientists. I will call you again when I reach the carrier.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "1e3cd362286eaf41141a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 507302754,
+    "speaker": "Orrel",
+    "text": "Night Ferry to the ridge. We are at the rally point, and I have your last transport on my scope. Withdraw in pairs. Everyone who can still hear me, come home.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "e5a4dd8540facb6e0ab5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3852787077,
+    "speaker": "Orrel",
+    "text": "Bring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "82cff3f0afc34d117574.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2194666480,
+    "speaker": "Rowan Quill",
+    "text": "A page from the school register. The children drew their own marks because they were too little to write their names. Their teacher asked me to take it.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "c6d506f5f2d2090ac734.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3335849717,
+    "speaker": "Mara Senet",
+    "text": "Here. It fits beside my coat. Elias, if the panel starts singing on the way up, leave it alone. We are going to need that note.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "6daac791db794ad7a255.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1839908753,
+    "speaker": "Ellis Ward",
+    "text": "The bomber crews have the longest wait. They can see the whole fight from their holding orbit, and they have to sit on their hands until you call.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f40ecb041a9cf36deb72.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4094610180,
+    "speaker": "Elias Rook",
+    "text": "At Foundry I heard a bomber crew waiting for a bearing like that. I remember how quiet it got. I will make the call.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   }
 }

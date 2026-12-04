@@ -65,6 +65,25 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='juniperLift'){
+   p.mission.liftChart=1;p.juniperFerryChart=p.juniperSurvey=1;p.port='Toledo';stationFerry(p.system);
+   p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   const s=expeditionState(),r=s.liftRun,lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
+   maneuver('formation',lighter);
+   for(let i=0;i<7600;i++){
+    updateFlight(.05);if(mode!=='flight')throw Error('Evacuation camera lost its flight');
+    let subject,offset,aim;
+    if(scene.subject==='Choir siege ship'&&s.phase==='run'&&r.clock>=6){subject=expeditionShip('diversion');offset=[220,92,199];aim=[0,-50,0]}
+    if(scene.subject===lighter.name&&s.phase==='run'&&V.len(lighter.vel)>140){subject=lighter;offset=V.sub(mountToWorld([34,10,40],lighter.pos,V.basis(lighter.yaw,lighter.pitch),1),lighter.pos);aim=[0,-6,0]}
+    if(scene.subject==='Slate Lead'&&r.relief){subject=expeditionShip('escort6-0');offset=[19,8,-20];aim=[0,-3,0]}
+    if(scene.subject==='Night Ferry stern bay'&&lighter.npcPort?.phase==='approach'&&lighter.npcPort.age>1){
+     subject=lighter;const berth=berthFrame(ferry);offset=V.add(V.mul(berth.axis,70),V.add(V.mul(berth.basis[0],34),V.mul(berth.basis[1],26)));aim=[0,-8,0];
+    }
+    if(subject){look(subject,offset,aim);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame}
+   }
+   throw Error('Evacuation flight never reached '+scene.subject);
+  }
   if(scene.leg==='juniperDefense'){
    p.mission.orbitChart=1;p.juniperSurvey=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
    p.bats=p.bots=ship().repairCapacity;const gun=U.guns.findIndex(w=>w.name==='Lucero Mk II');

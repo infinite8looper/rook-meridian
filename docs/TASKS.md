@@ -6,7 +6,8 @@
 - [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
 - [x] Compare the Chapter Thirteen projection, offer, optional refit, reoffer and flight clearance with the playthrough. Launch both browser renderers through the real dealer.
 - [x] Restore the four orbital screens, two allied pairs, both launch vessels, source-timed recall and a physical return through the landing ring. Verify interrupted flights in WebGL and Canvas.
-- [ ] Restore the surveyed evacuation flight, carrier and gate sorties, then compare the sphere and settlement against the playthrough.
+- [x] Fit the core, escort the armored transport to Night Ferry, meet the relief pair in the bank and use the physical stern bay. Restore formation and the moving shutter in flight.
+- [ ] Rebuild the carrier sortie to the alien gate, including four allied pairs, the ambush and the battleship clearance. Compare the sphere and settlement against the playthrough.
 - [ ] Verify the campaign recovery release and fresh captures on GitHub Pages.
 
 ## The Vigil and the presidential rescue

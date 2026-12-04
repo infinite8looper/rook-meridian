@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The scientists' last flight
+
+Orbital defense is backed up at `6a253f2` with 725 passing tests. The scientists now fly an armored transport through 29.7 km of plasma bank to Night Ferry. Seven allied pairs cover the ridge and the outlying relief fix. Three hostile groups stay near the planet. Bookmarked pilots already on the older escort keep its chart. Both browser renderers flew the new route from Senet's apron through the carrier briefing with the normal formation and docking controls. Both restored the moving transport at Slate's rendezvous and inside the stern approach. The final fitted flights each took about 231 simulation seconds to clear the bay. The cargo hull, fourteen Order fighter hulls, shutters, relief exchange and carrier go through the same flight code in the fresh gallery captures (`49478f92c9115f99`). The physical route test also checks the saved shutter aperture at a different world time. Seventeen new voices are prerecorded.
+
+The next playable leg begins on the flight deck. Follow the mission's `goto_hole_story` route. The commander waits 320 m from the pilot; his second and third orders follow 15 and 10 seconds apart. At 6,500 m the capital appears, two wing formations engage at 2,500 m, and only the battleship's loss unlocks the gate. The reference video (second session, about 6h18m to 6h21m) shows the bomber order, the green plasma bank, the alien gate's three dark limbs, a close battleship pass, and fighters still alive when the pilot enters the gate. Source and film are linked in the campaign ledger. The public Chapter Twelve capture release is still tracked separately.
+
 ## December 4 · The two flights above Juniper
 
 The requisition is backed up in `3f0cf08` with 723 tests and a clean Pages build. The separate main release `0c24329` is generating its public media in [Pages run 47317740829](https://github.com/infinite8looper/rook-meridian/actions/runs/47317740829). Its verifier checks the public manifest revision, individual media and game bundle after deployment.

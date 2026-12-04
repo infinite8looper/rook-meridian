@@ -21,7 +21,7 @@ function buildRidgeDefense(s){
   const form=surveyFormation(fix,ridgeHeading,juniperFix);
   for(const [i,offset] of [[0,0,0],[-45,0,14]].entries()){
    const role=ridgeRoles[group][i],name=[['Ellis Ward · Amber lead','Amber Two'],['Kiln Lead','Kiln Two']][group][i];
-   rescueActor(role,name,i?15:16,form.position(offset),i?630:930,false,{ridgeAlly:group,passSlot:i,gunIndex:gun,gunLoadout:[gun,gun,gun],yaw:form.yaw,pitch:form.pitch});
+   rescueActor(role,name,Models.shipIndex('Anubis'),form.position(offset),i?630:930,false,{ridgeAlly:group,passSlot:i,gunIndex:gun,gunLoadout:[gun,gun,gun],yaw:form.yaw,pitch:form.pitch});
   }
  }
  const kade=rescueActor('kade','Nami Kade',6,juniperFix(2647,0,-2404),990,false,{gunIndex:gun,gunLoadout:[gun,gun,gun]});

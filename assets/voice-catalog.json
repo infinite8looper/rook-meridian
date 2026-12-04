@@ -8583,6 +8583,290 @@
     }
   },
   {
+    "key": "Nami Kade\nRowan, you can leave the brass stand. We have room for you and Mara and one hand case. What is it?",
+    "line": "Rowan, you can leave the brass stand. We have room for you and Mara and one hand case. What is it?",
+    "speaker": "Nami Kade",
+    "text": "Rowan, you can leave the brass stand. We have room for you and Mara and one hand case. What is it?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rowan Quill\nA page from the school register. The children drew their own marks because they were too little to write their names. Their teacher asked me to take it.",
+    "line": "A page from the school register. The children drew their own marks because they were too little to write their names. Their teacher asked me to take it.",
+    "speaker": "Rowan Quill",
+    "text": "A page from the school register. The children drew their own marks because they were too little to write their names. Their teacher asked me to take it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "Mara Senet\nHere. It fits beside my coat. Elias, if the panel starts singing on the way up, leave it alone. We are going to need that note.",
+    "line": "Here. It fits beside my coat. Elias, if the panel starts singing on the way up, leave it alone. We are going to need that note.",
+    "speaker": "Mara Senet",
+    "text": "Here. It fits beside my coat. Elias, if the panel starts singing on the way up, leave it alone. We are going to need that note.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Orrel\nAll crews over Juniper, cover the last launches. Kade, stay with the scientists. I will call you again when I reach the carrier.",
+    "line": "All crews over Juniper, cover the last launches. Kade, stay with the scientists. I will call you again when I reach the carrier.",
+    "speaker": "Orrel",
+    "text": "All crews over Juniper, cover the last launches. Kade, stay with the scientists. I will call you again when I reach the carrier.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nRook, the lighter is just outside the ring. Come up on its port side. We need to get Rowan and Mara through the bank together.",
+    "line": "Rook, the lighter is just outside the ring. Come up on its port side. We need to get Rowan and Mara through the bank together.",
+    "speaker": "Nami Kade",
+    "text": "Rook, the lighter is just outside the ring. Come up on its port side. We need to get Rowan and Mara through the bank together.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nWard has the fighters turning back over the mountains. The stars ahead of us have gone green. Keep an eye on the glass.",
+    "line": "Ward has the fighters turning back over the mountains. The stars ahead of us have gone green. Keep an eye on the glass.",
+    "speaker": "Nami Kade",
+    "text": "Ward has the fighters turning back over the mountains. The stars ahead of us have gone green. Keep an eye on the glass.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Slate Lead\nKade, there you are. Two ships from the relief watch, coming alongside. I can take your outer wing all the way to Night Ferry.",
+    "line": "Kade, there you are. Two ships from the relief watch, coming alongside. I can take your outer wing all the way to Night Ferry.",
+    "speaker": "Slate Lead",
+    "text": "Kade, there you are. Two ships from the relief watch, coming alongside. I can take your outer wing all the way to Night Ferry.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Nami Kade\nI hear two of you, Slate. How many made the crossing ahead of the lighter?",
+    "line": "I hear two of you, Slate. How many made the crossing ahead of the lighter?",
+    "speaker": "Nami Kade",
+    "text": "I hear two of you, Slate. How many made the crossing ahead of the lighter?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Slate Lead\nFour transports. Twenty-four fighters by the deck count. They left the lights on in the empty berths. Nobody had the heart to turn them off.",
+    "line": "Four transports. Twenty-four fighters by the deck count. They left the lights on in the empty berths. Nobody had the heart to turn them off.",
+    "speaker": "Slate Lead",
+    "text": "Four transports. Twenty-four fighters by the deck count. They left the lights on in the empty berths. Nobody had the heart to turn them off.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Nami Kade\nI was going to ask about a particular ship. It can wait until we are aboard.",
+    "line": "I was going to ask about a particular ship. It can wait until we are aboard.",
+    "speaker": "Nami Kade",
+    "text": "I was going to ask about a particular ship. It can wait until we are aboard.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nNight Ferry to the ridge. We are at the rally point, and I have your last transport on my scope. Withdraw in pairs. Everyone who can still hear me, come home.",
+    "line": "Night Ferry to the ridge. We are at the rally point, and I have your last transport on my scope. Withdraw in pairs. Everyone who can still hear me, come home.",
+    "speaker": "Orrel",
+    "text": "Night Ferry to the ridge. We are at the rally point, and I have your last transport on my scope. Withdraw in pairs. Everyone who can still hear me, come home.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Slate Lead\nThere are the two white lamps on the stern. I am leaving you the whole approach. It has been a long way since Foundry, Elias.",
+    "line": "There are the two white lamps on the stern. I am leaving you the whole approach. It has been a long way since Foundry, Elias.",
+    "speaker": "Slate Lead",
+    "text": "There are the two white lamps on the stern. I am leaving you the whole approach. It has been a long way since Foundry, Elias.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 1,
+      "id": "Slate Lead",
+      "slot": 3281245635,
+      "direction": "A male patrol pilot in his early thirties, light Canadian English, soft conversational baritone. Calm, alert pilot on a long watch."
+    }
+  },
+  {
+    "key": "Nami Kade\nNight Ferry has our names. Let the lighter go inside, then take the same opening. I will meet you below.",
+    "line": "Night Ferry has our names. Let the lighter go inside, then take the same opening. I will meet you below.",
+    "speaker": "Nami Kade",
+    "text": "Night Ferry has our names. Let the lighter go inside, then take the same opening. I will meet you below.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nAll the chairs in the mess are stacked against the wall. Ward must have brought the crews straight to the briefing. Come on.",
+    "line": "All the chairs in the mess are stacked against the wall. Ward must have brought the crews straight to the briefing. Come on.",
+    "speaker": "Nami Kade",
+    "text": "All the chairs in the mess are stacked against the wall. Ward must have brought the crews straight to the briefing. Come on.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nBring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
+    "line": "Bring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
+    "speaker": "Orrel",
+    "text": "Bring that last board where the people by the hatch can see it. We found a gate beyond the glass. The survey flight traced a signal through it to the machine that Senet described.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThe bomber crews have the longest wait. They can see the whole fight from their holding orbit, and they have to sit on their hands until you call.",
+    "line": "The bomber crews have the longest wait. They can see the whole fight from their holding orbit, and they have to sit on their hands until you call.",
+    "speaker": "Ellis Ward",
+    "text": "The bomber crews have the longest wait. They can see the whole fight from their holding orbit, and they have to sit on their hands until you call.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nAt Foundry I heard a bomber crew waiting for a bearing like that. I remember how quiet it got. I will make the call.",
+    "line": "At Foundry I heard a bomber crew waiting for a bearing like that. I remember how quiet it got. I will make the call.",
+    "speaker": "Elias Rook",
+    "text": "At Foundry I heard a bomber crew waiting for a bearing like that. I remember how quiet it got. I will make the call.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Rowan Quill\nThis is the survey lighter. Gear up. I can fly a steady heading, but I could use a set of eyes behind me.",
     "line": "This is the survey lighter. Gear up. I can fly a steady heading, but I could use a set of eyes behind me.",
     "speaker": "Rowan Quill",
