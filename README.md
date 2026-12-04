@@ -902,6 +902,8 @@ You take the lead from Night Ferry. Kade and Ward form on your wings for the 15.
 | --- | --- |
 | ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp?capture=6e040647e8cdf22f) | ![Kade on the Frostline approach to the listening station](https://infinite8looper.github.io/rook-meridian/previews/frostline-fence.webp?capture=d19a9f34f3065181) |
 
+Five Concord light fighters hold the exit. Strider has posted four heavy fighters around the old repair quay. Selvedge Two works the approach frequency from her cockpit. Look for the red lamps below the crane. [The picket at the jump hole](https://infinite8looper.github.io/rook-meridian/previews/badlands-picket.webp) · [The repair quay from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/badlands-repair-quay.webp)
+
 Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
 
 | The visitors’ ward | Greyfin at the gate |

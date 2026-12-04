@@ -845,6 +845,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  const archRun=p.mission?.expeditionState;
  if(p.vigilSurvey&&['rescueDeparture','rescueAmbush'].includes(archRun?.leg)&&['ward','kade'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.9);
+ if(archRun?.vigilAmbush&&e.watchSlot===0)e.health=Math.max(e.health,e.maxHealth*.9);
  if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil'))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
  if(archRun?.tidalFlight&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.8);
  if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);

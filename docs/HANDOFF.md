@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Selvedge watch and the Badlands repair quay
+
+The ten-call departure passed all 697 tests and is backed up on the expansion branch as `e8b5891`. The Tidehaven Pages run is 47285550460 on main at `525dc5c`. Verify its published capture receipt before another main release.
+
+The next leg now places five light fighters by the actual Meridian hole and four Vigil heavy fighters at the repair base. Each has the surveyed forward guns, missile stock, mines and countermeasures. The heavy fighters also have a turret and two torpedoes. Lower-door clearance follows a three-voice exchange within 3.5 km. The mine, spent ammunition and damaged mount survive a reload. Both WebGL and Canvas flew the two legs from Night Ferry to Strider’s machine shop. Each restored four saves across the two legs. The Canvas pilot with two class-four guns used four shield batteries. The model, notebook, collision checks and hangar share the excavated repair quay, lamps and working crane. Run the full suite on the final snapshot. Next, follow Strider and all four fighters out of the berth, reconstruct the second jump hole and the listening station, and continue through the prototype gate and prison. Keep the graphics, free-flight and GoF2 work in the tracker.
+
 ## December 4 · The first presidential dispatch
 
 The Tidehaven release passed all 695 tests. Both browser renderers crossed seven saved checkpoints and finished the carrier debrief with the signed plans and a 10,000-credit payment. Expansion backup `45a8cb7` was merged onto main as `525dc5c`. Pages run 47285550460 is regenerating media. Check the published receipt before sending the next build to main.

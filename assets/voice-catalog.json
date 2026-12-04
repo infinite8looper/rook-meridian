@@ -9900,6 +9900,56 @@
     }
   },
   {
+    "key": "Kade\nThat was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "line": "That was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "speaker": "Kade",
+    "text": "That was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nSelvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "line": "Selvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "speaker": "Lane control",
+    "text": "Selvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nLower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
+    "line": "Lower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
+    "speaker": "Kade",
+    "text": "Lower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ward\nEverybody’s on this side. I can see the red work lights in the rocks. The old smuggling berth, of all places.",
     "line": "Everybody’s on this side. I can see the red work lights in the rocks. The old smuggling berth, of all places.",
     "speaker": "Ward",

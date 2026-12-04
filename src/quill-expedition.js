@@ -357,6 +357,9 @@ function expeditionState(){
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
   if(leg==='rescueDeparture'&&p.vigilSurvey)m.expeditionState.vigilDeparture={calls:[],heard:[],clock:0};
+  if(leg==='rescueAmbush'&&p.vigilSurvey){
+   m.expeditionState.phase='ambush';m.expeditionState.vigilAmbush={clock:0,calls:[],heard:[]};
+  }
   if(leg==='kesselFerry'&&chartedTidehaven())m.expeditionState.tidalFlight={clock:0,calls:[],heard:[]};
   if(leg==='kesselYard'&&chartedForge())m.expeditionState.forgeSortie={strikeRevision:1,clock:0,pilots:{},calls:[],heard:[]};
   if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[]};
@@ -415,8 +418,9 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture;if(surveyed)saveFieldHelm(surveyed);
+ const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.vigilAmbush)saveBadlandsStores(s);
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
@@ -436,6 +440,7 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
+  ...(s.vigilAmbush&&e.launcherIndex!=null?{missileStock:e.missileStock,mineStock:e.mineStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
   ...((s.veilFleet||s.tidalFlight)&&e.capital?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
@@ -443,7 +448,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- if(p.mission?.expeditionState?.vigilDeparture)resumeFieldHelm(p.mission.expeditionState.vigilDeparture);
+ const vigil=p.mission?.expeditionState?.vigilDeparture||p.mission?.expeditionState?.vigilAmbush;if(vigil)resumeFieldHelm(vigil);
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -623,6 +628,7 @@ function holdExpedition(e){
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
   if(expeditionState().vigilDeparture&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
+  if(expeditionState().vigilAmbush&&e===laneRoutePort('Buffalo Base'))return holdBadlandsBerth(expeditionState(),e);
   if(e===rescueBerth()||expeditionCrossing(e)){
    if(dist(flight.pos,e.pos)>=fieldRange(e)||['kade','ward'].every(role=>{const q=expeditionShip(role);return q&&dist(q.pos,e.pos)<=e.r+900}))return false;
    flight.auto=null;flight.throttle=0;flight.cruise=false;notify('Waiting for Kade and Ward');return true;

@@ -382,6 +382,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(state?.vigilDeparture?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete state.vigilDeparture.waiting;
+ if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
  if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
  const veil=state?.veilDeparture||state?.veilFleet;if(veil?.waiting&&(kind!=='dock'||e!==kesselPortal()))delete veil.waiting;
@@ -419,6 +420,7 @@ function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
+ if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
  if(queue)delete queue.waiting;
  if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;
  if(state?.cedarEscort)delete state.cedarEscort.waiting;
@@ -514,7 +516,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
    const gantry={...e,pos:works,shipyardHub:false};
    skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
-  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.cedarRetreat){
+  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.badlandsQuay||e.cedarRetreat){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));

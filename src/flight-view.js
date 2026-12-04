@@ -92,6 +92,7 @@ function drawContact(e,r,camera,t){
  }
  if(e.cedarRetreat){visitCedarRetreat(e,r,rot);drawCedarCurtain(e,r,t);drawRetreatDamage(e,r,t);return}
  if(e.silverSpire){visitSilverSpire(e,r,rot);return}
+ if(e.badlandsQuay){visitBadlandsQuay(e,r,rot,t);return}
  if(e.amberRest){visitAmberRest(e,r,rot);return}
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}

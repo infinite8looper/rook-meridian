@@ -319,7 +319,7 @@
   };
   let roomBed=null,lastFoley='',sceneKey='',sceneKind='flight',sceneSeed=0,combatUntil=0,wasCombat=false,hall=null,samples=null;
   function scoreScene(mode,state,combat,now){
-    if(state.victory||state.elegy)combatUntil=0;else if(combat)combatUntil=now+7;
+    if(state.victory||state.elegy||state.combatCleared)combatUntil=0;else if(combat)combatUntil=now+7;
     const fighting=mode==='flight'&&!state.victory&&(combat||now<combatUntil);
     const kind=state.elegy?'elegy':state.victory?'victory':state.chase?'chase':fighting||state.shot==='battle'?'combat':state.anticipation?'anticipation':state.clearedBerth?'arrival':mode==='cinematic'||state.cinematic?'cinema':mode==='flight'&&state.homeward?'homeward':suites[state.room]?state.room:'flight';
     if(mode==='menu'&&sceneKey)return;

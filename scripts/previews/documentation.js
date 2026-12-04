@@ -25,6 +25,13 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
+  if(scene.leg==='rescueAmbush'){
+   p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';
+   spawnLocal();enterFlight();flight.pos=slateSurveyPoint(15325,50,83760);flight.throttle=0;AudioDeck.setVoice(false);
+   for(let i=0;i<90;i++)updateFlight(.05);
+   const picket=expeditionShip('watch0'),axis=V.unit(V.sub(rescueMouth('entry').pos,picket.pos));
+   look(picket,V.add(V.mul(axis,50),[16,6,0]));flight.view='cockpit';return frame;
+  }
   if(scene.leg==='rescueDeparture'){
    p.ferryCrossed=true;p.vigilSurvey=1;p.system=p.mission.system=p.mission.ferryOrigin='Texas';
    p.port=ferryName;p.campaignPorts=[{name:ferryName,system:p.system,type:'station',owner:'The Order',carrier:true}];
@@ -113,6 +120,12 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.controls==='saves'){save();pilotSavesPage();return ()=>{}}
  const body=scene.subject==='hole'?world.find(e=>e.kind==='hole'):scene.subject==='wreck'?world.find(e=>e.kind==='wreck'):laneRoutePort(scene.subject||at);
+ if(scene.repairQuay){
+  if(!body.badlandsQuay)throw Error('Missing Badlands repair quay');
+  const b=berthFrame(body);flight.pos=mountToWorld([-82,54,244],b.mouth,b.basis,1);
+  pointShip(V.unit(V.sub(mountToWorld([4,-10,12],b.mouth,b.basis,1),flight.pos)));
+  flight.vel=[0,0,0];flight.throttle=0;focusId=body.id;flight.view='cockpit';return frame;
+ }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
  if(scene.controls==='boost'){keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120)}

@@ -8092,8 +8092,32 @@ test('the Vigil flight keeps the wing, ten radio orders and a held jump request 
  assert.deepEqual(Array.from(run("r.heard")),['wake','hole','carbon','steam','cap','peak','parcel','bearing']);
  run(`flight.pos=V.add(hole.pos,[76,0,0]);maneuver('dock',hole);save();startPilot('classic');s=expeditionState();r=s.vigilDeparture;hole=rescuePortal();tick(200)`);
  assert.equal(run("r.waiting&&!transit&&s.phase==='open'&&r.heard.join(',').endsWith('bearing,lip,three')"),true);
- run(`const k=expeditionShip('kade'),w=expeditionShip('ward');hurt(k,10000,'laser',false);k.pos=V.add(hole.pos,[0,20,-60]);w.pos=V.add(hole.pos,[40,0,-85]);tick(1)`);
+ run(`const k=expeditionShip('kade'),w=expeditionShip('ward');hurt(k,10000,10000,'laser',false);k.pos=V.add(hole.pos,[0,20,-60]);w.pos=V.add(hole.pos,[40,0,-85]);tick(1)`);
  assert.equal(run("!!transit&&k.health===k.maxHealth*.9&&!r.waiting"),true);
  run("while(transit)updateFlight(.05)");
  assert.equal(run("p.system==='New York'&&expeditionLeg()==='rescueAmbush'&&dist(flight.pos,slateSurveyPoint(15325,50,83760))<.01&&expeditionShip('kade').health===810"),true);
+});
+test('the Badlands picket and repair watch keep their separate loadouts, spent stores and mine after reloading',()=>{
+ const run=game(true);run(`mountViewer=()=>{};let slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{system:'New York',port:null,chapter:10,vigilSurvey:1,hearthSurvey:1});
+ p.mission={source:'story',index:10,step:2,system:p.system,ferryOrigin:'Texas',rescueRevision:1};spawnLocal();enterFlight();
+ let s=expeditionState(),foe=expeditionShip('watch0'),guard=expeditionShip('selvedge1'),base=laneRoutePort('Buffalo Base'),hole=rescueMouth('entry');`);
+ assert.equal(run("expeditionHostiles().length===5&&expeditionShips().filter(e=>e.watchSlot!=null).length===4&&base.badlandsQuay&&dist(guard.pos,base.pos)<400"),true);
+ assert.equal(run("U.ships[foe.hullIndex].registry==='Patriot'&&npcWeaponMounts(foe).length===3&&npcWeaponMounts(foe).every(m=>U.guns[m.index].registry==='Vengeance Mk III')"),true);
+ assert.equal(run("U.ships[guard.hullIndex].registry==='Defender'&&npcWeaponMounts(guard).length===5&&guard.torpedoStock===2&&guard.mineStock===20"),true);
+ run(`let gear=[];visitNpcEquipment(guard,{mesh:k=>gear.push(k),glow(){}});s.vigilAmbush.clock=10;foe.pos=V.add(hole.pos,[20,0,70]);foe.yaw=foe.pitch=0;flight.pos=V.sub(foe.pos,[0,0,105]);
+ moveBadlandsPilot(foe,s,.05);let dropped=world.find(e=>e.badlandsMine);foe.missileStock=3;foe.cmStock=17;foe.fittingHealth={'1':0};save();startPilot('classic');
+ s=expeditionState();foe=expeditionShip('watch0');guard=expeditionShip('selvedge1');`);
+ assert.equal(run("gear.includes('selvedge-torpedo-rail')&&gear.includes('badlands-missile-rail')&&U.secondaries[foe.launcherIndex].registry==='Slingshot'"),true);
+ assert.equal(run("foe.mineStock===4&&foe.cmStock===17&&foe.missileStock===3&&npcWeaponMounts(foe).length===2&&dist(world.find(e=>e.badlandsMine).pos,dropped.pos)<.01"),true);
+ run("let floor=expeditionShip('selvedge0');hurt(floor,10000,10000,'laser',false);hurt(guard,10000,10000,'laser',false);save();startPilot('classic')");
+ assert.equal(run("!expeditionShip('selvedge1')&&expeditionShip('selvedge0').health===.9*expeditionShip('selvedge0').maxHealth&&expeditionHostiles().length===5"),true);
+});
+test('the repair quay uses an open lower tunnel and the moving crane is pickable on its rendered surface',()=>{
+ const run=game();run(`p.system='New York';spawnLocal();worldClock=0;const base=laneRoutePort('Buffalo Base'),b=berthFrame(base),parts=[];visitBadlandsQuay(base,{mesh:(...a)=>parts.push(a)},V.basis(base.yaw,base.pitch,base.roll),0);
+ const opening=berthBodyContact(base,(m,at,axes,scale)=>orientedMeshContact(m,at,axes,scale,b.exit,V.mul(b.axis,-1),dist(b.mouth,b.exit)+15));
+ let jib=parts.find(a=>a[0]==='badlands-crane'),first=jib[4][2].slice(),second;
+ const ray=mountToWorld([-34,-13.6,-10],jib[2],jib[4],1),hit=berthSurface(base,ray,jib[4][2],20);
+ visitBadlandsQuay(base,{mesh:(k,build,pos,scale,basis)=>{if(k==='badlands-crane')second=basis[2]}},V.basis(base.yaw,base.pitch,base.roll),9);`);
+ assert.equal(run("base.badlandsQuay&&hasShutters(base)&&!opening&&hit?.distance>5&&hit.distance<12&&dist(first,second)>.05&&portVistaPlan(sys(),base).structure==='asteroid'"),true);
 });
