@@ -62,7 +62,7 @@ function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system];
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
- if(!chartedOuterWrecks()&&(['Omicron Beta','Omega-11'].includes(p.system)&&p.mission||p.system==='Omega-7'&&(p.mission||p.port===sys().planet)))return;
+ if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||['Omega-7','Omega-11'].includes(p.system)&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
  if(chartedWalker())placeWalkerChart(restore,arrival);

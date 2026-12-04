@@ -10071,3 +10071,33 @@ test('radiation caution rearms at stronger fields and independently of a shield 
  assert.equal(run('lethal.band===3&&lethal.loss===10000&&lethal.label==="STELLAR HEAT"'),true);
  assert.equal(run('tone.length'),3);assert.ok(run('messages.some(s=>s.includes("Shields low"))'));
 });
+
+test('Rift-11 excavator cuts the actual rotated lava face and keeps its shift and assay story on reload',()=>{
+ const run=game(true);run(`p.system='Omega-11';p.port=null;spawnLocal();enterFlight();
+ const rig=world.find(e=>e.furnaceMiner),face=getE(rig.walkerFaceId),basis=V.basis(rig.yaw);
+ const errors=rig.cutterSeats.map((seat,i)=>{
+  const t=(40.5-rig.walkerRig*.31-i*.42)/.16,arm=walkerArms(rig,t,basis)[i];
+  const axis=V.unit(V.sub(arm.tip,arm.root)),hit=orientedMeshContact(asteroidMesh(face),face.pos,asteroidBasis(face),face.scale,arm.root,axis,200);
+  return Math.abs(dist(arm.root,arm.tip)-hit.distance);
+ });
+ flight.pos=V.add(rig.pos,[0,90,45]);updateEnvironment(2);const phase=miningClock(rig);
+ focusId=rig.id;scanTarget();const report=rig.scanReport,record=Object.values(p.notebook).find(e=>e.name===rig.name);
+ hailWalkerRig(rig);const first=radio.line;hailWalkerRig(rig);const second=radio.line;
+ const before=walkerArms(rig,phase,basis)[0].joint;
+ angerWalkerRig(rig);save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+ const next=world.find(e=>e.furnaceMiner),after=walkerArms(next,miningClock(next),basis)[0].joint;
+ `);
+ assert.ok(run('errors.length===2&&errors.every(n=>n<.01)'));
+ assert.ok(run('report.weapons.length===10&&report.activity.includes("Diamond")&&record.furnaceMiner'));
+ assert.ok(run('first===furnaceShiftRadio.diamond&&second===furnaceShiftRadio.lead&&p.walkerHails[next.name]===2&&p.walkerLeads[next.name]&&next.retaliating'));
+ assert.ok(run('dist(before,after)<1e-8&&miningClock(next)===2'));
+ assert.ok(run("Object.entries(furnaceShiftRadio).every(([k,line])=>k==='speaker'||VoiceBank.clips[VoiceBank.key(line,furnaceShiftRadio.speaker)])"));
+});
+test('the station screen protects the launch corridor and both Rift-11 planetary volumes clear the registered flying sites',()=>{
+ const run=game();run(`p.system='Omega-11';p.port='Solarius Station';spawnLocal();const port=laneRoutePort(p.port),b=berthFrame(port);
+ const inside=radiationReading(environmentAt(flight.pos)),outside=radiationReading(environmentAt(V.add(b.exit,V.mul(b.axis,700))));
+ const worlds=world.filter(e=>e.kind==='planet'),sites=world.filter(e=>!worlds.includes(e)&&['wreck','traffic','gate','hole','station'].includes(e.kind));
+ const radius=worlds.every(planet=>sites.every(e=>dist(planet.pos,e.pos)>planet.r+e.r));`);
+ assert.ok(run('inside.loss===0&&inside.label==="LAUNCH SCREEN"&&outside.loss>0'));
+ assert.ok(run('worlds.length===2&&dist(worlds[0].pos,worlds[1].pos)>worlds[0].r+worlds[1].r&&radius'));
+});

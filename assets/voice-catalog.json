@@ -3944,6 +3944,131 @@
     "scene": "saffron-shift"
   },
   {
+    "key": "Luz Arroyo\nSee the red dust coming off the port head? We keep the little black stones. My mother wore one on a bit of copper wire.",
+    "line": "See the red dust coming off the port head? We keep the little black stones. My mother wore one on a bit of copper wire.",
+    "speaker": "Luz Arroyo",
+    "text": "See the red dust coming off the port head? We keep the little black stones. My mother wore one on a bit of copper wire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Luz Arroyo",
+      "slot": 3700561139,
+      "direction": "A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor."
+    },
+    "scene": "furnace-shift"
+  },
+  {
+    "key": "Luz Arroyo\nI signed the slip for the One Carat. One stone in a box built for twenty. Look east of here, just above the plane.",
+    "line": "I signed the slip for the One Carat. One stone in a box built for twenty. Look east of here, just above the plane.",
+    "speaker": "Luz Arroyo",
+    "text": "I signed the slip for the One Carat. One stone in a box built for twenty. Look east of here, just above the plane.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Luz Arroyo",
+      "slot": 3700561139,
+      "direction": "A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor."
+    },
+    "scene": "furnace-shift"
+  },
+  {
+    "key": "Luz Arroyo\nEase off that trigger. My sister is changing the filters under the bridge.",
+    "line": "Ease off that trigger. My sister is changing the filters under the bridge.",
+    "speaker": "Luz Arroyo",
+    "text": "Ease off that trigger. My sister is changing the filters under the bridge.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Luz Arroyo",
+      "slot": 3700561139,
+      "direction": "A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor."
+    },
+    "scene": "furnace-shift"
+  },
+  {
+    "key": "Luz Arroyo\nYou put a round through the dust line. Stay clear while I get her inside.",
+    "line": "You put a round through the dust line. Stay clear while I get her inside.",
+    "speaker": "Luz Arroyo",
+    "text": "You put a round through the dust line. Stay clear while I get her inside.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Luz Arroyo",
+      "slot": 3700561139,
+      "direction": "A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor."
+    },
+    "scene": "furnace-shift"
+  },
+  {
+    "key": "Ship computer\nRadiation detected.",
+    "line": "Radiation detected.",
+    "speaker": "Ship computer",
+    "text": "Radiation detected.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "dosimeter"
+  },
+  {
+    "key": "Ship computer\nHigh radiation. Find cover.",
+    "line": "High radiation. Find cover.",
+    "speaker": "Ship computer",
+    "text": "High radiation. Find cover.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "dosimeter"
+  },
+  {
+    "key": "Ship computer\nStellar heat. Turn back.",
+    "line": "Stellar heat. Turn back.",
+    "speaker": "Ship computer",
+    "text": "Stellar heat. Turn back.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    },
+    "scene": "dosimeter"
+  },
+  {
     "key": "Sal Paredes\nMy sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
     "line": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
     "speaker": "Sal Paredes",

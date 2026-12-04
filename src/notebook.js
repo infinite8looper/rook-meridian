@@ -57,7 +57,7 @@ function observeContact(e,source,system=p.system){
  }
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
- if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
+ if(isWalkerRig(e))return recordObservation('installation',[system,e.name],e.name,source,{walkerRig:e.walkerRig,furnaceMiner:e.furnaceMiner,walkerPlatform:e.walkerPlatform,walkerMineral:e.walkerMineral,cutterSeats:e.cutterSeats},system);
  if(e.walkerBuilding)return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart,walkerBuilding:true},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true},system);
@@ -126,6 +126,7 @@ function notebookNote(e){
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
  if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
+ if(e.furnaceMiner)return 'The black stones go up the inside pipe. Everything red comes out of the filters. There is a length of copper wire tied to the bridge rail, pulled into a loop the size of a finger.';
  if(e.walkerPlatform)return 'Seven lifts around the rim. They have painted the clear standing area on each one a different colour. The windows face the lifts.';
  if(e.walkerRig!=null)return e.cutterSeats?'The '+e.walkerMineral.toLowerCase()+' goes dull just before a cutter bites. The other arm takes the load. I could see a shift change through the bridge windows.':'With the heads folded the arms look almost too long for the hull. The crew crosses between pressure drums on a narrow yellow rail.';
  if(e.walkerBuilding)return e.veilPart==='lab'?'Sample canisters go into the office in pairs. The second carries a blank label until the chemist weighs it.':'The transfer pipes wear a pale collar where the repair crew has scraped off the ore dust.';

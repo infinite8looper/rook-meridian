@@ -50,12 +50,25 @@ function placeFurnaceChart(){
   port.pos=furnacePoint([x,0,z]);port.yaw=yaw*Math.PI/180;
   const known=p.localDiscoveries?.[locationKey(port)];if(known)known.position=port.pos.slice();
  }
+ placeFurnaceMiner();
  for(const [key,position] of Object.entries(p.furnaceDiamonds||{}))spawnFurnaceDiamond(key,position);
  const home=laneRoutePort('Schutz');
  home.pos=furnacePoint([-14162,0,-15620]);home.r=home.scale=1000;home.texture='volcanic';
  const known=p.localDiscoveries?.[locationKey(home)];if(known)known.position=home.pos.slice();
- // The uninhabited world's limb skirts its flight-chart fix. The planet extends below traffic.
- add('planet','Tallow Crown',furnacePoint([-5634,-43400,24624]),{r:38000,scale:38000,texture:'desert',uninhabited:true,polarBasis:V.basis(0,-.31,.19)});
+ // The uninhabited world's limb skirts its flight-chart fix. The planet extends above traffic, opposite the inhabited world's southern hemisphere.
+ add('planet','Tallow Crown',furnacePoint([-5634,43400,24624]),{r:38000,scale:38000,texture:'desert',uninhabited:true,polarBasis:V.basis(0,-.31,.19)});
+}
+
+function placeFurnaceMiner(){
+ const rad=Math.PI/180,name='Wire Saint';
+ const face=add('rock','Wire Saint lava face',furnacePoint([-12115,-40,16539]),{
+  walkerOutcrop:true,walkerFace:'furnace',walkerGeology:'lava',geologySeed:'Wire Saint face',ore:0,hp:Infinity,
+  r:30,scale:30,model:18,yaw:-77*rad,shelfPitch:172*rad,roll:143*rad,spin:0});
+ const rig=add('traffic',name,furnacePoint([-12266,0,16532]),{
+  furnaceMiner:true,walkerRig:104,walkerFaceId:face.id,walkerMineral:'Diamond',vesselClass:'Excavator',
+  faction:'Daumann Heavy Construction',structure:true,yardBattery:true,model:0,scale:1,r:180,yaw:-Math.PI/2,
+  health:10000,maxHealth:10000,shield:0,gunIndex:reliefGunIndex(true),retaliating:!!p.walkerAggression?.[name]});
+ rig.cutterSeats=walkerCutSeats(rig,face);
 }
 
 const furnaceRockCut=(x,z,yaw,length)=>({pos:furnacePoint([x,0,z]),basis:V.basis(yaw*Math.PI/180),half:[200,200,length/2]});
@@ -92,6 +105,13 @@ function placeFurnaceFields(){
   hazardZones.push({name:site.field,kind:'asteroid field',pos:site.pos,r:site.r,cos:site.cos,sin:site.sin,axes:site.axes,surveyField:site,site});
   if(!site.lava)hazardZones.push({name:site.field,kind:'radiation',pos:site.pos,r:site.r,cos:site.cos,sin:site.sin,axes:site.axes,dose:.06,furnaceDose:true});
  }
+ // A launch stays inside the station's screened approach until it clears the guide lights.
+ const port=laneRoutePort('Solarius Station');
+ if(port){
+  const berth=berthFrame(port),screen={start:berth.inside,end:V.add(berth.exit,V.mul(berth.axis,320)),r:54};
+  for(const z of hazardZones)if(z.furnaceDose)z.launchScreen=screen;
+ }
+
 }
 function updateFurnaceDrift(dt){
  const site=furnaceFields.find(s=>zoneDepth(s,flight.pos)>0&&!furnaceClearing(s,flight.pos,0));

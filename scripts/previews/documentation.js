@@ -158,6 +158,12 @@ function documentationPreview(scene,pointShip){
  if(scene.walkerRig!=null||scene.walkerPlatform){
   p.port=null;spawnLocal();enterFlight();
   const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);
+  if(rig.furnaceMiner){
+   const b=V.basis(rig.yaw),offset=mountToWorld([-230,-12,-165],[0,0,0],b,1),aim=mountToWorld([0,-47,-78],[0,0,0],b,1);
+   look(rig,offset,aim);flight.view='cockpit';updateEnvironment(2.8);scanTarget();
+   if(rig.scanReport?.weapons.length!==10)throw Error('Missing excavator turrets');
+   return frame;
+  }
   look(rig,scene.walkerPlatform?[83,58,-108]:[192,-83,-118],scene.walkerPlatform?[0,-20,0]:[0,-44,-70]);
   flight.view='cockpit';flight.speed=0;updateEnvironment(2.8);scanTarget();
   if(!rig.scanReport?.activity)throw Error('Missing mining work order');

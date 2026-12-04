@@ -26,6 +26,7 @@ export const documentationScenes={
  'saffron-ore-transfer':flight({system:'Omega-7',claimTransfer:true}),
  'assay-bond-vault':flight({system:'Omega-7',corporateFreight:'vault'}),
  'five-bells-correspondence':flight({system:'Omega-7',freightCorrespondence:true}),
+ 'rift-11-wire-saint':flight({system:'Omega-11',port:'Solarius Station',walkerRig:104}),
  'rift-11-diamond-rim':flight({system:'Omega-11',port:'Solarius Station',furnaceWreck:'Glass Dividend'}),
  'rift-11-assay-record':flight({system:'Omega-11',port:'Solarius Station',furnaceWreck:'One Carat',assayRecord:true}),
  'furnace-train-gate':flight({system:'Omega-7',corporateFreight:'gate'}),

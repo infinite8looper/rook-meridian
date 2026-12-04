@@ -1137,6 +1137,10 @@ Rift-11’s orange giant illuminates ten derelicts around the inner diamond belt
 
 Four fields of planetary fragments surround the shipping corridors. Further in, loose clinkers drift among the lava rocks. Scan a moving nodule, break a diamond-bearing one with a gun and tractor the crystal. A crystal left in space stays at its release position across saves. Watch your hull on the inner rim. The sheltered side of the mining station gives the crew a place to recover.
 
+The *Wire Saint* works a separate lava face with two rotary cutters. Hail the crew twice to hear where Luz sent the assay shipment. The pilot’s dosimeter reports actual hull loss per minute, including shield protection. The caution lens acknowledges the light. Exposure can rise again while the ship is still in the same field.
+
+![The Wire Saint working its lava face in Rift-11, seen through the flight instruments](https://infinite8looper.github.io/rook-meridian/previews/rift-11-wire-saint.webp)
+
 ### Riding with the Saffron patrols
 
 Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.
