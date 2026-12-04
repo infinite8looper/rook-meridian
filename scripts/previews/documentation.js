@@ -150,6 +150,17 @@ function documentationPreview(scene,pointShip){
    flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
    flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='cellRaid'&&scene.phase==='core'){
+   // Load a pilot at the inner-airlock save, then fly the actual collection bearing.
+   p.mission.lairChart=1;p.mission.ferryClear=true;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   p.mission.expeditionState={leg:'cellRaid',phase:'passage',age:0,ships:{},lost:['feed0','feed1','feed2'],heard:[],timeLeft:380,
+    plasmaWatch:{inside:true,clock:220,enteredAt:217,foldAt:45,contactAt:110,revealAt:120,shieldsDown:199,heard:Object.keys(plasmaCallSeconds),calls:[]}};
+   p.loc={pos:[20,31,1286],yaw:Math.PI,pitch:0,roll:0};spawnLocal(true);enterFlight();AudioDeck.setVoice(false);
+   maneuver('goto',lairObjective());
+   for(let i=0;i<2300&&lairState().phase!=='core';i++)updateFlight(.05);
+   const cell=lairObjective();if(!cell?.lairCell||!inLairCore())throw Error('The cell cradle did not release the core');
+   look(cell,[18,13,104]);flight.speed=0;flight.auto=null;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
   if(scene.leg==='cellRaid'&&scene.phase==='feeds'){
    p.mission.lairChart=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
    stationFerry(p.system);spawnLocal();enterFlight();AudioDeck.setVoice(false);

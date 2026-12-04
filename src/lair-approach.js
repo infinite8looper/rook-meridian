@@ -28,6 +28,11 @@ function movePlasmaEscort(e,s,dt){
 }
 const plasmaCallSeconds={coast:10.64,weight:3.12,ferry:7.92,dropFix:7.68,flank:6.32,dropKade:4.08,
  dropEcho:9.68,shadow:5.68,pulse:6.64,awake:7.84,dropTop:9.28};
+const plasmaRadioSeconds={...plasmaCallSeconds,
+ wardHull70:4.8,wardHull40:4.88,wardHull10:5.52,coreCount:8.56,
+ keelLoad:5.04,keelLeave:5.44,holeSignal:6.24,kadeHull70:4.72,
+ kadeHull40:4.48,kadeHull10:4.32,coreSignal:4.24,coreLight:5.76,
+ keelRead:3.04,keelGuard:3.44,holeRequest:6.24,holeAnswer:3.28};
 function updatePlasmaApproach(s,dt){
  const r=s.plasmaWatch;r.clock+=dt;
  if(r.clock>=5)queueFlightOrders(r,'coast','weight','ferry','dropFix');
@@ -50,7 +55,7 @@ function updatePlasmaApproach(s,dt){
   if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&gap<=3000){r.revealAt=r.clock;save()}
   if(r.revealAt!=null&&r.heard.includes('dropTop'))cellPhase('feeds');
  }
- playFlightOrders(r,lairTalk,plasmaCallSeconds);
+ playFlightOrders(r,lairTalk,plasmaRadioSeconds);
 }
 function carrierDropCameraActive(){
  const s=p?.mission?.expeditionState,r=s?.plasmaWatch;

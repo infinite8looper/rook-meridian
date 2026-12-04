@@ -9067,6 +9067,277 @@
     }
   },
   {
+    "key": "Kade\nI took one across the canopy. I can see through the cracks. Keep going.",
+    "line": "I took one across the canopy. I can see through the cracks. Keep going.",
+    "speaker": "Kade",
+    "text": "I took one across the canopy. I can see through the cracks. Keep going.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nWard, there’s daylight through my port tank. Take the fighter on that side, please.",
+    "line": "Ward, there’s daylight through my port tank. Take the fighter on that side, please.",
+    "speaker": "Kade",
+    "text": "Ward, there’s daylight through my port tank. Take the fighter on that side, please.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nElias, if my suit beacon comes on, bring the cell home first. That’s an order.",
+    "line": "Elias, if my suit beacon comes on, bring the cell home first. That’s an order.",
+    "speaker": "Kade",
+    "text": "Elias, if my suit beacon comes on, bring the cell home first. That’s an order.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThere goes the paint I paid a week’s wages for. Hull’s holding.",
+    "line": "There goes the paint I paid a week’s wages for. Hull’s holding.",
+    "speaker": "Ward",
+    "text": "There goes the paint I paid a week’s wages for. Hull’s holding.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nNami, I’ve lost my starboard pedals. Call the break a little early for me.",
+    "line": "Nami, I’ve lost my starboard pedals. Call the break a little early for me.",
+    "speaker": "Ward",
+    "text": "Nami, I’ve lost my starboard pedals. Call the break a little early for me.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nMy pressure gauge is on the stop. Keep talking, Elias. I can still hear your set.",
+    "line": "My pressure gauge is on the stop. Keep talking, Elias. I can still hear your set.",
+    "speaker": "Ward",
+    "text": "My pressure gauge is on the stop. Keep talking, Elias. I can still hear your set.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nRook, the rock’s between us now. Key your transmitter twice if you can hear me.",
+    "line": "Rook, the rock’s between us now. Key your transmitter twice if you can hear me.",
+    "speaker": "Kade",
+    "text": "Rook, the rock’s between us now. Key your transmitter twice if you can hear me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nTwo clicks. I’ve got him. Nami, carry on talking. He used to find our landing strip just by following the voice.",
+    "line": "Two clicks. I’ve got him. Nami, carry on talking. He used to find our landing strip just by following the voice.",
+    "speaker": "Ward",
+    "text": "Two clicks. I’ve got him. Nami, carry on talking. He used to find our landing strip just by following the voice.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nElias, the light ahead should go green when the collar’s close. Bring the cradle underneath it. We’ll meet you at the other end.",
+    "line": "Elias, the light ahead should go green when the collar’s close. Bring the cradle underneath it. We’ll meet you at the other end.",
+    "speaker": "Kade",
+    "text": "Elias, the light ahead should go green when the collar’s close. Bring the cradle underneath it. We’ll meet you at the other end.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere he is, underneath us. Ellis, do you see a cell on his belly?",
+    "line": "There he is, underneath us. Ellis, do you see a cell on his belly?",
+    "speaker": "Kade",
+    "text": "There he is, underneath us. Ellis, do you see a cell on his belly?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nSeated on both jaws. His landing lights are shining straight through it.",
+    "line": "Seated on both jaws. His landing lights are shining straight through it.",
+    "speaker": "Ward",
+    "text": "Seated on both jaws. His landing lights are shining straight through it.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThen give him room to turn. I have a whole new flight climbing up the keel.",
+    "line": "Then give him room to turn. I have a whole new flight climbing up the keel.",
+    "speaker": "Kade",
+    "text": "Then give him room to turn. I have a whole new flight climbing up the keel.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThat’s our gap. Come round on my left and open your cruise drive.",
+    "line": "That’s our gap. Come round on my left and open your cruise drive.",
+    "speaker": "Ward",
+    "text": "That’s our gap. Come round on my left and open your cruise drive.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nNight Ferry, recovery flight returning. We have a live cell and company. Is your end of the passage clear?",
+    "line": "Night Ferry, recovery flight returning. We have a live cell and company. Is your end of the passage clear?",
+    "speaker": "Kade",
+    "text": "Night Ferry, recovery flight returning. We have a live cell and company. Is your end of the passage clear?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nI can hear the cell on your signal. I’m holding the mouth open. I can’t keep the fighters from following.",
+    "line": "I can hear the cell on your signal. I’m holding the mouth open. I can’t keep the fighters from following.",
+    "speaker": "Orrel",
+    "text": "I can hear the cell on your signal. I’m holding the mouth open. I can’t keep the fighters from following.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nLet them follow us, then. My people are coming through together.",
+    "line": "Let them follow us, then. My people are coming through together.",
+    "speaker": "Kade",
+    "text": "Let them follow us, then. My people are coming through together.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Mara Senet\nIf you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
     "line": "If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.",
     "speaker": "Mara Senet",

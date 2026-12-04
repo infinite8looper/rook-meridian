@@ -41,6 +41,22 @@ const lairTalk={
  one:['Kade','One live feed. The shield is still across the vent.'],
  vent:['Ward','The roof is clear. The bright rim at the northern end is hollow. Fly down inside it. Nami and I will keep their fighters up here.'],
  ribs:['Rook','The ribs are lit on the inside. There’s a regular beat to it. I thought I was hearing it on the radio until I turned the set down.'],
+ kadeHull70:['Kade','I took one across the canopy. I can see through the cracks. Keep going.'],
+ kadeHull40:['Kade','Ward, there’s daylight through my port tank. Take the fighter on that side, please.'],
+ kadeHull10:['Kade','Elias, if my suit beacon comes on, bring the cell home first. That’s an order.'],
+ wardHull70:['Ward','There goes the paint I paid a week’s wages for. Hull’s holding.'],
+ wardHull40:['Ward','Nami, I’ve lost my starboard pedals. Call the break a little early for me.'],
+ wardHull10:['Ward','My pressure gauge is on the stop. Keep talking, Elias. I can still hear your set.'],
+ coreSignal:['Kade','Rook, the rock’s between us now. Key your transmitter twice if you can hear me.'],
+ coreCount:['Ward','Two clicks. I’ve got him. Nami, carry on talking. He used to find our landing strip just by following the voice.'],
+ coreLight:['Kade','Elias, the light ahead should go green when the collar’s close. Bring the cradle underneath it. We’ll meet you at the other end.'],
+ keelRead:['Kade','There he is, underneath us. Ellis, do you see a cell on his belly?'],
+ keelLoad:['Ward','Seated on both jaws. His landing lights are shining straight through it.'],
+ keelGuard:['Kade','Then give him room to turn. I have a whole new flight climbing up the keel.'],
+ keelLeave:['Ward','That’s our gap. Come round on my left and open your cruise drive.'],
+ holeRequest:['Kade','Night Ferry, recovery flight returning. We have a live cell and company. Is your end of the passage clear?'],
+ holeSignal:['Orrel','I can hear the cell on your signal. I’m holding the mouth open. I can’t keep the fighters from following.'],
+ holeAnswer:['Kade','Let them follow us, then. My people are coming through together.'],
  coil:['Mara Senet','If you can hear me, there should be a collar around the source. Take the cell in the tractor. The structure itself is several million tons of bad company.'],
  cradle:['Rook','It’s in the cradle. That sound hasn’t stopped. I can hear it behind my head now.'],
  breakaway:['Kade','Straight back out of the vent. Get to the hole. The more we shoot down the more they send after us.'],
@@ -155,6 +171,7 @@ function setupLairSector(){
  if(p.slot!=='classic')return;
  if(!p.mission&&p.chapter===11&&p.system===lairCarrierSystem()&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
  if(inLairPocket()){
+  if(inLairCore()){setupLairCore();return}
   world=[];hazardZones=[p.mission.lairChart?{name:'Silent plasma bank',kind:'nebula',pos:plasmaPoint(-941,0,-1476),
    r:50000,color:'#1e3728',visibility:3000,cloudScatter:true,
    pockets:[{pos:plasmaPoint(-1441,0,-1406),r:7000,edge:.1,visibility:7000}]}:
@@ -190,6 +207,7 @@ function lairFeedPosition(i){
 }
 function buildLairFlight(){
  const s=lairState(),raid=s.leg==='cellRaid',phase=s.phase,home=s.checkpoint||(raid?cellDrop():cellExit);
+ if(inLairCore())return buildLairCore(s);
  if(s.plasmaWatch)buildPlasmaEscorts();else{
   rescueActor('kade','Nami Kade',6,V.add(home,[95,40,150]),900);
   rescueActor('ward','Ellis Ward',5,V.add(home,[-95,30,110]),830);
@@ -227,6 +245,12 @@ function lairObjective(){
   if(feed){s.feedTarget=feed.expeditionRole;return feed}
   return expeditionShip('kade');
  }
+ if(inLairCore()){
+  if(phase==='core')return world.find(e=>e.lairCell&&!e.dead);
+  if(phase==='coreExit')return expeditionMark('Lower airlock',coreOutlet);
+  return expeditionMark('Power cell chamber',coreBearing);
+ }
+ if(phase==='keel')return expeditionShip('kade');
  if(phase==='climb')return expeditionMark('Climb clear of the rim',s.climb);
  if(phase==='lip')return lairMark('Northern vent · approach light',[0,382,-12]);
  if(phase==='throat')return lairMark('Northern vent · inner lip',[0,127,10]);
@@ -237,6 +261,8 @@ function lairObjective(){
 }
 function lairOrders(){
  const s=lairState(),text={approach:'Fly to the survey bearing in the cloud.',feeds:'Destroy the three shield generators.',climb:'Climb clear of the outer rim.',lip:'Fly over the open northern vent.',throat:'Descend through the vent.',core:'Tractor the cell from its collar.',rise:'Climb back through the throat.',clear:'Clear the lip before turning for the hole.',open:'Reach the folding passage.',jam:'Stay with the flight. The carrier channel is jammed.',fight:'Hold off the Choir pursuit.',relief:'Clear the pursuit with von Kessel’s flight.',berth:'Land at Juniper Beacon with the cell.'};
+ text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
+ text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
  const left=Math.max(0,Math.ceil(s.timeLeft)),time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse · ':'';
  return [text[s.phase]||step().text,time+(lairObjective()?.name||'')];
 }
@@ -244,8 +270,9 @@ function recoverLairCell(e){
  const s=lairState();if(s.phase!=='core'||e.dead||p.mission.cellTaken)return;
  const q=V.sub(flight.pos,lairCenter);
  const offset=V.sub(e.pos,flight.pos),range=V.len(offset);
- if(Math.hypot(q[0],q[2])>135||range>fieldRange(e)||range>.01&&lairSurface(flight.pos,V.unit(offset),range)){notify('Enter the chamber and approach the cell');return}
- tractorEffect(e);e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');cellPhase('rise','cradle','breakaway');
+ const inside=inLairCore(),surface=inside?coreSurface:lairSurface;
+ if(!inside&&Math.hypot(q[0],q[2])>135||range>fieldRange(e)||range>.01&&surface(flight.pos,V.unit(offset),range)){notify('Enter the chamber and approach the cell');return}
+ tractorEffect(e);e.dead=true;p.mission.cellTaken=true;p.cellCustody='Rook';log('Choir power cell secured in the external tractor cradle.');if(inside){cellPhase('coreExit','cradle');maneuver('goto',lairObjective());save()}else cellPhase('rise','cradle','breakaway');
 }
 function restartLairRaid(){
  const m=p.mission;flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];flight.auto=null;flight.cruise=false;flight.charge=0;bolts=[];transit=null;
@@ -253,7 +280,8 @@ function restartLairRaid(){
  stationFerry('Omicron Beta');setupLairSector();buildLairFlight();selectExpedition();say(lairTalk.failed[1],lairTalk.failed[0],2);notify('Aperture lost · flight-line checkpoint restored');save();
 }
 function updateLairFlight(dt){
- const s=lairState(),phase=s.phase;s.age+=dt;speakExpedition();
+ const s=lairState(),phase=s.phase;s.age+=dt;
+ if(!inLairCore()||!s.plasmaWatch.calls.length)speakExpedition();
  const near=(e,d)=>e&&dist(flight.pos,e.pos)<d;
  if(s.leg==='cellHome'){
   if(phase==='start'&&s.age>2)cellPhase('jam','crossing','jam');
@@ -264,10 +292,18 @@ function updateLairFlight(dt){
  }
  if(s.plasmaWatch)updatePlasmaApproach(s,dt);
  else if(phase==='start'){if(near(expeditionShip('kade'),900))cellPhase('approach','coast','weight','ferry','flank');return}
- const prev=s.timeLeft;s.timeLeft-=dt;
+ const prev=s.timeLeft;if(!s.plasmaWatch?.apertureHeld)s.timeLeft-=dt;
  for(let i=9;i>0;i--)if(prev>60*i&&s.timeLeft<=60*i)queueExpedition('minute'+i);
  if(s.plasmaWatch&&prev>30&&s.timeLeft<=30)queueExpedition('halfMinute');
  if(s.timeLeft<=0){restartLairRaid();return}
+ if(s.plasmaWatch?.lock){updateCoreLock(s,dt);return}
+ if(s.plasmaWatch?.exitAt!=null){updateCoreReturn(s);return}
+ if(inLairCore()){
+  if(s.plasmaWatch.clock-s.plasmaWatch.enteredAt>=2)queueFlightOrders(s.plasmaWatch,'coreSignal','coreCount','coreLight');
+  if(phase==='passage'&&dist(flight.pos,coreBearing)<=700)cellPhase('core','coil');
+  if(phase==='coreExit'&&dist(flight.pos,coreOutlet)<155)beginCoreLock(s,true);
+  return;
+ }
  const carrier=world.find(q=>q.cellCarrier&&!q.dead);
  if(carrier&&!s.plasmaWatch){
   const cleared=steerPatrol(carrier,cellHole,53,dt);s.carrierPos=carrier.pos.slice();
@@ -288,7 +324,8 @@ function updateLairFlight(dt){
   }
  }
  if(phase==='climb'&&near(lairObjective(),120))cellPhase('lip');
- if(phase==='lip'&&near(lairObjective(),75)&&!lairSealActive())cellPhase('throat','ribs');
+ if(phase==='lip'&&s.plasmaWatch&&!lairSealActive()&&dist(flight.pos,plasmaPoint(-1368,124,-1249))<=500&&flight.pos[1]>lairCenter[1]+200)beginCoreLock(s,false);
+ else if(phase==='lip'&&!s.plasmaWatch&&near(lairObjective(),75)&&!lairSealActive())cellPhase('throat','ribs');
  if(phase==='throat'&&near(lairObjective(),55))cellPhase('core','coil');
  if(phase==='rise'&&near(lairObjective(),55))cellPhase('clear');
  if(phase==='clear'&&near(lairObjective(),74))cellPhase('open','out');
@@ -308,6 +345,7 @@ function moveLairShip(e,dt){
  const s=lairState(),phase=s.phase,role=e.expeditionRole;
  if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery))return movePlasmaDefense(e,s,dt);
  if(s.plasmaWatch&&['kade','ward'].includes(role)&&['start','approach'].includes(phase))return movePlasmaEscort(e,s,dt);
+ if(s.plasmaWatch?.exitAt!=null&&phase==='open'&&['ward','kade'].includes(role)){followWingSlot(e,dt,[role==='ward'?-20:20,0,-40]);return true}
  if(e.lairFeed)return true;
  if(e.cellGunboat||e.rescueCapital){
   const victim=lairVictim(e)||flight;
@@ -366,6 +404,7 @@ function lairFeedDetour(target,pos,axis,distance){
  const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
 }
 function sweepLairHull(from,to){
+ if(inLairCore()){sweepShipAgainst(from,to,coreSurface);return}
  if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
  sweepShipAgainst(from,to,lairSurface);
 }

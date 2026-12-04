@@ -39,7 +39,7 @@ function showHome(){mode='home';page='home';stack.length=0;flight&&(flight.auto=
 function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
 function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='menu'?page:mode}
 function openPage(key,push=true){if(push)stack.push(descriptor());if(mode==='flight'){save();if(radio?.orderBook&&radio.orderVoiced&&AudioDeck.isSpeaking())radio=null}resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
- if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='log')logPage();else if(key==='about'||key==='references')referencePage()}
+ if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='about'||key==='references')referencePage()}
 function back(){if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Elias Rook survives Freeport 7 and takes a job on Manhattan. Follow Ward’s convoy to Pittsburgh, race Hollis in Dublin, and carry the artifact into the Dyson sphere.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
  shell('Pilot records','Campaigns','<div class="cards">'+parts.map(([id,name,brief])=>{let slot=readStore(slotKey(id),null);return '<article class="card"><div class="eyebrow">'+(id==='classic'?'Elias Rook':'Kojo Vale')+'</div><h2>'+esc(name)+'</h2><p>'+esc(brief)+'</p><p class="small">'+(slot?'Pilot saved · '+esc(slot.system)+' · '+num(slot.credits)+' cr':'13 chapters · separate pilot save')+'</p>'+button(slot?'Continue campaign':'Begin campaign','slot:'+id,'act '+(id==='classic'?'primary':''))+'</article>'}).join('')+'</div>',button('About Rook Meridian','about','smallBtn'))}
@@ -212,10 +212,40 @@ function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||p.credits<
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
 function barBody(){const owner=sys().ports?.find(o=>o.name===p.port)?.owner||localProfile.faction;let rumor=barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
  const rep=p.rep[sys().house]||0;return '<article class="leftcard"><span class="eyebrow">Station bar / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>“'+esc(rumor)+'”</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+button('Buy a round · 90 cr','round','act','',p.credits<90)+'</div><p class="small">Standing with '+esc(sys().house)+' · '+(rep>0?'+':'')+num(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
-function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?aff.map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · '):'Neutral in all recorded jurisdictions.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+ashbyLogEntry()+clippingArchive()+folioLog()+kesselLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+let recorderOffset=0,recorderLines;
+function recordTransmission(line,speaker){
+ if(!p)return;
+ const file=VoiceBank.clips[VoiceBank.key(line,speaker)];if(!file)return;
+ const id=file.split('/').pop().replace(/\.mp3$/,'');
+ const entries=p.transmissions??=[];
+ if(!entries.some(entry=>entry[0]===id))entries.push([id,p.system]);
+}
+function recorderEntry(index){
+ const entry=p.transmissions?.[index];if(!Array.isArray(entry))return null;
+ if(!recorderLines){
+  recorderLines=new Map();
+  for(const [key,file] of Object.entries(VoiceBank.clips)){
+   const split=key.indexOf('\n');if(split<0)continue;
+   recorderLines.set(file.split('/').pop().replace(/\.mp3$/,''),[key.slice(0,split),key.slice(split+1)]);
+  }
+ }
+ return recorderLines.get(entry[0]);
+}
+function recorderPage(){
+ const entries=p.transmissions||[],limit=12;
+ recorderOffset=clamp(recorderOffset,0,Math.max(0,entries.length-1));
+ let rows='';
+ for(let i=entries.length-1-recorderOffset;i>=Math.max(0,entries.length-recorderOffset-limit);i--){
+  const clip=recorderEntry(i);if(!clip)continue;
+  rows+='<article class="card"><span class="eyebrow">'+esc(DisplayNames.text(entries[i][1]))+'</span><h3>'+esc(clip[0])+'</h3><p>'+esc(DisplayNames.text(clip[1]))+'</p>'+button('Play recording','playcomm:'+i,'act')+'</article>';
+ }
+ const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
+ shell('Pilot log','Radio recordings','<div class="cards">'+rows+'</div>',foot);
+}
+function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?aff.map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · '):'Neutral in all recorded jurisdictions.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+ashbyLogEntry()+clippingArchive()+folioLog()+kesselLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(p.mission?.expeditionState?.frostlineCheckpoint){
+function deathPage(){if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.frostlineCheckpoint){
  page='loss';shell('Frostline flight recorder','Ship lost on the approach to the restricted gate',button('Retry from the cruiser rendezvous','respawn','act primary'));return
  }if(p.mission?.expeditionState?.tidalCheckpoint){
  page='loss';shell('Tidehaven flight recorder',p.mission.expeditionState.tidalFlight.failed?'Lost contact with Otto outside the passage':'Lost at the Tidehaven crossing',button('Retry the crossing','respawn','act primary'));return
@@ -276,6 +306,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='yardVisit'&&k==='next'){advanceYardVisit();return}
  if(a==='tilthelm'){toggleMotionHelm();return}
  if(a==='tiltcenter'){centerMotionHelm();notify('Hold the phone at your neutral flight angle');return}
+ if(page==='recorder'){
+  if(a==='commnew'||a==='commold'){recorderOffset+=a==='commnew'?-12:12;recorderPage();return}
+  if(a==='playcomm'){const line=recorderEntry(Number(k));if(line)AudioDeck.speak(line[1],line[0]);return}
+ }
  if(page==='notebook'){
   if(a==='hollispin'){markHollisFix(Number(k));return}
   if(a==='bookgroup'){notebookGroup=k;notebookPage();return}
@@ -328,7 +362,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}
  if(a==='tractortarget'){collect(true);return}
  if(a==='skipapproach'){finishApproach();return}if(a.startsWith('hud')&&pilotControls.some(([id])=>id===a.slice(3))){pilotCommand(a.slice(3));return}
- if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','notebook','pause','references','about'].includes(a)){openPage(a);return}
+ if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
  if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
  if(a==='retryslatedock'){retrySlateApproach();return}

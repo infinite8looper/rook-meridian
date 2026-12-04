@@ -126,6 +126,7 @@ function drawContact(e,r,camera,t){
   return;
  }
  if(e.spherePart){drawSpherePart(e,r,t);return}
+ if(e.coreChamber){drawLairCore(r,t);return}
  if(e.kind==='lairHull'){
   const chart=!!p.mission?.lairChart;
   r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
@@ -389,7 +390,7 @@ function renderFlightFrame(dt){
 function overlayFlight(){
  const [w,h]=resizeOverlay(flight.view==='cockpit'),cx=w/2,cy=h/2,canopy=flight.view==='cockpit',aft=canopy&&lookingBack();
  if(!w||!h)return;
- screenEffects(w,h);portalVFX(w,h);
+ screenEffects(w,h);portalVFX(w,h);drawCoreLock(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null,visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen;
  drawFlightInstruments(w,h,g);g.save();g.globalAlpha=1-(jumpPresentation()?.opacity||0);

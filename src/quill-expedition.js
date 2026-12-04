@@ -589,6 +589,11 @@ function protectExpeditionHull(){
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
+ const watch=p.mission?.expeditionState?.plasmaWatch;
+ if(watch?.exitAt!=null&&watch.calls.length){
+  fileShellCalls(watch,key=>!['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key));
+  queueExpedition(...watch.calls.filter(key=>['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key)&&radio?.flightOrder!==key));
+ }
  if(p.mission?.expeditionState?.vigilArray?.gateWatch)rememberPrisonWing(p.mission.expeditionState);
  if(p.mission?.expeditionState?.prisonEscape){
   const s=p.mission.expeditionState;rememberPrisonWing(s);
@@ -898,6 +903,9 @@ function expeditionLoss(e,credit){
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
  if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
+ if(e.lairFeed&&s.plasmaWatch)for(const role of ['ward','kade']){
+  const wing=expeditionShip(role);if(wing)wing.health=Math.max(wing.health,wing.maxHealth*.9);
+ }
  if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
  if(e.cedarDefense&&s.silverFlight?.battle){const b=s.silverFlight.battle;b.defendersLost=(b.defendersLost||0)+1}
  if(s.heartwaterFlight&&e.yardScreen)checkHeartwaterScreen(s);
@@ -1006,7 +1014,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

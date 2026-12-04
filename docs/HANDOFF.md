@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Cell chamber and escape
+
+Outer defenses are backed up in `1af0f32` after 719 tests. The new inner-flight checkpoint contains the physically separate 2,941 m passage, closed shell, radiation, cell grippers, actual tractor recovery, directional airlock transfer, and a core-entry death retry. Saves restore midway through either passage and between interceptor ambushes. Six outbound formations deploy from the upper and lower shelves. Two pairs of five-ship interception groups appear 8 km and 5 km from the hole. The 3.5 km radio contact, 500 m docking order and 100 m countdown cutoff track the original mission triggers.
+
+WebGL and Canvas both flew the raid in a campaign Anubis, restored the approach, airlock, interior and return pursuit, and crossed to Omicron Minor carrying the cell. The registered screenshot `cell-homeward` flew a real interior approach and captures the revised cradle on bundle `e28d378d6cbda49b`. Sixteen new recorded performances cover the wing damage calls, Kade and Ward guiding Rook through the tunnel, the rendezvous and Orrel's aperture clearance. The Pilot log now provides playable radio recordings. A faster pilot can retrieve messages that came in during an airlock transfer.
+
+Continue directly with the fight on the colony side. The original deploys five gunboats and twenty fighters, not two ships and five fighters. Four losses from the first wing bring von Kessel in. A second wing wakes at 30 seconds and all remaining cloaks drop at 65. Von Kessel's real gun hits should cripple the designated ships, followed by the recorded approach to the planet, modeled ring clearance and the research debrief. Check the true public Pages workflow and published hashes independently before promoting the next main release.
+
 ## December 4 · Outer lair defenses in flight
 
 The carrier approach is backed up at `6bcc215` after 718 tests, a static Pages build, and the two-renderer flight check. Chapter 11 is complete through the rescue debrief. Chapter 12 remains active. The independent overnight status review confirmed the expansion and public release are at different points.

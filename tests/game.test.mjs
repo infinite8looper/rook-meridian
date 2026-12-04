@@ -4478,6 +4478,40 @@ test('the plasma shell wakes by proximity, calls reserves by sector and restores
  assert.ok(run("lairState().phase==='climb'&&!lairSealActive()&&lairSealActive(true)"));
  run("updateLairFlight(10)");assert.equal(run("lairSealActive(true)"),false);
 });
+test('the pilot log can play recorded and buffered radio calls after loading an older pilot',()=>{
+ const run=game(true);run(`p=newPilot('classic');delete p.transmissions;let played;AudioDeck.unlock=()=>{};AudioDeck.speak=(line,speaker)=>{played=[speaker,line]};
+ const [speaker,line]=lairTalk.coreSignal;say(line,speaker,2);say(line,speaker,2);
+ const runbook={calls:['coreCount','coreLight'],heard:[]};fileShellCalls(runbook,k=>k==='coreCount');
+ openPage('log');const link=ui.innerHTML.includes('Radio recordings');doAction('recorder');const screen=ui.innerHTML;
+ doAction('playcomm:1');`);
+ assert.ok(run("link&&page==='recorder'&&p.transmissions.length===2&&runbook.calls[0]==='coreLight'&&runbook.filed[0]==='coreCount'&&runbook.heard.length===0"));
+ assert.ok(run("screen.includes('Two clicks')&&played[1]===lairTalk.coreCount[1]"));
+});
+test('surveyed airlocks separate the radiation chamber from its guards and preserve interior saves and retries',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+  enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+  const tick=(t)=>{for(let i=0;i<Math.ceil(t*10);i++)updateLairFlight(.1)};
+  let s=lairState(),r=s.plasmaWatch;Object.assign(r,{clock:150,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131});
+  p.mission.ferryClear=true;s.lost.push('feed0','feed1','feed2');cellPhase('lip');flight.pos=lairObjective().pos.slice();
+  tick(1.5);save();startPilot('classic');const clock=lairState().plasmaWatch.lock.age;tick(4.2);s=lairState();r=s.plasmaWatch;`);
+ assert.ok(run("clock>1&&inLairCore()&&s.phase==='passage'&&!!s.coreCheckpoint&&!expeditionShips().length&&!world.some(e=>e.cellPortal||e.lairCell)&&dist(flight.pos,[20,31,1286])<1"));
+ assert.ok(run("Math.abs(environmentAt([0,0,0]).sensorRange-1500)<.01&&environmentAt([0,0,0]).radiation>0&&coreSurface([0,0,0],[1,0,0],500)&&!coreSurface([0,0,1000],[0,0,-1],1500)"));
+ run("flight.pos=[0,0,-249];tick(.1)");assert.equal(run("s.phase"),'passage');
+ run("flight.pos=[0,0,-251];tick(.1);const cell=lairObjective();interact(cell);save();startPilot('classic')");
+ assert.ok(run("inLairCore()&&!p.cellCustody&&world.filter(e=>e.lairCell).length===1&&dist(lairObjective().pos,coreCell)===0"));
+ run("mode='dead';respawn();s=lairState();r=s.plasmaWatch;");assert.ok(run("mode==='flight'&&s.phase==='passage'&&dist(flight.pos,[20,31,1286])<1&&!world.some(e=>e.lairCell)"));
+ run("flight.pos=V.add(coreCell,[0,0,50]);tick(.1);interact(lairObjective());save();startPilot('classic');s=lairState();r=s.plasmaWatch");
+ assert.ok(run("inLairCore()&&s.phase==='coreExit'&&p.cellCustody==='Rook'&&!world.some(e=>e.lairCell&&!e.dead)&&lairObjective().name==='Lower airlock'"));
+ run("flight.pos=V.add(coreOutlet,[0,0,90]);tick(3.4);save();startPilot('classic');tick(2.5);");
+ assert.ok(run("!inLairCore()&&lairState().phase==='keel'&&cellPortal()&&!!expeditionShip('kade')&&flight.pos[1]<lairCenter[1]-350&&p.mission.cellTaken&&lairState().timeLeft<594"));
+ assert.equal(run("expeditionShips().filter(e=>e.plasmaReturn).length"),30);
+ run("tick(16);s=lairState();r=s.plasmaWatch;flight.pos=V.add(cellPortal().pos,[0,0,-7950]);tick(.1)");
+ assert.ok(run("s.phase==='open'&&r.interceptors===2&&expeditionShips().filter(e=>e.plasmaGuard==='J').length===10"));
+ run("flight.pos=V.add(cellPortal().pos,[0,0,-4950]);tick(.1);save();startPilot('classic');s=lairState();r=s.plasmaWatch");
+ assert.ok(run("r.interceptors===4&&expeditionShips().filter(e=>e.plasmaGuard==='J').length===20&&expeditionShips().filter(e=>e.plasmaGunboat&&e.plasmaGuard==='J').length===4"));
+ run("flight.pos=plasmaPoint(-970,0,10819);tick(.1);const left=s.timeLeft;tick(2)");assert.ok(run("r.dockOrder&&r.apertureHeld&&s.timeLeft===left"));
+});
 test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);
  run("cellPhase('approach');updateLairFlight(.5);const pos=lairState().carrierPos.slice();save();startPilot('classic')");
