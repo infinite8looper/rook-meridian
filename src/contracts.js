@@ -21,7 +21,6 @@ function contractTargetDestroyed(e){const m=p.mission,st=step();if(!m)return fal
  if(st?.kind==='capture'){m.targetDown=true;m.remaining=75;const pod=spawnPrisoner(e.pos);objectiveId=focusId=pod.id;say('Target ejected. Recover the escape pod with your tractor beam before life support expires.','Ship computer');save();return true}return false;
 }
 function recoverPrisoner(e){const m=p.mission;if(!m||step()?.kind!=='capture'||!m.targetDown||m.prisoner||e.dead)return false;
- if(load()>=holdSize()){notify('Cargo hold full · one free unit required for prisoner');return false}
  m.prisoner=true;tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage();return true;
 }
 function focusContractTarget(e){if(e){objectiveId=focusId=e.id;flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0}return e}

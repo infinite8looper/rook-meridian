@@ -63,7 +63,7 @@ function addCourierVessel(name,role,pos,model){
  const health=p.mission.courier.hulls?.[role]??240;
  return add('escort',name,pos,{courierRole:role,mission:true,model,scale:4,r:12,maxHealth:240,health});
 }
-function freightCaseMesh(e){return e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
+function freightCaseMesh(e){return e.criticalId?Landmarks.criticalCase(e.criticalId):e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
 function isFreightCase(e){return e.borderSample||e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
 function positionCourierPacket(e,s){
  const age=Math.max(0,s.releaseAge-.7),travel=38*(1-Math.exp(-age/3.6));

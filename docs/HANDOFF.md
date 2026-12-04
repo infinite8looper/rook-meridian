@@ -4,11 +4,61 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Follow a packet through Glass Hollow
+
+Glass Hollow and both armed fold watches are backed up at `f3e4100` and passed all 773 tests. The Alborada promotion `8970f2d` is generating fresh media on Pages in workflow 47384256192. The separate public receipt verifier writes to `/private/tmp/rook-alborada-public.log`. Promote the newer development checkpoint after that verifier finishes.
+
+Both Chrome renderers flew alongside a packet carrying 39 units of consumer goods. Its scan identified all six weapons. After an approach save at 1.2 seconds, the same hull docked, reloaded its hold with 39 cases of Nightbloom, launched and flew all the way into the northern fold. At the approach the cockpit was 76 metres from the trader. All nine encounter zones are active, including the two freight corridors and both native patrol loops. The merchants pace a friendly formation through the rocks. The incoming ship, cargo, reserve ordnance and physical mines persist through a flight save. A sampled flight and bar score share a regional phrase. See `/private/tmp/rook-glass-packet-{webgl,canvas}.log` and `/private/tmp/rook-shelf-traffic-full.log`. The cockpit screenshot comes from the working traffic simulation.
+
+Next restore Omega-7’s lost silver transport, long freight train and three Corsair raiders at their surveyed positions. The local original chart is `/private/tmp/rook-source-bw03.ini`. The train’s four pods held 5, 5, 5 and 4 engine components. Ship records give the armored transport nine turrets and the train six. Check which fittings remain fixed using the equipment and wreck definitions. All eleven Veil-13 fighter wrecks already exist. Continue across compaction until Jeremy asks to pause.
+
+## December 4 · Glass Hollow and the fold watches
+
+The full convoy checkpoint `13302a4` passed all 771 tests. Use it for the next Pages promotion after public verification of Alborada. The independent release watcher is still checking `8970f2d`.
+
+Glass Hollow has a bored-out, walk-in-scale docking cut, lit crew quarters, bridges, opposing ore lifts and a tracking dish. Both watches have two working turrets and the station has four. Their bearings use the real rock surface. Each muzzle fires at its surveyed speed, reloads every half-second and cannot shoot through the rock. The same surfaces drive collisions, station navigation, scanners and notebook views. Returning pilots already alongside the small old station keep their layout until a fresh visit.
+
+WebGL and Canvas pilots flew 14.67 km from the northern fold to the station in 95.5 simulated seconds. Both docked, reloaded inside, launched and scanned the four guns. The cockpit captures are generated from both real locations on each Pages build. Exact full-suite log for this checkpoint is `/private/tmp/rook-shelf-berth-full.log`.
+
+Continue with EW02’s D15–17 miners, scouts, traders, defenders and the five-leg Castaway and four-leg miners’ patrols. The outer cloud has D16 scouts at 0.67, 20-second replenishment, 35-second relief and four in battle. Fold, mining and berth zones have distinct probabilities. The retail tables are decoded in `/private/tmp/rook-reference-ew02.ini`. Keep the later regional and campaign goals in TASKS active.
+
+## December 4 · The Gloaming Shelf convoy
+
+Silt Sound is backed up on development at `a3672ee` and passed all 768 tests. The Alborada Pages release is `8970f2d`; its independent public file verifier writes to `/private/tmp/rook-alborada-public.log`. Finish that verification before pushing another Pages release to avoid cancelling its footage capture. Promote the tested Silt Sound and sealed-contract changes after Alborada clears.
+
+Hollow Dusk now has Mallow Finch, both escorts and the separate hunter Farrier. Verify the six external weapons on Finch before firing and the loose turrets, guns and twenty cultures afterwards. Petrel is empty. Farrier’s launcher remains attached after the ten warheads are lifted. The field has its original clearings, stone stencil, barren outcrops, harvestable drifting culture nodules and a thirty-puff volume in both renderers. The planet is an airless core with the two retail folds in their charted positions. Old pilots in flight or on an active mission adopt the chart at a later visit.
+
+Two real browser pilots crossed the northern fold and reached the convoy fix in 66.2 simulated seconds with 78 hull points. They recovered four cases with a nearly full hold, reloaded with sixteen still aboard the wreck, collected Lark’s Cloudbursts and Farrier’s warheads, and found Petrel empty. Both current-game capture recipes worked. Full new suite at `/private/tmp/rook-gloaming-convoy-full.log`.
+
+Next restore the two armed fold platforms at (614, 0, −13,363) and (2,381, 0, 13,005), the mining berth, the civilian traffic and the D16 Castaway scout patrols. The platform files call for two mark-three pirate platform turrets apiece and the base has four larger mounts. Continue the remaining native charts, story, models and mobile work in TASKS. Keep going across compaction until Jeremy asks to pause.
+
+## December 4 · Silt Sound
+
+Checkpoint `92b84dc` passed all 765 tests in a separate checkout. Main is on Alborada release `8970f2d`; its public verification is running in `/private/tmp/rook-alborada-public.log`. The previous release passed all 323 public file checks.
+
+Silt Sound restores Mahon’s field proportions, barren shale, dust, local quartet, D18 scout and assault formations, finite magazines, scanner, aft mines and saved attrition. Two actual Chrome pilots entered through the Tau fold, reached a chart pin, scanned a scout, reloaded and climbed clear. Planetary dust used to extend all the way to distant globes. The renderer now stops at the local field boundary on each ray and assigns the planet weather map its own texture unit. Two actual gameplay captures are stamped from `55aaa127db4a1ad0`. Final suite output is in `/private/tmp/rook-silt-release-full-suite.log`.
+
+Next survey the four retail EW02 / Omicron Beta hulks. The Hosho Maru and two escorts are within 200 metres of one another. One escort is empty in the source. The separate Pathfinder hunter lies roughly 11.5 km from the freighter. Preserve native angles, per-hull freight, open or expended sites, and collision clearances. Then continue the other native wreck and mining tables.
+
+## December 4 · The sixty-one blue transit cases
+
+Development checkpoint `a9fb1b6` preserves full-hold live rescue. Its full run exposed two old Ashby cinematic tests that still expected the prisoner to consume a freight slot. Both now carry a full load through the actual handoff and check that the receipt moves Ashby while leaving the water aboard.
+
+The board can issue all thirty recovered archives and thirty-one destruction targets. Each has its own testimony, stable seal, matching carrier scan, 250-hit-point case, notebook model and outcome. Local WebGL and Canvas flights delivered the Choir contact notebooks and destroyed the Stolen transplant chests across saves. All sixty-one seals appeared in the board rotation test. Final pictures came from browser build `6f0a0ee41d0501bc`. The final suite writes to `/private/tmp/rook-critical-freight-final-suite.log`. Main is rebuilding release `8970f2d`; public verification writes to `/private/tmp/rook-alborada-public.log`.
+
+Next restore Mahon’s thin rotated dust field and its distinct traffic and score in Hollow Dawn, then continue the native wreck and mining survey.
+
+## December 4 · Occupied escape pods
+
+The live contract, transport and Ashby rescues accept their occupied pod with a full commercial hold. Its seal, remaining oxygen and receiving officer still matter. WebGL and Canvas each recovered Emil Vergas with twenty units of water, reloaded in flight and signed once for 6,300 credits at Waystation Nine. Eight targeted tests passed, including the Ashby oxygen-loss checkpoint. Full regression output is in `/private/tmp/rook-recovery-cradle-full-suite.log`.
+
+The retail critical-loot manifest lists one live-return case, thirty information-recovery cases and thirty-one marked destruction cases. Next bring the two parcel sets into dispatch, carrier scans, released objects and receipts. Keep existing authored freight and clinic jobs available. Resume the native wreck and mining survey afterward.
+
 ## December 4 · Hollow Dawn orbital clearance and Canvas docking
 
 The five-world chart is backed up at `521b4a2`. A full run found two problems after the first flight. One contract origin lay inside an undockable world and the sunward limb of Copper Hollow was too close to the primary. Remote contract routes now start above the face looking toward the inhabited port. The revised Copper Hollow centre preserves the retail ring and clears the 7 km atmosphere, all debris and four fold exits. The bounty audit across every sector, five-world separation test and stellar detour test all passed. Both browsers repeated the landing and eight crossings. The exact return clearances are in BROWSER-QA.
 
-Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. The complete suite for the final checkpoint is running in `/private/tmp/rook-dawn-canvas-final-suite.log`. The Pages watcher is still on `ed069bc`.
+Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. Development checkpoint `2259b44` passed all 762 tests. Pages release `ed069bc` passed its public receipt check with all 323 files matching. The subsequent Alborada release is on main at `8970f2d`. Pages run 47384256192 is rebuilding the previews. Its public verification writes to `/private/tmp/rook-alborada-public.log`.
 
 Next compare native zero-volume equipment and critical mission cargo against the locker, tractor recovery, advertised mission capacity and shipyard transfers. Continue the remaining native wrecks and mining fields thereafter.
 

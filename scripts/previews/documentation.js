@@ -50,6 +50,42 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.shelfPacket){
+  p.port=null;p.rep.Outcasts=40;spawnLocal();enterFlight();
+  flight.pos=[1162,40,-6647];updateEnvironment(0);
+  p.shelfTraffic={next:0,wait:{shelf:180,'north trade':0}};
+  for(let i=0;i<8&&!world.some(e=>e.shelfRole==='trader');i++)updateShelfTraffic(30);
+  const packet=world.find(e=>e.shelfRole==='trader');if(!packet)throw Error('No packet entered the northern freight approach');
+  const basis=V.basis(packet.yaw,packet.pitch,packet.roll);
+  look(packet,V.sub(mountToWorld([-14,8,25],packet.pos,basis,1),packet.pos),[0,-1.8,0]);flight.view='cockpit';flight.speed=0;
+  updateEnvironment(0);scanTarget();if(!packet.scanReport?.magazines||!Object.keys(packet.scanReport.cargo).length)throw Error('Missing packet manifest');
+  return frame;
+ }
+ if(scene.shelfWorks){
+  p.port=null;p.rep.Outcasts=20;spawnLocal();enterFlight();
+  const hub=world.find(e=>e.shelfBerth),watch=world.find(e=>e.shelfBattery),base=scene.shelfWorks==='berth',subject=base?hub:watch;
+  look(subject,base?[160,70,-356]:[43,30,-66],base?[0,-42,-108]:[0,-6,0]);
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  return frame;
+ }
+ if(scene.silt){
+  p.port=null;spawnLocal();enterFlight();flight.view='cockpit';flight.throttle=0;
+  flight.pos=siltFix(0,560,-980);updateEnvironment(0);
+  if(scene.silt==='scout'){
+   for(let i=0;i<12&&!world.some(e=>e.siltRole==='scout');i++)updateSiltPatrol(35);
+   const scout=world.find(e=>e.siltRole==='scout');if(!scout)throw Error('No Castaway patrol in Silt Sound');
+   look(scout,[29,16,-55],[0,-2,0]);scanTarget();
+  }else{
+   const rock=world.filter(e=>e.siltStone&&!e.dead).sort((a,b)=>b.scale-a.scale)[0];
+   if(!rock)throw Error('Silt Sound lacks foreground shale');
+   look(rock,[7,4,-23],[0,-2.5,0]);scanTarget();
+  }
+  updateEnvironment(0);
+  return ()=>{
+   frame();const gl=renderer.gl;
+   if(gl&&gl.getUniform(renderer.geo,gl.getUniformLocation(renderer.geo,'cloudShell'))===gl.getUniform(renderer.geo,gl.getUniformLocation(renderer.geo,'interstellarMap')))throw Error('Planet weather and interstellar dust share a texture unit');
+  };
+ }
  if(scene.dawnGlobe){
   p.port=null;spawnLocal();enterFlight();
   const body=world.find(e=>e.name===scene.dawnGlobe),towardSun=V.unit(V.sub(dawnSun.pos,body.pos));
@@ -99,7 +135,10 @@ function documentationPreview(scene,pointShip){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
   const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
-  look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
+  if(scene.system==='Omicron Beta'){
+   const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+   look(wreck,V.sub(mountToWorld(scene.openCradle?[18,8,21]:[13,8,17],wreck.pos,axes,1),wreck.pos),[0,-1.8,0]);
+  }else look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
    renderFlightFrame(.016);
@@ -430,12 +469,28 @@ function documentationPreview(scene,pointShip){
  if(scene.job){
   let offer;
   for(boardSeed=0;boardSeed<1500;boardSeed++){
-   offer=jobs().find(job=>job.kind===scene.job&&(!scene.title||job.title===scene.title));
+   offer=jobs().find(job=>job.kind===scene.job&&(!scene.criticalParcel||job.steps[0].criticalId)&&(!scene.title||job.title===scene.title));
    if(offer)break;
   }
   if(!offer)throw Error('Missing board offer '+scene.job);
   if(scene.board){stationPage('dispatch');return ()=>{}}
   startMission('job',0,offer);if(flight.sequence)finishApproach();p.port=null;p.system=p.mission.system;spawnLocal();enterFlight();
+  if(scene.criticalParcel){
+   const st=step(),name=recoveryItem(st);p.cargo.Water=holdSize();
+   look(obj(),[0,0,-280]);scanTarget();
+   look(obj(),[0,0,-1650]);updateRecovery(.1);
+   const carrier=obj();look(carrier,[0,0,-300]);scanTarget();
+   hurt(carrier,1,carrier.shield+1,'emp');
+   hail();const parcel=obj();
+   if(!parcel?.criticalId||parcel.criticalId!==st.criticalId)throw Error('Carrier failed to surrender '+name);
+   updateRecovery(5);look(parcel,[5,3,-18],[0,-2.6,0]);flight.view='cockpit';
+   if(scene.criticalParcel==='notebook'){
+    collect(true);if(p.mission.recovery.phase!=='return'||load()!==holdSize())throw Error('Failed to secure '+name);
+    doAction('notebook');notebookGroup='consignment';notebookChoice=JSON.stringify(['consignment',['critical',name]]);notebookPage();
+    return ()=>viewerFrame(.016);
+   }
+   return frame;
+  }
   if(scene.jobPhase){p.mission[scene.state].phase=scene.jobPhase;buildStage(false)}
   const subject=scene.state==='strike'?strikeActor('core'):obj();
   if(!subject)throw Error('No objective for '+offer.title);

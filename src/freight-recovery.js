@@ -3,7 +3,8 @@
 const recoveryGoods=[
  {item:'Flight recorder',hull:'Thistle',brief:'The casualty board needs the cockpit recorders from a missing survey crew.'},
  {item:'Chilled graft case',hull:'Vellum',brief:'A clinic is waiting for graft cultures. Once ejected, their cases have three minutes of independent cooling.'},
- {item:'Pump bearing',hull:'Low Water',brief:'The outer pumping station has one bearing left in service. The replacements were taken in transit.'}
+ {item:'Pump bearing',hull:'Low Water',brief:'The outer pumping station has one bearing left in service. The replacements were taken in transit.'},
+ {hull:'Pale Ledger'}
 ];
 const recoveryRadio={
  dispatch:'First get me the freight log. The ship lost her drives, but the register runs on a separate cell.',
@@ -26,11 +27,18 @@ const recoveryReplies=[
  'They have the pump on the hoist already. When they call down to the night shift, let me stay on the line. I want to hear the water run.'
 ];
 function playRecoveryLog(){
- const [speaker,line]=recoveryLogs[step().variant];
+ const st=step();
+ if(st.criticalId){const [item,account]=criticalFreight[st.criticalId];notify(item+' · '+account,8000);sound('scan');return}
+ const [speaker,line]=recoveryLogs[st.variant];
  say(line,speaker,2);
 }
-function recoveryStep(i,units){
- return {kind:'freightRecovery',variant:i,units,text:'Read the freight log aboard the disabled '+recoveryGoods[i].hull+'.',radio:'Lane control — '+recoveryRadio.dispatch};
+function recoveryItem(st){return st.criticalId?criticalFreight[st.criticalId][0]:recoveryGoods[st.variant].item}
+function recoveryBrief(st){
+ if(st.criticalId)return criticalFreight[st.criticalId][1]+' Read the log aboard the Pale Ledger, identify the stolen case and bring its seal back to this desk. It fits in the bonded locker.';
+ return recoveryGoods[st.variant].brief+' Read the disabled ship’s log, intercept the raiders and deliver all '+st.units+' sealed cases here. Reserve '+st.units+' cargo units.';
+}
+function recoveryStep(i,units,seed){
+ return {...(i===3?{criticalId:criticalFreightId('recover',seed)}:{}),kind:'freightRecovery',variant:i,units,text:'Read the freight log aboard the disabled '+recoveryGoods[i].hull+'.',radio:'Lane control — '+recoveryRadio.dispatch};
 }
 function recoveryCall(key){say(recoveryRadio[key],'Lane control',2)}
 function contractCourseTarget(){
@@ -47,11 +55,11 @@ function contractCourseTarget(){
  return p.mission?.recovery?.phase==='return'&&p.mission.system===p.system&&hasFixedBerth(e)?e:null;
 }
 function recoveryInDanger(){const phase=p.mission?.recovery?.phase;return phase==='intercept'||phase==='pickup'}
-function recoveryLoad(){return p?.mission?.recovery?.aboard?.length||0}
+function recoveryLoad(){const m=p?.mission;return m?.def?.steps?.[0]?.criticalId?0:m?.recovery?.aboard?.length||0}
 function recoveryCargoBody(){
  const m=p.mission,s=m?.recovery;if(!s?.aboard.length)return '';
- const item=recoveryGoods[m.def.steps[0].variant].item;
- return '<div class="equiprow"><div><b>'+esc(item)+'</b><div class="small">Contract seals '+s.aboard.map(i=>'#'+(i+1)).join(', ')+'</div></div><span>'+s.aboard.length+' units · deliver to '+esc(m.def.issuer)+'</span></div>';
+ const st=m.def.steps[0],item=recoveryItem(st);
+ return '<div class="equiprow"><div><b>'+esc(item)+'</b><div class="small">Contract seals '+s.aboard.map(i=>'#'+(i+1)).join(', ')+'</div></div><span>'+(st.criticalId?'Bonded locker':s.aboard.length+' units')+' · deliver to '+esc(m.def.issuer)+'</span></div>';
 }
 function recoveryActors(st,s){
  const pair=[];
@@ -62,7 +70,7 @@ function recoveryActors(st,s){
   e.recoveryRole=role;e.passSlot=i;
   if(saved)Object.assign(e,saved);
   if(role==='carrier'){
-   e.cargo={[recoveryGoods[st.variant].item]:st.units};
+   e.cargo={[recoveryItem(st)]:st.units};
    e.cargoReleased=true; // The contract ejects these cases individually.
   }
   pair.push(e);
@@ -80,7 +88,7 @@ function recoveryCratePose(s,i){
 function spawnRecoveryCrates(st,s){
  const pods=[];
  for(let i=0;i<st.units;i++)if(!s.aboard.includes(i)){
-  const e=add('salvage',recoveryGoods[st.variant].item+' · seal '+(i+1),recoveryCratePose(s,i),{recoveryCase:i,variant:st.variant,r:5,scale:3,mission:true,health:s.condition[i],yaw:i+.07*s.age,pitch:.15*i,roll:.05*s.age});
+  const e=add('salvage',recoveryItem(st)+' · seal '+(i+1),recoveryCratePose(s,i),{recoveryCase:i,criticalId:st.criticalId,variant:st.variant,r:5,scale:3,mission:true,health:s.condition[i],yaw:i+.07*s.age,pitch:.15*i,roll:.05*s.age});
   pods.push(e);
  }
  return pods;
@@ -110,13 +118,14 @@ function releaseRecovery(e,surrender){
  const m=p.mission,s=m?.recovery,st=step();
  if(!s||s.phase!=='intercept'||e.recoveryRole!=='carrier')return;
  s.phase='pickup';s.surrendered=surrender;s.ships.carrier={down:true};s.age=0;s.axes=V.basis(e.yaw,e.pitch,e.roll);
- s.release=V.add(e.pos,V.mul(s.axes[2],-Math.max(22,e.r+10)));s.condition=Array(st.units).fill(36);
+ s.release=V.add(e.pos,V.mul(s.axes[2],-Math.max(22,e.r+10)));s.condition=Array(st.units).fill(st.criticalId?250:36);
  if(surrender){
   e.cargo={};e.mission=false;e.fleeing=true;e.freightTruce=true;e.retaliating=false;e.aggressed=false;delete e.recoveryRole;
  }
  const pods=spawnRecoveryCrates(st,s);
  objectiveId=focusId=nearest(pods).id;if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
- recoveryCall(st.variant===1?'cold':'release');save();
+ if(st.criticalId)warrantCall('drum');else recoveryCall(st.variant===1?'cold':'release');
+ save();
 }
 function recoveryLoss(e){
  const s=p.mission?.recovery;if(!s||!e.recoveryRole)return false;
@@ -140,7 +149,7 @@ function hailRecovery(e){
 function collectRecovery(e){
  const m=p.mission,s=m?.recovery,i=e.recoveryCase;
  if(!s||s.phase!=='pickup'||e.dead||s.aboard.includes(i))return;
- if(load()>=holdSize()){notify('Cargo hold full · make room for one sealed case');return}
+ if(!step().criticalId&&load()>=holdSize()){notify('Cargo hold full · make room for one sealed case');return}
  observeContact(e,'Tractor recovery');s.aboard.push(i);tractorEffect(e);e.dead=true;sound('tractor');
  if(flight.auto===e.id){flight.auto=null;flight.autoMode=null}
  if(s.aboard.length===s.units){
@@ -181,7 +190,7 @@ function recoveryOrders(){
  if(s.phase==='trail')return ['Follow the freighter’s last contact report.','Plot recovery course · '+displayDistance(dist(flight.pos,s.sites[1]))+' to the second fix'];
  if(s.phase==='intercept')return [s.identified?'Recover the cargo from Pilgrim Six.':'Identify the carrier or intercept it by force.',
   s.identified?'After its shield drops or its escort goes down, hail the carrier within 900 m.':'Scan within 700 m to identify its hold.'];
- return ['Tractor the sealed freight · '+s.aboard.length+' / '+s.units,st.variant===1?'Emergency cooling · '+Math.ceil(180-s.age)+' s remaining':'Approach each moving case and use Tractor target or Tractor all.'];
+ return [st.criticalId?'Recover '+recoveryItem(st)+'.':'Tractor the sealed freight · '+s.aboard.length+' / '+s.units,st.variant===1?'Emergency cooling · '+Math.ceil(180-s.age)+' s remaining':'Approach each moving case and use Tractor target or Tractor all.'];
 }
 
 function atFreightDesk(){
@@ -189,19 +198,19 @@ function atFreightDesk(){
  return !!s&&s.phase==='return'&&s.aboard.length===s.units&&p.port===step()?.targetName&&p.system===m.system;
 }
 function freightDeskBody(){
- const m=p.mission,s=m.recovery,v=m.def.steps[0].variant,[speaker]=recoveryLogs[v];
+ const m=p.mission,s=m.recovery,st=m.def.steps[0],v=st.variant,speaker=recoveryLogs[v]?.[0];
  return '<article class="leftcard"><span class="eyebrow">Receiving · signed freight register</span><h2>'+esc(m.def.title)+'</h2>'+
-  '<p>'+esc(recoveryGoods[v].hull)+' · '+esc(recoveryGoods[v].item)+'</p>'+
+  '<p>'+esc(recoveryGoods[v].hull)+' · '+esc(recoveryItem(st))+'</p>'+
   [...s.aboard].sort((a,b)=>a-b).map(i=>'<div class="equiprow"><b>Seal '+(i+1)+'</b><span>'+ (v===1?'Cold chain intact':'Serial matched')+'</span></div>').join('')+
   '<p class="small">'+(s.surrendered?'Pilgrim Six surrendered the cargo.':'Cases recovered from the carrier wreckage.')+'</p>'+
-  (s.heardReply?'<p>'+esc(speaker)+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
-  '<div class="actions">'+button('Call '+speaker,'recoveryhandoff:call')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
+  (st.criticalId?'<p>'+esc(criticalFreight[st.criticalId][1])+'</p>':s.heardReply?'<p>'+esc(speaker)+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
+  '<div class="actions">'+(speaker?button('Call '+speaker,'recoveryhandoff:call'):'')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
 }
 function freightHandoff(action){
  if(mode!=='station'||lastPortTab!=='dispatch'||!atFreightDesk())return;
  const m=p.mission,s=m.recovery,v=m.def.steps[0].variant;
- if(action==='call'){s.heardReply=true;stationPage('dispatch');say(recoveryReplies[v],recoveryLogs[v][0],2);save();return}
+ if(action==='call'&&recoveryLogs[v]){s.heardReply=true;stationPage('dispatch');say(recoveryReplies[v],recoveryLogs[v][0],2);save();return}
  if(action!=='deliver')return;
- log(recoveryGoods[v].hull+' · '+s.units+' sealed cases delivered · '+(s.surrendered?'carrier surrendered':'recovered from wreckage'));
+ log(recoveryGoods[v].hull+' · '+recoveryItem(m.def.steps[0])+' · '+s.units+' sealed '+(s.units===1?'case':'cases')+' delivered · '+(s.surrendered?'carrier surrendered':'recovered from wreckage'));
  progressStage();recoveryCall('receipt');
 }

@@ -12,12 +12,13 @@ const disposalTalk={
 function disposalCall(key){say(disposalTalk[key],'Lane control',2)}
 
 const disposalFreight=['Unlicensed igniter cage','Counterfeit antiserum','Stolen witness archive'];
+function disposalItem(st){return st.criticalId?criticalFreight[st.criticalId][0]:disposalFreight[st.variant]}
 function disposalStep(variant,origin,issuer,system,seed){
  const n=hash(seed),pilot=['Dena','Ilya','Kito','Nara','Mira','Ludo','Ren','Ana'][n%8]+' '+['Venn','Caro','Orti','Sayer','Kal','Moss','Sel','Rell'][(n>>>5)%8];
- return {kind:'boardDisposal',variant,origin,issuer,system,seed,pilot,allowance:[1800,2800,3300][variant],text:'Trace '+pilot+' from the last relay contact in '+DisplayNames.text(system)+'.'};
+ return {...(variant===3?{criticalId:criticalFreightId('destroy',seed)}:{}),kind:'boardDisposal',variant,origin,issuer,system,seed,pilot,allowance:[1800,2800,3300,2400][variant],text:'Trace '+pilot+' from the last relay contact in '+DisplayNames.text(system)+'.'};
 }
 function disposalBrief(st){
- const detail=['The ferry yard found an illegal igniter wired into a replacement engine. Its matching shipment is still aboard.',
+ const detail=st.criticalId?criticalFreight[st.criticalId][1]:['The ferry yard found an illegal igniter wired into a replacement engine. Its matching shipment is still aboard.',
  'A clinic traced counterfeit antiserum to a shipment travelling with genuine medicine. Read both seals after breakup. Reserve one cargo unit for the clinic.',
  'A clerk sold an archive of witness addresses. A second ship is coming to take it off the carrier. Follow the archive if it changes hands.'][st.variant];
  return detail+' '+st.text+' Cover the relay sweep, intercept the carrier and destroy the marked freight. Dispatch pays in space.';
@@ -54,7 +55,7 @@ function spawnDisposalFleet(st,s){
 }
 function caseName(c){return c.medical&&!c.read?'Sealed pharmacy carton · '+c.seal:c.name}
 function spawnDisposalCase(c,i){
- return add('salvage',caseName(c),c.pos.slice(),{mission:true,disposalCase:i,variant:c.variant,r:5,scale:3,health:c.health,vel:c.vel.slice(),yaw:c.yaw,pitch:c.pitch,roll:c.roll});
+ return add('salvage',caseName(c),c.pos.slice(),{mission:true,disposalCase:i,criticalId:c.criticalId,variant:c.variant,r:5,scale:3,health:c.health,vel:c.vel.slice(),yaw:c.yaw,pitch:c.pitch,roll:c.roll});
 }
 function disposalFix(s,leg){return add('waypoint',leg?'Carrier wake intersection':'Last relay contact',s.sites[leg].slice(),{mission:true,disposalFix:true,r:12})}
 function buildDisposal(st){
@@ -99,7 +100,8 @@ function drawDisposalLoad(e,r,t){
    r.mesh('courier-rack',Landmarks.courierRack,V.add(rack,offset),1,basis);
    r.mesh('disposal-load-1',()=>disposalMesh(1),V.add(at,offset),3,basis);
   }
- }else r.mesh('disposal-load-'+variant,()=>disposalMesh(variant),at,3,basis);
+ }else if(step().criticalId){const id=step().criticalId;r.mesh('critical-case-'+id,()=>Landmarks.criticalCase(id),at,3,basis)}
+ else r.mesh('disposal-load-'+variant,()=>disposalMesh(variant),at,3,basis);
  if(s.handover>0&&s.owner==='carrier'){
   const runner=disposalShip('runner');if(!runner)return;
   const receiver=disposalAnchor(runner).at;r.beam(receiver,at,'#89dec8',.44);
@@ -152,11 +154,11 @@ function moveDisposalShip(e,dt){
 function dropDisposalLoad(st,s,e){
  const a=disposalAnchor(e),axis=a.basis[0],at=s.dropAt||a.at;
  s.phase='cargo';s.cases=[];
- const goods=st.variant===1?['Counterfeit antiserum','Pharmaceuticals']:[disposalFreight[st.variant]];
+ const goods=st.variant===1?['Counterfeit antiserum','Pharmaceuticals']:[disposalItem(st)];
  const flip=hash(st.seed+'/seal')%2;if(st.variant===1&&flip)goods.reverse();
  for(const [i,name] of goods.entries()){
   const side=i===0?1:-1,medical=st.variant===1,seal='RX-'+(1701+hash(st.seed)%6700+(i^flip));
-  const c={name,seal,medical,protected:name==='Pharmaceuticals',variant:st.variant,health:32,pos:medical?V.add(at,V.mul(a.basis[2],side*2.1)):at.slice(),vel:V.add(V.mul(e.vel,.25),V.add(V.mul(axis,6),V.mul(a.basis[2],medical?side*10:0))),yaw:e.yaw,pitch:e.pitch,roll:e.roll};
+  const c={name,seal,criticalId:st.criticalId,medical,protected:name==='Pharmaceuticals',variant:st.variant,health:st.criticalId?250:32,pos:medical?V.add(at,V.mul(a.basis[2],side*2.1)):at.slice(),vel:V.add(V.mul(e.vel,.25),V.add(V.mul(axis,6),V.mul(a.basis[2],medical?side*10:0))),yaw:e.yaw,pitch:e.pitch,roll:e.roll};
   s.cases.push(c);spawnDisposalCase(c,i);
  }
  focusContractTarget(disposalLoose()[0]);disposalCall(st.variant===1?'medicine':'dropped');save();
@@ -213,6 +215,6 @@ function disposalOrders(){
  if(s.phase==='outbound')return [st.text,'Controls → Nav → Plot disposal course'];
  if(s.phase==='hold')return ['Cover the drive sweep · '+Math.floor(100*s.trace/64)+'%',dist(flight.pos,s.sites[0])>4400?'Signal lost · return within 4.4 km of the relay':'Keep the lookouts busy near the relay.'];
  if(s.phase==='intercept')return ['Intercept '+st.pilot+' at the wake intersection.','Controls → Nav → Plot disposal course'];
- if(s.phase==='carrier')return ['Stop '+disposalShip(s.owner)?.name+'.',s.handover&&s.owner==='carrier'?'Tractor transfer · '+Math.floor(100*s.handover/12)+'%':disposalFreight[st.variant]+' aboard'];
- return [st.variant===1?'Destroy the counterfeit and tractor the genuine medicine.':'Destroy the ejected '+disposalFreight[st.variant].toLowerCase()+'.',st.variant===1?'Scan each carton within 700 m to read its seal.':'Dispatch has marked the loose freight for your guns.'];
+ if(s.phase==='carrier')return ['Stop '+disposalShip(s.owner)?.name+'.',s.handover&&s.owner==='carrier'?'Tractor transfer · '+Math.floor(100*s.handover/12)+'%':disposalItem(st)+' aboard'];
+ return [st.variant===1?'Destroy the counterfeit and tractor the genuine medicine.':'Destroy the ejected '+disposalItem(st).toLowerCase()+'.',st.variant===1?'Scan each carton within 700 m to read its seal.':'Dispatch has marked the loose freight for your guns.'];
 }

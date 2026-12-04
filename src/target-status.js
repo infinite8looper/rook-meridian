@@ -59,11 +59,13 @@ function targetStatusPage(){
  const report=e.scanReport;
  const readings=[['Range',displayDistance(dist(e.pos,flight.pos))],['Contact',isHostile(e)?'Hostile':isFriendly(e)?'Friendly':'Neutral']];
  if(report?.faction)readings.push(['Faction',report.faction]);
- if(report)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)],['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
+ if(report&&e.maxHealth!=null)readings.push(['Hull',Math.ceil(e.health)+' / '+Math.ceil(e.maxHealth)]);
+ if(report)readings.push(['Shield',Math.ceil(e.shield||0)+' · '+report.shieldType]);
  if(e.destination)readings.push(['Destination',DisplayNames.text(e.destination)]);
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within 700 m',!canScanShip(e)):'');
- const details=report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
+ const installation=e.shelfBerth||e.shelfBattery;
+ const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
  shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within 700 m to resolve the fittings and read the hold.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
 }

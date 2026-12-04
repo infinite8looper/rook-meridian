@@ -327,7 +327,12 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore both hunters and both survey freighters in Omicron Theta and Tau-37 with four distinct mineable fields.
 - [x] Restore the Alborada colony wreck, its flyable interior, surrounding debris and change in ambient score.
 - [x] Survey the four non-landable worlds of Hollow Dawn, the green sun, home ring and all four fold clearances.
-- [ ] Complete the remaining native wreck and mining tables. Restore the Mahon dust field and compare the patrol batteries along the frontier crossings.
+- [x] Restore the Mahon dust field, orbital haze depth, local score, Castaway scouts and Guild assault patrols.
+- [x] Restore all four Omicron Beta wrecks, the culture convoy’s partial hold, both escorts, Farrier’s fixed launcher, the native stone clearings and green cloud volume.
+- [x] Restore the Hollow Dusk mining berth and two armed fold platforms with live guns, correct firing ranges, moving lifts, ship-scale collision and notebook models.
+- [x] Restore Hollow Dusk’s five encounter areas, both freight runs, five-leg Castaway and four-leg Gas Guild patrols, individual combat stores, docking traders and regional flight and bar scores.
+- [ ] Survey Omega-7’s silver transport, lost freight train and three raiders. Compare each installed turret, mine pocket and station approach against the chart.
+- [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
@@ -375,7 +380,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 ## Warrant mission pass
 
 - [x] Add assassination targets distinct from their escorts.
-- [x] Add prisoner escape pods, tractor recovery, reserved cargo and return delivery.
+- [x] Add prisoner escape pods, tractor recovery, a recovery cradle and return delivery.
+- [x] Carry all thirty retail recovery archives and thirty-one destruction consignments through dispatch, carrier scan, case release, save, reward and notebook.
 - [x] Persist target outcomes and remaining escape/life-support time.
 - [x] Fail warrants on expiry, search-area departure and player incapacitation.
 - [x] Show countdowns and secured prisoner cargo.

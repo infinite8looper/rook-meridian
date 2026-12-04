@@ -103,10 +103,17 @@ test('hostile targeting and missile fallback ignore neutral faction ships',()=>{
 test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
 function warrant(run,kind){run(`world=[];p.mission={source:'job',system:p.system,employer:'Liberty Police, Inc.',step:0,n:0,def:{title:'Warrant',system:p.system,reward:2500,targetFaction:'Liberty Rogues',steps:[{kind:'${kind}',timeLimit:150,text:'Warrant target'},{kind:'dock',targetName:'Return port',text:'Return for payment'}]}};buildStage(false);`)}
 test('assassination counts only the marked target and pays only after delivery',()=>{const run=game();warrant(run,'assassinate');run(`let guard=world.find(e=>e.contractGuard);guard.shield=0;hurt(guard,10000);`);assert.equal(run('p.mission.step'),0);run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000)`);assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);assert.equal(run('world.some(e=>e.contractGuard)'),false);});
-test('capture requires pod recovery, cargo space and prisoner delivery',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);let pod=world.find(e=>e.prisoner);p.cargo.Water=holdSize();let beams=beamShots.length;`);assert.equal(run('p.mission.step'),0);assert.equal(run('recoverPrisoner(pod)'),false);assert.equal(run('beamShots.length===beams'),true);run('p.cargo.Water--;recoverPrisoner(pod)');assert.equal(run('p.mission.step'),1);assert.equal(run('p.mission.prisoner'),true);assert.equal(run('load()===holdSize()'),true);assert.equal(run('recoverPrisoner(pod)'),false);run('progressStage()');assert.equal(run('p.mission'),null);assert.equal(run('load()===holdSize()-1'),true);assert.equal(run('p.contracts'),1);});
+test('live custody recovers with a full commercial hold and the pilot is delivered only once',()=>{
+ const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);
+ const pod=world.find(e=>e.prisoner);p.cargo.Water=holdSize();const beams=beamShots.length;`);
+ assert.equal(run('recoverPrisoner(pod)'),true);assert.equal(run('p.mission.step'),1);
+ assert.ok(run('beamShots.length>beams&&p.mission.prisoner&&load()===holdSize()'));
+ assert.equal(run('recoverPrisoner(pod)'),false);run('progressStage()');
+ assert.ok(run('!p.mission&&load()===holdSize()&&p.contracts===1'));
+});
 test('save recovery preserves captured target and remaining life support',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);updateContract(20);p=JSON.parse(JSON.stringify(p));buildStage(false)`);assert.equal(run('p.mission.remaining'),55);assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('world.some(e=>e.contractTarget)'),false);run('buildStage(false)');assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('p.mission.remaining'),55);});
 test('warrant expiry fails once with no completion reward and cleans the encounter',()=>{const run=game();warrant(run,'assassinate');run(`let credits=p.credits;updateContract(151)`);assert.equal(run('p.mission'),null);assert.equal(run('world.some(e=>e.mission)'),false);assert.equal(run('p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);run('updateContract(10)');assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);});
-test('abandoning a prisoner delivery releases reserved cargo capacity',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);recoverPrisoner(world.find(e=>e.prisoner));let aboard=load();abandonContract()`);assert.equal(run('load()===aboard-1'),true);assert.equal(run('p.mission'),null);});
+test('abandoning a prisoner delivery preserves commercial cargo',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);recoverPrisoner(world.find(e=>e.prisoner));let aboard=load();abandonContract()`);assert.equal(run('load()===aboard'),true);assert.equal(run('p.mission'),null);});
 
 test('leaving a live warrant search area fails the contract',()=>{const run=game();warrant(run,'capture');run(`arrive(sys().links[0])`);assert.equal(run('p.mission'),null);assert.equal(run('p.contracts'),0);});
 test('contraband requires weapon destruction, persists partial progress and produces no sale cargo',()=>{const run=game();run(`world=[];p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Disposal',system:p.system,reward:100,steps:[{kind:'contraband',count:3,text:'Destroy caches'},{kind:'dock',targetName:'Home',text:'Return'}]}};buildStage(false);let pod=obj();flight.pos=pod.pos.slice();interact(pod)`);assert.equal(run('p.mission.n'),0);assert.equal(run('!!pod.dead'),false);run('damageContraband(pod,100);damageContraband(pod,100)');assert.equal(run('p.mission.n'),1);assert.equal(run('load()'),0);run('p=JSON.parse(JSON.stringify(p));buildStage(false)');assert.equal(run('world.filter(e=>e.contraband).length'),2);run('for(const e of [...world])if(e.contraband)damageContraband(e,100)');assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);});
@@ -1719,8 +1726,8 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
   run(`finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');
    let atPad=p.port==='Manhattan'&&step().kind==='crossing';
    const st=currentDef().steps;p.mission.step=st.findIndex(s=>s.livePod);p.system='Colorado';p.port=null;spawnLocal();enterFlight();
-   let pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);let refused=p.mission.step===st.findIndex(s=>s.livePod);
-   p.cargo.Water--;interact(pod);let carried=load()===holdSize()&&p.mission.prisoner;
+   const pod=obj();p.cargo.Water=holdSize();flight.pos=pod.pos.slice();interact(pod);
+   const carried=p.cargo.Water===holdSize()&&load()===holdSize()&&p.mission.prisoner;
    flight.pos=obj().pos.slice();for(let i=0;i<140;i++)updateAshbyGate(1);
    progressStage();arrive('New York');flight.pos=custodyFort().pos.slice();
    for(let i=0;i<20;i++)updateCustodyEscort(1);
@@ -1729,7 +1736,7 @@ test('both Lonner leads survive a saved conversation and change Kade’s prisone
    flight.pos=V.add(receivingShip().pos,[0,200,0]);
    for(let i=0;i<70&&step().kind==='custody';i++)updateCustodyEscort(1);
    const targetShip=obj(),rightHull=targetShip.carrier&&targetShip.model===36;dockAt(targetShip);const finalLine=cinema.frames.at(-1).line;advanceScene(true);`);
-  assert.ok(run(`atPad&&refused&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
+  assert.ok(run(`atPad&&carried&&rightHull&&p.chapter===2&&p.concordClearance&&finalLine===ashbyHandoff['${question}'][1]`));
  }
 });
 
@@ -1906,17 +1913,17 @@ test('the receiving deck restores the cart and receipt and settles the prisoner 
  const run=game(true);
  run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=1;p.system='New York';p.ashbyQuestion='windows';
  p.mission={source:'story',index:1,step:ClassicStory[1].steps.length-1,system:p.system,n:0,prisoner:true,ashbyRevision:2,wardRelieved:true};
- spawnLocal();enterFlight();const funds=p.credits;const held=load();dockAt(receivingShip());
+ p.cargo.Water=holdSize();spawnLocal();enterFlight();const funds=p.credits,held=load();dockAt(receivingShip());
  let stored;readStore=()=>JSON.parse(stored);
  function reload(){save();stored=JSON.stringify(p);startPilot('classic')}
  advanceScene();cinema.deckAge=8;reload();`);
  assert.ok(run("mode==='cine'&&cinema.index===1&&cinema.deckAge===8&&load()===held&&p.credits===funds"));
  run('advanceScene();reload()');
- assert.ok(run("cinema.frames[cinema.index].shot==='receipt'&&load()===held-1&&p.credits===funds&&!p.concordClearance"));
+ assert.ok(run("cinema.frames[cinema.index].shot==='receipt'&&!p.mission.prisoner&&load()===held&&p.credits===funds&&!p.concordClearance"));
  run('advanceScene();reload()');
  assert.ok(run("cinema.frames[cinema.index].signsCustody&&p.concordClearance&&p.credits===funds+6600"));
  run('advanceScene(true);reload()');
- assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held-1&&p.credits===funds+6600"));
+ assert.ok(run("mode==='station'&&!p.mission&&p.chapter===2&&p.concordClearance&&load()===held&&p.credits===funds+6600"));
 });
 
 test('Slate Reach carries unfinished dispatch calls onto the deck and preserves signed and legacy receipts',()=>{
@@ -6313,10 +6320,11 @@ test('short-port escorts need a remote seal check before they can enter the rece
  assert.equal(run("world.filter(e=>e.kind==='lane').every(e=>escortRing(escortLaneKey(e))===e)"),true);
 });
 
-test('each contract title can appear on the board regardless of its card position',()=>{
+test('the three original titles in each contract family still rotate alongside named consignments',()=>{
  const run=game();
  const counts=run(`(()=>{p.port=world[0].name;const offers=new Map();
   for(boardSeed=0;boardSeed<700;boardSeed++)for(const job of jobs()){
+   if(job.steps[0].criticalId)continue;
    if(!offers.has(job.kind))offers.set(job.kind,new Set());
    offers.get(job.kind).add(job.title);
   }
@@ -6671,10 +6679,10 @@ test('live warrant keeps surrender, physical capsule, escorts and signed return 
  run(`approach(subject);subject.shield=0;hurt(subject,subject.health*.35);updateArrest(.1);hail();const pod=obj();if(!s.vacated||!pod.arrestPod)throw Error('Missing surrender');
  const wing=arrestShip('wing0');wing.health=32;const old=pod.pos.slice();updateArrest(1);damageArrestPod(pod,7);save();const at=pod.pos.slice(),seconds=s.pod.oxygen;
  rebuild();const after=obj();if(dist(after.pos,at)>1e-8||after.health!==48||dist(old,after.pos)<2)throw Error('Pod pose lost');
- p.cargo.Water=holdSize();retrieve();if(p.mission.prisoner)throw Error('No cargo space');p.cargo.Water=0;retrieve();
- `);assert.ok(run('arrestShip("wing0").health===32&&arrestShip("subject").freightTruce&&step().arrestReceipt&&load()===1'));
+ p.cargo.Water=holdSize();retrieve();
+ `);assert.ok(run('arrestShip("wing0").health===32&&arrestShip("subject").freightTruce&&step().arrestReceipt&&load()===holdSize()'));
  run(`mountViewer=()=>{};arrive(origin);const other=world.find(e=>e.name!==issuer&&hasFixedBerth(e));dockAt(other);signArrestReceipt();if(!p.mission)throw Error('Wrong desk accepted');enterFlight();buildStage(false);dockAt(obj());const credits=p.credits;signArrestReceipt();signArrestReceipt()`);
- assert.ok(run('p.port===issuer&&!p.mission&&load()===0&&p.credits===credits+pay&&p.contracts===1'));
+ assert.ok(run('p.port===issuer&&!p.mission&&load()===holdSize()&&p.credits===credits+pay&&p.contracts===1'));
 });
 test('prison transport requires an in-range pressure transfer or an emergency pickup from its wreck',()=>{
  for(const route of ['collar','wreck','friendly fire']){
@@ -6984,14 +6992,14 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  hurt(ash,ash.maxHealth*.151);const ejected=step().livePod&&Math.abs(dist(ash.pos,obj().pos)-50)<.01;
  maneuver('goto',obj());updatePodRecovery(60);save();startPilot('classic');s=p.mission.hunt;
  const podCourse=flight.auto===obj().id&&target()===obj();
- flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ flight.pos=V.add(obj().pos,[0,0,-620]);focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
  const full=step().livePod&&!p.mission.prisoner&&s.recoveryTime===60&&s.fieldCalls.minute&&sensorReadout().includes('AIR 2:00');
  updatePodRecovery(60);const warning=s.fieldCalls.reserve&&holdRecoveryDeparture(hole);updatePodRecovery(60);
  const lost=mode==='menu'&&page==='podLoss'&&s.recoveryTime===180&&!p.mission.prisoner;
  startPilot('classic');const persisted=page==='podLoss'&&!world.some(e=>e.rescuePod&&!e.dead);
  retryAshbyRecovery();ash=huntShip('ashby');s=p.mission.hunt;const retry=s.phase==='duel'&&ash&&!p.cargo.Water&&mode==='flight';
- ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;collect(true);
- const recovered=p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
+ ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ const recovered=load()===holdSize()&&p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
  `);
  assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);
  for(const check of ['held','warned','ejected','podCourse','full','warning','lost','persisted','retry','recovered'])assert.ok(run(check),check);
@@ -8998,7 +9006,7 @@ test('alien weapon recovery rolls independently by net worth and the two prizes 
  chances=[.099,.099];releaseFrontierWeapons(actor,()=>chances.shift());
  saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
  const prizes=world.filter(e=>e.frontierPrize);
- const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
+ p.cargo.Water=holdSize();const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
  saveFrontierPatrol();spawnLocal(true);
  const smuggled=U.guns.filter(g=>g.registry==='Nomad Energy Blaster'||g.registry==='Nomad Energy Cannon');`);
  assert.equal(run('ineligible'),null);assert.equal(run('first.length'),1);
@@ -9006,6 +9014,7 @@ test('alien weapon recovery rolls independently by net worth and the two prizes 
  assert.equal(run('prizes.length'),3);assert.equal(run('world.filter(e=>e.frontierPrize).length'),2);
  assert.equal(run('smuggled.every(g=>g.energy===0&&g.missionLoot&&g.yards.length===0)'),true);
  assert.equal(run('inventoryCounts()[cargo.equipmentIndex]'),1);
+ assert.ok(run('p.cargo.Water===holdSize()&&load()===holdSize()'));
 });
 
 test('the four frontier encounter volumes meet the actual jump exits without embedding the pilot',()=>{
@@ -9212,4 +9221,220 @@ test('distant software hulls reuse the projected mesh and repaint changed poses,
  o.basis=V.basis(.1,.7,.9);const c=captured();r.stellar={pos:[400,0,3000]};const d=captured();
  r.fog={density:.0003,color:'#244366'};const e=captured();`);
  assert.ok(run('copies===5&&a===b&&a!==c&&c!==d&&d!==e'));
+});
+
+test('the board assigns all sixty-one retail freight seals to their respective contract types',()=>{
+ const run=game();run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
+ const seals=new Set(),labels=new Set(criticalFreight.slice(1).map(([name])=>name));
+ for(boardSeed=0;boardSeed<8000&&seals.size<61;boardSeed++){
+  for(const offer of jobs()){
+   const st=offer.steps[0];if(!st.criticalId)continue;
+   if((st.criticalId>=32)!==(offer.kind==='Salvage'))throw Error('Misassigned seal '+st.criticalId);
+   if(offer.title!==criticalFreight[st.criticalId][0]||!offer.brief.includes(criticalFreight[st.criticalId][1]))throw Error('Missing dispatch statement');
+   seals.add(st.criticalId);
+  }
+ }`);
+ assert.equal(run('labels.size'),61);assert.equal(run('seals.size'),61);
+});
+
+test('a bonded archive survives reload and the receiving desk pays once without displacing commercial freight',()=>{
+ const run=game(true);run(`const disk=new Map();localStorage.setItem=(k,v)=>disk.set(k,v);localStorage.getItem=k=>disk.get(k)??null;`);takeRecovery(run,3);run(`const st=step(),id=st.criticalId,name=recoveryItem(st),initial=p.credits;
+ p.cargo.Water=holdSize();approach();const carrier=actor('carrier');flight.pos=carrier.pos.slice();focusId=carrier.id;scanTarget();
+ const scanned=carrier.scanReport.cargo[name];carrier.shield=0;hail();const box=cases()[0];const model=freightCaseMesh(box),hull=box.health;
+ if(box.criticalId!==id||model!==Landmarks.criticalCase(id))throw Error('Wrong crate');
+ flight.pos=V.add(box.pos,[0,0,-480]);focusId=box.id;scanTarget();pull(box);save();startPilot('free');const manifest=recoveryCargoBody(),entry=Object.values(p.notebook).find(e=>e.criticalId===id);
+ const remembered=entry&&entry.source==='Seal inspection'&&validNotebookEntry(entry)&&notebookNote(entry).includes(criticalFreight[id][1]);
+ if(!remembered||!step()||p.credits!==initial||state().phase!=='return')throw Error(JSON.stringify({remembered,entry,phase:state()?.phase,step:step()?.kind,credits:p.credits,initial,id,slot:p.slot}));
+ mountViewer=()=>{};AudioDeck.unlock=()=>{};dockAt(world.find(e=>e.name===home.name));const desk=freightDeskBody();doAction('recoveryhandoff:deliver');doAction('recoveryhandoff:deliver');`);
+ assert.equal(run('hull'),250);assert.equal(run('scanned'),1);
+ assert.ok(run('model.p.length>5000&&manifest.includes(name)&&manifest.includes("Bonded locker")&&desk.includes(name)'));
+ assert.ok(run('!p.mission&&p.contracts===1&&p.credits===initial+offer.reward&&load()===holdSize()&&p.cargo.Water===holdSize()'));
+});
+
+test('the disposal carrier and its ejected blue case retain the same physical seal and damage',()=>{
+ const run=game();openDisposal(run,3);run(`const id=step().criticalId,name=disposalItem(step());inspect(carrier);
+ const scanned=carrier.scanReport.cargo[name];shootHull(carrier);const funds=p.credits;
+ let box=obj();inspect(box);shootCase(box);const left=box.health;rememberDisposal();p=Registry.pilot(JSON.parse(JSON.stringify(p)));buildStage(false);box=obj();
+ const restored=box.name===name&&box.criticalId===id&&box.health===left&&freightCaseMesh(box)===Landmarks.criticalCase(id);
+ flight.pos=box.pos.slice();focusId=box.id;collect(true);const blocked=!box.dead&&p.credits===funds;
+ shootCase(box);shootCase(box);const entry=Object.values(p.notebook).find(e=>e.criticalId===id);`);
+ assert.equal(run('scanned'),1);assert.equal(run('left'),150);
+ for(const check of ['restored','blocked','!!entry','entry.name===name','!p.mission','p.credits===funds+offer.reward','p.contracts===contracts+1'])assert.ok(run(check),check);
+});
+
+test('Silt Sound is a thin navigable dust sheet with stable distant shapes and ten barren moving contacts',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=siltSound.pos.slice();
+ const zone=hazardZones.find(z=>z.silt),clearance=Math.min(...world.filter(e=>e.kind==='planet').map(e=>dist(e.pos,flight.pos)-e.r));
+ updateEnvironment(.1);const first=flight.siltSilhouettes,rocks=world.filter(e=>e.siltStone&&!e.dead),rock=rocks[0],before=rock.pos.slice();
+ const near=environmentAt(flight.pos),outside=environmentAt(siltFix(0,1050,0)),vertical=dustColumn(near,[0,1,0]),
+ across=dustColumn(near,V.unit(V.sub(siltFix(8000,0,0),siltSound.pos))),reach=Math.max(...rocks.map(e=>dist(e.pos,flight.pos)));
+ const surfaces=new Set(rocks.map(e=>e.geologySeed));updateEnvironment(1);
+ const moved=dist(before,rock.pos),same=first===flight.siltSilhouettes;
+ const pilot=flight.pos.slice(),axis=[0,0,1],start=V.sub(rock.pos,[0,0,12]);
+ const crates=world.filter(e=>e.kind==='salvage').length;
+ fireBeam(start,axis,{range:24,damage:100,beamLife:.2,beamWidth:.2,color:'#fff'},0);
+ const broken=rock.dead&&world.filter(e=>e.kind==='salvage').length===crates;
+ flight.pos=V.add(pilot,[401,0,0]);updateEnvironment(.1);const overlap=first.some(e=>flight.siltSilhouettes.includes(e));
+ flight.pos=siltFix(0,3700,0);updateEnvironment(.1);`);
+ assert.ok(run('zone&&clearance>5500&&near.labels.includes("Silt Sound · dust field")&&!outside.labels.includes("Silt Sound · dust field")'));
+ assert.ok(run('Math.abs(vertical-1000)<1e-6&&Math.abs(across-8000)<1e-6'));
+ assert.ok(run('reach<=500&&rocks.length===10&&surfaces.size===10&&moved>0&&moved<=15&&same&&overlap&&broken'));
+ assert.ok(run('!flight.siltDrift&&!world.some(e=>e.siltStone)&&zoneDepth(zone,siltFix(0,0,6001))===0&&zoneDepth(zone,siltFix(7990,0,0))>0'));
+});
+
+test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittings and saved ammunition',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=siltSound.pos.slice();
+ p.rep={'Outcasts':12,'Bounty Hunters Guild':5};Math.random=()=>.21;
+ updateSiltPatrol(19);const quiet=!world.some(e=>e.siltRole);updateSiltPatrol(1);
+ const scout=world.find(e=>e.siltRole==='scout');const hunterRoll=[.59,.38,.21];
+ Math.random=()=>hunterRoll.shift()??.21;updateSiltPatrol(20);
+ const hunters=world.filter(e=>e.siltRole==='hunter'),hunter=hunters[0],scoutMounts=npcWeaponMounts(scout),hunterMounts=npcWeaponMounts(hunter);
+ if(hunters.length!==2||scoutMounts.some(m=>!U.guns[m.index])||hunterMounts.some(m=>!U.guns[m.index]))throw Error('Missing retail fittings');
+ const friendly=!isHostile(scout)&&!isHostile(hunter),opposed=npcOpponent(scout)?.siltRole==='hunter';
+ scout.pos=V.add(flight.pos,[100,0,0]);scout.yaw=0;scout.pitch=0;scout.roll=0;
+ hunter.pos=V.add(scout.pos,[0,0,-95]);hunters[1].pos=V.add(scout.pos,[0,0,900]);scout.mineDelay=0;
+ layPatrolMine(scout,1,siltFleets[scout.siltRole].mine);const mine=world.find(e=>e.siltMine),deployed=mine?.siltMine==='gavel'&&mine.ownerId===scout.id;
+ scout.health-=37;scout.shield=58;hunter.dead=true;scout.missileStock=14;scout.cmStock=6;
+ saveSiltPatrol();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);
+ const restored=world.find(e=>e.siltRole==='scout'),remaining=world.filter(e=>e.siltRole==='hunter');
+ const savedMine=world.find(e=>e.siltMine);flight.pos=V.add(restored.pos,[0,0,-75]);scanShip(restored);const bins=restored.scanReport.magazines;
+ flight.cruise=true;restored.fire=0;restored.yaw=0;restored.pitch=0;restored.roll=0;
+ flight.pos=V.add(restored.pos,[0,0,-2400]);fireCombatSalvo(restored,flight.pos,null,.016);
+ const afterAft=restored.disruptorStock;flight.pos=V.add(restored.pos,[0,0,2400]);fireCombatSalvo(restored,flight.pos,null,.016);
+ const shot=bolts.find(b=>b.source===restored.id&&b.disrupt);`);
+ assert.ok(run('quiet&&friendly&&opposed&&deployed'));
+ assert.ok(run('U.ships[scout.hullIndex].registry==="Sabre"&&U.ships[hunter.hullIndex].registry==="Hammerhead"&&U.secondaries[scout.launcherIndex].registry==="Catapult"'));
+ assert.ok(run('scoutMounts.length===6&&hunterMounts.length===7&&U.guns[scoutMounts[0].index].registry==="Wyrm Type 2"&&U.guns[hunterMounts[0].index].registry==="Reaver Mk II"'));
+ assert.ok(run('remaining.length===1&&restored.mineStock===19&&restored.missileStock===14&&restored.cmStock===6&&restored.shield===58&&restored.health===scout.health&&savedMine.ownerId===restored.id'));
+ assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.speed===secondarySpeed(U.secondaries[restored.disruptorIndex])'));
+ assert.ok(run('bins.includes("6 × Spangle")&&bins.includes("14 ×")&&bins.includes("19 × Gavel")&&bins.includes("5 × Red Needle")'));
+});
+
+test('the Finch convoy keeps both escorts, its partial specimen hold and the hunter’s fixed rack',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const hulls=world.filter(e=>e.kind==='wreck'&&e.outerWreck),[finch,lark,petrel,hunter]=hulls;
+ const models=hulls.map(w=>U.ships.find(h=>h.model===w.model).registry),manifests=hulls.map(w=>dawnManifest(w).map(l=>l.count));
+ const fitted=w=>{const parts=[];drawWreckFittings(w,{cam:{eye:w.pos},mesh:(k)=>parts.push(k)},V.basis(w.yaw,w.pitch,w.roll));return parts};
+ const loaded=fitted(finch),cold=fitted(petrel);openDawnStores(petrel,petrel.pos);const neverOpened=!graveState(petrel);
+ openDawnStores(finch,finch.pos);p.cargo.Water=holdSize()-3;collectDawnStore(world.find(e=>e.burialSerial===1&&e.lotKind==='freight'));
+ openDawnStores(hunter,hunter.pos);const empty=fitted(finch),rail=fitted(hunter);spawnLocal(true);
+ const left=world.find(e=>e.burialSerial===1&&e.lotKind==='freight');observeContact(petrel,'Pilot scan');
+ const pilotNote=notebookNote(Object.values(p.notebook).find(e=>e.name===petrel.name));`);
+ assert.deepEqual(Array.from(run('models')),['Drone','Eagle','Eagle','Hammerhead']);
+ assert.equal(run('JSON.stringify(manifests)'),'[[2,4,20],[2],[],[2,1,10]]');
+ assert.ok(run('dist(finch.pos,lark.pos)<150&&dist(lark.pos,petrel.pos)<200&&dist(finch.pos,hunter.pos)>11000'));
+ assert.ok(run("neverOpened&&cold.length===0&&loaded.length>=12&&empty.length===0&&rail.join()==='null-letter-wreck-rail'"));
+ assert.ok(run("p.cargo['Alien Organisms']===3&&left.name==='Alien Organisms × 17'&&pilotNote.includes('crew chief')"));
+});
+
+test('Gloaming Shelf shelters the berth, clears both folds, and distinguishes cultures from barren rocks',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.loc={pos:[10,35,60]};spawnLocal(true);
+ const deferred=!chartedOuterWrecks();spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Omicron Alpha',axis:[0,0,1]});enterFlight();
+ const north=laneRoutePort('hole:Omicron Alpha'),south=laneRoutePort('hole:Sigma-19'),berth=laneRoutePort('Ruiz Base');
+ const body=world.find(e=>e.kind==='planet'),finch=world.find(e=>e.name==='Mallow Finch');
+ const fixes=[north.pos,south.pos,berth.pos].map(v=>v.join());flight.pos=finch.pos.slice();updateEnvironment(0);
+ const solids=world.filter(e=>e.outerRockCell),pieces=world.filter(e=>e.finchDrifter),cloud=environment;
+ const gaps=solids.every(e=>!insideFinchClearing(e.pos,e.r)&&dist(e.pos,finch.pos)>e.r+finch.r+60);
+ const seed=pieces[0].pos.slice();updateFinchDrift(.5);const speed=dist(pieces[0].pos,seed)*2;
+ const dockFog=environmentAt(berth.pos),planetFog=environmentAt(body.orbitalChart.origin);
+ flight.pos=north.pos.slice();updateEnvironment(0);const clean=!world.some(e=>e.finchDrifter||e.outerRockCell&&dist(north.pos,e.pos)<440+e.r);`);
+ assert.ok(run("deferred&&body.texture==='crater'&&body.r===59000&&dist(finch.pos,body.pos)>body.r+2000"));
+ assert.deepEqual(Array.from(run('fixes')),['617,0,-13978','2380,0,13642','1742,0,851']);
+ assert.ok(run("gaps&&clean&&solids.length>100&&solids.every(e=>e.ore===0)&&pieces.length>=5&&pieces.every(e=>e.ore===1&&e.good==='Alien Organisms')&&speed>0&&speed<=10"));
+ assert.ok(run("cloud.sensorRange===1500&&cloud.radiation===.6&&dockFog.radiation<.02&&dockFog.sensorRange>6500&&planetFog.sensorRange>6500"));
+});
+
+test('the shelf cloud volume wraps through atlas gutters and stays anchored as the pilot turns',()=>{
+ const run=game();run(`const v=shelfVolume(),n=gloamingSide,where=[-204.5,10.2,606.7],sample=shelfDensity(...where);
+ const periodic=[0,1,2].map(i=>shelfDensity(...where.map((q,k)=>q+(i===k?gloamingTile:0))));
+ let gutter=true;for(let z=0;z<n;z++)for(let y=-1;y<=n;y++)for(const x of [-1,0,31,32]){
+  const u=z%8*34+x+1,row=Math.floor(z/8)*34+y+1;
+  if(v.atlas[row*v.width+u]!==v.values[(z*32+((y+32)%32))*32+(x+32)%32])gutter=false;
+ }
+ const daylight=shelfWeather(.1,1),fog=shelfScatter(daylight,where,[0,0,1]),reverse=shelfScatter(daylight,where,[0,0,-1]);
+ const limits=[Math.min(...v.values),Math.max(...v.values)];`);
+ assert.ok(run('gutter&&periodic.every(x=>Math.abs(x-sample)<1e-9)&&limits[0]===0&&limits[1]>180'));
+ assert.ok(run('daylight.power>0&&daylight.power<.24&&fog.every(Number.isFinite)&&dist(fog,reverse)>.001'));
+});
+
+test('Glass Hollow’s guns use the visible stone seats and cannot shoot through their own rock',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const base=world.find(e=>e.shelfBerth),posts=world.filter(e=>e.shelfBattery),post=posts[0];
+ const simulate=(e,at)=>{bolts=[];flight.pos=V.add(e.pos,at);flight.vel=[0,0,0];e.batteries=null;e.batteryReload=null;e.fire=0;
+  for(let i=0;i<40;i++){simTime+=.05;updateDefenseBattery(e,flight,.05)}return bolts.slice()};
+ const above=simulate(base,[0,800,0]),below=simulate(base,[0,-800,0]),far=simulate(post,[0,1400,0]),near=simulate(post,[0,600,100]);
+ const seats=[base,post].every(e=>Landmarks.gloamingSeats(!!e.shelfBerth).every(([x,y,z])=>{
+  const hit=meshContact(Landmarks.gloamingShell(!!e.shelfBerth),[x,y,z],[0,-1,0],20);return hit&&hit.distance>=1.39&&hit.distance<=4.01}));
+ const ranges=[base,post].map(e=>{flight.pos=V.add(e.pos,[0,60,-210]);scanShip(e);return e.scanReport.weapons.map(w=>w.range)});
+ const originalThreat=isHostile(base);p.rep.Outcasts=45;const permit=dockingAllowed(base)&&!isHostile(base);hurt(post,90,90,'kinetic');
+ const damaged=post.health;spawnLocal(true);const resumed=world.find(e=>e.shelfBattery&&e.name===post.name);
+ const restored=resumed.health===damaged;hurt(resumed,10000,10000,'kinetic');spawnLocal(true);
+ const remaining=world.filter(e=>e.shelfBattery).map(e=>e.name);
+ const notes=Object.values(p.notebook).filter(e=>e.shelfBerth||e.shelfBattery);
+ const models=notes.map(e=>notebookModel(e,{mesh(){}}));for(const m of models)m.extra();
+ const plan=portVistaPlan(sys(),base),frame=berthFrame(base);
+ const landing=berthBodyContact(base,(mesh,pos,axes,scale)=>orientedMeshContact(mesh,pos,axes,scale,V.add(base.pos,[0,0,-310]),[0,0,1],600));
+ const gallery=berthBodyContact(base,(mesh,pos,axes,scale)=>orientedMeshContact(mesh,pos,axes,scale,V.add(base.pos,[68,0,-310]),[0,0,1],600));`);
+ assert.ok(run('seats&&originalThreat&&permit&&restored'));
+ assert.equal(run("new Set(above.map(b=>b.mount)).size"),4);assert.equal(run("new Set(near.map(b=>b.mount)).size"),2);
+ assert.equal(run('below.length+far.length'),0);
+ assert.equal(run('JSON.stringify(ranges)'),'[[1200,1200,1200,1200],[1100,1100]]');
+ assert.equal(run('remaining.join()'),'South fold watch');assert.ok(run('models.length===2&&models.every(m=>m.fieldOnly)'));
+ assert.ok(run("plan.structure==='asteroid'&&plan.role==='mine'&&dist(base.pos,frame.mouth)===196&&landing.distance>gallery.distance+12"));
+});
+
+test('a pilot alongside the former Hollow Dusk berth adopts the larger excavation on a fresh visit',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.outerWreckSurveys={[p.system]:true};p.loc={pos:[1742,0,729]};
+ spawnLocal(true);const before=laneRoutePort('Ruiz Base');
+ const preserved=!before.shelfBerth&&before.r===89&&flight.pos.join()===p.loc.pos.join()&&!world.some(e=>e.shelfBattery);
+ p.port='Ruiz Base';spawnLocal(true);const upgraded=laneRoutePort(p.port);
+ const center=V.add(upgraded.pos,[0,0,-310]),axis=[0,0,1];
+ const contact=berthBodyContact(upgraded,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,center,axis,500));
+ const lifts=[];visitShelfWorks(upgraded,{mesh:(key,build,pos)=>{if(key==='shelf ore lift')lifts.push(pos.slice())}},V.basis(),0);
+ visitShelfWorks(upgraded,{mesh:(key,build,pos)=>{if(key==='shelf ore lift')lifts.push(pos.slice())}},V.basis(),4);`);
+ assert.ok(run('preserved&&p.shelfWorksChart===1&&upgraded.shelfBerth&&contact.distance>143&&contact.distance<155'));
+ assert.ok(run('lifts.length===4&&lifts[0][1]!==lifts[2][1]&&Math.abs(lifts[0][1]+lifts[1][1]-28)<.001'));
+});
+
+test('Hollow Dusk selects native formation sizes, areas, ship grades and manifests',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const hub=world.find(e=>e.shelfBerth),native=shelfZones.map(a=>a.id);
+ const cuts=shelfPaths.map(route=>route.segments.length);
+ const bearings=shelfPaths.every(route=>route.segments.every(([a,b])=>inShelfArea(route,V.mix(a,b,.5))));
+ const kits=[['guard',17],['guard',14],['miner',15],['miner',14]].map(([role,level],i)=>{
+  const e=buildShelfPilot(role,level,i,shelfAreas[3],[2000,800+i*40,7000]);const mounts=npcWeaponMounts(e);return [U.ships[e.hullIndex].registry,mounts.length,e.missileStock,e.mineStock,e.disruptorStock]});
+ const rolls=[shelfEncounterSize('scout',()=>0),shelfEncounterSize('scout',()=>.99),shelfEncounterSize('guard',()=>0),shelfEncounterSize('guard',()=>.99),shelfEncounterSize('miner',()=>0),shelfEncounterSize('miner',()=>.99),shelfEncounterSize('trader')];
+ const manifests=Array.from({length:80},(_,slot)=>shelfFreight(slot,70,false)),goods=new Set(manifests.flatMap(m=>Object.keys(m)));
+ const fixed=world.filter(e=>e.kind==='traffic'&&!e.shelfRole&&!e.structure).length;
+ const clock={next:20,wait:{}};p.shelfTraffic=clock;flight.pos=[-9500,2000,-6400];updateEnvironment(0);
+ Math.random=()=>.35;updateShelfTraffic(19.99);const early=clock.next;updateShelfTraffic(.02);
+ const sounders=world.filter(e=>e.shelfRole==='scout'&&e.shelfLevel===16);
+ const savedSlots=sounders.map(e=>e.shelfSlot);updateShelfTraffic(1);
+ const unchanged=savedSlots.join()===world.filter(e=>e.shelfRole==='scout'&&e.shelfLevel===16).map(e=>e.shelfSlot).join();`);
+ assert.equal(run('native.length'),9);assert.equal(run('cuts.join()'),'1,1,5,4');assert.ok(run('bearings&&fixed===0'));
+ assert.equal(run('JSON.stringify(kits)'),'[["Sabre",6,20,20,5],["Stiletto",6,8,20,5],["Eagle",6,20,20,5],["Falcon",5,20,20,5]]');
+ assert.equal(run('rolls.join()'),'1,2,2,3,3,4,1');
+ assert.ok(run('goods.size===14&&[...goods].every(n=>U.goods.some(g=>g.name===n))&&manifests.every(m=>Object.values(m)[0]<=70)'));
+ assert.ok(run('early===20&&sounders.length===1&&unchanged'));
+});
+
+test('a shelf packet keeps its approach through a save and loads station exports for its outbound fold',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.rep.Outcasts=35;spawnLocal();enterFlight();
+ const port=world.find(e=>e.shelfBerth),berth=berthFrame(port);flight.pos=V.add(port.pos,[0,100,-500]);
+ p.shelfTraffic={next:4,wait:{berth:8}};
+ let packet=buildShelfPilot('trader',16,3,shelfAreas[0],V.add(berth.exit,V.mul(berth.axis,600)));packet.shelfOutbound=false;packet.shelfHome=packet.pos.slice();
+ const original=JSON.stringify(packet.cargo);
+ for(let i=0;i<1000&&!packet.npcPort;i++)sailShelfPilot(packet,.1);
+ const approach=packet.npcPort?.phase==='approach';updateNpcPort(packet,.5);const pos=packet.pos.join(),age=packet.npcPort.age;saveShelfTraffic();
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);packet=world.find(e=>e.shelfSlot===3);const fresh=world.find(e=>e.shelfBerth);
+ const restored=packet.pos.join()===pos&&packet.npcPort.age===age&&packet.npcPort.port===fresh.id&&packet.npcPort.berthRoute.frame.mesh;
+ for(let i=0;i<2000&&packet.npcPort;i++)updateNpcPort(packet,.05);
+ sailShelfPilot(packet,.1);const exports=Object.keys(packet.cargo),departed=packet.shelfOutbound;
+ const escort=buildShelfPilot('miner',15,4,shelfAreas[2],V.add(packet.pos,[50,0,0]));
+ flight.pos=V.add(escort.pos,[0,0,-70]);scanShip(escort);const report=escort.scanReport.magazines;
+ escort.vel=[0,0,0];escort.yaw=escort.pitch=escort.roll=0;packet.pos=V.add(escort.pos,[0,0,-90]);
+ escort.mineDelay=0;layPatrolMine(escort,.1,escort.shelfMineType);const mine=world.find(e=>e.shelfMine);saveShelfTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const minerAgain=world.find(e=>e.shelfSlot===4),again=world.find(e=>e.shelfMine);`);
+ assert.ok(run('approach&&restored&&departed&&exports.length===1&&["Alien Organisms","Cardamine"].includes(exports[0])'));
+ assert.ok(run("report.includes('20 ×')&&mine.ownerId===escort.id&&minerAgain.mineStock===19&&minerAgain.scanned&&again.ownerId===minerAgain.id&&again.shelfMine==='mooring'"));
 });
