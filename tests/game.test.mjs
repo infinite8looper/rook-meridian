@@ -4222,6 +4222,35 @@ test('Eisenmark keeps interrupted calls, remembers consent and files a recovered
  assert.equal(run('p.kesselClaimFiled&&p.kesselLetterRead'),true);assert.equal(run('kesselVisit()'),null);
 });
 
+test('Hasumi waits through a declined offer, independent port visits and a second decision',()=>{
+ const run=game();run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:9,rank:17,system:'Chugoku',port:'Kyoto Base',ondaAccount:'hearing',ondaWakeVisited:true,folioCustody:'Kade'});
+ p.rep['Rheinland Military']=-80;p.rep['Rheinland Police']=-65;p.rep['Kruger Minerals']=-40;spawnLocal();stationPage('bar');
+ const wallet=p.credits,act=kesselRoomAction;const readTo=cue=>{for(let i=0;kesselCurrent('map')!==cue&&i<18;i++)act('next');return kesselCurrent('map')};
+ let stored;readStore=()=>JSON.parse(stored);const reload=()=>{stored=JSON.stringify(p);startPilot('classic')};`);
+ assert.equal(run("readTo('photo')"),'photo');assert.equal(run("readTo('offer')"),'offer');
+ run("act('later');act('next');reload()");assert.equal(run("kesselCurrent('map')"),'number');
+ assert.equal(run('lastPortTab'),'kessel');assert.equal(run("p.rep['Rheinland Police']"),-65);
+ run("act('next');act('next');stationPage('market');reload()");
+ assert.equal(run('lastPortTab'),'concourse');assert.equal(run('!!p.mission'),false);
+ run("stationPage('bar')");assert.equal(run("kesselCurrent('map')"),'copiesReady');
+ run("readTo('choiceAgain')");assert.match(run('ui.innerHTML'),/data-action="kessel:sign"/);assert.match(run('ui.innerHTML'),/data-action="kessel:later"/);
+ run("act('later');readTo('keepBoth');act('next');stationPage('bar');readTo('pencil');reload()");
+ assert.equal(run("kesselCurrent('map')"),'pencil');
+ run("readTo('choiceAgain');act('sign');reload()");
+ assert.equal(run("kesselCurrent('map')"),'passport');assert.equal(run('p.mission.kesselRevision'),2);
+ assert.equal(run("p.rep['Rheinland Military']===0&&p.rep['Rheinland Police']===0&&p.rep['Kruger Minerals']===-40"),true);
+ assert.equal(run('wallet===p.credits'),true);assert.equal(run('p.folioCustody'),'Kade');
+ run("act('next');reload()");assert.equal(run("kesselCurrent('map')"),'address');
+ run("readTo('collar');act('next')");assert.equal(run('expeditionLeg()'),'kesselDepart');assert.equal(run('!!p.kesselAtTable'),false);
+});
+
+test('the first border offer accepts old bookmarks and preserves a signed legacy briefing',()=>{
+ const run=game();run(`p=newPilot('classic');Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});spawnLocal();stationPage('bar');kesselRoomAction('sign');`);
+ assert.equal(run("kesselCurrent('map')"),'passport');assert.equal(run("p.log.filter(s=>s.startsWith('Accepted')).length"),1);
+ run("delete p.brassSpireSurvey;p.mission.kesselRevision=1;kesselRoomAction('next')");
+ assert.equal(run("kesselCurrent('map')"),'folio');
+});
+
 test('older extraction assignments retain their commission, rendezvous and combat progress',()=>{
  const run=game();run("mountViewer=()=>{}");
  for(const [before,after] of [[0,8],[1,10],[2,10],[3,12]]){

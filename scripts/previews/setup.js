@@ -411,6 +411,20 @@ async function preparePreview(scene){
   if(p.mission.quillLine<0)throw Error('Unknown Golden Anchor cue '+scene.cue);
   showGoldenScene();
   paint=()=>{if(scene.cue==='panelCut')viewerFrame(0);else if(!goldenBackdrop(visit.room,scene.cue))renderGoldenCanyon(visit)};
+ }else if(scene.kind==='spireBar'){
+  Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',rank:17,mission:null,folioCustody:'Kade'});
+  spawnLocal();stationPage('bar');
+  const advanceTo=cue=>{
+   for(let i=0;kesselCurrent('map')!==cue&&i<16;i++)kesselRoomAction('next');
+   if(kesselCurrent('map')!==cue)throw Error('Missing Brass Spire bar cue '+cue);
+  };
+  advanceTo('offer');
+  if(scene.returning){
+   kesselRoomAction('later');advanceTo('pocket');kesselRoomAction('next');
+   stationPage('bar');advanceTo('choiceAgain');
+  }
+  if(!ui.querySelector('[data-action="kessel:sign"]')||storyBackdrop!=='spire-border-papers')throw Error('Missing border invitation');
+  paint=()=>{};
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={

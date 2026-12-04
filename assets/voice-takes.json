@@ -21608,5 +21608,105 @@
     "text": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
     "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
     "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "8917031abe5975838854.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2299986714,
+    "speaker": "Nami Kade",
+    "text": "Give me that bit of paper, Hasumi. You\u2019ve folded it so many times the street\u2019s coming off along the crease. I\u2019ll copy it while he\u2019s out.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "98dd0dcacd3f3f1fb021.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2564623818,
+    "speaker": "Nami Kade",
+    "text": "Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2accbfe0a50dee4bbad8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 718061536,
+    "speaker": "Nami Kade",
+    "text": "All right. I\u2019ll keep them in the lining with my ticket. Come and get me before you go.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "bff8d443309dd17a8189.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3220755523,
+    "speaker": "Elias Rook",
+    "text": "Keep the address for a bit. Sumi\u2019s downstairs trying to tell somebody their boy isn\u2019t coming home. I\u2019d like to offer her a lift.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "53f05f595ed82a5d23ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1408261977,
+    "speaker": "Elias Rook",
+    "text": "Give me a little longer. Keep both copies here. If they search my ship I\u2019d rather they only found one name on it.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "036765a488b7240ec610.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 57107876,
+    "speaker": "Elias Rook",
+    "text": "Number six. If I\u2019m asked, I\u2019m going to collect something I left in the house. What will he know me by?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "bad6956bc81ea7582d32.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3134625131,
+    "speaker": "Hasumi",
+    "text": "Of course. If they ask at the desk, the call to Onda\u2019s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "f164e23ecb6d660c1455.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4049920574,
+    "speaker": "Hasumi",
+    "text": "Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "488e1560572409d3d286.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1217271136,
+    "speaker": "Hasumi",
+    "text": "I need someone he hasn\u2019t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "00ddbcf0b18b98303962.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 14531824,
+    "speaker": "Hasumi",
+    "text": "He\u2019ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
   }
 }

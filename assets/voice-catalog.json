@@ -10948,10 +10948,179 @@
     }
   },
   {
+    "key": "Elias Rook\nKeep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "line": "Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "speaker": "Elias Rook",
+    "text": "Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nOf course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "line": "Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "speaker": "Hasumi",
+    "text": "Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nGive me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "line": "Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "speaker": "Kade",
+    "text": "Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nHere. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "line": "Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "speaker": "Kade",
+    "text": "Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nSix. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "line": "Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "speaker": "Hasumi",
+    "text": "Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nI need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "line": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "speaker": "Hasumi",
+    "text": "I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nGive me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "line": "Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "speaker": "Elias Rook",
+    "text": "Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nAll right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "line": "All right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "speaker": "Kade",
+    "text": "All right. I’ll keep them in the lining with my ticket. Come and get me before you go.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Hasumi\nYou have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "line": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
     "speaker": "Hasumi",
     "text": "You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nNumber six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "line": "Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "speaker": "Elias Rook",
+    "text": "Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Hasumi\nHe’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
+    "line": "He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
+    "speaker": "Hasumi",
+    "text": "He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.",
     "profile": {
       "names": [
         "Rishi"

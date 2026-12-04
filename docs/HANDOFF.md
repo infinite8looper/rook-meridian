@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · The Eisenmark address
+
+The western rescue is backed up at `0117126`. The new Chapter Ten bar has a separate refusal, repeatable return and signed address handover, ten cast recordings and a new illustration. WebGL declined twice, visited the ship dealer and restored the current speaker from disk. Canvas accepted at the first offer. Kade kept the Folio and the two Directorate services recognized Rook’s papers. All 661 tests passed on the staged build. Both README photographs came from game bundle `f686e5bef3f40751`.
+
+The seven-ship departure is in progress. Complete its flight checks, source comparisons and captures before moving into the Veil-13 fleet. The gallery release is in the Pages queue; verify its capture receipt before the next deployment.
+
 ## December 3 · The western passage and Brass Spire patrols
 
 The 657-test gallery visit is backed up at `5a247df`. All 246 public files matched the Silver Spire receipt at `149d943`. [Pages is building the gallery release](https://github.com/infinite8looper/rook-meridian/actions/runs/47254072549) from `7c27235`. Verify its published receipt before the next main push.

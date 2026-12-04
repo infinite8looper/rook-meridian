@@ -13,6 +13,7 @@ export const documentationScenes={
  'canvas-waylark':flight({canvas:true}), 'weapon-volley':flight({weapon:'player'}), 'enemy-volley':flight({weapon:'enemy'}), 'launcher-reload':flight({weapon:'missile'}),
  'quiet-landing-yard':{kind:'heartwaterRaid',shot:'station'},
  'quiet-landing-berth':{kind:'approach',port:'Yukawa Shipyard',system:'Honshu',progress:.73},
+ 'spire-border-offer':{kind:'spireBar'}, 'spire-border-reoffer':{kind:'spireBar',returning:true},
  'ferry-berth':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'berth',offset:[-100,-70,185]}),
  'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),
  'cinder-repair-tender':story(0,'relief',null,{tender:true,offset:[18,16,-95]}),

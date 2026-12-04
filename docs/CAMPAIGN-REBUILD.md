@@ -408,6 +408,8 @@ Chrome runs used the ship’s targeting, primary weapons, missiles, autopilot, d
 
 ## Chapter Ten · the Directorate extraction
 
+The original bar has separate scenes for the first offer, acceptance, refusal and return. While the invitation stands, Kyoto grants local docking clearance. Acceptance resets the Rheinland navy and police standings. The second-session recording shows the bar table between the dealer visit and launch at about 4:32:25. In Brass Spire, Kade copies the worn address if Rook leaves the table. Hasumi can pay for Sumi’s call to Onda’s family. He identifies the smudged house number when Rook returns. Both answers remain available on subsequent visits, dealers stay open, and a save restores the line where the player stopped. Taking the address leaves the Folio with Kade and opens passage on Rook’s League papers. [Recorded bar visit](https://archive.org/details/sinatar_Freelancer_2003/Freelancer%20%28PC%29%20-%20Session%202%20-%20Finale%21.mp4?start=16345) · [Mission response and political changes](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M10/m10.ini#L3535-L3610)
+
 The [offer at Kyoto](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=18186s) asks Trent to go to New Berlin and extract Hakkera’s informant alive. The stated reward is the survival of the colonies. A player accepting the offer has yet to learn what is in the experimental shipyard. The rebuilt chapter opens at Brass Spire. Rook can postpone the offer, visit the dealers, and return to accept. Hasumi asks him to find a missing person. The shipyard enters the story only after Rook finds von Kessel.
 
 | Where the pilot goes | What changes there in the recording |

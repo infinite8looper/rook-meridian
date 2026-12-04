@@ -212,7 +212,7 @@ function archRoomAction(action){
  if(i+1<keys.length){if(m)m.archLine=i+1;else p.archBookmark=i+1;showArchRoom();return}
  delete m.archLine;if(room==='map')delete p.archDeferred;AudioDeck.stopVoice();
  if(room==='chamber'){p.archFolio=true;p.folioCustody='Rook';p.ondaFell=true;p.reliefLeadLost=!!m.archLost?.includes('relief0');log('Cedar Spire · Onda held the pressure door. The Meridian Folio is aboard.')}
- if(room==='home'){p.rank=Math.max(17,p.rank||1);log('Brass Spire · '+archTalk[p.ondaAccount][1])}
+ if(room==='home'){p.rank=Math.max(17,p.rank||1);openKesselInvitation();log('Brass Spire · '+archTalk[p.ondaAccount][1])}
  progressStage();if(room==='chamber')launch();else stationPage('concourse');save();
 }
 

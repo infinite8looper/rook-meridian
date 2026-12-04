@@ -8,7 +8,17 @@ const kesselTalk = {
   time: ['Hasumi', 'Von Kessel used to ring on Sundays. We had an agreement. He would let it ring three times even if he had nothing to tell me. My niece thought it was the milk account.'],
   silent: ['Elias Rook', 'You said he was alive. Did he call?'],
   offer: ['Hasumi', 'Yesterday. He had time to give me an address on Eisenmark. I need someone to go to it and bring him out. Will you go?'],
+  hold: ['Elias Rook', 'Keep the address for a bit. Sumi’s downstairs trying to tell somebody their boy isn’t coming home. I’d like to offer her a lift.'],
+  number: ['Hasumi', 'Of course. If they ask at the desk, the call to Onda’s family goes on my account. I used to make him pay for ringing his mother from the yard.'],
+  pocket: ['Kade', 'Give me that bit of paper, Hasumi. You’ve folded it so many times the street’s coming off along the crease. I’ll copy it while he’s out.'],
+  copiesReady: ['Kade', 'Here. One copy for the inside pocket and one to leave with me. I made out the street name. The last number could be a six or an eight.'],
+  pencil: ['Hasumi', 'Six. He had to get up and change the ribbon halfway through that number. I could hear him winding it on. I used to own that machine.'],
+  choiceAgain: ['Hasumi', 'I need someone he hasn’t been seen with. You can get through the border on your own papers. Can I tell him to expect you?'],
+  laterAgain: ['Elias Rook', 'Give me a little longer. Keep both copies here. If they search my ship I’d rather they only found one name on it.'],
+  keepBoth: ['Kade', 'All right. I’ll keep them in the lining with my ticket. Come and get me before you go.'],
   passport: ['Hasumi', 'You have a Crown League passport. They still admit League citizens on business. A Jade ship would be impounded before it reached the landing ring.'],
+  address: ['Elias Rook', 'Number six. If I’m asked, I’m going to collect something I left in the house. What will he know me by?'],
+  recognition: ['Hasumi', 'He’ll know the handwriting. I taught him to make that six when we were boys. He took me for my first flight the same afternoon.'],
   folio: ['Kade', 'I have to get the Folio to Quill. I thought I’d get to tell you what it says before they sent either of us out again.'],
   pad: ['Elias Rook', 'You can tell me over supper. I remember which door to come in now.'],
   collar: ['Kade', 'Wait. Your collar’s caught under the strap. There. Come back with him, Elias.'],
@@ -105,13 +115,19 @@ const kesselDeckTalk = {
 };
 
 const kesselRooms={
- map:{place:'Brass Spire Station',title:'Three rings on Sunday',art:'arch-empty-chair',button:'Meet Hasumi and Kade'},
+ map:{place:'Brass Spire · station bar',title:'Three rings on Sunday',art:'spire-border-papers',button:'Meet Hasumi and Kade'},
  scales:{place:'Eisenmark landing market',title:'The Vahls’ scales',art:'eisenmark-scales',button:'Visit the weighmaster’s stall'},
  terrace:{place:'Juniper Rest · west terraces',title:'The pump keeper',art:'juniper-pump',button:'Climb the green stairs'},
  shop:{place:'Amber Rest Station',title:'Two copies',art:'amber-print-room',button:'Find the rebel print room'},
  deck:{place:'Battleship Night Ferry',title:'The pressure test',art:'night-ferry-deck',button:'Meet the flight deck crew'}
 };
+function openKesselInvitation(){
+ if(p.kesselInvited)return;
+ setCampaignStandings([['Blood Dragons',65]],'Hasumi’s invitation to Brass Spire');
+ p.kesselInvited=true;
+}
 function plotKesselMeeting(){
+ openKesselInvitation();
  p.kesselCourse=true;const path=systemPath(p.system,'Chugoku');learnPassagePath(path);
  p.knownSystems=[...new Set([...(p.knownSystems||[]),...path])];routeEnd=p.system==='Chugoku'?null:'Chugoku';
  const dest=routeTarget()||yardPort();if(dest)focusId=objectiveId=dest.id;
@@ -126,7 +142,12 @@ function kesselLines(room){
  return [...(p.mission?.kesselRecalled||[]),...kesselRoomLines(room)];
 }
 function kesselRoomLines(room){
- if(room==='map')return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport','folio','pad','collar'];
+ if(room==='map'){
+  if(!p.mission&&p.kesselConversation==='decline')return ['hold','number','pocket'];
+  if(!p.mission&&p.kesselConversation==='deferAgain')return ['laterAgain','keepBoth'];
+  if(!p.mission&&p.kesselConversation==='return')return ['copiesReady','pencil','choiceAgain'];
+  return ['saucer',p.ondaWakeVisited&&p.ondaAccount==='hearing'?'photo':'roll','pins','time','silent','offer','passport',...(p.mission?.kesselRevision>=2?['address','recognition']:[]),'folio','pad','collar'];
+ }
  if(room==='scales')return ['scale','hands','left','frost','knock','read',p.kesselReading||'yes','forgive','terrace','rings'];
  if(room==='terrace')return ['coat','trade','wire','consent','wet','leave'];
  if(room==='shop')return ['grease','list','manifest','plot','cost','promise','carbon'];
@@ -138,20 +159,28 @@ function kesselCurrent(room){
 }
 function showKesselRoom(){
  const room=kesselRoom();if(!room)return;
+ if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
- if(key==='offer')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
+ if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
+ if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
+ if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
  showPortDialogue('kessel',kesselRooms[room],key.startsWith('radio/')?kesselFlightTalk[key.slice(6)]:talk[key],buttons);
 }
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
  const m=p.mission,key=kesselCurrent(room);
- if(key==='offer'){
-  if(action==='later'){p.kesselBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
-  if(action==='sign')startMission('story',9,{signed:true});return;
+ if(!m&&(key==='offer'||key==='choiceAgain')){
+  if(action==='later'){
+   p.kesselConversation=key==='offer'?'decline':'deferAgain';
+   p.kesselBookmark=kesselRoomLines(room)[0];
+   if(key==='offer')log('Brass Spire bar · Hasumi is holding the Eisenmark address.');
+   showKesselRoom();
+  }else if(action==='sign')startMission('story',9,{signed:true});
+  return;
  }
  if(key==='read'){if(!['yes','stop'].includes(action))return;p.kesselReading=action}
  else if(action!=='next')return;
@@ -159,6 +188,10 @@ function kesselRoomAction(action){
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
  const lines=kesselLines(room),next=lines[lines.indexOf(key)+1];
  if(next){if(m)m.kesselLine=next;else p.kesselBookmark=next;showKesselRoom();return}
+ if(!m){
+  p.kesselConversation='return';delete p.kesselBookmark;
+  AudioDeck.stopVoice();stationPage('concourse');save();return;
+ }
  delete m.kesselLine;delete m.kesselRecalled;AudioDeck.stopVoice();
  if(room==='deck')p.rank=Math.max(18,p.rank||1);
  progressStage();stationPage('concourse');save();
