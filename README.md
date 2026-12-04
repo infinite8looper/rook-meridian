@@ -1105,6 +1105,16 @@ At the Slate Gate exchange in Rift-7, copper costs 80 credits per unit. Fly it t
 
 ![Copper, cobalt and locally available salvage robotics at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/east-furnace-copper-counter.webp?capture=df84604c3392b32b)
 
+### Landing on the Saffron Bank
+
+Slate Gate has eight numbered receiving bays around its customs concourse. Request docking to get the nearest available bay. Its two pressure doors slide into side pockets while the other bays can receive their own ships. Indigo Anchor has copper settling tanks beneath the mill floor. At Amber Gate an assay dish tracks above the radiators. Look along the freight arms to see loaded ore carts running on twin rails.
+
+![A courier approaching one of eight receiving bays at Slate Gate](https://infinite8looper.github.io/rook-meridian/previews/slate-gate-receiving.webp?capture=492bbda5d42f4d6a)
+
+| Indigo Anchor copper mill | Amber Gate assay works |
+| --- | --- |
+| ![Copper settling vessels and ore rails at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/indigo-ore-gantry.webp?capture=cce87c5b1678c4a0) | ![The assay dish and radiators at Amber Gate](https://infinite8looper.github.io/rook-meridian/previews/silversmith-assay-quay.webp?capture=d8ad12190e531ba3) |
+
 ### Following the outlaw post
 
 The Ash Post flies the western fold and the Rill Post flies the eastern fold. Both call at Slate Gate. With friendly standing, select a courier and join formation to follow it through the dogleg in the cloud. Scan the ship to see its six guns, disruptor rounds, mines, decoys, current cargo and declared destination. Its next outbound shipment is already aboard when the ship emerges from the station.

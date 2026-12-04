@@ -1,11 +1,12 @@
 'use strict';
 let portQueueTicket=0;
 function portCorridorBusy(port,ship=null){
- if(flight.sequence?.port?.id===port.id)return true;
+ const slot=port.saffronTerminal?saffronBaySlot(port,ship||flight):null;
+ if(flight.sequence?.port?.id===port.id&&(slot==null||saffronBaySlot(port)===slot))return true;
  const request=flight.portRequest?.port===port.id?flight.portRequest:null;
  const ticket=ship?.npcPort?.ticket??request?.ticket??Infinity;
- if(ship&&request&&request.ticket<ticket)return true;
- return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
+ if(ship&&request&&(slot==null||slot===saffronBaySlot(port))&&request.ticket<ticket)return true;
+ return world.some(other=>!other.dead&&other!==ship&&other.npcPort?.port===port.id&&(slot==null||other.harborBay===slot)&&(['approach','launch'].includes(other.npcPort.phase)||(['queue','launchqueue'].includes(other.npcPort.phase)&&other.npcPort.ticket<ticket)));
 }
 function clearPortRequest(){
  flight.portRequest=null;flight.dockingWait=null;
@@ -36,7 +37,7 @@ function setNpcBerthRoute(e,port,s){
  if(!hasFixedBerth(port))return true;
  const route=dockingRoute(port,e);
  if(!route){e.npcPort=null;e.routePrevious=port.id;e.routeDestination=null;e.routeWait=0;return false;}
- reserveShutters(port,route.duration);
+ reserveShutters(port,route.duration,route.frame.slot);
  Object.assign(s,{berthRoute:route,axis:route.frame.axis,start:e.pos.slice(),end:route.frame.inside,duration:route.duration});return true;
 }
 function startNpcPortVisit(e,port){
@@ -46,6 +47,7 @@ function startNpcPortVisit(e,port){
 function queueNpcBerth(e,port,committed=false){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
+ if(port.saffronTerminal)assignSaffronBay(port,e);
  e.npcPort={ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
@@ -72,7 +74,7 @@ function updateNpcPort(e,dt){
   if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true);
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
-  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=shutterTravelTime*(1-shutterOpening(port));s.duration+=s.launchDelay;reserveShutters(port,s.duration);}
+  const berth=s.berthRoute?.frame,start=berth?berth.inside:V.add(port.pos,V.mul(s.axis,port.r*.25));Object.assign(s,{phase:'launch',age:0,duration:3,start,end:berth?berth.exit:V.add(port.pos,V.mul(s.axis,port.r+145)),velocity:[0,0,0],yaw:Math.atan2(s.axis[0],s.axis[2]),pitch:Math.asin(s.axis[1]),roll:berth?deckRoll(berth.basis):0});if(hasShutters(port)){s.launchDelay=shutterTravelTime*(1-shutterOpening(port,berth?.slot));s.duration+=s.launchDelay;reserveShutters(port,s.duration,berth?.slot);}
   e.pos=start;e.yaw=s.yaw;e.pitch=s.pitch;e.roll=s.roll;e.docked=false;return true;
  }
  if(s.berthRoute&&s.phase==='approach'){

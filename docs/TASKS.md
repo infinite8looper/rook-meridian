@@ -336,6 +336,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the 38 standard commodities and all 1,994 listed retail offers and bids, with the original default price for unlisted cargo. Fly and settle a 28.62 km copper delivery in both renderers.
 - [x] Restore the guild miners’ medium and large external freight moorings and their silver and copper counters. Ordinary fighters use the three full-service stations.
 - [x] Follow both Red Hessian couriers through their native doglegs, guild exchange and unregulated folds. Restore an incoming ship during its approach and an outgoing ship inside the fold passage.
+- [x] Rebuild the three Saffron stations at freight scale. Fly the twelve independent receiving doors, distinguish the copper mill from the silver assay works, and restore a courier using its assigned bay.
 - [ ] Restore the commercial freight and patrol routes in Omega-7. Follow a loaded commercial transport through an entire exchange, with its escorts, six industrial turrets or nine armored transport turrets and physical loading equipment.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.

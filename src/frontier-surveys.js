@@ -64,7 +64,7 @@ function placeOuterWrecks(restore,arrival){
  if(!chartedOuterWrecks()&&(p.system==='Omicron Beta'&&p.mission||p.system==='Omega-7'&&(p.mission||p.port===sys().planet)))return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
- if(chartedWalker())placeWalkerChart();
+ if(chartedWalker())placeWalkerChart(restore,arrival);
  if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=Models.names.indexOf(site.hull);

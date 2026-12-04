@@ -74,6 +74,20 @@ function documentationPreview(scene,pointShip){
   if(!rig.scanReport?.activity)throw Error('Missing mining work order');
   return frame;
  }
+ if(scene.harbor){
+  p.port=null;spawnLocal();enterFlight();const port=laneRoutePort(at),spec=saffronHarbors[port.saffronTerminal-1];
+  if(!spec)throw Error('Missing harbor '+at);
+  const b=V.basis(port.yaw,port.pitch,port.roll);
+  if(scene.harbor==='arrival'){
+   const bay=saffronBayFrame(port,1),courier=walkerPacket(walkerPacketRoutes[0],0,bay.exit.slice(),-1,false);
+   p.rep['Red Hessians']=25;queueNpcBerth(courier,port,true);
+   for(let t=0;t<40;t++){worldClock+=.1;updateNpcPort(courier,.1)}
+   look(port,V.sub(mountToWorld([86,160,-390],port.pos,b,1),port.pos),worldWeaponAxis([0,0,-30],b));
+  }else{
+   p.walkerGasTime=22;look(port,V.sub(mountToWorld([198,82,190],port.pos,b,1),port.pos),worldWeaponAxis([39,10,8],b));
+  }
+  flight.view='chase';flight.speed=0;updateEnvironment(0);return frame;
+ }
  if(scene.walkerPacket){
   p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
   const path=walkerPacketRoutes.find(r=>r.id===scene.walkerPacket);

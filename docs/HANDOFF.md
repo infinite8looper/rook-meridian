@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The three Saffron receiving stations
+
+The outlaw packets are backed up at `963254a` and passed all 787 tests. The previous external-mooring checkpoint passed all 785. Three built stations now have twelve separate landable openings, individual pressure shutters, bay markers, crew decks and live ore carts. The guild has eight bays around an inhabited concourse, plus four medium freight arms and a heavy arm. Each mine has two bays and two arms. Indigo Anchor has three settling vessels and a filter floor. Amber Gate has an articulated tracking dish, a laboratory and two radiator wings. The nine larger arms are built. The next feature is merchant traffic physically coupling to them.
+
+Both Chrome renderers traded copper across the 28.47 km between the new receiving bays in 120.5 simulated seconds. A large Anvil Expedition completed the silver transfer and return to Slate Gate with a 378-credit gain. Canvas followed an eastern courier through its assigned door and restored it 0.96 seconds into the approach, then followed it to the fold. Browser logs are `/private/tmp/rook-harbors-{copper-gl,copper-canvas,freight-gl,packet-canvas}.log`. Physical tests cover all twelve closed and open doors, cart motion and tracking dish bearings, distinct quay inventories, simultaneous use of opposing bays, persistent bay choice and the old station positions for pilots who had saved in flight. The three live capture recipes and player instructions are in the README.
+
+Next sail a D11 commercial train with six 1,000 m/s, 2 Hz industrial turrets to the actual freight arm. Armored transports use fighter-class berths and have six advanced and three standard Starbeam turrets. Compare one- and two-train formations and original wing assignments. Continue monitoring Pages run `47406414905` and wait for its public hashes before promoting later development commits.
+
 ## December 4 · Two outlaw freight routes
 
 External moorings are backed up at `095c0ba`. The western and eastern packet routes now use their four surveyed cylinders, single level-12 Estocs, six mounted guns, original defensive magazines and eight-good faction manifest. The in-game scan report displays the actual ammunition count and destination. NPCs load station exports before launching, including Glass Hollow traffic.

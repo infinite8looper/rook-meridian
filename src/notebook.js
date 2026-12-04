@@ -85,7 +85,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','saffronTerminal','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  if(e.walkerWreck)details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
@@ -123,6 +123,7 @@ function notebookNote(e){
  if(e.walkerPlatform)return 'Seven lifts around the rim. They have painted the clear standing area on each one a different colour. The windows face the lifts.';
  if(e.walkerRig!=null)return e.cutterSeats?'The '+e.walkerMineral.toLowerCase()+' goes dull just before a cutter bites. The other arm takes the load. I could see a shift change through the bridge windows.':'With the heads folded the arms look almost too long for the hull. The crew crosses between pressure drums on a narrow yellow rail.';
  if(e.walkerBuilding)return e.veilPart==='lab'?'Sample canisters go into the office in pairs. The second carries a blank label until the chemist weighs it.':'The transfer pipes wear a pale collar where the repair crew has scraped off the ore dust.';
+ if(e.saffronTerminal)return e.saffronTerminal===1?'I counted eight doors round the hub. The light beside ours went green while the other seven stayed amber. Freight goes through the cranes overhead.':'Two receiving doors, a medium loading arm and a heavy moor. The lights in the assay offices stay on between shifts.';
  if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
  if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
@@ -238,6 +239,11 @@ function notebookModel(e,r){
    visitCedarRetreat(port,visitor,basis);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
    shutterLeaves(port,b,(mesh,pos,axes,k)=>visitor.mesh('cedar-book-shutter',()=>mesh,pos,k,axes,9));
   }};
+ }
+ if(e.saffronTerminal){
+  const spec=saffronHarbors[e.saffronTerminal-1],size=3/spec.radius,entity={...e,pos:[0,0,0],yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(pos,size),k*size,axes,...mat)};
+  return {mesh:Landmarks.saffronHarbor(spec),size,position:[0,0,0],fieldOnly:true,extra:()=>visitSaffronTerminal(entity,visitor,gameClock)};
  }
  if(isWalkerRig(e)){
   const size=e.walkerPlatform?.048:e.cutterSeats?.022:.031,entity={...e,pos:[0,0,0],scale:1,yaw:0,pitch:0,roll:0};

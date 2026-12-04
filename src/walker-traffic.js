@@ -90,7 +90,7 @@ function updateWalkerPackets(dt){
 function saveWalkerPackets(){
  const s=p.walkerTraffic;if(!s||!chartedWalker())return;
  s.ships=world.filter(e=>e.walkerPacket&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.walkerPacket,slot:e.packetSlot,leg:e.packetLeg,outbound:e.packetOutbound,
-  passage:e.packetPassage,returned:e.routePrevious===laneRoutePort('Freistadt Base')?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
+  passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort('Freistadt Base')?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:e.npcPort?{...e.npcPort,port:undefined,berthRoute:e.npcPort.berthRoute?{...e.npcPort.berthRoute,frame:undefined}:undefined}:null}));
  s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
@@ -104,7 +104,8 @@ function restoreWalkerPackets(restore,arrival){
   const e=Object.assign(walkerPacket(path,slot,data.pos,leg,outbound),data,{packetPassage:passage,routePrevious:returned?hub.id:null});
   if(port){
    e.npcPort={...port,port:hub.id};portQueueTicket=Math.max(portQueueTicket,port.ticket||0);
-   if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub)};
+   if(port.berthRoute)e.npcPort.berthRoute={...port.berthRoute,frame:berthFrame(hub,e)};
+   if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),e.harborBay);
    e.docked=['docked','launchqueue'].includes(port.phase);
   }
  }

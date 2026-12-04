@@ -29,11 +29,11 @@ const walkerWrecks=[
   note:'Four blue freight seals. I read five, five, five and four off the loading cards. The last crate was signed off by hand.'}
 ];
 function chartedWalker(){return p.system==='Omega-7'&&!!p.outerWreckSurveys?.['Omega-7']}
-function placeWalkerChart(){
+function placeWalkerChart(restore,arrival){
  // Keep the expansion world's landing ring beyond the original 80 km gas bank.
  const globe=world.find(e=>e.kind==='planet');if(globe)globe.pos=[70000,0,48000];
  world=world.filter(e=>!(e.kind==='rock'&&/^Asteroid \d+$/.test(e.name)));
- placeSurveyPorts(walkerPorts);placeWalkerWorks();
+ placeSurveyPorts(walkerPorts);placeWalkerWorks();placeSaffronTerminals(restore,arrival);
  const sites=[
   [-3859,0,8456,160],[-2014,80,12214,125],[-9019,-180,12897,125],
   [3812,0,-4254,210],[11745,400,-7292,165],[11166,-375,-8214,210],[7347,-50,-6381,165],

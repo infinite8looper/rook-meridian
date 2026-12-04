@@ -11,7 +11,7 @@ function hasFixedBerth(port){
  return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
- if(guildMoor(port))return port.r;
+ if(guildMoor(port)||port.saffronTerminal)return port.r;
  if(port.cedarRetreat)return 2800;
  if(port.kind==='planet')return port.r;
  if(port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest)return port.r;
@@ -27,7 +27,8 @@ function berthOuterRadius(port){
  const body=berthBodyRadius(port);
  return port.landingRing?Math.max(body,dist(port.pos,port.landingRing)+50):body+140;
 }
-function berthFrame(port){
+function berthFrame(port,craft=flight){
+ if(port.saffronTerminal)return saffronBayFrame(port,saffronBaySlot(port,craft));
  if(guildMoor(port))return walkerMoorFrame(port);
  const planet=port.kind==='planet',body=berthBodyRadius(port),rotation=V.basis(port.yaw,port.pitch,port.roll);
  const stern=[V.mul(rotation[0],-1),rotation[1],V.mul(rotation[2],-1)];
@@ -106,21 +107,25 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
-function shutterOpening(port){
- const cycle=port.shutterCycle;if(!cycle)return 0;
+function hasShutters(port){return port.saffronTerminal||port.cedarRetreat||port.shelfBerth||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
+function shutterOpening(port,slot){
+ const cycle=port.saffronTerminal?port.harborCycles?.[slot??saffronBaySlot(port)]:port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
  return cycle.from+(1-cycle.from)*smoothStep(clamp((worldClock-cycle.start)/shutterTravelTime,0,1));
 }
-function reserveShutters(port,duration){
+function reserveShutters(port,duration,slot){
+ if(port.saffronTerminal){
+  slot??=saffronBaySlot(port);(port.harborCycles??={})[slot]={from:shutterOpening(port,slot),start:worldClock,until:worldClock+duration+.8};return;
+ }
  if(hasShutters(port))port.shutterCycle={from:shutterOpening(port),start:worldClock,until:worldClock+duration+.8};
 }
 function releaseShutters(port){
- if(port.shutterCycle)port.shutterCycle.until=Math.min(port.shutterCycle.until,worldClock+shutterTravelTime+.8);
+ const cycle=port.saffronTerminal?port.harborCycles?.[saffronBaySlot(port)]:port.shutterCycle;
+ if(cycle)cycle.until=Math.min(cycle.until,worldClock+shutterTravelTime+.8);
 }
 function usesInsetShutter(port){return port.bellStation||isResearchBerth(port);}
 function shutterLeaves(port,b,visit){
- if(!hasShutters(port))return;
+ if(!hasShutters(port)||port.saffronTerminal)return;
  if(hasSideReceivingLock(port)){
   const open=shutterOpening(port),mouth=Landmarks.custodyMouth;
   for(let j=0;j<8;j++){
@@ -150,6 +155,7 @@ function shutterContact(port,b,against){
  return hit;
 }
 function renderBerth(port,r,t){
+ if(port.saffronTerminal||guildMoor(port))return;
  const b=berthFrame(port);
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
@@ -197,13 +203,14 @@ function berthBodyContact(port,against,includeHoists=true){
  if(guildMoor(port))return walkerRigContact(port,against);
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
- if(port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
+ if(port.saffronTerminal||port.cedarRetreat||port.yardGantry||port.bellStation||port.shelfBerth||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire||port.badlandsQuay||port.amberRest){
   let first=null;
   const visitor={mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
    if(hit&&(!first||hit.distance<first.distance))first=hit;
   }};
-  if(port.cedarRetreat)visitCedarRetreat(port,visitor,basis);
+  if(port.saffronTerminal)visitSaffronTerminal(port,visitor);
+  else if(port.cedarRetreat)visitCedarRetreat(port,visitor,basis);
   else if(port.shelfBerth)visitShelfWorks(port,visitor,basis);
   else if(port.slateLanding)visitSlateLanding(port,visitor,basis);
   else if(port.silverSpire)visitSilverSpire(port,visitor,basis);
@@ -251,6 +258,11 @@ function berthSurface(port,from,axis,limit=Infinity){
 }
 function berthPilotContact(port,from,to,travel,sweep,includeHoists=true){
  const b=berthFrame(port),cycle=port.shutterCycle;
+ if(port.saffronTerminal)for(const [index,door] of Object.entries(port.harborCycles||{})){
+  if(door.until<worldClock-.15||door.until>=worldClock+.5)continue;
+  const bay=saffronBayFrame(port,Number(index)),rel=V.sub(to,bay.mouth);
+  if(Math.abs(V.dot(rel,bay.axis))<14&&Math.abs(V.dot(rel,bay.basis[0]))<27&&Math.abs(V.dot(rel,bay.basis[1]))<20)door.until=worldClock+.8;
+ }
  if(cycle&&cycle.until>=worldClock-.15&&cycle.until<worldClock+.5){
   const rel=V.sub(to,b.mouth),lab=usesInsetShutter(port);
   if(Math.abs(V.dot(rel,b.axis))<14&&Math.abs(V.dot(rel,b.basis[0]))<(lab?.36:hasSideReceivingLock(port)?24:18)*b.scale+6&&Math.abs(V.dot(rel,b.basis[1]))<(lab?.22:port.prisonWard?17:9)*b.scale+4)cycle.until=worldClock+.8;
@@ -295,7 +307,7 @@ function yardEscapeLeg(port,frame,start,craft){
  return false;
 }
 function dockingRoute(port,craft){
- const frame=berthFrame(port),from=craft.pos.slice(),velocity=craft.vel?.slice()||[0,0,0],speed=V.len(velocity),axis=frame.axis;
+ const frame=berthFrame(port,craft),from=craft.pos.slice(),velocity=craft.vel?.slice()||[0,0,0],speed=V.len(velocity),axis=frame.axis;
  // A free-standing ring can face along the traffic lane. A ship arriving
  // from the far hemisphere first rounds the physical globe to the outer fix.
  if(port.orbitalChart&&dist(from,frame.exit)>700){
@@ -333,7 +345,7 @@ function dockingRoute(port,craft){
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
  const final={from:startFinal,end:frame.inside,startVelocity:V.mul(axis,-entrySpeed),finishVelocity:[0,0,0],axis,duration:lastTime};
- const hold=hasShutters(port)?Math.max(0,shutterTravelTime*(1-shutterOpening(port))-brake):0;
+ const hold=hasShutters(port)?Math.max(0,shutterTravelTime*(1-shutterOpening(port,frame.slot))-brake):0;
  return {frame,from,velocity,brake,hold,pivot,escape,unit,tangent,radius,angle,stand,arcTime,entrySpeed,final,
   origin:frame.origin.slice(),duration:brake+hold+(escape?.duration||0)+arcTime+lastTime};
 }

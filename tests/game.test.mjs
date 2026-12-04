@@ -9635,3 +9635,42 @@ test('a Saffron packet retains its filed destination, spent defensive stores and
  `);
  assert.ok(run("before===0&&same&&readable&&packet.mineStock===19&&packet.scanReport.destination==='Freistadt Base'&&mine.ownerId===packet.id"));
 });
+
+test('the Saffron terminals have twelve separate covered receiving bays with open corridors and working pressure doors',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const ports=world.filter(e=>e.saffronTerminal);
+ const measurements=ports.map(port=>{
+  const spec=saffronHarbors[port.saffronTerminal-1];
+  const clear=spec.berths.map((_,i)=>{
+   const b=saffronBayFrame(port,i),from=V.add(b.mouth,V.mul(b.axis,28)),inward=V.mul(b.axis,-1);
+   const before=berthSurface(port,from,inward,95)?.distance;
+   reserveShutters(port,2,i);worldClock+=1.4;
+   const open=berthSurface(port,from,inward,95)?.distance;
+   const next=(i+1)%spec.berths.length,other=shutterOpening(port,next);
+   worldClock+=5;
+   return [before,open,other,dist(from,b.inside)];
+  });
+  observeContact(port,'Arrival');const entry=Object.values(p.notebook).find(e=>e.name===port.name),book=notebookModel(entry,renderer);book.extra();
+  return [spec.berths.length,spec.moors.filter(m=>m.type==='medium').length,spec.moors.filter(m=>m.type==='large').length,clear,entry.saffronTerminal];
+ });
+ const amber=ports.find(e=>e.saffronTerminal===3),pose=t=>{const parts=[];visitSaffronTerminal(amber,{mesh:(k,build,pos,size,b)=>{if(k.includes('ore cart')||k.includes('dish'))parts.push([k,pos,b])}},t);return parts};
+ const first=pose(5),later=pose(15);p.walkerGasTime=15;p=JSON.parse(JSON.stringify(p));spawnLocal(true);const resumed=pose(p.walkerGasTime);
+ `);
+ assert.equal(run('JSON.stringify(measurements.map(x=>x.slice(0,3)))'),JSON.stringify([[8,4,1],[2,1,1],[2,1,1]]));
+ assert.ok(run('measurements.every(([n,m,l,clear,id])=>id&&clear.every(([closed,open,other,pad])=>closed>26&&closed<32&&open>pad+15&&other===0))'),run('JSON.stringify(measurements)'));
+ assert.ok(run('dist(first[1][1],later[1][1])>1&&dist(first[0][2][0],later[0][2][0])>.1&&JSON.stringify(later)===JSON.stringify(resumed)'));
+});
+
+test('two ships receive independent Saffron bays and an older in-flight save keeps its original port geometry',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const port=laneRoutePort('Freistadt Base');
+ const a=saffronBayFrame(port,2),b=saffronBayFrame(port,6);
+ flight.pos=a.exit.slice();maneuver('dock',port);const assigned=saffronBaySlot(port);
+ const packet=walkerPacket(walkerPacketRoutes[0],3,b.exit.slice(),-1,false);queueNpcBerth(packet,port,true);
+ const npcBay=packet.harborBay,phase=packet.npcPort.phase,thirdBerthFree=!portCorridorBusy(port,{harborBay:3});
+ stationTransition('dock',port,()=>{});const route=flight.sequence.berthRoute;
+ const foe=walkerPacket(walkerPacketRoutes[1],4,a.exit.slice(),-1,false);const alternate=assignSaffronBay(port,foe);
+ reserveShutters(port,4,assigned);worldClock+=1.4;const lit=shutterOpening(port,assigned);
+ p.saffronTerminalChart=0;p.loc={pos:a.inside.slice()};p.port=null;flight.sequence=null;spawnLocal(true);
+ const legacy=!laneRoutePort('Freistadt Base').saffronTerminal;p.loc=null;spawnLocal();const upgraded=laneRoutePort('Freistadt Base').saffronTerminal;
+ `);
+ assert.ok(run("assigned===2&&npcBay===6&&phase==='approach'&&thirdBerthFree&&route.frame.slot===2&&alternate!==2&&alternate!==6&&lit===1&&legacy&&upgraded===1"),run('JSON.stringify([assigned,npcBay,phase,thirdBerthFree,route.frame.slot,alternate,lit,legacy,upgraded])'));
+});
