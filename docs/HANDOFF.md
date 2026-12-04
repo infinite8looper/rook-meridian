@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Division in the clearing
+
+Both Chrome renderers flew the seven-ship departure, fought the Veil-13 division, restored a mid-battle save and escaped solo. Aki’s flight destroyed all eight interceptors, called both reserves and took 223 simulation seconds from arrival to crossing. Kaoru’s flight destroyed a flagship, drew the second reserve with six interceptors down and crossed in 196 seconds. Hull damage registered in both fights. The six-second recall, four-cruiser victory, formation loss, late passage and retry have separate regression checks. The two roughly 490 m flagships have individual plating, crew-sized windows, recessed boat bays and moving batteries. Flight, contact geometry and notebook inspection use the same hull. Fifteen cast recordings accompany the encounter.
+
+All 672 tests passed on the exported candidate. Its live cockpit photograph came from browser bundle `49281edd51985d7b`. All 256 public files from the prior release at `6966e45` matched its receipt. The cockpit projector is undergoing Jeremy’s requested spherical field, raster and signal-loss pass. Verify the front and aft seats, clear glass and working instruments before rolling out the next release. The next system leg is the Eisenmark naval patrol and its orbital lanes. Procedural rock shapes, hull wear, station scale, further art and remaining campaign work stay on the tracker.
+
 ## December 3 · Scale and procedural detail direction
 
 Jeremy wants live flight to reach the visual quality of the cutscene art. The new section at the top of TASKS.md covers inhabited station capacity, much larger planets and local separation, flight and combat balance at those distances, and seeded individual variation in rock shapes, equipment and hull wear. Check a pilot’s actual travel and decision time alongside any dimensions. The surveyed gas yards are a navigable baseline. Their visual scale and material work remain open.

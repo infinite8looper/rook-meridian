@@ -10,6 +10,8 @@
 - [ ] Prefer seeded on-demand geometry, material variation and texture generation. Cache reusable parts and generate detail as it comes into view. Where a device needs prebuilt assets, combine variants with per-instance seeds. Fly a dense field, orbit two same-class ships side by side and inspect a yard full of similar equipment. Check seams, repetition, popping, frame times and memory on desktop and mobile.
 - [ ] Refresh the README and notebook evidence from the live game after each accepted scale or material pass. Use matched cockpit, exterior, docking and close inspection shots so improvements and remaining gaps are visible.
 
+- [x] Compare the two named Veil battleships from the cockpit and notebook. Each has a roughly 490 m hull, crew-scale windows, recessed boat bays, external pipes and its own replacement plates. Inspect other vessel classes and fleet performance separately.
+
 ## Cockpit visibility, planetary variety and exploration after the campaign
 
 - [x] Trace the live exterior as sparse labeled wireframes on a refreshed sphere inside the cockpit. Apply subtle emitter gaps and edge softness, leave the backdrop transparent, preserve both seats’ instruments, interrupt the raster on hits, persist projector failure and restore it through station service.
@@ -133,7 +135,7 @@
 - [x] Fly the seven-ship Veil departure with Hasumi and the scout, including the two approach fixes, scout’s jump, three clearance calls, late-pilot reminder and missed crossing.
 - [x] Inspect the Lintel’s four mounts, moving engine collars and individual exhaust trails in exterior flight and the dealer. Check idle, boost and shutdown from three angles in both renderers.
 - [x] Fly the Veil-13 public gates and three relay routes, dock, reload, salvage a pair of prototypes from its radioactive anchorage and leave through an independent passage. Check the three oxygen fields, eleven pumps and full-shape collision with the capital wreckage.
-- [ ] Fly the Veil-13 division, both reserve groups, the separate withdrawal conditions and the time-limited onward crossing.
+- [x] Fly the Veil-13 division, both reserve groups, the separate withdrawal conditions and the time-limited onward crossing.
 - [ ] Audit the Chapter Nine return, including its 10,000-credit end payment and original political consequences. Preserve existing commissions on earlier saves.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 

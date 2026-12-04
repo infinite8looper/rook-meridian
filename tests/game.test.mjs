@@ -7632,3 +7632,63 @@ test('a fitted ship and its shots can pass through an open cruiser frame and hit
  assert.equal(run('arc(0)'),null);assert.ok(run('arc(15)'));
  assert.equal(run('pass(0)'),65);assert.ok(run('pass(15)<0'));
 });
+
+function freshVeilFleet(run){
+ run(`p=newPilot('classic');p.chapter=9;p.system='Sigma-13';
+ p.mission={source:'story',index:9,kesselRevision:2,step:2,n:0,system:p.system,veilCrossing:{serpent0:{health:310,shield:23}}};
+ spawnLocal();enterFlight();const s=expeditionState(),v=s.veilFleet,lead=expeditionShip('hasumi'),scout=expeditionShip('serpent0'),hole=kesselPortal();
+ flight.pos=V.add(laneRoutePort('hole:Chugoku').pos,[0,0,130]);updateKesselFlight(.05);`);
+}
+
+test('the Veil division waits on station, releases its cruisers after each escort loss and calls both reserve formations separately',()=>{
+ const run=game();freshVeilFleet(run);
+ assert.equal(run("expeditionShips().filter(e=>e.veilPicket!=null).length"),14);
+ assert.equal(run("expeditionShips().filter(e=>e.veilFlagship).length"),2);assert.equal(run("scout.health"),310);
+ run("flight.pos=V.add(veilBattle,[4499,0,0]);updateKesselFlight(.1)");
+ assert.ok(run("v.sighted&&!v.engaged&&v.calls.includes('veilStrike')"));
+ run("lead.pos=flight.pos.slice();v.heard.push('veilStrike');updateKesselFlight(.05);for(let i=0;i<110;i++)updateKesselFlight(1)");
+ assert.ok(run("v.engaged&&!v.recalled&&!v.reserves.some(Boolean)"));
+ run("const cruiser=expeditionShip('line3'),at=cruiser.pos.slice();hurt(expeditionShip('picket0'),1e5);updateKesselFlight(.05);moveVeilBattleShip(cruiser,s,1)");
+ assert.ok(run("v.screenLosses===1&&dist(cruiser.pos,at)<.001"));
+ run("hurt(expeditionShip('picket1'),1e5);updateKesselFlight(.05);hurt(expeditionShip('line0'),1e6);updateKesselFlight(.05);");
+ assert.ok(run("v.reserves[0]&&!v.reserves[1]&&expeditionShips().filter(e=>e.veilPicket===0).length===7&&!v.recalled"));
+ run("hurt(expeditionShip('line1'),1e6);updateKesselFlight(.05);");
+ assert.ok(run("v.reserves.every(Boolean)&&expeditionShips().filter(e=>e.veilPicket===1).length===7"));
+ run("for(let i=0;i<7;i++)updateKesselFlight(1);scout.health=300;snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("expeditionState().veilFleet.recalled&&expeditionShip('serpent0').health===300&&!expeditionShip('line1')"));
+ assert.equal(run("expeditionShips().filter(e=>typeof e.veilPicket==='number').length"),14);
+});
+
+test('all eight screen losses or all four cruisers can open a retreat without destroying a flagship',()=>{
+ for(const cruisers of [false,true]){
+  const run=game();freshVeilFleet(run);run("v.engaged=true;s.phase='screen';flight.pos=lead.pos.slice();");
+  run(cruisers?"for(let i=2;i<6;i++)hurt(expeditionShip('line'+i),1e6)":"for(let i=0;i<8;i++)hurt(expeditionShip('picket'+i),1e5)");
+  run("updateKesselFlight(5.99)");assert.equal(run("!!v.recalled"),false);
+  run("updateKesselFlight(.02)");assert.ok(run("v.recalled&&expeditionShip('line0')&&expeditionShip('line1')"));
+  assert.equal(run('v.reserves[0]'),!cruisers);assert.equal(run('v.reserves[1]'),cruisers);
+ }
+});
+
+test('the Veil breakaway keeps its 6 km formation limit, two border distances and solo departure window',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run("v.engaged=true;flight.pos=V.add(lead.pos,[6001,0,0]);updateKesselFlight(.1)");
+ assert.equal(run("mode"),'dead');assert.equal(run("v.failed"),'separated');assert.ok(run("s.veilBattleCheckpoint"));
+ run("respawn();const s2=expeditionState(),r=s2.veilFleet,far=kesselPortal();r.recalled=true;r.engaged=true;s2.phase='withdraw';flight.pos=V.add(far.pos,[6501,0,0]);r.heard.push('grave');updateKesselFlight(.05);");
+ assert.equal(run("!!r.repaired"),false);
+ run("flight.pos=V.add(far.pos,[6499,0,0]);updateKesselFlight(.05);");assert.ok(run("r.repaired"));
+ run("flight.pos=V.add(far.pos,[1699,0,0]);updateKesselFlight(.05);");assert.ok(run("r.atHole&&!r.turnHome"));
+ run("r.heard.push('border');updateKesselFlight(.05);");assert.ok(run("expeditionCrossing(far)&&r.turnHome"));
+ run("r.windowAge=59.5;updateKesselFlight(.5);r.windowAge=124.5;updateKesselFlight(.5)");
+ assert.ok(run("r.calls.includes('veilLastWindow')&&r.calls.includes('veilClosed')"));
+ run("r.heard.push('veilClosed');updateKesselFlight(.05)");assert.equal(run("r.failed"),'closed');
+});
+
+test('the two Veil battleships have individual plating and carry their flight hull into the notebook',()=>{
+ const run=game(true);freshVeilFleet(run);
+ run("const flags=expeditionShips().filter(e=>e.veilFlagship),[first,second]=flags.map(vesselHullMesh);flags.forEach(e=>observeContact(e,'Survey'));");
+ assert.ok(run("first!==second&&first.c.some((v,i)=>v!==second.c[i])"));
+ assert.ok(run("flags.every(e=>{const book=Object.values(p.notebook).find(n=>n.name===e.name);const view=notebookModel(book,{});return view.mesh===vesselHullMesh(e)&&view.mode===18})"));
+ assert.ok(run("first.e.filter(v=>v>.55).length>500&&Math.abs((contactTree(first).hi[2]-contactTree(first).lo[2])*flags[0].scale-490)<20"));
+ run("snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("expeditionShips().filter(e=>e.veilFlagship).every(e=>vesselHullMesh(e)===(e.name===flags[0].name?first:second))"));
+});

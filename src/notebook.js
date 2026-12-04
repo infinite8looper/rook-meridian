@@ -55,8 +55,8 @@ function observeContact(e,source,system=p.system){
   return recordObservation('consignment',[shape,name],name,source,{shape,variant:e.variant??0},system);
  }
  if(e.capital||e.gunboat||e.krellFlag||e.evacHeavy||e.prisonTransport){
-  const design=e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
-  return recordObservation('capital',[design,e.model??0,e.vesselClass||''],e.vesselClass||e.name,source,{design,model:e.model??0},system);
+  const design=e.veilFlagship?'division':e.krellFlag?'sundial':e.evacHeavy?'choir':e.prisonTransport?'prison':e.expeditionRole==='flag'?'flag':e.gunboat?'gunboat':'hull';
+  return recordObservation('capital',[design,e.model??0,e.veilFlagship?e.name:e.vesselClass||''],e.veilFlagship?e.name:e.vesselClass||e.name,source,{design,model:e.model??0},system);
  }
  if(['traffic','racer','escort','enemy'].includes(e.kind)){
   if(e.structure||e.capital&&!Number.isInteger(e.hullIndex))return false;
@@ -205,6 +205,7 @@ function notebookModel(e,r){
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
+ else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choir:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:Landmarks.directorateGunboat}[e.design]||(()=>shipMesh(e.model)))();
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}

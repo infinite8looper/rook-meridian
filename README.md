@@ -852,6 +852,8 @@ Five strike pilots form around Rook, Hasumi and their scout on the way out of Br
 
 Veil-13 is a gas-mining system with two suns. Three trade lanes connect its two public gates with the gas yards. The eastern intakes run continuously. In the western wreck field, six old fighters still carry paired prototype guns. Radioactive debris and volatile oxygen pockets make salvage a hazardous trip. [Fly past a working intake](https://infinite8looper.github.io/rook-meridian/previews/veil-intake.webp) · [Enter the war graveyard](https://infinite8looper.github.io/rook-meridian/previews/veil-war-grave.webp)
 
+Hasumi’s seven ships meet two battleships, four cruisers and eight interceptors in the clearing. You can fight through the screen, break the cruiser line or take on a flagship. Each choice can bring a different reserve division through the gas. Watch for Hasumi’s recall and the scout’s final turn for home. [The Directorate division from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/veil-division.webp)
+
 At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what he’ll remember after he lets go, or take his hand back. Their freight pilot, Marta Seifert, has a manifest for pump seals and an explanation for the empty fighter beside her. Stay with her for the inspection and the two lanes past Brass Rest. Her ship, **Tin Kettle**, is a **Bale** utility freighter with two **Pilot Light** turrets. Both the hull and the turrets are available locally.
 
 | The Vahls’ market stall | Inside Amber Rest |

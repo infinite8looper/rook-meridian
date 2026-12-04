@@ -11699,6 +11699,246 @@
     }
   },
   {
+    "key": "Hasumi\nSeven transponders. Good. Set your course below the bright patch of gas. The Eisenmark hole is on the other side of it.",
+    "line": "Seven transponders. Good. Set your course below the bright patch of gas. The Eisenmark hole is on the other side of it.",
+    "speaker": "Hasumi",
+    "text": "Seven transponders. Good. Set your course below the bright patch of gas. The Eisenmark hole is on the other side of it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Aki Noda\nHasumi, the cloud is thinning. I have two long hulls and four smaller ones. They’re sitting right across our course.",
+    "line": "Hasumi, the cloud is thinning. I have two long hulls and four smaller ones. They’re sitting right across our course.",
+    "speaker": "Aki Noda",
+    "text": "Hasumi, the cloud is thinning. I have two long hulls and four smaller ones. They’re sitting right across our course.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nSix heavy returns inside the clearing. Those two at the back are battleships. I make eight fighters out ahead.",
+    "line": "Six heavy returns inside the clearing. Those two at the back are battleships. I make eight fighters out ahead.",
+    "speaker": "Kaoru Imai",
+    "text": "Six heavy returns inside the clearing. Those two at the back are battleships. I make eight fighters out ahead.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Hasumi\nStrike flight, take the screen. Rook, pick your target. As soon as we have room we’re going through.",
+    "line": "Strike flight, take the screen. Rook, pick your target. As soon as we have room we’re going through.",
+    "speaker": "Hasumi",
+    "text": "Strike flight, take the screen. Rook, pick your target. As soon as we have room we’re going through.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Aki Noda\nI’ll take the pair on the outside. Rook, keep a little space between yourself and those big guns.",
+    "line": "I’ll take the pair on the outside. Rook, keep a little space between yourself and those big guns.",
+    "speaker": "Aki Noda",
+    "text": "I’ll take the pair on the outside. Rook, keep a little space between yourself and those big guns.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nI’ve marked the outer pair. If you lose my lights, keep the two battleships on the same side of your canopy.",
+    "line": "I’ve marked the outer pair. If you lose my lights, keep the two battleships on the same side of your canopy.",
+    "speaker": "Kaoru Imai",
+    "text": "I’ve marked the outer pair. If you lose my lights, keep the two battleships on the same side of your canopy.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Aki Noda\nSomething knocked half the aerials off my ship. I thought those were rocks. They’re pieces of another fleet.",
+    "line": "Something knocked half the aerials off my ship. I thought those were rocks. They’re pieces of another fleet.",
+    "speaker": "Aki Noda",
+    "text": "Something knocked half the aerials off my ship. I thought those were rocks. They’re pieces of another fleet.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nThose are old drive frames, Rook. Somebody took their tools and left the dead behind. My uncle used to work this field.",
+    "line": "Those are old drive frames, Rook. Somebody took their tools and left the dead behind. My uncle used to work this field.",
+    "speaker": "Kaoru Imai",
+    "text": "Those are old drive frames, Rook. Somebody took their tools and left the dead behind. My uncle used to work this field.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Aki Noda\nI can see our hole. The radiation needle is coming off the stop. Do you still have your papers, Rook?",
+    "line": "I can see our hole. The radiation needle is coming off the stop. Do you still have your papers, Rook?",
+    "speaker": "Aki Noda",
+    "text": "I can see our hole. The radiation needle is coming off the stop. Do you still have your papers, Rook?",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nThe radiation is easing. I’ve got a return from the hole. Keep those papers where you can reach them.",
+    "line": "The radiation is easing. I’ve got a return from the hole. Keep those papers where you can reach them.",
+    "speaker": "Kaoru Imai",
+    "text": "The radiation is easing. I’ve got a return from the hole. Keep those papers where you can reach them.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Hasumi\nLet him keep both hands on the controls. We can still put ourselves between him and the picket until he gets there.",
+    "line": "Let him keep both hands on the controls. We can still put ourselves between him and the picket until he gets there.",
+    "speaker": "Hasumi",
+    "text": "Let him keep both hands on the controls. We can still put ourselves between him and the picket until he gets there.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Aki Noda\nThere’s the turn, Rook. Tell Kade I put the little ship through in one piece. I owe her that much.",
+    "line": "There’s the turn, Rook. Tell Kade I put the little ship through in one piece. I owe her that much.",
+    "speaker": "Aki Noda",
+    "text": "There’s the turn, Rook. Tell Kade I put the little ship through in one piece. I owe her that much.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nI’m turning for home with Hasumi. When you get to the address, don’t say who brought you.",
+    "line": "I’m turning for home with Hasumi. When you get to the address, don’t say who brought you.",
+    "speaker": "Kaoru Imai",
+    "text": "I’m turning for home with Hasumi. When you get to the address, don’t say who brought you.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Hasumi\nRook, take the hole. Their watch is turning back from the gas field.",
+    "line": "Rook, take the hole. Their watch is turning back from the gas field.",
+    "speaker": "Hasumi",
+    "text": "Rook, take the hole. Their watch is turning back from the gas field.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nWe held them as long as we could. I have to bring the wing home. The way to Eisenmark is closed.",
+    "line": "We held them as long as we could. I have to bring the wing home. The way to Eisenmark is closed.",
+    "speaker": "Hasumi",
+    "text": "We held them as long as we could. I have to bring the wing home. The way to Eisenmark is closed.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
     "key": "Aki Noda\nFive strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
     "line": "Five strike ships on your lamp, Hasumi. I’ll take the Lintel ahead. Rook, the black patch beyond my port wing is the way out.",
     "speaker": "Aki Noda",

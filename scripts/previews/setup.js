@@ -471,7 +471,7 @@ async function preparePreview(scene){
   const camera=lookAt(flight.pos,at,grave?.68:.66);
   showHUD();focusId=subject.id;
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
- }else if(scene.kind==='veilScout'){
+ }else if(scene.kind==='veilScout'||scene.kind==='veilBattle'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
   spawnLocal();stationPage('bar');kesselRoomAction('sign');
   for(let i=0;i<14&&kesselRoom()==='map';i++)kesselRoomAction('next');
@@ -484,9 +484,25 @@ async function preparePreview(scene){
    if(s.veilDeparture.breakaway!=null&&dist(scout.pos,hole.pos)<230)break;
   }
   if(scout.dead||dist(scout.pos,hole.pos)>=230)throw Error('Scout did not sound the aperture');
-  const outward=V.unit(V.sub(scout.pos,hole.pos));
-  flight.pos=V.add(scout.pos,V.add(V.mul(outward,58),[22,18,-12]));flight.vel=[0,0,0];flight.view='cockpit';
-  pointShip(V.unit(V.sub(V.add(scout.pos,[0,-6,0]),flight.pos)));focusId=scout.id;showHUD();
+  if(scene.kind==='veilScout'){
+   const outward=V.unit(V.sub(scout.pos,hole.pos));
+   flight.pos=V.add(scout.pos,V.add(V.mul(outward,58),[22,18,-12]));flight.vel=[0,0,0];
+   pointShip(V.unit(V.sub(V.add(scout.pos,[0,-6,0]),flight.pos)));focusId=scout.id;
+  }else{
+   for(let i=0;i<6500&&p.system==='Chugoku';i++){
+    updateFlight(.05);if(s.phase==='open'&&!transit&&flight.auto!==hole.id)maneuver('dock',hole);
+   }
+   const battle=expeditionState();
+   if(!battle.veilFleet||expeditionHostiles().length!==14)throw Error('Veil division did not assemble');
+   maneuver('goto',veilFightObjective(battle));
+   for(let i=0;i<5500&&!battle.veilFleet.engaged;i++)updateFlight(.05);
+   if(!battle.veilFleet.engaged)throw Error('The wing did not receive the attack order');
+   const flagship=expeditionShip('line1'),b=V.basis(flagship.yaw,flagship.pitch,flagship.roll);
+   manualFlight();flight.pos=mountToWorld([-5.5,1.65,3.1],flagship.pos,b,flagship.scale);
+   flight.vel=[0,0,0];flight.throttle=0;
+   pointShip(V.unit(V.sub(flagship.pos,flight.pos)));focusId=flagship.id;
+  }
+  flight.view='cockpit';showHUD();
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cedarEscort'){
   const home=scene.shot==='circuits';

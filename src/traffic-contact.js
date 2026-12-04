@@ -12,6 +12,7 @@ function vesselReach(e){
 function vesselHullMesh(e){
  if(e.evacHeavy)return Landmarks.choirLaunchVessel();
  if(e.prisonTransport)return Landmarks.prisonTransport();
+ if(e.veilFlagship)return Landmarks.veilFlagship(e.name);
  if(e.krellFlag)return Landmarks.sundial();
  if(e.expeditionRole==='flag')return Landmarks.margravine();
  if(e.gunboat)return Landmarks.directorateGunboat();

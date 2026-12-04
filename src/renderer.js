@@ -188,7 +188,7 @@ class SpaceRenderer{
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
     result=col*lines;
    }
-   else {float rock=mode==3||mode==10||mode==14||mode==16?1.:0.;float density=mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3||mode==10||mode==14||mode==16?1.:0.;float density=mode==18?3.15:mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
     if(mode==16){
      vec3 vein=detail(loc*.093+vec3(.35,.43,.27),normalize(localN));
      mat=mix(mat,vein,.37);
@@ -222,7 +222,7 @@ class SpaceRenderer{
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
     vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*em*3.;
-    if(mode==16||mode==17){
+    if(mode==16||mode==17||mode==18){
      // The two terrace floodlights graze the mineral face above the arrivals cut.
      for(int side=0;side<2;side++){
       vec3 fixture=vec3(side==0?-56.:76.,-17.,-197.)-loc;
@@ -487,9 +487,9 @@ class SpaceRenderer{
    this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad});
   }
   if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ});return}
-  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17?'art/material-hull.webp':mode===3||mode===14||mode===16?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18?'art/material-hull.webp':mode===3||mode===14||mode===16?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   const orbital=mode===1?orbitalMaterials[texture]:null;
-  const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16?'art/material-rock-surface.webp':mode===0||mode===9||mode===17?'art/material-hull-surface.webp':null;
+  const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18?'art/material-hull-surface.webp':null;
   const rel=this.tex(reliefPath);
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);
