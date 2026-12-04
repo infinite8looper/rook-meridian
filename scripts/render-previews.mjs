@@ -9,7 +9,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {parseArgs} from 'node:util';
 import {scenes,previewFilename} from './previews/scenes.mjs';
 
-const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
+const {values}=parseArgs({options:{only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},list:{type:'boolean'},output:{type:'string',default:'dist/previews'}}});
 if(values.stills&&!values.video)throw Error('--stills requires --video');
 const movieSeconds=12,movieFrames=30*movieSeconds;
 const filmStills=['frostline-gate','jump-tunnel'];
@@ -98,7 +98,7 @@ async function capture(name,url,take){
   if(scenes[name]?.viewport?.mobile)await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`const browserFrame=window.requestAnimationFrame.bind(window);
    window.requestAnimationFrame=callback=>typeof gameLoop==='function'&&callback===gameLoop?0:browserFrame(callback);
-   ${scenes[name]?.canvas?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:get.call(this,type,...args)};":''}
+   ${values.canvas||scenes[name]?.canvas?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/.test(type)?null:get.call(this,type,...args)};":''}
    Object.defineProperty(window,'localStorage',{value:sessionStorage});let seed=2026;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);`});
   await send('Page.navigate',{url});

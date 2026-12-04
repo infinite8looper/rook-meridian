@@ -1099,6 +1099,50 @@ Take the eastern gate into the amber cloud. The freight train *Aster Chain* lies
 | --- | --- |
 | ![Blue engine-component pods releasing from Aster Chain in the amber cloud](https://infinite8looper.github.io/rook-meridian/previews/aster-chain-pods.webp?capture=a5b3c1faa0abb1a8) | ![Five Bells seen from the cockpit in the Saffron Bank](https://infinite8looper.github.io/rook-meridian/previews/five-bells-silver.webp?capture=1fa57d7db95b236f) |
 
+### Copper from Slate Gate to Indigo Anchor
+
+At the Slate Gate exchange in Rift-7, copper costs 80 credits per unit. Fly it to Indigo Anchor and the station pays 100. Your cargo hold shows the average you paid and the best bid in systems you have visited. Markets across the original sectors have their own stock and prices. Some stations pay well for supplies they never put on sale.
+
+![Copper, cobalt and locally available salvage robotics at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/east-furnace-copper-counter.webp?capture=df84604c3392b32b)
+
+### Landing on the Saffron Bank
+
+Slate Gate has eight numbered receiving bays around its customs concourse. Request docking to get the nearest available bay. Its two pressure doors slide into side pockets while the other bays can receive their own ships. Indigo Anchor has copper settling tanks beneath the mill floor. At Amber Gate an assay dish tracks above the radiators. Look along the freight arms to see loaded ore carts running on twin rails.
+
+![A courier approaching one of eight receiving bays at Slate Gate](https://infinite8looper.github.io/rook-meridian/previews/slate-gate-receiving.webp?capture=492bbda5d42f4d6a)
+
+| Indigo Anchor copper mill | Amber Gate assay works |
+| --- | --- |
+| ![Copper settling vessels and ore rails at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/indigo-ore-gantry.webp?capture=cce87c5b1678c4a0) | ![The assay dish and radiators at Amber Gate](https://infinite8looper.github.io/rook-meridian/previews/silversmith-assay-quay.webp?capture=d8ad12190e531ba3) |
+
+### Following freight through the Copperfield gate
+
+Amber Gate ships silver. Indigo Anchor ships copper and cobalt. Follow either company’s freight line to watch a train couple to an exterior arm or an armored carrier dock inside a pressure vault. Scan the carrier to identify six Tuned Lucent turrets and three Lucent turrets. Its Shrike escorts carry four guns apiece. Each cargo panel lights in sequence as the freight changes hands. On departure the pilot backs clear of the bay, returns to the Copperfield gate and lines up with the open bore.
+
+| Armored carrier entering Amber Gate | Loaded train crossing the Copperfield gate |
+| --- | --- |
+| ![The carrier’s running lights and the open pressure vault, seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/assay-bond-vault.webp?capture=3f38d3d1fec5ae35) | ![A copper train crossing the energized gate with its cargo visible on Rook’s scanner](https://infinite8looper.github.io/rook-meridian/previews/furnace-train-gate.webp?capture=a04f815f504b26b7) |
+
+### Following the outlaw post
+
+The Ash Post flies the western fold and the Rill Post flies the eastern fold. Both call at Slate Gate. With friendly standing, select a courier and join formation to follow it through the dogleg in the cloud. Scan the ship to see its six guns, disruptor rounds, mines, decoys, current cargo and declared destination. Its next outbound shipment is already aboard when the ship emerges from the station.
+
+![An Ash Post courier crossing the Saffron Bank from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-outlaw-packet.webp?capture=c4ad3f3122489155)
+
+### Taking silver aboard at the face
+
+Ask Sal Paredes about his sister’s ship, the Five Bells. Sal flies a guild weigh train, Nell Armitage pilots the assay run, and Dara Ahn rides escort for the furnace company. Scan a ship to identify its pilot and hail again for a bearing. Two independent reports mark a search position on the chart. After you identify the wreck, you can carry the news back to each person who knew her. Rook keeps their replies alongside the wreck model in the notebook.
+
+![Rook’s notebook showing the Five Bells wreck model and the crew’s correspondence after the search](https://infinite8looper.github.io/rook-meridian/previews/five-bells-correspondence.webp?capture=8558ef5568b5c28b)
+
+Guild weigh trains carry supplies from Slate Gate to Union Silver One and Union Copper Three. Join a train in formation, then hold clear as it couples to the excavator. Refresh the cargo scan to see supplies leave the hold and ore come aboard. On the return leg the train uses an external arm at Slate Gate while smaller ships continue through the pressure doors.
+
+![A guild train loading silver through the jaws of an operating excavator, seen from the pilot’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-ore-transfer.webp?capture=ee023d17292711d7)
+
+Fly a Sounder or another ship fitted with a freight coupler to Union Silver One and request docking. The pilot lines up with one of two external moorings. Eight jaws close on the bow fitting while the cutters keep working. Use the transfer camera to watch from the outer rail. Silver costs 14 credits a unit aboard the excavator and sells for 140 at Slate Gate. Union Copper Two and Three sell copper, and Union Silver Four also sells silver.
+
+![A Sounder latched to Union Silver One from the excavator’s transfer camera](https://infinite8looper.github.io/rook-meridian/previews/union-silver-transfer.webp?capture=775672d968dffd5a)
+
 ### Working the Saffron claims
 
 Fly south from the guild station and hail Union Silver One. Vera Keene can tell you where she last saw the missing silver hauler. Tomas Renn works the assay claim, and Luz Arroyo runs the East Furnace shift. Scan their ships to identify the working mineral and individual gun ranges. A second hail asks for news and records the lead in Rook’s log.

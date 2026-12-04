@@ -25,7 +25,7 @@ function portVistaPlan(system,port,record={}){
  const near=47+rand()*28;
  return {structure,surface,role,frame,pan,zoom,face,mirror,frameScale,frameX,handed,
   horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
-  ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
+  ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:port.saffronTerminal?saffronBaySlot(port)+1:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
 }
 
 function portApronCamera(port,plan){
@@ -235,9 +235,11 @@ function updatePortVista(dt,advanceTraffic){
  if(advanceTraffic&&!dockVista.plan.surface){
   worldClock+=dt;
   for(const npc of world){
-   if(npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!npc.dead&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+   if(npc.kind!=='traffic'||npc.mission||npc.structure||npc.dead||updateNpcPort(npc,dt)||updateNpcLane(npc,dt))continue;
+   if(npc.claimTrain||npc.claimEscort)advanceParkedClaim(npc,dt);else if(npc.walkerPacket)flyWalkerPacket(npc,dt);else if(npc.shelfRole)sailShelfPilot(npc,dt);else updateNpcRoute(npc,dt);
   }
  }
+ if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;
  if(dockVista.clock>=.125){dockVista.clock%=.125;renderPortVista()}
 }

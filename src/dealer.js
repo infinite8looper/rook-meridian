@@ -13,7 +13,10 @@ function refitTurret(index){
 function inventoryCounts(){if(!p.gunStock){p.gunStock={};for(const i of p.gunOwned||[0])p.gunStock[i]=Math.max(1,mountedGuns().filter(n=>n===i).length)}return p.gunStock}
 const ownership=type=>type==='ship'?[p.ship]:type==='goods'?Object.keys(p.cargo).filter(n=>p.cargo[n]>0).map(n=>U.goods.findIndex(g=>g.name===n)).filter(n=>n>=0):type==='gun'?Object.keys(inventoryCounts()).filter(i=>p.gunStock[i]>0).map(Number):p.launcherOwned;
 function dealerStock(type){return Regions.dealer(sys(),campaignPortRecords().find(o=>o.name===p.port)||p.port)[({ship:'ships',gun:'guns',goods:'goods',launcher:'secondaries'})[type]]||[]}
-function quoteAt(g,s=sys(),port=p.port||s.base){const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
+function quoteAt(g,s=sys(),port=p.port||s.base){
+ const posted=CommodityMarkets.price(s.name,typeof port==='string'?port:port.name,g.name);
+ if(posted!=null)return {buy:posted,sell:posted};
+ const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
 function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o)}
 function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o)}
 function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?ship():type==='gun'?gun():type==='launcher'?U.secondaries[p.secondary]:null,ref=compare&&compare!==o?measures(type,compare):[];

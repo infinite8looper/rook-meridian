@@ -7,7 +7,7 @@ function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p
 function regionalTraffic(){
  if(p.system==='Omicron Beta'&&p.shelfWorksChart&&!p.mission)world=world.filter(e=>!['Police patrol','Independent merchant','Freight convoy','Courier flight','Trade escort'].includes(e.name));
  const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
- for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ for(let e of world.filter(c=>c.kind==='traffic'&&!c.shelfRole&&!c.claimTrain&&!c.claimEscort&&!c.walkerPacket&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter&&!c.cedarMail)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
@@ -159,9 +159,10 @@ function portalVFX(w,h){const g=pen;g.save();
  g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(contactFix(e),flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=(hostile||striderAlly(e)||e.kind==='escort')&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
- return '<span class="minilabel">'+esc(hostile?'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+' EMPLACEMENTS · '+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+' EMPLACEMENTS · '+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
+ if(guildMoor(e)&&ship().mooring)return ['sensorcmd:F3','Moor for ore transfer',locked||!dockingAllowed(e)];
  if(isBorderHardware(e))return ['sensorcmd:KeyO',e.borderPost?'Read watch bulletin':e.borderPylon!==undefined?'Read lane clearance':'Read transmitter serial',locked||d>700+e.r];
  if(e.borderRole==='buyer')return ['sensorcmd:KeyO','Copy receiving invoice',locked||d>700+e.r||p.mission?.border?.phase!=='copy'];
  if(e.borderSlot!==undefined&&p.mission?.border?.phase!=='report'){
@@ -287,17 +288,20 @@ function approachPose(s,q){
   }
   q=age/movingTime;
  }
+ if(s.mooring&&dock)q=Math.min(1,q*s.duration/s.berthRoute.duration);
  if(s.launchDelay)q=clamp((q*s.duration-s.launchDelay)/movingTime,0,1);
  const t=smoothStep(q);
  if(s.berthRoute){
-  const age=q*s.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);
+  const age=q*s.berthRoute.duration,pose=dockingRoutePose(s.berthRoute,age),orientation=dockingAttitude(s.berthRoute,age,s.yaw,s.pitch,s.roll);
   Object.assign(f,pose,{yaw:orientation.yaw,pitch:orientation.pitch,roll:orientation.roll,direction:orientation.basis,speed:V.len(pose.vel)});
   return;
  }
  // Preserve the real approach position; never teleport to an arbitrary animation start.
  if(dock)f.pos=V.mix(s.start,s.end,t);
  else{const delta=V.sub(s.end,s.start),endVelocity=V.mul(V.unit(delta),s.exitSpeed??35),h=q*q*q-q*q;f.pos=V.add(V.mix(s.start,s.end,t),V.mul(endVelocity,movingTime*h))}
- f.yaw=s.yaw+normAngle(s.endYaw-s.yaw)*smoothStep(Math.min(1,q*2));
+ // Back clear of the transfer rail before swinging the bow outboard.
+ const turn=s.mooring&&!dock?smoothStep(clamp((q-.36)/.5,0,1)):smoothStep(Math.min(1,q*2));
+ f.yaw=s.yaw+(s.mooring&&!dock?-s.mooring*Math.PI:normAngle(s.endYaw-s.yaw))*turn;
  f.pitch=s.pitch+(s.endPitch-s.pitch)*smoothStep(Math.min(1,q*2));
  f.roll=dock?s.roll*(1-smoothStep(Math.min(1,q*2))):s.roll;
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
@@ -328,17 +332,21 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
- const camera=renderer.cam;
- if(!dock){f.projectorLaunchAt=simTime;radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=endYaw;f.pitch=endPitch;f.roll=berth?deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(1)}
+ const mooring=guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;
+ if(!dock){f.projectorLaunchAt=simTime;radio=null;AudioDeck.stopVoice();f.pos=near;f.yaw=mooring?Math.atan2(-axis[0],-axis[2]):endYaw;f.pitch=mooring?-endPitch:endPitch;f.roll=berth?(mooring?-1:1)*deckRoll(berth.basis):0;f.direction=V.basis(f.yaw,f.pitch,f.roll);f.cam=null;transitionCover(mooring?0:1)}
  if(!dock&&step()?.kind==='returnPatrol'&&p.mission.passage?.stationOrders&&port.name==='Willard Research Station'&&sunwardFlight().phase==='crossing'&&!sunwardFlight().routeGiven){
   const s=sunwardFlight();startReturnShortcut(s,!!p.passageStatement&&!p.heardFreightReceipt);shortcutRadio(s,0);
  }
- f.sequence={kind,port,done,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
+ f.sequence={kind,port,done,mooring,t:0,duration:3.8,exitSpeed:35,start:f.pos.slice(),end:dock?near:far,yaw:f.yaw,pitch:f.pitch,roll:f.roll,endYaw,endPitch,
    camera:dock?{eye:camera.eye.slice(),basis:camera.basis.map(v=>v.slice()),fov:camera.fov}:null};
  if(!dock&&p.hearthSurvey&&step()?.escapeFlight&&port.name==='Manhattan'&&!p.mission.escapeFlight){
   f.sequence.orbitClimb=hearthLaunchClimb(far,axis);f.sequence.duration+=f.sequence.orbitClimb.duration;
  }
  if(route){f.sequence.berthRoute=route;f.sequence.duration=route.duration;}
+ if(mooring){
+  if(dock)f.sequence.duration+=freightLatchTime;
+  else{f.sequence.duration=7.15+freightLatchTime;f.sequence.launchDelay=freightLatchTime}
+ }
  if(!dock&&hasShutters(port)){f.sequence.launchDelay=shutterTravelTime*(1-shutterOpening(port));f.sequence.duration+=f.sequence.launchDelay;}
  reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
@@ -346,6 +354,10 @@ function stationTransition(kind,port,done){if(!port||flight.sequence)return;if(k
  ui.classList.add('approaching');focusId=port.id;updateHUD();
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
+ if(s.mooring){
+  overlay.style.opacity='';ui.style.opacity='';if(projectorLayer)projectorLayer.style.opacity='';
+  transitionCover(0);s.done();return;
+ }
  if(s.kind==='dock'){
   const cover=transitionCover(1);s.done();
   // Commit the covered frame before fading the berth in. A pending animation-frame
@@ -354,7 +366,7 @@ function finishApproach(){const s=flight.sequence;if(!s)return;advanceCourierClo
  }
  else {transitionCover(0);s.done()}
 }
-function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);
+function approachFrame(dt){const s=flight.sequence;if(!s)return;if(guildMoor(s.port)||s.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;advanceCourierClock(Math.min(dt,Math.max(0,s.duration-s.t)));worldClock+=dt;simTime+=dt;updateRadio(dt);
  if(s.kind==='launch'&&p?.mission?.sunwardFlight?.air==='departure')p.mission.sunwardFlight.wait=Math.max(0,p.mission.sunwardFlight.wait-dt);
  if(step()?.ashbyHandoff&&p.mission.slateDispatch)playJuniperChannel(p.mission.transport);
  if(s.kind==='dock'&&s.port.name==='California Minor'&&copperJourney())copperComms(p.mission);
@@ -364,6 +376,7 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
   if(e.lanternGuide){guideToLantern(e,dt);continue}
   if(e.bellDeparture&&advanceBellDeparture(e,dt))continue;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
+  if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
   if(e.npcPort)updateNpcPort(e,dt)}s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  const f=flight,base=V.basis(f.yaw,f.pitch,0),ideal=V.add(f.pos,V.add(V.mul(base[2],-15.2),V.mul(base[1],4.7)));
  let camera=lookAt(ideal,V.add(f.pos,V.add(V.mul(base[2],40),V.mul(base[1],.5))),1.05);
@@ -373,12 +386,19 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
   f.cam=ideal.slice();f.fov=1.05;camera=chaseCam(0);
   if(s.kind==='dock'&&s.camera)camera=blendCamera(s.camera,camera,smoothStep(Math.min(1,s.t/.45)));
  }
- f.cam=camera.eye.slice();renderWorld(camera,s.kind==='dock'&&f.view!=='cockpit');if(ui.classList.contains('flight')){
+ let transfer=0;
+ if(s.mooring){
+  transfer=smoothStep(clamp(s.kind==='dock'?(s.t-s.berthRoute.duration+1.8)/1.8:1-(s.t-freightLatchTime)/1.8,0,1));
+  camera=blendCamera(camera,walkerTransferCamera(s.port),transfer);
+  overlay.style.opacity=ui.style.opacity=String(1-transfer);
+  if(projectorLayer)projectorLayer.style.opacity=String(1-transfer);
+ }
+ f.cam=camera.eye.slice();renderWorld(camera,transfer>0||s.kind==='dock'&&f.view!=='cockpit');if(ui.classList.contains('flight')){
   overlayFlight();if((hudClock+=dt)>.15){hudClock=0;updateHUD()}
  }else resizeOverlay();
  // Only cover the handoff at the pad, including on a long route through the yard.
  const timeToHandoff=s.kind==='dock'?s.duration-s.t:s.t;
- transitionCover(1-smoothStep(clamp(timeToHandoff/.8,0,1)));
+ transitionCover(s.mooring?0:1-smoothStep(clamp(timeToHandoff/.8,0,1)));
  if(q>=1)finishApproach();
 }
 function maneuver(kind,e=target(),keepCourse=false){
@@ -404,9 +424,10 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(!e||e.dead){notify('Select a contact first.');return}
  if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
  if(transit||flight.sequence)return;if(kind==='dock'&&requestOuterLock(e))return;if(kind==='dock'&&!checkDocking(e))return;
- if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
+ if(e.saffronTerminal&&['goto','dock'].includes(kind)&&flight.auto!==e.id)assignSaffronBay(e,flight);
+ if(kind==='dock'&&!guildMoor(e)&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
- if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
+ if(kind==='formation'&&(isWalkerRig(e)||!['traffic','escort','racer'].includes(e.kind))){notify('Select a friendly ship to join formation.');return}
  if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;

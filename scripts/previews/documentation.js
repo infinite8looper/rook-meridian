@@ -5,6 +5,22 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.freightMoor!=null){
+  p.ship=U.ships.findIndex(h=>h.registry==='Sounder');p.hull=maxHull();p.shield=maxShield();
+  enterFlight();const rig=world.find(e=>e.walkerRig===scene.freightMoor),b=walkerMoorFrame(rig);
+  flight.pos=b.exit.slice();pointShip(V.mul(b.axis,-1));maneuver('dock',rig);
+  for(let i=0;i<400&&mode==='flight';i++)updateFlight(.05);
+  if(mode!=='approach')throw Error('No clearance at '+rig.name);
+  while(mode==='approach')approachFrame(.2);
+  if(p.port!==rig.name)throw Error('Failed to moor to '+rig.name);
+  stationPage('moorWindow');return ()=>renderWalkerTransfer(rig,1/60);
+ }
+ if(scene.commodity){
+  stationPage('market');const item=U.goods.findIndex(g=>g.name===scene.commodity);
+  const select=ui.querySelector('[data-action="pickware:'+item+'"]');
+  if(!select)throw Error('Missing commodity at '+at);
+  select.click();return ()=>viewerFrame(.016);
+ }
  if(scene.ammunition){
   stationPage('outfit');
   for(const action of ['armtab:ammo','ammopick:'+scene.ammunition]){
@@ -50,12 +66,88 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.freightCorrespondence){
+  p.port=null;p.rep['Red Hessians']=45;spawnLocal();enterFlight();
+  const witnesses=[];
+  for(const [route,role] of [[0,'guild'],[2,'assay']]){
+   flight.pos=claimRuns[route].center.slice();
+   for(let i=0;i<80&&!world.some(e=>!e.dead&&e.freightCrew===role);i++)updateClaimTraffic(90);
+   const e=world.find(q=>q.freightCrew===role&&!q.dead);if(!e)throw Error('Missing freight witness '+role);
+   witnesses.push(e);flight.pos=V.add(e.pos,[40,20,0]);focusId=e.id;hail();hail();
+  }
+  const fix=world.find(e=>e.freightSearch&&!e.dead);if(!fix||!plotLocalCourse(fix))throw Error('Missing search bearings');
+  for(let i=0;i<9000&&!knowsFiveBells();i++)updateFlight(.12);
+  if(!knowsFiveBells())throw Error('Search pilot did not identify the wreck');
+  const sal=witnesses[0];flight.pos=V.add(sal.pos,[42,30,0]);focusId=sal.id;hail();
+  const row=Object.entries(p.notebook).find(([,e])=>e.walkerWreck&&e.name==='Five Bells');
+  doAction('notebook');notebookGroup='wreck';notebookChoice=row[0];notebookPage();
+  if(!ui.textContent.includes('name on the hull'))throw Error('Missing family reply');
+  ui.querySelector('article p:last-child')?.scrollIntoView({block:'nearest'});
+  return ()=>viewerFrame(.016);
+ }
+ if(scene.corporateFreight){
+  const vault=scene.corporateFreight==='vault',route=vault?2:3;
+  p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[route].center.slice();
+  const state=p.claimTraffic={next:0,wait:{}};spawnClaimFormation(route,state,0,vault);
+  const train=world.find(e=>e.claimTrain);if(!train)throw Error('No corporate freight dispatch');
+  const mine=claimFreightPort(train),gate=laneRoutePort('gate:Stuttgart'),axes=V.basis(gate.yaw);
+  let ready=false;
+  for(let i=0;i<10000&&!ready;i++){
+   worldClock+=.12;flyClaimTrain(train,.12);
+   for(const e of world)if(e.claimEscort&&!e.dead)flyClaimEscort(e,.12);
+   ready=vault?train.claimVisit?.phase==='dock'&&train.claimVisit.age>4.2:train.claimPassage?.age>7.0;
+  }
+  if(!ready)throw Error('Corporate freight missed '+scene.corporateFreight);
+  const b=vault?claimFreightFrame(mine,train.claimVisit.slot,train):{mouth:gate.pos,basis:axes};
+  const eye=mountToWorld(vault?[65,37,162]:[123,61,115],b.mouth,b.basis,1);
+  const aim=V.mix(train.pos,b.mouth,vault?.26:.32);
+  look(train,V.sub(eye,train.pos),V.sub(aim,train.pos));flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  if(train.scanReport?.weapons.length!==(vault?9:6))throw Error('Incomplete freight scan');
+  return frame;
+ }
+ if(scene.claimTransfer){
+  p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[0].center.slice();
+  for(let i=0;i<100&&!world.some(e=>e.claimTrain);i++)updateClaimTraffic(90);
+  const train=world.find(e=>e.claimTrain&&e.toFace);if(!train)throw Error('No train serving the silver face');
+  const mine=claimFreightPort(train),b=claimFreightFrame(mine,0,train);
+  for(let i=0;i<4500&&!(train.cargo.Silver>0);i++){worldClock+=.12;flyClaimTrain(train,.12)}
+  if(train.claimVisit?.phase!=='load'||!train.cargo.Silver)throw Error('No silver crossed the loading jaws');
+  look(train,mountToWorld([136,74,-12],[0,0,0],b.basis,1),V.mul(b.axis,-38));
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  if(!train.scanReport?.cargo.Silver)throw Error('Missing silver on the live manifest');
+  return frame;
+ }
  if(scene.walkerRig!=null||scene.walkerPlatform){
   p.port=null;spawnLocal();enterFlight();
   const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);
   look(rig,scene.walkerPlatform?[83,58,-108]:[192,-83,-118],scene.walkerPlatform?[0,-20,0]:[0,-44,-70]);
   flight.view='cockpit';flight.speed=0;updateEnvironment(2.8);scanTarget();
   if(!rig.scanReport?.activity)throw Error('Missing mining work order');
+  return frame;
+ }
+ if(scene.harbor){
+  p.port=null;spawnLocal();enterFlight();const port=laneRoutePort(at),spec=saffronHarbors[port.saffronTerminal-1];
+  if(!spec)throw Error('Missing harbor '+at);
+  const b=V.basis(port.yaw,port.pitch,port.roll);
+  if(scene.harbor==='arrival'){
+   const bay=saffronBayFrame(port,1),courier=walkerPacket(walkerPacketRoutes[0],0,bay.exit.slice(),-1,false);
+   p.rep['Red Hessians']=25;queueNpcBerth(courier,port,true);
+   for(let t=0;t<40;t++){worldClock+=.1;updateNpcPort(courier,.1)}
+   look(port,V.sub(mountToWorld([86,160,-390],port.pos,b,1),port.pos),worldWeaponAxis([0,0,-30],b));
+  }else{
+   p.walkerGasTime=22;look(port,V.sub(mountToWorld([198,82,190],port.pos,b,1),port.pos),worldWeaponAxis([39,10,8],b));
+  }
+  flight.view='chase';flight.speed=0;updateEnvironment(0);return frame;
+ }
+ if(scene.walkerPacket){
+  p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
+  const path=walkerPacketRoutes.find(r=>r.id===scene.walkerPacket);
+  flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);updateWalkerPackets(30);
+  const packet=world.find(e=>e.walkerPacket===path.id);if(!packet)throw Error('No courier on '+path.id);
+  const b=V.basis(packet.yaw,packet.pitch,packet.roll);
+  look(packet,V.sub(mountToWorld([-14,5,18],packet.pos,b,1),packet.pos));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();frame();
+  if(!packet.scanReport?.destination)throw Error('Freight scanner has no filed destination');
   return frame;
  }
  if(scene.shelfPacket){

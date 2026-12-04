@@ -29,11 +29,11 @@ const walkerWrecks=[
   note:'Four blue freight seals. I read five, five, five and four off the loading cards. The last crate was signed off by hand.'}
 ];
 function chartedWalker(){return p.system==='Omega-7'&&!!p.outerWreckSurveys?.['Omega-7']}
-function placeWalkerChart(){
+function placeWalkerChart(restore,arrival){
  // Keep the expansion world's landing ring beyond the original 80 km gas bank.
  const globe=world.find(e=>e.kind==='planet');if(globe)globe.pos=[70000,0,48000];
  world=world.filter(e=>!(e.kind==='rock'&&/^Asteroid \d+$/.test(e.name)));
- placeSurveyPorts(walkerPorts);placeWalkerWorks();
+ placeSurveyPorts(walkerPorts);placeWalkerWorks();placeSaffronTerminals(restore,arrival);placeFreightSearch();
  const sites=[
   [-3859,0,8456,160],[-2014,80,12214,125],[-9019,-180,12897,125],
   [3812,0,-4254,210],[11745,400,-7292,165],[11166,-375,-8214,210],[7347,-50,-6381,165],
@@ -91,6 +91,7 @@ const walkerSeams=[
  [10166,13082,5000,'Copper',2,8,12]
 ];
 function insideWalkerClearing(site,pos,r){
+ if(p.saffronTerminalChart&&claimClearings.some(([entry,fix,face])=>segmentGap(entry,fix,pos)<245+r||segmentGap(fix,face,pos)<180+r))return true;
  if(site.clear?.some(([x,y,z,radius])=>dist(pos,[x,y,z])<radius+r))return true;
  if(site.lane){
   const bearing=92*Math.PI/180,x=pos[0]-10789,z=pos[2]-1410;
@@ -121,7 +122,7 @@ function updateWalkerDrift(dt){
    continue;
   }
   if(previous[i]?.entity)previous[i].entity.dead=true;
-  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&(isWalkerRig(e)||e.walkerBuilding||['station','rock','wreck','gate','hole'].includes(e.kind))&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
+  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&(isFlightVessel(e)||isWalkerRig(e)||e.walkerBuilding||['station','rock','wreck','gate','hole'].includes(e.kind))&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
   const seam=walkerSeams.find(([x,z,r])=>dist(piece.pos,[x,0,z])<r);
   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=seam&&rand()<1/seam[4];
   const count=rich?(seam[5]||1)+Math.floor(rand()*((seam[6]||1)-(seam[5]||1)+1)):0;

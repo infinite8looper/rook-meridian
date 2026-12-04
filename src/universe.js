@@ -375,24 +375,24 @@ Wyrm Type 2|tachyon|9|3.3`;
   }
 
   const goods = [
-    ["Food Rations",32,[L,K],[W,E,U]],["Water",19,[L,B,K],[I,E,U]],["Oxygen",14,[L,B],[I,E,U]],
-    ["H-Fuel",98,[K,W],[L,B,E]],["Pharmaceuticals",138,[L,B],[I,E,U]],
-    ["Consumer Goods",68,[L,K],[I,W,E]],["Scrap Metal",12,[I,W],[R,B]],
-    ["Hull Panels",83,[R,L],[I,W,U]],["Engine Components",186,[R,L],[K,W,E]],
-    ["Optronics",210,[K,R],[L,W,E]],["Mining Machinery",134,[B,R],[I,W,E]],
-    ["Construction Machinery",104,[L,R],[W,E,U]],["Diamonds",470,[R,W],[K,L]],
-    ["Niobium",280,[E,W],[R,B]],["Gold",310,[I,B],[K,R]],["Silver",185,[B,W],[R,K]],
-    ["Copper",55,[W,R],[L,K]],["Cobalt",120,[R,I],[L,B]],["Beryllium",165,[L,W],[R,K]],
-    ["Boron",82,[L,I],[R,B]],["Basic Alloy",49,[I,R],[K,E]],["Super Alloy",133,[L,B],[K,E]],
-    ["High-Temperature Alloy",119,[R,L],[B,W]],["Hydrocarbons",65,[I,K],[L,B]],
-    ["Superconductors",194,[L,K],[I,W]],["Polymers",85,[L,R],[I,E]],["Optical Chips",132,[K,L],[R,E]],
-    ["Gate/Lane Parts",195,[L],[W,I,U]],["Light Arms",144,[L,R],[I,E]],
-    ["Luxury Consumer Goods",299,[K,R],[L,E]],["Luxury Food",228,[B,K],[L,U]],
-    ["Fertilizer",42,[L,B],[K,W]],["Terraforming Gases",79,[K,W],[B,L]],
-    ["MOX",224,[R,W],[L,B]],["Toxic Waste",11,[R,B],[I,E]],
-    ["Alien Organisms",326,[E,W],[L,B]],["Artifacts",410,[U,E],[R,B]],
-    ["Cardamine",385,[E],[L,R,B]]
-  ].map(([name,base,supply,demand]) => ({name,base,supply,demand}));
+    ["Food Rations",58,[L,K],[W,E,U]],["Water",30,[L,B,K],[I,E,U]],["Oxygen",10,[L,B],[I,E,U]],
+    ["H-Fuel",300,[K,W],[L,B,E]],["Pharmaceuticals",152,[L,B],[I,E,U]],
+    ["Consumer Goods",60,[L,K],[I,W,E]],["Scrap Metal",5,[I,W],[R,B]],
+    ["Hull Panels",80,[R,L],[I,W,U]],["Engine Components",225,[R,L],[K,W,E]],
+    ["Optronics",210,[K,R],[L,W,E]],["Mining Machinery",150,[B,R],[I,W,E]],
+    ["Construction Machinery",100,[L,R],[W,E,U]],["Diamonds",660,[R,W],[K,L]],
+    ["Niobium",320,[E,W],[R,B]],["Gold",425,[I,B],[K,R]],["Silver",280,[B,W],[R,K]],
+    ["Copper",40,[W,R],[L,K]],["Cobalt",120,[R,I],[L,B]],["Beryllium",120,[L,W],[R,K]],
+    ["Boron",120,[L,I],[R,B]],["Basic Alloy",40,[I,R],[K,E]],["Super Alloy",120,[L,B],[K,E]],
+    ["High-Temperature Alloy",80,[R,L],[B,W]],["Hydrocarbons",40,[I,K],[L,B]],
+    ["Superconductors",100,[L,K],[I,W]],["Polymers",60,[L,R],[I,E]],["Optical Chips",80,[K,L],[R,E]],
+    ["Gate/Lane Parts",140,[L],[W,I,U]],["Light Arms",280,[L,R],[I,E]],
+    ["Luxury Consumer Goods",180,[K,R],[L,E]],["Luxury Food",160,[B,K],[L,U]],
+    ["Fertilizer",30,[L,B],[K,W]],["Terraforming Gases",5,[K,W],[B,L]],
+    ["MOX",240,[R,W],[L,B]],["Toxic Waste",2,[R,B],[I,E]],
+    ["Alien Organisms",100,[E,W],[L,B]],["Artifacts",270,[U,E],[R,B]],
+    ["Cardamine",750,[E],[L,R,B]]
+  ].map(([name,base,supply,demand]) => ({name,base,supply,demand,standardCommodity:true}));
 
   const colors = {laser:"#80d9ff",photon:"#ffe5a0",particle:"#ffad76",pulse:"#6affee",
     tachyon:"#b48fff",neutron:"#8cffa6",plasma:"#ff806d",nomad:"#a99bff",prototype:"#d5e8ff"};

@@ -12,6 +12,10 @@ const miningCrews=vm.runInNewContext(fs.readFileSync('src/walker-mining.js','utf
 for(const {speaker,...calls} of miningCrews)for(const line of Object.values(calls)){
  add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='saffron-shift';
 }
+const freightCrews=vm.runInNewContext(fs.readFileSync('src/freight-radio.js','utf8')+'\nObject.values(freightCrews)');
+for(const {speaker,...calls} of freightCrews)for(const line of Object.values(calls)){
+ add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='five-bells-cross-fix';
+}
 const homeward=vm.runInNewContext(fs.readFileSync('src/meridian-return.js','utf8')+'\nObject.values(homewardRadio)');
 for(const [speaker,line] of homeward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='meridian-homebound'}
 const junction=vm.runInNewContext(fs.readFileSync('src/juniper-escort.js','utf8')+'\nObject.values(juniperRadio)');

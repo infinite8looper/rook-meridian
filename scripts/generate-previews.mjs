@@ -7,7 +7,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {scenes,previewFilename} from './previews/scenes.mjs';
 
-const {values}=parseArgs({options:{only:{type:'string'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
+const {values}=parseArgs({options:{only:{type:'string'},canvas:{type:'boolean'},video:{type:'boolean'},audio:{type:'boolean'},stills:{type:'string'},output:{type:'string'},list:{type:'boolean'}}});
 if(values.list){console.log(Object.keys(scenes).join('\n'));process.exit(0)}
 const modes=[values.only,values.video,values.audio].filter(Boolean);
 if(modes.length>1||values.stills&&!values.video)throw Error('Choose one capture mode. --stills is used with --video.');
@@ -17,7 +17,7 @@ const revision=full?(process.env.GITHUB_SHA||execFileSync('git',['rev-parse','HE
 const renderer=path.join(tmp,'render-previews.mjs');
 const build=path.join(tmp,'game'),media=path.join(tmp,'media'),gallery=path.join(media,'previews');
 const movie=path.join(media,'assets/previews'),audio=path.join(media,'assets/audio/previews');
-const run=(script,args=[])=>execFileSync(process.execPath,[script,...args],{stdio:'inherit',env:{...process.env,ROOK_CAPTURE_BUILD:build}});
+const run=(script,args=[])=>execFileSync(process.execPath,[script,...(script===renderer&&values.canvas?['--canvas']:[]),...args],{stdio:'inherit',env:{...process.env,ROOK_CAPTURE_BUILD:build}});
 const hash=data=>createHash('sha256').update(data).digest('hex');
 try{
  // Long captures may run across edits or a commit. Use the same recipes and

@@ -3944,6 +3944,312 @@
     "scene": "saffron-shift"
   },
   {
+    "key": "Sal Paredes\nMy sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "line": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "speaker": "Sal Paredes",
+    "text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Sal Paredes\nShe called from east of the guild, well below the chart plane. I kept the recording. Sending you the bearing now.",
+    "line": "She called from east of the guild, well below the chart plane. I kept the recording. Sending you the bearing now.",
+    "speaker": "Sal Paredes",
+    "text": "She called from east of the guild, well below the chart plane. I kept the recording. Sending you the bearing now.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Sal Paredes\nSee those little green bars on my side? Each one goes dark when a row of bins is empty. Give me a moment here.",
+    "line": "See those little green bars on my side? Each one goes dark when a row of bins is empty. Give me a moment here.",
+    "speaker": "Sal Paredes",
+    "text": "See those little green bars on my side? Each one goes dark when a row of bins is empty. Give me a moment here.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Sal Paredes\nNell signed for that silver at the assay works. Try one of her freight runs. She kept better books than either of us.",
+    "line": "Nell signed for that silver at the assay works. Try one of her freight runs. She kept better books than either of us.",
+    "speaker": "Sal Paredes",
+    "text": "Nell signed for that silver at the assay works. Try one of her freight runs. She kept better books than either of us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Sal Paredes\nYou found her ship. Thank you. Leave the silver where it is, if you like. It was the name on the hull I needed.",
+    "line": "You found her ship. Thank you. Leave the silver where it is, if you like. It was the name on the hull I needed.",
+    "speaker": "Sal Paredes",
+    "text": "You found her ship. Thank you. Leave the silver where it is, if you like. It was the name on the hull I needed.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Sal Paredes\nThat was my hull you hit. Clear the train.",
+    "line": "That was my hull you hit. Clear the train.",
+    "speaker": "Sal Paredes",
+    "text": "That was my hull you hit. Clear the train.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nSal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch.",
+    "line": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch.",
+    "speaker": "Nell Armitage",
+    "text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nI kept the dish bearing from her last reply. Five bars of silver on board, three hundred metres below our survey plane. Here, take a copy.",
+    "line": "I kept the dish bearing from her last reply. Five bars of silver on board, three hundred metres below our survey plane. Here, take a copy.",
+    "speaker": "Nell Armitage",
+    "text": "I kept the dish bearing from her last reply. Five bars of silver on board, three hundred metres below our survey plane. Here, take a copy.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nHold your position a moment. I need both hands for the scale ticket. The old printer takes a good hard pull.",
+    "line": "Hold your position a moment. I need both hands for the scale ticket. The old printer takes a good hard pull.",
+    "speaker": "Nell Armitage",
+    "text": "Hold your position a moment. I need both hands for the scale ticket. The old printer takes a good hard pull.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nThere was a guard on the furnace run that night. Dara kept the last return on her scope.",
+    "line": "There was a guard on the furnace run that night. Dara kept the last return on her scope.",
+    "speaker": "Nell Armitage",
+    "text": "There was a guard on the furnace run that night. Dara kept the last return on her scope.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nFive Bells. I have written her position on the back of that slip. I think I can close this ledger now.",
+    "line": "Five Bells. I have written her position on the back of that slip. I think I can close this ledger now.",
+    "speaker": "Nell Armitage",
+    "text": "Five Bells. I have written her position on the back of that slip. I think I can close this ledger now.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Nell Armitage\nWe have a crew changing shifts in the receiving bay. Take your fire away from them.",
+    "line": "We have a crew changing shifts in the receiving bay. Take your fire away from them.",
+    "speaker": "Nell Armitage",
+    "text": "We have a crew changing shifts in the receiving bay. Take your fire away from them.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Nell Armitage",
+      "slot": 3417839521,
+      "direction": "A woman in her late sixties from northern England. Clear focused lower alto, light Yorkshire accent. A careful freight pilot who knows every account by heart. Conversational and matter of fact, with an occasional warm smile."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nI rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "line": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "speaker": "Dara Ahn",
+    "text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nThere was a return below the oxygen pocket. I have the bearing from my old scope. Put it beside the guild fix and they cross.",
+    "line": "There was a return below the oxygen pocket. I have the bearing from my old scope. Put it beside the guild fix and they cross.",
+    "speaker": "Dara Ahn",
+    "text": "There was a return below the oxygen pocket. I have the bearing from my old scope. Put it beside the guild fix and they cross.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nI stay off the stern when they reverse. There is a whole ship between that driver and my little running lights.",
+    "line": "I stay off the stern when they reverse. There is a whole ship between that driver and my little running lights.",
+    "speaker": "Dara Ahn",
+    "text": "I stay off the stern when they reverse. There is a whole ship between that driver and my little running lights.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nMy new wing pilot hums on the same channel. I let him. It makes it easier to count us home.",
+    "line": "My new wing pilot hums on the same channel. I let him. It makes it easier to count us home.",
+    "speaker": "Dara Ahn",
+    "text": "My new wing pilot hums on the same channel. I let him. It makes it easier to count us home.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nYou got close enough to read her name? Good. I spent years wondering if that last mark was just my own reflection.",
+    "line": "You got close enough to read her name? Good. I spent years wondering if that last mark was just my own reflection.",
+    "speaker": "Dara Ahn",
+    "text": "You got close enough to read her name? Good. I spent years wondering if that last mark was just my own reflection.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
+    "key": "Dara Ahn\nBreak away from the freight. I have you in sight.",
+    "line": "Break away from the freight. I have you in sight.",
+    "speaker": "Dara Ahn",
+    "text": "Break away from the freight. I have you in sight.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix"
+  },
+  {
     "key": "Ward\nI’ve sent you the Meridian gate fix, Rook. I’ll fly off your port quarter. Slate has the field.",
     "line": "I’ve sent you the Meridian gate fix, Rook. I’ll fly off your port quarter. Slate has the field.",
     "speaker": "Ward",

@@ -61,10 +61,11 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
  let entry=getE(e.routeLane);
  if(entry&&(laneOffline(entry)||!getE(entry.mate)))e.routeLane=null,entry=null;
- if(!entry){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
- const orbitalEntry=!entry&&(destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
- const waypoint=entry?.pos||(orbitalEntry?navigationPoint(destination):destination.pos);
- const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry?0:destination.r+90);
+ if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
+ if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
+ const orbitalEntry=!entry&&(destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
+ const waypoint=entry?.pos||(destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
+ const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
@@ -78,7 +79,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
  e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const forming=e.shelfRole==='trader'&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
  const canCruise=(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&!e.cruiseDisabled&&clearance>(e.cruise?500:800)&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  if(canCruise){if(!e.cruise){e.cruiseCharge=(e.cruiseCharge||0)+dt;if(e.cruiseCharge>=1.75){e.cruise=true;e.cruiseCharge=0}}}else{e.cruise=false;e.cruiseCharge=0;}

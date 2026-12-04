@@ -182,6 +182,11 @@ function ordnanceRack(type,craft=flight){
 }
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
+ if(ship().mooring){
+  const socket=freightSocket(ship()),seat=mountToWorld(socket.seat,craft.pos,craft.direction,1);
+  r.fitting?.('Freight coupler');
+  r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,craft.direction);
+ }
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
  r.fitting?.(mount.label,mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
@@ -229,10 +234,52 @@ function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
 }
 function npcSocket(e,mount,basis){return weaponSocketFrame(e.model,mount.slot,mount.turret,e.pos,basis,e.scale||pilotHullScale)}
 function renderNpcEquipment(e,r=renderer){
- if(dist(r.cam.eye,e.pos)>650||e.structure||e.capital)return;
+ if(dist(r.cam.eye,e.pos)>(e.claimTrain?2200:650)||e.structure||e.capital)return;
  visitNpcEquipment(e,r);
 }
+const freightPanelSeats=new WeakMap();
+function manifestPanelSeats(e){
+ const mesh=shipMesh(e.model);
+ if(freightPanelSeats.has(mesh))return freightPanelSeats.get(mesh);
+ const bounds=contactTree(mesh),seats=[];
+ for(const side of [-1,1])for(const fraction of [.32,.68]){
+  const startX=side<0?bounds.lo[0]-1:bounds.hi[0]+1,axis=[-side,0,0];
+  // All four panel feet must land on the same portion of the carriage skin.
+  let best=null,score=Infinity;
+  candidates:for(const dz of [0,-.08,.08,-.16,.16,-.24,.24,-.32,.32])for(const y of [0,.08,-.08,.16,-.16,.24,-.24,.32]){
+   const z=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*fraction+dz,start=[startX,y,z],hit=meshContact(mesh,start,axis);
+   if(!hit||V.dot(hit.normal,axis)>-.70)continue;
+   const foot=V.add(start,V.mul(axis,hit.distance)),basis=lookAt([0,0,0],hit.normal).basis;
+   let gap=0;
+   for(const x of [-2.7,2.7])for(const h of [-.76,.76]){
+    const origin=mountToWorld([x/36,h/36,.5],foot,basis,1);
+    const backing=meshContact(mesh,origin,V.mul(hit.normal,-1),1);
+    gap=Math.max(gap,backing?Math.abs(backing.distance-.5)*36:Infinity);
+   }
+   if(gap<.12&&gap<score){best={foot,basis};score=gap}
+   if(score<.001)break candidates;
+  }
+  if(best)seats.push(best);
+ }
+ freightPanelSeats.set(mesh,seats);return seats;
+}
+function visitFreightPanels(e,r){
+ const axes=V.basis(e.yaw,e.pitch,e.roll),visit=e.claimVisit,size=e.scale/36;
+ const q=visit?.phase==='unload'?1-visit.age/visit.duration:visit?.phase==='load'?visit.age/visit.duration:1;
+ for(const [i,seat] of manifestPanelSeats(e).entries()){
+  const pos=mountToWorld(seat.foot,e.pos,axes,e.scale),basis=seat.basis.map(v=>worldWeaponAxis(v,axes));
+  const stamp=hash((e.name||e.vesselClass||'freight')+'/'+i)%32;
+  r.mesh('manifest panel '+stamp,()=>Landmarks.manifestPanel(stamp),pos,size,basis,17);
+  if(!r.glow)continue;
+  for(let j=0;j<6*q;j++)r.glow(mountToWorld([-2.18+j*.61,.17,.42],pos,basis,size),visit?.phase==='unload'?'#deaf72':'#8bd7bf',.23*size);
+ }
+}
 function visitNpcEquipment(e,r){
+ if(e.claimTrain)visitFreightPanels(e,r);
+ if(e.claimTrain&&!e.claimArmored){
+  const b=V.basis(e.yaw,e.pitch,e.roll),socket=freightSocket(e),seat=mountToWorld(socket.seat,e.pos,b,1);
+  r.mesh('bow coupler '+socket.length,()=>Landmarks.freightCoupler(socket.length),seat,1,b);
+ }
  if(e.launcherIndex!=null){
   const spec=U.secondaries[e.launcherIndex],rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
   r.mesh('badlands-missile-rail',()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);

@@ -63,7 +63,7 @@ function stationTabs(){
  const wrench=repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull or weapons'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
-function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
+function stationPage(tab){const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}

@@ -65,7 +65,7 @@ function sailShelfPilot(e,dt){
   const hub=world.find(q=>q.shelfBerth);
   if(!hub)return false;
   if(e.routePrevious===hub.id){
-   e.shelfOutbound=true;e.routePrevious=null;e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
+   e.shelfOutbound=true;e.routePrevious=null;
   }
   if(!e.shelfOutbound){e.routeDestination=hub.id;updateNpcRoute(e,dt,hub);return true}
   const south=area.id==='south'||area.id==='south trade'||area.id==='berth'&&e.shelfSlot%2;

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1377334305,
+  "record": {
+    "key": "Sal Paredes\nMy sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "line": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "speaker": "Sal Paredes",
+    "text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Sal Paredes",
+      "slot": 2464988972,
+      "direction": "A Mexican American man in his fifties with a gentle baritone. Conversational American English. Speaks plainly and quietly, with a little dry amusement and a pause when a memory catches up with him."
+    },
+    "scene": "five-bells-cross-fix",
+    "audition_seed": 1377334305
+  }
+}

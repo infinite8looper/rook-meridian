@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 421281783,
+  "record": {
+    "key": "Dara Ahn\nI rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "line": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "speaker": "Dara Ahn",
+    "text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 1.06,
+      "id": "Dara Ahn",
+      "slot": 1794853491,
+      "direction": "A Korean American woman in her early thirties. Low and slightly husky mezzo voice. Close conversational American English, restrained but warm. A thoughtful escort pilot talking to one other pilot on a quiet channel."
+    },
+    "scene": "five-bells-cross-fix",
+    "audition_seed": 421281783
+  }
+}

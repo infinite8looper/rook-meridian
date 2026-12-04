@@ -2,7 +2,103 @@
 
 ## Working agreement
 
-Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
+Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current and push each verified slice while allowance remains. A weekly allowance warning calls for a recoverable checkpoint and continued work. A new session can start from this file without the previous conversation. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
+
+## Start here in a fresh session
+
+Rook Meridian is infinite8looper studios’ open-source, single-player browser space game. The goal is an expanded, uncompressed adaptation of Freelancer with original names, characters, artwork, dialogue and music. The 13 original story missions, their individual playable steps and character interactions, the open world and post-campaign play all matter. A passing test count measures regression coverage. Overall parity, cinematic-quality live rendering and animation, unique location art, cockpit instruments and holography, mobile controls, sound design, system scale and post-campaign depth still require work. Preserve portable pilot saves and the corresponding discovery, inventory and mission state. Defer the Galaxy on Fire 2, Valkyrie and Supernova crossover until after this baseline. [Future expansion issue](https://github.com/infinite8looper/rook-meridian/issues/1)
+
+### Recover the working state
+
+Fetch the repository, check out `expansion/beams-and-discoveries`, and inspect `git status --short --branch` and `git log -8 --oneline`. For a new clone, run `git clone --branch expansion/beams-and-discoveries https://github.com/infinite8looper/rook-meridian.git`. The development branch has newer gameplay than `main`. The newest dated entries below record completed slices and tests. Read [the full tracker](TASKS.md), [feature audit](FEATURE-PARITY.md), [campaign audit](CAMPAIGN-REBUILD.md), [timed playthrough comparisons](RESEARCH.md) and [browser QA](BROWSER-QA.md) for the broader backlog. Unchecked items and earlier dated entries can overlap later implementations. Check the actual scripts and run the relevant tests before taking one up.
+
+At the December 4 checkpoint the gameplay backup is `e7eba42`, following corporate freighters `5bc2e1c` (795 tests passed) and guild freighters `841f884` (792 passed). Five Bells already plays in both renderers with eighteen recorded lines. The current machine also has an unrelated three-space README edit and two untracked WAV auditions under `docs/voice-auditions/{kade-natural,rook-natural}/`. Preserve those when staging. All game assets, dialogue references, sources of evidence and commands needed for this work are in Git or linked here. Files mentioned under `/private/tmp` in dated entries are optional run logs.
+
+### Reproduce the game and examine changes
+
+Use Node 22 or newer, FFmpeg with ffprobe, Python 3 for the local server, and Chrome for captures. From the repository root:
+
+```sh
+npm run check
+npm run build
+npm run preview
+```
+
+Open `http://127.0.0.1:8080/` and use Free Flight for post-campaign systems. The source scripts load in the order in `index.html`. The Pages build bundles them into `dist/src/rook-meridian.js`. Core gameplay runs in `src/simulation.js`, navigation and ports in `src/navigation.js`, `src/npc-flight.js` and `src/npc-ports.js`. The current frontier work is in `src/walker-*.js`, `src/claim-haulage.js` and `src/freight-radio.js`. Registry names in saves and source data can differ from what pilots see. Use `DisplayNames.text` and `Registry` to check display names.
+
+```sh
+node --test --test-name-pattern='guild weigh trains|corporate freight lines|entire armored transport|freight captains triangulate' tests/game.test.mjs
+npm test
+node scripts/generate-previews.mjs --list
+node scripts/generate-previews.mjs --only five-bells-correspondence --output /tmp/rook-check-webgl
+node scripts/generate-previews.mjs --canvas --only five-bells-correspondence --output /tmp/rook-check-canvas
+```
+
+The focused suite exercises the shipped scripts. The two capture commands build the current checkout and drive Chrome through the search and notebook. Inspect both WebPs. Other relevant scenes include `assay-bond-vault`, `furnace-train-gate`, `saffron-ore-transfer` and `union-silver-transfer`. `CHROME_BIN` can point to an installed Chrome binary. Run the full suite against the precise commit intended for promotion. Add reproducible browser scenes in `scripts/previews/documentation-scenes.mjs` and `scripts/previews/documentation.js`. For voice changes follow [the recording guide](VOICE-PRODUCTION.md) and use the checked-in synthetic cast references.
+
+### Next implementation from this checkpoint
+
+The current system is Saffron Bank (save ID `Omega-7`, original system `Bw03`). Six of its eighteen named trade/patrol paths have operational traffic. The next slice is the twelve assault and bounty paths, totaling fifty physical cylinders. Read the pinned release data, especially `fl_release/DATA/UNIVERSE/SYSTEMS/BW03/bw03.ini`, `DATA/MISSIONS/ENCOUNTERS/patrolp_assault.ini`, `patrolp_bh_assault.ini`, `DATA/MISSIONS/faction_prop.ini`, `npcships.ini`, the loadouts under `DATA/SHIPS`, and the faction relationships in `DATA/initialworld.ini`. Paths abbreviated to `DATA` are under `fl_release`. [Pinned retail data](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release) · [BW03 zones and placements](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW03/bw03.ini)
+
+The patrol paths comprise Kruger and Daumann company loops, two bounty routes, five Hessian-labelled routes, two Corsair routes and one guild patrol. One Hessian-labelled loop draws Corsairs or Red Hessians with equal probability. Two routes reuse their first cylinder as leg five. Standard assault wings have a leader and two or three fighters one difficulty level lower. Bounty wings have one or two followers. Verify installed weapons against actual hull hardpoints. Fly the patrol, check that its members can defend or attack real ships, scan its magazines, save halfway around the loop, and resume. Continue from the broader tracker after this regional work.
+
+### Publish and verify
+
+Push checkpoints to the development branch. GitHub Pages deploys from `main`. At the checkpoint, main source `47f65295fd1c7edf06fc16e8912344738e55939e` was building fresh media in [run 47406414905](https://github.com/infinite8looper/rook-meridian/actions/runs/47406414905). The last public receipt read on December 4 at 20:39 UTC was `8970f2da0ee5751aa1184651fc98458c2e046a45` with 331 media files. This snapshot will age. Look up the current run and the live receipt before promoting another build. The workflow cancels an earlier run on a new main push.
+
+Check `gh run list --workflow pages.yml --branch main --limit 3` and [the public receipt](https://infinite8looper.github.io/rook-meridian/previews/captures.json). After a deploy, run `node scripts/verify-pages.mjs <full-source-commit>` to verify every published capture and the game bundle. The bot can add a later documentation-only commit to stamp the README URLs. Use the workflow source SHA for the receipt. For a promotion, fetch both branches, merge the tested development commit into a clean checkout of main that includes the latest bot stamp, check the merged gameplay against the tested tree, push main, then verify the new live receipt. Keep the handoff and tracker current as work continues.
+
+## December 4 · The people looking for Five Bells
+
+Corporate freight is backed up at `5bc2e1c` and passed all 795 tests. Three named pilots now share a playable search for Sal Paredes’s sister. Hail the guild train, Nell Armitage on the assay run or Dara Ahn on furnace escort. A second hail from any two witnesses opens the chart fix. Finding the real wreck retires that marker. The chart, partial conversations and notebook survive reloads. Rook can tell each witness what happened, including on older pilots who had already found the wreck. Each named person occupies one live ship at a time.
+
+Both Chrome renderers flew 13.77 km from the two bearings to visual identification in 51.96 simulated seconds. Browser tests reloaded before the flight and before telling Sal, and decoded the actual recordings for both interviews and the final reply. Those pilots started each interview near the scheduled witness. The 18 new prerecorded Qwen takes run 118.1 seconds. All were transcribed offline, and the three original voice references are in the supporting cast directory. The log and interactive model appear together in the live README capture. Browser logs are `/private/tmp/rook-five-bells-pilot-{gl,canvas}.log`. Continue with the twelve patrol routes, all 50 physical cylinders and individual patrol loadouts. The corporate suite is in `/private/tmp/rook-corporate-haulage-release-full.log`. Keep watching the public Pages build.
+
+## December 4 · Corporate ore dispatch
+
+The guild freight checkpoint is pushed at `841f884` and passed all 792 tests. The two corporate freight cylinders now dispatch commercial trains or armored carriers using the native 30-second population intervals, 25% train and 10% armored encounter chances. Company traffic carries its original faction manifests and picks up only local exports. The armored version has six advanced and three standard turrets and a mandatory fighter escort. Mounted cargo panels have load lamps and individual inspection markings. The two mines have 88 m deep pressure vaults with exterior catwalks, protected service lines and interior guide lamps.
+
+Four Chrome flights finished both cargo types at both mines. The trains exported 102 silver and 168 copper. The armored carriers exported 112 silver and 72 cobalt. Both armored pilots scanned all nine fitted turrets. Both saved and resumed partway through the exchange and three seconds into gate entry. The departure track passed through the gate center normal to its face. Flight logs are `/private/tmp/rook-{corporate,bond}-{kruger-gl,daumann-canvas}.log`. Two live capture recipes cover the assay vault and the loaded train crossing the gate. Automated checks also probe the armored hull’s front and rear clearance in all four vaults, test the individual bay door’s exact opening after reload and check the mounting and load indication on the hull panels.
+
+Next give working freighters and guards prerecorded hails and continue the fifty unimplemented patrol cylinders. The retail BW03 system has eighteen trade and patrol routes in total. Never treat the route name alone as its faction. Compare the encounter and faction rows on each leg. Keep the Pages verifier running for `47406414905` before promoting the tested development commits.
+
+## December 4 · Two working guild weigh trains
+
+The three harbors at `bb3fa74` passed all 789 tests. Silver and copper trains now run from Slate Gate to the corresponding excavators. Both use six fixed-installation turrets, the original single/double formation weights and up to three Hawk escorts. The original guild is neutral toward the Red Hessian couriers. Corsairs, Outcasts and Nomads draw fire, and a pilot who attacks the convoy draws its escorts. The loaded ship uses a working bow fitting on both trips. A scanned train has its own notebook model.
+
+The WebGL pilot watched 139 engine components leave the train and 139 silver come aboard. The Canvas pilot watched 183 components exchanged for 183 copper. Both saved and resumed during loading and again during discharge at the guild arm. Both bow fittings reached the jaw mouth with zero measurable gap. An initial copper flight circled in the streamed asteroid field. A narrow maintained cut now runs to the actual mooring fix, with the field intact to either side. Logs are `/private/tmp/rook-freight-cut-{silver,copper}.log`. A second WebGL pilot flew copper with one escort. The three focused tests exercise partial holds, both coupling ends, arm allocation, a queued second train, independent pressure bays, mine ownership, neutrality and actual turret fire. The README capture comes from the running build and shows the scanner during the exchange.
+
+Next implement the commercial mine routes at the Stuttgart gate, including the nine-gun armored transport, corporate Hawks and mine-specific manifests. Afterwards continue the remaining patrol cylinders and the wider parity and visual audit in TASKS. Monitor public Pages run `47406414905` before promoting the later validated source. Continue through handoffs until explicitly asked to pause.
+
+## December 4 · The three Saffron receiving stations
+
+The outlaw packets are backed up at `963254a` and passed all 787 tests. The previous external-mooring checkpoint passed all 785. Three built stations now have twelve separate landable openings, individual pressure shutters, bay markers, crew decks and live ore carts. The guild has eight bays around an inhabited concourse, plus four medium freight arms and a heavy arm. Each mine has two bays and two arms. Indigo Anchor has three settling vessels and a filter floor. Amber Gate has an articulated tracking dish, a laboratory and two radiator wings. The nine larger arms are built. The next feature is merchant traffic physically coupling to them.
+
+Both Chrome renderers traded copper across the 28.47 km between the new receiving bays in 120.5 simulated seconds. A large Anvil Expedition completed the silver transfer and return to Slate Gate with a 378-credit gain. Canvas followed an eastern courier through its assigned door and restored it 0.96 seconds into the approach, then followed it to the fold. Browser logs are `/private/tmp/rook-harbors-{copper-gl,copper-canvas,freight-gl,packet-canvas}.log`. Physical tests cover all twelve closed and open doors, cart motion and tracking dish bearings, distinct quay inventories, simultaneous use of opposing bays, persistent bay choice and the old station positions for pilots who had saved in flight. The three live capture recipes and player instructions are in the README.
+
+Next sail a D11 commercial train with six 1,000 m/s, 2 Hz industrial turrets to the actual freight arm. Armored transports use fighter-class berths and have six advanced and three standard Starbeam turrets. Compare one- and two-train formations and original wing assignments. Continue monitoring Pages run `47406414905` and wait for its public hashes before promoting later development commits.
+
+## December 4 · Two outlaw freight routes
+
+External moorings are backed up at `095c0ba`. The western and eastern packet routes now use their four surveyed cylinders, single level-12 Estocs, six mounted guns, original defensive magazines and eight-good faction manifest. The in-game scan report displays the actual ammunition count and destination. NPCs load station exports before launching, including Glass Hollow traffic.
+
+Chrome’s WebGL pilot followed Ash Post from its inbound run through docking, reload, launch and the western fold in 176.76 simulated seconds. The Canvas pilot followed Rill Post through the eastern fold in 407.04 seconds. Both saw 45 rations delivered and 31 units of H-Fuel aboard on departure, resumed 0.96 seconds into the station approach, and restored a second save inside the fold passage. See `/private/tmp/rook-saffron-packet-{west,east}.log`. Registered screenshot `saffron-outlaw-packet` comes from the live traffic simulation. The mooring release suite is in `/private/tmp/rook-freight-moor-release-full.log`.
+
+Continue with the corporate and guild trains and armored carriers. Source release encounter files allow one or two trains, optionally with fighters. The armored formation has one armored ship and escorts. Local source copies under `/private/tmp/rook-route-*` cover faction flags, NPC ships and their fittings. Compare the projected steering and collision envelopes of a full-size train at each freight moor. The main Pages verification remains in `/private/tmp/rook-saffron-public.log`.
+
+## December 4 · Alongside Union Silver One
+
+The commodity checkpoint is on the development branch at `2d49785`. The commodity suite passed all 783 tests. All four guild excavators now offer medium and large external moorings and their individual ore supplies. The pilot’s bow fitting is seated on the actual hull mesh. Eight powered jaws on the selected side share their geometry with the collision system. The freighter stays nose-in while the jaws open, backs away from the rail, then turns outboard. The working deck camera and both transitions use the same live scene.
+
+Chrome pilots flew from Slate Gate, bought three silver aboard Union Silver One for 42 credits, saved and restored alongside, then flew back to sell for 420. Run logs are `/private/tmp/rook-ore-moor-final-{gl,canvas}.log`. The focused tests check every eligible hull fitting, both release trajectories and all four ore counters. The documentation capture is `union-silver-transfer`. The next work is the BW03 freight and patrol population. The source has 58 patrol and trade cylinders across 18 named routes. Keep the public watcher for main revision `47f6529` running until it verifies the deployed gallery and game bundle.
+
+## December 4 · Original freight markets
+
+The excavator checkpoint passed all 781 tests, and the interrupted Chrome launch recovery is backed up at `381102b`. Both are merged into `main` at `47f6529`. Replacement Pages run `47406414905` is monitored in `/private/tmp/rook-saffron-public.log`. Verify the public receipt before the following promotion.
+
+All 38 ordinary commodities now carry their original reference values. The exchange uses the 844 sale listings and 1,150 special bids from 178 original counter records. The original 15 mobile mining counter records are present in the table; their physical access is separate. Existing expansion commodities still appear where the expansion economy supplies them. All 6,764 combinations of original counter and commodity were compared with the source tables, including the standard price at unlisted destinations.
+
+Chrome pilots bought four units of copper at Slate Gate for 320 credits, reloaded, launched, flew the 28.62 km to Indigo Anchor and docked. After a three-unit sale for 300 credits and a second reload, they still had the fourth unit at its original cost basis. Both renderers completed the route in 124.9 simulated seconds. See `/private/tmp/rook-copper-exchange-{gl,canvas}.log`. Continue with the two external mooring classes on the four guild miners, their real counter and a launch after reloading alongside. Then restore the commercial, hunter and pirate routes in BW03. The regional lookup scripts and source tables remain under `/private/tmp/rook-*`.
 
 ## December 4 · Working shifts in the Saffron Bank
 
