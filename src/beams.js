@@ -87,6 +87,16 @@ function entityRayHit(from,axis,e,margin=0){
  }
  return closest;
 }
+function fractureRock(rock,good){
+ if(rock.dead)return;
+ rock.dead=true;
+ if(rock.spireStone)(p.spireMined??={})[rock.spireStone]=true;
+ if(rock.furnaceFragment&&rock.ore)releaseFurnaceDiamond(rock);
+ else for(let i=0;i<(rock.ore??1);i++){
+  add('salvage',good+' fragment',V.add(rock.pos,[i*5,0,0]),{good,r:3,scale:2});
+ }
+ notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
+}
 function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null,fitting=null,range=spec.range;
  for(const e of world){if(e.dead||e.docked||(!e.strikeCore&&!e.veilPart&&!isBorderHardware(e)&&!isFreightCase(e)&&!e.surveySite&&!e.surveyRecorder&&!e.oreAid&&!e.contraband&&!['escort','enemy','rock','traffic','station','planet','wreck','lairHull','kesselFrame','kesselWreck','gate','lane','hazard','rangeMine','mine','torpedo'].includes(e.kind)))continue;const contact=weaponRayContact(origin,axis,e,range);if(contact&&contact.distance<range){range=contact.distance;hit=e;fitting=contact.mount}}
  const end=V.add(origin,V.mul(axis,range));beamShots.push({from:origin.slice(),to:end,born:simTime,life:spec.beamLife,color:spec.color,width:spec.beamWidth,split:spec.splitBeam?right.slice():null,mount});
@@ -109,7 +119,10 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='lane')damageLane(hit,spec.damage);
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
  if(hit?.kind==='enemy')hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
- if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;if(hit.spireStone)(p.spireMined??={})[hit.spireStone]=true;for(let i=0;i<(hit.ore??1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify(hit.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor')}}
+ if(hit?.kind==='rock'){
+  hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);
+  if(hit.hp<=0)fractureRock(hit,hit.good||'Scrap Metal');
+ }
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }

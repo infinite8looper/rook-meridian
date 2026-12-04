@@ -509,6 +509,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
   first=entry;f.orbitalDetour=globe;
  }
+ if(chartedFurnace())skirt(furnaceSun.lethalCenter,furnaceSun.lethalRadius+80,null,null,true);
  if(chartedDawnWorlds())skirt(dawnSun.pos,dawnSun.atmosphere,null,null,true);
  if(chartedTidehaven())skirt(tidehavenSun.pos,tidehavenSun.atmosphere,null,null,true);
  if(chartedForge())skirt(forgeSun.pos,forgeSun.atmosphere,null,null,true);

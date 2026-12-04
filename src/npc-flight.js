@@ -22,11 +22,12 @@ function updateNpcEscape(e,dt){
 function npcSceneryDetour(e,destination,direction,distance){
  let obstacle=null,nearest=Infinity;
  const padding=(e.r||6)+35;e.orbitalDetour=false;
- for(const sun of chartedDawnWorlds()?[dawnSun]:chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
+ for(const sun of chartedFurnace()?[furnaceSun]:chartedDawnWorlds()?[dawnSun]:chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
   const center=sun.lethalCenter||sun.pos;
-  const hit=raySphere(e.pos,direction,center,sun.atmosphere+padding);
+  const radius=sun===furnaceSun?sun.lethalRadius+80:sun.atmosphere;
+  const hit=raySphere(e.pos,direction,center,radius+padding);
   if(hit!==null&&hit<distance&&V.dot(V.sub(center,e.pos),direction)>0){
-   e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(center,sun.atmosphere,e.pos,direction,padding,true),e.pos));
+   e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(center,radius,e.pos,direction,padding,true),e.pos));
   }
  }
  for(const body of world){

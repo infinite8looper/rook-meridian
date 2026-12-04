@@ -342,7 +342,7 @@ class SpaceRenderer{
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
-  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
+  commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
   void main(){vec3 d=normalize(vf+vr*xy.x*lens.x+vu*xy.y*lens.y);vec2 uv=vec2(atan(d.x,d.z)/6.283185+.5,.5-asin(clamp(d.y,-1.,1.))/3.14159);
   if(atmospheric>1.5){vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,plateUV).rgb,hasTex),1.);return;}
@@ -377,7 +377,15 @@ class SpaceRenderer{
    float limb=sqrt(max(0.,1.-radial*radial));
    float core=(1.-smoothstep(.97,1.025,radial))*(.57+.23*limb+.20*granules);
    float glow=exp(-max(0.,radial-.85)*1.85),mist=1.-exp(-fogDensity*900.);
-   if(stellarColor.g>0.){
+   if(giantPhase>=0.){
+    // Convection turns slowly across the giant. Its orange limb stays distinct from the corona.
+    vec2 st=vec2(atan(surface.x,surface.z)/6.283185+.5+giantPhase,asin(clamp(surface.y,-1.,1.))/3.14159+.5);
+    float cells=texture2D(interstellarMap,st*vec2(5.,3.)).r;
+    float filaments=texture2D(interstellarMap,st*vec2(13.,8.)+cells*.08).r;
+    vec3 disk=mix(vec3(.68,.20,.035),vec3(1.,.67,.25),.32+.35*limb+.22*cells+.10*filaments);
+    sky=mix(sky,disk,1.-smoothstep(.98,1.008,radial));
+    sky+=vec3(.62,.21,.042)*.38*exp(-abs(radial-1.)*2.4);
+   }else if(stellarColor.g>0.){
     vec3 corona=stellarColor*stellarColor;
     sky+=core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona;
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
@@ -566,7 +574,7 @@ class SpaceRenderer{
     if(point.z>0){
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
      const light=c.createRadialGradient(x,y,0,x,y,radius*4);
-     light.addColorStop(0,star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
+     light.addColorStop(0,star.giant?'#ffbb68':star.color?'#f5fff2':'#f4faff');light.addColorStop(.236,star.color||'#e4efff');
      light.addColorStop(.262,star.color?star.color+'aa':'#aacaf3aa');light.addColorStop(.53,star.color?star.color+'4f':'#7eacf74f');light.addColorStop(1,star.color?star.color+'00':'#619ef000');
      c.fillStyle=light;c.fillRect(x-radius*4,y-radius*4,radius*8,radius*8);
     }
@@ -575,6 +583,7 @@ class SpaceRenderer{
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
+  gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform3fv(this.loc(this.sky,'stellarColor'),star?.color?rgb(star.color):[0,0,0]);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
   gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);

@@ -66,7 +66,7 @@ test('hostile docking is denied and broker settlement restores access',()=>{cons
 test('legacy pilots suspend incompatible hardware without losing ownership',()=>{const run=game();run(`delete p.shipyardFittings;mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
 test('exactly depleted enemy shield does not leak damage into hull',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.shieldType='balanced';e.shield=20;let hp=e.health;hurt(e,40,20,'laser')`);assert.equal(run('e.shield'),0);assert.equal(run('e.health===hp'),true);});
 
-test('radiation damages hull through shields and scales with elapsed time',()=>{for(const hz of [30,60,144]){const run=game();run(`p.system='Omega-11';spawnLocal();enterFlight();flight.pos=hazardZones[0].pos.slice();p.shield=maxShield();let startHull=p.hull;for(let i=0;i<${hz*4};i++)updateEnvironment(1/${hz})`);assert.ok(Math.abs(run('startHull-p.hull')-5.5)<1e-8);assert.equal(run('p.shield===maxShield()'),true);}});
+test('radiation damages hull through shields and scales with elapsed time',()=>{for(const hz of [30,60,144]){const run=game();run(`p=newPilot('classic');p.system='Omega-11';spawnLocal();enterFlight();flight.pos=hazardZones[0].pos.slice();p.shield=maxShield();let startHull=p.hull;for(let i=0;i<${hz*4};i++)updateEnvironment(1/${hz})`);assert.ok(Math.abs(run('startHull-p.hull')-5.5)<1e-8);assert.equal(run('p.shield===maxShield()'),true);}});
 test('nebula interference hides distant contacts but preserves required objectives',()=>{const run=game();run(`flight.pos=hazardZones[0].pos.slice();updateEnvironment(0);let far=add('enemy','Hidden contact',V.add(flight.pos,[900,0,0]),{r:5}),near=add('enemy','Nearby contact',V.add(flight.pos,[200,0,0]),{r:5});`);assert.equal(run('sensorVisible(far)'),false);assert.equal(run('sensorVisible(near)'),true);run('far.mission=true');assert.equal(run('sensorVisible(far)'),true);assert.ok(run('environment.density')>0);});
 test('minefield explosion is single-use and harms nearby hostile ships',()=>{const run=game();run(`p.system='Dublin';spawnLocal();enterFlight();let mine=world.find(e=>e.kind==='hazard');flight.pos=V.add(mine.pos,[200,0,0]);let enemy=makeEnemy(mine.pos.slice());enemy.health=500;enemy.shield=0;explodeHazard(mine);let hp=enemy.health;explodeHazard(mine)`);assert.equal(run('mine.dead'),true);assert.equal(run('enemy.health'),435);assert.equal(run('enemy.health===hp'),true);});
 test('lane disruption releases in place, denies coupling, and repairs after thirty seconds',()=>{const run=game();run(`let lane=world.find(e=>e.kind==='lane');flight.pos=lane.pos.slice();transitStart(lane);updateTransit(1);let before=flight.pos.slice();damageLane(lane,180);updateTransit(.1);`);assert.equal(run('transit'),null);assert.ok(run('dist(before,flight.pos)')<1e-8);run('transitStart(lane)');assert.equal(run('transit'),null);run('simTime+=29;updateLaneRepairs()');assert.equal(run('laneOffline(lane)'),true);run('simTime+=1;updateLaneRepairs();transitStart(lane)');assert.equal(run('laneOffline(lane)'),false);assert.equal(run('transit.lane'),true);});
@@ -9370,6 +9370,62 @@ test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittin
  assert.ok(run('remaining.length===1&&restored.mineStock===19&&restored.missileStock===14&&restored.cmStock===6&&restored.shield===58&&restored.health===scout.health&&savedMine.ownerId===restored.id'));
  assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.speed===secondarySpeed(U.secondaries[restored.disruptorIndex])'));
  assert.ok(run('bins.includes("6 × Spangle")&&bins.includes("14 ×")&&bins.includes("19 × Gavel")&&bins.includes("5 × Red Needle")'));
+});
+
+test('the ten Rift-11 wrecks retain their own stores, empty hulls and the legacy prototype credit',()=>{
+ const run=game(true);run(`p=newPilot('free');p.system='Omega-11';p.port='Solarius Station';
+ p.discovered={'Omega-11/Derelict prospecting vessel':true};spawnLocal();enterFlight();
+ const hulls=world.filter(e=>e.outerWreck&&e.kind==='wreck');
+ const layouts=hulls.map(w=>dawnManifest(w).map(l=>[l.index===undefined?l.name:U.guns[l.index].registry,l.count]));
+ const empty=hulls.filter(w=>!w.burialWeapon);
+ const hunter=hulls[0],company=hulls[4];openDawnStores(company,company.pos);
+ const boxes=world.filter(e=>e.outerWreck&&e.kind==='salvage');
+ collectDawnStore(boxes.find(e=>e.lotKind==='freight'));save();
+ const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+ const restored=world.filter(e=>e.kind==='salvage'&&e.outerWreck);
+ const positions=hulls.every((e,i)=>dist(e.pos,furnacePoint(furnaceWrecks[i].pos))===0);
+ const hunterRack=world.find(e=>e.name==='Glass Dividend');openDawnStores(hunterRack,hunterRack.pos);
+ const partial=world.find(e=>e.kind==='salvage'&&e.burialSerial===1&&e.lotKind==='freight');
+ p.cargo.Water=holdSize()-load()-3;collectDawnStore(partial);save();
+ let again=JSON.stringify(p);readStore=()=>JSON.parse(again);startPilot('free');`);
+ assert.equal(run('hulls.length'),10);assert.equal(run('empty.length'),6);assert.ok(run('positions'));
+ assert.equal(run('JSON.stringify(layouts.filter(row=>row.length))'),JSON.stringify([
+  [['GOLDEN BLADE',1],['Gunslinger Mk I Turret',1],['Diamonds',20],['Null Letter warheads',10]],
+  [['Flashpoint',2],['Diamonds',1]],[['Salamanca 1',2],['Angelito Mk I Turret',1],['Diamonds',20]],
+  [['Natterturn',2],['Natter Turret',1],['Diamonds',20]]
+ ]));
+ assert.ok(run("p.cargo.Diamonds===4&&restored.length===1&&restored[0].burialGun!==undefined&&world.some(e=>e.kind==='salvage'&&e.name==='Diamonds × 17')"));
+ const old=game();old(`p=newPilot('free');p.system='Omega-11';p.port=null;p.loc={pos:[850,120,-900]};spawnLocal(true)`);
+ assert.ok(old("!chartedFurnace()&&world.some(e=>e.name==='Derelict prospecting vessel')"));
+});
+
+test('Rift-11 keeps its six passages, planetary shadow, shelter and both diamond recovery saves',()=>{
+ const run=game(true);run(`p=newPilot('free');p.system='Omega-11';p.port='Solarius Station';spawnLocal();enterFlight();
+ const contacts=furnacePorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(e.pos,furnacePoint([x,0,z]))<1e-7});
+ const station=laneRoutePort('Solarius Station'),shadow=environmentAt(furnaceShadow.pos),outer=environmentAt(furnacePoint([25300,0,-2000]));
+ const hot=environmentAt(furnaceSun.lethalCenter),safeStart=dist(flight.pos,furnaceSun.lethalCenter)>furnaceSun.lethalRadius;
+ const sites=hazardZones.filter(z=>z.surveyField).map(z=>z.site);
+ const excluded=sites.every(s=>s.clear.every(gap=>furnaceClearing(s,gap.pos,0)));
+ const noRings=!world.some(e=>e.kind==='lane'),ways=world.filter(e=>e.kind==='hole'||e.kind==='gate').length;
+ const crateIndex=U.goods.findIndex(g=>g.name==='Diamonds');
+ let sample;
+ for(let j=0;j<30&&!sample;j++){
+  flight.pos=furnacePoint([16800,0,120*j]);updateOuterWreckFields();updateFurnaceDrift(.1);
+  sample=world.find(e=>!e.dead&&e.furnaceFragment&&e.ore);
+ }
+ if(!sample)throw Error('No drifting diamond in sampled belt');
+ const bedrock=world.filter(e=>!e.dead&&e.outerRockCell);
+ const seenStone=bedrock.length>0&&bedrock.every(e=>e.ore===0)&&sites.length===5;
+ const key=sample.spireStone,pos=sample.pos.slice();
+ applyProjectileImpact({who:'player',damage:90,ttl:1,vel:[0,0,100]}, {entity:sample,point:pos});
+ save();let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('free');
+ const pending=world.filter(e=>e.furnaceVein===key);
+ p.cargo.Water=holdSize()-load();const full=recoverCommodity(pending[0]);p.cargo.Water--;
+ flight.pos=V.add(pending[0].pos,[0,0,-15]);focusId=pending[0].id;collect(true);
+ stored=JSON.stringify(p);startPilot('free');`);
+ assert.ok(run('contacts&&ways===6&&noRings&&safeStart&&seenStone&&excluded'));
+ assert.ok(run('shadow.radiation===.00012&&outer.radiation>shadow.radiation&&hot.stellarDamage===10000'));
+ assert.ok(run('pending.length===1&&dist(pending[0].pos,pos)===0&&full===false&&p.cargo.Diamonds===1&&p.spireMined[key]&&!p.furnaceDiamonds[key]&&!world.some(e=>e.furnaceVein===key)'));
 });
 
 test('the Finch convoy keeps both escorts, its partial specimen hold and the hunter’s fixed rack',()=>{

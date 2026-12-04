@@ -68,6 +68,22 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.furnaceWreck){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.outerWreck&&e.name===scene.furnaceWreck);
+  if(!wreck)throw Error('Missing surveyed hull '+scene.furnaceWreck);
+  const away=V.unit(V.sub(wreck.pos,furnaceSun.pos)),side=V.unit(V.cross([0,1,0],away));
+  look(wreck,V.add(V.mul(away,32),V.add(V.mul(side,6),[0,5,0])));
+  updateEnvironment(0);updateDiscoveries();scanTarget();
+  if(scene.assayRecord){
+   const record=Object.entries(p.notebook).find(([,e])=>e.name===wreck.name);
+   if(!record)throw Error('Missing assay notebook entry');
+   doAction('notebook');notebookGroup='wreck';notebookChoice=record[0];notebookPage();
+   if(!ui.textContent.includes('single stone'))throw Error('Assay note unavailable');
+   return ()=>viewerFrame(.016);
+  }
+  return frame;
+ }
  if(scene.saffronPatrol){
   p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
   const route=saffronRouteByKey.get(scene.saffronPatrol),line=route.legs[0];

@@ -1127,6 +1127,16 @@ Amber Gate ships silver. Indigo Anchor ships copper and cobalt. Follow either co
 | --- | --- |
 | ![The carrier’s running lights and the open pressure vault, seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/assay-bond-vault.webp?capture=3f38d3d1fec5ae35) | ![A copper train crossing the energized gate with its cargo visible on Rook’s scanner](https://infinite8looper.github.io/rook-meridian/previews/furnace-train-gate.webp?capture=a04f815f504b26b7) |
 
+### Prospecting in Rift-11
+
+Rift-11’s orange giant illuminates ten derelicts around the inner diamond belt. Six are stripped. The others still carry individually mounted weapons and sealed cargo. The hunter *Glass Dividend* went down a hundred metres below the flight plane. The company pilot aboard *One Carat* flew a hundred metres above it. Ask around at the stations for bearings. Scan the wrecks to keep the pilots’ stories and hull models in Rook’s notebook.
+
+| Glass Dividend on the inner rim | Rook’s notes on One Carat |
+| --- | --- |
+| ![The hunter silhouetted against the red giant and diamond belt](https://infinite8looper.github.io/rook-meridian/previews/rift-11-diamond-rim.webp) | ![Rook’s notebook showing the surveyed company ship](https://infinite8looper.github.io/rook-meridian/previews/rift-11-assay-record.webp) |
+
+Four fields of planetary fragments surround the shipping corridors. Further in, loose clinkers drift among the lava rocks. Scan a moving nodule, break a diamond-bearing one with a gun and tractor the crystal. A crystal left in space stays at its release position across saves. Watch your hull on the inner rim. The sheltered side of the mining station gives the crew a place to recover.
+
 ### Riding with the Saffron patrols
 
 Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.

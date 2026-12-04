@@ -3,6 +3,10 @@
 The measurements below belong to the test runs described. Their illustrations show the corresponding gameplay in the current Pages build.
 
 
+### Rift-11 prospecting, December 4
+
+The gate and station pilots used the ship’s normal Go To course to a player chart marker on the far side of the red giant. WebGL reached Glass Dividend with 109.5 of 345 hull points left. Canvas reached One Carat with 43.7 points left. Both fired on the physical wreck and restored their saves before collecting the cargo. One Carat had a foreground rock 53.6 m along the line of fire, with the company ship at 175.8 m. The first shot struck the rock. Each pilot also fractured a live diamond-bearing nodule, restored the uncollected crystal and confirmed one addition to the hold after a second reload. The two live captures show the hunter’s cockpit approach and the company hull inside the notebook.
+
 ### Slate prisoner transfer, December 4
 
 Chrome took fresh wide and inspection captures in both WebGL and forced Canvas from game bundle `88a49609c4792dcc`. Each renderer also drew 23 samples along the 17-second shot, from the initial view of the parked ship to the medic releasing the valve. The images changed through the movement and the WebGL error flag stayed clear. This samples poses and visibility. Playback speed on a phone still needs measurement. The software close-up shows an interior depth-order problem at the hangar wall and arm. The physical regression test independently measures the articulated palm against the rotating wheel and checks the needle angle when the cinematic time is restored.

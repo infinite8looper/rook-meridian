@@ -43,15 +43,6 @@ function placeWalkerChart(restore,arrival){
   walkerOutcrop:true,walkerGeology:i<3?'lava':'ore',ore:0,hp:Infinity,r,scale:r,model:i+2,spin:0,yaw:i*.81,roll:i*.62});
 
 }
-function walkerSealedLots(site,gunLot){
- const lots=[];
- if(site.gun)lots.push(gunLot(site.gun,2));
- if(site.turret)lots.push(gunLot(...site.turret));
- if(site.pods){
-  for(const [i,count] of site.pods.entries())lots.push({name:site.cargo[0],kind:'freight',count,bay:i});
- }else if(site.cargo)lots.push({name:site.cargo[0],kind:'freight',count:site.cargo[1]});
- return lots;
-}
 function walkerFixedTurrets(e,r,basis){
  const site=walkerWrecks[e.burialSerial-1];
  if(!site.fixedTurrets)return;

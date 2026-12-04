@@ -168,6 +168,10 @@ function spawnLocal(restore=false,arrival=null){
    flight.pos=V.add(laneRoutePort('Rugen Station').pos,[0,115,350]);
   p.riftStellarSurvey=1;
  }
+ if(chartedFurnace()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite))){
+  const frame=berthFrame(laneRoutePort(p.port||'Solarius Station')||laneRoutePort('Solarius Station'));
+  flight.pos=V.add(frame.exit,V.mul(frame.axis,270));
+ }
  if(chartedDawnWorlds()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite))){
   const frame=berthFrame(p.port&&laneRoutePort(p.port)||laneRoutePort('Alborada Anchorage'));flight.pos=V.add(frame.exit,V.mul(frame.axis,270));
  }
