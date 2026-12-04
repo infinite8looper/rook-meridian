@@ -9438,3 +9438,55 @@ test('a shelf packet keeps its approach through a save and loads station exports
  assert.ok(run('approach&&restored&&departed&&exports.length===1&&["Alien Organisms","Cardamine"].includes(exports[0])'));
  assert.ok(run("report.includes('20 ×')&&mine.ownerId===escort.id&&minerAgain.mineStock===19&&minerAgain.scanned&&again.ownerId===minerAgain.id&&again.shelfMine==='mooring'"));
 });
+
+test('the Saffron Bank keeps both native gate lanes, five lost ships and the outer settlement',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;p.loc={pos:[31,162,-790]};spawnLocal(true);
+ const legacy=!chartedWalker()&&world.some(e=>e.kind==='planet');p.loc=null;spawnLocal();enterFlight();
+ const wrecks=world.filter(e=>e.walkerWreck),layouts=wrecks.map(w=>dawnManifest(w).map(l=>[l.name,l.count]));
+ const globe=world.find(e=>e.kind==='planet'),bank=environmentAt([4000,0,-12000]),shelter=environmentAt(walkerCloud.pockets[0].pos);
+ const both=walkerLanes.every(l=>l.rings.every(([x,z])=>world.some(e=>e.kind==='lane'&&dist(e.pos,[x,0,z])<.01)));
+ const silver=wrecks[0],raider=wrecks[1],train=wrecks[4];
+ const mounts=w=>{let n=0;drawWreckFittings(w,{cam:{eye:w.pos},mesh:k=>{if(k.startsWith('mounted-gun')||k==='train utility turret gun')n++}},V.basis());return n};
+ const before=[silver,raider,train].map(mounts);openDawnStores(silver,silver.pos);openDawnStores(raider,raider.pos);const after=[silver,raider,train].map(mounts);`);
+ assert.ok(run('legacy&&both&&wrecks.length===5&&[...new Set(wrecks.map(e=>e.entry))].length===5'));
+ assert.ok(run('dist(globe.landingRing,walkerCloud.pos)>80000&&globe.r===34000'));
+ assert.equal(run('world.filter(e=>e.kind==="lane").length'),9);
+ assert.ok(run('bank.shelfWeather.walker&&bank.sensorRange<=1700&&shelter.sensorRange===4000&&shelfVolume(true)!==shelfVolume(false)'));
+ assert.equal(run('JSON.stringify(layouts)'),JSON.stringify([[['Lucent Turret',6],['Silver',5]],[['Lucero Mk I',2]],[['Lucero Mk I',2]],[['Lucero Mk I',2]],[['Engine Components',5],['Engine Components',5],['Engine Components',5],['Engine Components',4]]]));
+ assert.equal(run('before.join()'),'9,2,6');assert.equal(run('after.join()'),'3,0,6');
+});
+
+test('Aster Chain releases four physical pods, restores a moving pod and keeps independent partial loads',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();
+ let wreck=world.find(e=>e.name==='Aster Chain');flight.pos=V.add(wreck.pos,[0,145,0]);const intact=wreckContactMesh(wreck);
+ observeContact(wreck,'Visual identification');openDawnStores(wreck,wreck.pos);const empty=wreckContactMesh(wreck);
+ let pods=world.filter(e=>e.trainBay!==undefined),first=pods[0];const start=first.pos.slice();updateWalkerPods(.46);
+ const middle=first.pos.slice();p=JSON.parse(JSON.stringify(p));spawnLocal(true);wreck=world.find(e=>e.name==='Aster Chain');pods=world.filter(e=>e.trainBay!==undefined);
+ const resumed=dist(middle,pods[0].pos)<.001;updateWalkerPods(2);
+ const distinct=pods.every((v,i)=>pods.every((q,j)=>i===j||dist(v.pos,q.pos)>30))&&pods.every(o=>isFreightCase(o)&&freightCaseMesh(o)===Models.trainPod(o.trainBay%2?1:-1));
+ const late=dist(middle,pods[0].pos);p.cargo.Water=holdSize()-3;collectDawnStore(pods[3]);const label=pods[3].name;
+ p.cargo={};collectDawnStore(pods[1]);p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const left=world.filter(e=>e.trainBay!==undefined).map(e=>[e.trainBay,e.name]);wreck=world.find(e=>e.name==='Aster Chain');
+ observeContact(wreck,'Visual identification');const note=Object.values(p.notebook).find(e=>e.name==='Aster Chain');
+ for(const o of world.filter(e=>e.trainBay!==undefined))collectDawnStore(o);
+ const saved=p.discovered[wreck.entry];p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const final=world.find(e=>e.name==='Aster Chain');`);
+ assert.ok(run('intact.p.length>empty.p.length&&resumed&&distinct&&dist(start,middle)>1&&late>5'));
+ assert.equal(run('label'),'Engine Components × 1');
+ assert.equal(run('JSON.stringify(left)'),JSON.stringify([[0,'Engine Components × 5'],[2,'Engine Components × 5'],[3,'Engine Components × 1']]));
+ assert.ok(run('note.rackOpen&&saved&&final.salvaged&&!world.some(e=>e.trainBay!==undefined)&&p.cargo["Engine Components"]===16'));
+});
+
+test('Saffron fields separate barren stencils, mineable drift, detection and two-second oxygen recharges',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();
+ flight.pos=[8679,0,-16587];for(let i=0;i<3;i++)updateEnvironment(.05);
+ const rock=world.find(e=>e.outerRockCell&&e.kind==='rock'),ore=world.filter(e=>e.walkerDrifter&&e.ore>0);
+ const size=walkerFields.length;flight.pos=walkerPockets[0].center.slice();updateEnvironment(.1);
+ let gas=world.find(e=>e.walkerGas);flight.pos=V.add(gas.pos,[0,100,0]);p.shield=maxShield();p.hull=maxHull();
+ const key=gas.walkerGas,shield=p.shield;explodeHazard(gas);const hit=p.shield;explodeHazard(gas);const single=p.shield===hit;
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);flight.pos=V.add(walkerPockets[0].center,[0,0,0]);updateOuterWreckFields();
+ gas=world.find(e=>e.walkerGas===key);const firstCooldown=gas.rechargeAt-p.walkerGasTime;flight.pos=[0,10000,0];updateEnvironment(2.01);
+ const clear=!p.walkerGasTimers[key];`);
+ assert.ok(run('size===9&&rock.ore===0&&ore.length>0&&ore.every(e=>e.good==="Silver"&&e.ore===1)'));
+ assert.ok(run('gas.trigger===80&&gas.blastRange===200&&hit<shield&&single&&firstCooldown>1.99&&clear'));
+});

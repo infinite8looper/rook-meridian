@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The Saffron Bank freight train
+
+The prior Alborada Pages release passed its public receipt check for all 332 files. Hollow Dusk, Silt Sound and the sealed freight warrants are published to `main` at `ff34246`. Development checkpoint `fba8a7d` passed all 776 tests in a fresh checkout. Pages run 47401283828 rebuilds the media. The public verifier writes to `/private/tmp/rook-gloaming-public.log`. Wait for that verifier before another promotion.
+
+The next development checkpoint has both Omega-7 gate lanes, nine native rings, three stations, two jump holes, nine field stencils, three oxygen pockets and five wrecks. The existing expansion planet remains reachable outside the original 80 km cloud. Nine large fixed outcrops sit on the chart. Silver, cobalt and copper occur in the specified subzones on drifting fragments. The hulls and fittings, four blue pods and empty train frame all have collision geometry. An active pocket detects a ship at 80 m, reaches 200 m on detonation and recharges after two seconds of simulated flight.
+
+Both Chrome pilots entered from Stuttgart and flew the 20.61 km to Aster Chain in 103.5 simulated seconds. They fired on the train, reloaded 0.4 seconds into the freight release and collected two out of four cases from the last pod. On the next reload its manifest read 5, 5, 5 and 2. The first flight through the cloud had stalled behind a group of rocks. The autopilot now looks for a clear path through the whole group. Browser logs are `/private/tmp/rook-aster-final-{webgl,canvas}.log`. The suite log is `/private/tmp/rook-walker-works-full.log`.
+
+Continue with the ten mining rigs, their eight working faces, transfer tanks, crew galleries and maintenance platform, using the BW03 chart and mining loadouts. Then compare the native regional trade and patrol schedules. Keep the current release watcher and the broader goals in TASKS active.
+
 ## December 4 · Follow a packet through Glass Hollow
 
 Glass Hollow and both armed fold watches are backed up at `f3e4100` and passed all 773 tests. The Alborada promotion `8970f2d` is generating fresh media on Pages in workflow 47384256192. The separate public receipt verifier writes to `/private/tmp/rook-alborada-public.log`. Promote the newer development checkpoint after that verifier finishes.

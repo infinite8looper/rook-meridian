@@ -4,6 +4,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.walkerGas&&e.rechargeAt>(p.walkerGasTime||0))return null;
  if(e.spherePart)return sphereContact(e,from,axis,limit);
  if(e.arrayInstallation&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,e.r+4);if(entry===null||entry>limit)return null;
@@ -20,8 +21,8 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  }
  if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
- if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r)===null)return null;
- if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return orientedMeshContact(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ if(e.burialSerial&&e.kind==='wreck'&&raySphere(from,axis,e.pos,e.r+(e.walkerWreck?5:0))===null)return null;
+ if(e.recoveryLog||e.burialSerial&&e.kind==='wreck')return derelictSurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit));
  if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||(e.cedarDefense||e.veilPicket!=null)&&e.capital)&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
@@ -107,7 +108,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='lane')damageLane(hit,spec.damage);
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
  if(hit?.kind==='enemy')hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
- if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;if(hit.spireStone)(p.spireMined??={})[hit.spireStone]=true;for(let i=0;i<(hit.ore??1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
+ if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;if(hit.spireStone)(p.spireMined??={})[hit.spireStone]=true;for(let i=0;i<(hit.ore??1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify(hit.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor')}}
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }

@@ -3,12 +3,12 @@
 // A periodic cloud volume shared by WebGL and Canvas. Thirty 150 m puffs
 // occupy a tile the volume of the chart's 400 m neighbourhood.
 const gloamingTile=640,gloamingSide=32,gloamingStride=gloamingSide+2;
-let gloamingVolume=null;
-function shelfVolume(){
- if(gloamingVolume)return gloamingVolume;
- const n=gloamingSide,values=new Uint8Array(n*n*n),rand=seeded('Gloaming Shelf clouds');
- const centers=Array.from({length:30},()=>[rand()*n,rand()*n,rand()*n,.6+.4*rand()]);
- const radius=150*n/gloamingTile,mist=new Float64Array(values.length);
+const nebulaVolumes=new Map();
+function shelfVolume(walker=false){
+ if(nebulaVolumes.has(walker))return nebulaVolumes.get(walker);
+ const n=gloamingSide,values=new Uint8Array(n*n*n),rand=seeded(walker?'Saffron Bank clouds':'Gloaming Shelf clouds');
+ const centers=Array.from({length:walker?10:30},()=>[rand()*n,rand()*n,rand()*n,.6+.4*rand()]);
+ const radius=walker?100*n/480:150*n/gloamingTile,mist=new Float64Array(values.length);
  for(const [cx,cy,cz,gain] of centers){
   for(let z=Math.ceil(cz-radius);z<=cz+radius;z++)for(let y=Math.ceil(cy-radius);y<=cy+radius;y++){
    const yz=(y-cy)**2+(z-cz)**2;if(yz>=radius*radius)continue;
@@ -26,10 +26,10 @@ function shelfVolume(){
   const u=(z%8)*stride+x+1,v=Math.floor(z/8)*stride+y+1;
   atlas[v*width+u]=values[(z*n+(y+n)%n)*n+(x+n)%n];
  }
- return gloamingVolume={values,atlas,width,height};
+ const volume={values,atlas,width,height};nebulaVolumes.set(walker,volume);return volume;
 }
-function shelfDensity(x,y,z){
- const n=gloamingSide,s=n/gloamingTile,values=shelfVolume().values;
+function shelfDensity(x,y,z,walker=false){
+ const n=gloamingSide,s=n/(walker?480:gloamingTile),values=shelfVolume(walker).values;
  x*=s;y*=s;z*=s;
  const ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z),fx=x-ix,fy=y-iy,fz=z-iz;
  function slice(k){
@@ -42,9 +42,15 @@ function shelfPulse(t,period,length){
  const phase=(t%period)/length;
  return phase<1?Math.sin(Math.PI*phase)**2:0;
 }
-function shelfWeather(t,strength){
+function shelfWeather(t,strength,walker=false){
  // Different banks light up successively. The cockpit itself stays dark.
  const spread=t=>{const a=t*2.399,b=Math.sin(t*1.73)*.72,r=Math.sqrt(1-b*b);return [r*Math.sin(a),b,r*Math.cos(a)]};
+ if(walker){
+  const flash=.095*shelfPulse(t,2.55,.55)+.032*shelfPulse(t+.29,2.55,.55);
+  const violet=.13*shelfPulse(t,20.5,.5);
+  return {walker:true,axis:spread(Math.floor(t/2.55)+4),power:(flash+violet)*strength,strength,drift:t%480,
+   flashColor:violet>flash?[.52,.20,.68]:[1,.59,.045]};
+ }
  const cycle=Math.floor(t/.6),axis=spread(cycle+1);
  const front=.085*shelfPulse(t,.6,.2),back=.032*shelfPulse(t+.27,.9,.2),puff=.11*shelfPulse(t,4.3,.3);
  return {axis,power:(front+back+puff)*strength,strength,drift:t*2%gloamingTile};
@@ -52,44 +58,48 @@ function shelfWeather(t,strength){
 const gloamingGL=`
  uniform sampler2D shelfAtlas;
  uniform vec4 shelfFlash;
- uniform vec2 shelfAir;
+ uniform vec3 shelfAir;
+ uniform vec3 shelfFlashColor;
  float shelfSlice(vec2 xy,float z){
   vec2 cell=vec2(mod(z,8.),floor(z/8.));
   return texture2D(shelfAtlas,(cell*34.+xy+1.5)/vec2(272.,136.)).r;
  }
  float shelfSample(vec3 at){
-  vec3 cell=fract(at/640.)*32.;
+  vec3 cell=fract(at/mix(640.,480.,shelfAir.z))*32.;
   float z=floor(cell.z);
   return mix(shelfSlice(cell.xy,z),shelfSlice(cell.xy,mod(z+1.,32.)),fract(cell.z));
  }
  vec3 shelfCloud(vec3 tint,vec3 dir,vec3 eye){
   vec3 origin=eye+vec3(-shelfAir.y,0.,0.);
-  float d=.60*shelfSample(origin+dir*205.)+.40*shelfSample(origin+dir*355.);
+  float d=.60*shelfSample(origin+dir*mix(205.,166.,shelfAir.z))+.40*shelfSample(origin+dir*mix(355.,274.,shelfAir.z));
   float flash=pow(max(0.,dot(shelfFlash.xyz,dir)),5.)*shelfFlash.w;
-  return tint+shelfAir.x*(d-.2)*vec3(.16,.17,.083)+flash*vec3(.66,1.,.62);
+  return tint+shelfAir.x*(d-.2)*mix(vec3(.16,.17,.083),vec3(.36,.22,.038),shelfAir.z)+flash*shelfFlashColor;
  }`;
 function bindShelfWeather(r,program){
  const gl=r.gl,s=r.fog?.shelfWeather;
- gl.uniform2f(r.loc(program,'shelfAir'),s?.strength||0,s?.drift||0);
+ gl.uniform3f(r.loc(program,'shelfAir'),s?.strength||0,s?.drift||0,s?.walker?1:0);
  // Every linked sampler needs its own unit even when this field is inactive.
  gl.uniform1i(r.loc(program,'shelfAtlas'),6);
  if(!s){
-  if(!r.shelfAtlas&&!r.shelfIdleTexture&&r.white){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,r.white);gl.activeTexture(gl.TEXTURE0);r.shelfIdleTexture=true}
+  if(!r.shelfAtlases&&!r.shelfIdleTexture&&r.white){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,r.white);gl.activeTexture(gl.TEXTURE0);r.shelfIdleTexture=true}
   return;
  }
  gl.uniform4f(r.loc(program,'shelfFlash'),...s.axis,s.power);
+ gl.uniform3f(r.loc(program,'shelfFlashColor'),...(s.flashColor||[.66,1,.62]));
  gl.activeTexture(gl.TEXTURE6);
- if(!r.shelfAtlas){
-  const v=shelfVolume();r.shelfAtlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,r.shelfAtlas);
+ const atlases=r.shelfAtlases??=new Map(),key=!!s.walker;
+ if(!atlases.has(key)){
+  const v=shelfVolume(key),texture=gl.createTexture();atlases.set(key,texture);gl.bindTexture(gl.TEXTURE_2D,texture);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,v.width,v.height,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,v.atlas);
   for(const param of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.LINEAR);
   for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
- }else gl.bindTexture(gl.TEXTURE_2D,r.shelfAtlas);
+ }else gl.bindTexture(gl.TEXTURE_2D,atlases.get(key));
  gl.activeTexture(gl.TEXTURE0);
 }
 function shelfScatter(s,eye,ray){
- const sample=d=>shelfDensity(eye[0]-s.drift+ray[0]*d,eye[1]+ray[1]*d,eye[2]+ray[2]*d);
- const cloud=s.strength*(.6*sample(205)+.4*sample(355)-.2),flash=Math.max(0,V.dot(s.axis,ray))**5*s.power;
+ const sample=d=>shelfDensity(eye[0]-s.drift+ray[0]*d,eye[1]+ray[1]*d,eye[2]+ray[2]*d,!!s.walker);
+ const cloud=s.strength*(.6*sample(s.walker?166:205)+.4*sample(s.walker?274:355)-.2),flash=Math.max(0,V.dot(s.axis,ray))**5*s.power;
+ if(s.walker)return [.36*cloud+s.flashColor[0]*flash,.22*cloud+s.flashColor[1]*flash,.038*cloud+s.flashColor[2]*flash];
  return [.16*cloud+.66*flash,.17*cloud+flash,.083*cloud+.62*flash];
 }
 function paintShelfSky(r,c,w,h,opacity){

@@ -11,6 +11,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.shelfBerth)entry.shelfBerth=true;
+  if(details.walkerWreck){entry.walkerWreck=true;entry.rackOpen=details.rackOpen}
   if(details.silverSpire)entry.silverSpire=true;
   if(details.badlandsQuay)entry.badlandsQuay=true;
   if(details.amberRest)entry.amberRest=true;
@@ -82,7 +83,8 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','walkerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ if(e.walkerWreck)details.rackOpen=!!graveState(e)?.open;
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -279,8 +281,14 @@ function notebookModel(e,r){
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}
  else mesh=Models.gate();
  const {lo,hi}=contactTree(mesh),center=V.mix(lo,hi,.5),scale=4.4/Math.max(.01,...V.sub(hi,lo));
- const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id]),size:scale,position:V.mul(center,-scale),mode,texture};
+ const view={mesh,key:'notebook-'+JSON.stringify([e.type,e.id])+(e.walkerWreck&&e.model===34?(e.rackOpen?'-empty':'-loaded'):''),size:scale,position:V.mul(center,-scale),mode,texture};
  if(e.id==='golden-anchor-panels')view.raking=true;
+ if(e.walkerWreck){
+  const site=walkerWrecks[e.burialSerial-1],physical=site.scale||pilotHullScale,ratio=scale/physical;
+  const actor={...e,pos:[0,0,0],scale:physical,burialWeapon:site.gun||site.turret?.[0]||site.cargo[0],salvaged:e.rackOpen};
+  const visitor={cam:{eye:[0,0,0]},mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.add(view.position,V.mul(pos,ratio)),k*ratio,axes,...mat)};
+  view.mode=22;view.extra=()=>drawWreckFittings(actor,visitor,V.basis());
+ }
  if(e.gasGiant){
   view.size*=.55;view.extra=()=>drawVesperRings({pos:view.position,r:view.size,polarBasis:vesperPole},r);
  }

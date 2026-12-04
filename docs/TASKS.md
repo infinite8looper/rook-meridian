@@ -331,7 +331,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore all four Omicron Beta wrecks, the culture convoy’s partial hold, both escorts, Farrier’s fixed launcher, the native stone clearings and green cloud volume.
 - [x] Restore the Hollow Dusk mining berth and two armed fold platforms with live guns, correct firing ranges, moving lifts, ship-scale collision and notebook models.
 - [x] Restore Hollow Dusk’s five encounter areas, both freight runs, five-leg Castaway and four-leg Gas Guild patrols, individual combat stores, docking traders and regional flight and bar scores.
-- [ ] Survey Omega-7’s silver transport, lost freight train and three raiders. Compare each installed turret, mine pocket and station approach against the chart.
+- [x] Restore Omega-7’s five wrecks, station and gate positions, two surveyed freight lanes, amber cloud, three oxygen pockets and prospecting fields. Observe all four train loads in flight and reload during their release.
+- [ ] Restore Omega-7’s ten excavators, eight drill faces, mine buildings, tanks and maintenance platform. Verify a real approach through the operating works. Compare the regional patrol and trading paths.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

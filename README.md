@@ -1091,6 +1091,14 @@ Fire on a sealed hull to free its stores. A partly full hold can take a few cult
 | --- | --- |
 | ![Loose culture cases above the Finch seen through Rook’s windshield](https://infinite8looper.github.io/rook-meridian/previews/mallow-finch-hold.webp?capture=4dab741a5e0f2f94) | ![Two intact weapons on Farrier in the green Gloaming Shelf](https://infinite8looper.github.io/rook-meridian/previews/farrier-wreck.webp?capture=4f6d16d8b31f5514) |
 
+### Four blue pods in the Saffron Bank
+
+Take the eastern gate into the amber cloud. The freight train *Aster Chain* lies beyond the copper claim. Fire on its clamps and watch the four blue pods slide clear. Each holds a separate load of engine components. If your hold fills, the remaining cases stay where you left them. The silver hauler *Five Bells* lies farther north. Six of its nine turrets can be recovered. Three lost raiders mark a separate oxygen pocket to the west.
+
+| The train releasing its freight | Five Bells in the silver field |
+| --- | --- |
+| ![Blue engine-component pods releasing from Aster Chain in the amber cloud](https://infinite8looper.github.io/rook-meridian/previews/aster-chain-pods.webp?capture=f3f20e8badfdc4d8) | ![Five Bells seen from the cockpit in the Saffron Bank](https://infinite8looper.github.io/rook-meridian/previews/five-bells-silver.webp?capture=501b4891481c3cb9) |
+
 ### Landing at Glass Hollow
 
 Two watches guard the green folds. Each has two turrets. The four guns at Glass Hollow Station cover its excavated mining berth. Scan a watch to read its effective range. A friendly pilot can follow the approach lights between two working ore lifts, dock under the pressure gallery and trade inside the rock.

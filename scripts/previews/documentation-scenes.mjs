@@ -16,6 +16,8 @@ export const documentationScenes={
  'alborada-drive-bell':flight({system:'Omicron Alpha',alborada:'exterior'}),
  'silt-sound-crossing':flight({system:'Omicron Alpha',silt:'crossing'}), 'silt-sound-patrol':flight({system:'Omicron Alpha',silt:'scout'}),
  'alborada-berth-deck':flight({system:'Omicron Alpha',alborada:'berths'}),
+ 'aster-chain-pods':flight({system:'Omega-7',burial:5,openCradle:true,slot:3}),
+ 'five-bells-silver':flight({system:'Omega-7',burial:1}),
  'glass-hollow-packet':flight({system:'Omicron Beta',shelfPacket:true}),
  'glass-hollow-approach':flight({system:'Omicron Beta',shelfWorks:'berth'}),
  'glass-hollow-watch':flight({system:'Omicron Beta',shelfWorks:'watch'}),

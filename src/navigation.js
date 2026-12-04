@@ -494,7 +494,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  if(chartedVeil())for(const sun of veilSuns)skirt(sun.lethalCenter,sun.atmosphere,null,null,true);
  if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
  for(const e of world){
-  if(e.dead||e===auto&&goal===auto.pos)continue;
+  if(e.dead||e===auto&&goal===auto.pos||chartedWalker()&&(e.outerRockCell||e.walkerDrifter||e.walkerOutcrop))continue;
   if(isFlightVessel(e)&&plannedSpeed>1){
    const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
@@ -504,7 +504,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
   }else if(e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
-    sweep=>sweep.mesh(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale));
+    sweep=>derelictSurface(e,sweep.mesh));
   }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
@@ -541,7 +541,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
- return waypoint;
+ return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
 const wreckRegistry={
  'New York':[['Flintlock','Cardamine',8],['Stern Reckoning','Scrap Metal',5]],
