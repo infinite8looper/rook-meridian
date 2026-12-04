@@ -4,11 +4,17 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Occupied escape pods
+
+The live contract, transport and Ashby rescues accept their occupied pod with a full commercial hold. Its seal, remaining oxygen and receiving officer still matter. WebGL and Canvas each recovered Emil Vergas with twenty units of water, reloaded in flight and signed once for 6,300 credits at Waystation Nine. Eight targeted tests passed, including the Ashby oxygen-loss checkpoint. Full regression output is in `/private/tmp/rook-recovery-cradle-full-suite.log`.
+
+The retail critical-loot manifest lists one live-return case, thirty information-recovery cases and thirty-one marked destruction cases. Next bring the two parcel sets into dispatch, carrier scans, released objects and receipts. Keep existing authored freight and clinic jobs available. Resume the native wreck and mining survey afterward.
+
 ## December 4 · Hollow Dawn orbital clearance and Canvas docking
 
 The five-world chart is backed up at `521b4a2`. A full run found two problems after the first flight. One contract origin lay inside an undockable world and the sunward limb of Copper Hollow was too close to the primary. Remote contract routes now start above the face looking toward the inhabited port. The revised Copper Hollow centre preserves the retail ring and clears the 7 km atmosphere, all debris and four fold exits. The bounty audit across every sector, five-world separation test and stellar detour test all passed. Both browsers repeated the landing and eight crossings. The exact return clearances are in BROWSER-QA.
 
-Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. The complete suite for the final checkpoint is running in `/private/tmp/rook-dawn-canvas-final-suite.log`. The Pages watcher is still on `ed069bc`.
+Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. Development checkpoint `2259b44` passed all 762 tests. Pages release `ed069bc` passed its public receipt check with all 323 files matching. The subsequent Alborada release is on main at `8970f2d`. Pages run 47384256192 is rebuilding the previews. Its public verification writes to `/private/tmp/rook-alborada-public.log`.
 
 Next compare native zero-volume equipment and critical mission cargo against the locker, tractor recovery, advertised mission capacity and shipyard transfers. Continue the remaining native wrecks and mining fields thereafter.
 

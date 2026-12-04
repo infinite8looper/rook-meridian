@@ -190,7 +190,6 @@ function damageArrestPod(e,damage){
 }
 function takeArrestPod(e){
  const s=p.mission?.arrest;if(e.stowed){notify('Collar engaged · hail the transport and maintain transfer range');return}if(s?.phase!=='pod'||e.dead)return;
- if(load()>=holdSize()){notify('One free cargo unit required for the occupied capsule');return}
  const oxygen=Math.ceil(s.pod.oxygen);observeContact(e,'Live recovery');tractorEffect(e);e.dead=true;s.phase='aboard';s.recoveredOxygen=oxygen;p.mission.prisoner=true;
  rememberArrest();sound('tractor');arrestCall('gate');progressStage();
 }
@@ -198,7 +197,7 @@ function arrestOrders(){
  const st=arrestJob(),s=p.mission.arrest;
  if(!s||s.phase==='lead')return [st.text,'Use the custody course in Controls → Nav.'];
  if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.','Controls → Nav → Plot custody course'];
- if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · one free cargo unit required'];
+ if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · recovery cradle ready'];
  if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+' · hand over at Dispatch'];
  if(st.variant===1)return [s.contact?'Hold within 230 m of the transfer collar.':'Hail the custody transport and cover its transfer.',Math.floor(s.pressure/12*100)+'% pressure equalized · watch the raiders'];
  if(st.variant===2){
@@ -211,7 +210,7 @@ function arrestOrders(){
 function arrestDeskReady(){return !!step()?.arrestReceipt&&p.mission.prisoner&&p.port===step().targetName&&p.system===step().system}
 function arrestRegister(){
  const st=arrestJob(),s=p.mission?.arrest;if(!st)return '';
- const rows=[['Seal status',s?.phase==='aboard'?'Occupied · 1 cargo unit':'Awaiting recovery'],['Receiving port',st.issuer],['Custody seal',st.seal]];
+ const rows=[['Seal status',s?.phase==='aboard'?'Occupied · life support connected':'Awaiting recovery'],['Receiving port',st.issuer],['Custody seal',st.seal]];
  if(s?.recoveredOxygen)rows.push(['Contact to capsule release',Math.ceil(s.flightTime)+' s'],['Life support at recovery',s.recoveredOxygen+' s'],['Recovery',s.vacated?(st.variant===1?'Pressurized transfer':'Voluntary surrender'):'Emergency ejection']);
  return '<section class="courier-waybill"><span class="eyebrow">Custody register</span><h3>'+esc(st.pilot)+'</h3><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></section>';
 }

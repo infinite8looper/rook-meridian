@@ -103,10 +103,17 @@ test('hostile targeting and missile fallback ignore neutral faction ships',()=>{
 test('settling an initial hostile faction works before a saved reputation entry exists',()=>{const run=game();run(`p.rep={};p.credits=10000;mode='station'`);assert.equal(run(`reconcileFaction('Liberty Rogues')`),true);assert.equal(run(`factionStanding('Liberty Rogues')`),0);assert.equal(run('p.credits'),6475);});
 function warrant(run,kind){run(`world=[];p.mission={source:'job',system:p.system,employer:'Liberty Police, Inc.',step:0,n:0,def:{title:'Warrant',system:p.system,reward:2500,targetFaction:'Liberty Rogues',steps:[{kind:'${kind}',timeLimit:150,text:'Warrant target'},{kind:'dock',targetName:'Return port',text:'Return for payment'}]}};buildStage(false);`)}
 test('assassination counts only the marked target and pays only after delivery',()=>{const run=game();warrant(run,'assassinate');run(`let guard=world.find(e=>e.contractGuard);guard.shield=0;hurt(guard,10000);`);assert.equal(run('p.mission.step'),0);run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000)`);assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);assert.equal(run('world.some(e=>e.contractGuard)'),false);});
-test('capture requires pod recovery, cargo space and prisoner delivery',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);let pod=world.find(e=>e.prisoner);p.cargo.Water=holdSize();let beams=beamShots.length;`);assert.equal(run('p.mission.step'),0);assert.equal(run('recoverPrisoner(pod)'),false);assert.equal(run('beamShots.length===beams'),true);run('p.cargo.Water--;recoverPrisoner(pod)');assert.equal(run('p.mission.step'),1);assert.equal(run('p.mission.prisoner'),true);assert.equal(run('load()===holdSize()'),true);assert.equal(run('recoverPrisoner(pod)'),false);run('progressStage()');assert.equal(run('p.mission'),null);assert.equal(run('load()===holdSize()-1'),true);assert.equal(run('p.contracts'),1);});
+test('live custody recovers with a full commercial hold and the pilot is delivered only once',()=>{
+ const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);
+ const pod=world.find(e=>e.prisoner);p.cargo.Water=holdSize();const beams=beamShots.length;`);
+ assert.equal(run('recoverPrisoner(pod)'),true);assert.equal(run('p.mission.step'),1);
+ assert.ok(run('beamShots.length>beams&&p.mission.prisoner&&load()===holdSize()'));
+ assert.equal(run('recoverPrisoner(pod)'),false);run('progressStage()');
+ assert.ok(run('!p.mission&&load()===holdSize()&&p.contracts===1'));
+});
 test('save recovery preserves captured target and remaining life support',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);updateContract(20);p=JSON.parse(JSON.stringify(p));buildStage(false)`);assert.equal(run('p.mission.remaining'),55);assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('world.some(e=>e.contractTarget)'),false);run('buildStage(false)');assert.equal(run('world.filter(e=>e.prisoner).length'),1);assert.equal(run('p.mission.remaining'),55);});
 test('warrant expiry fails once with no completion reward and cleans the encounter',()=>{const run=game();warrant(run,'assassinate');run(`let credits=p.credits;updateContract(151)`);assert.equal(run('p.mission'),null);assert.equal(run('world.some(e=>e.mission)'),false);assert.equal(run('p.credits===credits'),true);assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);run('updateContract(10)');assert.equal(run(`p.rep['Liberty Police, Inc.']`),-5);});
-test('abandoning a prisoner delivery releases reserved cargo capacity',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);recoverPrisoner(world.find(e=>e.prisoner));let aboard=load();abandonContract()`);assert.equal(run('load()===aboard-1'),true);assert.equal(run('p.mission'),null);});
+test('abandoning a prisoner delivery preserves commercial cargo',()=>{const run=game();warrant(run,'capture');run(`let leader=world.find(e=>e.contractTarget);leader.shield=0;hurt(leader,10000);recoverPrisoner(world.find(e=>e.prisoner));let aboard=load();abandonContract()`);assert.equal(run('load()===aboard'),true);assert.equal(run('p.mission'),null);});
 
 test('leaving a live warrant search area fails the contract',()=>{const run=game();warrant(run,'capture');run(`arrive(sys().links[0])`);assert.equal(run('p.mission'),null);assert.equal(run('p.contracts'),0);});
 test('contraband requires weapon destruction, persists partial progress and produces no sale cargo',()=>{const run=game();run(`world=[];p.mission={source:'job',system:p.system,step:0,n:0,def:{title:'Disposal',system:p.system,reward:100,steps:[{kind:'contraband',count:3,text:'Destroy caches'},{kind:'dock',targetName:'Home',text:'Return'}]}};buildStage(false);let pod=obj();flight.pos=pod.pos.slice();interact(pod)`);assert.equal(run('p.mission.n'),0);assert.equal(run('!!pod.dead'),false);run('damageContraband(pod,100);damageContraband(pod,100)');assert.equal(run('p.mission.n'),1);assert.equal(run('load()'),0);run('p=JSON.parse(JSON.stringify(p));buildStage(false)');assert.equal(run('world.filter(e=>e.contraband).length'),2);run('for(const e of [...world])if(e.contraband)damageContraband(e,100)');assert.equal(run('p.mission.step'),1);assert.equal(run('p.contracts'),0);});
@@ -6671,10 +6678,10 @@ test('live warrant keeps surrender, physical capsule, escorts and signed return 
  run(`approach(subject);subject.shield=0;hurt(subject,subject.health*.35);updateArrest(.1);hail();const pod=obj();if(!s.vacated||!pod.arrestPod)throw Error('Missing surrender');
  const wing=arrestShip('wing0');wing.health=32;const old=pod.pos.slice();updateArrest(1);damageArrestPod(pod,7);save();const at=pod.pos.slice(),seconds=s.pod.oxygen;
  rebuild();const after=obj();if(dist(after.pos,at)>1e-8||after.health!==48||dist(old,after.pos)<2)throw Error('Pod pose lost');
- p.cargo.Water=holdSize();retrieve();if(p.mission.prisoner)throw Error('No cargo space');p.cargo.Water=0;retrieve();
- `);assert.ok(run('arrestShip("wing0").health===32&&arrestShip("subject").freightTruce&&step().arrestReceipt&&load()===1'));
+ p.cargo.Water=holdSize();retrieve();
+ `);assert.ok(run('arrestShip("wing0").health===32&&arrestShip("subject").freightTruce&&step().arrestReceipt&&load()===holdSize()'));
  run(`mountViewer=()=>{};arrive(origin);const other=world.find(e=>e.name!==issuer&&hasFixedBerth(e));dockAt(other);signArrestReceipt();if(!p.mission)throw Error('Wrong desk accepted');enterFlight();buildStage(false);dockAt(obj());const credits=p.credits;signArrestReceipt();signArrestReceipt()`);
- assert.ok(run('p.port===issuer&&!p.mission&&load()===0&&p.credits===credits+pay&&p.contracts===1'));
+ assert.ok(run('p.port===issuer&&!p.mission&&load()===holdSize()&&p.credits===credits+pay&&p.contracts===1'));
 });
 test('prison transport requires an in-range pressure transfer or an emergency pickup from its wreck',()=>{
  for(const route of ['collar','wreck','friendly fire']){
@@ -6984,14 +6991,14 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  hurt(ash,ash.maxHealth*.151);const ejected=step().livePod&&Math.abs(dist(ash.pos,obj().pos)-50)<.01;
  maneuver('goto',obj());updatePodRecovery(60);save();startPilot('classic');s=p.mission.hunt;
  const podCourse=flight.auto===obj().id&&target()===obj();
- flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ flight.pos=V.add(obj().pos,[0,0,-620]);focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
  const full=step().livePod&&!p.mission.prisoner&&s.recoveryTime===60&&s.fieldCalls.minute&&sensorReadout().includes('AIR 2:00');
  updatePodRecovery(60);const warning=s.fieldCalls.reserve&&holdRecoveryDeparture(hole);updatePodRecovery(60);
  const lost=mode==='menu'&&page==='podLoss'&&s.recoveryTime===180&&!p.mission.prisoner;
  startPilot('classic');const persisted=page==='podLoss'&&!world.some(e=>e.rescuePod&&!e.dead);
  retryAshbyRecovery();ash=huntShip('ashby');s=p.mission.hunt;const retry=s.phase==='duel'&&ash&&!p.cargo.Water&&mode==='flight';
- ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;collect(true);
- const recovered=p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
+ ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ const recovered=load()===holdSize()&&p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
  `);
  assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);
  for(const check of ['held','warned','ejected','podCourse','full','warning','lost','persisted','retry','recovered'])assert.ok(run(check),check);
@@ -8998,7 +9005,7 @@ test('alien weapon recovery rolls independently by net worth and the two prizes 
  chances=[.099,.099];releaseFrontierWeapons(actor,()=>chances.shift());
  saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
  const prizes=world.filter(e=>e.frontierPrize);
- const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
+ p.cargo.Water=holdSize();const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
  saveFrontierPatrol();spawnLocal(true);
  const smuggled=U.guns.filter(g=>g.registry==='Nomad Energy Blaster'||g.registry==='Nomad Energy Cannon');`);
  assert.equal(run('ineligible'),null);assert.equal(run('first.length'),1);
@@ -9006,6 +9013,7 @@ test('alien weapon recovery rolls independently by net worth and the two prizes 
  assert.equal(run('prizes.length'),3);assert.equal(run('world.filter(e=>e.frontierPrize).length'),2);
  assert.equal(run('smuggled.every(g=>g.energy===0&&g.missionLoot&&g.yards.length===0)'),true);
  assert.equal(run('inventoryCounts()[cargo.equipmentIndex]'),1);
+ assert.ok(run('p.cargo.Water===holdSize()&&load()===holdSize()'));
 });
 
 test('the four frontier encounter volumes meet the actual jump exits without embedding the pilot',()=>{

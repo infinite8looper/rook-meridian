@@ -375,7 +375,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 ## Warrant mission pass
 
 - [x] Add assassination targets distinct from their escorts.
-- [x] Add prisoner escape pods, tractor recovery, reserved cargo and return delivery.
+- [x] Add prisoner escape pods, tractor recovery, a recovery cradle and return delivery.
 - [x] Persist target outcomes and remaining escape/life-support time.
 - [x] Fail warrants on expiry, search-area departure and player incapacitation.
 - [x] Show countdowns and secured prisoner cargo.

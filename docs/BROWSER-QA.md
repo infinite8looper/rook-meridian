@@ -226,3 +226,8 @@ The orbital and sleeper pictures were recaptured on browser build `c928d5c585f8f
 ### Canvas docking frame times
 
 Headless Chrome used its normal graphics backend with WebGL disabled at 1200 × 750. At the Copper Hollow approach, the Alborada’s 25,558 faces covered about 44 screen pixels across. The comparison rotated the camera by 0.002 radians and advanced the same scene clock for each frame. Eleven warm frames took 63–81 ms with the original drawing code and 17–38 ms with projected mesh reuse, including a framebuffer readback. A stationary cockpit settled at 15–18 ms. For two orientations of the sleeper, every covered pixel in the cached image matched the original. Rotation and fog each caused a fresh raster.
+
+
+## Full-hold escape pod recovery
+
+In separate Chrome WebGL and Canvas flights, a pilot accepted Emil Vergas’s warrant at Waystation Nine carrying twenty units of water in a twenty-unit hold. The pilot scanned the lead, intercepted Vergas, brought his shield down and hailed him for surrender. The tractor recovered his occupied capsule. Reloading in flight retained Vergas, the original freight and the unpaid fee. Signing the visible custody register paid 6,300 credits once. A second signature left the balance and contract count unchanged.
