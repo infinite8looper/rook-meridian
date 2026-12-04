@@ -23818,5 +23818,115 @@
     "text": "Let me have the first page when we\u2019re down. I know some of those doors.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "e271cbb896edeaf1f88d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3799108536,
+    "speaker": "Mara Senet",
+    "text": "That square above the lamp is the corner you found in my field print. Would you line it up with the light for Juniper? I want a second pair of eyes on the far end.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "fb1879674d8620a5b2b4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4212685159,
+    "speaker": "Mara Senet",
+    "text": "There it is again. Two short notes from the ward, two lights above the table. Follow the second light for me, Elias. I can hear it better with my eyes shut.",
+    "reference_sha256": "23b4c7374d905853dd8f20fa7d7828ff262209cfe79df9e213235c4ea8e0e798",
+    "reference_text": "That piece in your hand came out of my dig on Pryce. I remember which edge cut my thumb."
+  },
+  "1526140054bd0279db9a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 354817024,
+    "speaker": "Elias Rook",
+    "text": "I have our end. When I put my hand through it I can see the ridge under my thumbnail. The other light stays put.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "3a05c70474212817a79d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 973457156,
+    "speaker": "Elias Rook",
+    "text": "There was a little blue one just like that at Freeport. Leave the knot. If they come back they\u2019ll know where to look.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "58bdd7f9ba24ee172e7e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1488836601,
+    "speaker": "Rowan Quill",
+    "text": "I took that bearing three times. It passes through the home gate each time. I have left all three pencil marks on the glass.",
+    "reference_sha256": "3cf636f5fc35df6458933e04e873d7c9f359ff997a2aa2634be3aef5307156cc",
+    "reference_text": "Mara was right. The artifact and the Proteus Tome belong together. The writing is a set of instructions."
+  },
+  "a6c0b68cacb78896eefc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2797647500,
+    "speaker": "President Ivers",
+    "text": "Orrel is at the stores counter. He asked me for the names of two pilots. I gave him yours and Kade\u2019s. He can ask you himself.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "b35d45820407307be9af.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3009234306,
+    "speaker": "President Ivers",
+    "text": "This is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "7a27c91dd65deca17b5f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2049427741,
+    "speaker": "Orrel",
+    "text": "I used to hand these out in my office. Today the people who can put a motor under you are all here. Take my place at the counter.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "5b40dea00b030f40aa16.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1530977952,
+    "speaker": "Orrel",
+    "text": "Did you get a look under the cowling? The mechanic left it open for you. The flight is yours if you still want it.",
+    "reference_sha256": "b4fbfe8b1979ed8ab94d5cdb6fc3214ef68d03fe1177106bf435e48a8605c554",
+    "reference_text": "Welcome aboard the Night Ferry. The diplomat killed over Hearth carried a Choir. I made the decision to fire."
+  },
+  "f5d4090f7bab3d6b431e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4124313871,
+    "speaker": "Nami Kade",
+    "text": "I can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0099c6d0dc2e79efe39f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 10077904,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

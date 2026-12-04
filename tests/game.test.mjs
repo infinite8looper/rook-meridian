@@ -129,7 +129,7 @@ test('the launch soundtrack can play during projector ignition before the flight
 for(const campaign of ['classic','register'])test(campaign+' campaign completes every objective through runtime handlers',()=>{const run=game();
  // This walkthrough fast-forwards world and dialogue handlers without flying or
  // servicing the pilot. Separate flight tests exercise incoming fire and death.
- run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
+ run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab;if(tab==='market'&&p.evacBookmark==='counter')showEvacuationRoom()};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
  const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':p.slot==='classic'&&chapter===10?rescueOriginSystem():definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
@@ -4572,6 +4572,26 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
  assert.equal(run('r.faces.length'),1);assert.equal(run('r.faces[0].pos[2]'),-10);
 });
 
+test('Juniper’s requisition preserves the evidence, dealer reoffer and clearance across reloads',()=>{
+ for(const reading of ['print','tape']){
+  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+   p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'${reading}',folioAwake:true,juniperSurvey:1});
+   mountViewer=()=>{};spawnLocal();stationPage('evac');
+   const advance=key=>{for(let i=0;i<30&&evacuationLine('offer')!==key;i++)evacuationAction('next')};
+   evacuationAction('next');`);
+  assert.equal(run("evacuationLine('offer')"),reading==='print'?'benchPhoto':'benchTape');
+  run("advance('counter');save();startPilot('classic');stationPage('market')");
+  assert.ok(run("lastPortTab==='evac'&&evacuationLine('offer')==='counter'&&storyBackdrop==='juniper-requisition'"));
+  run("advance('hull');evacuationAction('later');");
+  assert.ok(run("lastPortTab==='ships'&&!p.mission&&U.ships[counter.selected.ship].registry==='Anubis'&&dealerStock('ship').some(i=>U.ships[i].registry==='Anubis'&&hullListPrice(i)===1100)"));
+  run("startPilot('classic');launch();");
+  assert.ok(run("mode==='station'&&evacuationLine('offer')==='secondLook'"));
+  run("advance('hull');evacuationAction('sign');advance('docket');evacuationAction('next');startPilot('classic');stationPage('evac')");
+  assert.ok(run("evacuationLine('offer')==='padWind'&&storyBackdrop==='juniper-runway'&&['The Order','Liberty Navy','Liberty Security Force'].every(f=>factionStanding(f)===60)"));
+  run("advance('launch');evacuationAction('next');");
+  assert.ok(run("p.mission.step===1&&!p.evacDeferred&&expeditionLeg()==='juniperDefense'"));
+ }
+});
 const startEvacuationLeg=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,folioAwake:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Minor',evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();`;
 test('Night Ferry gun bearings sit on the hull and a fighter fits below its engines',()=>{
  const run=game();

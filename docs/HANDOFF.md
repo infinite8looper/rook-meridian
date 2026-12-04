@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The Juniper flight requisition
+
+Chapter Twelve through the colony settlement is backed up in `37341de`. Its frozen source passed 722 tests and the static build. Main advanced to `0c24329` after preserving all 294 published capture links across the four documents updated on main. Check its Pages deployment and media manifest before promoting another release.
+
+Chapter Thirteen now carries both evidence choices through the live laboratory projection, stores counter, dealer, reoffer and signed runway clearance. Eleven cast recordings and the counter interior are installed. Both browser renderers observed the projected lights move, opened the 1,100-credit Jackal Crown at the dealer, restored the reoffer and the clearance, and launched into the orbital defense with all three standings set. The capture recipe goes through the offer and dealer and photographs the reoffer in the real game. The two captures were checked on bundle `1804a3dcf4375f70`.
+
+Continue with the four original hostile screen formations and the two allied flights, their repeatable three-loss replacements, capital entry fifteen seconds after Alpha's transmission, allied attack runs, the second heavy and the 130-second return order. Use the launch triggers rather than the alternate `key_start` debug setup. Preserve earlier active saves on their own formations. The detailed finale and the wider parity and quality backlog remain active.
+
 ## December 4 · Juniper recovery and the laboratory
 
 The inner chamber and escape are backed up at `3ebd404` after 721 tests. The current colony encounter runs from the aperture to the occupied landing ring. The five formations include 25 attackers. Von Kessel lands three real hits on each gunboat before its breakup. Two Anubis flights, in WebGL and Canvas, restored saves during the lair, outbound pursuit and colony ambush. Both pilots landed, received 10,000 credits once, handed the cell to Senet and exposed the Folio network. One pilot listened to the ward tape and the other examined the field print. Fourteen recorded colony transmissions include Ward's conversation about the waiting families.

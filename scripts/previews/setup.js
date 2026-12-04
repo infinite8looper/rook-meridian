@@ -446,6 +446,15 @@ async function preparePreview(scene){
   for(let i=0;i<2000&&(watch.foldAt==null||watch.clock-watch.foldAt<2.3);i++)updateFlight(.05);
   if(!carrierDropCameraActive()||!ferryCloakPlane(laneRoutePort(ferryName)))throw Error('Carrier did not engage the cloak');
   paint=()=>{renderFlightFrame(0);updateHUD()};
+ }else if(scene.kind==='juniperRequisition'){
+  Object.assign(p,{chapter:12,system:'Omicron Minor',port:'Toledo',lairReading:'print',folioAwake:true,juniperSurvey:1});
+  spawnLocal();stationPage('evac');
+  for(let i=0;i<20&&evacuationLine('offer')!=='hull';i++)evacuationAction('next');
+  evacuationAction('later');
+  if(lastPortTab!=='ships'||U.ships[counter.selected.ship].registry!=='Anubis')throw Error('The requisition did not reach the ship dealer');
+  stationPage('market');
+  if(evacuationLine('offer')!=='secondLook'||storyBackdrop!=='juniper-requisition')throw Error('Orrel did not reopen the requisition');
+  paint=()=>{};
  }else if(scene.kind==='carrierMess'){
   Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
   for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');

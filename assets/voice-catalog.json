@@ -7706,6 +7706,192 @@
     }
   },
   {
+    "key": "Mara Senet\nThat square above the lamp is the corner you found in my field print. Would you line it up with the light for Juniper? I want a second pair of eyes on the far end.",
+    "line": "That square above the lamp is the corner you found in my field print. Would you line it up with the light for Juniper? I want a second pair of eyes on the far end.",
+    "speaker": "Mara Senet",
+    "text": "That square above the lamp is the corner you found in my field print. Would you line it up with the light for Juniper? I want a second pair of eyes on the far end.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Mara Senet\nThere it is again. Two short notes from the ward, two lights above the table. Follow the second light for me, Elias. I can hear it better with my eyes shut.",
+    "line": "There it is again. Two short notes from the ward, two lights above the table. Follow the second light for me, Elias. I can hear it better with my eyes shut.",
+    "speaker": "Mara Senet",
+    "text": "There it is again. Two short notes from the ward, two lights above the table. Follow the second light for me, Elias. I can hear it better with my eyes shut.",
+    "profile": {
+      "names": [
+        "Moira",
+        "Tessa",
+        "Google UK English Female"
+      ],
+      "rate": 1,
+      "pitch": 1.03,
+      "id": "Mara Senet",
+      "slot": 6,
+      "direction": "An adult female voice with an airy middle register, deliberate English phrasing and reflective scholarly delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI have our end. When I put my hand through it I can see the ridge under my thumbnail. The other light stays put.",
+    "line": "I have our end. When I put my hand through it I can see the ridge under my thumbnail. The other light stays put.",
+    "speaker": "Elias Rook",
+    "text": "I have our end. When I put my hand through it I can see the ridge under my thumbnail. The other light stays put.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rowan Quill\nI took that bearing three times. It passes through the home gate each time. I have left all three pencil marks on the glass.",
+    "line": "I took that bearing three times. It passes through the home gate each time. I have left all three pencil marks on the glass.",
+    "speaker": "Rowan Quill",
+    "text": "I took that bearing three times. It passes through the home gate each time. I have left all three pencil marks on the glass.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Rowan Quill",
+      "slot": 7,
+      "direction": "An older adult male voice, rounded upper baritone, cultivated British English, gentle precise diction and academic curiosity."
+    }
+  },
+  {
+    "key": "President Ivers\nOrrel is at the stores counter. He asked me for the names of two pilots. I gave him yours and Kade’s. He can ask you himself.",
+    "line": "Orrel is at the stores counter. He asked me for the names of two pilots. I gave him yours and Kade’s. He can ask you himself.",
+    "speaker": "President Ivers",
+    "text": "Orrel is at the stores counter. He asked me for the names of two pilots. I gave him yours and Kade’s. He can ask you himself.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Orrel\nI used to hand these out in my office. Today the people who can put a motor under you are all here. Take my place at the counter.",
+    "line": "I used to hand these out in my office. Today the people who can put a motor under you are all here. Take my place at the counter.",
+    "speaker": "Orrel",
+    "text": "I used to hand these out in my office. Today the people who can put a motor under you are all here. Take my place at the counter.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Orrel\nDid you get a look under the cowling? The mechanic left it open for you. The flight is yours if you still want it.",
+    "line": "Did you get a look under the cowling? The mechanic left it open for you. The flight is yours if you still want it.",
+    "speaker": "Orrel",
+    "text": "Did you get a look under the cowling? The mechanic left it open for you. The flight is yours if you still want it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nI can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.",
+    "line": "I can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.",
+    "speaker": "Nami Kade",
+    "text": "I can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "President Ivers\nThis is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.",
+    "line": "This is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.",
+    "speaker": "President Ivers",
+    "text": "This is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "President Ivers",
+      "slot": 188496505,
+      "direction": "An adult female voice with a resonant low-middle register, polished American English, composed formal diction and steady authority."
+    }
+  },
+  {
+    "key": "Nami Kade\nThere’s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.",
+    "line": "There’s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.",
+    "speaker": "Nami Kade",
+    "text": "There’s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Elias Rook\nThere was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
+    "line": "There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
+    "speaker": "Elias Rook",
+    "text": "There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
     "key": "Mara Senet\nThe cell can ask for that door to open. I’m building a carrier for it. Elias, I need the engine signature from the ship that took it out of the lair.",
     "line": "The cell can ask for that door to open. I’m building a carrier for it. Elias, I need the engine signature from the ship that took it out of the lair.",
     "speaker": "Mara Senet",

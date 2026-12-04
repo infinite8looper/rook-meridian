@@ -4,7 +4,7 @@ function button(label,action,cls='act',title='',disabled=false){return '<button 
 let storyBackdrop=null;
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
- const cast=art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':32,'Chancellor Vey':70}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
+ const cast=art==='night-ferry-mess'?{Ward:18,Rook:51,Kade:84}:art==='juniper-requisition'?{'President Ivers':33,Orrel:64}:art==='night-ferry-introduction'?{'President Ivers':30,Orrel:68}:art==='prison-shutter'?{Rook:26,Kade:59}:art==='prison-rescue'?{'President Ivers':32,Kade:68}:art==='prison-ward'?{'President Ivers':32,'Chancellor Vey':70}:art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
  const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:cast[speaker]?1.10:1.035);
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab){
@@ -21,6 +21,7 @@ function setStoryBackdrop(art){
  const shade=art==='cedar-receiving-corridor'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
+ if(art==='folio-network')lightFolioNetwork(camera);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
@@ -77,7 +78,7 @@ function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='
  if(tab==='yardVisit'&&yardVisit()){showYardVisit();return}
  if(tab==='krellVisit'&&krellVisit()){showKrellRoom(true);return}
  if(tab==='captain'&&atCaptainTable()){showCaptainTable();return}
- if(evacuationRoom()&&['evac','bar'].includes(tab)){showEvacuationRoom();return}
+ if(evacuationRoom()&&(['evac','bar'].includes(tab)||tab==='market'&&evacuationRoom()==='offer'&&['counter','secondLook'].includes(evacuationLine('offer')))){showEvacuationRoom();return}
  if(lairRoom()&&['lair','bar'].includes(tab)){showLairRoom();return}
  if(presidentialRoom()&&['president','bar'].includes(tab)){showPresidentialRoom();return}
  if(kesselRoom()&&['kessel','bar'].includes(tab)){showKesselRoom();return}

@@ -511,6 +511,10 @@ Five gunboats and twenty interceptors lie in wait on the Juniper side. Von Kesse
 
 ## Chapter Thirteen · Juniper Beacon to the home gate
 
+In the second playthrough session, the projection expands above the bench, the group locates its own light, and the scientists identify the destination and ask two pilots to fly. Rook now follows the bearing from the evidence he chose at the bench. Pulses travel along the projected arcs and the far end lights when he fixes the bearing. At the stores counter, Orrel offers the sortie. The pilot can visit the real ship dealer, inspect the discounted Jackal Crown, and come back to a separate reoffer. Ivers signs the clearance on acceptance. Kade and Rook hear the alarm on the runway. The three faction standings change when the pilot takes the signed clearance outside. [Original room and response triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M13/m13.ini#L1208-L1252) · [Playthrough footage](https://archive.org/details/sinatar_Freelancer_2003)
+
+The [stores counter](../assets/art/juniper-requisition.webp) was created with built-in ImageGen using the carrier introduction as a cast reference. The production brief called for a wide cinematic still of Ivers and Orrel at a copper and slate counter cut into an ice mountain hangar, separate hands beside a paper requisition and mechanical seal press, stocked engine-part pigeonholes, and cold daylight falling across a parked fighter's open cowling. The scene plays with eleven new recordings across the laboratory, counter and runway.
+
 | Playthrough sequence | Current encounter |
 | --- | --- |
 | [Mission offer and requisition](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=23050s) | Orrel offers a heavy fighter and time to refit. Juniper Beacon sells the same Jackal Crown at the carrier’s requisition price. The incoming contacts interrupt the otherwise quiet lab meeting. |

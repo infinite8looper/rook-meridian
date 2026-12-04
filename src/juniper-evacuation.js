@@ -1,6 +1,17 @@
 'use strict';
 const evacuationTalk={
  map:['Rowan Quill','This mark is still moving. I thought it was a star until I put yesterday’s plate over it. It’s the other end of a door.'],
+ benchPhoto:['Mara Senet','That square above the lamp is the corner you found in my field print. Would you line it up with the light for Juniper? I want a second pair of eyes on the far end.'],
+ benchTape:['Mara Senet','There it is again. Two short notes from the ward, two lights above the table. Follow the second light for me, Elias. I can hear it better with my eyes shut.'],
+ pin:['Elias Rook','I have our end. When I put my hand through it I can see the ridge under my thumbnail. The other light stays put.'],
+ bearing:['Rowan Quill','I took that bearing three times. It passes through the home gate each time. I have left all three pencil marks on the glass.'],
+ walk:['President Ivers','Orrel is at the stores counter. He asked me for the names of two pilots. I gave him yours and Kade’s. He can ask you himself.'],
+ counter:['Orrel','I used to hand these out in my office. Today the people who can put a motor under you are all here. Take my place at the counter.'],
+ secondLook:['Orrel','Did you get a look under the cowling? The mechanic left it open for you. The flight is yours if you still want it.'],
+ wing:['Nami Kade','I can hold the approach for you. It has to be your ship at the lock. That cell has been listening to your engine since the lair.'],
+ docket:['President Ivers','This is my seal. If a ship from home challenges your flight, give them the number under it. I signed the same one for the pilots on the ridge.'],
+ padWind:['Nami Kade','There’s a glider tied beside the fuel bowser. The children here take it up to measure the wind. Somebody brought it back and tied a proper knot, even today.'],
+ pump:['Elias Rook','There was a little blue one just like that at Freeport. Leave the knot. If they come back they’ll know where to look.'],
  glass:['Mara Senet','The cell can ask for that door to open. I’m building a carrier for it. Elias, I need the engine signature from the ship that took it out of the lair.'],
  hull:['Orrel','You can take a Jackal Crown from our stores or keep your own ship. The yard has my requisition. Either way, the decision to take that key through is yours.'],
  sign:['Elias Rook','Put my name down. I want to see what happens when somebody knocks from this side.'],
@@ -54,7 +65,8 @@ function evacuationRoom(){
 }
 function evacuationLines(room){
  if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
- if(room==='offer')return ['map','glass','hull','sign','alarm','leave','key','launch'];
+ if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
+  'glass','wing','hull','sign','docket','padWind','pump','alarm','leave','key','launch'];
  if(room==='pad')return [...(p.mission.evacRecalled||[]),'socket',p.lairReading==='tape'?'tape':'print','confirm','fasten','manifest','count'];
  return [...(p.mission.evacRecalled||[]),'board','alpha','ask','answer','ready'];
 }
@@ -68,16 +80,61 @@ function showEvacuationRoom(){
   const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Return to the concourse':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
+ const labels={benchTape:'Follow the ward signal',benchPhoto:'Align the field print',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
  const actions=key==='hull'?button('Accept the flight','evac:sign','act primary')+button('Visit the dealer first','evac:later','act'):
- button(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue','evac:'+(key==='confirm'?'secure':'next'),'act primary');
- showPortDialogue('evac',evacuationRooms[room],evacuationTalk[key],actions);
+ button(labels[key]||(key==='confirm'?'Secure the core':key===keys.at(-1)?'Return to the flight line':'Continue'),'evac:'+(key==='confirm'?'secure':'next'),'act primary');
+ let scene=evacuationRooms[room];
+ if(room==='offer'&&['counter','secondLook','glass','wing','hull','sign','docket'].includes(key))
+  scene={...scene,place:'Juniper Beacon · stores counter',title:'Flight requisition',art:'juniper-requisition'};
+ if(room==='offer'&&['padWind','pump','alarm','leave','key','launch'].includes(key))
+  scene={...scene,place:'Juniper Beacon · mountain runway',title:'The wind on the ridge',art:'juniper-runway'};
+ showPortDialogue('evac',scene,evacuationTalk[key],actions);
+}
+// Coordinates are on the 800 × 450 laboratory plate. The canvas inherits the
+// camera's cover crop and speaker framing so the light stays on the etched arcs.
+function lightFolioNetwork(camera){
+ const plate=document.createElement('canvas'),ctx=plate.getContext('2d');
+ if(!ctx||!camera.isConnected)return;
+ plate.className='folio-light';plate.setAttribute('aria-hidden','true');camera.appendChild(plate);
+ const arcs=[
+  [[393,309],[369,247],[351,234]],[[351,234],[417,166],[506,118]],
+  [[506,118],[556,174],[647,145]],[[647,145],[789,38],[690,42]],
+  [[393,309],[357,139],[255,128]],[[255,128],[210,68],[164,136]],
+  [[393,309],[406,223],[394,158]],[[394,158],[334,128],[292,18]]];
+ const still=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;let start;
+ function draw(now){
+  if(!plate.isConnected)return;start??=now;
+  const w=camera.clientWidth,h=camera.clientHeight;
+  if(w&&h){
+   const dpr=Math.min(devicePixelRatio||1,1.5),scale=Math.max(w/800,h/450),t=still?3.2:(now-start)*.001;
+   if(plate.width!==Math.round(w*dpr)||plate.height!==Math.round(h*dpr)){plate.width=Math.round(w*dpr);plate.height=Math.round(h*dpr)}
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.translate((w-800*scale)/2,(h-450*scale)/2);ctx.scale(scale,scale);
+   const locked=lastPortTab==='evac'&&['pin','bearing','walk'].includes(evacuationLine('offer'));
+   for(const [i,[a,b,c]] of arcs.entries()){
+    const u=(t*.42+i*.33)%1,v=1-u,x=v*v*a[0]+2*u*v*b[0]+u*u*c[0],y=v*v*a[1]+2*u*v*b[1]+u*u*c[1];
+    ctx.beginPath();ctx.moveTo(...a);ctx.quadraticCurveTo(...b,...c);
+    ctx.lineWidth=locked&&i<4?.85:.5;ctx.strokeStyle=locked&&i<4?'#ffc783a6':'#ceadfa57';ctx.stroke();
+    const g=ctx.createRadialGradient(x,y,0,x,y,4.5);g.addColorStop(0,'#fff3d8');g.addColorStop(.26,'#efbcfaad');g.addColorStop(1,'#ce9df500');
+    ctx.fillStyle=g;ctx.fillRect(x-4.5,y-4.5,9,9);
+   }
+   if(locked){
+    const [x,y]=arcs[3][2];ctx.strokeStyle='#ffd49f';ctx.lineWidth=.8;
+    ctx.beginPath();ctx.arc(x,y,3.5+(still?0:Math.sin(t*2)*.6),0,Math.PI*2);ctx.stroke();
+   }
+  }
+  if(!still)requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
 }
 function evacuationAction(action){
  const room=evacuationRoom();if(!room||mode!=='station'||lastPortTab!=='evac')return;
  const key=evacuationLine(room),m=p.mission;
  if(key==='hull'){
   if(action==='sign')startMission('story',12,{signed:true});
-  if(action==='later'){p.evacBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}
+  if(action==='later'){
+   p.evacDeferred=true;p.evacBookmark='secondLook';counter.selected.ship=U.ships.findIndex(h=>h.registry==='Anubis');counter.stock='dealer';
+   AudioDeck.stopVoice();stationPage('ships');save();
+  }
   return;
  }
  if(room==='home'&&key==='terms'){
@@ -90,6 +147,8 @@ function evacuationAction(action){
   log('Solitary Star awarded · presidential pardon issued on Hearth.');
  }
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
+ if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
+ if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
  if(key==='confirm'){p.cellCustody='Rook';p.folioMounted=true}
  const keys=evacuationLines(room),next=keys[keys.indexOf(key)+1];
  if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}

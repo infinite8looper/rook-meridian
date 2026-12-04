@@ -414,7 +414,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  if(source==='story'&&index===3&&p.paleRepairs){delete p.paleRepairs;world=world.filter(e=>!e.paleRepairRole)}
  p.mission={source,index,employer:d.employer||portOwner(p.port),step:0,n:0,system:d.steps[0]?.system||d.system,def:source==='job'?d:null};if(d.steps[0]?.kind==='courierLoad')courierState();if(d.steps[0]?.kind==='boardStrike')strikeState();if(d.recoverySeed)recoveryState(d.steps[0]);if(d.bountySeed)p.mission.bounty={sites:bountyLayout(d)};if(source==='story'&&index===0&&p.slot==='classic')p.mission.foundryRevision=3;if(d.steps[0]?.briefing!=='wager')learnMissionRoutes();if(!['departure','wager'].includes(d.steps[0]?.briefing))log('Accepted · '+d.title);if(p.mission.courier)routeEnd=null;else if(p.system!==d.system)routeEnd=d.system;
  if(d.steps[0]?.briefing==='evac'){
-  p.mission.evacRevision=1;p.mission.sphereRevision=1;p.evacFerryMoored=true;p.mission.evacLine='sign';delete p.evacBookmark;delete p.evacCourse;routeEnd=null;stationFerry(p.system);evacuationSector();showEvacuationRoom();save();return;
+  p.mission.evacRevision=1;p.mission.sphereRevision=1;p.evacFerryMoored=true;p.mission.evacLine='sign';delete p.evacBookmark;delete p.evacDeferred;delete p.evacCourse;routeEnd=null;stationFerry(p.system);evacuationSector();showEvacuationRoom();save();return;
  }
  if(d.steps[0]?.briefing==='lair'){
   const m=p.mission;m.lairRevision=1;m.lairOrigin=p.system;m.system=p.system;m.lairLine='signed';routeEnd=null;
@@ -731,7 +731,7 @@ function launch(borderCleared=false){
  if(finishGreyhavenShop())return;
  if(borderBriefingAvailable()&&borderCleared!==true){stationPage('borderBrief');return}
  if(p.copperWork&&!p.mission)resumeCopperAssignment();
- if(step()?.evacRoom&&evacuationRoom()){showEvacuationRoom();return}
+ if((step()?.evacRoom||p.evacDeferred)&&evacuationRoom()){showEvacuationRoom();return}
  if(step()?.lairRoom&&lairRoom()){showLairRoom();return}
  if(step()?.rescueRoom&&presidentialRoom()){showPresidentialRoom();return}
  if(step()?.kesselRoom&&kesselRoom()){showKesselRoom();return}
