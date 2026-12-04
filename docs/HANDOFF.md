@@ -2,7 +2,51 @@
 
 ## Working agreement
 
-Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
+Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current and push each verified slice while allowance remains. A weekly allowance warning calls for a recoverable checkpoint and continued work. A new session can start from this file without the previous conversation. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
+
+## Start here in a fresh session
+
+Rook Meridian is infinite8looper studios’ open-source, single-player browser space game. The goal is an expanded, uncompressed adaptation of Freelancer with original names, characters, artwork, dialogue and music. The 13 original story missions, their individual playable steps and character interactions, the open world and post-campaign play all matter. A passing test count measures regression coverage. Overall parity, cinematic-quality live rendering and animation, unique location art, cockpit instruments and holography, mobile controls, sound design, system scale and post-campaign depth still require work. Preserve portable pilot saves and the corresponding discovery, inventory and mission state. Defer the Galaxy on Fire 2, Valkyrie and Supernova crossover until after this baseline. [Future expansion issue](https://github.com/infinite8looper/rook-meridian/issues/1)
+
+### Recover the working state
+
+Fetch the repository, check out `expansion/beams-and-discoveries`, and inspect `git status --short --branch` and `git log -8 --oneline`. For a new clone, run `git clone --branch expansion/beams-and-discoveries https://github.com/infinite8looper/rook-meridian.git`. The development branch has newer gameplay than `main`. The newest dated entries below record completed slices and tests. Read [the full tracker](TASKS.md), [feature audit](FEATURE-PARITY.md), [campaign audit](CAMPAIGN-REBUILD.md), [timed playthrough comparisons](RESEARCH.md) and [browser QA](BROWSER-QA.md) for the broader backlog. Unchecked items and earlier dated entries can overlap later implementations. Check the actual scripts and run the relevant tests before taking one up.
+
+At the December 4 checkpoint the gameplay backup is `e7eba42`, following corporate freighters `5bc2e1c` (795 tests passed) and guild freighters `841f884` (792 passed). Five Bells already plays in both renderers with eighteen recorded lines. The current machine also has an unrelated three-space README edit and two untracked WAV auditions under `docs/voice-auditions/{kade-natural,rook-natural}/`. Preserve those when staging. All game assets, dialogue references, sources of evidence and commands needed for this work are in Git or linked here. Files mentioned under `/private/tmp` in dated entries are optional run logs.
+
+### Reproduce the game and examine changes
+
+Use Node 22 or newer, FFmpeg with ffprobe, Python 3 for the local server, and Chrome for captures. From the repository root:
+
+```sh
+npm run check
+npm run build
+npm run preview
+```
+
+Open `http://127.0.0.1:8080/` and use Free Flight for post-campaign systems. The source scripts load in the order in `index.html`. The Pages build bundles them into `dist/src/rook-meridian.js`. Core gameplay runs in `src/simulation.js`, navigation and ports in `src/navigation.js`, `src/npc-flight.js` and `src/npc-ports.js`. The current frontier work is in `src/walker-*.js`, `src/claim-haulage.js` and `src/freight-radio.js`. Registry names in saves and source data can differ from what pilots see. Use `DisplayNames.text` and `Registry` to check display names.
+
+```sh
+node --test --test-name-pattern='guild weigh trains|corporate freight lines|entire armored transport|freight captains triangulate' tests/game.test.mjs
+npm test
+node scripts/generate-previews.mjs --list
+node scripts/generate-previews.mjs --only five-bells-correspondence --output /tmp/rook-check-webgl
+node scripts/generate-previews.mjs --canvas --only five-bells-correspondence --output /tmp/rook-check-canvas
+```
+
+The focused suite exercises the shipped scripts. The two capture commands build the current checkout and drive Chrome through the search and notebook. Inspect both WebPs. Other relevant scenes include `assay-bond-vault`, `furnace-train-gate`, `saffron-ore-transfer` and `union-silver-transfer`. `CHROME_BIN` can point to an installed Chrome binary. Run the full suite against the precise commit intended for promotion. Add reproducible browser scenes in `scripts/previews/documentation-scenes.mjs` and `scripts/previews/documentation.js`. For voice changes follow [the recording guide](VOICE-PRODUCTION.md) and use the checked-in synthetic cast references.
+
+### Next implementation from this checkpoint
+
+The current system is Saffron Bank (save ID `Omega-7`, original system `Bw03`). Six of its eighteen named trade/patrol paths have operational traffic. The next slice is the twelve assault and bounty paths, totaling fifty physical cylinders. Read the pinned release data, especially `fl_release/DATA/UNIVERSE/SYSTEMS/BW03/bw03.ini`, `DATA/MISSIONS/ENCOUNTERS/patrolp_assault.ini`, `patrolp_bh_assault.ini`, `DATA/MISSIONS/faction_prop.ini`, `npcships.ini`, the loadouts under `DATA/SHIPS`, and the faction relationships in `DATA/initialworld.ini`. Paths abbreviated to `DATA` are under `fl_release`. [Pinned retail data](https://github.com/Makeshift/freelancer_binis/tree/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release) · [BW03 zones and placements](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW03/bw03.ini)
+
+The patrol paths comprise Kruger and Daumann company loops, two bounty routes, five Hessian-labelled routes, two Corsair routes and one guild patrol. One Hessian-labelled loop draws Corsairs or Red Hessians with equal probability. Two routes reuse their first cylinder as leg five. Standard assault wings have a leader and two or three fighters one difficulty level lower. Bounty wings have one or two followers. Verify installed weapons against actual hull hardpoints. Fly the patrol, check that its members can defend or attack real ships, scan its magazines, save halfway around the loop, and resume. Continue from the broader tracker after this regional work.
+
+### Publish and verify
+
+Push checkpoints to the development branch. GitHub Pages deploys from `main`. At the checkpoint, main source `47f65295fd1c7edf06fc16e8912344738e55939e` was building fresh media in [run 47406414905](https://github.com/infinite8looper/rook-meridian/actions/runs/47406414905). The last public receipt read on December 4 at 20:39 UTC was `8970f2da0ee5751aa1184651fc98458c2e046a45` with 331 media files. This snapshot will age. Look up the current run and the live receipt before promoting another build. The workflow cancels an earlier run on a new main push.
+
+Check `gh run list --workflow pages.yml --branch main --limit 3` and [the public receipt](https://infinite8looper.github.io/rook-meridian/previews/captures.json). After a deploy, run `node scripts/verify-pages.mjs <full-source-commit>` to verify every published capture and the game bundle. The bot can add a later documentation-only commit to stamp the README URLs. Use the workflow source SHA for the receipt. For a promotion, fetch both branches, merge the tested development commit into a clean checkout of main that includes the latest bot stamp, check the merged gameplay against the tested tree, push main, then verify the new live receipt. Keep the handoff and tracker current as work continues.
 
 ## December 4 · The people looking for Five Bells
 
