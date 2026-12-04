@@ -4414,6 +4414,19 @@ test('the gate prototypes fly the dealer hull and fire its externally mounted Ch
 });
 
 const enterLair=`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1}});spawnLocal();enterFlight();`;
+test('Night Ferry remembers the repair-counter story, a dealer visit and the accepted flight briefing',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
+ const until=key=>{for(let i=0;i<30&&lairLine('offer')!==key;i++)lairAction('next');return lairLine('offer')};
+ const reopen=()=>{startPilot('classic');stationPage('bar')};`);
+ assert.equal(run("until('messSignature')"),'messSignature');assert.equal(run('storyBackdrop'),'night-ferry-mess');
+ run('reopen()');assert.equal(run("lairLine('offer')"),'messSignature');
+ run("until('offer');lairAction('later')");assert.equal(run('lastPortTab'),'outfit');assert.ok(run("!p.mission&&p.port===ferryName"));
+ run("reopen()");assert.equal(run("lairLine('offer')"),'messRefit');
+ run("until('offer');lairAction('sign');until('messSize');reopen()");assert.equal(run("lairLine('offer')"),'messSize');assert.equal(run('p.mission.step'),0);
+ run("until('aboard');lairAction('next');startPilot('classic')");assert.ok(run("p.system==='Omicron Beta'&&p.port===ferryName&&p.mission.step===1&&!p.lairDeferred"));
+ run("p.mission=null;p.lairBookmark='source'");assert.equal(run("lairLine('offer')"),'messTerms');
+});
 test('the closed vent intercepts from both sides and the open shaft admits a ship',()=>{
  const run=game();run(enterLair+`cellPhase('feeds');const down=[0,-1,0],up=[0,1,0];`);
  assert.equal(run('lairSurface(lairOffset([0,300,0]),down,100).distance'),86);

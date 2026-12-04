@@ -437,6 +437,11 @@ async function preparePreview(scene){
   }
   if(!ui.querySelector('[data-action="kessel:sign"]')||storyBackdrop!=='spire-border-papers')throw Error('Missing border invitation');
   paint=()=>{};
+ }else if(scene.kind==='carrierMess'){
+  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
+  for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');
+  if(p.mission||lairLine('offer')!=='messSignature'||storyBackdrop!=='night-ferry-mess')throw Error('Ward did not open the old work order');
+  paint=()=>{};
  }else if(scene.kind==='custody'){paint=custodyPreview(scene.shot,mission,pointShip)}else if(scene.kind==='cockpit'){paint=await cockpitPreview(scene)}else if(scene.kind==='room'){
   const {chapter,field,location,cue}=scene;
   const rooms={

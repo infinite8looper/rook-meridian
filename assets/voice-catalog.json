@@ -8397,6 +8397,284 @@
     }
   },
   {
+    "key": "Ward\nSee the thumbprint on this work order? First time I saw it you were standing at the Hearth repair counter. The clerk wanted a deposit and you were counting the coins twice.",
+    "line": "See the thumbprint on this work order? First time I saw it you were standing at the Hearth repair counter. The clerk wanted a deposit and you were counting the coins twice.",
+    "speaker": "Ward",
+    "text": "See the thumbprint on this work order? First time I saw it you were standing at the Hearth repair counter. The clerk wanted a deposit and you were counting the coins twice.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nHe let me fly. I always wondered what changed his mind.",
+    "line": "He let me fly. I always wondered what changed his mind.",
+    "speaker": "Rook",
+    "text": "He let me fly. I always wondered what changed his mind.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nTurn it over. That’s my signature. I figured if you skipped town I’d at least get your wrench set.",
+    "line": "Turn it over. That’s my signature. I figured if you skipped town I’d at least get your wrench set.",
+    "speaker": "Ward",
+    "text": "Turn it over. That’s my signature. I figured if you skipped town I’d at least get your wrench set.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nI used to think the uniform made you a safe man to owe money. These days I look at the person wearing it first.",
+    "line": "I used to think the uniform made you a safe man to owe money. These days I look at the person wearing it first.",
+    "speaker": "Rook",
+    "text": "I used to think the uniform made you a safe man to owe money. These days I look at the person wearing it first.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nYou can keep the wrenches. I’d settle for having coffee with somebody who remembers me in that uniform.",
+    "line": "You can keep the wrenches. I’d settle for having coffee with somebody who remembers me in that uniform.",
+    "speaker": "Ward",
+    "text": "You can keep the wrenches. I’d settle for having coffee with somebody who remembers me in that uniform.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThat chair’s mine. Ellis, give me a minute with him before you sell him anything else.",
+    "line": "That chair’s mine. Ellis, give me a minute with him before you sell him anything else.",
+    "speaker": "Kade",
+    "text": "That chair’s mine. Ellis, give me a minute with him before you sell him anything else.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nPull up another chair. Every time you ask me to stand up we end up a long way from my coffee.",
+    "line": "Pull up another chair. Every time you ask me to stand up we end up a long way from my coffee.",
+    "speaker": "Rook",
+    "text": "Pull up another chair. Every time you ask me to stand up we end up a long way from my coffee.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Kade\nOne recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
+    "line": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
+    "speaker": "Kade",
+    "text": "One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?",
+    "line": "I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?",
+    "speaker": "Ward",
+    "text": "I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Rook\nThe clerk got paid this time. Tell me again where you want me to put that cradle.",
+    "line": "The clerk got paid this time. Tell me again where you want me to put that cradle.",
+    "speaker": "Rook",
+    "text": "The clerk got paid this time. Tell me again where you want me to put that cradle.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Rook\nI have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.",
+    "line": "I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.",
+    "speaker": "Rook",
+    "text": "I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nI’ll put that on the back of the order. There’s room under my name.",
+    "line": "I’ll put that on the back of the order. There’s room under my name.",
+    "speaker": "Ward",
+    "text": "I’ll put that on the back of the order. There’s room under my name.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nMara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "line": "Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "speaker": "Kade",
+    "text": "Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Rook\nShe burned through a whole lab supply? What do I tell the man downstairs when he asks how big a clamp we need?",
+    "line": "She burned through a whole lab supply? What do I tell the man downstairs when he asks how big a clamp we need?",
+    "speaker": "Rook",
+    "text": "She burned through a whole lab supply? What do I tell the man downstairs when he asks how big a clamp we need?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Ward\nTell him to leave both jaws loose. We’ll close them with the tractor running. If you knock the cell out with a gun, there won’t be anything left to take home.",
+    "line": "Tell him to leave both jaws loose. We’ll close them with the tractor running. If you knock the cell out with a gun, there won’t be anything left to take home.",
+    "speaker": "Ward",
+    "text": "Tell him to leave both jaws loose. We’ll close them with the tractor running. If you knock the cell out with a gun, there won’t be anything left to take home.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nOnce we have it, fly straight to the colony. Senet wants to take it off your hands in person. We can still get supplies on the flight deck before we go.",
+    "line": "Once we have it, fly straight to the colony. Senet wants to take it off your hands in person. We can still get supplies on the flight deck before we go.",
+    "speaker": "Kade",
+    "text": "Once we have it, fly straight to the colony. Senet wants to take it off your hands in person. We can still get supplies on the flight deck before we go.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ward\nYou used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
     "line": "You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.",
     "speaker": "Ward",

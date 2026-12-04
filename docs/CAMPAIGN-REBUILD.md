@@ -485,6 +485,8 @@ A local Chrome run flew all seven legs using the Waylark, tested the deferred in
 
 ## Chapter Twelve · the power cell and the star map
 
+The Chapter 12 flight begins with downtime aboard Night Ferry. Ward's old signed repair order reconnects his first encounter with Rook to the present. Kade delivers the recovery terms in the mess. A declined offer allows a visit to the equipment dealer, and the accepted briefing explains the scientists' power test, tractor cradle and return to Juniper Beacon. Both responses and reloads are exercised through the browser station interface. The film reference is the late carrier sequence in [Sinatar's second session](https://archive.org/details/sinatar_Freelancer_2003). The airborne material is still under reconstruction.
+
 | Playthrough footage | Playable sequence |
 | --- | --- |
 | [Aboard the carrier](https://www.youtube.com/watch?v=zpTCBJeaI4Q&t=21990s) | Ivers reports what happened to the colonists. Ward and Rook remember their first meeting. Kade proposes taking the smaller ships. The pilot can refit before accepting. |

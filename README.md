@@ -924,6 +924,8 @@ Back in Meridian, the mine passage opens onto three cruisers and the dreadnought
 
 ### The Choir power cell · Chapter Twelve
 
+Ward kept the work order from Rook’s first repair at the Hearth. Join him in Night Ferry’s watch mess before Kade briefs the recovery flight. You can visit the equipment dealer and return to your conversation, then hear what Senet measured on the lab bench before the carrier moves. [Meet Ward in the watch mess](https://infinite8looper.github.io/rook-meridian/previews/night-ferry-mess.webp)
+
 Night Ferry carries Rook, Kade and Ward into a plasma cloud. The carrier has to leave before the aperture collapses. Destroy the three shield generators, climb above the open vent and fly down into the lair. Use **B** to tractor the cell from its collar. Climb back out through the vent and reach the folding passage before the countdown expires.
 
 | Approach to the Choir lair | Inside the northern vent |

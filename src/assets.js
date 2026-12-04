@@ -37,6 +37,7 @@ globalThis.SIRIUS_ART={
   "art/prison-rescue.webp": "assets/art/prison-rescue.webp",
   "art/night-ferry-introduction.webp": "assets/art/night-ferry-introduction.webp",
   "art/night-ferry-letter.webp": "assets/art/night-ferry-letter.webp",
+  "art/night-ferry-mess.webp": "assets/art/night-ferry-mess.webp",
   "art/prison-shutter.webp": "assets/art/prison-shutter.webp",
   "art/prison-ward.webp": "assets/art/prison-ward.webp",
   "art/night-ferry-deck.webp": "assets/art/night-ferry-deck.webp",

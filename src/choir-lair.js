@@ -2,6 +2,22 @@
 const lairTalk={
  seal:['President Ivers','I have a message for each of the other colonies. Three offices have answered in exactly the same words. Even the mistake in the second sentence is the same.'],
  glass:['Kade','A year ago I could have told you which desk each of those letters went across. I wish I had something more useful to tell you now.'],
+ messSlip:['Ward','See the thumbprint on this work order? First time I saw it you were standing at the Hearth repair counter. The clerk wanted a deposit and you were counting the coins twice.'],
+ messDebt:['Rook','He let me fly. I always wondered what changed his mind.'],
+ messSignature:['Ward','Turn it over. That’s my signature. I figured if you skipped town I’d at least get your wrench set.'],
+ messSide:['Rook','I used to think the uniform made you a safe man to owe money. These days I look at the person wearing it first.'],
+ messMugs:['Ward','You can keep the wrenches. I’d settle for having coffee with somebody who remembers me in that uniform.'],
+ messChair:['Kade','That chair’s mine. Ellis, give me a minute with him before you sell him anything else.'],
+ messJob:['Rook','Pull up another chair. Every time you ask me to stand up we end up a long way from my coffee.'],
+ messTerms:['Kade','One recovery flight for Senet and Quill. Go into the cloud with us, take a live cell with your tractor and bring it to Juniper Beacon. We know there’s something there big enough to power it. We don’t know who’s inside.'],
+ messRefit:['Ward','I hung your cup on the hook by the galley door. Nobody signs for a ship while the repair clerk still has the keys. How did you get on?'],
+ messReturn:['Rook','The clerk got paid this time. Tell me again where you want me to put that cradle.'],
+ messList:['Rook','I have one condition. If a man in a white coat asks me to lie down for a minute, one of you stays by the door.'],
+ messReceipt:['Ward','I’ll put that on the back of the order. There’s room under my name.'],
+ messBench:['Kade','Mara left a message on the bench circuit. Listen to what happens when they try to wake the Folio.'],
+ messSize:['Rook','She burned through a whole lab supply? What do I tell the man downstairs when he asks how big a clamp we need?'],
+ messCradle:['Ward','Tell him to leave both jaws loose. We’ll close them with the tractor running. If you knock the cell out with a gun, there won’t be anything left to take home.'],
+ messRoute:['Kade','Once we have it, fly straight to the colony. Senet wants to take it off your hands in person. We can still get supplies on the flight deck before we go.'],
  bunk:['Ward','You used to ask me how much farther we could get on the money in your pocket, Elias. I miss having a question I could answer with arithmetic.'],
  pay:['Rook','I was wondering how far we could get with a borrowed carrier and a president who writes her own mail. I liked your old sums better.'],
  need:['Mara Senet','The brass leaves inside the Folio fit together. We can make it draw current off the bench for half a second. Then it reaches back and turns the whole bench off.'],
@@ -61,7 +77,7 @@ const lairTalk={
 const collapseWarnings=Array.from({length:9},(_,i)=>['Ship computer',(i+1===1?'One minute':(['','Two','Three','Four','Five','Six','Seven','Eight','Nine'][i]+' minutes'))+' to aperture collapse.']);
 collapseWarnings.forEach((line,i)=>lairTalk['minute'+(i+1)]=line);
 const lairRooms={
- offer:{title:'The borrowed carrier',place:'Night Ferry · command deck',art:'night-ferry-letter',button:'Join the recovery flight'},
+ offer:{title:'The old work order',place:'Night Ferry · watch mess',art:'night-ferry-mess',button:'Join Ward in the mess'},
  pad:{title:'The dry strip',place:'Juniper Beacon · valley runway',art:'juniper-runway',button:'Oversee the unloading'},
  lab:{title:'The next day',place:'Juniper Beacon · artifact laboratory',art:'folio-bench',button:'Join Senet at the reader'}
 };
@@ -72,11 +88,19 @@ function lairRoom(){
 }
 function lairCarrierSystem(){return p.campaignPorts?.find(q=>q.name===ferryName)?.system||'New York'}
 function lairLines(room){
- if(room==='offer')return ['seal','glass','bunk','pay','need','source','offer','signed','aboard'];
+ if(room==='offer'){
+  const reunion=p.lairDeferred?['messRefit','messReturn']:['seal','glass','messSlip','messDebt','messSignature','bunk','pay','messSide','messMugs','messChair','messJob'];
+  return [...reunion,'messTerms','offer','signed','messList','messReceipt','messBench','need','messSize','source','messCradle','messRoute','aboard'];
+ }
  if(room==='pad')return [...(p.mission.lairRecalled||[]),'place','shore','unload','shift','hand'];
  return ['record','who','care','gone','trace','choose',...(p.lairReading==='tape'?['tape','answer']:['print','corner']),'sound','lit','net','gates','supply','risk','lock','there'];
 }
-function lairLine(room){return p.mission?.lairLine||p.lairBookmark||lairLines(room)[0]}
+function lairLine(room){
+ const key=p.mission?.lairLine||p.lairBookmark;
+ // Older offers played the scientists' messages before the player signed.
+ if(!p.mission&&room==='offer'&&['need','source'].includes(key))return 'messTerms';
+ return key||lairLines(room)[0];
+}
 function showLairRoom(){
  const room=lairRoom();if(!room)return;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
@@ -84,7 +108,9 @@ function showLairRoom(){
  if(key==='offer')actions=act('Rig the tractor cradle','sign',true)+act('Visit the dealer first','later');
  if(key==='choose')actions=act('Read the field print','print',true)+act('Play the ward tape','tape');
  if(key==='sound')actions=act('Sound the glyphs','sound',true);
- const scene=room==='lab'&&keys.indexOf(key)>keys.indexOf('sound')?{...lairRooms.lab,art:'folio-network'}:lairRooms[room];
+ let scene=lairRooms[room];
+ if(room==='offer'&&['seal','glass'].includes(key))scene={...scene,place:'Night Ferry · signals office',art:'night-ferry-letter'};
+ if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
  showPortDialogue('lair',scene,lairTalk[key],actions);
 }
 function lairAction(action){
@@ -92,7 +118,7 @@ function lairAction(action){
  const m=p.mission,key=lairLine(room);
  if(key==='offer'){
   if(action==='sign')startMission('story',11,{signed:true});
-  if(action==='later'){p.lairBookmark=key;AudioDeck.stopVoice();stationPage('concourse');save()}return;
+  if(action==='later'){p.lairDeferred=true;p.lairBookmark='messRefit';AudioDeck.stopVoice();stationPage('outfit');save()}return;
  }
  if(key==='choose'){if(!['tape','print'].includes(action))return;p.lairReading=action}
  else if(key==='sound'){if(action!=='sound')return}
@@ -102,7 +128,7 @@ function lairAction(action){
  delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
-  m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
+  delete p.lairDeferred;m.step++;m.system=p.system='Omicron Beta';p.port=ferryName;stationFerry(p.system);
   if(!p.visited.includes(p.system))p.visited.push(p.system);
   routeEnd=null;spawnLocal();log('Night Ferry · engines secured in the plasma cloud.');
  }else{

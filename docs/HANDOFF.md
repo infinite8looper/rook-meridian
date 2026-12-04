@@ -4,6 +4,10 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Night Ferry watch mess
+
+The carrier hull reached the expansion branch at `a8c9dfd` after 715 tests and a static build. Chapter 12 now opens with Ivers and Kade in the signals office, then Ward and Rook over coffee, the old signed repair order, Kade's offer, the scientists' explanation after acceptance, and a flight-deck supply stop. The equipment dealer opens on deferral. Ward has a separate welcome when Rook comes back. Chrome's WebGL and Canvas runs both restored the unsigned conversation and signed briefing, visited the dealer in both systems and launched through the carrier berth into the plasma pocket. Original pre-sign `need` and `source` bookmarks still lead to a decision. Sixteen new cast recordings bring the bank to 2,293. A real bar visit and dialogue advances produced the `night-ferry-mess` frame from bundle `85322758b0a75267`.
+
 ## December 4 · Carrier hull and the next recovery flight
 
 The complete Meridian return and presidential debrief are backed up on the expansion branch at `e30fc42`. Its frozen source passed all 714 tests and built for Pages. The next carrier hull has separate engine rooms flanking the working aft hangar, an offset navigation bridge, illuminated passenger decks, radiator louvers and two physical turret bearings. A fresh WebGL playthrough landed three cruiser hits, flew the revised approach and docked after restoring the entrance, battle and reveal saves. The gallery photographed the new hull from build `d37729689202b5eb`. The physical-fit regression checks both seats and five fighter-clearance rays through the approach.
