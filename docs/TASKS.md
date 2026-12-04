@@ -1,5 +1,7 @@
 # Work tracker
 
+For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
+
 ## The plasma lair and Juniper Beacon
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
