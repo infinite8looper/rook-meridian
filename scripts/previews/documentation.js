@@ -25,6 +25,27 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
+  if(scene.leg==='rescueShortcut'||scene.leg==='rescueFence'){
+   p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';p.mission.foldCrossed=scene.leg==='rescueFence';
+   const leaving=scene.leg==='rescueShortcut';if(leaving)p.port='Buffalo Base';
+   spawnLocal();AudioDeck.setVoice(false);
+   if(leaving){stationPage('concourse');launch();finishApproach()}
+   else{enterFlight();flight.pos=rescueMouth('shortOut').pos.slice()}
+   for(let i=0;i<1300;i++){
+    updateFlight(.05);const s=expeditionState();
+    if(leaving?s.vigilFold.clearedQuay&&s.age>=6:s.phase==='dish')break;
+   }
+   if(leaving){
+    const lead=expeditionShip('striderFighter'),wing=expeditionShip('selvedge0');
+    if(!lead||!wing||!expeditionState().vigilFold.splitAt)throw Error('Missing the departing Selvedge flight');
+    const middle=V.mix(lead.pos,wing.pos,.15),axes=V.basis(lead.yaw,lead.pitch);
+    flight.pos=mountToWorld([15,8,-37],middle,axes,1);pointShip(V.unit(V.sub(middle,flight.pos)));focusId=lead.id;
+   }else{
+    const receiver=expeditionShip('dish');if(!receiver?.arrayInstallation||!expeditionShip('battery1'))throw Error('Missing gas collector installation');
+    look(receiver,[112,68,-174]);
+   }
+   flight.speed=0;flight.throttle=0;flight.vel=[0,0,0];flight.view='cockpit';return frame;
+  }
   if(scene.leg==='rescueAmbush'){
    p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';
    spawnLocal();enterFlight();flight.pos=slateSurveyPoint(15325,50,83760);flight.throttle=0;AudioDeck.setVoice(false);

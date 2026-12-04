@@ -22498,5 +22498,55 @@
     "text": "Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "a5ce60951e8d91d3b465.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2781765781,
+    "speaker": "Nami Kade",
+    "text": "See the three scoops? The one on top of the works is new. Watch it turn when I open my transmitter.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "05e2b3cc13ee6ae49acb.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 98743244,
+    "speaker": "Nami Kade",
+    "text": "Six more contacts. They\u2019ve dropped their cloaks. Those fighters have our markings, Ellis.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4ceebce119d846866443.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1290714337,
+    "speaker": "Nami Kade",
+    "text": "Did you get nine signatures when you came back?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0de8baa23d77e72b376f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 233355938,
+    "speaker": "Ellis Ward",
+    "text": "I was on the pay run the last time that gate opened. They made me sign a receipt for each of the nine men who went through.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "efaf5b4668bed924887a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4021246790,
+    "speaker": "Ellis Ward",
+    "text": "I brought back an empty launch. The clerk said to leave the bottom half of the form blank.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   }
 }

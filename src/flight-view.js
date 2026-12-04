@@ -165,6 +165,7 @@ function drawContact(e,r,camera,t){
   const tip=mountToWorld([0,22,0],e.pos,rot,1),pulse=.5+.5*Math.sin(t*5+e.archFeed*1.8);
   r.glow(tip,'#a6caff',4+2.2*pulse);break;
  }if(e.archFeed!==undefined){r.mesh('arch-feed',Landmarks.yardBattery,e.pos,e.scale,rot);r.mesh('arch-field-emitter',Landmarks.archCoil,V.add(e.pos,[0,6,0]),1,rot);r.glow(V.add(e.pos,[0,17,0]),'#91c7ff',4);break}
+ if(e.arrayInstallation){visitArrayHardware(e,r,t);break}
  if(e.rescueDish){r.mesh('wake-tracker',Landmarks.trackingDish,e.pos,e.scale,V.basis(e.yaw+t*.06,.46));break}
  if(e.kesselHull){
   drawShip(39,e.pos,e.scale,rot,null,0,r);

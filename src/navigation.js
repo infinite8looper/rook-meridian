@@ -494,7 +494,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.supplyArm){
+  if(e.arrayInstallation){
+   skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
+  }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
    skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));

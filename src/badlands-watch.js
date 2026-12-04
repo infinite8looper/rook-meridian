@@ -31,8 +31,18 @@ function addBadlandsMine({key,pos,vel,life,arm}){
  return add('mine','Picket proximity mine',pos.slice(),{owner:'npc',badlandsMine:key,vel:vel.slice(),scale:1.8,r:4,life,
   mineSpec:Hardware.mine[0],armedAt:simTime+arm});
 }
-function saveBadlandsStores(s){
- s.vigilAmbush.mines=world.filter(e=>e.badlandsMine&&!e.dead).map(e=>({key:e.badlandsMine,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,arm:Math.max(0,e.armedAt-simTime)}));
+function releaseBadlandsMine(e,r){
+ if(e.expeditionFoe&&e.mineStock){
+   const behind=V.sub(flight.pos,e.pos),range=V.len(behind),axis=V.basis(e.yaw,e.pitch,e.roll)[2];
+   if(r.clock>=(e.nextMine??8)&&range>52&&range<155&&V.dot(axis,behind)<-.72*range){
+    const spec=Hardware.mine[0];e.mineStock--;e.nextMine=r.clock+12;
+    const pos=V.sub(e.pos,V.mul(axis,18)),vel=V.add(V.mul(e.vel,.3),V.mul(axis,-45));
+    addBadlandsMine({key:e.expeditionRole+'/'+e.mineStock,pos,vel,life:spec.lifetime,arm:spec.arming});soundAt('mine',pos);
+   }
+  }
+}
+function saveBadlandsStores(r){
+ r.mines=world.filter(e=>e.badlandsMine&&!e.dead).map(e=>({key:e.badlandsMine,pos:e.pos.slice(),vel:e.vel.slice(),life:e.life,arm:Math.max(0,e.armedAt-simTime)}));
 }
 function badlandsOrders(s){
  const r=s.vigilAmbush;
@@ -51,14 +61,7 @@ function moveBadlandsPilot(e,s,dt){
  }
  if(s.phase==='ambush'){
   const hole=rescueMouth('entry'),d=dist(e.pos,hole.pos);
-  if(e.expeditionFoe&&e.mineStock){
-   const behind=V.sub(flight.pos,e.pos),range=V.len(behind),axis=V.basis(e.yaw,e.pitch,e.roll)[2];
-   if(s.vigilAmbush.clock>=(e.nextMine??8)&&range>52&&range<155&&V.dot(axis,behind)<-.72*range){
-    const spec=Hardware.mine[0];e.mineStock--;e.nextMine=s.vigilAmbush.clock+12;
-    const pos=V.sub(e.pos,V.mul(axis,18)),vel=V.add(V.mul(e.vel,.3),V.mul(axis,-45));
-    addBadlandsMine({key:e.expeditionRole+'/'+e.mineStock,pos,vel,life:spec.lifetime,arm:spec.arming});soundAt('mine',pos);
-   }
-  }
+  releaseBadlandsMine(e,s.vigilAmbush);
   if(d>1000){
    const to=V.unit(V.sub(e.pos,hole.pos));steerPatrol(e,V.add(hole.pos,V.mul(to,650)),e.expeditionFoe?305:330,dt);return true;
   }
@@ -122,7 +125,7 @@ function visitBadlandsQuay(port,r,basis,t=worldClock){
  r.mesh('badlands-crane',Landmarks.badlandsHoist,mountToWorld([52,64,-185],port.pos,basis,1),1,slew,17);
 }
 
-const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48};
+const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48,needle:5.44,quiet:7.44,scramble:6.08,unmask:4.32,blind:8.96,crossingBook:7.28,crossingNames:1.92,crossingBlank:5.92};
 function badlandsFoldOrders(s){
  if(s.phase==='start')return ['Join Strider’s flight outside the repair berth.','Four watch fighters are leaving with the captain.'];
  if(s.phase==='open')return ['Enter the inner Badlands fold.','The far end is five kilometres below this one.'];
@@ -159,9 +162,138 @@ function moveBadlandsFold(e,s,dt){
  }
  if(e===captain){
   const relay=slateSurveyPoint(-16419,0,75074),approach=V.unit(V.sub(laneRoutePort('Buffalo Base').pos,relay));
-  steerPatrol(e,V.add(relay,V.mul(approach,900)),Math.min(680,105+36*(r.clock-r.splitAt)),dt);
+  const speed=Math.min(680,105+36*(r.clock-r.splitAt));
+  if(!r.clearedQuay){
+   // The direct turn from the assembly point to the relay cuts through the mining rock.
+   // Drop the whole formation beneath the crane before laying in the westbound course.
+   if(steerPatrol(e,slateSurveyPoint(25750,-490,74340),speed,dt)){r.clearedQuay=true;save()}
+  }else steerPatrol(e,V.add(relay,V.mul(approach,900)),speed,dt);
  }else{
   const slot=badlandsSlots[e.watchSlot+1];followWingSlot(e,dt,[slot[0],0,-slot[2]],captain);
  }
  return true;
+}
+
+const arrayPhases=['start','reception','dish','challenge','scramble','confirmation'];
+function arrayEngagement(phase){return arrayPhases.includes(phase)}
+function arrayFix(){return slateSurveyPoint(62220,-4000,30000)}
+function arrayObjective(s){
+ if(s.phase==='start'||s.phase==='reception')return expeditionShip('kade');
+ return expeditionShip('dish')||expeditionShips().find(e=>e.arrayAce&&isHostile(e))||expeditionShip('ward');
+}
+function arrayOrders(s){
+ if(s.phase==='start'||s.phase==='reception')return ['Await Kade’s bearing.','Regroup outside the lower Badlands fold.'];
+ if(s.phase==='dish')return ['Fly to the gas collector.','The naval receiver shares its power plant.'];
+ if(s.phase==='challenge')return ['Identify the listening station.','Monitor Kade’s frequency.'];
+ if(s.phase==='confirmation')return ['Regroup with Kade and Ward.','Listen for confirmation from Ward.'];
+ const count=expeditionShips().filter(e=>e.arrayAce).length;
+ return [expeditionShip('dish')?'Destroy the wake-tracking receiver.':'Clear the remaining interceptors.',count+' of 6 interceptors remain'];
+}
+function arrayFormationShip(role,name,formation,slot,hull,gear,extra={}){
+ const e=rescueActor(role,name,U.ships[gear.hullIndex].model,formation.position(slot),hull,!!extra.arrayAce,
+  {...gear,yaw:formation.yaw,pitch:formation.pitch,...extra});
+ return e;
+}
+function buildBadlandsArray(s){
+ const r=s.vigilArray;if(!r.deployed)return;
+ if(!expeditionShip('strider'))for(const mine of r.mines||[])if(!world.some(e=>e.badlandsMine===mine.key&&!e.dead))addBadlandsMine(mine);
+ const fleet=surveyFormation([60040,-400,19577],[.8,0,-.6,0]);
+ const screen=selvedgeLoadout(false),heavy=selvedgeLoadout(true);
+ const cruiserSlots=[[-100,0,0],[100,0,0]];
+ for(const [i,role] of ['strider','tender'].entries()){
+  const already=!!expeditionShip(role)||!!s.ships[role];
+  const ship=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position(cruiserSlots[i]));
+  if(ship&&!already){ship.yaw=fleet.yaw;ship.pitch=fleet.pitch}
+ }
+ for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries())
+  arrayFormationShip('cruiserEscort'+i,'Greyfin escort '+(i+1),fleet,slot,285,screen,{arrayEscort:true,escortSlot:i,cloak:r.watchArrived?0:1});
+ if(r.watchArrived){
+  const wing=surveyFormation([60575,-300,18978],[.7,0,-.7,0]);
+  for(const [i,name] of selvedgeNames.entries())arrayFormationShip('selvedge'+i,name,wing,badlandsSlots[i],450,heavy,{arrayEscort:true,watchSlot:i});
+ }
+ rescueActor('dish','Wake-tracking gas collector',0,arrayFix(),780,true,{structure:true,rescueDish:true,arrayInstallation:true,r:62,scale:44,shield:180});
+ for(const [i,d] of [100,-100].entries())rescueActor('battery'+i,'Collector gun platform '+(i+1),0,slateSurveyPoint(62220+d,-4000,30000+d),350,true,
+  {structure:true,yardBattery:true,arrayInstallation:true,blockadeFoe:true,r:22,scale:11,gunIndex:reliefGunIndex(true)});
+ if(!r.sighted)return;
+ const sentries=surveyFormation([63220,-3500,29000],[1,0,0,0]),gun=U.guns.findIndex(g=>g.name==='Ghost Current');
+ const guns={...screen,gunIndex:gun,gunLoadout:[gun,gun,gun],launcherIndex:null,missileStock:0,torpedoStock:0};
+ for(const [i,slot] of [...badlandsSlots,[-135,0,40]].entries())
+  arrayFormationShip('screen'+i,'Receiver intercept '+(i+1),sentries,slot,275,guns,{arrayAce:true,passSlot:i,cloak:r.weapons?0:1});
+}
+function updateBadlandsArray(s,dt){
+ if(mode!=='flight'||transit)return;
+ const r=s.vigilArray;r.clock+=dt;
+ if(!r.deployed&&r.clock>=8){
+  r.deployed=r.clock;queueFlightOrders(r,'lowLight');rescuePhase('reception');
+ }
+ if(r.deployed&&!r.watchArrived&&r.clock-r.deployed>=2){
+  r.watchArrived=r.clock;buildBadlandsArray(s);save();
+ }
+ if(r.watchArrived){
+  for(const e of expeditionShips())if(e.arrayEscort&&e.escortSlot!=null)e.cloak=clamp(1-(r.clock-r.watchArrived)/1.2,0,1);
+ }
+ if(s.phase==='reception'&&r.heard.includes('lowLight'))rescuePhase('dish');
+ if(s.phase==='dish'&&dist(flight.pos,arrayFix())<=6500){
+  r.sighted=true;queueFlightOrders(r,'needle','quiet','scramble');rescuePhase('challenge');
+ }
+ if(s.phase==='challenge'&&r.heard.includes('scramble')){
+  r.weapons=r.clock;
+  rescuePhase('scramble');
+ }
+ if(r.weapons){
+  for(const e of expeditionShips())if(e.arrayAce)e.cloak=clamp(1-(r.clock-r.weapons)/1.2,0,1);
+  if(r.clock-r.weapons>=2)queueFlightOrders(r,'unmask');
+ }
+ if(s.phase==='scramble'&&!expeditionShip('dish')&&!expeditionShips().some(e=>e.arrayAce)){
+  r.cleared=r.clock;rescuePhase('confirmation');
+ }
+ if(s.phase==='confirmation'&&r.clock-r.cleared>=2)queueFlightOrders(r,'blind');
+ playFlightOrders(r,rescueTalk,foldCallSeconds);
+ if(s.phase==='confirmation'&&r.heard.includes('blind')){
+  for(const role of ['kade','ward']){const e=expeditionShip(role);if(e)e.health=Math.min(e.maxHealth,e.health+e.maxHealth*.7)}
+  r.departed=r.clock;rescuePhase('muster');
+ }
+}
+function moveBadlandsArray(e,s,dt){
+ const r=s.vigilArray,leg=arrayEngagement(s.phase),role=e.expeditionRole;
+ if(e.arrayInstallation){
+  if(e.yardBattery&&r.sighted){const victim=rescueVictim(e)||flight;if(dist(e.pos,victim.pos)<1150)updateDefenseBattery(e,victim,dt)}
+  return true;
+ }
+ if(e.arrayEscort||e.rescueCapital){
+  if(leg||s.phase==='muster'){e.vel=[0,0,0];return true}
+  if(e.arrayEscort){
+   const captain=expeditionShip(e.watchSlot!=null?'tender':'strider')||expeditionShip('strider');
+   if(captain)followWingSlot(e,dt,[-60+45*(e.watchSlot??e.escortSlot),50,-195-30*(e.watchSlot??e.escortSlot)],captain);
+   return true;
+  }
+  return null;
+ }
+ if(!leg)return null;
+ if(e.arrayAce&&(!r.weapons||e.cloak>.05)||s.phase==='start'){e.vel=[0,0,0];return true}
+ if(s.phase==='scramble'&&(e.arrayAce||role==='kade'||role==='ward')){
+  const at=arrayFix();
+  if(dist(e.pos,at)>3000){steerPatrol(e,at,385,dt);return true}
+  if(e.arrayAce)releaseBadlandsMine(e,r);
+  if(e.arrayAce||rescueVictim(e))return false;
+ }
+ if(role==='kade'||role==='ward'){followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true}
+ return null;
+}
+
+function visitArrayHardware(e,r,t=worldClock){
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ if(e.yardBattery){r.mesh('yard-battery',Landmarks.yardBattery,e.pos,e.scale,basis,17);drawDefenseBattery(e,r,t);return}
+ r.mesh('working-gas-collector',()=>Landmarks.collectionStation(),e.pos,e.scale,basis,17);
+ const mast=mountToWorld([0,.71,0],e.pos,basis,e.scale),bearing=e.yaw+.16*t;
+ r.mesh('collector-intercept-dish',Landmarks.hollowTrackingDish,mast,e.scale*.24,V.basis(bearing,.54),17);
+ const pulse=.5+.5*Math.cos(t*2.8);
+ r.glow?.(mountToWorld([0,.46,-.34],e.pos,basis,e.scale),'#c8e9e6',1+pulse);
+}
+function arraySurface(e,against){
+ let first=null;
+ visitArrayHardware(e,{glow(){},mesh(key,build,pos,scale,basis){
+  const hit=against(build(),pos,basis,scale);if(hit&&(!first||hit.distance<first.distance))first=hit;
+ }});
+ return first;
 }

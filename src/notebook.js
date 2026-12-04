@@ -45,6 +45,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
@@ -124,6 +125,7 @@ function notebookNote(e){
  if(e.veilPart==='pump')return 'I watched the impeller turn below the pressure bottles. The workboats unload at the guild office. There is nowhere to berth out here.';
  if(e.veilPart)return e.veilPart.startsWith('flag')||e.veilPart.startsWith('cruiser')?'You can see clean through the split frames. The bow and stern have been drifting apart longer than I have been alive.':'The tank bands are still visible through the gas. I kept the bearing with the chart so I could find my way back.';
  if(e.veilFighter)return 'There were eleven fighters out here. A few still had both guns locked to their rails. The rest had been picked clean before we came.';
+ if(e.arrayInstallation)return e.yardBattery?'Two gun mounts. When one turned toward Ellis I could see the other one still following me.':'The old scoops are stained brown. Someone ran a fresh cable up past them to a listening dish on the roof.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
@@ -176,6 +178,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.arrayInstallation){
+  const actor={...e,pos:[0,0,0],scale:1.65,yaw:0,pitch:0,roll:0};
+  return {mesh:e.yardBattery?Landmarks.yardBattery():Landmarks.collectionStation(),size:1.65,position:actor.pos,fieldOnly:true,extra:()=>visitArrayHardware(actor,r,gameClock)};
+ }
  if(e.veilPart){
   const mesh=veilSolidMesh(e.veilPart),tree=contactTree(mesh),size=4.4/Math.max(...V.sub(tree.hi,tree.lo)),position=V.mul(V.mix(tree.lo,tree.hi,.5),-size);
   return {mesh,size,position,fieldOnly:true,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};

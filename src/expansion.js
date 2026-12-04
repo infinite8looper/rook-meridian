@@ -150,3 +150,7 @@ Universe.goods.push({name:wardSpool.name,base:wardSpool.base,supply:[],demand:['
 Universe.guns.push({name:'Rell’s Rebuttal',registry:'Rell’s Rebuttal',yards:[],missionLoot:true,kind:'laser',turret:true,tier:3,price:1830,turnRate:Math.PI/2,
  damage:37.4,shieldDamage:18.7,energy:7.78,rate:1/.12,range:700,projectileSpeed:700,color:'#ef7350',expansion:true,
  description:'A Concord patrol laser in a low revolving cupola. Its maker left a second set of index marks beneath the bearing cover. Milo used those marks to set tracking by hand on the night lighter.'});
+
+Universe.guns.push({name:'Ghost Current',registry:'Ghost Current',yards:[],missionLoot:true,kind:'nomad',tier:7,price:0,
+ damage:61,shieldDamage:30.5,energy:0,rate:1/.33,range:600.3*1.166,projectileSpeed:600.3,color:'#a8a1ff',expansion:true,
+ description:'The Directorate hid three of these pulse guns under the fairings of ordinary Concord light fighters. Their shots register on the shield monitor before the reactor instruments show any draw.'});

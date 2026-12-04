@@ -20,6 +20,8 @@ export const documentationScenes={
  'spire-border-offer':{kind:'spireBar'}, 'spire-border-reoffer':{kind:'spireBar',returning:true},
  'ferry-berth':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'berth',offset:[-100,-70,185]}),
  'vigil-departure':expedition(10,'rescueDeparture','Nami Kade'),
+ 'selvedge-departure':expedition(10,'rescueShortcut','Captain Strider'),
+ 'badlands-listening-station':expedition(10,'rescueFence','Wake-tracking gas collector'),
  'badlands-picket':expedition(10,'rescueAmbush','Border picket 1'),
  'badlands-repair-quay':flight({system:'New York',subject:'Buffalo Base',repairQuay:true}),
  'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),

@@ -4,6 +4,10 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.arrayInstallation&&e.shield<=0){
+  const entry=raySphere(from,axis,e.pos,e.r+4);if(entry===null||entry>limit)return null;
+  return arraySurface(e,(mesh,pos,basis,scale)=>orientedMeshContact(mesh,pos,basis,scale,from,axis,limit));
+ }
  if(e.cedarGenerator&&e.shield<=0)return orientedMeshContact(Landmarks.cedarGenerator(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,from,axis,limit);
  if(e.supplyArm){
   const entry=raySphere(from,axis,e.pos,3.3*e.scale);if(entry===null||entry>limit)return null;

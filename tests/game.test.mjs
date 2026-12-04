@@ -50,7 +50,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),212);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),213);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -8132,4 +8132,56 @@ test('both surveying modes keep the two Badlands mouths distinct and cross them 
   assert.equal(run("mouths.length===2&&relativeHeight===-5000&&Math.abs(Math.abs(opening)-50*Math.PI/180)<1e-5&&dist(inner.pos,outer.pos)>50000"),true);
   assert.equal(run("cross('shortIn','shortOut')&&cross('shortOut','shortIn')"),true);
  }
+});
+test('the Badlands receiver scrambles six masked light fighters and needs both objectives in either order',()=>{
+ for(const receiverFirst of [true,false]){
+  const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+  p=newPilot('classic');Object.assign(p,{system:'New York',port:null,chapter:10,vigilSurvey:1,hearthSurvey:1});
+  p.mission={source:'story',index:10,step:5,system:p.system,ferryOrigin:'Texas',foldCrossed:true,rescueRevision:1};spawnLocal();enterFlight();
+  let s=expeditionState(),r=s.vigilArray;flight.pos=rescueMouth('shortOut').pos.slice();
+  function tick(n){for(let i=0;i<n;i++){updateRadio(.1);updateRescueFlight(.1)}}
+  function resume(){save();startPilot('classic');s=expeditionState();r=s.vigilArray}
+  function drop(e){hurt(e,100000,100000,'laser')}
+  tick(79);`);
+  assert.equal(run("s.phase==='start'&&!expeditionShip('dish')&&dist(expeditionShip('ward').pos,slateSurveyPoint(67801,-4726,36364))<.01"),true);
+  run("tick(3);let dish=expeditionShip('dish');drop(dish);");
+  assert.equal(run("s.phase==='reception'&&dish.health===780&&!isHostile(dish)&&!!expeditionShip('strider')&&!expeditionShip('selvedge0')"),true);
+  run("tick(30);resume();tick(230);flight.pos=V.add(arrayFix(),[6501,0,0]);tick(2);");
+  assert.equal(run("s.phase==='dish'&&expeditionShips().filter(e=>e.arrayEscort).length===7&&dist(expeditionShip('battery1').pos,slateSurveyPoint(62120,-4000,29900))<.01"),true);
+  run("flight.pos=V.add(arrayFix(),[6499,0,0]);tick(2);");
+  assert.equal(run("s.phase==='challenge'&&isHostile(expeditionShip('dish'))&&expeditionShips().filter(e=>e.arrayAce&&e.cloak===1&&!isHostile(e)).length===6"),true);
+  run("resume();tick(490);let ace=expeditionShip('screen0');");
+  assert.equal(run("s.phase==='scramble'&&ace.cloak===0&&npcWeaponMounts(ace).every(m=>U.guns[m.index].name==='Ghost Current')&&r.heard.includes('unmask')"),true);
+  run(receiverFirst?"drop(expeditionShip('dish'))":"for(const q of expeditionShips().filter(e=>e.arrayAce))drop(q)");
+  run("tick(30);resume();");
+  assert.equal(run("s.phase==='scramble'&&!!expeditionShip('dish')!==!!expeditionShip('screen0')"),true);
+  run("for(const q of expeditionShips().filter(e=>e.arrayAce||e.rescueDish))drop(q);tick(18)");
+  assert.equal(run("s.phase==='confirmation'&&!r.calls.includes('blind')&&!!expeditionShip('battery0')&&!!expeditionShip('battery1')"),true);
+  run("tick(450);resume();tick(420)");
+  assert.equal(run("s.phase==='muster'&&r.heard.includes('blind')&&r.heard.includes('crossingBlank')&&rescueObjective().name==='CNS Greyfin'&&!expeditionShip('dish')&&!expeditionShip('screen0')"),true);
+ }
+});
+test('Strider takes all four escorts below the repair rock before turning toward Cresset Relay',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,vigilSurvey:1,hearthSurvey:1});
+ p.mission={source:'story',index:10,step:4,system:p.system,ferryOrigin:'Texas',rescueRevision:1};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.vigilFold,port=laneRoutePort('Buffalo Base'),lead=expeditionShip('striderFighter'),shortest=Infinity;
+ const watch=expeditionShips().filter(e=>e.watchSlot!=null||e===lead);
+ for(let i=0;i<1150;i++){
+  updateRadio(.05);updateRescueFlight(.05);for(const e of watch)moveBadlandsFold(e,s,.05);
+  if(r.splitAt!=null)for(const e of watch)shortest=Math.min(shortest,dist(e.pos,port.pos));
+ }`);
+ assert.equal(run("r.clearedQuay&&shortest>port.r+20&&dist(lead.pos,port.pos)>10000&&watch.every(e=>dist(e.pos,lead.pos)<150)"),true);
+});
+test('the receiver notebook, weapon ray and pilot sweep use the operating gas collector and its moving dish',()=>{
+ const run=game(true);run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,vigilSurvey:1});
+ p.mission={source:'story',index:10,step:5,system:p.system,foldCrossed:true,rescueRevision:1};
+ spawnLocal();enterFlight();let s=expeditionState();s.vigilArray.deployed=8;buildBadlandsArray(s);
+ const receiver=expeditionShip('dish'),platform=expeditionShip('battery0'),models=[];
+ const spy={glow(){},mesh(key,make,pos,scale,basis){models.push({key,make,pos,scale,basis})}};visitArrayHardware(receiver,spy,0);visitArrayHardware(receiver,spy,12);
+ observeContact(receiver,'Scanner');const entry=Object.values(p.notebook).find(e=>e.arrayInstallation);notebookModel(entry,spy).extra();
+ receiver.shield=0;const nose=V.add(receiver.pos,[0,0,-80]),hit=weaponRayContact(nose,[0,0,1],receiver,130);
+ const gap=weaponRayContact(V.add(receiver.pos,[0,54,-80]),[0,0,1],receiver,130);
+ const gunMeshes=[];arraySurface(platform,(m,pos,b,size)=>{gunMeshes.push(m);return null});
+ let swept=arraySurface(receiver,fittedPilotSweep(nose,receiver.pos).mesh);`);
+ assert.equal(run("!!entry&&models.filter(m=>m.key==='working-gas-collector').length===3&&dist(models[1].basis[2],models[3].basis[2])>.5&&!!hit&&!gap&&!!swept&&gunMeshes.length===5"),true);
 });
