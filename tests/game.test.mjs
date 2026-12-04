@@ -9606,3 +9606,32 @@ test('freight jaws release in place before a moored ship backs out and turns awa
  });`);
  assert.ok(run('trials.every(([gap,latch,other,count,jaws,inward,withdraw,turn,out,speed])=>gap<.0001&&latch===1&&other===0&&count===8&&jaws&&inward&&withdraw&&turn&&out<.0001&&Math.abs(speed-35)<.0001)'),run('JSON.stringify(trials)'));
 });
+
+test('both Saffron freight doglegs carry an equipped six-gun courier to the correct fold after taking on cargo',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
+ const crosses=walkerPacketRoutes.map((route,k)=>{
+  const hub=laneRoutePort('Freistadt Base'),fold=laneRoutePort(route.fold),leg=route.segments[0],pos=V.mix(leg[0],leg[1],.12);
+  const e=walkerPacket(route,k,pos,0,false);flight.pos=V.add(pos,[65,8,30]);scanShip(e);
+  const load=Object.entries(e.cargo)[0],fit=e.scanReport.weapons.map(g=>U.guns[g.index].registry);
+  let dock=false,turned=false,mid=0;const trace=[];
+  for(let i=0;i<16000&&!e.dead;i++){
+   if(!updateNpcPort(e,.12))flyWalkerPacket(e,.12);if(e.docked)dock=true;
+   if(!turned&&e.packetOutbound){turned=true;trace.push(Object.keys(e.cargo)[0])}
+   if(e.packetLeg===1&&e.packetOutbound)mid++;
+  }
+  return [route.id,load,fit.join(','),e.scanReport.magazines,dock,turned,mid,e.dead||false,dist(e.pos,fold.pos),trace[0],e.pos,e.packetLeg];
+ });`);
+ assert.ok(run("crosses.every(([id,load,fit,stores,dock,turn,mid,dead,range,name])=>load[1]<=45&&walkerPacketGoods.includes(load[0])&&fit==='Natterturn,Natterturn,Natterturn,RoterBlitz,RoterBlitz,RoterBlitz'&&stores.includes('20 ×')&&dock&&turn&&mid>2&&dead&&Math.abs(range-25)<.01&&CommodityMarkets.stock('Omega-7','Freistadt Base').includes(name))"),run('JSON.stringify(crosses)'));
+});
+
+test('a Saffron packet retains its filed destination, spent defensive stores and live mine across a flight save',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const route=walkerPacketRoutes[0];
+ flight.pos=V.mix(...route.segments[0],.45);updateWalkerPackets(29.9);const before=world.filter(e=>e.walkerPacket).length;updateWalkerPackets(.11);
+ let packet=world.find(e=>e.walkerPacket);const slot=packet.packetSlot;packet.yaw=packet.pitch=packet.roll=0;flight.pos=V.add(packet.pos,[0,0,-100]);
+ packet.mineDelay=0;layPatrolMine(packet,.1,'mooring');scanShip(packet);const html=scanReportBody(packet);
+ const cargo=JSON.stringify(packet.cargo),here=packet.pos.slice();saveWalkerPackets();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ packet=world.find(e=>e.packetSlot===slot);const mine=world.find(e=>e.packetMine),same=dist(here,packet.pos)<.001&&JSON.stringify(packet.cargo)===cargo;
+ const readable=html.includes('Ammunition aboard')&&html.includes('19 × Mooring mine')&&html.includes('Declared destination');
+ `);
+ assert.ok(run("before===0&&same&&readable&&packet.mineStock===19&&packet.scanReport.destination==='Freistadt Base'&&mine.ownerId===packet.id"));
+});

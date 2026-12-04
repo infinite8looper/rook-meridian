@@ -74,6 +74,17 @@ function documentationPreview(scene,pointShip){
   if(!rig.scanReport?.activity)throw Error('Missing mining work order');
   return frame;
  }
+ if(scene.walkerPacket){
+  p.port=null;p.rep['Red Hessians']=35;spawnLocal();enterFlight();
+  const path=walkerPacketRoutes.find(r=>r.id===scene.walkerPacket);
+  flight.pos=V.mix(...path.segments[0],.5);updateEnvironment(0);updateWalkerPackets(30);
+  const packet=world.find(e=>e.walkerPacket===path.id);if(!packet)throw Error('No courier on '+path.id);
+  const b=V.basis(packet.yaw,packet.pitch,packet.roll);
+  look(packet,V.sub(mountToWorld([-14,5,18],packet.pos,b,1),packet.pos));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();frame();
+  if(!packet.scanReport?.destination)throw Error('Freight scanner has no filed destination');
+  return frame;
+ }
  if(scene.shelfPacket){
   p.port=null;p.rep.Outcasts=40;spawnLocal();enterFlight();
   flight.pos=[1162,40,-6647];updateEnvironment(0);

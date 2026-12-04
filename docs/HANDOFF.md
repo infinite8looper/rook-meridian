@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Two outlaw freight routes
+
+External moorings are backed up at `095c0ba`. The western and eastern packet routes now use their four surveyed cylinders, single level-12 Estocs, six mounted guns, original defensive magazines and eight-good faction manifest. The in-game scan report displays the actual ammunition count and destination. NPCs load station exports before launching, including Glass Hollow traffic.
+
+Chrome’s WebGL pilot followed Ash Post from its inbound run through docking, reload, launch and the western fold in 176.76 simulated seconds. The Canvas pilot followed Rill Post through the eastern fold in 407.04 seconds. Both saw 45 rations delivered and 31 units of H-Fuel aboard on departure, resumed 0.96 seconds into the station approach, and restored a second save inside the fold passage. See `/private/tmp/rook-saffron-packet-{west,east}.log`. Registered screenshot `saffron-outlaw-packet` comes from the live traffic simulation. The mooring release suite is in `/private/tmp/rook-freight-moor-release-full.log`.
+
+Continue with the corporate and guild trains and armored carriers. Source release encounter files allow one or two trains, optionally with fighters. The armored formation has one armored ship and escorts. Local source copies under `/private/tmp/rook-route-*` cover faction flags, NPC ships and their fittings. Compare the projected steering and collision envelopes of a full-size train at each freight moor. The main Pages verification remains in `/private/tmp/rook-saffron-public.log`.
+
 ## December 4 · Alongside Union Silver One
 
 The commodity checkpoint is on the development branch at `2d49785`. The commodity suite passed all 783 tests. All four guild excavators now offer medium and large external moorings and their individual ore supplies. The pilot’s bow fitting is seated on the actual hull mesh. Eight powered jaws on the selected side share their geometry with the collision system. The freighter stays nose-in while the jaws open, backs away from the rail, then turns outboard. The working deck camera and both transitions use the same live scene.

@@ -141,9 +141,9 @@ function inspectPatrolStores(e,mine){
  }
  e.scanReport.magazines=rows.join(', ');
 }
-function patrolMine(spec,pos,vel,life,safe,ownerSlot,shelf=false){
- const owner=world.find(e=>(shelf?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
- const record=shelf?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
+function patrolMine(spec,pos,vel,life,safe,ownerSlot,group=false){
+ const packet=group==='packet',owner=world.find(e=>(packet?e.packetSlot:group?e.shelfSlot:e.siltSlot)===ownerSlot&&!e.dead);
+ const record=packet?{packetMine:spec.id,packetOwner:ownerSlot}:group?{shelfMine:spec.id,shelfOwner:ownerSlot}:{siltMine:spec.id,siltOwner:ownerSlot};
  return add('mine',spec.cartridge,pos,{...record,owner:'npc',ownerId:owner?.id,vel,r:1.2,scale:.65,
   life,mineSpec:spec,armedAt:simTime,safeUntil:simTime+safe});
 }
@@ -154,7 +154,7 @@ function layPatrolMine(e,dt,mine){
  const axis=V.basis(e.yaw,e.pitch,e.roll)[2],delta=V.sub(enemy.pos,e.pos),range=V.len(delta);
  if(range<52||range>155||V.dot(axis,delta)>-.72*range)return;
  const spec=Hardware.mine.find(m=>m.id===mine);
- patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.shelfSlot??e.siltSlot,!!e.shelfRole);
+ patrolMine(spec,V.sub(e.pos,V.mul(axis,18)),V.sub(V.mul(e.vel,.3),V.mul(axis,spec.speed)),spec.lifetime,spec.ownerSafe,e.packetSlot??e.shelfSlot??e.siltSlot,e.walkerPacket?'packet':!!e.shelfRole);
  e.mineStock--;e.mineDelay=12;soundAt('mine',e.pos);
 }
 function updateSiltPatrol(dt){
