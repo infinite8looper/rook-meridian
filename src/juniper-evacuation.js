@@ -109,6 +109,25 @@ function evacuationRoom(){
  if(!p.mission)return p.chapter===12&&p.port==='Toledo'&&p.system==='Omicron Minor'?'offer':null;
  const st=step();return st?.evacRoom&&p.system===st.system&&p.port===st.targetName?st.evacRoom:null;
 }
+// The presidential order reaches the houses and independent operators as
+// Rook enters the arrivals bar. The Order and uncharted societies keep their history.
+const hearthPardonStandings=[
+ [91,['Liberty Navy','Liberty Security Force']],
+ [65,['Liberty Police, Inc.','Interspace Commerce','Deep Space Engineering','Synth Foods','Universal Shipping','Ageira Technologies','Blood Dragons']],
+ [0,['Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','ALG Waste Disposal',
+     'Border World Exports','Bretonia Mining and Manufacturing','Gateway Shipping','Cryer Pharmaceuticals','Kruger Minerals','Orbital Spa and Cruise',
+     'Planetform, Inc.','Gas Miners Guild','Independent Miners Guild','Zoners']],
+ [-30,['Daumann Heavy Construction','Kishiro Technologies','Republican Shipping','Samura Industries','Bundschuh','Farmers Alliance','Gaians',
+       'Golden Chrysanthemums','Hogosha','Junkers','LWB','Bounty Hunters Guild']],
+ [-65,['Corsairs','Lane Hackers','Liberty Rogues','Mollys','Outcasts','Red Hessians','Unioners','Xenos']]
+];
+function enterHearthReunion(){
+ if(p.mission.arrivalsPardon)return;
+ p.pardonGranted=true;p.solitaryStar=true;delete p.havenWarrant;
+ setCampaignStandings(hearthPardonStandings.flatMap(([value,factions])=>factions.map(faction=>[faction,value])),'Presidential pardon on Hearth');
+ p.mission.arrivalsPardon=true;
+ log('Solitary Star awarded · presidential pardon issued on Hearth.');
+}
 function evacuationLines(room){
  if(room==='home')return ['bulletin','pardon','toast','change','window','neither','wardBar','medal','glance','coat','recovery','terms',p.orderContact?'keep':'later',p.orderContact?'replyKeep':'replyLater','envoy','introduction','free'];
  if(room==='offer')return [...(p.evacDeferred?['secondLook']:['map',p.lairReading==='tape'?'benchTape':'benchPhoto','pin','bearing','walk','counter']),
@@ -122,8 +141,11 @@ function showEvacuationRoom(){
  const keys=evacuationLines(room),key=evacuationLine(room);
  if(room==='home'){
   const news=['bulletin','pardon'].includes(key),booth=['coat','recovery','terms','keep','later','replyKeep','replyLater'].includes(key);
-  const scene={...evacuationRooms.home,...(news?{title:'Two weeks later',place:'Meridian Wire · evening bulletin',art:'scene-manhattan'}:booth?{title:'The last booth',art:['terms','keep','later'].includes(key)?'hearth-private-number':'hearth-last-booth'}:{})};
-  const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Return to the concourse':'Continue','evac:next','act primary');
+  const scene={...evacuationRooms.home};
+  if(news)Object.assign(scene,{title:'Two weeks later',place:'Hearth cityscape · Meridian Wire',art:key==='pardon'?'hearth-commendation':'scene-manhattan'});
+  else if(booth)Object.assign(scene,{title:'The last booth',art:['terms','keep','later'].includes(key)?'hearth-private-number':'hearth-last-booth'});
+  else if(['envoy','introduction','free'].includes(key))Object.assign(scene,{title:'The border delegation',art:'hearth-border-envoy'});
+  const choices=key==='terms'?button('Keep the number','evac:keep','act primary')+button('Leave it for tomorrow','evac:later','act'):button(key==='free'?'Step out onto the concourse':key==='pardon'?'Join Kade at the arrivals bar':'Continue','evac:next','act primary');
   showPortDialogue('evac',scene,sphereTalk[key],choices);return;
  }
  const labels={benchTape:'Follow the ward signal',benchPhoto:'Align the field print',walk:'Go to the stores counter',docket:'Take the clearance to the runway'};
@@ -189,10 +211,7 @@ function evacuationAction(action){
   p.orderContact=action==='keep';m.evacLine=action;showEvacuationRoom();return;
  }
  if(action!==(key==='confirm'?'secure':'next'))return;
- if(room==='home'&&key==='pardon'){
-  p.pardonGranted=true;p.solitaryStar=true;delete p.havenWarrant;
-  log('Solitary Star awarded · presidential pardon issued on Hearth.');
- }
+ if(room==='home'&&key!=='bulletin')enterHearthReunion();
  if(room==='home'&&key==='free')log(p.orderContact?'Orrel left his private number with Rook on Hearth.':'Orrel left an open invitation at the Hearth arrivals bar.');
  if(room==='offer'&&key==='walk'){p.evacBookmark='counter';AudioDeck.stopVoice();stationPage('market');return}
  if(room==='offer'&&key==='docket')setCampaignStandings([['The Order',60],['Liberty Security Force',60],['Liberty Navy',60]],'Juniper flight clearance');
@@ -201,7 +220,7 @@ function evacuationAction(action){
  if(next){if(m)m.evacLine=next;else p.evacBookmark=next;showEvacuationRoom();return}
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
- delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();
 }
 
 const evacuationFerry=[-18600,2100,-20900],evacuationGate=[-9000,670,-38500];
@@ -365,7 +384,7 @@ function evacuationCasualty(e){
   const call=[null,'outerLostKiln','outerLostLantern','outerLostAmber'][e.outerPair];
   if(call)queueFlightOrders(s.outerFlight,call);
  }
- if(s.gateSortie||s.outerFlight){s.lost.push(role);delete s.ships[role];save();return true}
+ if(s.gateSortie||s.outerFlight||s.innerFlight){s.lost.push(role);delete s.ships[role];save();return true}
  if(s.liftRun){
   if(e.evacTransport&&s.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');notify('The survey lighter was lost · flight recorder restored');return true}
   s.lost.push(role);delete s.ships[role];save();return true;

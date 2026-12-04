@@ -270,7 +270,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 2,394 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
+- 2,412 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -368,7 +368,7 @@ Flight starts in the cockpit unless you have a saved camera preference. **F5** s
 
 ![A natural Red Mesa jump hole from the chase camera](https://infinite8looper.github.io/rook-meridian/previews/red-mesa-hole.webp?capture=20f0bec38af7bce0)
 
-![An active Choir gun platform at the city perimeter](https://infinite8looper.github.io/rook-meridian/previews/sphere-city-gun.webp?capture=b045e4258d3da7e8)
+![An active Choir gun platform at the city perimeter](https://infinite8looper.github.io/rook-meridian/previews/sphere-city-gun.webp?capture=d02fae397b400e8a)
 
 ![Orrel offering Rook his private number](https://infinite8looper.github.io/rook-meridian/previews/orrel-number.webp?capture=37273b4e6ea4cee7)
 
@@ -980,13 +980,23 @@ Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join forma
 | --- | --- |
 | ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=3d93634a077862b2) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=3d93634a077862b2) |
 
-After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Beyond the lock, the green sun lights a field of broken mantle. Ward picks out a city nearly 20 km away. Fifteen platforms cover five power crystals, with eight tracking guns on each platform. Choose two supplies to disable. When their field falls, the Folio takes hold of Rook’s engines.
+
+| The receiving airlock | A fragment of the inner mantle |
+| --- | --- |
+| ![The lock seen from the inside of the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-inner-airlock.webp?capture=d02fae397b400e8a) | ![A folded fragment drifting past the wing](https://infinite8looper.github.io/rook-meridian/previews/sphere-mantle.webp?capture=d02fae397b400e8a) |
+
+[See the hypergate draw power from Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/sphere-transfer.webp?capture=d02fae397b400e8a).
 
 | Approaching the city | Back at the Hearth arrivals bar |
 | --- | --- |
-| ![A power crystal outside the Choir city](https://infinite8looper.github.io/rook-meridian/previews/sphere-crystal.webp?capture=72686c6abbe3551a) | ![Kade, Rook and Ward after the pardon](https://infinite8looper.github.io/rook-meridian/previews/hearth-afterwatch.webp?capture=e76bc8d324378bc5) |
+| ![A power crystal outside the Choir city](https://infinite8looper.github.io/rook-meridian/previews/sphere-crystal.webp?capture=d02fae397b400e8a) | ![Kade, Rook and Ward after the pardon](https://infinite8looper.github.io/rook-meridian/previews/hearth-afterwatch.webp?capture=e76bc8d324378bc5) |
 
-Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log, the pardon appears in the news archive, and your ship and equipment carry forward into free flight.
+Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers him a private number. Your answer stays in the pilot log. The presidential pardon restores your standing with the Hearth navy, police and security officers, and individual companies and border factions react differently. Step outside to collect 20,000 credits and keep flying with your ship and equipment.
+
+| The Solitary Star citation | Petra Ilan meets Rook |
+| --- | --- |
+| ![The evening bulletin shows President Ivers with the two decorated pilots](https://infinite8looper.github.io/rook-meridian/previews/hearth-commendation.webp?capture=d02fae397b400e8a) | ![Kade introduces the border envoy at the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-border-envoy.webp?capture=d02fae397b400e8a) |
 
 ### Exploring beyond the story
 

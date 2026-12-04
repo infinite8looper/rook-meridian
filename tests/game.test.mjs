@@ -209,7 +209,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&(expeditionLeg()==='sphereBarrier'&&expeditionState().outerFlight||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+  if(!obj()&&(step()?.sphere&&(expeditionState().outerFlight||expeditionState().innerFlight)||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
@@ -4774,11 +4774,72 @@ test('the entrance shield blocks the pilot and shots until all four live generat
  run("flight.pos=[0,0,-500];sweepSphereFlight([0,0,510]);updateSphereFlight(.01)");assert.equal(run('p.mission.step'),6);
  run("flight.pos=[0,0,510];sweepSphereFlight([0,0,-500]);updateSphereFlight(.01)");assert.equal(run('p.mission.step'),7);
 });
+test('inner mantle fragments retain their fractured surfaces outside the three charted clearings',()=>{
+ const run=game(true);
+ run(spherePilot(7).replace('sphereRevision:1','sphereRevision:1,insideWall:true,sphereWing:{}')+`
+ const rocks=()=>world.filter(e=>e.mantleCell),at=[-25000,0,4300];
+ flight.pos=at;updateEnvironment(0);
+ const first=rocks()[0],second=rocks()[1],surface=asteroidMesh(first),signature=second.geologySeed;
+ const origin=V.add(first.pos,[0,0,-100]);
+ const sliver=entityRayHit(origin,[0,0,1],first);
+ const drift=flight.mantleDrift[0],before=drift.pos.slice();updateInnerDebris(.1);`);
+ assert.ok(run("rocks().length>800&&new Set(rocks().map(e=>e.geologySeed)).size===rocks().length&&[5,15,30,45].every(r=>rocks().some(e=>e.r===r))"));
+ assert.ok(run("surface.p.length>2000&&sliver!=null&&asteroidTemplate(first)===Landmarks.mantleFragment(first.model)"));
+ assert.ok(run("flight.mantleDrift.length===10&&dist(before,drift.pos)>0&&flight.mantleDrift.every(q=>V.len(q.vel)<=10&&Math.abs(q.spin)<=2)"));
+ run("p.spireMined={[first.spireStone]:true};flight.pos=innerCity.slice();updateInnerDebris(.1)");
+ assert.ok(run("rocks().length===0&&!flight.mantleDrift"));
+ run("flight.pos=innerSun.pos.slice();updateInnerDebris(.1)");
+ assert.equal(run("rocks().length"),0);
+ run("flight.pos=innerInlet.slice();updateInnerDebris(.1)");
+ assert.ok(run("rocks().length>0&&rocks().every(e=>!innerDebrisExcluded(e.pos,e.r))&&!flight.mantleDrift"));
+ run("flight.pos=at;updateInnerDebris(.1)");
+ assert.ok(run("!rocks().some(e=>e.spireStone===first.spireStone)&&rocks().some(e=>e.geologySeed===signature)"));
+});
+test('the surveyed inner city has five independent supplies and three eight-gun platforms per district',()=>{
+ const run=game(true);
+ run(`const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,v);localStorage.getItem=k=>saved.get(k)||null;`+spherePilot(7).replace('sphereRevision:1','sphereRevision:1,insideWall:true,sphereWing:{kade:{health:710},ward:{health:601},"sortie2-0":{health:90}}')+`
+ const supply=i=>expeditionShip('crystal'+i),r=expeditionState().innerFlight;
+ const tick=dt=>{updateSphereFlight(dt);updateRadio(dt)};
+ updateSphereFlight(1);const emplacement=expeditionShip('cityGun0');`);
+ assert.ok(run("!!expeditionState().innerCheckpoint&&expeditionShips().filter(q=>q.innerCrystal!=null).length===5&&expeditionShips().filter(q=>q.cityGun!=null).length===15"));
+ assert.ok(run("dist(flight.pos,innerCity)>19000&&dist(innerInlet,flight.pos)<600&&expeditionShip('sortie2-0').health===90&&!expeditionShip('sortie2-1')"));
+ assert.equal(run('defenseGunCount(emplacement)'),8);
+ assert.equal(run('new Set(Array.from({length:8},(_,i)=>defenseBatteryPose(emplacement,i).anchor.join(","))).size'),8);
+ assert.equal(run("environmentAt(innerSun.pos).stellarDamage"),10000);
+ run('for(let i=0;i<100&&!r.bearing;i++)tick(1)');
+ assert.ok(run("r.bearing&&innerObjective(expeditionState()).spherePart==='sphereCity'"));
+ run("flight.pos=V.add(innerCity,[0,8500,0]);tick(.1);tick(59.8)");
+ assert.ok(run('r.near!=null&&!r.city&&!r.marked'));
+ run('tick(.3);flight.pos=V.add(innerCity,[0,7700,0]);tick(.1)');
+ assert.ok(run('r.marked&&r.city&&expeditionHostiles().filter(q=>q.innerRaid!=null).length<=8'));
+ run("hurt(supply(4),1e6);tick(.1);save();startPilot('classic');");
+ assert.ok(run("expeditionState().innerFlight.first&&!supply(4)&&supply(1)&&world.some(q=>q.spherePart==='cityField')"));
+ run("hurt(supply(1),1e6);tick(.1)");
+ assert.ok(run("expeditionState().phase==='commit'&&!world.some(e=>e.spherePart==='cityField')&&expeditionHostiles().filter(q=>q.innerCrystal!=null).length===3"));
+ run("for(let i=0;i<500&&expeditionLeg()==='sphereCity';i++)tick(1)");
+ assert.ok(run("p.port==='Manhattan'&&evacuationRoom()==='home'&&p.cellCustody==='Hypergate'"));
+});
 test('any two city crystals disable the field and the installed core must reach the lock',()=>{
  const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);`+spherePilot(7)+`flight.pos=sphereObjective().pos.slice();updateSphereFlight(.1);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);save();startPilot('classic');`);
  assert.ok(run("!!world.find(e=>e.spherePart==='cityField')&&!expeditionShip('feed3')&&!!expeditionShip('feed0')"));
  run("hurt(expeditionShip('feed1'),1e5);updateSphereFlight(.1)");assert.ok(run("expeditionState().phase==='commit'&&!world.some(e=>e.spherePart==='cityField')&&p.folioMounted"));
  run("flight.pos=sphereLock.slice();updateSphereFlight(.1);save();startPilot('classic')");assert.ok(run("expeditionState().phase==='stream'&&!p.folioMounted&&p.cellCustody==='Hypergate'"));
+});
+test('the pardon changes the post-campaign markets on bar entry and pays the new contract once on leaving',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);mountViewer=()=>{};
+ p=newPilot('classic');p.chapter=12;p.system='Omicron Minor';p.port='Toledo';spawnLocal();startMission('story',12,{signed:true});
+ if(p.mission?.evacRevision!==2)throw Error('Final flight contract was not signed');
+ Object.assign(p,{system:'New York',port:'Manhattan',havenWarrant:true});Object.assign(p.mission,{step:8,system:p.system,evacLine:'bulletin'});
+ p.rep['The Order']=83;p.rep['Liberty Navy']=-90;p.rep['Gateway Shipping']=-60;
+ const before=p.credits,aboard=p.ship;spawnLocal();showEvacuationRoom();evacuationAction('next');`);
+ assert.ok(run("evacuationLine('home')==='pardon'&&!p.pardonGranted&&p.credits===before&&p.rep['Liberty Navy']===-90"));
+ run("evacuationAction('next');save();startPilot('classic');showEvacuationRoom()");
+ assert.ok(run("evacuationLine('home')==='toast'&&p.solitaryStar&&!p.havenWarrant&&p.rep['The Order']===83&&p.credits===before"));
+ assert.ok(run("hearthPardonStandings.every(([value,names])=>names.every(name=>U.factions.includes(name)&&p.rep[name]===value))"));
+ assert.ok(run("p.rep['Liberty Navy']===91&&p.rep['Gateway Shipping']===0&&p.rep['Blood Dragons']===65&&p.rep['Red Hessians']===-65"));
+ run("for(let i=0;i<30&&p.mission;i++)evacuationAction(evacuationLine('home')==='terms'?'later':'next');evacuationAction('next');save();startPilot('classic');");
+ assert.ok(run("p.credits===before+20000&&p.ship===aboard&&!p.mission&&p.chapter===13&&p.port==='Manhattan'&&p.rep['Liberty Police, Inc.']===65"));
 });
 test('the private offer resumes at the selected reply and the reunion pays once before free flight',()=>{
  for(const choice of ['keep','later']){

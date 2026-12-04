@@ -1,5 +1,23 @@
 'use strict';
 const sphereTalk={
+ innerRoof:['Ellis Ward','There are streets above us. I turned over to check. There are streets on the other side too.'],
+ innerLight:['Nami Kade','I see a green light straight ahead. That is a sun, Ellis. There is a shadow from our ship on the inside of the lock.'],
+ innerShell:['Orrel','The whole thing encloses it. Even the part behind us. All the light that sun has ever given off had somewhere to go.'],
+ innerWork:['von Kessel','An apprentice on my first yard left a lamp running inside a tank. We could find every bad weld by the light leaking out. I cannot see a single star through this one.'],
+ innerBearing:['Ellis Ward','I have something standing clear of the ground. A long way off the starboard bow. I am sending everybody the coordinates.'],
+ innerFleet:['Orrel','All flights take that bearing. Bomber leads, keep your sections together. It is a long way home for anyone who gets left behind.'],
+ innerRadar:['Nami Kade','New contacts on radar. They were down among those loose black shapes. They are climbing fast.'],
+ innerWake:['Ellis Ward','I see them. Three going across the column and more underneath. Nobody follow one down there alone.'],
+ innerSplit:['Orrel','Rook, take Kade to the structure. Ward, go with them. The other flights will stay here with me and engage.'],
+ innerPair:['Nami Kade','Beside you again, Elias. If you can see my port light I can see yours.'],
+ innerDebt:['Ellis Ward','Remember when I had to show you where the cruise switch was? I would give something to have that job back tonight.'],
+ innerStreets:['Nami Kade','It is a city. I can pick out individual avenues where they climb the walls. They all seem to be empty.'],
+ innerGlass:['Ellis Ward','There is a field covering the buildings. The return is strong enough to ghost the same street three times on my screen.'],
+ innerBusy:['Ellis Ward','I have given those gun platforms better things to point at. Nami, any ideas about getting through to the city?'],
+ innerFive:['Nami Kade','Five separate power returns around the edge. They feed the same field. Elias, I sent you the five positions. Pick one you can get your nose onto.'],
+ innerCover:['Ellis Ward','We have the fighters. If a platform turns your way, change height. Its guns take a little time to follow you.'],
+ innerFirst:['Ellis Ward','That was a good hit. The field has shifted, but I still cannot see through it. Try another supply.'],
+ innerSecond:['Nami Kade','You opened it. I am looking straight down the empty avenue, all the way to the light. Elias, can you hear that?'],
  outerSight:['Ellis Ward','There is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.'],
  outerWall:['Orrel','That is the outside of something built. I can measure the curve. If the instrument is right, there is room for a star inside it.'],
  outerWay:['Nami Kade','All right. Somebody put the wall there for a reason. How did they get in and out of it?'],
@@ -72,6 +90,7 @@ const sphereFeedSites=Array.from({length:4},(_,i)=>[Math.cos(i*Math.PI/2)*2460,M
 const cityFeedSites=Array.from({length:4},(_,i)=>V.add(sphereCityOrigin,[Math.cos(i*Math.PI/2+.48)*2420,380+85*(i%2),Math.sin(i*Math.PI/2+.48)*2420]));
 function sphereSector(){
  if(!step()?.sphere||p.system!=='Omicron Major')return;
+ if(innerSphereActive()){placeInnerSphere();return}
  if(outerSphereActive()){placeOuterSphere();return}
  world=world.filter(e=>e.destination==='Omicron Minor');hazardZones=[];
  for(const e of world)e.pos=V.add(sphereExit,[0,0,-300]);
@@ -82,6 +101,7 @@ function sphereSector(){
 }
 function sphereSeals(){
  const barrier=expeditionLeg()==='sphereBarrier',s=expeditionState();
+ if(s.innerFlight){innerSeal(s);return}
  if(s.outerFlight){outerSphereSeals(s);return}
  const outer=barrier&&s.phase!=='cross',city=barrier||!['commit','stream','watch'].includes(s.phase);
  for(const [part,on,pos,r,pitch] of [['sphereSeal',outer,[0,0,120],275,Math.PI/2],['cityField',city,sphereCityOrigin,920,0]]){
@@ -93,8 +113,8 @@ function sphereSeals(){
 function visitSphereHardware(e,contact){
  const b=V.basis(e.yaw,e.pitch,e.roll);
  let hit=contact(sphereGeometry(e),e.pos,b,e.scale);
- if(e.outerBattery!=null){
-  const pose=defenseBatteryPose(e,0);
+ if(e.outerBattery!=null||e.cityGun!=null)for(let i=0;i<defenseGunCount(e);i++){
+  const pose=defenseBatteryPose(e,i);
   for(const [mesh,point,axes] of [[Landmarks.choirGunSocket(),pose.anchor,b],[Landmarks.choirGunEmitter(),pose.breech,pose.aim]]){
    const gun=contact(mesh,point,axes,pose.size);
    if(gun&&(!hit||gun.distance<hit.distance))hit=gun;
@@ -113,16 +133,17 @@ function sphereContact(e,from,axis,limit=Infinity){
   }
   return null;
  }
- if(raySphere(from,axis,e.pos,e.r)===null)return null;
+ const entry=raySphere(from,axis,e.pos,e.r);if(entry===null||entry>limit)return null;
  return visitSphereHardware(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
 }
 function sweepSphereFlight(from){
  const travel=dist(from,flight.pos);
- if(outerSphereActive()&&travel>1e-6){
+ if((outerSphereActive()||innerSphereActive())&&travel>1e-6){
   const sweep=fittedPilotSweep(from,flight.pos);
   let closest=null;
   for(const e of world){
    if(!e.spherePart||e.dead||dist(from,e.pos)>e.r+travel+sweep.radius)continue;
+   if(e.spherePart==='cityField'){sweepShipAgainst(from,flight.pos,(point,axis,limit)=>sphereContact(e,point,axis,limit));continue}
    const hit=visitSphereHardware(e,sweep.mesh);
    if(hit&&(!closest||hit.distance<closest.distance))closest=hit;
   }
@@ -145,6 +166,7 @@ function sweepSphereFlight(from){
 }
 function buildSphereFlight(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',origin=s.origin??=flight.pos.slice();
+ if(s.innerFlight)return buildInnerSphere(s);
  if(s.outerFlight)return buildOuterSphere(s);
  sphereSeals();
  rescueActor('kade','Nami Kade',6,V.add(origin,[90,33,85]),990);
@@ -166,6 +188,7 @@ function buildSphereFlight(){
 }
 function sphereObjective(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier';
+ if(s.innerFlight)return innerObjective(s);
  if(s.outerFlight)return outerObjective(s);
  if(s.phase==='start')return barrier?expeditionMark('Sphere approach',[0,190,-3600]):expeditionMark('City bearing',V.add(sphereCityOrigin,[0,490,-3800]));
  if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.expeditionRole.startsWith('feed')))||expeditionShip('ward');
@@ -174,6 +197,7 @@ function sphereObjective(){
 }
 function sphereOrders(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',lost=s.lost.filter(k=>k.startsWith('feed')).length;
+ if(s.innerFlight)return innerOrders(s);
  if(s.outerFlight){
   const task=s.phase==='cross'?'Enter the outer airlock.':s.outerFlight.feedsMarked?'Destroy the four entrance generators.':s.outerFlight.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.';
   return [task,s.phase==='feeds'?lost+' / 4 generators disabled':outerObjective(s)?.name];
@@ -184,7 +208,7 @@ function sphereOrders(){
   s.phase==='feeds'?lost+' / '+(barrier?4:2)+' generators disabled':sphereObjective()?.name];
 }
 function moveSphereShip(e,dt){
- const state=expeditionState();if(state.outerFlight)return moveOuterActor(e,state,dt);
+ const state=expeditionState();if(state.innerFlight)return moveInnerActor(e,state,dt);if(state.outerFlight)return moveOuterActor(e,state,dt);
  if(e.spherePart)return true;
  if(e.yardBattery){if(['stream','watch'].includes(expeditionState().phase))return true;const victim=rescueVictim(e)||flight;if(dist(e.pos,victim.pos)<1200)updateDefenseBattery(e,victim,dt);return true}
  const s=expeditionState();
@@ -199,7 +223,7 @@ function moveSphereShip(e,dt){
  followWingSlot(e,dt,e.expeditionRole==='kade'?[90,34,35]:e.expeditionRole==='ward'?[-94,32,55]:[-190,60,-140]);return true;
 }
 function updateSphereFlight(dt){
- const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;if(s.outerFlight){updateOuterSphere(s,dt);return}if(s.receivingMist>0)s.receivingMist=Math.max(0,s.receivingMist-dt);speakExpedition();
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;if(s.outerFlight){updateOuterSphere(s,dt);return}if(s.receivingMist>0)s.receivingMist=Math.max(0,s.receivingMist-dt);if(s.innerFlight){updateInnerSphere(s,dt);return}speakExpedition();
  if(s.phase==='start'){
   queueExpedition(...(barrier?['emerge','plates','faint']:['inside','sun','fix','splitCity']));
   if(dist(flight.pos,sphereObjective().pos)<1250)evacPhase('feeds',...(barrier?['latch','assign']:['avenue','dome','towers']));
@@ -220,10 +244,11 @@ function updateSphereFlight(dt){
   finishExpeditionLeg();
  }
 }
-function sphereGeometry(e){if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
+function sphereGeometry(e){if(e.innerCrystal!=null)return Landmarks.cityPowerSupply(e.innerCrystal);if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
 function drawSpherePart(e,r,t){
  const part=e.spherePart,b=V.basis(e.yaw,e.pitch,e.roll),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
- r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:8,'#ffffff',field?null:'art/material-dyson.webp');
+ const ceramic=e.innerCrystal!=null||e.cityGun!=null;
+ r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.innerCrystal??e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:ceramic?20:8,'#ffffff',field?null:ceramic?'art/material-choir.webp':'art/material-dyson.webp');
  if(part==='sphereShell'&&!outerSphereActive()&&expeditionLeg()==='sphereBarrier'){
   const s=expeditionState();
   for(let i=0;i<sphereFeedSites.length;i++)if(!s.lost.includes('feed'+i)){
@@ -233,7 +258,8 @@ function drawSpherePart(e,r,t){
    r.glow(point(460+(t*180+i*330)%1930),'#d2f1d5',10);
   }
  }
- if(e.outerBattery!=null)drawDefenseBattery(e,r,t);
+ if(e.cityGun!=null||e.outerBattery!=null)drawDefenseBattery(e,r,t);
+ if(e.innerCrystal!=null)r.glow(V.add(e.pos,[0,108,0]),'#76ddbb',44+5*Math.sin(t));
  if(part==='outerDome'){
   const latitude=.10+1.35*((t*.28)%1),radius=290*Math.cos(latitude),height=e.pos[1]+143*Math.sin(latitude);
   for(let i=0;i<48;i++){
@@ -256,17 +282,24 @@ function drawSpherePart(e,r,t){
   }
  }
  if(part==='sphereCrystal'||part==='sphereGenerator')r.glow(mountToWorld([0,part==='sphereCrystal'?30:62,0],e.pos,b,1),'#a6e4e5',12+3*Math.sin(e.id+t*2));
+ if(part==='sphereCity'&&innerSphereActive()){
+  for(const generator of expeditionShips().filter(q=>q.innerCrystal!=null)){
+   const end=V.mix(innerCity,generator.pos,.58);end[1]+=145;
+   const start=V.add(generator.pos,[0,84,0]);r.beam(start,end,'#a6e9ca',4.1);
+   r.glow(V.mix(start,end,(t*.15+generator.innerCrystal*.33)%1),'#c9f4ce',18);
+  }
+ }
  if(part==='sphereCity'&&expeditionLeg()==='sphereCity'){
-  const s=expeditionState();if(['commit','stream','watch'].includes(s.phase)){
+  const s=expeditionState(),lock=s.innerFlight?innerCoupling:sphereLock;if(['commit','stream','watch','coupling'].includes(s.phase)){
    const stream=s.phase==='stream',ramp=stream?smoothStep(clamp(s.age/5,0,1))*smoothStep(clamp((24-s.age)/4,0,1)):0;
-   r.glow(sphereLock,'#fff2c6',32+ramp*104);r.beam(sphereLock,V.add(sphereLock,[0,180+ramp*4200,0]),'#a4e4da',2+ramp*16);
+   r.glow(lock,'#fff2c6',32+ramp*104);r.beam(lock,V.add(lock,[0,180+ramp*4200,0]),'#a4e4da',2+ramp*16);
    if(stream){
-    r.beam(flight.pos,sphereLock,'#efe5cf',2+ramp*5);
-    r.field?.({pos:sphereLock,basis:lookAt(sphereLock,r.cam.eye).basis,radius:30+215*ramp,phase:t*.74,kind:'hypergate',charge:ramp});
+    r.beam(flight.pos,lock,'#efe5cf',2+ramp*5);
+    r.field?.({pos:lock,basis:lookAt(lock,r.cam.eye).basis,radius:30+215*ramp,phase:t*.74,kind:'hypergate',charge:ramp});
     for(let arc=0;arc<3;arc++){
      const point=k=>{
       const q=k/18,angle=t*.39+arc*Math.PI*2/3+q*3.9,radius=ramp*(250*(1-q)**2+9);
-      return V.add(sphereLock,[Math.cos(angle)*radius,9+q*q*ramp*960,Math.sin(angle)*radius]);
+      return V.add(lock,[Math.cos(angle)*radius,9+q*q*ramp*960,Math.sin(angle)*radius]);
      };
      for(let k=0;k<18;k++)r.beam(point(k),point(k+1),arc===1?'#e5d7b4':'#a9e4dd',.9+2.8*ramp);
     }
@@ -304,9 +337,10 @@ function sphereApproach(auto,from){
 
 function sphereCameraActive(){
  if(!step()?.sphere||p.system!==p.mission.system)return false;
- const s=expeditionState();return s.phase==='stream'&&!s.manualCamera&&s.age<24;
+ const s=expeditionState();return !s.manualCamera&&(s.innerFlight?['coupling','stream','watch'].includes(s.phase):s.phase==='stream'&&s.age<24);
 }
 function sphereCouplingCamera(chase){
+ if(expeditionState().innerFlight)return innerFinalCamera(chase);
  const age=expeditionState().age,angle=.68+age*.024;
  const eye=V.add(sphereLock,[Math.sin(angle)*720,260+5*age,-Math.cos(angle)*720]);
  const focus=V.mix(sphereLock,flight.pos,.22);focus[1]+=75;

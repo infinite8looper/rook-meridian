@@ -65,6 +65,41 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='sphereCity'){
+   p.mission.sphereRevision=1;p.mission.insideWall=true;p.folioMounted=true;p.cellCustody='Rook';
+   p.mission.sphereWing=Object.fromEntries(sortiePairs.flatMap((_,i)=>[0,1].map(j=>['sortie'+i+'-'+j,{}])));
+   p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=ship().repairCapacity;
+   const weapon=U.guns.findIndex(g=>g.name==='Lucero Mk II');p.gun=weapon;p.mounts=Array(ship().mounts).fill(weapon);p.arsenal=p.mounts.slice();
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   const s=expeditionState(),r=s.innerFlight;
+   for(let i=0;i<2200&&!r.bearing;i++)updateFlight(.05);
+   if(!r.bearing)throw Error('Ward did not identify the city');
+   if(scene.subject==='Receiving airlock')look(world.find(e=>e.spherePart==='outerAirlock'),[430,280,750]);
+   else if(scene.subject==='Choir mantle fragment'){
+    const rock=nearest(world.filter(e=>e.mantleCell&&e.r===45));
+    look(rock,[88,37,-108],[0,-27,0]);updateInnerDebris(0);
+   }else if(scene.subject==='City power crystal 1')look(expeditionShip('crystal0'),[1130,315,-1030],[0,-260,0]);
+   else if(scene.subject==='Choir gun platform 1'){
+    const platform=expeditionShip('cityGun0');look(platform,[436,160,-365],[0,-87,0]);
+    for(let i=0;i<18;i++)updateFlight(.05);
+   }else if(scene.subject==='Hypergate transfer'){
+    for(const slot of [3,2]){
+     const feed=expeditionShip('crystal'+slot);
+     look(feed,[0,170,-530],[0,65,0]);flight.speed=0;mouse.inside=false;
+     for(let i=0;i<520&&!feed.dead;i++){
+      pointShip(V.unit(V.sub(V.add(feed.pos,[0,72,0]),flight.pos)));renderer.cam=flightCamera(.05);focusId=feed.id;
+      firePrimary();updateFlight(.05);
+      if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
+      if(p.hull<maxHull()*.6&&p.bots)useSupply('bot');
+     }
+     if(!feed.dead)throw Error('Supply '+slot+' remained at '+feed.health+' hull, mode '+mode+', distance '+Math.round(dist(feed.pos,flight.pos))+', guns '+p.mounts+', energy '+flight.energy+', time '+r.clock);
+    }
+    for(let i=0;i<3400&&(s.phase!=='stream'||s.age<11);i++)updateFlight(.05);
+    if(s.phase!=='stream')throw Error('The hypergate did not draw power');
+    return frame;
+   }else throw Error('Unknown inner sphere subject '+scene.subject);
+   flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
   if(scene.leg==='sphereBarrier'){
    p.mission.sphereRevision=1;
    p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=ship().repairCapacity;

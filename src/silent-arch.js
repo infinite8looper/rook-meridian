@@ -79,7 +79,8 @@ function streamSurveyStones(system,tag,fields,slots,excluded){
  const active=new Set(),known=flight[tag+'s']||new Set();
  for(const field of fields){
   if(dist(flight.pos,field.pos)>(field.r||Math.max(...field.axes))+field.reach+cell)continue;
-  for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)for(let z=-4;z<=4;z++){
+  const rings=Math.ceil(field.reach/cell);
+  for(let x=-rings;x<=rings;x++)for(let y=-rings;y<=rings;y++)for(let z=-rings;z<=rings;z++){
    const index=[grid[0]+x,grid[1]+y,grid[2]+z],center=index.map(n=>(n+.5)*cell);
    if(dist(flight.pos,center)>field.reach+cell/2||!zoneDepth(field,center))continue;
    const id=field.name+'/'+index.join(',');active.add(id);if(known.has(id))continue;
@@ -87,7 +88,7 @@ function streamSurveyStones(system,tag,fields,slots,excluded){
    for(const [i,[dx,dy,dz,size]] of slots.entries()){
     const pos=V.add(center,[dx*200,dy*200,dz*200]),r=size*.5,stone=id+'/'+i,model=Math.floor(random()*24),yaw=random()*2*Math.PI;
     if(p.spireMined?.[stone]||excluded(pos,r))continue;
-    add('rock',field.name+' planetary fragment',pos,{[tag]:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
+    add('rock',field.fragmentName||field.name+' planetary fragment',pos,{[tag]:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
    }
   }
  }

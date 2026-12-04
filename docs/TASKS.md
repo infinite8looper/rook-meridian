@@ -9,8 +9,9 @@
 - [x] Fit the core, escort the armored transport to Night Ferry, meet the relief pair in the bank and use the physical stern bay. Restore formation and the moving shutter in flight.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
-- [ ] Match the separate inner system, fifteen platforms, five crystal sites, two required kills, final scene and settlement to the complete playthrough.
-- [ ] Verify the campaign recovery release and fresh captures on GitHub Pages.
+- [x] Fly the charted interior from the receiving lock to the five supplies and fifteen eight-gun platforms. Compare the failed and successful reference runs, restore the flight at three checkpoints, let the core draw the pursuing wing away and complete both reunion choices. Verify pardons, individual standings, settlement and a reloaded post-story pilot.
+- [x] Verify the Chapter Twelve recovery release and fresh captures on GitHub Pages.
+- [ ] Verify the outer-sphere release on Pages, then promote and verify the complete finale.
 
 ## The Vigil and the presidential rescue
 

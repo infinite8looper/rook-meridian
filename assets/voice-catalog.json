@@ -6858,6 +6858,308 @@
     }
   },
   {
+    "key": "Ellis Ward\nThere are streets above us. I turned over to check. There are streets on the other side too.",
+    "line": "There are streets above us. I turned over to check. There are streets on the other side too.",
+    "speaker": "Ellis Ward",
+    "text": "There are streets above us. I turned over to check. There are streets on the other side too.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nI see a green light straight ahead. That is a sun, Ellis. There is a shadow from our ship on the inside of the lock.",
+    "line": "I see a green light straight ahead. That is a sun, Ellis. There is a shadow from our ship on the inside of the lock.",
+    "speaker": "Nami Kade",
+    "text": "I see a green light straight ahead. That is a sun, Ellis. There is a shadow from our ship on the inside of the lock.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nThe whole thing encloses it. Even the part behind us. All the light that sun has ever given off had somewhere to go.",
+    "line": "The whole thing encloses it. Even the part behind us. All the light that sun has ever given off had somewhere to go.",
+    "speaker": "Orrel",
+    "text": "The whole thing encloses it. Even the part behind us. All the light that sun has ever given off had somewhere to go.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "von Kessel\nAn apprentice on my first yard left a lamp running inside a tank. We could find every bad weld by the light leaking out. I cannot see a single star through this one.",
+    "line": "An apprentice on my first yard left a lamp running inside a tank. We could find every bad weld by the light leaking out. I cannot see a single star through this one.",
+    "speaker": "von Kessel",
+    "text": "An apprentice on my first yard left a lamp running inside a tank. We could find every bad weld by the light leaking out. I cannot see a single star through this one.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Ellis Ward\nI have something standing clear of the ground. A long way off the starboard bow. I am sending everybody the coordinates.",
+    "line": "I have something standing clear of the ground. A long way off the starboard bow. I am sending everybody the coordinates.",
+    "speaker": "Ellis Ward",
+    "text": "I have something standing clear of the ground. A long way off the starboard bow. I am sending everybody the coordinates.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nAll flights take that bearing. Bomber leads, keep your sections together. It is a long way home for anyone who gets left behind.",
+    "line": "All flights take that bearing. Bomber leads, keep your sections together. It is a long way home for anyone who gets left behind.",
+    "speaker": "Orrel",
+    "text": "All flights take that bearing. Bomber leads, keep your sections together. It is a long way home for anyone who gets left behind.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nNew contacts on radar. They were down among those loose black shapes. They are climbing fast.",
+    "line": "New contacts on radar. They were down among those loose black shapes. They are climbing fast.",
+    "speaker": "Nami Kade",
+    "text": "New contacts on radar. They were down among those loose black shapes. They are climbing fast.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nI see them. Three going across the column and more underneath. Nobody follow one down there alone.",
+    "line": "I see them. Three going across the column and more underneath. Nobody follow one down there alone.",
+    "speaker": "Ellis Ward",
+    "text": "I see them. Three going across the column and more underneath. Nobody follow one down there alone.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nRook, take Kade to the structure. Ward, go with them. The other flights will stay here with me and engage.",
+    "line": "Rook, take Kade to the structure. Ward, go with them. The other flights will stay here with me and engage.",
+    "speaker": "Orrel",
+    "text": "Rook, take Kade to the structure. Ward, go with them. The other flights will stay here with me and engage.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nBeside you again, Elias. If you can see my port light I can see yours.",
+    "line": "Beside you again, Elias. If you can see my port light I can see yours.",
+    "speaker": "Nami Kade",
+    "text": "Beside you again, Elias. If you can see my port light I can see yours.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nRemember when I had to show you where the cruise switch was? I would give something to have that job back tonight.",
+    "line": "Remember when I had to show you where the cruise switch was? I would give something to have that job back tonight.",
+    "speaker": "Ellis Ward",
+    "text": "Remember when I had to show you where the cruise switch was? I would give something to have that job back tonight.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nIt is a city. I can pick out individual avenues where they climb the walls. They all seem to be empty.",
+    "line": "It is a city. I can pick out individual avenues where they climb the walls. They all seem to be empty.",
+    "speaker": "Nami Kade",
+    "text": "It is a city. I can pick out individual avenues where they climb the walls. They all seem to be empty.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThere is a field covering the buildings. The return is strong enough to ghost the same street three times on my screen.",
+    "line": "There is a field covering the buildings. The return is strong enough to ghost the same street three times on my screen.",
+    "speaker": "Ellis Ward",
+    "text": "There is a field covering the buildings. The return is strong enough to ghost the same street three times on my screen.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ellis Ward\nI have given those gun platforms better things to point at. Nami, any ideas about getting through to the city?",
+    "line": "I have given those gun platforms better things to point at. Nami, any ideas about getting through to the city?",
+    "speaker": "Ellis Ward",
+    "text": "I have given those gun platforms better things to point at. Nami, any ideas about getting through to the city?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nFive separate power returns around the edge. They feed the same field. Elias, I sent you the five positions. Pick one you can get your nose onto.",
+    "line": "Five separate power returns around the edge. They feed the same field. Elias, I sent you the five positions. Pick one you can get your nose onto.",
+    "speaker": "Nami Kade",
+    "text": "Five separate power returns around the edge. They feed the same field. Elias, I sent you the five positions. Pick one you can get your nose onto.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nWe have the fighters. If a platform turns your way, change height. Its guns take a little time to follow you.",
+    "line": "We have the fighters. If a platform turns your way, change height. Its guns take a little time to follow you.",
+    "speaker": "Ellis Ward",
+    "text": "We have the fighters. If a platform turns your way, change height. Its guns take a little time to follow you.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ellis Ward\nThat was a good hit. The field has shifted, but I still cannot see through it. Try another supply.",
+    "line": "That was a good hit. The field has shifted, but I still cannot see through it. Try another supply.",
+    "speaker": "Ellis Ward",
+    "text": "That was a good hit. The field has shifted, but I still cannot see through it. Try another supply.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Nami Kade\nYou opened it. I am looking straight down the empty avenue, all the way to the light. Elias, can you hear that?",
+    "line": "You opened it. I am looking straight down the empty avenue, all the way to the light. Elias, can you hear that?",
+    "speaker": "Nami Kade",
+    "text": "You opened it. I am looking straight down the empty avenue, all the way to the light. Elias, can you hear that?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Ellis Ward\nThere is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.",
     "line": "There is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.",
     "speaker": "Ellis Ward",

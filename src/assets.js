@@ -192,6 +192,8 @@ globalThis.SIRIUS_ART={
   "art/hearth-private-number.webp": "assets/art/hearth-private-number.webp",
   "art/transit-filaments.webp": "assets/art/transit-filaments.webp",
   "art/material-dyson.webp": "assets/art/material-dyson.webp",
+  "art/hearth-commendation.webp": "assets/art/hearth-commendation.webp",
+  "art/hearth-border-envoy.webp": "assets/art/hearth-border-envoy.webp",
   "art/hearth-afterwatch.webp": "assets/art/hearth-afterwatch.webp",
   "art/hearth-last-booth.webp": "assets/art/hearth-last-booth.webp",
   "art/juniper-evacuation.webp": "assets/art/juniper-evacuation.webp",

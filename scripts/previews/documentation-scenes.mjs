@@ -7,6 +7,8 @@ export const documentationScenes={
  'broadback-turret-bank':flight({turret:true}), 'raider-equipment-scan':flight({hostile:'scan'}), 'tracked-interceptor-gun':flight({hostile:'track'}),
  'weapon-repairs':flight({repairs:true}), 'hearth-handover':flight({recruit:true}),
  'ashby-briefing':flight({caseRoom:'bar'}),'lonner-manifest':flight({caseRoom:'pad'}),'port-news':flight({tab:'news'}),
+ 'hearth-commendation':{kind:'room',chapter:12,field:'evac',location:'home',cue:'pardon',revision:2},
+ 'hearth-border-envoy':{kind:'room',chapter:12,field:'evac',location:'home',cue:'introduction',revision:2},
  'hearth-afterwatch':{kind:'room',chapter:12,field:'evac',location:'home',cue:'medal',revision:1},
  'orrel-number':{kind:'room',chapter:12,field:'evac',location:'home',cue:'terms',revision:1},
  'juniper-last-lighter':{kind:'room',chapter:12,field:'evac',location:'pad',cue:'manifest',revision:1},
@@ -80,5 +82,7 @@ export const documentationScenes={
  'juniper-siege':expedition(12,'juniperLift','Choir siege ship'), 'juniper-lighter':expedition(12,'juniperLift','Survey lighter · Quill and Senet'),
  'sphere-ochre-moon':expedition(12,'sphereBarrier','Ochre moon'), 'sphere-outer-generator':expedition(12,'sphereBarrier','Entrance generator 1'),
  'sphere-outer-airlock':expedition(12,'sphereBarrier','Outer airlock'), 'sphere-wall-emplacement':expedition(12,'sphereBarrier','Outer wall turret 1'),
+ 'sphere-inner-airlock':expedition(12,'sphereCity','Receiving airlock'), 'sphere-mantle':expedition(12,'sphereCity','Choir mantle fragment'),
+ 'sphere-transfer':expedition(12,'sphereCity','Hypergate transfer'),
  'sphere-city-gun':expedition(12,'sphereCity','Choir gun platform 1'), 'sphere-crystal':expedition(12,'sphereCity','City power crystal 1')
 };
