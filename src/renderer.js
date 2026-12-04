@@ -40,7 +40,7 @@ class SpaceRenderer{
   const program=(vs,fs)=>{const shaders=[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].map((t,i)=>{let s=gl.createShader(t); gl.shaderSource(s,i?fs:vs);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s});let p=gl.createProgram();shaders.forEach(s=>gl.attachShader(p,s));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
   // Use the regional sky's painted dust as the local cloud field. Both
   // surfaces and empty space converge to the same color along a sightline.
-  const cloudLight=`
+  const cloudLight=gloamingGL+`
   uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter,skyFogPath;uniform vec4 clearPocket,sheetEye;uniform mat3 sheet;
   float cloudPath(vec3 ray,float distanceToHull){
     if(sheetEye.w>0.){
@@ -73,7 +73,8 @@ class SpaceRenderer{
       // Coloured light scattered through a dense gas bank has broad gradients.
       // Blend the distant sky and every hull on the same sightline toward that light.
       float bank=.5+.24*sin(dot(q,vec3(2.3,3.1,2.6)))+.16*sin(dot(q,vec3(-4.2,2.1,.7))+.55);
-      return tint*(.40+.47*bank+.19*light)+dust*vec3(.035,.045,.065);
+      vec3 ambient=tint*(.40+.47*bank+.19*light)+dust*vec3(.035,.045,.065);
+      return shelfAir.x>0.?shelfCloud(ambient,dir,observer):ambient;
     }
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
@@ -434,7 +435,7 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
@@ -527,6 +528,7 @@ class SpaceRenderer{
      for(let y=(-offsetY%side-side)%side;y<h;y+=side)for(let x=(-offsetX%side-side)%side;x<w;x+=side)
       c.drawImage(this.fogPaint.tile,x,y,side,side);
     }
+    if(this.fog.shelfWeather)paintShelfSky(this,c,w,h,opacity);
     c.restore();
    }
    if(star&&!star.directional){
@@ -692,6 +694,7 @@ class SpaceRenderer{
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
   let fogDistance=V.len(relative);
+  if(fog&&this.fog.shelfWeather&&fogDistance>0){const change=shelfScatter(this.fog.shelfWeather,this.cam.eye,V.mul(relative,1/fogDistance));for(let k=0;k<3;k++)fog[k]=clamp(fog[k]*.65+change[k],0,1)}
   if(fog&&this.fog.sheet&&fogDistance>0)fogDistance=Math.min(fogDistance,dustColumn(this.fog,V.mul(relative,1/fogDistance)));
   if(fog&&this.fog.voidRadius&&fogDistance>0){
    const center=this.fog.voidOffset,along=V.dot(center,relative)/fogDistance;

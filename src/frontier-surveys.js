@@ -12,14 +12,57 @@ const frontierSurveys={
    field:'Sedge Sound',center:[23914,0,-3152],axes:[10000,10000,20000],angle:5,fog:1000,reach:1400,empty:.2,pattern:'amber',ore:'Alien Organisms',dose:1.2},
   {name:'Red Ledger',hull:'Hammerhead',pos:[6066,0,22469],angles:[45,-30,30],gun:"THOR'S HAMMER",legacy:'Abandoned prototype',
    field:'Reedmarsh',center:[8237,0,19985],axes:[10000,10000,10000],angle:30,fog:1400,reach:1400,empty:.2,pattern:'green',ore:'Artifacts',dose:.84}
+ ],
+ 'Omicron Beta':[
+  {name:'Mallow Finch',hull:'Drone',pos:[3247,-100,-3799],angles:[35,-20,0],gun:'Adv. Starbeam',turret:['Adv. Starbeam Turret',4],cargo:['Alien Organisms',20],
+   rumor:'“The Finch was carrying live cultures. Her two escorts held formation after the carrier stopped answering. Three returns in the same square, northeast of the berth.”',
+   note:'Twenty sockets for culture flasks, each warmed by its own little coil. The engineer had written the feeding times inside the service hatch.'},
+  {name:'Finch escort · Lark',hull:'Eagle',pos:[3294,0,-3733],angles:[-60,34,0],gun:'Skyblast B',
+   rumor:'“Look level with the traffic plane, above the Finch. Lark was flying on the carrier’s right when the radios went.”',
+   note:'Two gun collars still locked straight ahead. A strip of paper tucked inside the canopy carries the carrier’s feeding schedule in the escort pilot’s hand.'},
+  {name:'Finch escort · Petrel',hull:'Eagle',pos:[3308,100,-3899],angles:[0,-40,80],
+   rumor:'“Petrel was the high escort. Her crew chief swears every rack aboard was stripped. She still wants to know where the ship came down.”',
+   note:'Empty rails. A clean patch under the starboard wing shows where the crew took off the last gun. I sent the crew chief the hull number.'},
+  {name:'Farrier',hull:'Hammerhead',pos:[4505,0,7661],angles:[50,0,20],gun:'WILDFIRE',turret:['Gunslinger Mk I Turret',1],warheads:10,
+   rumor:'“Farrier went out alone. Her last bearing puts her east of the southern run, well away from the three convoy returns.”',
+   note:'The pilot filed the corners off the hatch handle so a glove could find it blind. The experimental guns are still paired. The missile cases have the same thumb-wide bands I’ve seen on other Guild wrecks.'}
  ]
 };
+const finchCloud={field:'Gloaming Shelf',center:[121,0,5],axes:[80000,50000,80000],fog:1500,reach:1400,empty:.5,pattern:'finch',
+ color:'#466446',dose:.6,pockets:[
+  {pos:[1741,0,927],r:500,edge:.1,visibility:7000},{pos:[-10637,0,4958],r:5000,edge:.2,visibility:7000}
+ ]};
+const finchClearings=[...finchCloud.pockets,{pos:[619,0,-13945],r:500},{pos:[2385,0,13627],r:500},
+ {pos:[-12639,0,-4962],r:600},{pos:[-11278,0,16616],r:600},
+ {pos:[-2370,25,1466],half:[400,300,350]},{pos:[2035,-200,-7445],half:[350,100,250]}];
+function insideFinchClearing(pos,r){
+ return finchClearings.some(c=>c.half?c.half.every((n,i)=>Math.abs(pos[i]-c.pos[i])<n+r):dist(pos,c.pos)<c.r+r);
+}
+function placeFinchChart(){
+ world=world.filter(e=>e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name));
+ placeSurveyPorts([['Ruiz Base',1742,851,0],['hole:Omicron Alpha',617,-13978,180],['hole:Sigma-19',2380,13642,0]]);
+ const body=world.find(e=>e.kind==='planet');
+ body.pos=[-10599,0,4760];body.r=body.scale=2000;body.texture='crater';
+ placeChartedPlanet(body,59000,.72,-.23);
+ for(const e of world.filter(e=>e===body||e.destination==='Omicron Alpha'||e.destination==='Sigma-19'||e.name==='Ruiz Base')){
+  const prior=p.localDiscoveries?.[locationKey(e)];if(prior)prior.position=(e.orbitalChart?.origin||e.pos).slice();
+ }
+ // Large, fixed outcrops occupy two openings in the generated stone field.
+ const spires=[[114,0,-6486,90],[-2365,150,1310,120],[2026,-200,-7442,120],[2189,100,-8077,90,180],[-118,0,-9111,90,90],[-2380,-100,1550,90]];
+ spires.forEach(([x,y,z,r,angle=0],i)=>{
+  const stone='Gloaming Shelf/spire/'+i;
+  if(!p.spireMined?.[stone])add('rock','Gloaming outcrop '+(i+1),[x,y,z],{spireStone:stone,finchOutcrop:true,fieldRock:true,
+   organicStone:true,model:i+10,yaw:angle*Math.PI/180,scale:r,r,ore:0});
+ });
+}
 function chartedOuterWrecks(){return !!p.outerWreckSurveys?.[p.system]}
 function placeOuterWrecks(restore,arrival){
  const surveys=frontierSurveys[p.system];
  if(!surveys||(p.slot!=='free'&&p.chapter<13))return;
+ if(p.system==='Omicron Beta'&&!chartedOuterWrecks()&&p.mission)return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
+ if(p.system==='Omicron Beta')placeFinchChart();
  for(const [index,site] of surveys.entries()){
   const model=U.ships.find(h=>h.registry===site.hull).model;
   const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
@@ -40,6 +83,13 @@ function placeOuterWrecks(restore,arrival){
 }
 function outerWreckManifest(wreck,gunLot){
  const site=frontierSurveys[p.system][wreck.burialSerial-1];
+ if(p.system==='Omicron Beta'){
+  const lots=[gunLot(site.gun,2)];
+  if(site.turret)lots.push(gunLot(...site.turret));
+  if(site.cargo)lots.push({name:site.cargo[0],count:site.cargo[1],kind:'freight'});
+  if(site.warheads)lots.push({name:'Null Letter warheads',count:site.warheads,kind:'warheads'});
+  return lots;
+ }
  if(site.legacy){
   const prior=p.discovered?.[p.system+'/'+site.legacy];
   return [gunLot(site.gun,prior?1:2),gunLot('Gunslinger Mk I Turret',1),{name:'Null Letter warheads',count:10,kind:'warheads'}];
@@ -49,20 +99,42 @@ function outerWreckManifest(wreck,gunLot){
  return lots;
 }
 function placeOuterWreckFields(){
- for(const site of frontierSurveys[p.system]){
+ const fields=p.system==='Omicron Beta'?[finchCloud]:frontierSurveys[p.system];
+ for(const site of fields){
   const angle=(site.angle||0)*Math.PI/180;
   const bounds={name:site.field,pos:site.center,axes:site.axes,r:Math.max(...site.axes),cos:Math.cos(angle),sin:Math.sin(angle)};
-  const field={...bounds,axes:site.axes.map(n=>n-2000)};
-  hazardZones.push({...bounds,kind:'nebula',color:site.dose?'#28503c':'#aac8ff',visibility:site.fog,cloudScatter:true,pockets:[],surveyField:field,site});
-  if(site.dose)hazardZones.push({...bounds,kind:'radiation',dose:site.dose});
+  const field={...bounds,axes:site===finchCloud?site.axes:site.axes.map(n=>n-2000)};
+  hazardZones.push({...bounds,kind:'nebula',color:site.color||(site.dose?'#28503c':'#aac8ff'),visibility:site.fog,cloudScatter:true,pockets:site.pockets||[],surveyField:field,site});
+  if(site.dose)hazardZones.push({...bounds,kind:'radiation',dose:site.dose,exclusions:site===finchCloud?[finchCloud.pockets[0]]:undefined});
+  if(site===finchCloud)hazardZones.push({name:'Berth shielding',kind:'radiation',...finchCloud.pockets[0],dose:.012});
  }
  world=world.filter(e=>!e.outerRockCell);flight.outerRockCell=null;flight.outerRockCells=new Set();
+}
+function updateFinchDrift(dt){
+ const pos=flight.pos;
+ if(!zoneDepth({pos:finchCloud.center,axes:finchCloud.axes,cos:1,sin:0},pos)||insideFinchClearing(pos,0)){
+  if(flight.finchDrift){world=world.filter(e=>!e.finchDrifter);delete flight.finchDrift}
+  return;
+ }
+ const previous=flight.finchDrift||[],pieces=driftingFragments(previous.slice(),dt,'Gloaming Shelf',10,150,10,2);
+ for(const [i,piece] of pieces.entries()){
+  if(previous[i]===piece){
+   if(piece.entity){piece.entity.pos=piece.pos;piece.entity.shelfPitch=piece.roll}
+   continue;
+  }
+  if(previous[i]?.entity)previous[i].entity.dead=true;
+  if(insideFinchClearing(piece.pos,piece.size)||world.some(e=>!e.dead&&['planet','station','wreck','gate','hole','rock'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+4))continue;
+  piece.entity=add('rock','Drifting culture nodule',piece.pos,{finchDrifter:true,organicStone:true,model:(i+3*piece.cycle)%24,
+   r:piece.size,scale:piece.size,yaw:piece.yaw,shelfPitch:piece.roll,ore:1,good:'Alien Organisms'});
+ }
+ flight.finchDrift=pieces;
 }
 // Relative positions come from the four retail asteroid cube stencils. A cell
 // keeps its own orientation, wear and cleared stones across approaches.
 const outerRockOffsets=[[.6,.2,-.2],[.2,.8,.3],[.4,-.7,-.2],[-.3,-.3,.8],[-.2,-.1,-.6],[-.7,.4,-.4],[-.6,-.8,.7],[.8,.5,.5]];
 const outerRockSizes={ice:[[1,40],[2,80],[3,40],[5,80]],metal:[[0,10],[1,60],[2,60],[3,30],[4,60],[5,60]],
- amber:[[0,90],[1,60],[2,200],[3,30],[4,60],[6,10]],green:[[0,90],[1,60],[2,200],[3,30],[4,90],[6,30],[7,10]]};
+ amber:[[0,90],[1,60],[2,200],[3,30],[4,60],[6,10]],green:[[0,90],[1,60],[2,200],[3,30],[4,90],[6,30],[7,10]],
+ finch:[[0,90],[1,60],[2,200],[3,30],[4,90],[6,10]]};
 function updateOuterWreckFields(){
  const grid=flight.pos.map(n=>Math.floor(n/400)),key=grid.join('/');
  if(flight.outerRockCell===key)return;
@@ -82,9 +154,9 @@ function updateOuterWreckFields(){
    for(const [index,diameter] of outerRockSizes[site.pattern]){
     const [x,y,z]=outerRockOffsets[index],pos=V.add(center,[(cos*x-sin*z)*200,y*200,(sin*x+cos*z)*200]);
     const stone=id+'/'+index,r=diameter/2,model=Math.floor(rand()*24),yaw=rand()*6.28,pitch=rand()*6.28,roll=rand()*6.28;
-    if(p.spireMined?.[stone]||solids.some(e=>dist(e.pos,pos)<e.r+r+65))continue;
+    if(p.spireMined?.[stone]||site===finchCloud&&insideFinchClearing(pos,r)||solids.some(e=>dist(e.pos,pos)<e.r+r+65))continue;
     add('rock',site.field+(site.pattern==='ice'?' ice crystal':' fragment'),pos,{outerRockCell:id,spireStone:stone,fieldRock:true,
-     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:1,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
+     r,scale:r,model,yaw,shelfPitch:pitch,roll,spin:0,ore:site===finchCloud?0:1,good:site.ore,ice:site.pattern==='ice',organicStone:!!site.dose});
    }
   }
  }

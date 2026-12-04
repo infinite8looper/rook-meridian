@@ -117,7 +117,10 @@ function documentationPreview(scene,pointShip){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
   const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
-  look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
+  if(scene.system==='Omicron Beta'){
+   const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+   look(wreck,V.sub(mountToWorld(scene.openCradle?[18,8,21]:[13,8,17],wreck.pos,axes,1),wreck.pos),[0,-1.8,0]);
+  }else look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
    renderFlightFrame(.016);

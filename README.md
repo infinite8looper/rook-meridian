@@ -1081,6 +1081,16 @@ In Drift-37, take the northern ice field to find the *Pearl Diver*, or look five
 | --- | --- |
 | ![The open freighter hold and specimen cases in green Sedge Sound](https://infinite8looper.github.io/rook-meridian/previews/gannet-survey-hold.webp?capture=7967d62d96570406) | ![The lost hunter among blue ice crystals in Glasswake](https://infinite8looper.github.io/rook-meridian/previews/pearl-diver-ice.webp?capture=e95d895da19229e6) |
 
+### The lost convoy in Hollow Dusk
+
+Take the northern fold into the green cloud and listen for three hulls northeast of the station. *Mallow Finch* was carrying twenty cases of living cultures. Lark still has a pair of Cloudbursts. Petrel flew above the other ships with empty rails. Rook can identify all three for the station crew. Farther south, the lone hunter *Farrier* carries two Crown Fire guns, a turret and ten experimental warheads.
+
+Fire on a sealed hull to free its stores. A partly full hold can take a few culture cases and return for the rest. The haze limits the scanner to 1.5 km. Its drifting nodules also yield living cultures. The large stones contain none.
+
+| The Finch after releasing its stores | Farrier before opening its cradle |
+| --- | --- |
+| ![Loose culture cases above the Finch seen through Rook’s windshield](https://infinite8looper.github.io/rook-meridian/previews/mallow-finch-hold.webp?capture=4dab741a5e0f2f94) | ![Two intact weapons on Farrier in the green Gloaming Shelf](https://infinite8looper.github.io/rook-meridian/previews/farrier-wreck.webp?capture=4f6d16d8b31f5514) |
+
 ### Inside the Alborada
 
 The Castaways’ colony ship lies in a field of stripped heat exchangers and buckled hull plates in Hollow Dawn. Approach the *Alborada* from astern. The open drive bell leads to three rows of sleeping berths. Scan from inside to copy the register into Rook’s notebook. A breach on the starboard side gives a shorter way out. Back at port, the bartender has a story about the names on those plates.

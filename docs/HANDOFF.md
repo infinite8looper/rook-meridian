@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The Gloaming Shelf convoy
+
+Silt Sound is backed up on development at `a3672ee` and passed all 768 tests. The Alborada Pages release is `8970f2d`; its independent public file verifier writes to `/private/tmp/rook-alborada-public.log`. Finish that verification before pushing another Pages release to avoid cancelling its footage capture. Promote the tested Silt Sound and sealed-contract changes after Alborada clears.
+
+Hollow Dusk now has Mallow Finch, both escorts and the separate hunter Farrier. Verify the six external weapons on Finch before firing and the loose turrets, guns and twenty cultures afterwards. Petrel is empty. Farrier’s launcher remains attached after the ten warheads are lifted. The field has its original clearings, stone stencil, barren outcrops, harvestable drifting culture nodules and a thirty-puff volume in both renderers. The planet is an airless core with the two retail folds in their charted positions. Old pilots in flight or on an active mission adopt the chart at a later visit.
+
+Two real browser pilots crossed the northern fold and reached the convoy fix in 66.2 simulated seconds with 78 hull points. They recovered four cases with a nearly full hold, reloaded with sixteen still aboard the wreck, collected Lark’s Cloudbursts and Farrier’s warheads, and found Petrel empty. Both current-game capture recipes worked. Full new suite at `/private/tmp/rook-gloaming-convoy-full.log`.
+
+Next restore the two armed fold platforms at (614, 0, −13,363) and (2,381, 0, 13,005), the mining berth, the civilian traffic and the D16 Castaway scout patrols. The platform files call for two mark-three pirate platform turrets apiece and the base has four larger mounts. Continue the remaining native charts, story, models and mobile work in TASKS. Keep going across compaction until Jeremy asks to pause.
+
 ## December 4 · Silt Sound
 
 Checkpoint `92b84dc` passed all 765 tests in a separate checkout. Main is on Alborada release `8970f2d`; its public verification is running in `/private/tmp/rook-alborada-public.log`. The previous release passed all 323 public file checks.

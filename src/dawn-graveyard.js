@@ -140,6 +140,25 @@ function nullRoundCounter(){
 }
 
 const burialHullCache=new WeakMap();
+function drawWreckFittings(wreck,r,basis){
+ if(!wreck.burialWeapon||dist(wreck.pos,r.cam.eye)>400)return;
+ const lots=wreck.sealedRack??=dawnManifest(wreck);
+ // The experimental launcher was bolted to the hunter. Its loose warheads
+ // can be recovered even though the damaged launcher stays on the wreck.
+ if(lots.some(l=>l.kind==='warheads')&&U.ships.find(h=>h.model===wreck.model)?.registry==='Hammerhead'){
+  const socket=hullMissileRack(wreck.model,wreck.pos,basis,wreck.scale,'starboard');
+  r.mesh('null-letter-wreck-rail',()=>Items.launcherRack({kind:'emp'}),socket.pos,.39,socket.basis);
+ }
+ if(wreck.salvaged||graveState(wreck)?.open)return;
+ for(const lot of lots){
+  if(!Number.isInteger(lot.index))continue;
+  const turret=!!U.guns[lot.index].turret;
+  for(let slot=0;slot<lot.count;slot++){
+   const socket=weaponSocketFrame(wreck.model,slot,turret,wreck.pos,basis,wreck.scale);
+   renderArticulatedWeapon(lot.index,socket.anchor,socket.basis[2],socket.anchor,socket.basis,turret&&slot%2===1,r);
+  }
+ }
+}
 function dawnWreckHull(wreck){
  const hull=shipMesh(wreck.model),serial=wreck.burialSerial;
  let variants=burialHullCache.get(hull);

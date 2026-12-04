@@ -16,6 +16,8 @@ export const documentationScenes={
  'alborada-drive-bell':flight({system:'Omicron Alpha',alborada:'exterior'}),
  'silt-sound-crossing':flight({system:'Omicron Alpha',silt:'crossing'}), 'silt-sound-patrol':flight({system:'Omicron Alpha',silt:'scout'}),
  'alborada-berth-deck':flight({system:'Omicron Alpha',alborada:'berths'}),
+ 'mallow-finch-hold':flight({system:'Omicron Beta',burial:1,openCradle:true,slot:2}),
+ 'farrier-wreck':flight({system:'Omicron Beta',burial:4}),
  'gannet-survey-hold':flight({system:'Omicron Theta',burial:1,openCradle:true,slot:2}),
  'pearl-diver-ice':flight({system:'Tau-37',burial:1}),
  'last-wager-wreck':flight({system:'Omicron Gamma',burial:17}),

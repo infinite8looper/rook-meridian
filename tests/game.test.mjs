@@ -9309,3 +9309,50 @@ test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittin
  assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.speed===secondarySpeed(U.secondaries[restored.disruptorIndex])'));
  assert.ok(run('bins.includes("6 × Spangle")&&bins.includes("14 ×")&&bins.includes("19 × Gavel")&&bins.includes("5 × Red Needle")'));
 });
+
+test('the Finch convoy keeps both escorts, its partial specimen hold and the hunter’s fixed rack',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const hulls=world.filter(e=>e.kind==='wreck'&&e.outerWreck),[finch,lark,petrel,hunter]=hulls;
+ const models=hulls.map(w=>U.ships.find(h=>h.model===w.model).registry),manifests=hulls.map(w=>dawnManifest(w).map(l=>l.count));
+ const fitted=w=>{const parts=[];drawWreckFittings(w,{cam:{eye:w.pos},mesh:(k)=>parts.push(k)},V.basis(w.yaw,w.pitch,w.roll));return parts};
+ const loaded=fitted(finch),cold=fitted(petrel);openDawnStores(petrel,petrel.pos);const neverOpened=!graveState(petrel);
+ openDawnStores(finch,finch.pos);p.cargo.Water=holdSize()-3;collectDawnStore(world.find(e=>e.burialSerial===1&&e.lotKind==='freight'));
+ openDawnStores(hunter,hunter.pos);const empty=fitted(finch),rail=fitted(hunter);spawnLocal(true);
+ const left=world.find(e=>e.burialSerial===1&&e.lotKind==='freight');observeContact(petrel,'Pilot scan');
+ const pilotNote=notebookNote(Object.values(p.notebook).find(e=>e.name===petrel.name));`);
+ assert.deepEqual(Array.from(run('models')),['Drone','Eagle','Eagle','Hammerhead']);
+ assert.equal(run('JSON.stringify(manifests)'),'[[2,4,20],[2],[],[2,1,10]]');
+ assert.ok(run('dist(finch.pos,lark.pos)<150&&dist(lark.pos,petrel.pos)<200&&dist(finch.pos,hunter.pos)>11000'));
+ assert.ok(run("neverOpened&&cold.length===0&&loaded.length>=12&&empty.length===0&&rail.join()==='null-letter-wreck-rail'"));
+ assert.ok(run("p.cargo['Alien Organisms']===3&&left.name==='Alien Organisms × 17'&&pilotNote.includes('crew chief')"));
+});
+
+test('Gloaming Shelf shelters the berth, clears both folds, and distinguishes cultures from barren rocks',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.loc={pos:[10,35,60]};spawnLocal(true);
+ const deferred=!chartedOuterWrecks();spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Omicron Alpha',axis:[0,0,1]});enterFlight();
+ const north=laneRoutePort('hole:Omicron Alpha'),south=laneRoutePort('hole:Sigma-19'),berth=laneRoutePort('Ruiz Base');
+ const body=world.find(e=>e.kind==='planet'),finch=world.find(e=>e.name==='Mallow Finch');
+ const fixes=[north.pos,south.pos,berth.pos].map(v=>v.join());flight.pos=finch.pos.slice();updateEnvironment(0);
+ const solids=world.filter(e=>e.outerRockCell),pieces=world.filter(e=>e.finchDrifter),cloud=environment;
+ const gaps=solids.every(e=>!insideFinchClearing(e.pos,e.r)&&dist(e.pos,finch.pos)>e.r+finch.r+60);
+ const seed=pieces[0].pos.slice();updateFinchDrift(.5);const speed=dist(pieces[0].pos,seed)*2;
+ const dockFog=environmentAt(berth.pos),planetFog=environmentAt(body.orbitalChart.origin);
+ flight.pos=north.pos.slice();updateEnvironment(0);const clean=!world.some(e=>e.finchDrifter||e.outerRockCell&&dist(north.pos,e.pos)<440+e.r);`);
+ assert.ok(run("deferred&&body.texture==='crater'&&body.r===59000&&dist(finch.pos,body.pos)>body.r+2000"));
+ assert.deepEqual(Array.from(run('fixes')),['617,0,-13978','2380,0,13642','1742,0,851']);
+ assert.ok(run("gaps&&clean&&solids.length>100&&solids.every(e=>e.ore===0)&&pieces.length>=5&&pieces.every(e=>e.ore===1&&e.good==='Alien Organisms')&&speed>0&&speed<=10"));
+ assert.ok(run("cloud.sensorRange===1500&&cloud.radiation===.6&&dockFog.radiation<.02&&dockFog.sensorRange>6500&&planetFog.sensorRange>6500"));
+});
+
+test('the shelf cloud volume wraps through atlas gutters and stays anchored as the pilot turns',()=>{
+ const run=game();run(`const v=shelfVolume(),n=gloamingSide,where=[-204.5,10.2,606.7],sample=shelfDensity(...where);
+ const periodic=[0,1,2].map(i=>shelfDensity(...where.map((q,k)=>q+(i===k?gloamingTile:0))));
+ let gutter=true;for(let z=0;z<n;z++)for(let y=-1;y<=n;y++)for(const x of [-1,0,31,32]){
+  const u=z%8*34+x+1,row=Math.floor(z/8)*34+y+1;
+  if(v.atlas[row*v.width+u]!==v.values[(z*32+((y+32)%32))*32+(x+32)%32])gutter=false;
+ }
+ const daylight=shelfWeather(.1,1),fog=shelfScatter(daylight,where,[0,0,1]),reverse=shelfScatter(daylight,where,[0,0,-1]);
+ const limits=[Math.min(...v.values),Math.max(...v.values)];`);
+ assert.ok(run('gutter&&periodic.every(x=>Math.abs(x-sample)<1e-9)&&limits[0]===0&&limits[1]>180'));
+ assert.ok(run('daylight.power>0&&daylight.power<.24&&fog.every(Number.isFinite)&&dist(fog,reverse)>.001'));
+});
