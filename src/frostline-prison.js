@@ -1,0 +1,248 @@
+'use strict';
+
+const frostlinePrisonFix=[65165,0,14730],frostlineReturnGate=[65000,0,35000];
+function chartedPrison(){return p.system==='Alaska'&&!!p.prisonSurvey}
+function prisonPosition(){return chartedPrison()?frostlinePrisonFix:rescueSites.prison}
+function prisonGatePosition(){return chartedPrison()?frostlineReturnGate:rescueSites.alaskaGate}
+
+function placePrisonSystem(){
+ const gate=laneRoutePort('gate:New York'),prison=laneRoutePort('Prison Station Mitchell'),yard=laneRoutePort('Juneau Shipyard');
+ if(!world.some(e=>e.prisonBeacon)){
+  // The expanded planetary anchorage occupies its own orbit, clear of the central sun.
+  const orbit=[-62000,2200,-36000];
+  for(const e of world)if(e.kind==='planet'||e.kind==='rock'||e.kind==='lane'||e.kind==='traffic'&&e.home){
+   e.pos=V.add(e.pos,orbit);if(e.home)e.home=V.add(e.home,orbit);
+   if(e.landingRing)e.landingRing=V.add(e.landingRing,orbit);
+  }
+ }
+ Object.assign(gate,{pos:frostlineReturnGate.slice(),yaw:Math.PI,pitch:0});
+ Object.assign(prison,{pos:frostlinePrisonFix.slice(),yaw:-Math.PI/2});
+ Object.assign(yard,{pos:[61952,0,31583],yaw:Math.PI/2});
+ if(world.some(e=>e.prisonBeacon))return;
+ // The approach has four rows of eight lights. The upper and lower rows drift two metres east at each station.
+ for(let i=0;i<8;i++){
+  const z=20236+1000*i;
+  for(const [row,pos] of [[65130+2*i,-500,z],[65130+2*i,500,z],[65645,0,z],[64645,0,z]].entries()){
+   const n=8*row+i+1;
+   add('waypoint','Prison approach light '+n,pos,{prisonBeacon:n,oreAid:true,channelLamp:true,r:7,scale:3,yaw:Math.PI});
+  }
+ }
+ const part=(name,type,pos,yaw,scale)=>{
+  const m=veilSolidMesh(type);
+  add('installation',name,pos,{veilPart:type,vesselClass:name,faction:'Liberty Navy',r:contactTree(m).radius*scale,scale,yaw});
+ };
+ for(const [i,z] of [29919,30419,30919,32044,32544,33044].entries())
+  part('Frostline assembly berth '+(i+1),'Prison yard cradle',[61600,-170,z],-Math.PI/2,1);
+ for(const [i,z] of [31581,29544].entries())part('Frostline test laboratory '+(i+1),'Prison laboratory',[61411,0,z],Math.PI,2.4);
+ for(const [i,pos] of [[61949,0,31343],[61931,0,29550],[61949,0,33380]].entries())
+  part('Frostline pressure works '+(i+1),'Prison pressure works',pos,Math.PI/2,3);
+}
+
+const frostlineStar={pos:[0,0,0],radius:2000,lightPos:[2394,0,-66731]};
+function placePrisonCloud(){
+ const pockets=[{pos:[64998,0,31092],r:5000,edge:.2,visibility:8000},{pos:[65149,0,14897],r:5000,edge:.2,visibility:10000}];
+ hazardZones=[{name:'Frostline ice nebula',kind:'nebula',pos:[0,0,0],r:130000,visibility:1500,color:'#143c3c',cloudScatter:true,prisonCloud:true,pockets}];
+}
+
+const prisonIceSlots=[
+ [.6,-.2,-.2,100,25,10,5],[.4,-.7,.7,62.5,26,9,-10],[-.3,-.3,.2,100,30,20,-10],
+ [-.1,.4,.6,62.5,24,10,-5],[-.8,.9,-.4,25,31,5,10]
+];
+function prisonIceClear(pos,r){
+ if(V.len(pos)>130000||dist(pos,[64998,0,31092])<5000+r||dist(pos,[65149,0,14897])<5000+r)return false;
+ return Math.abs(pos[0]-65180)>500+r||Math.abs(pos[1])>500+r||Math.abs(pos[2]-23032)>3500+r;
+}
+function updatePrisonIce(){
+ const grid=flight.pos.map(v=>Math.floor(v/500)),key=grid.join('/');
+ if(flight.prisonIceCell===key)return;
+ flight.prisonIceCell=key;
+ const previous=flight.prisonIceCells||new Set(),active=new Set(),rad=Math.PI/180;
+ for(let x=grid[0]-5;x<=grid[0]+5;x++)for(let y=grid[1]-5;y<=grid[1]+5;y++)for(let z=grid[2]-5;z<=grid[2]+5;z++){
+  const center=[(x+.5)*500,(y+.5)*500,(z+.5)*500];if(dist(flight.pos,center)>2400)continue;
+  const id=[x,y,z].join('/');active.add(id);if(previous.has(id))continue;
+  const rand=seeded('Frostline crystal shelf/'+id);if(rand()<.5)continue;
+  for(const [i,[ox,oy,oz,r,pitch,yaw,roll]] of prisonIceSlots.entries()){
+   const pos=V.add(center,[250*ox,250*oy,250*oz]),stone='Frostline/'+id+'/'+i,model=Math.floor(rand()*12);
+   if(!prisonIceClear(pos,r)||p.spireMined?.[stone])continue;
+   add('rock','Frostline ice spire',pos,{prisonIceCell:id,spireStone:stone,fieldRock:true,ice:true,model,r,scale:r,
+    shelfPitch:pitch*rad,yaw:yaw*rad,roll:roll*rad,spin:0,ore:r<=25?1:3,good:'Water'});
+  }
+ }
+ if(previous.size)world=world.filter(e=>!e.prisonIceCell||active.has(e.prisonIceCell));
+ flight.prisonIceCells=active;
+}
+
+// Small free-floating crystals can drift across the beacon lane. The two
+// station clearings exclude these as well as the large, mineable formations.
+function updatePrisonDrift(dt){
+ const at=flight.pos,cloud=hazardZones.find(z=>z.cloudScatter&&z.pockets);
+ if(!cloud||dist(at,cloud.pos)>cloud.r||cloud.pockets.some(p=>dist(p.pos,at)<p.r-200)){delete flight.prisonDrift;return}
+ const pieces=flight.prisonDrift??=[];
+ for(let i=0;i<20;i++){
+  let piece=pieces[i];
+  if(piece)piece.pos=V.add(piece.pos,V.mul(piece.vel,dt));
+  if(piece&&dist(piece.pos,at)<=200){piece.roll+=piece.spin*dt;continue}
+  const cycle=(piece?.cycle||0)+1,rand=seeded('Frostline drift/'+at.map(v=>Math.floor(v/200)).join('/')+'/'+i+'/'+cycle);
+  const axis=()=>{const y=2*rand()-1,a=rand()*2*Math.PI,r=Math.sqrt(1-y*y);return [r*Math.cos(a),y,r*Math.sin(a)]};
+  const pos=V.add(at,V.mul(axis(),90+rand()*110));
+  pieces[i]={pos,vel:V.mul(axis(),15*rand()),spin:(2*rand()-1)*3,roll:rand()*6.28,yaw:rand()*6.28,
+   size:.45+1.5*rand(),model:i%12,cycle};
+ }
+}
+function drawPrisonDrift(r){
+ const pieces=flight.prisonDrift;if(!pieces)return;
+ const cloud=hazardZones.find(z=>z.cloudScatter&&z.pockets);if(!cloud)return;
+ for(const q of pieces){
+  if(dist(q.pos,cloud.pos)>cloud.r||cloud.pockets.some(p=>dist(p.pos,q.pos)<p.r))continue;
+  const size=q.size*smoothStep(clamp((200-dist(q.pos,r.cam.eye))/30,0,1));
+  if(size>.05)r.mesh('frostline-drift-'+q.model,()=>Landmarks.prisonIce(q.model,false),q.pos,size,V.basis(q.yaw,.26,q.roll),10,'#ffffff','art/orbital-ice.webp');
+ }
+}
+
+const prisonInboundTimes={wardAir:6.24,wardList:9.28,emptyBerths:8.56,wardRegister:4.72,wardPencil:8.72,wardSilence:8.4,wardLatch:5.68,port:6.96};
+
+function rememberPrisonWing(s){
+ const wing={};snapshotExpedition();
+ for(const e of expeditionShips().filter(q=>!q.expeditionFoe)){
+  const state=s.ships[e.expeditionRole],stores={};
+  for(const key of ['health','shield','missileStock','mineStock','cmStock','torpedoStock','disruptorStock','rackFeed','cmCooldown','fittingHealth','batteries','batteryReload','batteryTube']){
+   if(state[key]!=null)stores[key]=state[key];
+  }
+  wing[e.expeditionRole]=stores;
+ }
+ p.prisonSurvey=1;p.mission.prisonWing=wing;
+}
+
+function buildPrisonEscort(s){
+ const wing=p.mission.prisonWing,screen=selvedgeLoadout(false),heavy=selvedgeLoadout(true);
+ const project=(x,y,z)=>[x,y,z],fleet=surveyFormation([65305,0,33825],[1,0,0,0],project),watch=surveyFormation([64850,-200,33725],[1,0,0,0],project);
+ for(const [i,role] of ['strider','tender'].entries()){
+  if(!wing[role])continue;
+  const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position([i?100:-100,0,0]));
+  if(e&&!s.ships[role])Object.assign(e,wing[role],{yaw:fleet.yaw});
+ }
+ for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries()){
+  const role='cruiserEscort'+i;if(!wing[role]||!i&&s.prisonArrival.transferred)continue;
+  arrayFormationShip(role,'Greyfin escort '+(i+1),fleet,slot,285,{...screen,...wing[role]},{arrayEscort:true,escortSlot:i});
+ }
+ for(const [i,name] of selvedgeNames.entries()){
+  const role='selvedge'+i;
+  if(wing[role])arrayFormationShip(role,name,watch,badlandsSlots[i],450,{...heavy,...wing[role]},{arrayEscort:true,watchSlot:i});
+ }
+ for(const [i,fix] of [[64470,50,34350],[64900,0,31690],[63925,0,35705]].entries()){
+  rescueActor('prisonBattery'+i,'Frostline interior platform '+(i+1),0,fix.slice(),i===1?270:470,false,
+   {structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
+ }
+}
+
+function updatePrisonApproach(s,dt){
+ const r=s.prisonArrival,kade=expeditionShip('kade'),captain=expeditionShip('strider'),prison=laneRoutePort('Prison Station Mitchell');
+ r.clock+=dt;
+ if(r.clock>=1&&!r.transferred){
+  // The first cover pilot returns through the gate. The other two remain on the cruisers.
+  const ship=expeditionShip('cruiserEscort0');if(ship){effect3D('jump',ship.pos,15);ship.dead=true;delete s.ships.cruiserEscort0}
+  r.transferred=true;
+ }
+ if(r.clock>=3&&!r.reformed){
+  r.reformed=true;for(const pilot of [kade,expeditionShip('ward')])pilot.health=Math.min(pilot.maxHealth,pilot.health+pilot.maxHealth*.7);
+  queueFlightOrders(r,'wardAir');save();
+ }
+ if(r.heard.includes('wardAir')&&r.departed==null){r.departed=r.clock;queueFlightOrders(r,'wardList');rescuePhase('approach')}
+ if(r.heard.includes('wardList')){
+  r.orderedAt??=r.clock;
+  if(r.clock-r.orderedAt>=7)queueFlightOrders(r,'emptyBerths','wardRegister','wardPencil');
+ }
+ if(captain&&r.departed!=null&&r.reached==null&&dist(captain.pos,prison.pos)<=6000){
+  r.reached=r.clock;queueFlightOrders(r,'wardSilence','wardLatch','port');rescuePhase('arrival');
+ }
+ playFlightOrders(r,rescueTalk,prisonInboundTimes);
+ if(s.phase==='arrival'&&r.heard.includes('port')&&dist(kade.pos,berthFrame(prison).exit)<155)rescuePhase('landing');
+ if(s.phase==='landing'&&kade.docked){
+  delete s.kadeApproach;rescuePhase('berth');
+  if(r.waiting&&inInteractionRange(prison,flight.pos))maneuver('dock',prison);
+ }
+}
+
+function movePrisonEscort(e,s,dt){
+ const r=s.prisonArrival,role=e.expeditionRole,prison=laneRoutePort('Prison Station Mitchell');
+ if(e.prisonWatch)return true;
+ if(role==='kade'&&['landing','berth'].includes(s.phase))return null;
+ if(role==='kade'&&r.reached!=null&&r.clock-r.reached>=9){
+  const exit=berthFrame(prison).exit;
+  steerPatrol(e,exit,Math.min(510,Math.sqrt(dist(e.pos,exit)*200)+10),dt);return true;
+ }
+ if(role==='kade'||role==='ward'){
+  if(s.phase==='landing'||s.phase==='berth'){steerPatrol(e,V.add(prison.pos,[300,120,420]),310,dt);return true}
+  followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+ }
+ if(r.departed==null){e.vel=[0,0,0];return true}
+ const captain=expeditionShip('strider'),watch=expeditionShip('selvedge0');
+ if(e===captain){
+  const axis=V.unit(V.sub(frostlineReturnGate,prison.pos)),distance=r.reached!=null&&r.clock-r.reached>=6?1000:2200;
+  const goal=V.add(prison.pos,V.mul(axis,distance)),range=dist(e.pos,goal),speed=Math.min(460,100+(r.clock-r.departed)*18,Math.sqrt(range*150)+8);
+  steerPatrol(e,goal,speed,dt);return true;
+ }
+ if(e.watchSlot!=null&&watch){
+  if(e!==watch)followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  else if(r.reached==null||r.clock-r.reached<6)followWingSlot(e,dt,[-390,-230,-150],captain);
+  else if(!r.watchTurn){if(steerPatrol(e,[64875,-300,15980],470,dt))r.watchTurn=true}
+  else steerPatrol(e,[65050,-100,14975],90,dt);
+  return true;
+ }
+ if(captain)followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],captain);
+ return true;
+}
+
+// In software, shade a distant spire once from its own cleaved geometry. Nearby
+// spires still pass through the normal clipping, lighting and physical mesh path.
+const prisonIceCards=new WeakMap();
+function shadePrisonIce(mesh,frame,sun,size){
+ const sheet=document.createElement('canvas');sheet.width=sheet.height=size;
+ const ctx=sheet.getContext('2d',{willReadFrequently:true}),image=ctx.createImageData(size,size),zBuffer=new Float32Array(size*size).fill(Infinity);
+ const half=size*.5,vertices=new Float64Array(9),{p:points,n:normals,c:colors}=mesh;
+ for(let i=0;i<points.length;i+=9){
+  const nx=normals[i],ny=normals[i+1],nz=normals[i+2];
+  if(nx*frame[2][0]+ny*frame[2][1]+nz*frame[2][2]>=0)continue;
+  for(let j=0;j<9;j+=3){
+   const px=points[i+j],py=points[i+j+1],pz=points[i+j+2];
+   for(let k=0;k<3;k++)vertices[j+k]=px*frame[k][0]+py*frame[k][1]+pz*frame[k][2];
+   vertices[j]=half*(1+vertices[j]);vertices[j+1]=half*(1-vertices[j+1]);
+  }
+  const [ax,ay,az,bx,by,bz,cx,cy,cz]=vertices;
+  const ux=bx-ax,uy=by-ay,vx=cx-ax,vy=cy-ay,area=ux*vy-uy*vx;
+  if(Math.abs(area)<.00001)continue;
+  const minX=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),maxX=Math.min(size-1,Math.floor(Math.max(ax,bx,cx)-.5));
+  const minY=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),maxY=Math.min(size-1,Math.floor(Math.max(ay,by,cy)-.5));
+  const light=255*(.54+.55*Math.max(0,nx*sun[0]+ny*sun[1]+nz*sun[2]));
+  const red=colors[i]*light,green=colors[i+1]*light,blue=colors[i+2]*light;
+  for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+   const dx=x+.5-ax,dy=y+.5-ay,u=(dx*vy-dy*vx)/area,v=(dy*ux-dx*uy)/area;
+   if(u<0||v<0||u+v>1)continue;
+   const at=y*size+x,z=az+u*(bz-az)+v*(cz-az);
+   if(z>=zBuffer[at])continue;
+   zBuffer[at]=z;const k=4*at;
+   image.data[k]=red;image.data[k+1]=green;image.data[k+2]=blue;image.data[k+3]=255;
+  }
+ }
+ ctx.putImageData(image,0,0);return sheet;
+}
+function drawPrisonIceCard(e,r,range){
+ const q=r.project(e.pos),size=e.r,axes=asteroidBasis(e);
+ if(r.projectorContacts&&(e.id===focusId||range<260+size))r.projectorContacts.set(e,{mesh:asteroidMesh(e,true),basis:axes,scale:[size,size,size],radius:size});
+ if(range<1.2*size)return false;
+ if(q.z<=0||Math.abs(q.x-.5)>.51+size/(r.lens[0]*q.z)||Math.abs(q.y-.5)>.51+size/(r.lens[1]*q.z))return true;
+ const opacity=Math.exp(-.65*(r.fog?.density||0)*Math.max(0,range-size));
+ if(opacity<.014)return true;
+ const projected=size*r.canvas.height/(r.lens[1]*q.z),density=Math.min(192,Math.max(24,2**Math.ceil(Math.log2(projected))));
+ const dir=V.unit(V.sub(e.pos,r.cam.eye)),axis=axes.map(v=>V.dot(dir,v));
+ let card=prisonIceCards.get(e);
+ if(!card||card.density!==density||V.dot(card.axis,axis)<(projected>90?.9998:.996)){
+  const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),frame=V.basis(yaw,pitch);
+  const mesh=asteroidMesh(e,projected<180),sun=axes.map(v=>V.dot(v,V.unit(V.sub(frostlineStar.lightPos,e.pos))));
+  const sheet=shadePrisonIce(mesh,frame,sun,density);
+  card={img:sheet,density,axis};prisonIceCards.set(e,card);
+ }
+ const angle=Math.atan2(-V.dot(axes[1],r.cam.basis[0]),V.dot(axes[1],r.cam.basis[1]));
+ r.faces.push({card:true,img:card.img,proj:q,width:size*2,angle,flip:1,intensity:opacity});
+ return true;
+}

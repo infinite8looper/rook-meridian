@@ -93,6 +93,7 @@ function placeOuterHorizon(restore,arrival){
 }
 function spawnLocal(restore=false,arrival=null){
  if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.zone21Survey=1;
+ if(p.system==='Alaska'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.prisonSurvey=1;
  world=[];bolts=[];beamShots=[];debris=[];eventsFX=[];focusId=objectiveId=null;flight=newFlight();let s=sys(),rand=seeded(s.name);transit=null;jumpArrival=null;resetRegion();
  if(s.name==='Hamburg'&&!p.tidehavenSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.tidehavenSurvey=1;
  if(s.name==='Frankfurt'&&!p.forgeSurvey&&(arrival||!p.mission&&(p.port||!restore&&!p.loc)))p.forgeSurvey=1;
@@ -158,6 +159,7 @@ function spawnLocal(restore=false,arrival=null){
    flight.pos=V.add(laneRoutePort('Rugen Station').pos,[0,115,350]);
   p.riftStellarSurvey=1;
  }
+ if(chartedPrison()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite)))flight.pos=V.add(laneRoutePort('Juneau Shipyard').pos,[0,125,350]);
  if(surveyedSilentArch()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite)))flight.pos=V.add(archSites().refuge,[0,90,310]);
  if(chartedTidehaven()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite))){
   const port=p.port&&laneRoutePort(p.port)||laneRoutePort('Hamburg'),frame=berthFrame(port);
@@ -846,8 +848,8 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  }if(playerCredit&&e.cedarFleet&&e.expeditionRole.startsWith('rearGun')){const run=expeditionState().cedarFlight;run.gunHits=(run.gunHits||0)+1}if(playerCredit&&e.icePilot)challengeIceWing(e);if(playerCredit&&e.raidPilot&&e.outlawFoe&&!p.mission.outlaw.engaged)armLanternRaid(outlawState());if(step()?.kind==='standDown'&&p.mission.sunwardFlight?.squadron&&(e.returnCruiser||e.defenseRole==='guard')){effect3D('shield',e.pos,e.r);return}if(e.awaitingRelief&&e.gunboat){effect3D('shield',e.pos,e.r);return}if(e.huntFreight&&reachPatrol()&&(brasswaterPatrol()||p.mission.hunt?.phase==='signal')){effect3D('shield',e.pos,12);return}if(!playerCredit&&e.watchRole==='survey'&&p.mission?.customs?.phase==='statement'&&p.mission.customs.time<1.5)return;if(e.borderSlot!==undefined)borderShot(e,playerCredit);if(playerCredit&&e.warrantRole)breakWarrantClearance(e);if(playerCredit&&['lead','wing'].includes(e.strikeRole))alertStrikeScreen();const mineFloor=mineHullFloor(e);if(mineFloor&&mineFloor===e.maxHealth){if(e.cloak!==1)effect3D('shield',e.pos,e.r);return}if(e.bellFoe&&playerCredit&&p.mission?.bellFlight?.phase==='challenge'){setBellPhase('battle');bellCall('mayday','help')}if(e.depot){effect3D('shield',e.pos,30);return}prepareNpc(e);if(playerCredit&&!e.structure&&!e.capital)e.returnFireUntil=simTime+6;if(playerCredit&&e.returnPilot&&p.mission?.sunwardFlight?.phase==='hails'){p.mission.firstShot=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};setReturnPhase('combat');returnCall('weapons')}if(playerCredit&&!isHostile(e)&&!striderAlly(e)&&!(e.caseWing&&surveyedCustody())&&!(e.watchRole==='survey'&&p.mission?.customs?.phase==='disable')){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);let shield=e.shield||0;e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1);if(e.huntRole==='ashby'&&surveyedPursuit())ashbyDamage(e);if(e.health>0&&e.health<=e.maxHealth*.5&&e.watchRole==='survey'&&surveyedRedMesa()&&p.mission?.customs?.phase==='disable'){acceptSurveySurrender(e);return}if(playerCredit&&e.witnessDeparture)challengeDepartingWitness(e);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  const archRun=p.mission?.expeditionState;
- if((archRun?.vigilArray||p.vigilSurvey&&['rescueDeparture','rescueAmbush','rescueShortcut'].includes(archRun?.leg))&&['ward','kade'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.9);
- if((archRun?.vigilAmbush||archRun?.vigilFold||archRun?.vigilArray)&&e.watchSlot===0||archRun?.vigilArray&&e.rescueCapital&&!e.expeditionFoe)e.health=Math.max(e.health,e.maxHealth*.9);
+ if((archRun?.vigilArray||archRun?.prisonArrival||p.vigilSurvey&&['rescueDeparture','rescueAmbush','rescueShortcut'].includes(archRun?.leg))&&['ward','kade'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.9);
+ if((archRun?.vigilAmbush||archRun?.vigilFold||archRun?.vigilArray||archRun?.prisonArrival)&&e.watchSlot===0||(archRun?.vigilArray||archRun?.prisonArrival)&&e.rescueCapital&&!e.expeditionFoe)e.health=Math.max(e.health,e.maxHealth*.9);
  if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil'))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
  if(archRun?.tidalFlight&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.8);
  if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);

@@ -22668,5 +22668,75 @@
     "text": "The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.",
     "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
     "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "0756fe79813811bbb1c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 123141753,
+    "speaker": "Nami Kade",
+    "text": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "2e86bb7a9babd2fce3c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 780581754,
+    "speaker": "Ellis Ward",
+    "text": "What did you put in the book when one didn\u2019t come back, Captain?",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "8a828bcad1fdc6533231.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2323811274,
+    "speaker": "Ellis Ward",
+    "text": "There\u2019s heat behind that door. Somebody\u2019s worked the lock since we came through the gate.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "f37ac04e2b8059f04e38.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4084908110,
+    "speaker": "Strider",
+    "text": "There\u2019s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "77aad44c6e69c28231d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2007684172,
+    "speaker": "Strider",
+    "text": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "13789e7d40f62695fde7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 326671997,
+    "speaker": "Strider",
+    "text": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "b27ae9df0e738fce3bcc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2994399711,
+    "speaker": "Strider",
+    "text": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors\u2019 door in sight. Hold your fire.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
   }
 }

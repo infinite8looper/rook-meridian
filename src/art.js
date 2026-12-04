@@ -13,9 +13,9 @@ const Art={
   const overlap=Math.max(1,Math.round(img.width*.085)),width=img.width-overlap,height=img.height;
   if(width<1)return img;
   const sky=document.createElement('canvas');sky.width=width;sky.height=height;
-  const ctx=sky.getContext('2d');ctx.drawImage(img,0,0);
+  const ctx=sky.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
   const seam=document.createElement('canvas');seam.width=overlap;seam.height=height;
-  const g=seam.getContext('2d');g.drawImage(img,width,0,overlap,height,0,0,overlap,height);
+  const g=seam.getContext('2d',{willReadFrequently:true});g.drawImage(img,width,0,overlap,height,0,0,overlap,height);
   const fade=g.createLinearGradient(.5,0,overlap+.5,0);
   for(let i=0;i<=16;i++){const t=i/16;fade.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}
   g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,0,overlap,height);

@@ -384,7 +384,7 @@ function windshieldBox(w,h,frame){
  let mask=windshieldMasks.get(im);
  if(!mask){
   const canvas=document.createElement('canvas');canvas.width=cols;canvas.height=rows;
-  const g=canvas.getContext('2d');g.drawImage(im,0,0,cols,rows);
+  const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,cols,rows);
   const alpha=g.getImageData(0,0,cols,rows)?.data;if(!alpha)return null;
   mask=new Uint16Array(stride*(rows+1));
   for(let y=0;y<rows;y++){
@@ -544,7 +544,7 @@ function projectorMask(frame){
  const {im,fit}=frame;
  if(projectorMasks.has(im))return projectorMasks.get(im);
  const mask=document.createElement('canvas');mask.width=700;mask.height=394;
- const g=mask.getContext('2d'),deck=flightDecks[fit.frame];
+ const g=mask.getContext('2d',{willReadFrequently:true}),deck=flightDecks[fit.frame];
  g.drawImage(im,0,0,700,394);
  // Keep a narrow unlit gasket around each aperture when the low-resolution
  // phosphor image is magnified to the full windshield.
@@ -581,13 +581,13 @@ function drawCockpitProjector(w,h,frame){
  }
  if(projectorLayer.parentNode!==ui)ui.appendChild(projectorLayer);
  projectorLayer.hidden=false;
- const factor=Math.min(1,1440/w,1100/h),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
+ const factor=renderer.gl?Math.min(1,1440/w,1100/h):Math.min(1,900/w,660/h),width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
  projectorFringe??=document.createElement('canvas');
  projectorField??=document.createElement('canvas');
  for(const layer of [projectorLayer,projectorFringe,projectorField]){
   if(layer.width!==width||layer.height!==height){layer.width=width;layer.height=height}
  }
- const g=projectorLayer.getContext('2d'),mask=projectorMask(frame);
+ const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(frame);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
  const coverage=(x,y)=>{
   const dx=x-w/2,dy=y-h/2;
@@ -596,7 +596,7 @@ function drawCockpitProjector(w,h,frame){
   return u>=0&&u<mask.width&&v>=0&&v<mask.height?mask.coverage[(v*mask.width+u)*4+3]/255:0;
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
- const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d');
+ const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
  const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
@@ -605,7 +605,7 @@ function drawCockpitProjector(w,h,frame){
  if(!projectorSample||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
     projectorSample.focus!==focusId||projectorReturns.width!==sw||projectorReturns.height!==sh){
   if(projectorReturns.width!==sw||projectorReturns.height!==sh){projectorReturns.width=sw;projectorReturns.height=sh}
-  const returns=projectorReturns.getContext('2d');
+  const returns=projectorReturns.getContext('2d',{willReadFrequently:!renderer.gl});
   returns.clearRect(0,0,sw,sh);returns.save();returns.scale(sw/w,sh/h);returns.lineWidth=1.2;
   drawProjectorContacts(returns,w,h,coverage,optics);returns.restore();
   projectorSample={tick,flight,aft:frame.aft,focus:focusId};
@@ -709,7 +709,7 @@ function drawCockpitProjector(w,h,frame){
   layer.translate(w/2,h/2);layer.rotate(frame.roll);
   layer.drawImage(stencil,frame.left,frame.top,frame.width,frame.height);layer.restore();
  }
- const fringe=projectorFringe.getContext('2d');fringe.clearRect(0,0,width,height);fringe.save();
+ const fringe=projectorFringe.getContext('2d',{willReadFrequently:!renderer.gl});fringe.clearRect(0,0,width,height);fringe.save();
  fringe.filter='blur(.6px)';
  // Just over half a pixel of outward displacement at the lateral limits.
  fringe.drawImage(projectorLayer,-.65,-.4,width+1.3,height+.8);fringe.restore();

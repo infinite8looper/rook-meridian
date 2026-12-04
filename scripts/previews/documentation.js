@@ -21,6 +21,18 @@ function documentationPreview(scene,pointShip){
   const gate=laneRoutePort('gate:Alaska'),back=V.unit(V.sub(nearest.pos,gate.pos));
   look(nearest,V.add(V.mul(back,45),[0,8,0]));flight.speed=0;flight.view='cockpit';return frame;
  }
+ if(scene.prisonSurvey){
+  p.port=null;spawnLocal();enterFlight();
+  if(scene.prisonSurvey==='yard'){
+   const berth=world.find(e=>e.name===scene.subject),eye=V.add(berth.pos,[245,76,-198]);
+   look(berth,V.sub(eye,berth.pos));
+  }else{
+   flight.pos=[63400,-350,22770];updateEnvironment(0);
+   const ice=world.filter(e=>e.prisonIceCell&&e.r===100).sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+   look(ice,[35,44,-210]);
+  }
+  updateEnvironment(0);flight.view='cockpit';flight.speed=0;return frame;
+ }
  if(scene.chapter!==undefined){
   const def=ClassicStory[scene.chapter],stage=def.steps.find(s=>scene.leg&&s.expedition===scene.leg||!scene.leg&&s.kind===scene.stage&&(!scene.target||s.targetName===scene.target));
   if(!stage)throw Error('Missing story stage for '+scene.subject);

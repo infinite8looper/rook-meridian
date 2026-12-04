@@ -910,6 +910,8 @@ On the approach to Frostline, the Greyfin and Downriver turn into an eighteen-ki
 
 Two gate sentries challenge the convoy. Behind them wait six naval test ships with four captured pulse guns and a tracking turret each. Once the defenders fall, Kade needs fifty seconds to work through the old gate code while reserve fighters arrive from the mine passage. [Trials flight on the Frostline approach](https://infinite8looper.github.io/rook-meridian/previews/frostline-trials-flight.webp)
 
+Beyond the gate, the prison lies twenty kilometres across the ice cloud. Four rows of navigation lights mark the cleared passage. Off the route, pilots can explore six open assembly cradles, the pressure works and the test laboratories at the fleet yard. [Inside the shipyard clearing](https://infinite8looper.github.io/rook-meridian/previews/frostline-prison-yard.webp) · [Ice beyond the lights](https://infinite8looper.github.io/rook-meridian/previews/frostline-prison-ice.webp)
+
 Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
 
 | The visitors’ ward | Greyfin at the gate |

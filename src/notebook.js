@@ -120,6 +120,9 @@ function notebookNote(e){
  if(e.hollowRelay)return 'Rowan kept the last envelope this relay sent to his father. From outside, you can see the dish turning above the sorting decks. The little amber windows belong to the receiving gallery.';
  if(e.bellStation&&e.oreChart)return 'Denny drew this on a corner of the shift map. Follow the old copper rings to the ore tip, then pick up the channel light. The coils let rocks through. A Directorate gunboat went this way with its lights down.';
  if(e.iceBattery)return 'The mine keeps three of these above the ice. Both pairs of barrels turn on their own cradles. The nearest one is almost two kilometres from the collar.';
+ if(e.veilPart==='Prison yard cradle')return 'You can see through six of these frames from the end of the yard. There are footsteps painted along one rail. From a ship they look like stitches.';
+ if(e.veilPart==='Prison laboratory')return 'Someone has etched the test pressure on each of the outer doors. The last figure is in a different hand.';
+ if(e.veilPart==='Prison pressure works')return 'Every exposed pipe has two isolation valves. A long way to come for a spare washer.';
  if(e.veilPart==='Tidal fitting hall')return 'The floor of the slip is open to space. The office keeps the two halls at opposite headings so the keel tugs can take a ship out whichever way the freight is coming in.';
  if(e.veilPart==='Tidal guard platform')return 'Six watches around the prison. From the warden’s windows you can see the lamps on two of them at once.';
  if(e.veilPart==='pump')return 'I watched the impeller turn below the pressure bottles. The workboats unload at the guild office. There is nowhere to berth out here.';

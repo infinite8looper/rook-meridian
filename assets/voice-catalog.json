@@ -10768,6 +10768,121 @@
     }
   },
   {
+    "key": "Kade\nEllis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "line": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "speaker": "Kade",
+    "text": "Ellis, check your mask seal. I can hear you breathing over the intercom again. Elias, form up on the Greyfin.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThere’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "line": "There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "speaker": "Strider",
+    "text": "There’s the prison on the far side of the lamps. If anyone asks, these two cruisers are bringing in a change of watch. Ride between us.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSix empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "line": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "speaker": "Strider",
+    "text": "Six empty building slips. They used to keep two tugs tied up at each one. I served my first winter here counting the tugs back in.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nWhat did you put in the book when one didn’t come back, Captain?",
+    "line": "What did you put in the book when one didn’t come back, Captain?",
+    "speaker": "Ward",
+    "text": "What did you put in the book when one didn’t come back, Captain?",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Strider\nA pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "line": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "speaker": "Strider",
+    "text": "A pencil mark. The superintendent did the ink on Fridays. I kept a pencil stub in my pocket for years after I went to sea.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSix kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "line": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "speaker": "Strider",
+    "text": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nThere’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "line": "There’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "speaker": "Ward",
+    "text": "There’s heat behind that door. Somebody’s worked the lock since we came through the gate.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Kade\nThe prison’s approach lights are on. No challenge, no duty officer counting us in. I’ll take the first berth. Come in after me.",
     "line": "The prison’s approach lights are on. No challenge, no duty officer counting us in. I’ll take the first berth. Come in after me.",
     "speaker": "Kade",

@@ -10,7 +10,9 @@
 - [x] Restore Strider’s six-part exchange, the surveyed mine corridor and the staggered departure of both cruiser groups. Verify formation flight and a reload during the turn.
 - [x] Recover from a loss in the mine passage at the surveyed cruiser rendezvous, with the pilot's entry supplies and both named wingmates. Verify a second retry after reloading the pilot.
 - [x] Restore two gate sentries, six experimental heavy fighters, two optional platforms, the conditional second reserve, fifty seconds of gate code entry and the player-first departure. Verify both completion and interrupted saves.
-- [ ] Survey the prison system, restore its approach, boarding and evacuation, then verify the Chapter Eleven settlement.
+- [x] Survey the 20.27 km prison transit, six open shipyard cradles, two fog clearings and 32 lights. Fly from the collector to Kade’s prison landing in both browser renderers. Verify that injured and lost escorts and their spent ammunition carry across the gate.
+- [ ] Compare the prison infirmary and rescue scenes with the film, restore the launch checkpoint, evacuation, sacrifice and return, then verify the Chapter Eleven settlement.
+- [ ] Measure the software cockpit on a physical phone and a hardware browser. The headless compositor still shows pauses during cold asset loads.
 
 ## Eisenmark orbital approaches
 
