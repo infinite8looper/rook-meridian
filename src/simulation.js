@@ -418,6 +418,11 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
  }
  if(d.steps[0]?.briefing==='president'){
   const m=p.mission;m.rescueRevision=1;m.ferryOrigin=p.system;m.system=p.system;m.rescueLine='lead';
+  if(p.ferryCrossed&&p.system==='Texas'){
+   p.vigilSurvey=1;
+   setCampaignStandings([['Liberty Security Force',-90],['Liberty Police, Inc.',-90],['Liberty Navy',-90],
+    ['Corrupt Liberty Navy',-90],['Corrupt Rheinland Military',-90],['The Order',60],['Liberty Rogues',60]],'The Vigil’s presidential dispatch');
+  }
   delete p.rescueCourse;delete p.rescueBookmark;routeEnd=null;rescueSector();showPresidentialRoom();return;
  }
  if(d.steps[0]?.briefing==='kessel'){
@@ -839,6 +844,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
  }if(playerCredit&&e.cedarFleet&&e.expeditionRole.startsWith('rearGun')){const run=expeditionState().cedarFlight;run.gunHits=(run.gunHits||0)+1}if(playerCredit&&e.icePilot)challengeIceWing(e);if(playerCredit&&e.raidPilot&&e.outlawFoe&&!p.mission.outlaw.engaged)armLanternRaid(outlawState());if(step()?.kind==='standDown'&&p.mission.sunwardFlight?.squadron&&(e.returnCruiser||e.defenseRole==='guard')){effect3D('shield',e.pos,e.r);return}if(e.awaitingRelief&&e.gunboat){effect3D('shield',e.pos,e.r);return}if(e.huntFreight&&reachPatrol()&&(brasswaterPatrol()||p.mission.hunt?.phase==='signal')){effect3D('shield',e.pos,12);return}if(!playerCredit&&e.watchRole==='survey'&&p.mission?.customs?.phase==='statement'&&p.mission.customs.time<1.5)return;if(e.borderSlot!==undefined)borderShot(e,playerCredit);if(playerCredit&&e.warrantRole)breakWarrantClearance(e);if(playerCredit&&['lead','wing'].includes(e.strikeRole))alertStrikeScreen();const mineFloor=mineHullFloor(e);if(mineFloor&&mineFloor===e.maxHealth){if(e.cloak!==1)effect3D('shield',e.pos,e.r);return}if(e.bellFoe&&playerCredit&&p.mission?.bellFlight?.phase==='challenge'){setBellPhase('battle');bellCall('mayday','help')}if(e.depot){effect3D('shield',e.pos,30);return}prepareNpc(e);if(playerCredit&&!e.structure&&!e.capital)e.returnFireUntil=simTime+6;if(playerCredit&&e.returnPilot&&p.mission?.sunwardFlight?.phase==='hails'){p.mission.firstShot=true;flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};setReturnPhase('combat');returnCall('weapons')}if(playerCredit&&!isHostile(e)&&!striderAlly(e)&&!(e.caseWing&&surveyedCustody())&&!(e.watchRole==='survey'&&p.mission?.customs?.phase==='disable')){recordAggression(e);e.retaliating=true;} shieldDamage=(shieldDamage??damage)*shieldFactor(e.shieldType,kind);let shield=e.shield||0;e.shield=Math.max(0,shield-(shieldDamage||damage));if(e.shield<=0)e.health-=damage*(shield?Math.max(0,1-shield/(shieldDamage||damage)):1);if(e.huntRole==='ashby'&&surveyedPursuit())ashbyDamage(e);if(e.health>0&&e.health<=e.maxHealth*.5&&e.watchRole==='survey'&&surveyedRedMesa()&&p.mission?.customs?.phase==='disable'){acceptSurveySurrender(e);return}if(playerCredit&&e.witnessDeparture)challengeDepartingWitness(e);
  if(mineFloor)e.health=Math.max(mineFloor,e.health);
  const archRun=p.mission?.expeditionState;
+ if(p.vigilSurvey&&['rescueDeparture','rescueAmbush'].includes(archRun?.leg)&&['ward','kade'].includes(e.expeditionRole))e.health=Math.max(e.health,e.maxHealth*.9);
  if(e.veilSlot!=null&&(archRun?.veilDeparture||archRun?.leg==='kesselVeil'))e.health=Math.max(e.health,e.maxHealth*(e.veilSlot===0?.3:e.veilSlot===1?.5:.9));
  if(archRun?.tidalFlight&&e.expeditionRole==='otto')e.health=Math.max(e.health,e.maxHealth*.8);
  if(archRun?.forgeSortie)forgeHullDamage(e,archRun,kind);

@@ -1,5 +1,12 @@
 # Work tracker
 
+## The Vigil and the presidential rescue
+
+- [x] Move Night Ferry during the debrief and preserve the drawings, standings and pay on arrival.
+- [x] Lead Kade and Ward to the charted jump hole. Match the radio order, both formation slots, the five-kilometre call and the held jump request across reloads.
+- [ ] Rebuild the five-fighter ambush, the four-ship watch, the 3.5 km hail and the repair berth clearance. Trace Strider and the four fighters after the separate departure.
+- [ ] Compare the listening array, prototype flight, prison boarding, evacuation and Chapter Eleven settlement against the recording and mission triggers.
+
 ## Eisenmark orbital approaches
 
 - [x] Place the capital, landing ring, moon, seven station berths, four gates, three holes and 66 lane relays. Keep old in-flight saves on their original chart until a safe arrival.

@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='rescueDeparture'&&p.vigilSurvey)m.expeditionState.vigilDeparture={calls:[],heard:[],clock:0};
   if(leg==='kesselFerry'&&chartedTidehaven())m.expeditionState.tidalFlight={clock:0,calls:[],heard:[]};
   if(leg==='kesselYard'&&chartedForge())m.expeditionState.forgeSortie={strikeRevision:1,clock:0,pilots:{},calls:[],heard:[]};
   if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[]};
@@ -414,7 +415,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight;if(surveyed)saveFieldHelm(surveyed);
+ const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -442,6 +443,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(p.mission?.expeditionState?.vigilDeparture)resumeFieldHelm(p.mission.expeditionState.vigilDeparture);
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -620,6 +622,7 @@ function holdExpedition(e){
  if(step()?.evac)return holdEvacuation(e);
  if(step()?.lair)return holdLairCourse(e);
  if(step()?.president){
+  if(expeditionState().vigilDeparture&&e===rescuePortal())return holdVigilCrossing(expeditionState(),e);
   if(e===rescueBerth()||expeditionCrossing(e)){
    if(dist(flight.pos,e.pos)>=fieldRange(e)||['kade','ward'].every(role=>{const q=expeditionShip(role);return q&&dist(q.pos,e.pos)<=e.r+900}))return false;
    flight.auto=null;flight.throttle=0;flight.cruise=false;notify('Waiting for Kade and Ward');return true;

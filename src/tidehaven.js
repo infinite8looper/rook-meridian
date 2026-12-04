@@ -131,6 +131,7 @@ function transferNightFerry(){
 }
 function placeFerryAnchorage(){
  if(!p.ferryCrossed||p.system!=='Texas')return;
+ const exit=laneRoutePort('hole:New York');if(exit){exit.pos=[-4198,0,-65117];exit.yaw=Math.PI}
  const ferry=laneRoutePort(ferryName);if(!ferry)return;
  // The recovered Vigil carrier is anchored here when the presidential dispatch arrives.
  ferry.pos=[-18220,100,-72225];ferry.yaw=tidehavenBearing([.35,0,.85,0]).yaw;ferry.r=188;ferry.scale=83;

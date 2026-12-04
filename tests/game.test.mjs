@@ -203,7 +203,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar)){
+  if(!obj()&&(expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+   ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
   const stage=step(),objective=obj();if(!stage)throw Error('Missing stage '+chapter);
@@ -357,7 +358,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.president){
    for(let i=0;i<320&&step()?.expedition===stage.expedition;i++){
-    const s=expeditionState(),goal=rescueObjective();if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
+    const s=expeditionState(),goal=rescueObjective();
+    if(!goal&&s.vigilDeparture&&s.phase==='start'){updateRescueFlight(1);updateRadio(1);continue}
+    if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();for(const role of ['kade','ward'])expeditionShip(role).pos=flight.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===rescueBerth()){dockAt(goal);continue}
@@ -8065,4 +8068,32 @@ test('a pre-strike save with an empty slip retains its guard ships and can finis
  delete r.strikeRevision;r.launched=true;r.stagedAt=20;r.clock=200;p.kesselShipsDestroyed=1;p.kesselRearguard=true;
  spawnLocal(true);enterFlight();s=expeditionState();r=s.forgeSortie;flight.pos=kesselChannelFix().pos.slice();updateKesselFlight(.05)`);
  assert.equal(run("r.legacyStrike&&s.phase==='open'&&p.kesselRearguard&&p.kesselShipsDestroyed===1&&expeditionShip('forgeWatch2')&&!expeditionShip('prototype2')"),true);
+});
+test('Night Ferry dispatch uses the reciprocal charted hole and the smuggler port in the same orbital survey',()=>{
+ const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');p.chapter=10;p.ferryCrossed=true;p.system='Texas';p.port=ferryName;
+ p.campaignPorts=[{system:p.system,type:'station',name:ferryName,carrier:true,owner:'The Order'}];spawnLocal();stationPage('concourse');startMission('story',10,{signed:true});
+ let outbound=rescueMouth('departure'),range=dist(outbound.pos,laneRoutePort(ferryName).pos);`);
+ assert.equal(run("p.vigilSurvey===1&&outbound===laneRoutePort('hole:New York')&&range>15700&&range<15740&&world.filter(e=>e.kind==='hole'&&e.destination==='New York').length===1"),true);
+ run(`p.system='New York';p.port=null;p.mission.step=2;p.mission.system=p.system;spawnLocal();let inbound=rescueMouth('entry');placeJumpArrival({e:outbound,previous:'Texas',axis:[0,0,1]})`);
+ assert.equal(run("outbound.portalIndex===inbound.portalIndex&&inbound===laneRoutePort('hole:Texas')&&dist(flight.pos,inbound.pos)<1000&&dist(inbound.pos,slateSurveyPoint(...hearthPorts['hole:Texas']))<.01"),true);
+ assert.equal(run("dist(laneRoutePort('Buffalo Base').pos,slateSurveyPoint(...hearthPorts['Buffalo Base']))<.01"),true);
+});
+test('the Vigil flight keeps the wing, ten radio orders and a held jump request through reloads',()=>{
+ const run=game(true);run(`let slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;mountViewer=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'Texas',port:ferryName,ferryCrossed:true,campaignPorts:[{name:ferryName,system:'Texas',type:'station',carrier:true,owner:'The Order'}]});
+ spawnLocal();stationPage('concourse');startMission('story',10,{signed:true});presidentialAction('next');launch();finishApproach();
+ let s=expeditionState(),r=s.vigilDeparture,hole=rescuePortal();function tick(n){for(let i=0;i<n;i++){updateRadio(.1);updateRescueFlight(.1)}}
+ tick(99);`);
+ assert.equal(run("r.heard.length===0&&r.calls.length===0&&rescueObjective()===null"),true);
+ assert.equal(run("p.rep['Liberty Navy']===-90&&p.rep['Liberty Rogues']===60&&p.rep['The Order']===60&&p.rep['Corrupt Rheinland Military']===-90"),true);
+ run(`tick(85);maneuver('dock',hole);save();startPilot('classic');s=expeditionState();r=s.vigilDeparture;hole=rescuePortal();`);
+ assert.equal(run("rescueObjective()===hole&&flight.autoMode==='dock'&&getE(flight.auto)===hole"),true);
+ run("tick(1000)");
+ assert.deepEqual(Array.from(run("r.heard")),['wake','hole','carbon','steam','cap','peak','parcel','bearing']);
+ run(`flight.pos=V.add(hole.pos,[76,0,0]);maneuver('dock',hole);save();startPilot('classic');s=expeditionState();r=s.vigilDeparture;hole=rescuePortal();tick(200)`);
+ assert.equal(run("r.waiting&&!transit&&s.phase==='open'&&r.heard.join(',').endsWith('bearing,lip,three')"),true);
+ run(`const k=expeditionShip('kade'),w=expeditionShip('ward');hurt(k,10000,'laser',false);k.pos=V.add(hole.pos,[0,20,-60]);w.pos=V.add(hole.pos,[40,0,-85]);tick(1)`);
+ assert.equal(run("!!transit&&k.health===k.maxHealth*.9&&!r.waiting"),true);
+ run("while(transit)updateFlight(.05)");
+ assert.equal(run("p.system==='New York'&&expeditionLeg()==='rescueAmbush'&&dist(flight.pos,slateSurveyPoint(15325,50,83760))<.01&&expeditionShip('kade').health===810"),true);
 });

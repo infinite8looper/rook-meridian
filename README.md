@@ -896,6 +896,8 @@ Return to the market when you can. Marta leaves a letter, and Emil remembers wha
 
 A laundry ticket reaches Night Ferry with President Ivers’s signature on it. In the Badlands repair berth, Strider explains how his crew disappeared from the naval register. Ask about the missing sailors or the nurse who got the ticket out. Rook remembers the answer when he meets the president again.
 
+You take the lead from Night Ferry. Kade and Ward form on your wings for the 15.7 km run to the Meridian jump hole. Kade listens for the far beacon while Ward tells her what happened to Strider’s cap. If you reach the hole early, one docking request holds your place until the wing is cleared. [The two escorts leaving Night Ferry](https://infinite8looper.github.io/rook-meridian/previews/vigil-departure.webp)
+
 | Strider’s repair berth | The listening station |
 | --- | --- |
 | ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp?capture=6e040647e8cdf22f) | ![Kade on the Frostline approach to the listening station](https://infinite8looper.github.io/rook-meridian/previews/frostline-fence.webp?capture=d19a9f34f3065181) |

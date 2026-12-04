@@ -9731,6 +9731,141 @@
     }
   },
   {
+    "key": "Kade\nI have the bearing. Who got the other half of that laundry ticket to you?",
+    "line": "I have the bearing. Who got the other half of that laundry ticket to you?",
+    "speaker": "Kade",
+    "text": "I have the bearing. Who got the other half of that laundry ticket to you?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nA woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "line": "A woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "speaker": "Orrel",
+    "text": "A woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ward\nNami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "line": "Nami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "speaker": "Ward",
+    "text": "Nami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "line": "There’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "speaker": "Kade",
+    "text": "There’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThen I’ve got a parcel to deliver. I hope it still fits him.",
+    "line": "Then I’ve got a parcel to deliver. I hope it still fits him.",
+    "speaker": "Ward",
+    "text": "Then I’ve got a parcel to deliver. I hope it still fits him.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nI have the far beacon now, Elias. Bring us in on your heading.",
+    "line": "I have the far beacon now, Elias. Bring us in on your heading.",
+    "speaker": "Kade",
+    "text": "I have the far beacon now, Elias. Bring us in on your heading.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nFive kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "line": "Five kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "speaker": "Kade",
+    "text": "Five kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI make three ship lights in the glass. Nobody’s going through there alone.",
+    "line": "I make three ship lights in the glass. Nobody’s going through there alone.",
+    "speaker": "Ward",
+    "text": "I make three ship lights in the glass. Nobody’s going through there alone.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Ward\nThe last time we went through that way you had your whole business in one suitcase. I remember thinking it was a funny place to keep a spare shirt.",
     "line": "The last time we went through that way you had your whole business in one suitcase. I remember thinking it was a funny place to keep a spare shirt.",
     "speaker": "Ward",

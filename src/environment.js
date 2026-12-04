@@ -110,7 +110,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
    add('rock','Foundry debris '+(i+1),V.add(center,[Math.sin(a)*d,(rand()-.5)*1300,Math.cos(a)*d]),{fieldRock:true,scale:r,r,model:i%12,spin:rand()*.06,ore:2});
   }
  }
- if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:rescueSites.buffalo,r:16600});
+ if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:laneRoutePort('Buffalo Base').pos.slice(),r:16600});
  if(chartedVeil())placeVeilCloud();else if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(chartedTidehaven())placeTidehavenFields();
  if(chartedForge())placeForgeFields();

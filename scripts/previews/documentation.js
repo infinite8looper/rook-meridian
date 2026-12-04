@@ -25,6 +25,17 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
+  if(scene.leg==='rescueDeparture'){
+   p.ferryCrossed=true;p.vigilSurvey=1;p.system=p.mission.system=p.mission.ferryOrigin='Texas';
+   p.port=ferryName;p.campaignPorts=[{name:ferryName,system:p.system,type:'station',owner:'The Order',carrier:true}];
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   for(let i=0;i<700&&expeditionState().phase==='start';i++)updateFlight(.05);
+   if(expeditionState().phase!=='course')throw Error('Kade never gave Rook the dispatch bearing');
+   const leader=expeditionShip('kade'),ward=expeditionShip('ward'),center=V.mix(leader.pos,ward.pos,.5);
+   const away=V.unit(V.sub(center,laneRoutePort(ferryName).pos));
+   flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
+   flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
+  }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
   if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}

@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The first presidential dispatch
+
+The Tidehaven release passed all 695 tests. Both browser renderers crossed seven saved checkpoints and finished the carrier debrief with the signed plans and a 10,000-credit payment. Expansion backup `45a8cb7` was merged onto main as `525dc5c`. Pages run 47285550460 is regenerating media. Check the published receipt before sending the next build to main.
+
+On the new dispatch, Rook leads Kade and Ward from the relocated carrier to the permanent Meridian hole. The WebGL and Canvas pilots each restored a save during Orrel’s first call and another with a docking request held at the aperture. All ten calls finished before the three ships crossed at 80 simulation seconds. Eight new Qwen recordings use the cast references. Finish the Badlands ambush and clearance to the repair berth. The mission file and footage show a separate launch after meeting Strider, a four-ship watch, the listening post and the prototype fighters. Preserve the earlier flight for portable saves already underway.
+
 ## December 4 · Tidehaven and Night Ferry
 
 The published Cedar corridor and hangar build at `95f08d2` was verified against all 264 files in the Pages receipt. Main’s automatic media links are at `9406e9d`. The shipyard strike and evacuation passed 690 tests and are backed up on the expansion branch at `dd85d7b`. The broad campaign walkthrough now flies the five print pilots through both surveyed mine channels.
