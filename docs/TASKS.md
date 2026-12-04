@@ -329,7 +329,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Survey the four non-landable worlds of Hollow Dawn, the green sun, home ring and all four fold clearances.
 - [x] Restore the Mahon dust field, orbital haze depth, local score, Castaway scouts and Guild assault patrols.
 - [x] Restore all four Omicron Beta wrecks, the culture convoy’s partial hold, both escorts, Farrier’s fixed launcher, the native stone clearings and green cloud volume.
-- [ ] Restore the Omicron Beta station and two armed fold platforms, their local scout, miner and patrol traffic. Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
+- [x] Restore the Hollow Dusk mining berth and two armed fold platforms with live guns, correct firing ranges, moving lifts, ship-scale collision and notebook models.
+- [ ] Restore the local scout, miner, trading and patrol traffic of Omicron Beta. Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

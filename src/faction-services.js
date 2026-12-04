@@ -37,6 +37,7 @@ function reconcileFaction(faction){if(mode!=='station'||factionStanding(faction)
 function brokerBody(){const known=new Set([...Object.keys(p.rep),...world.map(e=>e.faction).filter(Boolean)]);const entries=[...known].map(name=>[name,factionStanding(name)]).filter(([,value])=>value<0);return '<div class="section"><h3>Reputation broker</h3><p>A neutral broker can settle outstanding faction disputes. Payment restores neutral standing. Allies and rivals also respond to the settlement.</p>'+entries.map(([f,value])=>'<div class="equiprow"><div><b>'+esc(f)+'</b><div class="small">Standing '+Math.round(value)+' → 0</div></div>'+button(num(reconciliationCost(f))+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','',p.credits<reconciliationCost(f))+'</div>').join('')+(entries.length?'':'<p>No outstanding faction disputes.</p>')+'</div>'}
 
 function isHostile(e){
+ if(e?.shelfBerth||e?.shelfBattery)return !e.dead&&(!!e.aggressed||!!e.retaliating||factionStanding(e.faction)<=-40);
  if(e?.plasmaGuard||e?.ridgePatrol!=null||e?.evacHeavy&&p.mission?.expeditionState?.ridgeFlight)return !e.dead&&e.cloak<.99;
  if(e?.plasmaBattery)return !e.dead&&shellBatteryAwake(p.mission?.expeditionState?.plasmaWatch);
  if(e?.lairFeed&&p.mission?.lairChart)return !e.dead&&p.mission.expeditionState?.phase==='feeds';

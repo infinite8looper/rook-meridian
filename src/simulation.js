@@ -918,6 +918,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){const priorHull=e.he
  }
  if(e.cedarIndependentFeed!=null)(p.cedarFeedDamage??={})[e.cedarIndependentFeed]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.spireFreighter)recordSpireFreighter(e);
+ if(e.shelfBattery)(p.shelfBatteries??={})[e.name]=e.health<=0?{down:true}:{health:e.health,aggressed:e.aggressed,retaliating:e.retaliating};
  if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.frostlinePlatform!=null)(p.frostlinePlatforms??={})[e.frostlinePlatform]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
@@ -1086,6 +1087,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.lanternMine&&p.mission?.outlaw?.raid&&p.mission.outlaw.engaged)moveLanternBattery(e,dt);
   if(e.spireFreighter){unloadSpireFreighter(e,dt);continue}
   if(e.frostlinePlatform!=null&&!e.expeditionRole){if(isHostile(e)&&range<1200)updateDefenseBattery(e,flight,dt);continue}
+  if(e.shelfBerth||e.shelfBattery){const victim=shelfOpponent(e);if(victim)updateDefenseBattery(e,victim,dt);continue}
   if(e.spireBattery||e.verdantBattery){const enemy=isHostile(e)?flight:npcOpponent(e);if(enemy)updateDefenseBattery(e,enemy,dt);continue}
   if(e.iceBattery!==undefined){moveLanternBattery(e,dt);continue}
   if(e.yardBattery&&e.depotSlot!==undefined){updateDefenseBattery(e,flight,dt);continue}

@@ -38,9 +38,10 @@ const finchClearings=[...finchCloud.pockets,{pos:[619,0,-13945],r:500},{pos:[238
 function insideFinchClearing(pos,r){
  return finchClearings.some(c=>c.half?c.half.every((n,i)=>Math.abs(pos[i]-c.pos[i])<n+r):dist(pos,c.pos)<c.r+r);
 }
-function placeFinchChart(){
+function placeFinchChart(restore,arrival){
  world=world.filter(e=>e.kind!=='rock'||!/^Asteroid \d+$/.test(e.name));
  placeSurveyPorts([['Ruiz Base',1742,851,0],['hole:Omicron Alpha',617,-13978,180],['hole:Sigma-19',2380,13642,0]]);
+ if(p.shelfWorksChart||!p.mission&&(arrival||p.port||!restore||!p.loc)){p.shelfWorksChart=1;placeShelfWatch()}
  const body=world.find(e=>e.kind==='planet');
  body.pos=[-10599,0,4760];body.r=body.scale=2000;body.texture='crater';
  placeChartedPlanet(body,59000,.72,-.23);
@@ -62,7 +63,7 @@ function placeOuterWrecks(restore,arrival){
  if(p.system==='Omicron Beta'&&!chartedOuterWrecks()&&p.mission)return;
  if(!chartedOuterWrecks()&&restore&&p.loc&&!p.port&&!arrival)return;
  (p.outerWreckSurveys??={})[p.system]=true;
- if(p.system==='Omicron Beta')placeFinchChart();
+ if(p.system==='Omicron Beta')placeFinchChart(restore,arrival);
  for(const [index,site] of surveys.entries()){
   const model=U.ships.find(h=>h.registry===site.hull).model;
   const [pitch,yaw,roll]=site.angles.map(n=>n*Math.PI/180);
@@ -140,7 +141,7 @@ function updateOuterWreckFields(){
  if(flight.outerRockCell===key)return;
  flight.outerRockCell=key;
  const active=new Set(),previous=flight.outerRockCells||new Set();
- const solids=world.filter(e=>['planet','station','gate','hole','wreck','lane'].includes(e.kind));
+ const solids=world.filter(e=>e.shelfBattery||e.finchOutcrop||['planet','station','gate','hole','wreck','lane'].includes(e.kind));
  for(const zone of hazardZones){
   if(!zone.surveyField||dist(flight.pos,zone.pos)>zone.r+zone.site.reach)continue;
   const site=zone.site,depth=Math.ceil(site.reach/400);

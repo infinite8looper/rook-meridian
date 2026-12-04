@@ -10,6 +10,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.choirGate)entry.choirGate=true;
   if(details.cedarRetreat)entry.cedarRetreat=true;
+  if(details.shelfBerth)entry.shelfBerth=true;
   if(details.silverSpire)entry.silverSpire=true;
   if(details.badlandsQuay)entry.badlandsQuay=true;
   if(details.amberRest)entry.amberRest=true;
@@ -50,6 +51,7 @@ function observeContact(e,source,system=p.system){
  if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
+ if(e.shelfBattery)return recordObservation('installation',[system,e.name],e.name,source,{shelfBattery:true},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
  if(e.iceBattery!==undefined)return recordObservation('installation',[system,e.name],e.name,source,{iceBattery:true},system);
@@ -80,7 +82,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','shelfBerth','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','alborada','outerWreck','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -114,6 +116,8 @@ function notebookNote(e){
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
  if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
+ if(e.shelfBerth)return 'Someone put kitchens behind the amber windows on either side of the dock. Even from outside I could tell which shifts were home. The gun crews have separate stairs.';
+ if(e.shelfBattery)return 'A pair of metal collars set into living-looking stone. I watched one barrel turn while its neighbour kept covering the fold.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
  if(e.amberRest)return "Two press halls in a cleft in the ironstone. The ink smells like home heating oil. They take the rollers in through the ship lock.";
@@ -226,6 +230,15 @@ function notebookModel(e,r){
   return {mesh:Landmarks.arch(),fieldOnly:true,size,position:[0,0,0],extra:()=>{
    visitCedarRetreat(port,visitor,basis);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
    shutterLeaves(port,b,(mesh,pos,axes,k)=>visitor.mesh('cedar-book-shutter',()=>mesh,pos,k,axes,9));
+  }};
+ }
+ if(e.shelfBattery||e.shelfBerth){
+  const base=!!e.shelfBerth,size=base?.014:.105,entity={...e,kind:base?'station':'traffic',r:base?215:32,scale:1,pos:[0,0,0],yaw:0,pitch:0,roll:0};
+  const visitor={mesh:(key,build,pos,scale,axes,...material)=>r.mesh(key,build,V.mul(pos,size),scale*size,axes,...material)};
+  return {mesh:Landmarks.gloamingShell(base),size,position:[0,0,0],fieldOnly:true,extra:()=>{
+   visitShelfWorks(entity,visitor,V.basis(),gameClock);
+   if(base){const b=berthFrame(entity);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+    shutterLeaves(entity,b,(mesh,pos,axes,n)=>visitor.mesh('shelf-book-shutter',()=>mesh,pos,n,axes,9))}
   }};
  }
  if(e.slateLanding||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.badlandsQuay||e.amberRest){

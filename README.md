@@ -1091,6 +1091,14 @@ Fire on a sealed hull to free its stores. A partly full hold can take a few cult
 | --- | --- |
 | ![Loose culture cases above the Finch seen through Rook’s windshield](https://infinite8looper.github.io/rook-meridian/previews/mallow-finch-hold.webp?capture=4dab741a5e0f2f94) | ![Two intact weapons on Farrier in the green Gloaming Shelf](https://infinite8looper.github.io/rook-meridian/previews/farrier-wreck.webp?capture=4f6d16d8b31f5514) |
 
+### Landing at Glass Hollow
+
+Two watches guard the green folds. Each has two turrets. The four guns at Glass Hollow Station cover its excavated mining berth. Scan a watch to read its effective range. A friendly pilot can follow the approach lights between two working ore lifts, dock under the pressure gallery and trade inside the rock.
+
+| The receiving gallery | The northern fold watch |
+| --- | --- |
+| ![The pressure gallery, ore lifts and crew quarters as seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/glass-hollow-approach.webp?capture=6a81d60d3d66dabb) | ![Both turrets of the northern fold watch and their scanner readout](https://infinite8looper.github.io/rook-meridian/previews/glass-hollow-watch.webp?capture=bf90d8d304a77ca9) |
+
 ### Inside the Alborada
 
 The Castaways’ colony ship lies in a field of stripped heat exchangers and buckled hull plates in Hollow Dawn. Approach the *Alborada* from astern. The open drive bell leads to three rows of sleeping berths. Scan from inside to copy the register into Rook’s notebook. A breach on the starboard side gives a shorter way out. Back at port, the bartender has a story about the names on those plates.

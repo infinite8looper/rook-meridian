@@ -9356,3 +9356,42 @@ test('the shelf cloud volume wraps through atlas gutters and stays anchored as t
  assert.ok(run('gutter&&periodic.every(x=>Math.abs(x-sample)<1e-9)&&limits[0]===0&&limits[1]>180'));
  assert.ok(run('daylight.power>0&&daylight.power<.24&&fog.every(Number.isFinite)&&dist(fog,reverse)>.001'));
 });
+
+test('Glass Hollow’s guns use the visible stone seats and cannot shoot through their own rock',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;spawnLocal();enterFlight();
+ const base=world.find(e=>e.shelfBerth),posts=world.filter(e=>e.shelfBattery),post=posts[0];
+ const simulate=(e,at)=>{bolts=[];flight.pos=V.add(e.pos,at);flight.vel=[0,0,0];e.batteries=null;e.batteryReload=null;e.fire=0;
+  for(let i=0;i<40;i++){simTime+=.05;updateDefenseBattery(e,flight,.05)}return bolts.slice()};
+ const above=simulate(base,[0,800,0]),below=simulate(base,[0,-800,0]),far=simulate(post,[0,1400,0]),near=simulate(post,[0,600,100]);
+ const seats=[base,post].every(e=>Landmarks.gloamingSeats(!!e.shelfBerth).every(([x,y,z])=>{
+  const hit=meshContact(Landmarks.gloamingShell(!!e.shelfBerth),[x,y,z],[0,-1,0],20);return hit&&hit.distance>=1.39&&hit.distance<=4.01}));
+ const ranges=[base,post].map(e=>{flight.pos=V.add(e.pos,[0,60,-210]);scanShip(e);return e.scanReport.weapons.map(w=>w.range)});
+ const originalThreat=isHostile(base);p.rep.Outcasts=45;const permit=dockingAllowed(base)&&!isHostile(base);hurt(post,90,90,'kinetic');
+ const damaged=post.health;spawnLocal(true);const resumed=world.find(e=>e.shelfBattery&&e.name===post.name);
+ const restored=resumed.health===damaged;hurt(resumed,10000,10000,'kinetic');spawnLocal(true);
+ const remaining=world.filter(e=>e.shelfBattery).map(e=>e.name);
+ const notes=Object.values(p.notebook).filter(e=>e.shelfBerth||e.shelfBattery);
+ const models=notes.map(e=>notebookModel(e,{mesh(){}}));for(const m of models)m.extra();
+ const plan=portVistaPlan(sys(),base),frame=berthFrame(base);
+ const landing=berthBodyContact(base,(mesh,pos,axes,scale)=>orientedMeshContact(mesh,pos,axes,scale,V.add(base.pos,[0,0,-310]),[0,0,1],600));
+ const gallery=berthBodyContact(base,(mesh,pos,axes,scale)=>orientedMeshContact(mesh,pos,axes,scale,V.add(base.pos,[68,0,-310]),[0,0,1],600));`);
+ assert.ok(run('seats&&originalThreat&&permit&&restored'));
+ assert.equal(run("new Set(above.map(b=>b.mount)).size"),4);assert.equal(run("new Set(near.map(b=>b.mount)).size"),2);
+ assert.equal(run('below.length+far.length'),0);
+ assert.equal(run('JSON.stringify(ranges)'),'[[1200,1200,1200,1200],[1100,1100]]');
+ assert.equal(run('remaining.join()'),'South fold watch');assert.ok(run('models.length===2&&models.every(m=>m.fieldOnly)'));
+ assert.ok(run("plan.structure==='asteroid'&&plan.role==='mine'&&dist(base.pos,frame.mouth)===196&&landing.distance>gallery.distance+12"));
+});
+
+test('a pilot alongside the former Hollow Dusk berth adopts the larger excavation on a fresh visit',()=>{
+ const run=game();run(`p.system='Omicron Beta';p.port=null;p.outerWreckSurveys={[p.system]:true};p.loc={pos:[1742,0,729]};
+ spawnLocal(true);const before=laneRoutePort('Ruiz Base');
+ const preserved=!before.shelfBerth&&before.r===89&&flight.pos.join()===p.loc.pos.join()&&!world.some(e=>e.shelfBattery);
+ p.port='Ruiz Base';spawnLocal(true);const upgraded=laneRoutePort(p.port);
+ const center=V.add(upgraded.pos,[0,0,-310]),axis=[0,0,1];
+ const contact=berthBodyContact(upgraded,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,center,axis,500));
+ const lifts=[];visitShelfWorks(upgraded,{mesh:(key,build,pos)=>{if(key==='shelf ore lift')lifts.push(pos.slice())}},V.basis(),0);
+ visitShelfWorks(upgraded,{mesh:(key,build,pos)=>{if(key==='shelf ore lift')lifts.push(pos.slice())}},V.basis(),4);`);
+ assert.ok(run('preserved&&p.shelfWorksChart===1&&upgraded.shelfBerth&&contact.distance>143&&contact.distance<155'));
+ assert.ok(run('lifts.length===4&&lifts[0][1]!==lifts[2][1]&&Math.abs(lifts[0][1]+lifts[1][1]-28)<.001'));
+});

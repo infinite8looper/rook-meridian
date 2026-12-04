@@ -8,11 +8,12 @@ function npcCargo(e){
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
-function hasShipManifest(e){return !!e&&(e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
+function hasShipManifest(e){return !!e&&(e.shelfBerth||e.boardHauler||e.boardTender||['enemy','traffic'].includes(e.kind))}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.pos,flight.pos)<=700+e.r}
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
+ if(e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  prepareNpc(e);const hull=U.ships[e.hullIndex??e.model];
  const heavy=twinBatteryShip(e);
  const weapons=npcWeaponMounts(e,true).map(m=>{
@@ -64,7 +65,9 @@ function scanReportBody(e){
   rows.push([m.label,details.join(' · '),track?m.key:null]);
  }
  if(report.capacitor!=null)rows.push(['Weapon charge',report.capacitor+'%']);
- rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType],['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)],['Cargo',scanCargoText(report)]);
+ rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType]);
+ if(report.maxHull!=null)rows.push(['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)]);
+ if(!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',scanCargoText(report)]);
  if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);

@@ -50,6 +50,13 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.shelfWorks){
+  p.port=null;p.rep.Outcasts=20;spawnLocal();enterFlight();
+  const hub=world.find(e=>e.shelfBerth),watch=world.find(e=>e.shelfBattery),base=scene.shelfWorks==='berth',subject=base?hub:watch;
+  look(subject,base?[160,70,-356]:[43,30,-66],base?[0,-42,-108]:[0,-6,0]);
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);scanTarget();
+  return frame;
+ }
  if(scene.silt){
   p.port=null;spawnLocal();enterFlight();flight.view='cockpit';flight.throttle=0;
   flight.pos=siltFix(0,560,-980);updateEnvironment(0);

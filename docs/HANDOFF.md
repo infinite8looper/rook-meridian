@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Glass Hollow and the fold watches
+
+The full convoy checkpoint `13302a4` passed all 771 tests. Use it for the next Pages promotion after public verification of Alborada. The independent release watcher is still checking `8970f2d`.
+
+Glass Hollow has a bored-out, walk-in-scale docking cut, lit crew quarters, bridges, opposing ore lifts and a tracking dish. Both watches have two working turrets and the station has four. Their bearings use the real rock surface. Each muzzle fires at its surveyed speed, reloads every half-second and cannot shoot through the rock. The same surfaces drive collisions, station navigation, scanners and notebook views. Returning pilots already alongside the small old station keep their layout until a fresh visit.
+
+WebGL and Canvas pilots flew 14.67 km from the northern fold to the station in 95.5 simulated seconds. Both docked, reloaded inside, launched and scanned the four guns. The cockpit captures are generated from both real locations on each Pages build. Exact full-suite log for this checkpoint is `/private/tmp/rook-shelf-berth-full.log`.
+
+Continue with EW02’s D15–17 miners, scouts, traders, defenders and the five-leg Castaway and four-leg miners’ patrols. The outer cloud has D16 scouts at 0.67, 20-second replenishment, 35-second relief and four in battle. Fold, mining and berth zones have distinct probabilities. The retail tables are decoded in `/private/tmp/rook-reference-ew02.ini`. Keep the later regional and campaign goals in TASKS active.
+
 ## December 4 · The Gloaming Shelf convoy
 
 Silt Sound is backed up on development at `a3672ee` and passed all 768 tests. The Alborada Pages release is `8970f2d`; its independent public file verifier writes to `/private/tmp/rook-alborada-public.log`. Finish that verification before pushing another Pages release to avoid cancelling its footage capture. Promote the tested Silt Sound and sealed-contract changes after Alborada clears.
