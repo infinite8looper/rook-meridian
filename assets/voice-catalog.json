@@ -26306,6 +26306,314 @@
     }
   },
   {
+    "key": "Onda\nNight shift, count yourselves through. Kaoru, have your number two listen for the beacon. I can’t hear much over the clouds.",
+    "line": "Night shift, count yourselves through. Kaoru, have your number two listen for the beacon. I can’t hear much over the clouds.",
+    "speaker": "Onda",
+    "text": "Night shift, count yourselves through. Kaoru, have your number two listen for the beacon. I can’t hear much over the clouds.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Haruto Nishi\nGot it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "line": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "speaker": "Haruto Nishi",
+    "text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    }
+  },
+  {
+    "key": "Onda\nPut the transport on our scopes. Four stays put. His ship is the only way home for anyone left on that siding.",
+    "line": "Put the transport on our scopes. Four stays put. His ship is the only way home for anyone left on that siding.",
+    "speaker": "Onda",
+    "text": "Put the transport on our scopes. Four stays put. His ship is the only way home for anyone left on that siding.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nThe file Hasumi sent us lists a governor’s launch. That’s a freight transport out there. Does he really travel in one of those?",
+    "line": "The file Hasumi sent us lists a governor’s launch. That’s a freight transport out there. Does he really travel in one of those?",
+    "speaker": "Kade",
+    "text": "The file Hasumi sent us lists a governor’s launch. That’s a freight transport out there. Does he really travel in one of those?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nHis office takes over the forward cabins. The regular crew stays on the books and draws pay. Nobody sees a passenger list.",
+    "line": "His office takes over the forward cabins. The regular crew stays on the books and draws pay. Nobody sees a passenger list.",
+    "speaker": "Onda",
+    "text": "His office takes over the forward cabins. The regular crew stays on the books and draws pay. Nobody sees a passenger list.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nAnd the museum cases? How does a yard worker get close enough to read the seals?",
+    "line": "And the museum cases? How does a yard worker get close enough to read the seals?",
+    "speaker": "Kade",
+    "text": "And the museum cases? How does a yard worker get close enough to read the seals?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nSumi still signs for everything that crosses the pressure bridge. She knew the case before she knew who owned it.",
+    "line": "Sumi still signs for everything that crosses the pressure bridge. She knew the case before she knew who owned it.",
+    "speaker": "Onda",
+    "text": "Sumi still signs for everything that crosses the pressure bridge. She knew the case before she knew who owned it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nMy father used to say the first name on a delivery slip was the first one the police came looking for.",
+    "line": "My father used to say the first name on a delivery slip was the first one the police came looking for.",
+    "speaker": "Kade",
+    "text": "My father used to say the first name on a delivery slip was the first one the police came looking for.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nThat’s why she sent the original out with a pilot. The office got a copy with a coffee ring over her name.",
+    "line": "That’s why she sent the original out with a pilot. The office got a copy with a coffee ring over her name.",
+    "speaker": "Onda",
+    "text": "That’s why she sent the original out with a pilot. The office got a copy with a coffee ring over her name.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nComing out of the cloud. I’ve got the Heron against the yard lights. Sumi, we made it.",
+    "line": "Coming out of the cloud. I’ve got the Heron against the yard lights. Sumi, we made it.",
+    "speaker": "Onda",
+    "text": "Coming out of the cloud. I’ve got the Heron against the yard lights. Sumi, we made it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nContacts lifting off the port side. Their hulls went dark together. Watch the gap between the cabins and the crane.",
+    "line": "Contacts lifting off the port side. Their hulls went dark together. Watch the gap between the cabins and the crane.",
+    "speaker": "Kaoru Imai",
+    "text": "Contacts lifting off the port side. Their hulls went dark together. Watch the gap between the cabins and the crane.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Haruto Nishi\nEight transponders. Two more returns holding dead steady on either side of the ship. Those are gun platforms.",
+    "line": "Eight transponders. Two more returns holding dead steady on either side of the ship. Those are gun platforms.",
+    "speaker": "Haruto Nishi",
+    "text": "Eight transponders. Two more returns holding dead steady on either side of the ship. Those are gun platforms.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    }
+  },
+  {
+    "key": "Kade\nDirectorate fighters in a Jade yard. Somebody wanted that cargo more than they wanted to keep this border quiet.",
+    "line": "Directorate fighters in a Jade yard. Somebody wanted that cargo more than they wanted to keep this border quiet.",
+    "speaker": "Kade",
+    "text": "Directorate fighters in a Jade yard. Somebody wanted that cargo more than they wanted to keep this border quiet.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nMark both platforms. Rook, get the watch clear. Break the guns before they cut through the pressure car.",
+    "line": "Mark both platforms. Rook, get the watch clear. Break the guns before they cut through the pressure car.",
+    "speaker": "Onda",
+    "text": "Mark both platforms. Rook, get the watch clear. Break the guns before they cut through the pressure car.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThe outer bridge is losing pressure. I can hold the inner door for two minutes. After that the car stays on this side.",
+    "line": "The outer bridge is losing pressure. I can hold the inner door for two minutes. After that the car stays on this side.",
+    "speaker": "Sumi Hara",
+    "text": "The outer bridge is losing pressure. I can hold the inner door for two minutes. After that the car stays on this side.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nOne gun down. Hold the inner door, Sumi. We have a shot at the second one.",
+    "line": "One gun down. Hold the inner door, Sumi. We have a shot at the second one.",
+    "speaker": "Onda",
+    "text": "One gun down. Hold the inner door, Sumi. We have a shot at the second one.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Haruto Nishi\nSix escorts struck off the board. The others are turning away. Kaoru, I can see our car against the bridge lights.",
+    "line": "Six escorts struck off the board. The others are turning away. Kaoru, I can see our car against the bridge lights.",
+    "speaker": "Haruto Nishi",
+    "text": "Six escorts struck off the board. The others are turning away. Kaoru, I can see our car against the bridge lights.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    }
+  },
+  {
+    "key": "Onda\nI see the running lights change. The ship is ours. Get those last two clamps open.",
+    "line": "I see the running lights change. The ship is ours. Get those last two clamps open.",
+    "speaker": "Onda",
+    "text": "I see the running lights change. The ship is ours. Get those last two clamps open.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nPressure is equal. I’ve got hands on the release wheels. Give me a moment to clear the deck.",
+    "line": "Pressure is equal. I’ve got hands on the release wheels. Give me a moment to clear the deck.",
+    "speaker": "Sumi Hara",
+    "text": "Pressure is equal. I’ve got hands on the release wheels. Give me a moment to clear the deck.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
     "key": "Onda\nRook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.",
     "line": "Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.",
     "speaker": "Onda",

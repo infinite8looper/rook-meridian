@@ -4,6 +4,10 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Heartwater shipyard
+
+The Serpent rendezvous checkpoint is on GitHub at `26f15bf`. Heartwater now has nine surveyed relay lines, three cloud fields, a 49 km capital radius, Blue Lantern and a night office connected to the gantry. Both Chrome renderers flew the 24.6 km search, scanned the roll clock, fought eight guards and two guns, reloaded after the first gun fell, and watched the pressure car cross and the Heron depart. WebGL recorded 126 player hits and Canvas 117. Two surviving guards withdrew in both runs. Nineteen new performances include Haruto Nishi. The original attack and transport flight begin at 3h32m of Sinatar’s second session. Next compare the four pursuing fighters, the 18 km and 800 m triggers, the escapees’ jump order and the home picket. Keep the crew and worker outcomes through that leg. Check the preceding Pages release before pushing another change to main.
+
 ## December 3 · Serpent rendezvous
 
 The Verdant Gate, Azure Coast and Hoshin releases are on both branches at `8604d11`. [Pages is rebuilding the live captures](https://github.com/infinite8looper/rook-meridian/actions/runs/47231648197). Verify all published media and the bundle against the receipt. Keep both existing local audition WAV files and the unrelated README whitespace outside project checkpoints.

@@ -41,7 +41,7 @@ class SpaceRenderer{
   // Use the regional sky's painted dust as the local cloud field. Both
   // surfaces and empty space converge to the same color along a sightline.
   const cloudLight=`
-  uniform sampler2D interstellarMap;uniform float interstellarMix;
+  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter;
   vec3 nebulaLight(vec3 color,vec3 dir){
     if(interstellarMix<=0.)return color;
     vec3 weights=pow(abs(dir),vec3(6.));weights/=max(.001,weights.x+weights.y+weights.z);
@@ -55,6 +55,12 @@ class SpaceRenderer{
     vec2 uv=vec2(.5+atan(q.x,q.z)/6.283185,.5-asin(clamp(q.y,-1.,1.))/3.14159);
     vec3 dust=texture2D(atlas,uv).rgb;
     float light=dot(dust,vec3(.26,.54,.20));
+    if(cloudScatter>.5){
+      // Coloured light scattered through a dense gas bank has broad gradients.
+      // Blend the distant sky and every hull on the same sightline toward that light.
+      float bank=.5+.24*sin(dot(q,vec3(2.3,3.1,2.6)))+.16*sin(dot(q,vec3(-4.2,2.1,.7))+.55);
+      return tint*(.40+.47*bank+.19*light)+dust*vec3(.035,.045,.065);
+    }
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
   this.geo=program(commonGL+`
@@ -333,7 +339,7 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
@@ -400,7 +406,7 @@ class SpaceRenderer{
      const layer=orbitalPaint(this,filamentPath,false),angle=Math.atan2(camera.basis[2][0],camera.basis[2][2]);
      const scale=w/(2*layer.width),offsetX=w*(angle/Math.PI+Math.sin(camera.eye[0]*.00028)*.12);
      const offsetY=h*(camera.basis[2][1]*.5+Math.sin(camera.eye[2]*.00028)*.12);
-     c.translate(-offsetX,-offsetY);c.scale(scale,scale);c.globalAlpha=opacity*.54*filamentMix;c.globalCompositeOperation='soft-light';
+     c.translate(-offsetX,-offsetY);c.scale(scale,scale);c.globalAlpha=opacity*(this.fog.cloudScatter?.12:.54)*filamentMix;c.globalCompositeOperation='soft-light';
      c.fillStyle=layer.pattern;c.fillRect(offsetX/scale,offsetY/scale,w/scale,h/scale);
     }
     c.restore();

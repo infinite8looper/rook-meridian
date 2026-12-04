@@ -56,6 +56,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Cambridge'&&p.scholarsReachSurvey)placeScholarsClouds();
  if(p.system==='Kyushu'&&p.azureSurvey)placeAzureClouds();
  if(p.system==='New Tokyo'&&p.hoshinSurvey)placeHoshinFields();
+ if(chartedHeartwater())placeHeartwaterClouds();
  if(p.system==='Tau-23'&&p.verdantSurvey)placeVerdantBelt();
  if(p.system==='Tau-29'&&p.hollowSurvey)placeHollowFields();
  if(p.system==='Tau-31'&&p.cedarSurvey)placeCedarIce(hazardZones[0]);
@@ -104,7 +105,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:rescueSites.buffalo,r:16600});
  if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:kesselYard,r:3600,dose:.095});
- if(p.system==='Chugoku'||p.system==='Honshu')populateYardRocks();
+ if(p.system==='Chugoku'||p.system==='Honshu'&&!chartedHeartwater())populateYardRocks();
  for(const z of hazardZones){if(z.clearIce)continue;
   if(z.barrier)populateWayfarerIce(z);else if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice'&&p.system==='Cambridge')populateScholarsIce(z);else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation'&&!e.verdantStone)e.good='Diamonds'}
@@ -152,7 +153,8 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   // Five per cent of a hull's contrast remains at the published fog limit.
   result.density=Math.max(result.density,depth*Math.log(20)/(.65*far));
   result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;
-  if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility&&z.kind!=='ice')result.cressetDust=depth*z.visibility/far;else result.crystals=depth*(z.visibility||1750)/far;
+  if(z.cloudScatter)result.cloudScatter=true;
+  else if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility&&z.kind!=='ice')result.cressetDust=depth*z.visibility/far;else result.crystals=depth*(z.visibility||1750)/far;
   continue;
  }
  if(z.kind==='nebula'||z.kind==='gas'){result.density=Math.max(result.density,depth*.006);result.sensorRange=Math.min(result.sensorRange,2600-2050*depth);result.color=z.color||(z.kind==='gas'?'#4a3831':'#243b45')}if(z.kind==='mist'){result.density=Math.max(result.density,depth*.00032);result.color='#31595b';result.sensorRange=Math.min(result.sensorRange,8600-depth*3300)}if(z.kind==='ice'){result.density=Math.max(result.density,depth*.00058);result.color='#2b5079';result.sensorRange=Math.min(result.sensorRange,9000-depth*3200)}if(z.kind==='haze'){result.density=Math.max(result.density,depth*.00037);result.color='#47405f';result.sensorRange=Math.min(result.sensorRange,7600-depth*2600)}if(z.kind==='dust'){result.density=Math.max(result.density,depth*.00016);result.color='#96623e';result.sensorRange=Math.min(result.sensorRange,14500-depth*3200)}if(z.kind==='radiation')result.radiation+=depth*(z.dose??(p.system==='Omega-41'?5:2.5))}return result}
@@ -182,7 +184,7 @@ function drawPassageIce(r,camera,t){
   r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
  }
 }
-function sensorVisible(e){if(!e||e.dead||e.docked||(e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+function sensorVisible(e){if(!e||e.dead||e.docked||(e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
 function updateEnvironment(dt){environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}

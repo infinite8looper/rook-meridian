@@ -400,6 +400,17 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      if(serpentWingAtHole()){interact(hole);while(transit)updateTransit(.2);continue}
      updateYardFlight(1);updateRadio(1);continue;
     }
+    if(s.heartwaterFlight){
+     const r=s.heartwaterFlight,heron=yardShip('heron');
+     if(r.marked)yardShip('onda').pos=V.add(heron.pos,[0,90,-1700]);
+     if(goal.yardWatch)signalYardWatch(goal);
+     if(r.weapons){
+      const guards=expeditionHostiles().filter(q=>q.yardScreen);
+      if(guards.length>2)hurt(guards[0],1e5);
+      const gun=expeditionHostiles().find(q=>q.yardBattery);if(gun)hurt(gun,1e5);
+     }
+     moveYardShip(heron,1);updateYardFlight(1);updateRadio(1);continue;
+    }
     if(yardLane()){exitExpeditionLane(yardLane());continue}
     if(goal.yardWatch){focusId=goal.id;scanTarget();continue}
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
@@ -1888,7 +1899,7 @@ test('all three shipyard hoists roll inboard and hold their rail position until 
   const wait=hardware('board',yardBoardTime+15),release=hardware('release',0),parked=hardware('release',yardBridgeTime);
   const travel=V.dot(V.sub(start.blocks[1],moving.blocks[1]),rot[0]);
   const angle=travel/(.027*yard.scale);
-  const railError=Math.max(...moving.wheels.map(w=>Math.abs(V.dot(V.sub(w.pos,yard.pos),rot[1])/yard.scale-.027-2.1035)));`);
+  const railError=Math.max(...moving.wheels.map(w=>Math.abs(V.dot(V.sub(w.pos,yardWorksCenter(yard,rot)),rot[1])/yard.scale-.027-2.1035)));`);
  assert.equal(run('moving.blocks.length'),3);assert.equal(run('moving.wheels.length'),12);
  assert.ok(run('railError<1e-8&&Math.abs(V.dot(moving.wheels[0].basis[0],rot[1])-Math.sin(angle))<1e-8'));
  assert.ok(run('dist(end.blocks[0],wait.blocks[0])<1e-7&&dist(wait.blocks[0],release.blocks[0])<1e-7'));
@@ -4886,7 +4897,7 @@ test('contact warmup yields between meshes and abandons a previous flight',()=>{
 test('the Waylark launcher catches a crane cable on a pass where its hull clears',()=>{
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
   const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis();
-  const cable=mountToWorld([4.7604,1.57,2.506],yard.pos,V.basis(yard.yaw,yard.pitch,yard.roll),yard.scale);
+  const rot=V.basis(yard.yaw,yard.pitch,yard.roll),cable=mountToWorld([4.7604,1.57,2.506],yardWorksCenter(yard,rot),rot,yard.scale);
   const from=V.add(cable,[1,-2,-11.5]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
   const avoid=autopilotObstacle({pos:end},flight),sight=berthSurface(yard,from,[0,0,1],10);flight.pos=end;
   const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
@@ -4923,7 +4934,7 @@ test('weapon fire and a fitted ship distinguish Amber Rest slip crossbars from o
 
 test('Quiet Landing cranes, boarding car and retracting bridge share flight and weapon collision surfaces',()=>{
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();const yard=laneRoutePort('Yukawa Shipyard');world=[yard];
-  const rot=V.basis(yard.yaw,yard.pitch,yard.roll),local=(x,y,z)=>mountToWorld([x,y,z],yard.pos,rot,yard.scale),down=V.mul(rot[1],-1);
+  const rot=V.basis(yard.yaw,yard.pitch,yard.roll),local=(x,y,z)=>mountToWorld([x,y,z],yardWorksCenter(yard,rot),rot,yard.scale),down=V.mul(rot[1],-1);
   const depth=(x,z)=>entityRayHit(local(x,3.2,z),down,yard);
   const crane=depth(4.66,2.6),gap=depth(3,1.25),bridge=depth(2.505,.28);
   p.mission={expeditionState:{leg:'yardRaid',phase:'board',age:6.5}};const cabin=depth(2.505,.28);
@@ -4946,7 +4957,7 @@ test('a freighter starting between the cranes clears the gantry before its visit
  const run=game();run(`p.system='Honshu';p.ship=U.ships.findIndex(s=>s.name==='Bale');spawnLocal();
   const yard=laneRoutePort('Yukawa Shipyard'),rot=V.basis(yard.yaw,yard.pitch,yard.roll);
   for(const point of [[1.837,1.098,.581],[2.931,.857,-1.286]]){
-   const craft={pos:mountToWorld(point,yard.pos,rot,yard.scale),vel:[0,0,0],yaw:0,pitch:0,roll:0};
+   const craft={pos:mountToWorld(point,yardWorksCenter(yard,rot),rot,yard.scale),vel:[0,0,0],yaw:0,pitch:0,roll:0};
    const route=dockingRoute(yard,craft);if(!route?.escape)throw Error('Missing escape from '+point);
    const legEnd=route.brake+route.hold+route.escape.duration;
    if(dist(dockingRoutePose(route,legEnd).pos,route.escape.end)>.001)throw Error('Discontinuous escape');
@@ -7084,4 +7095,53 @@ test('Onda’s relay exit, 9 km challenge and 800 m clearance govern the Serpent
  const transfer=yardShip('serpent1').health===247&&yardShip('serpent1').shield===27&&!yardShip('serpent2');
  `);
  for(const k of ['initial','holdStation','separated','gateHold','gateRelease','distant','joined','channel','near','wait','cancel','open','transfer'])assert.ok(run(k),k);
+});
+
+test('the Heartwater approach follows Onda’s range, the physical scout and the original nine relay lines',()=>{
+ const run=game(true);run(`
+ p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',mission:{source:'story',index:7,step:2,system:'Honshu',yardRevision:2}});
+ spawnLocal();enterFlight();const s=expeditionState(),r=s.heartwaterFlight,heron=yardShip('heron'),onda=yardShip('onda');
+ const yard=laneRoutePort('Yukawa Shipyard'),basis=V.basis(yard.yaw,yard.pitch,yard.roll),b=berthFrame(yard);
+ const physical=dist(V.add(yardWorksCenter(yard,basis),[196,8,8]),heron.pos)<.001&&dist(yardShip('yardScout').pos,yardScoutStation)<.001;
+ const grid=heartwaterLanes.every(line=>line.rings.every(([x,z],i)=>dist(gridRing([line.from+' → '+line.to,i]).pos,[x,0,z])<.001));
+ const worldScale=laneRoutePort('Honshu').r===49000&&dist(heronCradle,expeditionPortal('hole','New Tokyo').pos)>24000;
+ const approachClear=!berthBodyContact(yard,(mesh,pos,rot,size)=>orientedMeshContact(mesh,pos,rot,size,b.exit,V.mul(b.axis,-1),dist(b.exit,b.inside)-.1));
+ const screen=expeditionHostiles().filter(e=>e.yardScreen),first=screen[0],h=first.health,sh=first.shield;
+ const hidden=screen.length===8&&screen.every(e=>e.cloak===1&&!sensorVisible(e)&&!isHostile(e)&&e.faction==='Rheinland Military');
+ hurt(first,1000);const immune=h===first.health&&sh===first.shield;
+ updateYardFlight(.1);r.heard.push('harbourOrder');flight.pos=heron.pos.slice();onda.pos=V.add(heron.pos,[8001,0,0]);
+ updateYardFlight(.1);const playerAlone=r.marked&&!r.revealed;
+ onda.pos=V.add(heron.pos,[7999,0,0]);updateYardFlight(.1);moveYardShip(first,1);
+ const unveiled=r.revealed&&!r.weapons&&sensorVisible(first)&&!isHostile(first);
+ onda.pos=V.add(heron.pos,[3001,0,0]);updateYardFlight(.1);const outside=!r.close;
+ onda.pos=V.add(heron.pos,[2999,0,0]);updateYardFlight(.1);const inside=r.close;
+ r.heard.push('veilGuns');updateYardFlight(.1);const armed=isHostile(first)&&expeditionHostiles().filter(e=>e.heartwaterPlatform).length===2&&yardObjective().yardWatch;
+ `);for(const k of ['physical','grid','worldScale','approachClear','hidden','immune','playerAlone','unveiled','outside','inside','armed'])assert.ok(run(k),k);
+});
+
+test('the shipyard pressure clocks, six-guard withdrawal, boarding car and armed checkpoint survive either combat order',()=>{
+ for(const guardsFirst of [false,true]){
+  const run=game(true);run(`
+  mountViewer=()=>{};const records=new Map();localStorage.getItem=k=>records.get(k)||null;localStorage.setItem=(k,v)=>records.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',yardPromise:'roll',mission:{source:'story',index:7,step:2,n:0,system:'Honshu',yardRevision:2}});
+  spawnLocal();enterFlight();let s=expeditionState(),r=s.heartwaterFlight;
+  yardShip('onda').pos=V.add(heronCradle,[900,30,60]);r.heard.push('harbourOrder','veilGuns');updateYardFlight(.1);
+  const clockOne=r.remaining>129&&r.remaining<=130;
+  updateYardFlight(131);s=expeditionState();r=s.heartwaterFlight;
+  const retried=r.weapons&&r.remaining===130&&!r.first&&!p.mission.yardWatchConfirmed&&expeditionHostiles().length===10;
+  const clock=yardObjective();flight.pos=V.add(clock.pos,[0,0,140]);signalYardWatch(clock);
+  function fightGuards(){for(let i=0;i<6;i++)hurt(yardShip('escort'+i),5000)}
+  if(${guardsFirst})fightGuards();
+  hurt(yardShip('battery1'),5000);updateYardFlight(2);const interrupted=r.first&&r.remaining==null;
+  r.heard.push('one');updateYardFlight(.2);const secondClock=r.secondClock&&r.remaining>129;
+  const reserve=r.remaining;save();startPilot('classic');s=expeditionState();r=s.heartwaterFlight;
+  const resumed=r.remaining===reserve&&!yardShip('battery1')&&yardShip('battery0')&&p.mission.yardPatients.length===2;
+  hurt(yardShip('battery0'),5000);updateYardFlight(.1);const board=s.phase==='board'&&r.remaining==null;
+  if(!${guardsFirst})fightGuards();const guards=expeditionHostiles().filter(e=>e.yardScreen);
+  const survivors=r.six&&guards.length===2&&guards.every(e=>!isHostile(e))&&p.kills===8;
+  const departing=guards[0],pos=departing.pos.slice(),hp=departing.health;
+  hurt(departing,5000);moveYardShip(departing,1);const escaped=departing.health===hp&&dist(pos,departing.pos)>0&&p.kills===8;
+  r.heard.push('yardCarCall','free');updateYardFlight(yardBoardTime+.1);const release=s.phase==='release';
+  `);for(const k of ['clockOne','retried','interrupted','secondClock','resumed','board','survivors','escaped','release'])assert.ok(run(k),k+' guardsFirst='+guardsFirst);
+ }
 });

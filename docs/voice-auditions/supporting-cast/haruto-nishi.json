@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 682859389,
+  "record": {
+    "key": "Haruto Nishi\nGot it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "line": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "speaker": "Haruto Nishi",
+    "text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    },
+    "audition_seed": 682859389
+  }
+}

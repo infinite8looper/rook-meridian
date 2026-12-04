@@ -21,6 +21,25 @@ const yardTalk={
  returnLamp:['Onda','I got a reply from the scaffold. Two flashes back. My sister must have taught the new hands too.'],
  returnOffer:['Onda','The night office is still open. Can I give them your call sign?'],
  toast:['Kade','Finish the noodles. Once we launch, we’re flying with the Red Serpents in Jade space. I’d like a minute here before we do that.'],
+ harbourCount:['Onda','Night shift, count yourselves through. Kaoru, have your number two listen for the beacon. I can’t hear much over the clouds.'],
+ harbourFix:['Haruto Nishi','Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.'],
+ harbourOrder:['Onda','Put the transport on our scopes. Four stays put. His ship is the only way home for anyone left on that siding.'],
+ harbourCargo:['Kade','The file Hasumi sent us lists a governor’s launch. That’s a freight transport out there. Does he really travel in one of those?'],
+ harbourBunks:['Onda','His office takes over the forward cabins. The regular crew stays on the books and draws pay. Nobody sees a passenger list.'],
+ harbourCase:['Kade','And the museum cases? How does a yard worker get close enough to read the seals?'],
+ harbourPayroll:['Onda','Sumi still signs for everything that crosses the pressure bridge. She knew the case before she knew who owned it.'],
+ harbourWorry:['Kade','My father used to say the first name on a delivery slip was the first one the police came looking for.'],
+ harbourPencil:['Onda','That’s why she sent the original out with a pilot. The office got a copy with a coffee ring over her name.'],
+ veilEdge:['Onda','Coming out of the cloud. I’ve got the Heron against the yard lights. Sumi, we made it.'],
+ veilPort:['Kaoru Imai','Contacts lifting off the port side. Their hulls went dark together. Watch the gap between the cabins and the crane.'],
+ veilNumbers:['Haruto Nishi','Eight transponders. Two more returns holding dead steady on either side of the ship. Those are gun platforms.'],
+ veilKade:['Kade','Directorate fighters in a Jade yard. Somebody wanted that cargo more than they wanted to keep this border quiet.'],
+ veilGuns:['Onda','Mark both platforms. Rook, get the watch clear. Break the guns before they cut through the pressure car.'],
+ yardClock:['Sumi Hara','The outer bridge is losing pressure. I can hold the inner door for two minutes. After that the car stays on this side.'],
+ yardGunReply:['Onda','One gun down. Hold the inner door, Sumi. We have a shot at the second one.'],
+ yardSix:['Haruto Nishi','Six escorts struck off the board. The others are turning away. Kaoru, I can see our car against the bridge lights.'],
+ yardHomeFlag:['Onda','I see the running lights change. The ship is ours. Get those last two clamps open.'],
+ yardCarCall:['Sumi Hara','Pressure is equal. I’ve got hands on the release wheels. Give me a moment to clear the deck.'],
  launch:['Onda','Rook, take point to the Heartwater gate lane. Our contact is still loading cargo. She has the governor’s ship for one more watch.'],
  route:['Kade','The manifest calls it Glass Heron. There are thirty-six bunks in the crew section. That’s a lot of people to ask to change sides in one night.'],
  clerk:['Onda','They used to let me bring one of those manifests home to my boy. He liked the little stamps in all the different inks.'],
@@ -218,6 +237,7 @@ function yardAssemblyPoint(){return p.hoshinSurvey?[62399,0,-2021]:[36500,550,18
 function yardSector(){
  if(p.system==='Kyushu'&&p.azureSurvey)return;
  if(p.system==='New Tokyo'&&p.hoshinSurvey){placeHoshinSurvey();return}
+ if(chartedHeartwater()){placeHeartwaterSurvey();return}
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
@@ -225,7 +245,7 @@ function yardLane(){const s=expeditionState();if(s.serpentFlight)return s.serpen
 function yardPortal(){const leg=expeditionLeg();return leg==='yardOutbound'?expeditionPortal('hole','Honshu'):leg==='yardConvoy'?expeditionPortal('hole','Chugoku'):null}
 function yardShip(role){return expeditionShip(role)}
 function yardPort(){return laneRoutePort('Kyoto Base')}
-function yardBerth(){return V.add(laneRoutePort('Yukawa Shipyard').pos,[196,8,8])}
+function yardBerth(){if(chartedHeartwater())return heronCradle.slice();return V.add(laneRoutePort('Yukawa Shipyard').pos,[196,8,8])}
 function yardOrigin(){
  const s=expeditionState();if(s.origin)return s.origin;
  const e=({yardOutbound:()=>laneRoutePort('Shinagawa Station'),yardRaid:()=>expeditionPortal('hole','New Tokyo'),yardConvoy:()=>laneRoutePort('Yukawa Shipyard'),yardHome:()=>expeditionPortal('hole','Honshu')})[s.leg]();
@@ -248,14 +268,15 @@ function yardCrew(center,withWing){
   for(const [i,pos] of serpentWatchPositions.entries())yardActor('serpent'+i,i?'Serpent '+(i+1):'Kaoru Imai · Serpent One',11,pos.slice(),345,{passSlot:i});
   return;
  }
- if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
+ if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,expeditionState().heartwaterFlight?['Kaoru Imai · Serpent One','Haruto Nishi · Serpent Two','Serpent Three'][i]:'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
 }
 function buildYardFlight(){
  const s=expeditionState(),leg=s.leg,origin=yardOrigin();
  yardCrew(origin,leg!=='yardOutbound'||['join','open'].includes(s.phase));
  if(leg==='yardRaid'){
   const berth=yardBerth();yardActor('heron','Glass Heron',43,berth,1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
-  if(['watch','assault','board','release'].includes(s.phase)){
+  if(s.heartwaterFlight)buildHeartwaterGuard(s);
+  else if(['watch','assault','board','release'].includes(s.phase)){
    for(let i=0;i<2;i++)yardActor('battery'+i,(i?'Starboard':'Port')+' yard battery',35,V.add(berth,[i?320:-310,95,i?125:-140]),685,
     {foe:true,structure:true,capital:true,blockadeFoe:true,yardBattery:true,scale:12,r:24,gunIndex:reliefGunIndex(true)});
    yardFighters('escort',6,V.add(berth,[0,115,-310]));
@@ -270,6 +291,7 @@ function buildYardFlight(){
 function yardObjective(){
  const s=expeditionState(),phase=s.phase;
  if(s.serpentFlight)return serpentObjective(s);
+ if(s.heartwaterFlight&&phase!=='watch')return heartwaterObjective(s);
  if(phase==='open')return yardPortal();
  switch(s.leg){
  case 'yardOutbound':return phase==='start'?yardLane():phase==='assembly'?expeditionMark('Serpent assembly point',yardAssemblyPoint()):yardShip('onda');
@@ -288,6 +310,7 @@ function yardObjective(){
 }
 function yardOrders(){
  if(expeditionState().serpentFlight)return serpentOrders(expeditionState());
+ if(expeditionState().heartwaterFlight)return heartwaterOrders(expeditionState());
  const s=expeditionState(),orders={
   yardOutbound:{start:'Take the gate lane with Onda.',assembly:'Leave the gate and rendezvous with the Serpent pilots.',join:'Wait for the wing to check in.',open:'Take the unregistered Heartwater jump hole.'},
   yardRaid:{start:'Meet the yard scout at the listening post.',cover:'Cross the nebula to the gantry sightline.',approach:'Close on the yard through open space.',watch:p.yardPromise==='roll'?'Scan the night watch clock (O within 650 m).':'Signal the scaffold lamps (O within 650 m).',assault:'Destroy both yard batteries and cover the pressure tunnel.',board:'Protect the boarding team and clear the fighter escorts.',release:'Stand by as Glass Heron clears the cradle.'},
@@ -301,7 +324,7 @@ function yardNear(e,range){return e&&dist(flight.pos,e.pos)<range}
 function yardEscortFix(){
  const s=expeditionState();
  if(s.leg==='yardHome')return s.phase==='start'||s.phase==='clearance'?V.add(yardOrigin(),[-2300,45,2100]):V.add(yardPort().pos,[150,100,-230]);
- if(s.phase==='escort'||s.phase==='intercept')return yardRally;
+ if(s.phase==='escort'||s.phase==='intercept')return heartwaterRally();
  return V.add(yardPortal().pos,[120,55,-175]);
 }
 function yardCheckpoint(phase){
@@ -310,7 +333,11 @@ function yardCheckpoint(phase){
 function signalYardWatch(e){
  if(!e.yardWatch||expeditionLeg()!=='yardRaid'||expeditionState().phase!=='watch')return false;
  if(!yardNear(e,650)){notify('Night watch receiver · close to 650 m');return false}
- sound('scan');e.dead=true;p.mission.yardWatchConfirmed=true;queueExpedition(p.yardPromise==='roll'?'count':'signal','guns');yardCheckpoint('assault');return true;
+ sound('scan');e.dead=true;p.mission.yardWatchConfirmed=true;
+ if(expeditionState().heartwaterFlight){
+  queueFlightOrders(expeditionState().heartwaterFlight,p.yardPromise==='roll'?'count':'signal');yardCheckpoint('assault');return true;
+ }
+ queueExpedition(p.yardPromise==='roll'?'count':'signal','guns');yardCheckpoint('assault');return true;
 }
 function yardRollCall(){
  const rescued=(p.mission?.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
@@ -322,7 +349,8 @@ function openYardPods(){
   {name:'Masu',pos:V.add(yardBerth(),[85,65,-68]),vel:[1.6,.3,-.9],oxygen:135,state:'adrift'},
   {name:'Iri',pos:V.add(yardBerth(),[165,25,140]),vel:[-.5,.4,1.8],oxygen:155,state:'adrift'}
  ];
- queueExpedition('breach');spawnYardPods();save();
+ if(expeditionState().heartwaterFlight)queueFlightOrders(expeditionState().heartwaterFlight,'breach');else queueExpedition('breach');
+ spawnYardPods();save();
 }
 function spawnYardPods(){
  if(p.system!=='Honshu')return;
@@ -366,6 +394,7 @@ function updateYardFlight(dt){
  if(s.serpentFlight){updateSerpentFlight(s);return}
  const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
  if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
+ if(s.heartwaterFlight){updateHeartwaterRaid(s,dt);return}
  if(leg==='yardOutbound'){
   if(phase==='start')queueExpedition('launch','route');
   if(phase==='assembly'&&near(yardAssemblyPoint(),800)){queueExpedition('wing','numbers','reply');yardCheckpoint('join')}
@@ -386,7 +415,7 @@ function updateYardFlight(dt){
   if(phase==='start'){queueExpedition('join');if(yardNear(heron,350))yardCheckpoint('escort')}
   if(phase==='escort'){
    queueExpedition('search','sealed');
-   if(dist(heron.pos,yardRally)<650){s.contact=heron.pos.slice();queueExpedition('intercept');yardCheckpoint('intercept')}
+   if(dist(heron.pos,heartwaterRally())<650){s.contact=heron.pos.slice();queueExpedition('intercept');yardCheckpoint('intercept')}
   }
   if(phase==='intercept'&&!expeditionHostiles().length){queueExpedition('clear');yardCheckpoint('rejoin')}
   if(phase==='rejoin'&&yardNear(heron,360))yardCheckpoint('run');
@@ -401,6 +430,7 @@ function updateYardFlight(dt){
 function moveYardShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.serpentFlight&&moveSerpentPilot(e,s,dt))return true;
+ if(s.heartwaterFlight&&moveHeartwaterGuard(e,s,dt))return true;
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}
  if(role==='heron'){
   if(s.leg==='yardRaid'){
@@ -422,6 +452,10 @@ function moveYardShip(e,dt){
 }
 function yardCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
+ if(s.heartwaterCheckpoint&&['onda','kade','heron'].includes(role)){
+  retryExpeditionFlight('heartwaterCheckpoint');notify(e.name+' lost · night watch checkpoint restored');return true;
+ }
+ if(role==='yardScout'){s.lost.push(role);delete s.ships[role];selectExpedition();save();return true}
  if(s.serpentCheckpoint&&(['onda','kade','serpent1'].includes(role)||role==='serpent0'&&!s.serpentFlight.heard.includes('serpentRoster'))){
   retryExpeditionFlight('serpentCheckpoint');notify(e.name+' lost · night watch restored at Slate Landing');return true;
  }
@@ -438,6 +472,10 @@ function yardCasualty(e){
 }
 
 function visitYardHardware(e,r,rot){
+ if(e.shipyardHub){
+  r.mesh('quiet-night-office',Landmarks.quietLandingHub,e.pos,e.scale,rot);
+  e={...e,pos:yardWorksCenter(e,rot)};
+ }
  r.mesh('quiet-landing-gantry',Landmarks.quietLandingYard,e.pos,e.scale,rot);
  const s=p.mission?.expeditionState,active=s?.leg==='yardRaid'&&p.system==='Honshu';
  const retracted=p.heronSecured?1:active&&s.phase==='release'?smoothStep(clamp(s.age/yardBridgeTime,0,1)):s?.leg==='yardConvoy'?1:0;
@@ -469,6 +507,7 @@ function visitYardHardware(e,r,rot){
 }
 function drawYardGantry(e,r,rot,t){
  const carLamp=visitYardHardware(e,r,rot);
+ if(e.shipyardHub)e={...e,pos:yardWorksCenter(e,rot)};
  if(carLamp){
   r.glow(carLamp,'#ffae54',1.3);
   const s=p.mission.expeditionState;

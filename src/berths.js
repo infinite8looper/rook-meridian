@@ -16,7 +16,7 @@ function berthBodyRadius(port){
  if(port.prisonWard)return port.scale*2.82;
  if(port.bellStation)return port.scale*2.75;
  if(port.wagerShip)return port.scale*2.3;
- if(port.yardGantry)return port.scale*6.15;
+ if(port.yardGantry)return port.shipyardHub?port.r:port.scale*6.15;
  return port.scale*(isFerryBerth(port)?2.4:2.22);
 }
 function berthOuterRadius(port){
@@ -44,7 +44,7 @@ function berthFrame(port){
   mouthRadius=port.r*.92;depth=20*scale;bound=66*scale;
  }else if(port.yardGantry){
   basis=[rotation[2],rotation[1],V.mul(rotation[0],-1)];
-  origin=mountToWorld([0,.18,.98],port.pos,rotation,port.scale);
+  origin=mountToWorld([0,.18,.98],yardWorksCenter(port,rotation),rotation,port.scale);
   mouthRadius=.74*port.scale+34;depth=22;mesh=Landmarks.yardVisitorBerth;key='yard-visitor-berth';bound=47;
  }else if(isFerryBerth(port)){
   scale=clamp(port.scale/43,.76,1.45);

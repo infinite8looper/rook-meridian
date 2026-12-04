@@ -68,7 +68,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -97,6 +97,7 @@ function notebookNote(e){
   if(e.name==='Indigo Sound')return 'The yard pilots watch this blue giant from the northern line. Its storms are big enough to swallow the dock where they built my ship.';
  }
  if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
+ if(e.name==='Blue Lantern'&&e.uninhabited)return 'A blue ice moon at the head of the southern line. In the sunlight you can see fractures running clear across the cap.';
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
  if(e.verdantGate)return 'You can make out the amber line long before you see the doors. Krell’s people built those galleries out of an old mine. Rowan and Mara have both keys to the room above the dock.';
  if(e.verdantBattery)return 'The lookouts can train both guns separately. Shear knew the voice at the eastern station before the operator identified herself.';
@@ -217,7 +218,20 @@ function notebookModel(e,r){
  if(e.type==='station'&&(e.yardGantry||e.bellStation||e.wagerShip||isResearchBerth(e))){
   const port={...e,kind:'station',pos:[0,0,0],scale:1,r:1/.68,yaw:0,pitch:0,roll:0};
   const parts=[];berthBodyContact(port,(part,pos,basis,size)=>{parts.push({part,pos,basis,size});return null});
-  view.fieldOnly=true;view.extra=()=>parts.forEach(({part,pos,basis,size},i)=>r.mesh(view.key+i,part,V.add(view.position,V.mul(pos,scale)),size*scale,basis));
+  if(e.shipyardHub){
+   const frame=berthFrame(port);
+   parts.push({part:frame.mesh(),pos:frame.mouth,basis:frame.basis,size:frame.scale});
+   const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+   for(const {part,pos,basis,size} of parts){
+    const bounds=contactTree(part);
+    for(const x of [bounds.lo[0],bounds.hi[0]])for(const y of [bounds.lo[1],bounds.hi[1]])for(const z of [bounds.lo[2],bounds.hi[2]]){
+     const corner=mountToWorld([x,y,z],pos,basis,size);
+     for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],corner[i]);hi[i]=Math.max(hi[i],corner[i])}
+    }
+   }
+   view.size=4.4/Math.max(...V.sub(hi,lo));view.position=V.mul(V.mix(lo,hi,.5),-view.size);
+  }
+  view.fieldOnly=true;view.extra=()=>parts.forEach(({part,pos,basis,size},i)=>r.mesh(view.key+i,part,V.add(view.position,V.mul(pos,view.size)),size*view.size,basis));
  }
  return view;
 }

@@ -20488,5 +20488,195 @@
     "text": "I see all three. No running lights on the gate side. Last time I saw anyone fly that close was my father\u2019s ferry crew.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "af4ce5a878b548db2eec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2941052328,
+    "speaker": "Haruto Nishi",
+    "text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line.",
+    "reference_sha256": "8081dded7065406cf3ce625c6bce2c767d46591fcadbfd0cf3463fadf80b6be7",
+    "reference_text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line."
+  },
+  "b99adf8e6e56caa1fb48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3113934734,
+    "speaker": "Haruto Nishi",
+    "text": "Eight transponders. Two more returns holding dead steady on either side of the ship. Those are gun platforms.",
+    "reference_sha256": "8081dded7065406cf3ce625c6bce2c767d46591fcadbfd0cf3463fadf80b6be7",
+    "reference_text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line."
+  },
+  "b4a6471008b78a41acba.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3030796048,
+    "speaker": "Haruto Nishi",
+    "text": "Six escorts struck off the board. The others are turning away. Kaoru, I can see our car against the bridge lights.",
+    "reference_sha256": "8081dded7065406cf3ce625c6bce2c767d46591fcadbfd0cf3463fadf80b6be7",
+    "reference_text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line."
+  },
+  "a5c2f20786cad6b4c332.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2781016583,
+    "speaker": "Kaoru Imai",
+    "text": "Contacts lifting off the port side. Their hulls went dark together. Watch the gap between the cabins and the crane.",
+    "reference_sha256": "db29fbb41e69d89505c9e68e68acf2235baed9fd326162d1ec1c22f17cc042f1",
+    "reference_text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?"
+  },
+  "5f53ad7a2fadcb7a33a2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1599319418,
+    "speaker": "Sumi Hara",
+    "text": "The outer bridge is losing pressure. I can hold the inner door for two minutes. After that the car stays on this side.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "8d478a85232ca38abba0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2370275973,
+    "speaker": "Sumi Hara",
+    "text": "Pressure is equal. I\u2019ve got hands on the release wheels. Give me a moment to clear the deck.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "55e66acdb4d9047ff476.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1441163981,
+    "speaker": "Onda",
+    "text": "Night shift, count yourselves through. Kaoru, have your number two listen for the beacon. I can\u2019t hear much over the clouds.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "85b57ef930705d6cd72f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2243264249,
+    "speaker": "Onda",
+    "text": "Put the transport on our scopes. Four stays put. His ship is the only way home for anyone left on that siding.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "ac897e65f4507d4f4cd4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2894691941,
+    "speaker": "Onda",
+    "text": "His office takes over the forward cabins. The regular crew stays on the books and draws pay. Nobody sees a passenger list.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "8184876a3548c6a42cac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2172946282,
+    "speaker": "Onda",
+    "text": "Sumi still signs for everything that crosses the pressure bridge. She knew the case before she knew who owned it.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "bc7c2cc1fd2ea9d4ffc7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3162254529,
+    "speaker": "Onda",
+    "text": "That\u2019s why she sent the original out with a pilot. The office got a copy with a coffee ring over her name.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "04b3f2edea254c3d4aac.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 78901997,
+    "speaker": "Onda",
+    "text": "Coming out of the cloud. I\u2019ve got the Heron against the yard lights. Sumi, we made it.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "145fca789a572895ca44.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 341822072,
+    "speaker": "Onda",
+    "text": "Mark both platforms. Rook, get the watch clear. Break the guns before they cut through the pressure car.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "eee324d65611f4f3cbbe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4007863510,
+    "speaker": "Onda",
+    "text": "One gun down. Hold the inner door, Sumi. We have a shot at the second one.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "e9b67019d078b395437e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3921047577,
+    "speaker": "Onda",
+    "text": "I see the running lights change. The ship is ours. Get those last two clamps open.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "59a330b37c52fbf0f520.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1503867059,
+    "speaker": "Nami Kade",
+    "text": "The file Hasumi sent us lists a governor\u2019s launch. That\u2019s a freight transport out there. Does he really travel in one of those?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "98d25bafa54a7e5939d8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2563922863,
+    "speaker": "Nami Kade",
+    "text": "And the museum cases? How does a yard worker get close enough to read the seals?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "d682d6fb0706a1575c3c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3598898939,
+    "speaker": "Nami Kade",
+    "text": "My father used to say the first name on a delivery slip was the first one the police came looking for.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "6b8ad586fdc37353f007.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1804260742,
+    "speaker": "Nami Kade",
+    "text": "Directorate fighters in a Jade yard. Somebody wanted that cargo more than they wanted to keep this border quiet.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

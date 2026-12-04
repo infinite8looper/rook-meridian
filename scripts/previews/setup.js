@@ -443,6 +443,48 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='heartwaterRaid'){
+  mission(7,'expedition','yardRaid');p.mission.yardRevision=2;p.yardPromise='roll';
+  p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
+  const gun=U.guns.findIndex(g=>!g.turret&&!g.beam&&!g.missionLoot&&g.tier===4),spec=U.guns[gun];
+  p.gun=gun;p.gunOwned=[gun];p.mounts=[gun,gun,gun];p.hull=maxHull();p.shield=maxShield();p.bats=12;p.bots=12;
+  spawnLocal();const mouth=expeditionPortal('hole','New Tokyo');
+  spawnLocal(false,{e:{kind:'hole',portalIndex:mouth.portalIndex},previous:'New Tokyo',axis:[0,0,1]});enterFlight();
+  const s=expeditionState(),run=s.heartwaterFlight,port=laneRoutePort('Yukawa Shipyard'),heron=yardShip('heron');
+  let ordered=false,ready=false;
+  for(let i=0;i<6500;i++){
+   updateFlight(.05);
+   if(expeditionState()!==s)throw Error('Night watch lost before the '+scene.shot+' shot');
+   if(run.marked&&!ordered){maneuver('goto',heron);ordered=true}
+   if(scene.shot==='station'&&run.revealed||scene.shot==='guards'&&radio?.flightOrder==='veilNumbers'||
+      scene.shot==='boarding'&&s.phase==='board'&&s.age>7||scene.shot==='release'&&s.phase==='release'&&s.age>8){ready=true;break}
+   if(s.phase==='watch'){
+    const watch=yardObjective();if(flight.auto!==watch.id)maneuver('goto',watch);
+    if(dist(flight.pos,watch.pos)<630){focusId=watch.id;scanTarget();manualFlight()}
+   }
+   if(run.weapons&&p.mission.yardWatchConfirmed){
+    const active=expeditionHostiles().filter(isHostile),foe=nearest(active.filter(q=>q.yardBattery),flight.pos)||nearest(active,flight.pos);
+    if(foe){
+     const at=aimSolution(foe,spec.projectileSpeed||600,flight.pos,false)||foe.pos;
+     pointShip(V.unit(V.sub(at,flight.pos)));focusId=foe.id;mouse.inside=false;
+     flight.throttle=dist(foe.pos,flight.pos)>330?1:.12;renderer.cam=flightCamera(.05);
+     if(dist(foe.pos,flight.pos)<spec.range)firePrimary();
+    }else flight.throttle=0;
+    if(p.shield<maxShield()*.42&&p.bats)useSupply('bat');if(p.hull<maxHull()*.7&&p.bots)useSupply('bot');
+   }
+  }
+  if(!ready)throw Error('Missed Heartwater '+scene.shot);
+  const axes=V.basis(port.yaw,port.pitch,port.roll);
+  let subject=heron,aim=heron.pos,offset=[80,62,-117];
+  if(scene.shot==='station'){subject=port;aim=V.mix(port.pos,heron.pos,.55);offset=[410,170,140]}
+  if(scene.shot==='guards'){subject=yardShip('escort0');aim=subject.pos;offset=[17,6,21]}
+  if(scene.shot==='boarding'){
+   visitYardHardware(port,{mesh(key,mesh,pos){if(key==='yard-transfer-cabin')aim=pos}},axes);
+   offset=[12,9,-28];
+  }
+  if(flight.auto)manualFlight();flight.pos=V.add(aim,offset);flight.vel=[0,0,0];flight.speed=0;flight.throttle=0;flight.cruise=false;flight.charge=0;const sight=scene.shot==='guards'?V.add(aim,[0,-4.5,0]):aim;pointShip(V.unit(V.sub(sight,flight.pos)));
+  flight.view=['guards','station'].includes(scene.shot)?'cockpit':'chase';focusId=subject.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='serpentSortie'){
   mission(7,'expedition','yardOutbound');p.mission.yardRevision=2;p.port='Shinagawa Station';
   spawnLocal();stationPage('concourse');launch();while(mode==='approach')approachFrame(.2);
