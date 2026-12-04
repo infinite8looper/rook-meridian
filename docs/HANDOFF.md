@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Hollow Dawn orbital clearance and Canvas docking
+
+The five-world chart is backed up at `521b4a2`. A full run found two problems after the first flight. One contract origin lay inside an undockable world and the sunward limb of Copper Hollow was too close to the primary. Remote contract routes now start above the face looking toward the inhabited port. The revised Copper Hollow centre preserves the retail ring and clears the 7 km atmosphere, all debris and four fold exits. The bounty audit across every sector, five-world separation test and stellar detour test all passed. Both browsers repeated the landing and eight crossings. The exact return clearances are in BROWSER-QA.
+
+Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. The complete suite for the final checkpoint is running in `/private/tmp/rook-dawn-canvas-final-suite.log`. The Pages watcher is still on `ed069bc`.
+
+Next compare native zero-volume equipment and critical mission cargo against the locker, tractor recovery, advertised mission capacity and shipyard transfers. Continue the remaining native wrecks and mining fields thereafter.
+
 ## December 4 · Inside the Alborada
 
 The four outer wrecks are backed up at `e342d12`. Development checkpoint `ad27804` passed all 758 tests and is backed up on GitHub. It restores the colony sleeper, its 1,026-metre navigable hull, mined and drifting ship debris, inspection lamp, register and local quartet. Copper Hollow now has a 51 km radius when the pilot can safely adopt the new chart. Full regression output is in `/private/tmp/rook-alborada-full-suite.log`. The WebGL and Canvas flights each crossed the aft opening, scanned, exited through the starboard breach and reloaded at the correct spot. Two verified cockpit captures came from build `b76b24b29f50f593`. The live release watcher remains in `/private/tmp/rook-frontier-release-public.log`.

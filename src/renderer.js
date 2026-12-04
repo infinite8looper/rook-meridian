@@ -585,7 +585,7 @@ class SpaceRenderer{
    revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
    revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
   }
-  if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ,revealAxis});return}
+  if(!gl){this.faces.push({obj,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ,revealAxis});return}
   const p=this.geo;
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
@@ -689,6 +689,31 @@ class SpaceRenderer{
    if(disc>0){const half=Math.sqrt(disc);fogDistance-=Math.max(0,Math.min(fogDistance,along+half)-Math.max(0,along-half))}
   }
   const visibility=fog?Math.exp(-this.fog.density*.65*fogDistance):1;
+  // A distant hull can project thousands of triangles onto a handful of
+  // pixels. Rasterize the same faces into a small tile and reuse it while
+  // the camera-space hull, its lighting and its fog stay subpixel-stable.
+  const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
+  const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
+  const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
+  let tile=null,left=0,top=0,side=0,views=null,picture=null;
+  if(o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
+   const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
+   const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
+   views=this.canvasMeshViews.get(owner);
+   if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
+   const factor=obj.radius*focal/depth;
+   const shape=matrix.flat().map(v=>v*factor);
+   shape.push(extent*offset[0]/depth,extent*offset[1]/depth,...V.unit(eye).map(v=>v*3));
+   const beam=basis.map(axis=>V.dot(axis,lamp));
+   const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'');
+   const cached=views.get(obj);
+   if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
+    beam.every((v,i)=>Math.abs(v-cached.beam[i])<.013)&&shape.every((v,i)=>Math.abs(v-cached.shape[i])<.21)){
+    ctx.drawImage(cached.image,px+cached.dx,py+cached.dy);return;
+   }
+   const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
+   tile=orbitalTile(side,side);picture={dx:left-px,dy:top-py,visibility,shape,beam,tint};
+  }
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];
@@ -704,7 +729,7 @@ class SpaceRenderer{
    if(polygon.length<3)continue;
    const xy=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,depth=0;
    for(const v of polygon){const x=w*.5+v[0]*sx/v[2],y=h*.5-v[1]*sy/v[2];xy.push(x,y);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);depth+=v[2]}
-   if(maxX<0||minX>w||maxY<0||minY>h)continue;
+   if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=o.mode===15?1:.38+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let red=clamp((tint?tint[0]:c[i])*brightness,0,1),green=clamp((tint?tint[1]:c[i+1])*brightness,0,1),blue=clamp((tint?tint[2]:c[i+2])*brightness,0,1);
@@ -713,7 +738,14 @@ class SpaceRenderer{
    triangles.push({depth:depth/polygon.length,xy,color:o.mode===15?'rgba('+red+','+green+','+blue+','+(.12+.42*c[i])+')':'rgb('+red+','+green+','+blue+')'});
   }
   triangles.sort((a,b)=>b.depth-a.depth);
-  for(const t of triangles){ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)ctx.lineTo(t.xy[i],t.xy[i+1]);ctx.closePath();ctx.fill()}
+  const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
+  if(tile)paint.translate(-left,-top);
+  for(const t of triangles){paint.fillStyle=t.color;paint.beginPath();paint.moveTo(t.xy[0],t.xy[1]);for(let i=2;i<t.xy.length;i+=2)paint.lineTo(t.xy[i],t.xy[i+1]);paint.closePath();paint.fill()}
+  if(tile){
+   picture.image=tile.transferToImageBitmap?.()||tile;
+   const old=views.get(obj);old?.image.close?.();views.set(obj,picture);
+   ctx.drawImage(picture.image,left,top);
+  }
  }
  drawCanvasGlows(){
   if(!this.particles.length)return;

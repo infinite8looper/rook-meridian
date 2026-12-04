@@ -78,7 +78,11 @@ function placeFrontierHorizon(restore,arrival){
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   if(!p.copperHorizon&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
   const body=laneRoutePort('Malta');if(!body)return;
-  p.copperHorizon=1;placeChartedPlanet(body,51000,-.57,.33);return;
+  p.copperHorizon=1;placeChartedPlanet(body,51000,-.57,.33);
+  // The surveyed ring remains in low orbit. Grow the globe west of the
+  // flight plane so its sunward face clears the primary and the sleeper.
+  if(p.dawnWorldSurvey)body.pos=[-17650,-56400,16400];
+  return;
  }
  const profile=frontierHorizons[p.system];if(!profile)return;
  if(!p.frontierHorizons&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;

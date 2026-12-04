@@ -241,10 +241,10 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  r.projectorContacts=scan?new Map():null;
  for(const e of world){
   if(e===camera.interiorPort)continue;
-  r.projectorContact=scan?e:null;
+  r.projectorContact=scan?e:null;r.canvasBody=r.gl?null:e;
   drawContact(e,r,camera,t);
  }
- r.projectorContact=null;
+ r.projectorContact=null;r.canvasBody=null;
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);

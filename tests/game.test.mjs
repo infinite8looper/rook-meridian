@@ -9200,3 +9200,16 @@ test('pilot and merchant plot a tangent when the Hollow Dawn primary lies across
  assert.ok(run('closest>=dawnSun.lethalRadius&&mode==="flight"&&!flight.auto&&dist(flight.pos,goal.pos)<125'),
   JSON.stringify(run('[closest,mode,flight.auto,dist(flight.pos,goal.pos)]')));
 });
+
+test('distant software hulls reuse the projected mesh and repaint changed poses, light and fog',()=>{
+ const run=game();run(`const r=Object.create(SpaceRenderer.prototype),canvas=document.createElement('canvas');
+ canvas.width=240;canvas.height=160;r.canvas=canvas;r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.66];
+ let copies=0;r.ctx={drawImage(){copies++}};r.fog={density:0};
+ const mesh=Landmarks.alborada(),owner={},geometry={m:mesh,radius:550};
+ const o={obj:geometry,owner,pos:[0,0,3000],scale:[1,1,1],basis:V.basis(.89,.2,.09),mode:21,color:'#ffffff'};
+ const captured=()=>{r.drawCanvasMesh(o);return r.canvasMeshViews.get(owner).get(geometry)};
+ const a=captured();o.pos=[.2,0,3000];const b=captured();
+ o.basis=V.basis(.1,.7,.9);const c=captured();r.stellar={pos:[400,0,3000]};const d=captured();
+ r.fog={density:.0003,color:'#244366'};const e=captured();`);
+ assert.ok(run('copies===5&&a===b&&a!==c&&c!==d&&d!==e'));
+});
