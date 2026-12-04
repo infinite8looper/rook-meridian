@@ -277,15 +277,24 @@ function renderDeckCrew(role,x,z,walk,offset,pushing){
   const body=V.basis(Math.sin(phase)*.055*gait,pushing?-.16:-.025,Math.cos(phase)*.018*gait);
   const waist=[x+.015*Math.cos(phase)*gait,.905+bob,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
-  const meshLimb=(part,at,axes)=>r.mesh('custody-'+part+'-'+role,()=>Landmarks.deckLimb(part,medic),at,1,axes,11);
-  const limb=(part,at,angle)=>meshLimb(part,at,V.basis(0,angle));
-  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,11);
+  const twill='art/deck-twill.webp';
+  const meshLimb=(part,at,axes,side)=>{
+    const handedness=part==='forearm'||part==='thigh'?side:1;
+    r.mesh('custody-'+part+'-'+role+handedness,()=>Landmarks.deckLimb(part,medic,handedness),at,1,axes,11,'#ffffff',twill);
+  };
+  const limb=(part,at,angle,side)=>meshLimb(part,at,V.basis(0,angle),side);
+  r.mesh('custody-uniform-'+role,()=>Landmarks.deckUniform(role),origin,1,body,11,'#ffffff',twill);
+  const clock=cinema.deckAge||0,attention=smoothStep(clamp((clock-3.0-offset*3)/2.7,0,1))*(1-smoothStep(clamp((clock-9.2-offset*2)/3.4,0,1)));
+  const lookYaw=pushing?.12*Math.sin(clock*.52):Math.sign(x)*(-.55*attention+.13*Math.sin(clock*.65+offset*7));
+  const lookPitch=pushing?-.16-.13*attention:-.10*attention+.035*Math.cos(clock*.8);
+  const axes=V.basis(lookYaw,lookPitch,-.025*Math.sin(phase)*gait).map(axis=>worldWeaponAxis(axis,body));
+  r.mesh('custody-head-'+role,()=>Landmarks.deckHead(role),mountToWorld([0,1.425,0],origin,body,1),1,axes,11);
   for(const side of [-1,1]){
     const foot=custodyFoot(walk,offset+(side<0?.65:0)),hip=[x+side*.108,.872+bob,z];
     const ankle=[hip[0],.13+foot.lift,z+foot.reach];
     const [thigh,shin]=deckJointAngles(hip[1]-ankle[1],foot.reach,.405,1);
     const knee=mountToWorld([0,-.405,0],hip,V.basis(0,thigh),1);
-    limb('thigh',hip,thigh);limb('shin',knee,shin);limb('boot',ankle,0);
+    limb('thigh',hip,thigh,side);limb('shin',knee,shin);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
     const hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
@@ -294,7 +303,7 @@ function renderDeckCrew(role,x,z,walk,offset,pushing){
     const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
     for(const [part,from,to] of [['sleeve',arm,elbow],['forearm',elbow,hand]]){
       const up=V.unit(V.sub(from,to)),forward=V.unit(V.cross([1,0,0],up));
-      meshLimb(part,from,[V.cross(up,forward),up,forward]);
+      meshLimb(part,from,[V.cross(up,forward),up,forward],side);
     }
   }
 }
@@ -317,7 +326,10 @@ function renderCustodyDeck(){
   const eye=V.mix([4.9,2.95,-9],[5.15,1.93,z-.8],follow);
   const camera=lookAt(eye,[-.45,1.03,z-.25],.90);
   r.fog=null;r.begin(camera,'art/sky-liberty.webp','#677d91',prefs.quality);
-  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,z);
+  // The enclosing shell is behind the actors throughout this interior tracking shot.
+  // Its mesh origin is near the trolley and cannot order the shell in the Canvas painter.
+  const farWall=V.add(eye,V.mul(camera.basis[2],65));
+  r.mesh('custody-bay',Landmarks.custodyBay,[0,0,0],1,V.basis(),5,'#ffffff',null,z,null,farWall);
   const port=receivingShip(),basis=V.basis(),parked=Landmarks.custodyPad;
   if(port)shutterLeaves(port,{mouth:Landmarks.custodyMouth,basis:[[-1,0,0],[0,1,0],[0,0,-1]],scale:1},(mesh,pos,axes,size)=>r.mesh('custody-shutter',mesh,pos,size,axes,9));
   drawCustodyGear(parked,basis,1);
@@ -327,7 +339,7 @@ function renderCustodyDeck(){
   r.mesh('rescue-pod',Landmarks.rescuePod,[0,1.18,z],.91,V.basis());
   r.glow([0,1.94,z-.91],'#eca052',.14+.08*Math.sin(t*3));
   renderDeckCrew('medic',0,z-1.88,walk,0,true);
-  renderDeckCrew('guard',-1.65,z+.68,walk,.24,false);
+  renderDeckCrew('port watch',-1.65,z+.68,walk,.24,false);
   renderDeckCrew('guard',1.65,z+.98,walk,.46,false);
   r.finish();
 }

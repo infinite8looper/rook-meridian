@@ -2,6 +2,10 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Slate receiving deck · visual rework still open
+
+- [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
+
 ## The plasma lair and Juniper Beacon
 
 - [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.

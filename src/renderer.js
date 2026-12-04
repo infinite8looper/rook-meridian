@@ -188,12 +188,20 @@ class SpaceRenderer{
    }
    else if(mode==2){result=tint;}
    else if(mode==11){
-    // Diffuse fabric and skin under the receiving deck work lights.
-    float weave=sin(loc.y*420.)*sin((loc.x+loc.z)*350.);
-    float fiber=.018*weave*(1.-smoothstep(4.,13.,length(fromEye)));
-    float key=.55*max(nd,0.),fill=.18*max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
-    float edge=pow(1.-max(0.,dot(nn,view)),3.);
-    result=col*(vec3(.47,.54,.62)+vec3(1.22,1.02,.85)*key+fill+fiber)+vec3(.057,.075,.083)*edge;
+    // Garment coordinates turn with each limb. Mipmapped twill stays steady under motion.
+    float key=max(dot(nn,normalize(vec3(-.57,.65,-.52))),0.);
+    float fill=max(dot(nn,normalize(vec3(.62,.34,.55))),0.);
+    float rim=pow(1.-max(0.,dot(nn,view)),3.);
+    float fabric=1.;
+    if(em<-.5&&hasTex>0.){
+     vec3 w=abs(normalize(localN));w*=w;w/=max(.001,w.x+w.y+w.z);
+     vec3 uv=loc*2.4;
+     float yarn=dot(w,vec3(texture2D(tex,uv.zy).r,texture2D(tex,uv.xz).r,texture2D(tex,uv.xy).r));
+     fabric=.66+1.02*yarn;
+    }
+    float bounce=.5+.5*nn.y;
+    result=col*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
+    result+=vec3(.12,.15,.17)*rim*(.48+.52*bounce);
    }
    else if(mode==5){
     vec3 grain=detail(loc*.13,normalize(localN));
@@ -435,7 +443,7 @@ class SpaceRenderer{
  const img=path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);if(!img)return null;if(!this.gl)return img;const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
-  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path.startsWith('art/orbital-')){
+  if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}

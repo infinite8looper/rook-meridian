@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 4 · Paused for machine suspension
+
+Jeremy’s latest review was “the human models need way more detail and texture, and the scene objects + ship need way more detail and texture.” The receiving-deck scene is still an open visual task. Resume only when Jeremy returns. The [open task](TASKS.md#slate-receiving-deck--visual-rework-still-open) and [original player brief](PLAYER-BRIEF.md) describe the target.
+
+The current development branch includes the patrol checkpoint `cb3d0b1` and an unfinished Slate art pass. The Slate changes cover cloth, panel geometry, gloves, head tracking and Canvas draw order. Earlier captures showed the Canvas hangar shell hiding the pod and ship. A second capture confirmed they reappeared after correcting draw order. The final head-tracking change has had a syntax check and the planted-boot/trolley test, but still needs a fresh capture. Regenerate `slate-custody-transfer` in both renderers using the commands below. The latest art is a work-in-progress backup. The tested Five Bells build reached main as `f97871e`. Check Pages run `47422053711` after returning. The patrol’s four focused tests and browser flights passed; rerun the full suite for `cb3d0b1` if no finished result is available.
+
 ## Working agreement
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current and push each verified slice while allowance remains. A weekly allowance warning calls for a recoverable checkpoint and continued work. A new session can start from this file without the previous conversation. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.

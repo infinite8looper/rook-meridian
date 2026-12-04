@@ -1,4 +1,5 @@
 globalThis.SIRIUS_ART={
+  "art/deck-twill.webp": "assets/art/deck-twill.webp",
   "art/apron-yard.webp": "assets/art/apron-yard.webp",
   "art/apron-ore.webp": "assets/art/apron-ore.webp",
   "art/apron-grower.webp": "assets/art/apron-grower.webp",
