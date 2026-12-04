@@ -828,7 +828,7 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  p.missiles--;wagerWeaponDischarge();flight.missileCD=reload;
  const speed=secondarySpeed(spec),seekerAngle=spec.kind==='torpedo'?60:['missile','emp'].includes(spec.kind)?85:120;
  launchBolt(launchPosition,V.mul(missileRackFrame().basis[2],speed),{
-  missileModel:true,missileKind:spec.kind,ttl:Math.max(6.5,secondaryLockRange(spec)/speed+.25),
+  missileModel:true,missileIndex:p.secondary,missileKind:spec.kind,ttl:Math.max(6.5,secondaryLockRange(spec)/speed+.25),
   col:spec.kind==='emp'?'#9aedff':'#ffa664',radius:3.6,damage:spec.damage,shieldDamage:spec.shieldDamage,
   weaponKind:spec.kind==='emp'?'emp':'explosive',track:spec.tracking,lock:t.id,speed,
   seekerCos:Math.cos(seekerAngle*Math.PI/180),disrupt:spec.kind==='disruptor'

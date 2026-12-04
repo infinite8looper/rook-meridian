@@ -69,10 +69,9 @@ function changeFeed(type,spec){
  bins[previous]=p[field]||0;p[field]=bins[next]||0;delete bins[next];
 }
 function ordnanceOffer(type,spec){
- const count=type==='mine'?3:6,price=Math.round(count*spec.roundPrice);
- const outlets=OrdnanceMarkets.stock(p.system,p.port);
- const restriction=!outlets?.size?'No ordnance counter at this berth':pilotRank()<spec.ammoRank?'Pilot rank '+spec.ammoRank+' required':'';
- return {count,price,restriction};
+ const item=cartridges.get(type+'/'+spec.id),offer=roundOffer(item,false);
+ const count=Math.min(type==='mine'?3:6,Math.max(0,roundLimit-offer.aboard));
+ return {count,price:count*item.price,restriction:offer.reason||(count?'':'Magazine full')};
 }
 function addStoredRounds(type,spec,count){
  if(cartridgeKey(hardwareSpec(type))===spec.id)p[ordnanceFields[type]]=(p[ordnanceFields[type]]||0)+count;
@@ -84,11 +83,8 @@ function addStoredRounds(type,spec,count){
 function buyOrdnance(type,id){
  const spec=Hardware[type]?.find(o=>o.id===id);
  if(mode!=='station'||!spec?.cartridge)return false;
- const {count,price,restriction}=ordnanceOffer(type,spec);
- if(restriction||p.credits<price)return false;
- p.credits-=price;
- addStoredRounds(type,spec,count);
- save();return true;
+ const {count}=ordnanceOffer(type,spec);
+ return tradeRounds(type+'/'+id,count);
 }
 function fitHardware(type,id){
  if(mode!=='station')return false;
@@ -131,7 +127,7 @@ function hardwareDetails(type,o,ammoOnly){
  let rounds='';
  if(o.cartridge){
   const offer=ordnanceOffer(type,o),count=ordnanceCount(type,o);
-  rounds='<div class="equiprow"><div><b>'+esc(o.cartridge)+'</b><div class="small">'+count+' rounds aboard · '+o.roundPrice.toLocaleString('en-US')+' cr per round</div></div>'+button(offer.restriction||'Buy '+offer.count+' · '+num(offer.price)+' cr','ordnance:'+type+'/'+o.id,'smallBtn','',!!offer.restriction||p.credits<offer.price)+'</div>';
+  rounds='<div class="equiprow"><div><b>'+esc(o.cartridge)+'</b><div class="small">'+count+' rounds aboard · '+Math.round(o.roundPrice).toLocaleString('en-US')+' cr per round</div></div>'+button(offer.restriction||'Buy '+offer.count+' · '+num(offer.price)+' cr','ordnance:'+type+'/'+o.id,'smallBtn','',!!offer.restriction||p.credits<offer.price)+'</div>';
  }
  if(ammoOnly)return '<p>'+esc(o.description)+'</p><p class="small">Fits '+esc(o.name)+'</p>'+rounds;
  return '<div class="equiprow"><div><div class="small">'+esc(fit+' · '+detail)+'</div><div class="small">'+esc(o.description)+'</div><div class="small">'+esc(issued?'Included with this hull':owned?'In your locker':o.cartridge&&!o.rank?'Recover the dropper from a wreck':marketRequirementText(type,o))+'</div></div>'+button(label,'hardware:'+type+'/'+o.id,'smallBtn','',equipped||locked||unstocked||!!restriction||(!owned&&p.credits<o.price))+spareSale+'</div>'+rounds;
@@ -151,8 +147,9 @@ function hardwareBody(){
  const inventories='<div class="tabs">'+[['dealer','Dealer stock'],...(ammunition?[['ammo','Ammunition']]:[]),['workshop','Workshop fittings'],['locker','My locker']].map(([id,label])=>button(label,'hardwarestock:'+id,'smallBtn '+(id===hardwareInventory?'active':''))).join('')+'</div>';
  if(!item)return '<div class="tabs">'+tabs+'</div>'+inventories+'<p>No fittings available in this inventory.</p>';
  inspectedHardware=item.id;
- if(!ammoOnly)observeHardware(type,item,'Dealer inspection');
- const list=stock.map(o=>'<button class="catalogItem '+(item===o?'active':'')+'" data-action="inspecthardware:'+esc(o.id)+'"><b>'+esc(ammoOnly?o.cartridge:o.name)+'</b><small>'+esc(ammoOnly?ordnanceCount(type,o)+' aboard · '+o.roundPrice.toLocaleString('en-US')+' cr/round':equipped.id===o.id?'Installed':issued===o.id?'Hull fitting':owned.includes(o.id)?'In locker':num(o.price)+' cr')+'</small></button>').join('');
+ if(ammoOnly)observeCartridge(cartridges.get(type+'/'+item.id),'Dealer inspection');
+ else observeHardware(type,item,'Dealer inspection');
+ const list=stock.map(o=>'<button class="catalogItem '+(item===o?'active':'')+'" data-action="inspecthardware:'+esc(o.id)+'"><b>'+esc(ammoOnly?o.cartridge:o.name)+'</b><small>'+esc(ammoOnly?ordnanceCount(type,o)+' aboard · '+Math.round(o.roundPrice).toLocaleString('en-US')+' cr/round':equipped.id===o.id?'Installed':issued===o.id?'Hull fitting':owned.includes(o.id)?'In locker':num(o.price)+' cr')+'</small></button>').join('');
  return '<div class="tabs">'+tabs+'</div><div class="retail"><aside class="catalog"><div class="eyebrow">'+esc(ammoOnly?'Ammunition':hardwareSections[type])+'</div>'+inventories+'<div class="catalogList">'+list+'</div></aside><article class="product" data-hardware-inspection><div class="prodhead"><h2>'+esc(ammoOnly?item.cartridge:item.name)+'</h2></div>'+modelViewerControls()+hardwareDetails(type,item,ammoOnly)+'</article></div>';
 }
 function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).filter(([, ,n])=>n>0);shell('Flight computer','Cargo manifest','<p>'+load()+' / '+holdSize()+' units. Jettisoned cargo remains nearby and can be tractored back with B.</p>'+entries.map(([g,i,n])=>'<div class="equiprow"><div><b>'+esc(g.name)+'</b><div class="small">'+n+' units</div>'+perishableInfo(g.name,p.cargoAge?.[g.name])+'</div>'+button('Jettison one','jettison:'+i,'smallBtn','',!!p.port)+'</div>').join('')+(p.mission?.border?.aboard?borderRegister():'')+(p.mission?.prisoner&&arrestJob()?arrestRegister():p.mission?.prisoner?'<div class="equiprow"><b>'+esc(p.mission.source==='story'&&p.mission.index===1?'Ashby · secured escape pod':'Wanted pilot · secured escape pod')+'</b><span>1 unit · deliver to '+esc(step()?.ashbyHandoff?step().targetName:step()?.kind==='custody'?'Slate Reach Command':step()?.custodyCrossing?'Hearth receiving officer':'contract employer')+'</span></div>':'')+(p.mission?.fieldSurvey?.recorder?'<div class="equiprow"><b>Sealed timing recorder</b><span>1 unit · deliver to dispatch</span></div>':'')+(p.mission?.strike?.book?strikeRegister():'')+recoveryCargoBody()+(p.mission?.warrant?.aboard?'<div class="equiprow"><b>Recall dispatch drum</b><span>Original evidence · 1 unit</span></div>':'')+courierCargoBody()+(entries.length||p.mission?.border?.aboard||p.mission?.strike?.book||p.mission?.warrant?.aboard||courierLoad()||recoveryLoad()||p.senetPanels==='aboard'||p.mission?.prisoner||p.mission?.fieldSurvey?.recorder?'':'<p>Your cargo hold is empty.</p>')+(p.senetPanels==='aboard'?'<div class="equiprow"><div><b>Golden Anchor research panels</b><div class="small">Two tablets on the service rails · entrusted to Rook by Mara Senet</div></div></div>':'')+(p.beckfordLedger?'<div class="equiprow"><div><b>Beckford station log</b><div class="small">Recovered from the pressure hull · forty crew signatures</div></div></div>':'')+(p.havenStone?'<div class="equiprow"><div><b>Haven stone</b><div class="small">Personal effects · Kez Marr’s delivery'+(p.havenStone.evidence==='ticket'?' · torn tailor’s ticket':'')+'</div></div></div>':'')+equipmentCargoBody())}

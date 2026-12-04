@@ -1,6 +1,6 @@
 'use strict';
 
-const notebookGroups={ship:'Ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
+const notebookGroups={ship:'Ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',cartridge:'Ammunition',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
 let notebookGroup='all',notebookChoice='',notebookRows=[];
 
 function recordObservation(type,id,name,source,details={},system=p.system){
@@ -42,6 +42,7 @@ function recordPilotInventory(){
   observeHardware(kind,hardwareSpec(kind));
   for(const spec of items)if(p.hardwareOwned?.[kind]?.includes(spec.id))observeHardware(kind,spec);
  }
+ for(const item of cartridges.values())if(roundsAboard(item)>0)observeCartridge(item,'Magazine inventory');
  for(const a of U.artifacts)if(p.artifacts?.[a.id])recordObservation('artifact',a.id,a.name,'Recovered artifact',{},p.artifacts[a.id].system||a.system);
 }
 function observeContact(e,source,system=p.system){
@@ -144,6 +145,7 @@ function notebookNote(e){
  }
  if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
  if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+Math.round(item.range)+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
+ if(e.type==='cartridge')return cartridgeNote(cartridges.get(e.id));
  if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
@@ -177,6 +179,7 @@ function notebookNote(e){
 function notebookHardware(e){const kind=e.hardwareType;return Hardware[kind]?.find(h=>kind+'/'+h.id===e.id)||shieldFallback}
 function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
+ if(e.type==='cartridge')return cartridges.has(e.id);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
 }
 function notebookPage(){
@@ -238,7 +241,7 @@ function notebookModel(e,r){
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choirGunboat:Landmarks.choirGunboat,choir:/gunboat/i.test(e.name)?Landmarks.choirGunboat:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:()=>Landmarks.directorateGunboat(e.name)}[e.design]||(()=>shipMesh(e.model)))();
- else if(e.type==='cartridge')mesh=e.hardwareType==='mine'?Items.mine(notebookHardware(e)):Items.flare(notebookHardware(e));
+ else if(e.type==='cartridge')mesh=cartridgeMesh(cartridges.get(e.id));
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);

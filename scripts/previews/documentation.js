@@ -5,6 +5,21 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.ammunition){
+  stationPage('outfit');
+  for(const action of ['armtab:ammo','ammopick:'+scene.ammunition]){
+   const control=ui.querySelector('[data-action="'+action+'"]');
+   if(!control)throw Error('Missing ammunition control '+action);
+   control.click();
+  }
+  const amount=ui.querySelector('#roundAmount');amount.value=scene.recordRound?'2':'8';amount.dispatchEvent(new Event('input',{bubbles:true}));
+  if(scene.recordRound){
+   const trade=ui.querySelector('[data-action="ammotrade"]');
+   if(trade.disabled)throw Error('Cannot buy the selected rounds');
+   trade.click();notebookGroup='cartridge';notebookChoice=JSON.stringify(['cartridge',scene.ammunition]);notebookPage();
+  }
+  return ()=>viewerFrame(.016);
+ }
  const type=['thruster','shield','mine','countermeasure'].find(key=>scene[key]);
  if(type){
   if(scene.shieldHull)p.ship=U.ships.findIndex(h=>h.name===scene.shieldHull);

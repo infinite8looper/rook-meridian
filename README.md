@@ -1029,7 +1029,15 @@ Press **Y** to eject a countermeasure. A Spangle decoy has three seconds to draw
 
 | Scentline dropper | Spangle cartridge |
 | --- | --- |
-| ![The Scentline on the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-scentline-dropper.webp?capture=ffd1521dd4646f54) | ![The Spangle decoy and its ammunition counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-spangle-decoy.webp?capture=4e27bde0306ef3c8) |
+| ![The Scentline on the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-scentline-dropper.webp?capture=ffd1521dd4646f54) | ![The Spangle decoy and its ammunition counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-spangle-decoy.webp?capture=50c3d828c1fb47a1) |
+
+### Buying and selling ammunition
+
+At the equipment dealer, open **Ammunition** and choose a cartridge. Use the quantity slider to buy loose rounds, even for a launcher you plan to fit later. Each type has room for fifty. Switch to **Aboard** to sell rounds at the same unit price. Rook records the cartridge’s model in his notebook, including rounds recovered from wrecks.
+
+| Trailmark missiles at Hearth | The Heelhook in Rook’s notebook |
+| --- | --- |
+| ![A Trailmark missile on the dealer turntable beside the quantity slider](https://infinite8looper.github.io/rook-meridian/previews/hearth-missile-counter.webp?capture=4c8ca48ecec80c9d) | ![The Heelhook mine with its outer shoes and sensor glass in the notebook](https://infinite8looper.github.io/rook-meridian/previews/hearth-mine-ledger.webp?capture=77a28501782d05b3) |
 
 ### The burial flights of Hollow Dawn
 
@@ -1037,7 +1045,7 @@ In free flight or after the campaign, ask at a Hollow Dawn bar about the Castawa
 
 | Fighter 23 at the fold | The stores from fighter 16 |
 | --- | --- |
-| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=786d643baa2439f1) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=381bd86f1d8abef3) |
+| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=786d643baa2439f1) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=e22c851445ed7ea4) |
 
 ### Hollow Crown and the Trial Cloud
 

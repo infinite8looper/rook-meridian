@@ -8090,9 +8090,9 @@ test('the Veil gas yards rotate real intakes and offer six paired prototypes ami
  assert.ok(run("Object.values(p.notebook).some(n=>n.veilPart==='pump')"));
  assert.ok(run("strikeContact(pump,(m,at,b,size)=>orientedMeshContact(m,at,b,size,mountToWorld([12,0,-60],pump.pos,V.basis(pump.yaw),1),V.basis(pump.yaw)[2],80))"));
  run("const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),gunSlot=U.guns.findIndex(g=>g.name===f.loot),mines=p.mines;flight.pos=V.add(f.pos,[0,20,0]);focusId=f.id;collect(true);");
- assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines&&roundsAboard(cartridges.get('mine/mooring'))===20"));
  run("save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);const again=world.find(e=>e.entry===f.entry);searchWreck(again);");
- assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines&&roundsAboard(cartridges.get('mine/mooring'))===20"));
  run("const lighter=world.find(e=>e.name==='Lost freight lighter');searchWreck(lighter)");
  assert.ok(run("p.wreckCargo[lighter.entry]===50-holdSize()&&!lighter.salvaged"));
 });
@@ -9017,4 +9017,50 @@ test('the four frontier encounter volumes meet the actual jump exits without emb
   }
  }`);
  for(const [name,patrol,clear] of run('visits')){assert.equal(patrol,true,name);assert.equal(clear,true,name)}
+});
+
+test('the ammunition desk trades unfitted rounds by unit and counts the active magazine only once',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.credits=80000;
+ const id='mine/heelhook',weapon=cartridges.get(id),initial=p.credits,worth=pilotWorth();
+ const bought=tradeRounds(id,7),paid=initial-p.credits,worthAfter=pilotWorth();
+ const fraction=tradeRounds(id,.5),negative=tradeRounds(id,-1),tooMany=tradeRounds(id,44);
+ p.slot='classic';p.chapter=0;beginStoryInterval();p.rank=1;p.credits=0;
+ const locked=tradeRounds(id,1),sold=tradeRounds(id,5,true),excess=tradeRounds(id,3,true);
+ const i=p.secondary,loaded=roundsAboard(cartridges.get('launcher/'+i));(p.ammo??={})[i]=9999;
+ const before=pilotWorth();p.ammo[i]=0;const after=pilotWorth();`);
+ assert.equal(run('bought'),true);assert.equal(run('paid'),7*92);assert.equal(run('worthAfter'),run('worth'));
+ assert.ok(run('!fraction&&!negative&&!tooMany&&!locked&&!excess&&sold'));
+ assert.equal(run('p.credits'),460);assert.equal(run('roundsAboard(weapon)'),2);
+ assert.equal(run('before'),run('after'));
+ assert.ok(run("p.notebook[JSON.stringify(['cartridge',id])].name===weapon.name&&!p.hardwareOwned?.mine?.includes('heelhook')"));
+ run(`mode='flight';p.port=null;const forged=tradeRounds(id,1,true);`);assert.equal(run('forged'),false);
+});
+
+test('service bay and wreck recovery respect each ammunition bin and preserve uncollected rounds',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.credits=100000;p.missiles=49;refreshStation=()=>{};
+ const wallet=p.credits,unit=U.secondaries[p.secondary].ammoPrice;equipAction('supply','missiles');equipAction('supply','missiles');
+ const loaded=p.missiles,charge=wallet-p.credits;p.port=null;p.system='Omicron Alpha';spawnLocal();enterFlight();
+ p.nullRounds=48;const m=cartridges.get('mine/serration');writeRounds(m,49);
+ let wreck=world.find(e=>e.burialSerial===16);openDawnStores(wreck,wreck.pos);
+ world.filter(e=>e.burialSerial===16&&['mines','warheads'].includes(e.lotKind)).forEach(collectDawnStore);
+ const left={...p.dawnStores[16].roundsLeft},afterMines=roundsAboard(m),afterHeads=p.nullRounds;
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const recover=world.filter(e=>e.burialSerial===16&&['mines','warheads'].includes(e.lotKind));
+ const labels=recover.map(e=>e.name);writeRounds(m,43);p.nullRounds=41;recover.forEach(collectDawnStore);
+ recordPilotInventory();const entry=p.notebook[JSON.stringify(['cartridge','null-letter'])];`);
+ assert.equal(run('loaded'),50);assert.equal(run('charge'),run('unit'));
+ assert.deepEqual({...run('left')},{2:4,3:8});assert.equal(run('afterMines'),50);assert.equal(run('afterHeads'),50);
+ assert.deepEqual(Array.from(run('labels')),['Serration mines × 4','Null Letter warheads × 8']);
+ assert.equal(run('roundsAboard(m)'),47);assert.equal(run('p.nullRounds'),49);
+ assert.ok(run('validNotebookEntry(entry)&&notebookModel(entry,renderer).mesh.p.length>0&&recover.every(e=>e.dead)'));
+});
+
+test('the Veil leaves full-bin ammunition in the wreck without awarding its prototype twice',()=>{
+ const run=game();run(`p.system='Sigma-13';spawnLocal();enterFlight();
+ const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),index=U.guns.findIndex(g=>g.name===f.loot);
+ const mine=cartridges.get('mine/mooring');writeRounds(mine,49);
+ recoverVeilFighter(f);const first=roundsAboard(mine),waiting=p.veilMagazines[f.entry][mine.id];
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const here=world.find(e=>e.entry===f.entry);
+ writeRounds(mine,2);recoverVeilFighter(here);recoverVeilFighter(here);`);
+ assert.equal(run('first'),50);assert.equal(run('waiting'),19);assert.equal(run('roundsAboard(mine)'),21);
+ assert.ok(run('here.salvaged&&p.discovered[f.entry]&&inventoryCounts()[index]===2&&!p.veilMagazines[f.entry]'));
 });

@@ -251,8 +251,8 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
-  const body=missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
-  r.mesh('flying-missile-'+b.missileKind,()=>body,b.pos,.22,basis);
+  const spec=U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
+  r.mesh('flying-missile-'+(b.missileIndex??b.missileKind),()=>body,b.pos,.22,basis);
   drawRocketPlume(r,b.pos,a,body,.22,b.missileKind,smoothStep(clamp((b.age-.055)/.12,0,1)));
   continue;
  }for(let i=0;i<5;i++)r.glow(V.sub(b.pos,V.mul(a,i*(b.track?1.1:1.6))),b.col,b.radius*(3.6-i*.35))}

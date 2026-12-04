@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The ammunition counter
+
+The Hollow Crown update and its 750 passing tests are backed up at `799741e`. The release reached main at `ed069bc3ab03dc7d92d39619a5b3f59690838526`. Its capture workflow is running. Wait for the independent public-file check in `/private/tmp/rook-frontier-release-public.log` before the next main release. The last verified public revision is `b1c5297` (308 files). [Frontier release](https://github.com/infinite8looper/rook-meridian/actions/runs/47371556520)
+
+The new Ammunition tab shows individual rounds, whether or not their launcher is fitted. The ship has a separate fifty-round bin for each type. The service bay sells partial top-ups, a wreck keeps overflow, and old saves retain surplus until it is fired or sold. The Veil’s six loaded fighters yield their original disruptor, mine and decoy cartridges. Rook’s notebook and the ammunition counter show the same cases as the external mount and the projectile after launch.
+
+Chrome WebGL and Canvas both bought seven Heelhook mines for 644 credits, sold two, purchased nine Trailmark missiles before owning the launcher, reloaded, and fitted it. Each pilot had five mines, nine loaded missiles and a steerable Heelhook notebook model. The ammunition cost 757 credits after resale. All 753 tests passed on the final ammunition code. Four new or updated previews came from browser build `6681cec60072587b`. The static check verified 353 linked media references. Next frontier charts are Tau-37 (EW01) and Omicron Theta (EW04), with two distinct wrecks in each.
+
 ## December 4 · The green folds and the Trial Cloud
 
 Homecoming and the restored shipyards are live on Pages. The public receipt matched `b1c529779854942dc4c35e927d5ba147c1034c53` and all 308 public files passed independent verification. The previous ordnance and Hollow Dawn checkpoint is backed up in `a1c0711`.

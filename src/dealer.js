@@ -63,7 +63,7 @@ function repairGun(index,copy){
 function counterBody(type){counter.type=type;const store=dealerStock(type),own=ownership(type),held=counter.stock==='hold',indices=held?own:store;
  let idx=counter.selected[type];if(!indices.includes(idx))idx=indices.includes(type==='ship'?p.ship:type==='gun'?p.gun:-1)?(type==='ship'?p.ship:p.gun):indices[0];counter.selected[type]=idx;let list=wares(type),o=list[idx],tname=({ship:'Ship dealer',goods:'Commodity exchange',gun:'Energy weapons',launcher:'Secondary launchers'})[type];
  const selector='<div class="countertabs">'+button('Dealer stock','stock:dealer','tab '+(!held?'active':''))+button(type==='goods'?'Cargo hold':'Your inventory','stock:hold','tab '+(held?'active':''))+'</div>';
- const prefix=type==='gun'||type==='launcher'?'<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(armTab===id?'active':''))).join('')+'</div>':'';
+ const prefix=type==='gun'||type==='launcher'?'<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(armTab===id?'active':''))).join('')+'</div>':'';
  const no='<div class="glasscard"><h2>'+esc(tname)+'</h2><p>'+esc(held?'No items in this inventory.':'This port has no stock in this category.')+'</p></div>';
  let left='<aside class="catalog"><div class="eyebrow">'+esc(tname)+'</div>'+selector+'<div class="catalogList">'+indices.map(i=>{let a=list[i];let val=type==='goods'?(held?p.cargo[a.name]+' units':num(quoteAt(a).buy)+' cr'):type==='ship'?a.role:type==='gun'?'Class '+a.tier+' · '+a.kind:a.kind;return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(a.name)+'</b><small>'+esc(val)+'</small></button>'}).join('')+'</div></aside>';
  if(!o)return prefix+'<div class="retail">'+left+no+'</div>';
@@ -86,6 +86,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
 }
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}el.prepend(modelCanvas);
+ if(!entry&&el.closest?.('[data-ammo-inspection]')){entry={type:'cartridge',id:ammoDesk.id};bindRoundQuantity()}
  if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:hardwareInventory==='ammo'?'cartridge':'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
  if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
   const type=counter.type,i=counter.selected[type],o=wares(type)[i];if(!o)return;
