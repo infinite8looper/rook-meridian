@@ -66,6 +66,25 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.freightCorrespondence){
+  p.port=null;p.rep['Red Hessians']=45;spawnLocal();enterFlight();
+  const witnesses=[];
+  for(const [route,role] of [[0,'guild'],[2,'assay']]){
+   flight.pos=claimRuns[route].center.slice();
+   for(let i=0;i<80&&!world.some(e=>!e.dead&&e.freightCrew===role);i++)updateClaimTraffic(90);
+   const e=world.find(q=>q.freightCrew===role&&!q.dead);if(!e)throw Error('Missing freight witness '+role);
+   witnesses.push(e);flight.pos=V.add(e.pos,[40,20,0]);focusId=e.id;hail();hail();
+  }
+  const fix=world.find(e=>e.freightSearch&&!e.dead);if(!fix||!plotLocalCourse(fix))throw Error('Missing search bearings');
+  for(let i=0;i<9000&&!knowsFiveBells();i++)updateFlight(.12);
+  if(!knowsFiveBells())throw Error('Search pilot did not identify the wreck');
+  const sal=witnesses[0];flight.pos=V.add(sal.pos,[42,30,0]);focusId=sal.id;hail();
+  const row=Object.entries(p.notebook).find(([,e])=>e.walkerWreck&&e.name==='Five Bells');
+  doAction('notebook');notebookGroup='wreck';notebookChoice=row[0];notebookPage();
+  if(!ui.textContent.includes('name on the hull'))throw Error('Missing family reply');
+  ui.querySelector('article p:last-child')?.scrollIntoView({block:'nearest'});
+  return ()=>viewerFrame(.016);
+ }
  if(scene.corporateFreight){
   const vault=scene.corporateFreight==='vault',route=vault?2:3;
   p.port=null;spawnLocal();enterFlight();flight.pos=claimRuns[route].center.slice();

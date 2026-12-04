@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The people looking for Five Bells
+
+Corporate freight is backed up at `5bc2e1c` and passed all 795 tests. Three named pilots now share a playable search for Sal Paredes’s sister. Hail the guild train, Nell Armitage on the assay run or Dara Ahn on furnace escort. A second hail from any two witnesses opens the chart fix. Finding the real wreck retires that marker. The chart, partial conversations and notebook survive reloads. Rook can tell each witness what happened, including on older pilots who had already found the wreck. Each named person occupies one live ship at a time.
+
+Both Chrome renderers flew 13.77 km from the two bearings to visual identification in 51.96 simulated seconds. Browser tests reloaded before the flight and before telling Sal, and decoded the actual recordings for both interviews and the final reply. Those pilots started each interview near the scheduled witness. The 18 new prerecorded Qwen takes run 118.1 seconds. All were transcribed offline, and the three original voice references are in the supporting cast directory. The log and interactive model appear together in the live README capture. Browser logs are `/private/tmp/rook-five-bells-pilot-{gl,canvas}.log`. Continue with the twelve patrol routes, all 50 physical cylinders and individual patrol loadouts. The corporate suite is in `/private/tmp/rook-corporate-haulage-release-full.log`. Keep watching the public Pages build.
+
 ## December 4 · Corporate ore dispatch
 
 The guild freight checkpoint is pushed at `841f884` and passed all 792 tests. The two corporate freight cylinders now dispatch commercial trains or armored carriers using the native 30-second population intervals, 25% train and 10% armored encounter chances. Company traffic carries its original faction manifests and picks up only local exports. The armored version has six advanced and three standard turrets and a mandatory fighter escort. Mounted cargo panels have load lamps and individual inspection markings. The two mines have 88 m deep pressure vaults with exterior catwalks, protected service lines and interior guide lamps.

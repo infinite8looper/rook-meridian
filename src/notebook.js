@@ -49,6 +49,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.walkerWreck&&e.burialSerial===1&&p.claimStory?.fix&&system==='Omega-7')confirmFreightWreck(e);
  if(e.claimTrain){
   if(e.claimArmored)return recordObservation('encounterHull','bonded-armored-transport','Armored bond carrier',source,{model:e.model,claimTrain:true,claimArmored:true,claimRoute:e.claimRoute},system);
   const run=claimRuns[e.claimRoute],name=run.port?run.name+' freight train':'Guild weigh train';
@@ -227,7 +228,7 @@ function notebookPage(){
  const [key,e]=selected;notebookChoice=key;
  const tabs=[['all','All'],...Object.entries(notebookGroups).filter(([type])=>entries.some(([,r])=>r.type===type))];
  const body='<div class="notebook-tabs">'+tabs.map(([id,label])=>button(label,'bookgroup:'+id,'smallBtn '+(notebookGroup===id?'active':''))).join('')+'</div><div class="retail notebook-layout"><aside class="catalog"><div class="eyebrow">'+notebookRows.length+' recorded</div><div class="catalogList">'+notebookRows.map(([k,r],i)=>'<button class="catalogItem '+(k===key?'active':'')+'" data-action="bookentry:'+i+'"><b>'+esc(r.name)+'</b><small>'+esc(notebookGroups[r.type])+'</small></button>').join('')+'</div></aside><article class="product"><div class="prodhead"><div class="eyebrow">'+esc(e.source)+' · '+esc(e.system)+'</div><h2>'+esc(e.name)+'</h2></div>'+modelViewerControls()+'<h3>Rook’s notes</h3><p>'+esc(notebookNote(e))+'</p>'+
- (e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
+ (e.bellStation&&e.oreChart?hollisChartPlot(e.oreChart,true):'')+(e.bellStation?mineWatchNotes(e):'')+freightCorrespondence(e)+(wares(e.type)?'<p>'+esc(infoFor(e.type,wares(e.type)[e.id]))+'</p>':'')+'</article></div>';
  shell('Pilot log','Rook’s notebook',body);mountViewer(e);
 }
 function isLanternNotebookEntry(e){

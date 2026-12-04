@@ -23,6 +23,7 @@ export const documentationScenes={
  'saffron-outlaw-packet':flight({system:'Omega-7',port:'Freistadt Base',walkerPacket:'west'}),
  'saffron-ore-transfer':flight({system:'Omega-7',claimTransfer:true}),
  'assay-bond-vault':flight({system:'Omega-7',corporateFreight:'vault'}),
+ 'five-bells-correspondence':flight({system:'Omega-7',freightCorrespondence:true}),
  'furnace-train-gate':flight({system:'Omega-7',corporateFreight:'gate'}),
  'union-silver-transfer':flight({system:'Omega-7',port:'Freistadt Base',freightMoor:0}),
  'saffron-cutters':flight({system:'Omega-7',walkerRig:0}),

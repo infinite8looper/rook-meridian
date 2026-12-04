@@ -9817,3 +9817,32 @@ test('a restored bond carrier keeps the opening of its assigned pressure doors a
  assert.ok(run('open>.3&&open<.7&&Math.abs(open-resumed)<.0001&&other===0'));
  assert.ok(run('types.every(([n,gap,low,high])=>n===4&&gap.every(d=>d<1e-6)&&low>0&&high>low)'),run('JSON.stringify(types)'));
 });
+
+test('freight captains triangulate Five Bells, remember the identification and keep their own prerecorded voices after a reload',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.claimTraffic={next:9,wait:{}};
+ let sal=createClaimTrain(0,0,0,claimRuns[0].center.slice(),true),second=createClaimTrain(0,1,0,V.add(sal.pos,[300,0,0]),true);
+ let nell=createClaimTrain(2,2,2,claimRuns[2].center.slice(),true,true),dara=createClaimEscort(3,3,3,claimRuns[3].center.slice(),0);
+ const call=e=>{flight.pos=V.add(e.pos,[0,60,36]);focusId=e.id;hail();return [radio.speaker,radio.line]};
+ const intros=[sal,nell,dara].map(call),shared=[call(sal),call(dara)];
+ let fix=world.find(e=>e.freightSearch&&!e.dead);const visible=chartContactVisible(fix)&&plotLocalCourse(fix);
+ const partial=freightCorrespondence({claimTrain:true}),scan=scanShip(dara)&&dara.scanReport.pilot;
+ saveClaimTraffic();p=JSON.parse(JSON.stringify(p));spawnLocal(true);fix=world.find(e=>e.freightSearch);
+ sal=world.find(e=>e.freightCrew==='guild');nell=world.find(e=>e.freightCrew==='assay');dara=world.find(e=>e.freightCrew==='guard');
+ const wreck=world.find(e=>e.walkerWreck&&e.burialSerial===1);flight.pos=fix.pos.slice();focusId=fix.id;flight.notebookCheck=0;updateNotebookSightings();
+ const retired=fix.dead&&focusId===wreck.id&&knowsFiveBells(),answers=[sal,nell,dara].map(call),number=p.log.length;call(sal);
+ const archive=freightCorrespondence(Object.values(p.notebook).find(e=>e.walkerWreck&&e.name==='Five Bells'));
+ const takes=Object.values(freightCrews).flatMap(({speaker,...lines})=>Object.values(lines).map(line=>VoiceBank.clips[VoiceBank.key(line,speaker)]));
+ const finalState=JSON.parse(JSON.stringify(p.claimStory));
+ `);
+ assert.ok(run("!second.freightCrew&&visible&&scan==='Dara Ahn'&&partial.includes('Sal Paredes')&&partial.includes('Dara Ahn')&&!partial.includes('Nell Armitage')&&retired"));
+ assert.ok(run("answers.every(([speaker,line])=>Object.values(freightCrews).some(c=>c.speaker===speaker&&c.answer===line))&&archive.includes('close this ledger')&&p.log.length===number&&['guild','assay','guard'].every(k=>finalState[k].answered)"));
+ for(const path of run('takes'))assert.ok(path&&fs.existsSync(path),String(path));
+});
+
+test('a pilot who already identified Five Bells can tell the family without recreating a search or surrendering the silver',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();const wreck=world.find(e=>e.walkerWreck&&e.burialSerial===1);
+ observeContact(wreck,'Visual identification');const cargoBefore=JSON.stringify(p.cargo),credits=p.credits;
+ const sal=createClaimTrain(1,0,0,claimRuns[1].center.slice(),true);focusId=sal.id;hail();hail();
+ const reply=radio.line,note=freightCorrespondence({claimTrain:true});placeFreightSearch();`);
+ assert.ok(run("reply===freightCrews.guild.answer&&p.claimStory.guild.answered&&!p.claimStory.fix&&!world.some(e=>e.freightSearch)&&p.credits===credits&&JSON.stringify(p.cargo)===cargoBefore&&note.includes('Sal Paredes')"));
+});

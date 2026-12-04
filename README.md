@@ -1131,6 +1131,10 @@ The Ash Post flies the western fold and the Rill Post flies the eastern fold. Bo
 
 ### Taking silver aboard at the face
 
+Ask Sal Paredes about his sister’s ship, the Five Bells. Sal flies a guild weigh train, Nell Armitage pilots the assay run, and Dara Ahn rides escort for the furnace company. Scan a ship to identify its pilot and hail again for a bearing. Two independent reports mark a search position on the chart. After you identify the wreck, you can carry the news back to each person who knew her. Rook keeps their replies alongside the wreck model in the notebook.
+
+![Rook’s notebook showing the Five Bells wreck model and the crew’s correspondence after the search](https://infinite8looper.github.io/rook-meridian/previews/five-bells-correspondence.webp?capture=8558ef5568b5c28b)
+
 Guild weigh trains carry supplies from Slate Gate to Union Silver One and Union Copper Three. Join a train in formation, then hold clear as it couples to the excavator. Refresh the cargo scan to see supplies leave the hold and ore come aboard. On the return leg the train uses an external arm at Slate Gate while smaller ships continue through the pressure doors.
 
 ![A guild train loading silver through the jaws of an operating excavator, seen from the pilot’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-ore-transfer.webp?capture=ee023d17292711d7)

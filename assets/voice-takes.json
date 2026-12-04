@@ -24888,5 +24888,185 @@
     "text": "Those sights are on you. Turn away from the works.",
     "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
     "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "28ef38c113b1c6592afa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 686766273,
+    "speaker": "Sal Paredes",
+    "text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "cfa9635c64bb829f975c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3483984732,
+    "speaker": "Sal Paredes",
+    "text": "She called from east of the guild, well below the chart plane. I kept the recording. Sending you the bearing now.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "1b436828511aac5e9c11.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 457402408,
+    "speaker": "Sal Paredes",
+    "text": "See those little green bars on my side? Each one goes dark when a row of bins is empty. Give me a moment here.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "255c474ab137dddada80.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 626804554,
+    "speaker": "Sal Paredes",
+    "text": "Nell signed for that silver at the assay works. Try one of her freight runs. She kept better books than either of us.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "b2c22df036e23c7879c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2999070192,
+    "speaker": "Sal Paredes",
+    "text": "You found her ship. Thank you. Leave the silver where it is, if you like. It was the name on the hull I needed.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "063b7a0a3126d6f9cc71.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 104561162,
+    "speaker": "Sal Paredes",
+    "text": "That was my hull you hit. Clear the train.",
+    "reference_sha256": "bbda452145c8d84fe640e4fccb709ba9d120941454a126a905088b473447f498",
+    "reference_text": "My sister drove the Five Bells. I used to take the other seat and peel oranges for her. She hated getting oil on the skins."
+  },
+  "4c9308cac293197b5a93.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1284704458,
+    "speaker": "Nell Armitage",
+    "text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "b542d2f0b52b3e442b61.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3041055472,
+    "speaker": "Nell Armitage",
+    "text": "Hold your position a moment. I need both hands for the scale ticket. The old printer takes a good hard pull.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "560ee0de85ede7a55def.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1443815646,
+    "speaker": "Nell Armitage",
+    "text": "There was a guard on the furnace run that night. Dara kept the last return on her scope.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "109c903e56c96fc4b47a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 278695998,
+    "speaker": "Nell Armitage",
+    "text": "Five Bells. I have written her position on the back of that slip. I think I can close this ledger now.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "3e3a91fca3a0388b4b36.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1044025852,
+    "speaker": "Nell Armitage",
+    "text": "We have a crew changing shifts in the receiving bay. Take your fire away from them.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
+  },
+  "f66696b04aaacdd6678d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4133918384,
+    "speaker": "Dara Ahn",
+    "text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "8896f1eeba12cd80dc78.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2291593710,
+    "speaker": "Dara Ahn",
+    "text": "There was a return below the oxygen pocket. I have the bearing from my old scope. Put it beside the guild fix and they cross.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "44442122c28a137bbe24.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1145315618,
+    "speaker": "Dara Ahn",
+    "text": "I stay off the stern when they reverse. There is a whole ship between that driver and my little running lights.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "d44be57a42f77c3a22f3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3561743738,
+    "speaker": "Dara Ahn",
+    "text": "My new wing pilot hums on the same channel. I let him. It makes it easier to count us home.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "266aca5f7d446f7f2465.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 644532831,
+    "speaker": "Dara Ahn",
+    "text": "You got close enough to read her name? Good. I spent years wondering if that last mark was just my own reflection.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "705198a267e775d23464.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1884395682,
+    "speaker": "Dara Ahn",
+    "text": "Break away from the freight. I have you in sight.",
+    "reference_sha256": "02ddec2ef26909e0d9c1c7f926a7bb5486d6f043cfeca12b0d95b4a4aa920004",
+    "reference_text": "I rode escort the night we lost the Five Bells. I could hear her driver humming with the transmit switch stuck open."
+  },
+  "373bbad60222c11ab410.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 926661334,
+    "speaker": "Nell Armitage",
+    "text": "I kept the dish bearing from her last reply. Five bars of silver on board, three hundred metres below our survey plane. Here, take a copy.",
+    "reference_sha256": "8fafc111919c42e38e723c1e3d86e2db284cf365e60761d4970afd6352ad4a43",
+    "reference_text": "Sal and his sister used to argue through my weighing window. Never about the weight. Always about which of them owed me lunch."
   }
 }

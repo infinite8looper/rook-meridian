@@ -29,6 +29,7 @@ function scanShip(e){
   e.scanReport.ship=e.claimArmored?'Armored transport':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';
  }
+ if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:'Freistadt Base';
  if(e.frontierSlot!=null){
   Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
@@ -61,6 +62,7 @@ function scanReportBody(e){
  const report=e.scanReport,control=button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','O · Scan selected ship',!canScanShip(e));
  if(!report)return '<div class="section"><h3>Cargo scanner</h3><p>Scan within 700 m to identify cargo and combat equipment.</p>'+control+'</div>';
  const rows=[['Hull',report.ship+' · '+report.role],['Faction',report.faction]];
+ if(report.pilot)rows.push(['Pilot',report.pilot]);
  if(report.destination)rows.push(['Declared destination',report.destination]);
  if(report.magazines)rows.push(['Ammunition aboard',report.magazines]);
  if(report.borderPermit)rows.push(['Border permit',report.borderPermit]);
