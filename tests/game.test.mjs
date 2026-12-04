@@ -4448,6 +4448,20 @@ test('a large mesh remains visible when its origin passes behind the camera',()=
 });
 
 const startEvacuationLeg=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,rank:20,system:'Omicron Minor',port:null,folioAwake:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Minor',evacRevision:1}});stationFerry(p.system);spawnLocal();enterFlight();`;
+test('Night Ferry gun bearings sit on the hull and a fighter fits below its engines',()=>{
+ const run=game();
+ run(`const ferry={kind:'station',name:ferryName,carrier:true,model:37,pos:[92,-24,108],scale:43,yaw:.7,pitch:-.18,roll:.23};
+  const mesh=shipMesh(ferry.model),basis=V.basis(ferry.yaw,ferry.pitch,ferry.roll),berth=berthFrame(ferry);
+  const bearingGap=i=>{
+   const {anchor}=defenseMount(ferry,i),start=V.add(anchor,V.mul(basis[1],3));
+   return orientedMeshContact(mesh,ferry.pos,basis,ferry.scale,start,V.mul(basis[1],-1),5)?.distance;
+  };
+  const corridor=V.sub(berth.inside,berth.exit),lane=V.unit(corridor);
+  const clear=(x,y)=>!orientedMeshContact(mesh,ferry.pos,basis,ferry.scale,
+   mountToWorld([x,y,0],berth.exit,berth.basis,1),lane,V.len(corridor));`);
+ for(const i of [0,1])assert.ok(Math.abs(run('bearingGap('+i+')')-3)<.001);
+ for(const [x,y] of [[0,0],[-4,0],[4,0],[0,2],[0,-2]])assert.ok(run(`clear(${x},${y})`));
+});
 test('the Choir launch ship uses its shell and mounted guns for physical contact',()=>{
  const run=game();run(startEvacuationLeg(1)+`evacPhase('capital');const e=expeditionShip('flagship');e.yaw=.62;e.pitch=.2;e.roll=-.12;
  const basis=V.basis(e.yaw,e.pitch,e.roll),cast=(x,z)=>{const start=mountToWorld([x,4,z],e.pos,basis,e.scale);return entityRayHit(start,V.mul(basis[1],-1),e)};`);

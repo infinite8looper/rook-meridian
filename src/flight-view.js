@@ -140,7 +140,7 @@ function drawContact(e,r,camera,t){
    r.mesh('h37#617975',mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,cut);
    if(progress>.002&&progress<.998)drawCloakBand(e,r,rot,mesh,cut,1-progress,'#6fb8c0','#dceadc');
    if(progress>.88)drawDefenseBattery(e,r,t);break;
-  }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);if(e.batteries)drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
+  }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);if(e.batteries||isFerryBerth(e))drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);
  if(e.driftBreach)drawDriftBreach(r,e,rot,t);

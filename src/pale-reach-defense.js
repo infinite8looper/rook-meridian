@@ -189,6 +189,10 @@ function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
  if(e.lanternMine)return {b,anchor:mountToWorld([i?-51:51,11,-122],e.pos,b,1)};
  if(e.collectorBattery)return {b,anchor:mountToWorld([i?-.18:.18,.50,i?-.12:.10],e.pos,b,e.r*.82)};
+ if(e.model===37&&!e.veilFlagship&&!e.krellFlag&&!e.evacHeavy){
+  const seat=shipMesh(e.model).batterySeats?.[i];
+  if(seat)return {b,anchor:mountToWorld(seat,e.pos,b,e.scale)};
+ }
  const socket=e.evacHeavy?[i?-.46:.46,.47,i?-.6:.55]:e.yardBattery?[i?-.43:.43,.65,i?-.25:.25]:e.expeditionRole==='flag'||e.krellFlag||e.veilFlagship?[i?-.91:.91,.42,i?-.88:.64]:[i?-.43:.43,e.gunboat?.31:.24,i?-.65:.62];
  const anchor=mountToWorld(socket,e.pos,b,e.scale);
  return {b,anchor};

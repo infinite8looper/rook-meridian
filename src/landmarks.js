@@ -628,6 +628,16 @@
     const rim=hull(18,8,0),outer=hull(20,10,-1),back=hull(17,8,-34);
     band(rim,outer,titanium);band(outer,hull(19,9,-35),alloy);band(back,rim,'#343c45');cap(m,back,'#505b65',0,[0,0,0]);
     for(const side of [-1,1]){
+      // External hangar braces climb into the carrier's engine rooms. Keep the
+      // door, the approach lights and the entire landing lane inside them.
+      for(let bay=0;bay<4;bay++){
+        const z=-3-bay*7.6,foot=[side*19.8,-4,z],heel=[side*19.7,-4,z-5.7],crown=[side*18.5,11,z-4.7];
+        tube(m,foot,crown,.75,1.15,rail,8);
+        tube(m,heel,crown,.55,.78,'#738081',8);
+        tube(m,crown,[side*16,17,z-7],1.17,.91,alloy,10);
+        tube(m,[side*20.05,-5.1,z+.55],[side*20.05,-5.1,z-6.8],.42,.42,'#868c89',8);
+        box(m,[side*20.15,-2.7,z-3],[.22,.55,1.9],bay%3?'#a8c3bf':amber,.45);
+      }
       box(m,[side*11,10.8,-20],[5,6.5,27],alloy);
       tube(m,[side*19,2,-5],[side*12,12,-21],1.1,1.7,rail,8);
       box(m,[side*14,-7.5,-15],[.26,.15,29],paint);

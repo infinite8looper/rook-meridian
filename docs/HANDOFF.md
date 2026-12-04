@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Carrier hull and the next recovery flight
+
+The complete Meridian return and presidential debrief are backed up on the expansion branch at `e30fc42`. Its frozen source passed all 714 tests and built for Pages. The next carrier hull has separate engine rooms flanking the working aft hangar, an offset navigation bridge, illuminated passenger decks, radiator louvers and two physical turret bearings. A fresh WebGL playthrough landed three cruiser hits, flew the revised approach and docked after restoring the entrance, battle and reveal saves. The gallery photographed the new hull from build `d37729689202b5eb`. The physical-fit regression checks both seats and five fighter-clearance rays through the approach.
+
+Chapter 12 comparison is under way. Sinatar's second session from 5h47m20s shows the carrier meeting, dealer stop, launch into green plasma, shielded lair, interior, return battle, landing and laboratory. The source's launch trigger places Night Ferry and its escorts high above the lair. The `key_to_space` debug relocation is a different position. Compare the timed briefing and decloak, nine initial patrol sectors, reserves, twelve platforms, three range-dependent approach calls, separate airlocks and core, escape and settlement. The full parity and visual lists remain open. Pages job 47304470852 is the earlier blockade release.
+
 ## December 4 · Meridian pursuit, Night Ferry and the president
 
 The ward and first outbound pursuit are backed up at `757552f` (711 tests). The cruiser losses, boat tally and gate flight through to Meridian are backed up at `4355ccc` (712 tests). The older Pages job 47296421183 failed in the animated cockpit projector capture because the soundtrack read a flight-only property during launch. The repair at `3b8d529` includes a real launch regression and a 54-frame local projector capture. Main is `d6a739d`. Its replacement Pages job is 47304470852. The public verifier for this job is `/private/tmp/rook-verify-frostline-blockade-deploy.py`; a new release still requires its public media receipt.
