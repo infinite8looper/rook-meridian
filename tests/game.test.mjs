@@ -387,6 +387,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     }
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===archBerth()){dockAt(goal);continue}
+    if(s.cedarEscort&&['regroup','open'].includes(s.phase))for(const e of expeditionShips().filter(e=>e.cedarPilot))e.pos=V.add(archPortal().pos,[20,10,50]);
     if(s.silverFlight?.battle&&s.phase==='ridge')moveArchShip(expeditionShip('onda'),1);
     if(s.phase==='patrol')for(const fighter of archActors('advance'))hurt(fighter,1e5);
     if(['siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
@@ -7448,4 +7449,52 @@ test('Onda’s valve, the museum door and the escape deck retain both choices th
   run("archRoomAction('release');finishApproach();");
   assert.equal(run('mode'),'flight');assert.equal(run('p.ondaFell'),true);assert.equal(run('expeditionLeg()'),'archEscape');
  }
+});
+
+test('the western rescue waits for the right transmission, real rendezvous and every surviving ship',()=>{
+ const run=game(true);
+ run(`const mem=new Map();localStorage.getItem=k=>mem.get(k)||null;localStorage.setItem=(k,v)=>mem.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',ondaFell:true,archFolio:true,folioCustody:'Rook',mission:{source:'story',index:8,step:4,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:'deck'}}});
+ spawnLocal();enterFlight();const refresh=()=>{s=expeditionState();r=s.cedarEscort;hole=archPortal()};
+ let s,r,hole;refresh();flight.pos=cedarRoofFlight.slice();flight.direction=V.basis(.67,-.1,.3);
+ const tick=()=>{if(radio)radio.time=0;updateArchFlight(.1)};
+ const hear=key=>{for(let i=0;i<60&&!r.heard.includes(key);i++)tick();if(!r.heard.includes(key))throw Error('Missing '+key)};
+ tick();hear('slipAway');flight.pos=V.add(hole.pos,[17001,0,0]);tick();`);
+ assert.equal(run('expeditionShips().length'),4);assert.equal(run('s.phase'),'west');
+ run('flight.pos=V.add(hole.pos,[16999,0,0]);tick();');
+ assert.equal(run("archActors('directorate').length"),6);assert.equal(run("archActors('directorate').filter(e=>e.gunboat).length"),2);
+ assert.ok(Math.abs(run('dist(flight.pos,r.meeting.kade)')-8300)<.01);
+ assert.ok(run('r.meeting.groups.every(at=>Math.abs(dist(flight.pos,at)-8400)<.01)'));
+ run("const k=expeditionShip('kade');flight.pos=k.pos.slice();tick();");
+ assert.equal(run('s.phase'),'contact');
+ run("flight.pos=V.add(k.pos,[2501,0,0]);hear('cedarMyLight');tick()");
+ assert.equal(run('s.phase'),'rendezvous');
+ run("flight.pos=V.add(k.pos,[2499,0,0]);tick();hurt(k,1e5,1e5,'laser',false);");
+ assert.equal(run('s.phase'),'rescue');assert.equal(run('k.health'),run('k.maxHealth*.9'));
+ run("hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);for(const e of archActors('directorate'))hurt(e,1e5,1e5,'laser',false);tick();const still=expeditionShip('kadeWing2');still.shield=7;still.health=102;save();startPilot('classic');refresh();");
+ assert.equal(run('s.phase'),'regroup');assert.equal(run("!!expeditionShip('cedarWing2')"),false);
+ run("hear('ranks');flight.pos=hole.pos.slice();const hasumi=expeditionShip('hasumi');hasumi.pos=V.add([-59027,0,16706],[1001,0,0]);tick();");
+ assert.equal(run("r.calls.includes('cedarCrossNow')"),false);
+ run("for(const e of expeditionShips().filter(e=>e.cedarPilot))e.pos=hole.pos.slice();expeditionShip('kadeWing2').pos=V.add(hole.pos,[1300,0,0]);hear('cedarCrossNow');tick();maneuver('dock',hole);");
+ assert.equal(run('s.phase'),'open');assert.equal(run('!!transit'),false);assert.equal(run('r.waiting'),true);
+ run("manualFlight();tick();");assert.equal(run('!!r.waiting'),false);
+ run("maneuver('dock',hole);expeditionShip('kadeWing2').pos=V.add(hole.pos,[350,0,0]);tick();while(transit)updateTransit(.1);refresh();");
+ assert.equal(run('s.leg'),'archReturn');assert.equal(run("expeditionShips().filter(e=>e.cedarPilot).length"),6);assert.equal(run("!!expeditionShip('cedarWing2')"),false);
+ assert.equal(run("expeditionShip('kadeWing2').health"),102);assert.equal(run("expeditionShip('kadeWing2').shield"),7);
+ run("flight.pos=V.add(yardPort().pos,[2501,0,0]);hear('isar');tick();");assert.equal(run('r.tracks'),undefined);
+ run("flight.pos=V.add(yardPort().pos,[2499,0,0]);tick();");
+ assert.equal(run('r.tracks.join()'),'0,0');
+ run("const chiefs=[expeditionShip('hasumi'),expeditionShip('kade')];for(let i=0;i<4;i++)for(const [wing,chief] of chiefs.entries()){chief.pos=cedarPatrolTracks[wing][r.tracks[wing]].slice();moveArchShip(chief,.1)}");
+ assert.equal(run('r.tracks.join()'),'0,0');assert.equal(run('Math.round(V.len(chiefs[0].vel))'),40);
+ run("hear('cedarRequest');tick();");assert.equal(run('!!archBerth()'),false);
+ run("hear('received');tick();");assert.equal(run('archBerth()===yardPort()'),true);
+});
+test('destruction during the Folio escape restores the cleared gallery launch and inventory',()=>{
+ const run=game(true);run(`const mem=new Map();localStorage.getItem=k=>mem.get(k)||null;localStorage.setItem=(k,v)=>mem.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',ondaFell:true,cedarTagPhoto:true,cedarTagChoice:'photograph',archFolio:true,folioCustody:'Rook',bots:4,mission:{source:'story',index:8,step:4,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:'deck'}}});
+ spawnLocal();enterFlight();flight.pos=berthFrame(archPort()).exit.slice();updateArchFlight(.1);
+ p.bots=1;p.hull=4;hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);respawn();`);
+ assert.equal(run('p.bots'),4);assert.equal(run('p.folioCustody'),'Rook');assert.equal(run('p.cedarTagPhoto'),true);
+ assert.equal(run("!!expeditionShip('cedarWing2')"),true);assert.equal(run('expeditionShips().length'),4);
+ assert.equal(run('dist(flight.pos,berthFrame(archPort()).exit)'),0);
 });

@@ -824,7 +824,7 @@ Approach the gallery with the surviving flight. A Jade battleship, a cruiser and
 
 | The shielded gallery | Rendezvous with Hasumi |
 | --- | --- |
-| ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=5fb9c76e25cf7b74) | ![Rook rendezvousing with Hasumi beyond the retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7120be9d687f479b) |
+| ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=5fb9c76e25cf7b74) | ![Hasumi’s roof watch outside the receiving lock after launch](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7120be9d687f479b) |
 
 Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
 
@@ -833,6 +833,8 @@ The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at t
 | The gallery’s pressure door | Back at Brass Spire |
 | --- | --- |
 | ![Rook carrying the Folio across the threshold](https://infinite8looper.github.io/rook-meridian/previews/arch-pressure-door.webp?capture=cbc9cec4531dd194) | ![Kade and Rook seated with Sumi beside a coat and an untouched bowl](https://infinite8looper.github.io/rook-meridian/previews/arch-empty-chair.webp?capture=b55856932258d887) |
+
+Hasumi’s roof watch forms on you as you leave the gallery. Two Directorate gunboats and four escorts are closing on Kade at the western passage. Bring her wing home and listen for Sumi at the mast. Surviving pilots take their own ships, with their remaining hull and shields, through the hole. [The western gunboats](https://infinite8looper.github.io/rook-meridian/previews/cedar-western-gunboats.webp) · [The two flights circling Brass Spire](https://infinite8looper.github.io/rook-meridian/previews/spire-home-patrol.webp)
 
 Brass Spire and Silver Spire sell the **Lintel** heavy strike fighter and the class 6 **Keystone** torpedo. Aki’s flight uses the same split-nose, four-mount hull you can inspect and buy.
 

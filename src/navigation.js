@@ -379,6 +379,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
+ if(state?.cedarEscort?.waiting&&(kind!=='dock'||e!==(state.leg==='archReturn'?yardPort():archPortal())))delete state.cedarEscort.waiting;
  if(state?.archDeparture?.waiting&&(kind!=='dock'||e!==archPortal()))delete state.archDeparture.waiting;
  if(state?.heronEscort?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.heronEscort.waiting;
  if(state?.serpentFlight?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.serpentFlight.waiting;
@@ -405,6 +406,7 @@ function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(queue)delete queue.waiting;
+ if(state?.cedarEscort)delete state.cedarEscort.waiting;
  if(state?.archDeparture)delete state.archDeparture.waiting;
  if(state?.heronEscort)delete state.heronEscort.waiting;
  if(p.mission?.expeditionState?.serpentFlight){

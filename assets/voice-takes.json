@@ -21468,5 +21468,145 @@
     "text": "The return valve by the steward\u2019s desk. I can find that. His daughter has asked me twice what her grandfather left up there.",
     "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
     "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "89c3628e927deea1d9b0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2311283342,
+    "speaker": "Nami Kade",
+    "text": "Elias, it\u2019s me. Mei and Itsuki came when I called. We\u2019ve got one boat each side of us and their fighters are trying to divide us.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "445a83ca9d939be0ea75.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1146782666,
+    "speaker": "Nami Kade",
+    "text": "I can see their turret heads when they turn. They\u2019re firing through the place my ship was half a second ago.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "4bcba48b29d2a4746b87.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1271637131,
+    "speaker": "Nami Kade",
+    "text": "I\u2019ve left my landing light on. Come to the steady one. Mei\u2019s lamp has been flickering since we left the mast.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "1e943752b56cb68c0785.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 513029970,
+    "speaker": "Nami Kade",
+    "text": "Itsuki, leave a ship\u2019s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "76a75867d5e1e17db4c8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1990678631,
+    "speaker": "Nami Kade",
+    "text": "Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "23245b42a0aec896ef3a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 589585218,
+    "speaker": "Nami Kade",
+    "text": "You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "d86de1f555133a582c2c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3631079925,
+    "speaker": "Nami Kade",
+    "text": "I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "3d295510316f254b78f3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1026118928,
+    "speaker": "Hasumi",
+    "text": "A distress carrier on the survey band. That\u2019s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "f6eac16b2fb7f3e64fe3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4142580075,
+    "speaker": "Hasumi",
+    "text": "Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "b3d1899878e1ab7d43c1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3016853912,
+    "speaker": "Hasumi",
+    "text": "I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "cda7f0fcf5db9695ddcf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3450335484,
+    "speaker": "Hasumi",
+    "text": "He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "c4b05f72ca5686f7e603.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3299893106,
+    "speaker": "Hasumi",
+    "text": "The western opening is clear. Cross on my light. We\u2019ll come out in the old survey channel above Brass Spire.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "a14cc4ca3e9df609c7c6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2706162890,
+    "speaker": "Hasumi",
+    "text": "Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "947e6578bfb0ad4dc655.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2491311480,
+    "speaker": "Sumi Hara",
+    "text": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
   }
 }

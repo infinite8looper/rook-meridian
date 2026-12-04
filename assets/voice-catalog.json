@@ -14074,6 +14074,237 @@
     }
   },
   {
+    "key": "Hasumi\nA distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "line": "A distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "speaker": "Hasumi",
+    "text": "A distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nTwo Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "line": "Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "speaker": "Hasumi",
+    "text": "Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nElias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "line": "Elias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "speaker": "Kade",
+    "text": "Elias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "line": "I can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "speaker": "Kade",
+    "text": "I can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "line": "I’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "speaker": "Kade",
+    "text": "I’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nI see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "line": "I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "speaker": "Hasumi",
+    "text": "I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nItsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "line": "Itsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "speaker": "Kade",
+    "text": "Itsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nKade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "line": "Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "speaker": "Kade",
+    "text": "Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nHe was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "line": "He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "speaker": "Hasumi",
+    "text": "He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nYou were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "line": "You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "speaker": "Kade",
+    "text": "You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Hasumi\nThe western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "line": "The western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "speaker": "Hasumi",
+    "text": "The western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Kade\nI used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "line": "I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "speaker": "Kade",
+    "text": "I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Sumi Hara\nI heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "line": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "speaker": "Sumi Hara",
+    "text": "I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Hasumi\nOnda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "line": "Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "speaker": "Hasumi",
+    "text": "Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
     "key": "Hasumi\nI have your wing. Make for the dark side of the rock. If anyone asks who carries the Folio, let me answer.",
     "line": "I have your wing. Make for the dark side of the rock. If anyone asks who carries the Folio, let me answer.",
     "speaker": "Hasumi",

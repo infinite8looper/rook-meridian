@@ -443,6 +443,32 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='cedarEscort'){
+  const home=scene.shot==='circuits';
+  mission(8,'expedition',home?'archReturn':'archEscape');Object.assign(p,{port:null,archFolio:true,ondaFell:true});
+  Object.assign(p.mission,{archRevision:2,cedarVisit:{location:'deck'}});
+  if(home)p.mission.cedarCrossing=Object.fromEntries(cedarEscortRoster.map(([role,,,health])=>[role,{health,shield:75}]));
+  spawnLocal();enterFlight();const state=expeditionState(),r=state.cedarEscort;
+  let subject;
+  if(home){
+   const base=yardPort();flight.pos=V.add(base.pos,[370,100,1200]);r.heard=cedarHomeCalls.slice();updateArchFlight(.1);
+   if(!r.tracks)throw Error('The receiving watch did not assemble');
+   for(let i=0;i<2300&&r.tracks.some(index=>index===0);i++){
+    for(const e of expeditionShips())moveArchShip(e,.2);
+   }
+   if(r.tracks.some(index=>index===0))throw Error('A home patrol did not reach its first fix');
+   subject=expeditionShip('hasumi');
+  }else if(scene.shot==='gunboats'){
+   const hole=archPortal();flight.pos=V.add(hole.pos,[16990,0,0]);pointShip(V.unit(V.sub(hole.pos,flight.pos)));
+   r.heard=['slipAway'];updateArchFlight(.1);
+   if(archActors('directorate').length!==6)throw Error('Western gunboats failed to form');
+   subject=expeditionShip('directorate0-0');
+  }else subject=expeditionShip('hasumi');
+  const center=home?V.mix(subject.pos,expeditionShip('kade').pos,.45):subject.pos;
+  const offset=home?V.add(V.mul(V.unit(V.sub(center,yardPort().pos)),245),[45,80,0]):scene.shot==='gunboats'?[55,33,55]:[29,16,-55];
+  flight.pos=V.add(center,offset);flight.vel=[0,0,0];flight.throttle=0;flight.view='cockpit';
+  pointShip(V.unit(V.sub(V.add(center,[0,-V.len(offset)*.10,0]),flight.pos)));focusId=subject.id;showHUD();
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='cedarAudience'){
   mission(8,'archRoom','chamber');
   Object.assign(p.mission,{archRevision:2,cedarVisit:{location:'corridor'}});

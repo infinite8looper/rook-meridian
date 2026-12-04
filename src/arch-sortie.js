@@ -103,6 +103,20 @@ const archTalk={
  end:['Hasumi','I can see both of them through the glass. The governor is dead, Elias. The handle stayed open. There’s nothing left in that room to breathe.'],
  shut:['Hasumi','Get down. The inner gallery is venting. There’s another way to the landing deck, at the back of the lift.'],
  silence:['Elias Rook','I can hear the alarms through the wall. I can’t hear his set anymore.'],
+ cedarSignal:['Hasumi','A distress carrier on the survey band. That’s the frequency they gave us at Brass Spire. Listen past the engines.'],
+ cedarBearing:['Hasumi','Two Directorate gunboats. Their escorts are flying across the passage. I can see a small ship turning between them.'],
+ cedarIdentify:['Kade','Elias, it’s me. Mei and Itsuki came when I called. We’ve got one boat each side of us and their fighters are trying to divide us.'],
+ cedarGunners:['Kade','I can see their turret heads when they turn. They’re firing through the place my ship was half a second ago.'],
+ cedarMyLight:['Kade','I’ve left my landing light on. Come to the steady one. Mei’s lamp has been flickering since we left the mast.'],
+ cedarOnWay:['Hasumi','I see it, Nami. My people are coming up behind Rook. Keep the boats turning until he gets there.'],
+ cedarRoom:['Kade','Itsuki, leave a ship’s width on my port side. Elias used to complain I never left room for him on the pad.'],
+ cedarAgain:['Kade','Kade to Onda, old yard frequency. Your mike was always the last thing to go in that ship. Say something if you can hear me.'],
+ cedarHeld:['Hasumi','He was at the pressure door when I came out. He closed it with his own hand. I looked back through the glass.'],
+ cedarTellMe:['Kade','You were there, Elias. When we get to Brass Spire, I want to hear the part he said to you.'],
+ cedarCrossNow:['Hasumi','The western opening is clear. Cross on my light. We’ll come out in the old survey channel above Brass Spire.'],
+ cedarTwoMonths:['Kade','I used to take those survey reports home unread. I thought the scientists had stopped writing because the funding ran out. What did your people find?'],
+ cedarReadback:['Sumi Hara','I heard you say Lieutenant Onda. The carrier broke up after his name. I need the rest for the people standing here with me.'],
+ cedarRequest:['Hasumi','Onda died at the gallery, Sumi. Rook has the book. Please let him land before anyone asks him to tell it.'],
  slipAway:['Hasumi','I have your wing. Make for the dark side of the rock. If anyone asks who carries the Folio, let me answer.'],
  chase:['Hasumi','Directorate engines, and a Jade patrol behind them. They’ve closed the path to the hole. We must hold here.'],
  kade:['Kade','Rook, get your nose up. I’m coming in across the top of you. All friendlies, break now.'],
@@ -260,6 +274,7 @@ function archStart(){
 }
 function buildArchFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,origin=archStart(),center=s.checkpoint||origin;
+ if(s.cedarEscort){buildCedarEscort(s);return cedarEscortObjective(s)}
  if(leg==='archDeparture'||leg==='archAttack'){
   archActor('onda','Lieutenant Onda',12,s.archDeparture?[-1549,719,726]:s.silverFlight?[-58729,0,17086]:V.add(center,[75,25,95]),740,leg==='archAttack'&&p.mission.archCrossingShield!=null?{shield:p.mission.archCrossingShield}:{});
  }else archActor('hasumi','Lord Hasumi',12,V.add(center,[-75,40,85]),820);
@@ -290,6 +305,7 @@ function buildArchFlight(){
 }
 function archObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(s.cedarEscort)return cedarEscortObjective(s);
  if(s.archDeparture)return archDepartureObjective(s);
  if(s.silverFlight&&phase==='refuge')return laneRoutePort('Ryuku Base');
  if(s.silverFlight&&phase==='approach')return archPort();
@@ -332,6 +348,7 @@ function restoreArchRoute(){
 }
 function archOrders(){
  const s=expeditionState(),phase=s.phase;
+ if(s.cedarEscort)return cedarEscortOrders(s);
  if(s.archDeparture)return archDepartureOrders(s);
  if(s.silverFlight?.battle&&phase==='patrol')return [s.silverFlight.battle.warning?'Return to Onda’s flight.':'Break the seven-ship interception.',archActors('advance').length+' fighters · '+(dist(flight.pos,expeditionShip('onda').pos)/1000).toFixed(1)+' km to Onda'];
  if(s.silverFlight&&s.phase==='refuge')return [s.silverFlight.inside?'Listen to the Silver Spire lift desk.':'Fly to Silver Spire outpost.',(dist(flight.pos,archSites().refuge)/1000).toFixed(1)+' km · ore lift'];
@@ -350,6 +367,7 @@ function archOrders(){
 }
 function updateArchFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();const phase=s.phase,leg=s.leg;
+ if(s.cedarEscort){updateCedarEscort(s);return}
  if(s.archDeparture){updateArchDeparture(s);return}
  if(s.silverFlight){updateSilverApproach(s,dt);if(['start','refuge'].includes(phase))return}
  const near=(pos,r)=>dist(flight.pos,pos)<r;
@@ -396,7 +414,7 @@ function updateArchFlight(dt){
 }
 function moveArchShip(e,dt){
  const role=e.expeditionRole;
- const s=expeditionState();if(s.silverFlight&&moveSilverShip(e,s,dt))return true;
+ const s=expeditionState();if(s.cedarEscort)return moveCedarEscort(e,s,dt);if(s.silverFlight&&moveSilverShip(e,s,dt))return true;
  if(e.archFeed!==undefined)return true;
  if(e.archCruiser||e.archGunboat){
   if(e.archGunboat){
