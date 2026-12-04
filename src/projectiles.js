@@ -26,6 +26,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1){const delta=
  return nearest;
 }
 function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.missileKind==='emp'){effect3D('emp',b.pos,27);soundAt('laser',b.pos,{kind:'pulse'})}else if(b.missileModel||b.track){const size=b.missileKind==='torpedo'?55:19;effect3D('detonation',b.pos,size);soundAt('explosion',b.pos,{size})}if(hit.player){if(b.disrupt)disruptPlayerCruise();takeHit(b.damage,b.weaponKind,b.shieldDamage??b.damage,hit);return}const e=hit.entity,player=b.who==='player';
+ if(isWalkerRig(e)){burst(hit.point,'#f4bf85',5,18);if(player)angerWalkerRig(e);return}
  if(player&&e.burialSerial&&e.kind==='wreck'){openDawnStores(e,hit.point);return}
  if(e.driftBreach&&getE(b.source)?.driftGallery)markDriftBreach(e,hit.point);
  if(e.lanternMine)lanternGalleryHit(e,b);
@@ -51,7 +52,7 @@ function applyProjectileImpact(b,hit){b.age=b.ttl;b.pos=hit.point.slice();if(b.m
  if(witnessMissileImpact(e,b))return;
  if(e.kind==='enemy'||e.kind==='traffic'){if(e.colonyWatch!=null&&applyKesselHit(e,b))return;if(e.recoveryCapital)carrierHullStrike(e,b,hit.point);if(player&&e.watchRole==='survey'&&hitSurveyDrive(e,b.damage,V.unit(b.vel),b.disrupt,player))return;if(b.disrupt)disruptNpcCruise(e);hurt(e,hitNpcFitting(e,hit.mount,b.damage,hit.point,player),b.shieldDamage,b.weaponKind,player);return}
  if(e.kind==='escort'){damageEscort(e,b.damage,b.shieldDamage??b.damage,b.weaponKind);return}
- if(e.kind==='rock'&&player){e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);if(e.hp<=0){e.dead=true;if(e.spireStone)(p.spireMined??={})[e.spireStone]=true;let ore=U.goods.find(v=>v.name===e.good)||U.goods[0];for(let i=0;i<(e.ore??1);i++)add('salvage',ore.name+' fragment',V.add(e.pos,[i*5,0,0]),{good:ore.name,r:3,scale:2});notify('Ore released · B to tractor')}return}
+ if(e.kind==='rock'&&player){e.hp=(e.hp??26)-b.damage;burst(hit.point,'#bf9877',5,21);if(e.hp<=0){e.dead=true;if(e.spireStone)(p.spireMined??={})[e.spireStone]=true;let ore=U.goods.find(v=>v.name===e.good)||U.goods[0];for(let i=0;i<(e.ore??1);i++)add('salvage',ore.name+' fragment',V.add(e.pos,[i*5,0,0]),{good:ore.name,r:3,scale:2});notify(e.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor')}return}
  burst(hit.point,b.col||'#9edcff',3,10);
 }
 function updateProjectile(b,dt,pilotFrom=null){if(b.age>=b.ttl)return;const travel=Math.min(dt,b.ttl-b.age),old=b.pos.slice();guideMissile(b,travel);b.age+=travel;b.pos=b.endpoint&&b.age>=b.ttl?b.endpoint.slice():V.add(old,V.mul(b.vel,travel));const hit=projectileImpact(b,old,b.pos,pilotFrom,dt>0?travel/dt:1);if(hit)applyProjectileImpact(b,hit);if(b.ashbyDisruptor&&b.age>=b.ttl)resolveWardMissile(hit)}

@@ -1,8 +1,7 @@
 'use strict';
 // Locate the deck and keel on the same mesh used to draw and collide with the ship.
 const turretSockets=new WeakMap();
-function turretSocket(model,slot){
- const mesh=shipMesh(model);
+function turretSocket(model,slot,mesh=shipMesh(model)){
  if(!turretSockets.has(mesh))turretSockets.set(mesh,[]);
  const sockets=turretSockets.get(mesh);if(sockets[slot])return sockets[slot];
  const {lo,hi}=contactTree(mesh),side=slot%2?-1:1,down=[0,-side,0];
@@ -73,8 +72,8 @@ function fixedSocket(model,slot,launcher=false){
  const socket={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};sockets.set(id,socket);return socket;
 }
 function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
-function weaponSocketFrame(model,slot,turret,pos,basis,scale){
- const socket=turret?turretSocket(model,slot):fixedSocket(model,slot),deck=mountToWorld(socket.surface,pos,basis,scale);
+function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh){
+ const socket=turret?turretSocket(model,slot,mesh):fixedSocket(model,slot),deck=mountToWorld(socket.surface,pos,basis,scale);
  // The socket is the barrel pivot. The underside of the mount sits on the deck.
  return {anchor:V.add(deck,V.mul(worldWeaponAxis(socket.normal,basis),.19)),basis:socket.basis.map(axis=>worldWeaponAxis(axis,basis))};
 }

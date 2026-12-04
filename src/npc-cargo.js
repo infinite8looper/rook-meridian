@@ -13,6 +13,7 @@ function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchAr
 function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within 700 m');return false}
+ if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  prepareNpc(e);const hull=U.ships[e.hullIndex??e.model];
  const heavy=twinBatteryShip(e);
@@ -67,7 +68,8 @@ function scanReportBody(e){
  if(report.capacitor!=null)rows.push(['Weapon charge',report.capacitor+'%']);
  rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType]);
  if(report.maxHull!=null)rows.push(['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)]);
- if(!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',scanCargoText(report)]);
+ if(report.activity)rows.push(['Work order',report.activity]);
+ if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',scanCargoText(report)]);
  if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);

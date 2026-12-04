@@ -159,7 +159,7 @@ function portalVFX(w,h){const g=pen;g.save();
  g.restore();
 }
 function sensorReadout(){let e=target();if(!e||!sensorVisible(e))return '';const hostile=isHostile(e),d=dist(contactFix(e),flight.pos),s=hostile?Math.ceil(e.shield||0):null,h=(hostile||striderAlly(e)||e.kind==='escort')&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
- return '<span class="minilabel">'+esc(hostile?'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+' EMPLACEMENTS · '+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
+ return '<span class="minilabel">'+esc(hostile?'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small>'+esc(displayDistance(d))+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+' EMPLACEMENTS · '+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+(e.convoyJammed?'<small>OFFLINE · JAMMING SIGNAL</small>':laneOffline(e)?'<small>OFFLINE · REPAIR '+Math.ceil((Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)-simTime))+'s</small>':'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const locked=!!(transit||warp||flight.sequence),s=p.mission?.courier;
  if(isBorderHardware(e))return ['sensorcmd:KeyO',e.borderPost?'Read watch bulletin':e.borderPylon!==undefined?'Read lane clearance':'Read transmitter serial',locked||d>700+e.r];
@@ -494,7 +494,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  if(chartedVeil())for(const sun of veilSuns)skirt(sun.lethalCenter,sun.atmosphere,null,null,true);
  if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
  for(const e of world){
-  if(e.dead||e===auto&&goal===auto.pos)continue;
+  if(e.dead||e===auto&&goal===auto.pos||chartedWalker()&&(e.outerRockCell||e.walkerDrifter||e.walkerOutcrop))continue;
   if(isFlightVessel(e)&&plannedSpeed>1){
    const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
@@ -504,7 +504,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
   }else if(e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
-    sweep=>sweep.mesh(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale));
+    sweep=>derelictSurface(e,sweep.mesh));
   }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
@@ -541,7 +541,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
  }
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
- return waypoint;
+ return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
 const wreckRegistry={
  'New York':[['Flintlock','Cardamine',8],['Stern Reckoning','Scrap Metal',5]],

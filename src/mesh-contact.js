@@ -222,7 +222,7 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
+function asteroidTemplate(e){if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone,e.walkerGeology)}
 function asteroidVariant(e){
  if(e.geologySeed==null||e.colonyPlate)return null;
  let variant=asteroidVariants.get(e);
@@ -257,7 +257,7 @@ function asteroidMesh(e,coarse=false){
  }
  return v[key]={p,n,c,e:base.e};
 }
-function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
+function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.walkerFace!=null||e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.
 function warmFlightContacts(craft){
@@ -357,7 +357,8 @@ function sweepFlightSolids(from,to,dt=0){
   else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);
   else if(ring)hit=transitPilotContact(e,sweep);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
-  else if(derelict||isFreightCase(e))hit=sweep.mesh(derelict?shipMesh(e.model):freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(derelict)hit=derelictSurface(e,sweep.mesh);
+  else if(isFreightCase(e))hit=sweep.mesh(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(collar)hit=digQuarterContact(e,sweep.mesh);
   else if(receiver)hit=surveyHardwareContact(e,sweep.mesh);
   else if(rock)hit=sweep.mesh(asteroidMesh(e),e.pos,asteroidBasis(e),e.scale);

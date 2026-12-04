@@ -15,7 +15,7 @@ function recoverArtifact(e){const a=U.artifacts.find(a=>a.id===e.artifact);if(!a
 function artifactArchive(){const found=U.artifacts.filter(a=>p.artifacts?.[a.id]);return '<div class="section"><h2>Discovery archive · '+found.length+' / '+U.artifacts.length+'</h2><p>Follow uncharted signals in Contacts. Recover artifacts with E or B at close range. Sell recovered cargo at a commodity exchange; its research record stays here.</p>'+found.map(a=>'<article class="card"><h3>'+esc(a.name)+'</h3><p>'+esc(a.lore)+'</p><small>Recovered in '+esc(a.system)+'</small></article>').join('')+'</div>'}
 function discoveryRumor(){
  if(chartedOuterWrecks()){
-  const missing=frontierSurveys[p.system].filter(s=>s.gun?!p.discovered?.[p.system+'/'+s.name]:!p.notebook?.[JSON.stringify(['wreck',[p.system,s.name]])]);
+  const missing=frontierSurveys[p.system].filter(s=>s.gun||s.cargo||s.turret?!p.discovered?.[p.system+'/'+s.name]:!p.notebook?.[JSON.stringify(['wreck',[p.system,s.name]])]);
   if(missing.length){
    const s=missing[barIndex%missing.length];
    if(s.rumor)return s.rumor;

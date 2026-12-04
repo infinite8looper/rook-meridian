@@ -1,5 +1,6 @@
 const fs=require('node:fs');
-for(const name of ['registry','universe','expansion','campaign','classic-campaign','display-names','voice-bank'])require('../src/'+name+'.js');
+const vm=require('node:vm');
+for(const name of ['registry','universe','retail-turrets','expansion','campaign','classic-campaign','display-names','voice-bank'])vm.runInThisContext(fs.readFileSync('src/'+name+'.js','utf8'),{filename:name+'.js'});
 const lines=[];
 function add(line,speaker='Flight control'){if(!line)return;const split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}const key=VoiceBank.key(line,speaker);if(lines.some(x=>x.key===key))return;lines.push({key,line,speaker,text:DisplayNames.text(line),profile:VoiceBank.profile(speaker)});}
 for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(const f of [...(chapter.scenes||[]),...(chapter.outro||[])])add(f.line,f.speaker);for(const st of chapter.steps)if(st.radio||!st.wayfarer&&!st.refugeRoom&&!st.expedition&&!st.quillRoom&&!st.wagerRoom&&!st.bellRoom&&!st.krellRoom&&!st.archRoom&&!st.kesselRoom&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.yardRoom&&!st.bellFlight&&st.kind!=='wagerRace')add(st.radio||st.text);}
@@ -7,7 +8,10 @@ for(const relic of Universe.artifacts)add(relic.lore,'Ship computer');
 add('You are clear to jump. Line up on the blue lights.','Lane control');
 add('Gravitational shear stable. Hold this heading.','Ship computer');
 add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
-const vm=require('node:vm');
+const miningCrews=vm.runInNewContext(fs.readFileSync('src/walker-mining.js','utf8')+'\nwalkerShiftRadio');
+for(const {speaker,...calls} of miningCrews)for(const line of Object.values(calls)){
+ add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='saffron-shift';
+}
 const homeward=vm.runInNewContext(fs.readFileSync('src/meridian-return.js','utf8')+'\nObject.values(homewardRadio)');
 for(const [speaker,line] of homeward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='meridian-homebound'}
 const junction=vm.runInNewContext(fs.readFileSync('src/juniper-escort.js','utf8')+'\nObject.values(juniperRadio)');

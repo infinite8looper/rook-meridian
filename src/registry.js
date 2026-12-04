@@ -258,6 +258,7 @@ globalThis.Registry = (() => {
     "Rika Sato": "Ena Senda",
     "Rika": "Ena",
     "Sato": "Senda",
+    "Aster Chain": "Aster Chain",
     "Marta Aster": "Marta Yarrow",
     "Aster": "Yarrow"
   };

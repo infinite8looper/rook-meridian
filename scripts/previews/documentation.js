@@ -50,6 +50,14 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.walkerRig!=null||scene.walkerPlatform){
+  p.port=null;spawnLocal();enterFlight();
+  const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);
+  look(rig,scene.walkerPlatform?[83,58,-108]:[192,-83,-118],scene.walkerPlatform?[0,-20,0]:[0,-44,-70]);
+  flight.view='cockpit';flight.speed=0;updateEnvironment(2.8);scanTarget();
+  if(!rig.scanReport?.activity)throw Error('Missing mining work order');
+  return frame;
+ }
  if(scene.shelfPacket){
   p.port=null;p.rep.Outcasts=40;spawnLocal();enterFlight();
   flight.pos=[1162,40,-6647];updateEnvironment(0);
@@ -135,7 +143,11 @@ function documentationPreview(scene,pointShip){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
   const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
-  if(scene.system==='Omicron Beta'){
+  if(scene.system==='Omega-7'){
+   const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+   const offset=scene.burial===5?[101,60,148]:[48,28,63];
+   look(wreck,V.sub(mountToWorld(offset,wreck.pos,axes,1),wreck.pos),[0,scene.burial===5?-24:-12,0]);
+  }else if(scene.system==='Omicron Beta'){
    const axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
    look(wreck,V.sub(mountToWorld(scene.openCradle?[18,8,21]:[13,8,17],wreck.pos,axes,1),wreck.pos),[0,-1.8,0]);
   }else look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));

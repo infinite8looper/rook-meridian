@@ -522,6 +522,13 @@
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;
       case 'missile': n(0,'bandpass',710,2400,.21,.28,.7,.035);n(.12,'lowpass',1900,180,.53,.33);t(0,'triangle',160,49,.5,.16);break;
+      case 'cutter': {
+        const pitch=detail.kind==='Silver'?1.09:detail.kind==='Cobalt'?.88:1;
+        t(0,'triangle',81*pitch,53*pitch,.62,.13,.04,p,530);
+        n(.03,'bandpass',880*pitch,250*pitch,.57,.12,1.7,.05);
+        for(let i=0;i<5;i++)n(.04+i*.095,'bandpass',(1820-i*130)*pitch,530,.07,.12-i*.012,2.1);
+        break;
+      }
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;

@@ -187,6 +187,10 @@ function moveDefenseShip(e,dt){
 }
 function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ if(isWalkerRig(e)){
+  const seat=(e.walkerPlatform?walkerDeckSeats:Landmarks.minerGunSeats)[i];
+  return {anchor:mountToWorld(seat,e.pos,b,1),b:seat[1]<0?[b[0],V.mul(b[1],-1),V.mul(b[2],-1)]:b};
+ }
  if(e.shelfBattery||e.shelfBerth)return {b,anchor:mountToWorld(Landmarks.gloamingSeats(!!e.shelfBerth)[i],e.pos,b,1)};
  if(e.cityGun!=null){const a=i*Math.PI/4;return {b,anchor:mountToWorld([92*Math.cos(a),19,92*Math.sin(a)],e.pos,b,e.scale)}}
  if(e.outerBattery!=null)return {b,anchor:V.add(e.pos,[0,e.outerBattery<8?167:92,0])};
@@ -202,7 +206,7 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.walkerPlatform?2.1:e.walkerRig!=null?1.6:e.shelfBerth?5.5:e.shelfBattery?2.5:e.cityGun!=null?13:e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
  const age=simTime-(e.batteryFlash?.[i]??-10),recoil=Math.max(0,1-age/.36);
  const breech=V.add(anchor,V.mul(axis,-size*.23*recoil));
  const bore=e.evacHeavy||e.plasmaBattery||e.outerBattery!=null||e.cityGun!=null?[0,0,1.65]:[(e.batteryTube?.[i]??i) ? .24 : -.24,.19,1.66];
@@ -217,16 +221,17 @@ function trackBatteryAxis(from,to,basis,dt){
  const step=Math.acos(cosine)*(1-Math.exp(-2.7*dt));
  return V.unit(V.add(V.mul(from,Math.cos(step)),V.mul(V.unit(tangent),Math.sin(step))));
 }
-function defenseGunCount(e){return e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
-function batteryRefireTime(e,weapon){if(e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
+function defenseGunCount(e){return e.walkerPlatform?7:e.walkerRig!=null?10:e.shelfBerth?4:e.cityGun!=null?8:e.outerBattery!=null?1:2}
+function batteryRefireTime(e,weapon){if(isWalkerRig(e)||e.shelfBattery||e.shelfBerth||e.cityGun!=null)return .5;return Math.max(1/weapon.rate,e.gunboat?2.1:3.1)}
 function updateDefenseBattery(e,victim,dt){
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
- const base=U.guns[e.gunIndex],weapon=e.shelfBattery||e.shelfBerth?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
- const damage=e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
+ const industrial=isWalkerRig(e),base=U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
+ const defaultDamage=e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
   if(choirBatteryDark(e,i))continue;
+  const weapon=industrial?walkerBattery(e,i,base):defaultWeapon,damage=industrial?weapon.damage:defaultDamage;
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
   if(e.cityGun!=null&&V.dot(V.unit(V.sub(anchor,e.pos)),desired)<-.05)continue;
@@ -234,6 +239,7 @@ function updateDefenseBattery(e,victim,dt){
   e.batteryReload[i]=Math.max(0,(e.batteryReload[i]??0)-dt);
   if(e.fire>0||e.batteryReload[i]>0||dist(anchor,victim.pos)>weapon.range||V.dot(desired,axis)<.96)continue;
   if((e.shelfBerth||e.shelfBattery)&&!shelfCanTrain(e,anchor,axis))continue;
+  if(industrial&&!walkerClearBore(e,i,axis))continue;
   e.batteryFlash[i]=simTime;e.batteryTube[i]=1-(e.batteryTube[i]??i%2);
   const gun=defenseBatteryPose(e,i);launchBolt(gun.muzzle,V.mul(axis,weapon.projectileSpeed),{who:victim===flight||e.defenseFoe||e.blockadeFoe?'enemy':'ally',victim:victim.id,source:e.id,mount:'t'+i,damage,shieldDamage:damage*weapon.shieldDamage/weapon.damage,radius:1.3,ttl:weapon.range/weapon.projectileSpeed,weaponKind:weapon.kind,weaponIndex:e.gunIndex,col:weapon.color});
   e.batteryReload[i]=batteryRefireTime(e,weapon);

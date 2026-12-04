@@ -571,10 +571,10 @@
     for(let j=0;j<=row%3;j++)box(m,[outer+side*.009,y,z+d*(.38+j*.07)],[.009,h*.24,.014],'white');
     box(m,[outer+side*.012,y+.026,z+d*.78],[.020,.019,.032],'amber',.62);
   }
-  function cargo(variant,faction) {
+  function cargo(variant,faction,wreckBays=null) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f']];
     const [hull,base]=palettes[variant],stripe=faction||base, train=variant>=8, width=train?.49:variant===3?.74:.57;
-    const end=-1.98,front=1.98,rows=variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
+    const end=-1.98,front=1.98,rows=wreckBays!==null?2:variant>=7?4:variant===6?2:3,layers=variant===3||variant===7?2:1,bulb=variant===1||variant===2||variant===4;
     body(m,0,[[end,.27,.19,0],[-1.76,width*.86,.23,0],[.91,width*.83,.21,0],[1.40,width*.56,.25,.03],[front,.19,.13,.02]],'steel','gun','dark');
     body(m,0,[[.70,.29,.18,.15],[1.04,.35,.27,.20],[1.55,.34,.24,.20],[1.93,.20,.16,.13]],hull,'steel');
     cockpit(m,0,.34,1.32,.49);
@@ -582,6 +582,15 @@
       const x=s*(width+.16), length=2.36/rows;
       for(let r=0;r<rows;r++)for(let l=0;l<layers;l++) {
         const z=-1.27+r*length, y=.035+l*.30;
+        if(wreckBays!==null){
+          // The two side loaders each held two detachable blue containers.
+          for(const end of [z+.07,z+length-.14]){
+            tube(m,[s*.31,y-.18,end],[x+s*.23,y-.18,end],.042,.038,'steel',8);
+            box(m,[x+s*.23,y-.12,end],[.07,.13,.12],'orange');
+          }
+          if(wreckBays)freightContainer(m,x,y,z,.50,.4,length-.07,s,'#355f87','#7dabb7',r);
+          continue;
+        }
         if(bulb) {
           const R=.29-(variant===2?.055:0);
           cylinderZ(m,x,y,z,z+.09,R*.58,R,hull,10);
@@ -618,6 +627,28 @@
       }
       gun(m,s*.26,-.02,1.24,.65);
       tube(m,[s*.20,.08,-1.42],[s*(width+.24),.11,-1.60],.07,.07,'gun',5);
+    }
+    if(wreckBays!==null){
+      // The loader frame survives the freight release. Bent deck plates expose
+      // the conduits underneath the damaged starboard pump housing.
+      for(const s of [-1,1]){
+        for(const run of [-.20,-.12,.045]){
+          tube(m,[s*.36,run,-1.47],[s*.36,run,1.15],.026,.026,'gun',8);
+          for(let i=0;i<7;i++)box(m,[s*.367,run,-1.35+i*.38],[.085,.075,.037],'edge');
+        }
+        for(let i=0;i<8;i++){
+          const z=-1.32+i*.30;
+          box(m,[s*.35,.222,z],[.21,.032,.244],i%3?'#65716d':'#a9a399');
+          for(const x of [.28,.42])box(m,[s*x,.246,z-.08],[.020,.012,.020],'dark');
+        }
+        for(const z of [-1.19,-.01,.99]){
+          tube(m,[s*.28,-.14,z],[s*.78,-.13,z],.039,.039,'gun',8);
+          tube(m,[s*.28,.07,z+.17],[s*.76,-.13,z],.027,.027,'edge',8);
+        }
+      }
+      box(m,[.29,.292,.74],[.25,.19,.36],'dark');
+      for(let i=0;i<5;i++)tube(m,[.17+i*.043,.396,.62],[.17+i*.043,.405,.84],.014,.016,'#9d826b',7);
+      slab(m,[[.14,.42,.56],[.43,.45,.58],[.48,.55,.70],[.22,.47,.73]],.018,'steel','dark');
     }
     if(train||variant===3){
       for(let k=0;k<3;k++)box(m,[0,.29,-1.1+k*.55],[.38,.15,.34],hull);
@@ -1027,15 +1058,15 @@
     }
     return m;
   }
-  function rock(seed=1,ice=false,tailings=false,greenstone=false) {
-    const m=mesh(),random=rng(tailings?Math.imul(seed+31,2654435761):Number(seed)||1),n=greenstone?22:tailings?14:10,lat=greenstone?14:tailings?9:7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
+  function rock(seed=1,ice=false,tailings=false,greenstone=false,geology='') {
+    const m=mesh(),random=rng(tailings?Math.imul(seed+31,2654435761):Number(seed)||1),n=greenstone?22:geology?18:tailings?14:10,lat=greenstone?14:geology?11:tailings?9:7,phase=random()*TAU,rings=[],rx=.7+random()*.46,ry=.61+random()*.58,rz=.74+random()*.51;
     const height=tailings?(seed%3===0?.62:.94):1;
     const top=[0,ry*1.01*height,0],bottom=[0,-ry*.93*height,0],middle=[0,0,0];
     for(let j=1;j<lat;j++) {
       const phi=Math.PI*j/lat,row=[];
       for(let i=0;i<n;i++){
         const a=(i+(j%2)*.42)*TAU/n+phase;
-        const R=greenstone ? .94+.11*Math.sin(3*a+phi*2)+.06*Math.cos(5*a-phi*4)+random()*.05:.8+random()*.25+Math.sin(3*a+j*.75)*.11;
+        const R=greenstone||geology ? .94+.11*Math.sin(3*a+phi*2)+.06*Math.cos(5*a-phi*4)+random()*.05:.8+random()*.25+Math.sin(3*a+j*.75)*.11;
         const v=[Math.cos(a)*Math.sin(phi)*R*rx,Math.cos(phi)*R*ry,Math.sin(a)*Math.sin(phi)*R*rz];
         if(tailings){
           // Sheared slabs and cleaved shoulders follow one bedding plane per fragment.
@@ -1075,7 +1106,18 @@
       const j=i*3,[x,y,z]=m.p.slice(j,j+3),normal=unit(add(unit(sums.get(vertices[i])),mul(m.n.slice(j,j+3),tailings?.52:.16)));
       const layer=Math.sin(y*9+z*3+Math.sin(x*6+phase)*1.4),tone=.85+.105*layer+.055*Math.sin(z*18+y*9+phase);
       let pigment=base;
-      if(greenstone){
+      if(geology){
+        const seam=5*y+2.1*z+.65*Math.sin(x*4.8+phase)+Math.sin(z*9+y*3)*.18;
+        const bands=.5+.5*Math.sin(16*seam+phase),metal=Math.max(0,1-Math.abs(Math.sin(5.5*seam))/.34)**2;
+        if(geology==='lava'){
+          const scorch=mix('#332e32','#795344',bands*.72);
+          pigment=mix(scorch,'#b1744c',metal*.65);
+        }else{
+          const accent=geology==='Copper'?'#cc8b5c':geology==='Cobalt'?'#718fb1':geology==='Silver'?'#d4d7d4':geology==='dry silver'?'#999b90':geology==='dry copper'?'#a07459':'#a49b8c';
+          const host=mix('#484542','#706b62',bands*.7);
+          pigment=mix(host,accent,metal*(geology==='ore'?.48:.90));
+        }
+      }else if(greenstone){
         const fold=11*y+2.8*x+1.6*Math.sin(3.1*z+phase);
         const quartz=Math.max(0,1-Math.abs(Math.sin(fold))/.28)**2;
         const iron=Math.max(0,Math.cos(fold*.56+phase)-.56)*1.2;
@@ -1139,5 +1181,5 @@
     const i=shipIndex(kind),[family,variant]=specifications[i];
     return cached('s'+i+'_'+(factionColor||''),()=>family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false)=>cached('r'+seed+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({names:Object.freeze(names),shipIndex,ship,wreckTrain:loaded=>cached('broken-train-'+loaded,()=>cargo(9,null,loaded)),trainPod:side=>cached('blue-train-pod-'+side,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,'#355f87','#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:()=>cached('choir-gate',choirGate),tradeLane:()=>cached('tradeLane',tradeLane),gateRotor:()=>cached('gateRotor',gateRotor),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();
