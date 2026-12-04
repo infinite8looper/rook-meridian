@@ -8,7 +8,9 @@
 - [x] Trace Strider and his four fighters after the separate departure. WebGL and Canvas restored the split formation and the selected inner fold on reload.
 - [x] Rebuild the gas collector, both platforms, six cloaked aces, two cruiser groups and both combat completion orders. Restore mid-fight saves in both renderers.
 - [x] Restore Strider’s six-part exchange, the surveyed mine corridor and the staggered departure of both cruiser groups. Verify formation flight and a reload during the turn.
-- [ ] Restore the rendezvous failure/recovery checkpoint, gate sentries and prototypes, reinforcement flights, gate code entry, prison boarding, evacuation and Chapter Eleven settlement.
+- [x] Recover from a loss in the mine passage at the surveyed cruiser rendezvous, with the pilot's entry supplies and both named wingmates. Verify a second retry after reloading the pilot.
+- [x] Restore two gate sentries, six experimental heavy fighters, two optional platforms, the conditional second reserve, fifty seconds of gate code entry and the player-first departure. Verify both completion and interrupted saves.
+- [ ] Survey the prison system, restore its approach, boarding and evacuation, then verify the Chapter Eleven settlement.
 
 ## Eisenmark orbital approaches
 

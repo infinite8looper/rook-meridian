@@ -66,6 +66,14 @@ const rescueTalk={
  rebel:['Strider','We spent the winter taking fuel out of Directorate depots. Career naval officer, and the best reference I could give a landlord these days is a man who steals heating oil.'],
  fence:['Kade','The gate is inside the fence. Follow Strider’s marks. A scanner gives you the distance to a mine, but it won’t tell you which side of it the cruiser can fit through.'],
  guards:['Strider','Three test fighters at the gate. See the pale weapons under the wings? Those are not Concord guns. Keep them out of Kade’s approach.'],
+ fenceChallenge:['Directorate examiner','Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.'],
+ fenceReply:['Lane control','Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.'],
+ fenceBreak:['Kade','Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.'],
+ fenceGlass:['Kade','Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.'],
+ fenceGuns:['Strider','The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.'],
+ fenceWire:['Ward','Last one’s down. Nami, can you open it from out here? There’s no air in that control booth.'],
+ fenceDigits:['Ward','Something’s coming up the passage behind us. Take your time with the numbers. I’ll keep them off your back.'],
+ fenceCover:['Kade','Thank you, Ellis. There’s a little green window for each digit. I used to count them in my father’s launch.'],
  codes:['Kade','I’m at the control throat. Orrel’s codes are older than the gate software. It wants each character separately. Give me cover until the amber lamps go out.'],
  accepted:['Kade','Clearance came back. Rook, you first. Then Ellis. The cruisers will take the gate in column.'],
  deadend:['Ward','The gate we just came through is the only one on the chart. I hope the people who built this place never had to get out in a hurry.'],
@@ -196,7 +204,7 @@ function placeBadlandsFolds(charted){
  }
 }
 function rescueSector(){
- if(p.system==='New York'&&chartedFrostline())placeFrostlineGate();
+ if(p.system==='New York'&&chartedFrostline()){placeFrostlineGate();placeFrostlinePlatforms()}
  if(p.system==='New York'&&(p.vigilSurvey||!p.mission?.rescueRevision&&(p.hearthSurvey||p.slot==='free'&&p.hearthHorizon))){
   const quay=laneRoutePort('Buffalo Base');Object.assign(quay,{badlandsQuay:true,r:266,scale:1,pos:slateSurveyPoint(...hearthPorts['Buffalo Base'])});
  }
@@ -330,7 +338,8 @@ function buildRescueFlight(){
    rescueCruiser('strider','CNS Greyfin',V.add(rescueSites.muster,[-100,100,280]));
    rescueCruiser('tender','CNS Downriver',V.add(rescueSites.muster,[150,140,350]));
   }
-  if(['prototypes','codes','open'].includes(phase)){
+  if(s.vigilArray?.gateWatch)buildFrostlineWatch(s);
+  else if(['prototypes','codes','open'].includes(phase)){
    const hullIndex=U.ships.findIndex(q=>q.name==='Morrowglass');
    rescueWing('prototype','Morrowglass test flight',3,rescueGateOffset([100,80,480]),U.ships[hullIndex].model,{hull:330,hullIndex,gunIndex:U.guns.findIndex(g=>g.name==='Afterimage')});
    if(phase!=='prototypes')rescueWing('gatewing','Gate reinforcement',5,rescueGateOffset([-350,90,-400]));
@@ -371,6 +380,7 @@ function rescueObjective(){
   if(phase==='muster')return expeditionShip('strider');
   if(phase==='fence'&&s.vigilArray&&chartedFrostline())return s.vigilArray.cruiserTurn?rescueGate():rescueMark('Mine passage entrance',slateSurveyPoint(63990,150,18110));
   if(phase==='fence')return rescueMark('Exclusion corridor '+(s.section+1),frostlineFenceMark(s.section));
+  if(s.vigilArray?.gateWatch&&phase==='prototypes')return first('gateWatch')||first('prototype')||expeditionShip('kade');
   if(phase==='prototypes')return first('prototype')||expeditionShip('kade');
   return first('gatewing')||expeditionShip('kade');
  case 'rescuePrison':return rescueMark('Prison approach light',V.add(rescueSites.prison,[-160,100,950]));
@@ -394,6 +404,7 @@ function rescueOrders(){
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilArray&&arrayEngagement(s.phase))return arrayOrders(s);
+ if(s.vigilArray?.gateWatch&&s.phase==='prototypes')return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',expeditionShips().filter(e=>e.gateOriginal).length+' gate defenders remaining'];
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',s.vigilArray.cruiserTurn?'Follow the white stern lights toward the gate.':'Both cruisers are turning onto the surveyed approach.'];
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];
@@ -449,6 +460,7 @@ function updateRescueFlight(dt){
  }
  if(leg==='rescueShortcut'&&phase==='start'&&near(expeditionShip('ward'),950))rescuePhase('open','away','dish','passage');
  if(leg==='rescueFence'){
+  if(s.vigilArray?.gateWatch&&['prototypes','codes','open'].includes(phase)){updateFrostlineWatch(s,dt);return}
   if(s.vigilArray&&chartedFrostline()&&phase==='fence'){updateFrostlineConvoy(s,dt);return}
   if(s.vigilArray&&chartedFrostline()&&phase==='muster'){updateFrostlineMuster(s,dt);return}
   if(s.vigilArray&&phase==='muster'){
@@ -512,6 +524,8 @@ function updateRescueFlight(dt){
 }
 function rescueVictim(e){
  if(e.rescueDish)return null;
+ const s=p.mission?.expeditionState;
+ if(s?.vigilArray?.gateWatch&&(e.frostlineGuard||!e.expeditionFoe))return frostlineGateTarget(e,s);
  if(p.mission?.expeditionState?.vigilArray){
   if(e.arrayAce&&e.passSlot>=4)return expeditionShip(e.passSlot===4?'kade':'ward');
   if((e.arrayEscort||e.rescueCapital)&&arrayEngagement(p.mission.expeditionState.phase))return null;
@@ -524,6 +538,7 @@ function moveRescueShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.vigilAmbush)return moveBadlandsPilot(e,s,dt);
  if(s.vigilFold)return moveBadlandsFold(e,s,dt);
+ if(s.vigilArray?.gateWatch&&(e.frostlineGuard||s.phase!=='fence')){const moved=moveFrostlineWatch(e,s,dt);if(moved!==null)return moved}
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence'){const moved=moveFrostlineConvoy(e,s,dt);if(moved!==null)return moved}
  if(s.vigilArray){const handled=moveBadlandsArray(e,s,dt);if(handled!==null)return handled}
  if(s.vigilDeparture){

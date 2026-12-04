@@ -4,7 +4,15 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Frostline gate watch
+
+The mine passage is backed up on the expansion branch at `15a1c43`. Its full suite passed 705 tests. The initial suite found that the field depended on finding the home planet in a reduced scene. The mine zone now owns its survey origin. The two photographs were recaptured from the corrected bundle `20333ebab243fc65`.
+
+The subsequent gate build restores both sentry challenges, the six heavy trials ships, four guns and a tracking turret on each prototype, the two defense platforms, two possible reserve flights and Kade’s fifty-second code entry. Eight new lines use the existing five cast voices. The platforms also persist in free flight with their damage. Both browser renderers flew the whole route from the listening station to the far side of the gate, hearing 25 calls and restoring five airborne saves. The final approach positions the three groups at 800, 1,000 and 1,300 metres while Rook takes the gate first. Verify that last formation adjustment in both browsers. Run the complete staged suite and refresh the trials photograph before backup. The first far-side task is the 20.3 km approach between the surveyed gate and Mitchell prison, the four rows of eight lights, matching yard structures and the quiet search for the president. Pages run 47285550460 is still capturing Tidehaven media.
+
 ## December 4 · Frostline mine corridor in progress
+
+The two current-game corridor photographs rendered from the staged bundle `2000898f2cf6d20e`. The subsequent working tree adds the original rendezvous flight recorder. The ordinary save retains the pilot's actual position. After a loss, the recovery button puts Rook and both wingmates at their surveyed restart positions with their entry supplies and the cruiser convoy ready to move. The focused regression passed twice through recovery, including a pilot reload. The next fight starts with two sentries and six experimental fighters. Continue from the source trigger `rendez_init`.
 
 The receiver build passed the two browser flights and its final two game captures rendered from bundle `30b22d5bbd86fead`. Its first full suite found a catalogue assertion still expecting 212 guns. The new total is 194 forward guns and 19 turrets. The corrected snapshot passed all 703 tests and is backed up at `2d0ca08`. The expansion backup for Strider’s separate launch is `0931afb`.
 

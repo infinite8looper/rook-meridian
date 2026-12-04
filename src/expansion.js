@@ -154,3 +154,7 @@ Universe.guns.push({name:'Rell’s Rebuttal',registry:'Rell’s Rebuttal',yards:
 Universe.guns.push({name:'Ghost Current',registry:'Ghost Current',yards:[],missionLoot:true,kind:'nomad',tier:7,price:0,
  damage:61,shieldDamage:30.5,energy:0,rate:1/.33,range:600.3*1.166,projectileSpeed:600.3,color:'#a8a1ff',expansion:true,
  description:'The Directorate hid three of these pulse guns under the fairings of ordinary Concord light fighters. Their shots register on the shield monitor before the reactor instruments show any draw.'});
+
+Universe.guns.push({name:'Registry Light',registry:'Registry Light',yards:['Juneau Shipyard'],kind:'laser',turret:true,tier:5,price:7400,
+ damage:40.4,shieldDamage:20.2,energy:12.62,rate:1/.12,range:700,projectileSpeed:700,color:'#f58663',expansion:true,
+ description:'A quick red tracking laser built for the Concord trials wing. There is room for one mechanic behind the traverse motor, provided someone outside holds the access cover.'});

@@ -43,6 +43,13 @@ function documentationPreview(scene,pointShip){
    maneuver('formation',leader);
    for(let i=0;i<3800&&!(s.phase==='fence'&&r.cruiserTurn);i++)updateFlight(.05);
    if(!r.cruiserTurn)throw Error('Greyfin never made the turn into the mine passage');
+   if(scene.gateWatch){
+    for(let i=0;i<2000&&r.contactAt==null;i++)updateFlight(.05);
+    const fighter=expeditionShip('prototype0');
+    if(!fighter||!isHostile(fighter))throw Error('The gate watch never challenged the convoy');
+    const back=V.unit(V.sub(fighter.pos,rescueGate().pos));
+    look(fighter,V.add(V.mul(back,45),[0,11,0]));flight.speed=0;flight.view='cockpit';return frame;
+   }
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }

@@ -50,7 +50,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),213);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),214);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -357,7 +357,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Lair stalled '+expeditionLeg()+'/'+lairState().phase);
   }
   else if(stage.president){
-   for(let i=0;i<320&&step()?.expedition===stage.expedition;i++){
+   const flightLimit=stage.expedition==='rescueFence'?600:320;
+   for(let i=0;i<flightLimit&&step()?.expedition===stage.expedition;i++){
     const s=expeditionState(),goal=rescueObjective();
     if(!goal&&s.vigilDeparture&&s.phase==='start'){updateRescueFlight(1);updateRadio(1);continue}
     if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
@@ -368,7 +369,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(s.phase==='codes'){flight.pos=rescueGateOffset([120,75,80]);expeditionShip('kade').pos=flight.pos.slice()}
     if(s.phase==='arrival')expeditionShip('kade').pos=rescueSites.prison.slice();
     if(s.phase==='blockade')for(const boat of expeditionShips().filter(e=>e.rescueBoat!==undefined)){boat.pos=rescueGateOffset([0,0,0]);moveRescueShip(boat,1)}
-    if(s.phase==='fence'&&s.vigilArray&&chartedFrostline())for(const e of expeditionShips())if(e.rescueCapital||e.arrayEscort)moveRescueShip(e,1);
+    if((s.phase==='fence'||s.vigilArray?.gateWatch)&&s.vigilArray&&chartedFrostline())for(const e of expeditionShips())if(e.rescueCapital||e.arrayEscort)moveRescueShip(e,1);
     updateRescueFlight(1);updateRadio(1);
    }
    if(step()?.expedition===stage.expedition)throw Error('Rescue stalled '+expeditionLeg()+'/'+expeditionState().phase);
@@ -8216,4 +8217,40 @@ test('Strider waits for Kade, takes the cruiser through its surveyed turn and re
  run("save();startPilot('classic');s=expeditionState();r=s.vigilArray;cap=expeditionShip('strider');watch=expeditionShip('selvedge0');drive(900)");
  assert.equal(run("s.phase==='fence'&&r.cruiserTurn&&r.watchTurn&&r.inRange&&Math.abs(dist(cap.pos,rescueGate().pos)-2400)<1&&Math.abs(dist(watch.pos,rescueGate().pos)-2000)<1"),true);
  run("flight.pos=slateSurveyPoint(73500,0,14830);ticks(1)");assert.equal(run("s.phase==='prototypes'"),true);
+ run(`const stocks=s.frostlineCheckpoint.missiles,clock=s.frostlineCheckpoint.mission.expeditionState.vigilArray.clock;
+  p.missiles=0;p.hull=0;mode='dead';respawn();s=expeditionState();r=s.vigilArray;`);
+ assert.equal(run("s.phase==='fence'&&mode==='flight'&&p.hull>0&&p.missiles===stocks&&r.convoyAt===clock&&!r.cruiserTurn&&dist(flight.pos,slateSurveyPoint(60436,-384,19823))<.01&&dist(expeditionShip('ward').pos,slateSurveyPoint(60495,-350,21069))<.01"),true);
+ run("save();startPilot('classic');mode='dead';respawn();s=expeditionState()");
+ assert.equal(run("s.phase==='fence'&&!s.frostlineCheckpoint.mission.expeditionState.frostlineCheckpoint&&dist(flight.pos,slateSurveyPoint(60436,-384,19823))<.01"),true);
+});
+
+test('the surveyed gate fields two sentries, six trials fighters and two reserve flights while Kade opens it',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1});
+ p.mission={source:'story',index:10,step:5,system:p.system,rescueRevision:1,foldCrossed:true};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.vigilArray;Object.assign(r,{clock:200,deployed:8,watchArrived:10,departed:99,convoyAt:200,gateWatch:true});
+ s.lost=['dish',...Array.from({length:6},(_,i)=>'screen'+i)];rescuePhase('fence');
+ const guards=()=>expeditionShips().filter(e=>e.gateOriginal),reserve=()=>expeditionShips().filter(e=>e.expeditionRole.startsWith('gatewing'));
+ const test=expeditionShip('prototype0'),sentry=expeditionShip('gateWatch0'),post=expeditionShip('gatePlatform1');
+ function tick(n){for(let i=0;i<n;i++){updateRadio(.1);updateRescueFlight(.1)}}
+ function reload(){save();startPilot('classic');s=expeditionState();r=s.vigilArray}
+ hurt(test,10000);const intact=test.health===test.maxHealth&&test.shield>0;`);
+ assert.equal(run("guards().length===8&&intact&&guards().every(e=>!isHostile(e))&&dist(sentry.pos,slateSurveyPoint(79750,100,13012))<.01&&dist(test.pos,slateSurveyPoint(78051,319,13230))<.01&&dist(post.pos,slateSurveyPoint(79435,0,13600))<.01"),true);
+ assert.equal(run("npcWeaponMounts(test).filter(m=>U.guns[m.index].name==='Ghost Current').length===4&&npcWeaponMounts(test).some(m=>m.turret&&U.guns[m.index].name==='Registry Light')&&test.mineStock===20&&!test.missileStock&&sentry.missileStock===5"),true);
+ run("flight.pos=V.add(sentry.pos,[8800,0,0]);tick(2);const challenged=guards().every(isHostile);tick(150);reload();tick(400)");
+ assert.equal(run("challenged&&r.heard.includes('fenceGuns')&&r.breakAt-r.challengeEnded>=10&&!r.inRange"),true);
+ run("const wing=guards();wing.slice(0,7).forEach(e=>hurt(e,1e5));tick(1);const pending=s.phase==='prototypes'&&!reserve().length;hurt(guards()[0],1e5);tick(1);expeditionShip('strider').pos=V.add(rescueGate().pos,[11000,0,0]);tick(1);const start=r.hackAt;");
+ assert.equal(run("pending&&s.phase==='codes'&&start>0&&reserve().length===4&&!expeditionCrossing(rescueGate())&&isHostile(expeditionShip('gatePlatform1'))"),true);
+ run("reserve().forEach(e=>hurt(e,1e5));tick(1);tick(210);reload();tick(279)");
+ assert.equal(run("s.phase==='codes'&&reserve().length===4&&reserve().every(e=>e.passSlot>=4)&&r.clock-start<50.1"),true);
+ run("tick(130);reload();for(let i=0;i<1100;i++){tick(1);for(const e of expeditionShips().filter(q=>!q.expeditionFoe))moveRescueShip(e,.1)}");
+ assert.equal(run("Math.abs(dist(expeditionShip('strider').pos,rescueGate().pos)-1300)<1&&Math.abs(dist(expeditionShip('kade').pos,rescueGate().pos)-1000)<1&&Math.abs(dist(expeditionShip('selvedge0').pos,rescueGate().pos)-800)<1&&!holdExpedition(rescueGate())"),true);
+ assert.equal(run("s.phase==='open'&&expeditionCrossing(rescueGate())&&r.heard.slice(-5).join(',')==='fenceWire,codes,fenceDigits,fenceCover,accepted'"),true);
+});
+
+test('the Frostline gate platforms retain their position and battle damage in free flight',()=>{
+ const run=game(true);run(`p=newPilot('free');p.system='New York';p.port=null;spawnLocal();enterFlight();
+ const posts=()=>world.filter(e=>e.frostlinePlatform!=null&&!e.dead),one=posts()[0],two=posts()[1];p.rep[one.faction]=0;
+ const position=one.pos.slice(),health=two.health;hurt(two,210,200);hurt(one,1e5);spawnLocal(true);`);
+ assert.equal(run("posts().length===1&&posts()[0].frostlinePlatform===1&&posts()[0].health===two.health&&two.health<health&&dist(position,slateSurveyPoint(79077,0,12058))<.01&&p.frostlinePlatforms[0].down"),true);
 });

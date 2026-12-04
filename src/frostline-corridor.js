@@ -72,8 +72,22 @@ function updateFrostlineMuster(s,dt){
   }
  }
  if(dist(kade.pos,cruiser.pos)>2500)return;
- r.convoyAt=r.clock;
+ r.convoyAt=r.clock;r.gateWatch=true;
  rescuePhase('fence');
+ recordFrostlineRendezvous(s);
+}
+
+function recordFrostlineRendezvous(s){
+ // The recorder restarts the escort beside the flagship even if Rook took a detour
+ // while Kade reached it. The ordinary pilot save still uses Rook's actual helm.
+ const point=JSON.parse(JSON.stringify(p)),state=point.mission.expeditionState;
+ const heading=surveyFormation([60436,-384,19823],[1,0,0,0]);
+ point.loc={pos:heading.position([0,0,0]),yaw:heading.yaw,pitch:heading.pitch,roll:0,controlBank:0};
+ state.vigilArray.helm={vel:[0,0,0],throttle:0,charge:0,cruise:false};
+ for(const [role,fix] of [['ward',[60495,-350,21069]],['kade',[60540,-350,21055]]]){
+  if(state.ships[role])Object.assign(state.ships[role],{pos:slateSurveyPoint(...fix),yaw:heading.yaw,pitch:0,roll:0,vel:[0,0,0]});
+ }
+ s.frostlineCheckpoint=point;save();
 }
 
 // The unlit spikes are only a few pixels wide farther down the lane. Canvas uses
@@ -144,7 +158,9 @@ function updateFrostlineConvoy(s,dt){
  }
  if(leader&&dist(leader.pos,gate.pos)<=12000)r.inRange=true;
  const defenders=slateSurveyPoint(79750,100,13012);
- if(dist(flight.pos,defenders)<=9000&&r.inRange)rescuePhase('prototypes','guards');
+ if(dist(flight.pos,defenders)<=9000){
+  if(r.gateWatch){r.contactAt=r.clock;rescuePhase('prototypes')}else if(r.inRange)rescuePhase('prototypes','guards');
+ }
 }
 function moveFrostlineConvoy(e,s,dt){
  const r=s.vigilArray,role=e.expeditionRole,gate=rescueGate();
