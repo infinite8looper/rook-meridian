@@ -8,7 +8,8 @@
 - [x] Fly with Marta to the far end of the outbound lane. Fourteen ships guard the gate, and Marta must be close enough to answer the manifest challenge. The landing market remains accessible before launch.
 - [x] Survey Forge Vale’s 26 relays, both escorted lines, the occupied stations and the separate final approach to the water planet. Restore both lane rides, Hasumi’s shore call and the nearby freighter before docking.
 - [x] Place all 22 mine-channel lights, 15 surveyed clearance volumes, nine slips and six commissioned experimental hulls. Retain the unoccupied slips and the secret border crossing.
-- [ ] Fly the Juniper Rest departure and original Amber Rest defense. Rebuild the assault formations, four interceptor triggers, Anja’s final approach and the timed shipyard fuses, then fly both ways through the minefield. Compare against the filmed departure as well as the mission triggers.
+- [x] Launch with Otto and defend Amber Rest with five local interceptors against two five-ship flights. Check reserve calls, pilot losses, mid-battle reloads, loss of contact and the working berth.
+- [ ] Rebuild the shipyard assault formations, four interceptor triggers, Anja’s final approach and the timed shipyard fuses, then fly both ways through the minefield. Compare against the filmed departure as well as the mission triggers.
 
 ## Docked interiors and visual continuity
 

@@ -153,6 +153,80 @@ function visitAmberRest(port,r,basis){
  r.mesh('amber-rest-press-halls',Landmarks.amberPrintWorks,port.pos,1,basis,17);
 }
 
+const amberAssaultOrigin=[3123,288,-41852],amberFlightOrigin=[-110,27,-42728];
+function buildAmberDefense(s){
+ const r=s.amberDefense;
+ if(!r.engaged)return;
+ for(const [wing,center,foe] of [['press',amberFlightOrigin,false],['assault',amberAssaultOrigin,true],['reserve',amberAssaultOrigin,true]]){
+  if(wing==='reserve'&&!r.reinforced)continue;
+  for(let i=0;i<5;i++){
+   const role=wing+i,rank=Math.ceil(i/2),pos=V.add(center,[(i%2?1:-1)*rank*82,rank*12,rank*85]);
+   const name=foe?(wing==='reserve'?'Directorate reserve ':'Directorate heavy '):'Print shop interceptor ';
+   const hull=kesselActor(role,name+(i+1),foe?15:25,pos,foe?305:445,{foe,amberWing:wing,passSlot:i,gunIndex:foe?7:9,yaw:-Math.PI/2});
+   if(hull?.pressBerth){hull.npcPort={...hull.pressBerth,port:laneRoutePort('Bruchsal Base').id,ticket:++portQueueTicket};delete hull.pressBerth}
+   if(hull&&r.landed?.includes(role))hull.docked=true;
+  }
+ }
+}
+function amberApproach(){
+ return kesselLocal('Amber Rest harbour approach',V.add(laneRoutePort('Bruchsal Base').pos,[420,110,630]));
+}
+function amberVictim(e,s){
+ if(!s.amberDefense.engaged||s.phase==='berth')return null;
+ const base=laneRoutePort('Bruchsal Base');
+ if(e.expeditionFoe&&e.passSlot===0&&dist(flight.pos,base.pos)<3100)return null;
+ const candidates=expeditionShips().filter(q=>q.expeditionFoe!==e.expeditionFoe&&!q.docked);
+ return nearest(candidates,e.pos)||null;
+}
+function moveAmberShip(e,s,dt){
+ const r=s.amberDefense,base=laneRoutePort('Bruchsal Base');
+ if(e.expeditionRole==='otto'&&(!r.broken||s.phase==='berth')){
+  if(getE(flight.auto)===e&&flight.autoMode==='formation'){
+   if(s.age>5)depotCourse(e,amberApproach().pos,370,dt);
+  }else followWingSlot(e,dt,[-50,0,-100]);
+  return true;
+ }
+ if(e.amberWing==='press'&&s.phase==='berth'){
+  if(e.docked)return true;
+  if(e.npcPort){updateNpcPort(e,dt);if(e.docked){(r.landed??=[]).push(e.expeditionRole);save()}return true}
+  const mouth=berthFrame(base).exit;
+  if(dist(e.pos,mouth)>250)depotCourse(e,mouth,225,dt);
+  else if(queueNpcBerth(e,base,true))e.npcPort.holdDocked=true;
+  return true;
+ }
+ const enemy=amberVictim(e,s),point=enemy?.pos||flight.pos;
+ if(dist(point,e.pos)>765){
+  const dest=dist(point,base.pos)>3000?V.add(base.pos,V.mul(V.unit(V.sub(point,base.pos)),2750)):point;
+  depotCourse(e,dest,280,dt);return true;
+ }
+ return false;
+}
+function updateAmberDefense(s){
+ if(mode!=='flight')return;
+ const r=s.amberDefense,base=laneRoutePort('Bruchsal Base'),guide=expeditionShip('otto');
+ if(!s.amberCheckpoint){save();s.amberCheckpoint=JSON.parse(JSON.stringify(p));save()}
+ queueFlightOrders(r,'pressClearance','records');
+ if(!r.engaged&&guide&&dist(guide.pos,base.pos)<=6000){
+  r.engaged=true;expeditionPhase('attack');
+ }
+ if(r.engaged&&s.phase!=='berth'){
+  const down=s.lost.filter(role=>role.startsWith('assault')||role.startsWith('reserve')).length;
+  const friends=s.lost.filter(role=>role.startsWith('press')).length;
+  if(!r.broken&&dist(flight.pos,base.pos)<=3000){
+   r.broken=true;queueFlightOrders(r,'yardHelp','pressBreak','pressShutters');
+   if(getE(flight.auto)===guide&&flight.autoMode==='formation')manualFlight();
+   selectExpedition();save();
+  }
+  if(down>=2&&!r.reinforced){r.reinforced=true;queueFlightOrders(r,'pressReserve');expeditionPhase('reinforce')}
+  if(friends>=2)queueFlightOrders(r,'pressTwoLost');
+  if(friends>=4)queueFlightOrders(r,'pressLastWing');
+  if(down>=7)queueFlightOrders(r,'pressSeven');
+  if(down===10){queueFlightOrders(r,'pressDock','welcome');expeditionPhase('berth')}
+  else if(!guide||dist(guide.pos,flight.pos)>6000){r.failed=true;flight.auto=null;flight.cruise=false;flight.throttle=0;save();mode='dead';deathPage();return}
+ }
+ playFlightOrders(r,kesselFlightTalk);
+}
+
 const forgeMineCenter=[-24859,0,-45726];
 function insideForgePassage(pos){
  if(dist(pos,[-24059,0,-45620])<=3500)return true;

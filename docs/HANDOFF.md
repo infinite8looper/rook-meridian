@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Amber Rest harbour defense
+
+The Forge Vale convoy, the repaired contract clearance and the physical yard fittings passed all 685 tests and are backed up at `cd36a2d`. The public Cedar and hangar run is 47271556287. Its full gallery receipt still needs verification.
+
+Otto's departure now leads to five incoming heavy fighters and five local interceptors. Two losses call five reserves. Anja's distress call within three kilometres breaks the formation, and leaving Otto outside six kilometres of cover during the fight loses the sortie. The first reload exposed a rebuild clearing the pilot's saved helm. On the corrected version the WebGL pilot kept formation, and the Canvas pilot retained the bearing to the harbour. Both restored two mid-battle saves and landed at the print quay. All ten hostile ships were down after 108 and 90 simulation seconds respectively. Two or three local pilots survived. The full staged suite is the remaining backup check. Eight new recordings use Anja and Otto's cast references. The new defense and fitting-slip photographs use the current mission revision and live renderer.
+
+The next mission segment is Anja's departure from the print works, two mine channels, the four conditional interceptor groups, the physical run to the prototype and the timed chain reaction. Keep the original battle and retreat outcomes visible through the carrier rendezvous.
+
 ## December 4 · The Forge Vale water run
 
 Cedar phone framing and the reworked Bale passed all 682 tests on the staged export. The expansion backup is `49e7180`. The public Cedar run is 47271556287. Verify its receipt before pushing the next main release.

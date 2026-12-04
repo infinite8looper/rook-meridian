@@ -7915,3 +7915,36 @@ test('each working Forge Vale service head reaches the live hull and retracts ph
  assert.equal(run("head.ramExtension>0&&head.ramExtension<1&&dist(head.pos,head.full)>.5"),true);
  run('updateKesselFlight(3)');assert.equal(run('dist(head.pos,head.park)<.01'),true);
 });
+test('the Amber Rest sortie deploys on Otto’s approach, releases reserves after two losses and admits Rook after ten',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselRelief'),n:0,system:p.system};
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.amberDefense,base=laneRoutePort('Bruchsal Base'),otto=expeditionShip('otto');
+ function at(x){return V.add(base.pos,[x,0,0])}function tick(){if(radio)radio.time=0;updateKesselFlight(.05)}
+ function kill(role){hurt(expeditionShip(role),1e6,1e6,'laser',false)}
+ flight.pos=at(2400);otto.pos=at(6500);maneuver('formation',otto);tick();save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();r=s.amberDefense;otto=expeditionShip('otto');base=laneRoutePort('Bruchsal Base');`);
+ assert.equal(run("flight.autoMode==='formation'&&getE(flight.auto)===otto"),true);
+ assert.equal(run('r.engaged||expeditionHostiles().length'),0);
+ run('otto.pos=at(5500);tick()');
+ assert.equal(run("expeditionHostiles().length===5&&expeditionShips().filter(q=>q.amberWing==='press').length===5&&r.broken"),true);
+ assert.equal(run("kesselBerth()"),null);
+ run("kill('assault0');tick()");assert.equal(run('!!r.reinforced'),false);
+ run("kill('assault1');tick()");assert.equal(run("expeditionHostiles().length"),8);
+ run("kill('press0');kill('press1');tick();save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();r=s.amberDefense;base=laneRoutePort('Bruchsal Base');tick()");
+ assert.equal(run("expeditionHostiles().length===8&&expeditionShips().filter(q=>q.amberWing==='press').length===3&&[...r.heard,...r.calls].includes('pressTwoLost')"),true);
+ run("for(const e of expeditionHostiles().slice(0,7))kill(e.expeditionRole);tick()");
+ assert.equal(run("kesselBerth()===null&&[...r.calls,...r.heard].includes('pressSeven')"),true);
+ run("kill(expeditionHostiles()[0].expeditionRole);tick()");
+ assert.equal(run("kesselBerth()===base&&r.calls.includes('welcome')"),true);
+ run("let local=expeditionShip('press2');local.pos=berthFrame(base).exit;moveKesselShip(local,.05);for(let i=0;i<1200&&!local.docked;i++)moveKesselShip(local,.05);");
+ assert.equal(run("local.docked&&r.landed.includes('press2')"),true);
+});
+test('leaving Otto without cover restores a playable shore checkpoint and preserves pre-survey sorties',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselRelief'),n:0,system:p.system};
+ spawnLocal();enterFlight();let base=laneRoutePort('Bruchsal Base');flight.pos=berthFrame(laneRoutePort('Holstein')).exit;updateKesselFlight(.05);
+ expeditionShip('otto').pos=V.add(base.pos,[4700,0,0]);flight.pos=V.add(base.pos,[12000,0,0]);updateKesselFlight(.05);`);
+ assert.equal(run("mode==='dead'&&expeditionState().amberDefense.failed"),true);
+ run('respawn()');assert.equal(run("mode==='flight'&&!expeditionState().amberDefense.failed&&!expeditionHostiles().length"),true);
+ run("delete p.forgeSurvey;delete p.mission.expeditionState;spawnLocal(true);enterFlight()");
+ assert.equal(run('!!expeditionState().amberDefense'),false);
+});

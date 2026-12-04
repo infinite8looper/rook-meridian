@@ -12502,6 +12502,134 @@
     }
   },
   {
+    "key": "von Kessel\nKeep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "line": "Keep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "speaker": "von Kessel",
+    "text": "Keep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThat is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "line": "That is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "speaker": "von Kessel",
+    "text": "That is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nWe have twenty people on the freight lift. I need another minute to get them below deck.",
+    "line": "We have twenty people on the freight lift. I need another minute to get them below deck.",
+    "speaker": "Anja Reiss",
+    "text": "We have twenty people on the freight lift. I need another minute to get them below deck.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nFive fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "line": "Five fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "speaker": "Anja Reiss",
+    "text": "Five fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nTwo of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "line": "Two of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "speaker": "von Kessel",
+    "text": "Two of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nOne of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "line": "One of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "speaker": "von Kessel",
+    "text": "One of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThree Directorate fighters left. There is one climbing back across your bow.",
+    "line": "Three Directorate fighters left. There is one climbing back across your bow.",
+    "speaker": "von Kessel",
+    "text": "Three Directorate fighters left. There is one climbing back across your bow.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThe last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "line": "The last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "speaker": "von Kessel",
+    "text": "The last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
     "key": "Anja Reiss\nMy rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
     "line": "My rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
     "speaker": "Anja Reiss",

@@ -483,6 +483,18 @@ async function preparePreview(scene){
   const camera=lookAt(flight.pos,at,grave?.68:.66);
   showHUD();focusId=subject.id;
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
+ }else if(scene.kind==='amberDefense'){
+  mission(9,'expedition','kesselRelief');p.port='Holstein';p.mission.kesselRevision=2;
+  spawnLocal();stationPage('concourse');launch();finishApproach();
+  maneuver('goto',amberApproach());
+  const s=expeditionState();
+  for(let i=0;i<3600&&!s.amberDefense.broken;i++)updateFlight(.05);
+  const wing=nearest(expeditionShips().filter(e=>e.amberWing==='press'));
+  if(!s.amberDefense.broken||!wing||!expeditionHostiles().length)throw Error('Amber Rest harbour defense did not deploy');
+  const base=laneRoutePort('Bruchsal Base'),axis=V.unit(V.sub(base.pos,wing.pos));
+  const eye=V.add(V.sub(wing.pos,V.mul(axis,44)),[12,9,0]);
+  flight.pos=eye;pointShip(V.unit(V.sub(wing.pos,eye)));flight.view='cockpit';focusId=wing.id;showHUD();
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='tinKettleInspection'){
   mission(9,'expedition','kesselPapers');Object.assign(p,{port:'New Berlin'});p.mission.kesselRevision=2;
   spawnLocal();stationPage('concourse');launch();finishApproach();
