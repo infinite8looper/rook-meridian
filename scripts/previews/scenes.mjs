@@ -138,6 +138,7 @@ export const scenes={
  'brass-spire-cargo':room(7,'yard','hold','empty'),
  'choir-folio-lab':room(11,'lair','lab','net'),
  'night-ferry-mess':{kind:'carrierMess'},
+ 'night-ferry-cloak':{kind:'carrierDrop'},
  'frostline-roster':room(10,'rescue','roster','crew'),
  'frostline-ward':room(10,'rescue','ward','habit'),
  'prison-shutter':room(10,'rescue','ward','wardHesitate'),

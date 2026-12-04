@@ -85,7 +85,7 @@ class SpaceRenderer{
    }
    vec3 w=pos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE;loc=point;fromEye=eye-w;gl_Position=project(w);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity,deckCartZ,revealZ;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief;uniform float hasTex,hasRelief,fogDensity,deckCartZ;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform float roomLight;uniform mat3 orient;
   uniform vec3 eye;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   vec4 sphereSample(sampler2D source,vec2 uv){${planetSampling}}
@@ -276,8 +276,9 @@ class SpaceRenderer{
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
    }
-   if(loc.z<revealZ)discard;
-   result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
+   float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
+   if(revealDistance<0.)discard;
+   result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
    if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
@@ -546,7 +547,15 @@ class SpaceRenderer{
   if(this.projectorContact?.pos===pos&&rad>(this.projectorContacts.get(this.projectorContact)?.radius||0)){
    this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad,geology});
   }
-  if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ});return}
+  // Each attached mesh sees the same world-space cloak edge, even on a
+  // reversed hangar frame or a turret that is turning independently.
+  let revealAxis=null;
+  if(revealZ&&typeof revealZ==='object'){
+   const plane=revealZ;
+   revealAxis=basis.map((axis,i)=>V.dot(axis,plane.axis)*scale[i]/plane.scale);
+   revealZ=V.dot(V.sub(plane.origin,pos),plane.axis)/plane.scale;
+  }
+  if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ,revealAxis});return}
   const p=this.geo;
   if(geology){
    gl.uniform4f(this.loc(p,'fault'),...geology.plane,geology.depth);
@@ -554,7 +563,7 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(p,'rockVein'),mode===10?.09:.065);
    this.rockUniform=true;
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
-  gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform4f(this.loc(p,'revealPlane'),revealAxis?.[0]??0,revealAxis?.[1]??0,revealAxis?.[2]??1,revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17||mode===18?'art/material-hull.webp':mode===3||mode===14||mode===16||mode===19?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18?'art/material-hull-surface.webp':null;
   const rel=this.tex(reliefPath);
@@ -651,7 +660,10 @@ class SpaceRenderer{
    if(o.mode!==15&&nx*(eye[0]-p[i])+ny*(eye[1]-p[i+1])+nz*(eye[2]-p[i+2])<0)continue;
    let polygon=[];
    for(let j=i;j<i+9;j+=3){const x=p[j],y=p[j+1],z=p[j+2];polygon.push([offset[0]+matrix[0][0]*x+matrix[0][1]*y+matrix[0][2]*z,offset[1]+matrix[1][0]*x+matrix[1][1]*y+matrix[1][2]*z,offset[2]+matrix[2][0]*x+matrix[2][1]*y+matrix[2][2]*z])}
-   if(o.revealZ!=null)polygon=this.clipFace(polygon,p.slice(i,i+9).filter((_,j)=>j%3===2),o.revealZ);
+   if(o.revealZ!=null){
+    const depths=[i,i+3,i+6].map(j=>o.revealAxis?p[j]*o.revealAxis[0]+p[j+1]*o.revealAxis[1]+p[j+2]*o.revealAxis[2]:p[j+2]);
+    polygon=this.clipFace(polygon,depths,o.revealZ);
+   }
    if(polygon.length<3)continue;
    if(polygon.some(v=>v[2]<near))polygon=this.clipFace(polygon,polygon.map(v=>v[2]),near);
    if(polygon.length<3)continue;

@@ -8862,6 +8862,91 @@
     }
   },
   {
+    "key": "Orrel\nMark the return aperture now. You won’t see our lights to come back by. Juniper Beacon will keep a receiver open for your flight.",
+    "line": "Mark the return aperture now. You won’t see our lights to come back by. Juniper Beacon will keep a receiver open for your flight.",
+    "speaker": "Orrel",
+    "text": "Mark the return aperture now. You won’t see our lights to come back by. Juniper Beacon will keep a receiver open for your flight.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Kade\nI’ve got your exhaust in sight, Ellis. Keep it there. I’m taking the other quarter.",
+    "line": "I’ve got your exhaust in sight, Ellis. Keep it there. I’m taking the other quarter.",
+    "speaker": "Kade",
+    "text": "I’ve got your exhaust in sight, Ellis. Keep it there. I’m taking the other quarter.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nMy rangefinder just gave me three different distances to the same target. The nearest one is the roof. Those other echoes are coming back from inside.",
+    "line": "My rangefinder just gave me three different distances to the same target. The nearest one is the roof. Those other echoes are coming back from inside.",
+    "speaker": "Ward",
+    "text": "My rangefinder just gave me three different distances to the same target. The nearest one is the roof. Those other echoes are coming back from inside.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nThere’s a second skin underneath the first. I’ve marked the feeds around the edge. When the last one goes dark, take the opening on top.",
+    "line": "There’s a second skin underneath the first. I’ve marked the feeds around the edge. When the last one goes dark, take the opening on top.",
+    "speaker": "Ward",
+    "text": "There’s a second skin underneath the first. I’ve marked the feeds around the edge. When the last one goes dark, take the opening on top.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ship computer\nThirty seconds to aperture collapse.",
+    "line": "Thirty seconds to aperture collapse.",
+    "speaker": "Ship computer",
+    "text": "Thirty seconds to aperture collapse.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
     "key": "Kade\nThere’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.",
     "line": "There’s a shadow beneath us. We’ve been picking up the roof and reading it as the floor. That’s how big it is.",
     "speaker": "Kade",

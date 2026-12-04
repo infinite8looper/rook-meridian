@@ -485,6 +485,8 @@ A local Chrome run flew all seven legs using the Waylark, tested the deferred in
 
 ## Chapter Twelve · the power cell and the star map
 
+The ship launches from the surveyed Night Ferry rather than the mission file's debug start. Nine kilometres of vertical separation put both escorts above the lair. Their formation delay, Orrel's post-launch transmission, carrier cloak, three approach distances and running aperture clock now operate during real flight. The original generator, airlock and platform layout provides the next combat work. [Launch and encounter triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M12/m12.ini) · [Lair system layout](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/ST02/st02.ini)
+
 The Chapter 12 flight begins with downtime aboard Night Ferry. Ward's old signed repair order reconnects his first encounter with Rook to the present. Kade delivers the recovery terms in the mess. A declined offer allows a visit to the equipment dealer, and the accepted briefing explains the scientists' power test, tractor cradle and return to Juniper Beacon. Both responses and reloads are exercised through the browser station interface. The film reference is the late carrier sequence in [Sinatar's second session](https://archive.org/details/sinatar_Freelancer_2003). The airborne material is still under reconstruction.
 
 | Playthrough footage | Playable sequence |

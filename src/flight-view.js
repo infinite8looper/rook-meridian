@@ -132,15 +132,15 @@ function drawContact(e,r,camera,t){
   r.mesh(large?'large-planet':'sphere',large?()=>sphereMesh(144,96):r.sphere,e.pos,e.scale,globe,1,sys().color||'#5e839e',planetSurfacePath(e,p.system));break}
  case 'torpedo':r.mesh('flying-missile-torpedo',()=>missileBody('torpedo'),e.pos,e.scale,rot);r.glow(V.sub(e.pos,V.mul(rot[2],2.7)),'#ffab62',3.4);break;
  case 'beckfordDebris':r.mesh('beckford-fragment-'+e.part,()=>Landmarks.collectionStation(e.part),e.pos,e.scale,rot);break;
- case 'station':if(e.lanternMine){visitLanternMine(e,r,rot);break}if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.collectorBattery)drawDefenseBattery(e,r,t);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0,r);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier&&e.name==='Battleship Night Ferry'&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'){
-   const reveal=expeditionState(),age=reveal.age,progress=smoothStep(clamp((age-(reveal.prisonReturn?3:0))/7,0,1));
-   if(reveal.prisonReturn&&progress===0)break;
-   const mesh=imported?.meshes?.get('osiris')||Models.ship(37,'#617975'),bounds=contactTree(mesh);
-   const cut=bounds.hi[2]+(bounds.lo[2]-bounds.hi[2])*progress;
-   r.mesh('h37#617975',mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,cut);
-   if(progress>.002&&progress<.998)drawCloakBand(e,r,rot,mesh,cut,1-progress,'#6fb8c0','#dceadc');
-   if(progress>.88)drawDefenseBattery(e,r,t);break;
-  }if(e.carrier){drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);if(e.batteries||isFerryBerth(e))drawDefenseBattery(e,r,t);break}if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
+ case 'station':if(e.lanternMine){visitLanternMine(e,r,rot);break}if(e.prisonWard){r.mesh('prison-ward',Landmarks.prisonWard,e.pos,e.scale,rot);break}if(e.yardGantry){drawYardGantry(e,r,rot,t);break}if(e.beckford){r.mesh('beckford-collectors',()=>Landmarks.collectionStation(),e.pos,e.r*.82,rot);if(e.collectorBattery)drawDefenseBattery(e,r,t);if(e.reachDamage)drawReachFires(r,e,t);break}if(e.name==='Willard Research Station'){r.mesh('pale-reach-asteroid',()=>Landmarks.researchLab(true),e.pos,e.r*.68,rot,3);r.mesh('pale-reach-lab',()=>Landmarks.researchLab(false),e.pos,e.r*.68,rot);if(e.reachDamage!=null)drawReachFires(r,e,t);break}if(e.wagerShip){drawShip(e.model,e.pos,e.scale,rot,'#6c655c',0,r);r.mesh('wager-gallery',Landmarks.wagerGallery,e.pos,e.scale,rot);break}if(e.carrier){
+   const plane=ferryCloakPlane(e);
+   if(plane?.fraction===1)break;
+   if(plane){
+    r.mesh('h37#617975',plane.mesh,e.pos,e.scale,rot,0,'#ffffff',null,0,plane.cut);
+    drawCloakBand(e,r,rot,plane.mesh,plane.cut,plane.fraction,'#6fb8c0','#dceadc');
+   }else drawShip(e.model,e.pos,e.scale,rot,'#617975',0,r);
+   if(e.batteries||isFerryBerth(e))drawDefenseBattery(e,r,t,plane);break;
+  }if(e.special==='arch'){drawArchFortress(e,r,rot,t);break}
 
  r.mesh('s'+e.model,()=>Models.station(e.model),e.pos,e.scale,rot);
  if(e.driftBreach)drawDriftBreach(r,e,rot,t);

@@ -437,6 +437,15 @@ async function preparePreview(scene){
   }
   if(!ui.querySelector('[data-action="kessel:sign"]')||storyBackdrop!=='spire-border-papers')throw Error('Missing border invitation');
   paint=()=>{};
+ }else if(scene.kind==='carrierDrop'){
+  Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
+  for(let i=0;i<45&&lairRoom()==='offer';i++)lairAction(lairLine('offer')==='offer'?'sign':'next');
+  if(!p.mission?.lairChart||p.port!==ferryName)throw Error('Missing recovery flight on deck');
+  launch();finishApproach();
+  const watch=lairState().plasmaWatch;
+  for(let i=0;i<2000&&(watch.foldAt==null||watch.clock-watch.foldAt<2.3);i++)updateFlight(.05);
+  if(!carrierDropCameraActive()||!ferryCloakPlane(laneRoutePort(ferryName)))throw Error('Carrier did not engage the cloak');
+  paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='carrierMess'){
   Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');
   for(let i=0;i<12&&lairLine('offer')!=='messSignature';i++)lairAction('next');

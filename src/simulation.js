@@ -892,7 +892,7 @@ function respawn(){if(p.mission?.expeditionState?.homeCheckpoint){retryExpeditio
  spawnLocal();enterFlight();if(rescueRace)flight.pos=V.add(laneRoutePort('Battleship Wager').pos,[130,80,210]);
  if((step()?.evac||step()?.sphere)&&p.system===p.mission.system){const s=expeditionState();flight.pos=(s.protected?.point||s.origin||cellColony).slice()}
  if(p.mission?.lairRevision&&expeditionLeg()&&p.system===p.mission.system){
-  const s=lairState();flight.pos=(s.checkpoint||(s.leg==='cellRaid'?V.add(cellLaunch,[0,110,190]):cellExit)).slice();
+  const s=lairState();flight.pos=(s.checkpoint||(s.leg==='cellRaid'?V.add(cellDrop(),[0,110,190]):cellExit)).slice();
  }
  buildStage(true);save();notify('Rescue complete · 250 cr recovery fee')}
 function toggleCruise(){if(warp||transit||mode!=='flight')return;if(p.cruiseDisabled>0){notify('Cruise offline · '+Math.ceil(p.cruiseDisabled)+' seconds');return}flight.auto=null;flight.engineKill=false;if(flight.cruise||flight.charge){flight.cruise=false;flight.charge=0;notify('Cruise disengaged')}else{flight.charge=1.75;notify('Charging cruise engines')}}

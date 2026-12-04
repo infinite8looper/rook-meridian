@@ -69,6 +69,7 @@ function flightBroadcastName(){
  if(wagerRematchCameraActive())return 'Wager race control · rematch';
  if(wagerDepartureCameraActive())return 'Wager forward gallery · formation flight';
  if(wagerGridCameraActive())return 'Wager race control · starting grid';
+ if(carrierDropCameraActive())return 'Night Ferry · recovery flight launch';
  if(rescueCameraActive())return expeditionState().phase==='sacrifice'?'Greyfin · last transmission':'Night Ferry · recovery channel';
  if(kesselCameraActive()&&forgeDepartureBroadcast(expeditionState()))return 'Riveter · press flight departure';
  if(kesselCameraActive())return expeditionLeg()==='kesselYard'?'Amber Rest · fitting slips':'Night Ferry · cloak recovery';
@@ -104,7 +105,7 @@ function leaveFlightBroadcast(){
  }
  else if(kesselCameraActive()&&forgeDepartureBroadcast(expeditionState()))p.mission.expeditionState.forgeSortie.cameraSkipped=true;
  else if(examinerCameraActive())p.mission.expeditionState.examinerFlight.manualCamera=true;
- else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
+ else if(vollHailCameraActive()||wickBreakupCameraActive()||collarCameraActive()||digCameraActive()||sphereCameraActive()||carrierDropCameraActive()||rescueCameraActive()||kesselCameraActive()||archCameraActive()||heronCameraActive()||shearCameraActive())p.mission.expeditionState.manualCamera=true;
  else if(margravineChaseActive())p.mission.expeditionState.margravineRun.manual=true;
  else if(vollCameraActive())p.mission.expeditionState.pass.manual=true;
  else if(returnCameraActive())p.mission.sunwardFlight.manualCamera=true;
@@ -133,6 +134,7 @@ function flightCamera(dt){
  if(wagerRematchCameraActive())return wagerRematchCamera(chase);
  if(wagerDepartureCameraActive())return wagerDepartureCamera(chase);
  if(wagerGridCameraActive())return wagerGridCamera(chase);
+ if(carrierDropCameraActive())return carrierDropCamera(chase);
  if(rescueCameraActive())return rescueCamera(chase);
  if(kesselCameraActive())return kesselCamera(chase);
  if(archCameraActive())return archCamera(chase);

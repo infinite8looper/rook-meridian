@@ -4435,6 +4435,26 @@ test('the closed vent intercepts from both sides and the open shaft admits a shi
  run('const from=lairOffset([900,-30,0]),to=lairOffset([0,-30,0]);flight.pos=to;flight.vel=[-600,0,0];sweepLairHull(from,to)');
  assert.ok(run('flight.pos[0]>lairCenter[0]+450 && flight.vel.every(Number.isFinite)'));
 });
+test('charted recovery flight holds the original carrier and wing fixes, cloaks and hands off at the three bearings',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+ enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+ const tick=dt=>{updateLairFlight(dt);updateRadio(dt)};
+ const carrier=laneRoutePort(ferryName),kade=expeditionShip('kade'),ward=expeditionShip('ward'),pos=kade.pos.slice();
+ flight.pos=V.add(cellDrop(),[0,110,190]);radio=null;tick(4.99);moveLairShip(kade,1);`);
+ assert.equal(run('dist(pos,kade.pos)'),0);assert.equal(run('lairState().plasmaWatch.calls.length'),0);
+ assert.ok(run('dist(carrier.pos,cellDrop())<.01&&carrier.pos[1]-lairCenter[1]===9663&&dist(cellPortal().pos,lairCenter)>12000'));
+ run('tick(.02);tick(13);moveLairShip(kade,.1)');assert.equal(run('dist(pos,kade.pos)'),0);
+ run('tick(1.1);moveLairShip(kade,.5)');assert.ok(run('dist(pos,kade.pos)>1&&carrierDropCameraActive()'));
+ run(`for(let i=0;i<100&&lairState().plasmaWatch.foldAt==null;i++)tick(.5);
+ tick(2);const fraction=ferryCloakPlane(carrier).fraction,remaining=lairState().timeLeft;save();startPilot('classic')`);
+ assert.ok(run('fraction>0&&fraction<1&&Math.abs(ferryCloakPlane(laneRoutePort(ferryName)).fraction-fraction)<1e-6&&remaining===lairState().timeLeft'));
+ run('tick(4);flight.pos=lairOffset([0,8501,0]);tick(.1)');assert.ok(run("p.mission.ferryClear&&!laneRoutePort(ferryName)&&!lairState().plasmaWatch.calls.includes('dropEcho')"));
+ run("flight.pos=lairOffset([0,8499,0]);tick(.1);flight.pos=lairOffset([0,5999,0]);tick(.1)");
+ assert.ok(run("['dropEcho','shadow'].every(k=>lairState().plasmaWatch.calls.includes(k))"));
+ run("flight.cruise=true;flight.pos=lairOffset([0,2701,0]);tick(.1)");assert.equal(run('lairState().plasmaWatch.contactAt'),undefined);
+ run("flight.pos=lairOffset([0,2699,0]);tick(.1);for(let i=0;i<200&&lairState().phase==='approach';i++)tick(.5)");
+ assert.ok(run("!flight.cruise&&lairState().phase==='feeds'&&lairFoes('feed').length===3&&lairState().timeLeft<550"));
+});
 test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);
  run("cellPhase('approach');updateLairFlight(.5);const pos=lairState().carrierPos.slice();save();startPilot('classic')");
@@ -4474,6 +4494,21 @@ test('Night Ferry gun bearings sit on the hull and a fighter fits below its engi
    mountToWorld([x,y,0],berth.exit,berth.basis,1),lane,V.len(corridor));`);
  for(const i of [0,1])assert.ok(Math.abs(run('bearingGap('+i+')')-3)<.001);
  for(const [x,y] of [[0,0],[-4,0],[4,0],[0,2],[0,-2]])assert.ok(run(`clear(${x},${y})`));
+});
+test('a single cloak plane cuts a rotated turret and a reversed hangar in ship coordinates',()=>{
+ const run=game();
+ const distances=run(`const r=Object.create(SpaceRenderer.prototype);Object.assign(r,{cache:new Map(),faces:[],lens:[1,1],cam:{eye:[0,0,-40],basis:V.basis()}});
+ const origin=[1,2,8],axis=V.unit([.36,-.21,1]),cut={origin,axis,scale:43};
+ const mesh={p:[-2,-1,-2,1,1,3,0,3,-1]},results=[];
+ for(const b of [V.basis(Math.PI,0,0),V.basis(1.2,-.4,.26)]){
+  const pos=[1.7,2.1,8.3],scale=4;r.mesh('fixture',mesh,pos,scale,b,0,'#ffffff',null,0,cut);const face=r.faces.at(-1);
+  for(let k=0;k<mesh.p.length;k+=3){
+   const point=mesh.p.slice(k,k+3),world=mountToWorld(point,pos,b,scale);
+   results.push([V.dot(point,face.revealAxis)-face.revealZ,V.dot(V.sub(world,origin),axis)/cut.scale]);
+  }
+ }results`);
+ for(const [local,world] of distances)assert.ok(Math.abs(local-world)<1e-9);
+ assert.ok(distances.some(([d])=>d>0)&&distances.some(([d])=>d<0));
 });
 test('the Choir launch ship uses its shell and mounted guns for physical contact',()=>{
  const run=game();run(startEvacuationLeg(1)+`evacPhase('capital');const e=expeditionShip('flagship');e.yaw=.62;e.pitch=.2;e.roll=-.12;

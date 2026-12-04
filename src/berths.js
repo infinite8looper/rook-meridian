@@ -148,9 +148,9 @@ function renderBerth(port,r,t){
  const b=berthFrame(port);
  if(port.digBerth&&p.digRingLost)return;
  if(dist(r.cam.eye,b.mouth)>6500)return;
- if(isFerryBerth(port)&&['kesselFerry','rescueHome'].includes(expeditionLeg())&&expeditionState().phase==='reveal'&&expeditionState().age<6.7)return;
- if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
- if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9));
+ const cut=ferryCloakPlane(port);if(cut?.fraction===1)return;
+ if(b.mesh&&!port.digBerth)r.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9,'#ffffff',null,0,cut);
+ if(dist(r.cam.eye,b.mouth)<3500)shutterLeaves(port,b,(mesh,pos,basis,scale)=>r.mesh(hasSideReceivingLock(port)?'custody-shutter':port.prisonWard?'prison-door':usesInsetShutter(port)?'lab-shutter':'ferry-shutter',mesh,pos,scale,basis,usesInsetShutter(port)?0:9,'#ffffff',null,0,cut));
  const seq=flight.sequence,npc=world.find(q=>!q.dead&&q.npcPort?.port===port.id&&['approach','launch'].includes(q.npcPort.phase));
  const reserved=seq?.port===port||!!npc,outbound=seq?.port===port?seq.kind==='launch':npc?.npcPort.phase==='launch';
  const activeColor=reserved?(outbound?'#ffbf6a':'#80eed4'):'#95c6d6';
@@ -165,6 +165,7 @@ function renderBerth(port,r,t){
    if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(usesInsetShutter(port))local=V.mul(port.bellStation?[sign*.31,-.168,-.06-i*.126]:[sign*.32,-.12,-.07-i*.12],b.scale);
    const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
+   if(cut&&V.dot(V.sub(light,cut.origin),cut.axis)<0)continue;
    r.glow(light,activeColor,(usesInsetShutter(port)?.46:1)*((reserved?1.35:1)+1.4*Math.max(0,Math.cos(phase*Math.PI*2))**6));
   }
  }

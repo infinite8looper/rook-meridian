@@ -230,7 +230,7 @@ function updateDefenseBattery(e,victim,dt){
   e.batteryReload[i]=batteryRefireTime(e,weapon);
  }
 }
-function drawDefenseBattery(e,r,t){
+function drawDefenseBattery(e,r,t,cut=null){
  for(let i=0;i<2;i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
   if(e.evacHeavy){
@@ -238,9 +238,9 @@ function drawDefenseBattery(e,r,t){
    r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp');
    r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;
   }
-  r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b);
-  r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim);
-  if(gun.age<.095)r.glow?.(gun.muzzle,'#ffdeb2',3);
+  r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
+  r.mesh('cruiser-gun-barrels',Landmarks.cruiserBarrels,breech,size,aim,0,'#ffffff',null,0,cut);
+  if(gun.age<.095&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow?.(gun.muzzle,'#ffdeb2',3);
  }
 }
 function holdResearchBerth(port){
