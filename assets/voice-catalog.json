@@ -6858,6 +6858,256 @@
     }
   },
   {
+    "key": "Ellis Ward\nThere is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.",
+    "line": "There is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.",
+    "speaker": "Ellis Ward",
+    "text": "There is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Orrel\nThat is the outside of something built. I can measure the curve. If the instrument is right, there is room for a star inside it.",
+    "line": "That is the outside of something built. I can measure the curve. If the instrument is right, there is room for a star inside it.",
+    "speaker": "Orrel",
+    "text": "That is the outside of something built. I can measure the curve. If the instrument is right, there is room for a star inside it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nAll right. Somebody put the wall there for a reason. How did they get in and out of it?",
+    "line": "All right. Somebody put the wall there for a reason. How did they get in and out of it?",
+    "speaker": "Nami Kade",
+    "text": "All right. Somebody put the wall there for a reason. How did they get in and out of it?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nThere is a patch by the little sand moon with four distinct returns. Everybody turn toward the patch. Keep a good look underneath you.",
+    "line": "There is a patch by the little sand moon with four distinct returns. Everybody turn toward the patch. Keep a good look underneath you.",
+    "speaker": "Orrel",
+    "text": "There is a patch by the little sand moon with four distinct returns. Everybody turn toward the patch. Keep a good look underneath you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nI have found a throat in the surface. I tried to put a ranging pulse through it. The covering threw every bit of that pulse back at me. Four machines are keeping it up.",
+    "line": "I have found a throat in the surface. I tried to put a ranging pulse through it. The covering threw every bit of that pulse back at me. Four machines are keeping it up.",
+    "speaker": "Nami Kade",
+    "text": "I have found a throat in the surface. I tried to put a ranging pulse through it. The covering threw every bit of that pulse back at me. Four machines are keeping it up.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nRook, take your wing across those four generators. Everybody else, pick up the fighters. Nobody has to hold that whole sky by themselves.",
+    "line": "Rook, take your wing across those four generators. Everybody else, pick up the fighters. Nobody has to hold that whole sky by themselves.",
+    "speaker": "Orrel",
+    "text": "Rook, take your wing across those four generators. Everybody else, pick up the fighters. Nobody has to hold that whole sky by themselves.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nOne line gone. I can see a seam in the field from here.",
+    "line": "One line gone. I can see a seam in the field from here.",
+    "speaker": "Nami Kade",
+    "text": "One line gone. I can see a seam in the field from here.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ellis Ward\nTwo down. I have one of their fast ships trying to get underneath you, Rook. Keep going.",
+    "line": "Two down. I have one of their fast ships trying to get underneath you, Rook. Keep going.",
+    "speaker": "Ellis Ward",
+    "text": "Two down. I have one of their fast ships trying to get underneath you, Rook. Keep going.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "von Kessel\nThe third generator has gone dark. The last one is putting a great deal of light through a very small cable.",
+    "line": "The third generator has gone dark. The last one is putting a great deal of light through a very small cable.",
+    "speaker": "von Kessel",
+    "text": "The third generator has gone dark. The last one is putting a great deal of light through a very small cable.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Nami Kade\nThat was the last feed! The light is draining toward the middle. Give it a moment.",
+    "line": "That was the last feed! The light is draining toward the middle. Give it a moment.",
+    "speaker": "Nami Kade",
+    "text": "That was the last feed! The light is draining toward the middle. Give it a moment.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nRook, go in first. Take your people straight through the opening. The rest of us are right behind you.",
+    "line": "Rook, go in first. Take your people straight through the opening. The rest of us are right behind you.",
+    "speaker": "Orrel",
+    "text": "Rook, go in first. Take your people straight through the opening. The rest of us are right behind you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Nami Kade\nI have you in sight, Elias. Take her down.",
+    "line": "I have you in sight, Elias. Take her down.",
+    "speaker": "Nami Kade",
+    "text": "I have you in sight, Elias. Take her down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nI have lost an Amber ship. I marked its last fix on the flight board.",
+    "line": "I have lost an Amber ship. I marked its last fix on the flight board.",
+    "speaker": "Nami Kade",
+    "text": "I have lost an Amber ship. I marked its last fix on the flight board.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nOne of the Kiln marks just went out. Ward, hold that place for the recorder.",
+    "line": "One of the Kiln marks just went out. Ward, hold that place for the recorder.",
+    "speaker": "Nami Kade",
+    "text": "One of the Kiln marks just went out. Ward, hold that place for the recorder.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Nami Kade\nLantern is one ship short. I am getting wreckage back from that corner of the wall.",
+    "line": "Lantern is one ship short. I am getting wreckage back from that corner of the wall.",
+    "speaker": "Nami Kade",
+    "text": "Lantern is one ship short. I am getting wreckage back from that corner of the wall.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Nami Kade\nAlpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.",
     "line": "Alpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.",
     "speaker": "Nami Kade",

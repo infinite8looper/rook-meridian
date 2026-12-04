@@ -361,7 +361,11 @@ function moveEvacuationShip(e,dt){
 }
 function evacuationCasualty(e){
  const s=expeditionState(),role=e.expeditionRole;
- if(s.gateSortie){s.lost.push(role);delete s.ships[role];save();return true}
+ if(s.outerFlight){
+  const call=[null,'outerLostKiln','outerLostLantern','outerLostAmber'][e.outerPair];
+  if(call)queueFlightOrders(s.outerFlight,call);
+ }
+ if(s.gateSortie||s.outerFlight){s.lost.push(role);delete s.ships[role];save();return true}
  if(s.liftRun){
   if(e.evacTransport&&s.liftCheckpoint){retryExpeditionFlight('liftCheckpoint');notify('The survey lighter was lost · flight recorder restored');return true}
   s.lost.push(role);delete s.ships[role];save();return true;

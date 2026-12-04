@@ -270,7 +270,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Visible fitted guns and missile rack, articulated gun bases/yokes and barrel recoil, missile projectile meshes, and cockpit/external HUD instruments.
 - System-specific chamber scores with distinct flight, combat, bar, market, concourse, hangar, dispatch and cinematic arrangements. Recorded strings, winds, brass, keys and percussion play the local motifs.
 - Stereo engine layers respond to thrust, boost, cruise and engine kill. Passing ships change pitch and position. Guns, short-range missiles, torpedoes, disruptors and three weights of hull breakup have distinct sounds.
-- 1,793 prerecorded Qwen3 dialogue clips across 55 character and radio identities, with optional device speech for other lines.
+- 2,394 prerecorded dialogue clips across 75 character and radio identities, with optional device speech for other lines.
 
 Repair supplies have hull-specific storage limits. Buy or sell them in the service bay, and tractor combat drops to replenish stores; excess units remain in the canister.
 
@@ -970,7 +970,17 @@ Meet Orrel off the carrier’s stern and join his formation for the 24 km crossi
 
 ### Inside the sphere
 
-Destroy the four generators around the well. Once the shield falls, line up on the approach marker and fly through the opening. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
+Beyond the gate, Kade and Orrel follow a bearing past the ochre moon. Join formation or steer by hand. Four enemy wings break over the surface as the first friendly ship closes on the moon waypoint. Kade locates the airlock and Orrel gives Rook the four entrance generators. Sixteen turrets protect the approach. Your wingmates carry their hull damage and remaining ammunition through the gate.
+
+| The moon over the outer wall | One of four entrance generators |
+| --- | --- |
+| ![The ochre moon through Rook’s forward canopy](https://infinite8looper.github.io/rook-meridian/previews/sphere-ochre-moon.webp?capture=3d93634a077862b2) | ![A yellow power band between armor plates on a live generator](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-generator.webp?capture=3d93634a077862b2) |
+
+| The energized outer airlock | A turret built into the wall |
+| --- | --- |
+| ![The shield over the physical opening in the sphere](https://infinite8looper.github.io/rook-meridian/previews/sphere-outer-airlock.webp?capture=3d93634a077862b2) | ![A surface gun on its armored emplacement](https://infinite8looper.github.io/rook-meridian/previews/sphere-wall-emplacement.webp?capture=3d93634a077862b2) |
+
+After the last generator breaks, the shield takes five seconds to drain. Select the airlock and use **Dock** to climb clear of the surface, align and descend into the well. You can also fly the opening by hand. Ward picks up the city on the inner surface. Its gun platforms cover four power crystals. You choose which two to take down before carrying the Folio into the central lock.
 
 | Approaching the city | Back at the Hearth arrivals bar |
 | --- | --- |

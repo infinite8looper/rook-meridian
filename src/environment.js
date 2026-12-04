@@ -165,8 +165,9 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
  if(z.pockets){
   const far=passageVisibility(z,pos);
   // Five per cent of a hull's contrast remains at the published fog limit.
-  result.density=Math.max(result.density,depth*Math.log(20)/(.65*far));
+  result.density=Math.max(result.density,depth*Math.log(20)/(.65*(far-(z.fogNear||0))));
   result.sensorRange=Math.min(result.sensorRange,far/depth);result.color=z.color;
+  if(z.fogNear){result.voidRadius=z.fogNear;result.voidOffset=[0,0,0];result.skyFogPath=(far-z.fogNear)*.65}
   if(z.cloudScatter)result.cloudScatter=true;
   else if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility&&z.kind!=='ice')result.cressetDust=depth*z.visibility/far;else result.crystals=depth*(z.visibility||1750)/far;
   continue;

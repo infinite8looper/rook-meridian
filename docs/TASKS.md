@@ -8,7 +8,8 @@
 - [x] Restore the four orbital screens, two allied pairs, both launch vessels, source-timed recall and a physical return through the landing ring. Verify interrupted flights in WebGL and Canvas.
 - [x] Fit the core, escort the armored transport to Night Ferry, meet the relief pair in the bank and use the physical stern bay. Restore formation and the moving shutter in flight.
 - [x] Fly the four paired wings from the carrier to the alien gate, restore all three approach and combat saves, and cross after the battleship falls. Match the nine working turrets on the survey transport to the ship register.
-- [ ] Rebuild the outer sphere shell, four generator formations, delayed shield collapse, airlock crossing and mission-recorder recovery. Then compare the inner city, final scene and settlement against the playthrough.
+- [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
+- [ ] Match the separate inner system, fifteen platforms, five crystal sites, two required kills, final scene and settlement to the complete playthrough.
 - [ ] Verify the campaign recovery release and fresh captures on GitHub Pages.
 
 ## The Vigil and the presidential rescue

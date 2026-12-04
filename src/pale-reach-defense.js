@@ -187,6 +187,7 @@ function moveDefenseShip(e,dt){
 }
 function defenseMount(e,i){
  const b=V.basis(e.yaw,e.pitch||0,e.roll||0);
+ if(e.outerBattery!=null)return {b,anchor:V.add(e.pos,[0,e.outerBattery<8?167:92,0])};
  if(e.lanternMine)return {b,anchor:mountToWorld([i?-51:51,11,-122],e.pos,b,1)};
  if(e.collectorBattery)return {b,anchor:mountToWorld([i?-.18:.18,.50,i?-.12:.10],e.pos,b,e.r*.82)};
  if(e.plasmaBattery)return {b,anchor:mountToWorld([i?-.43:.43,.42,i?-.32:.32],e.pos,b,e.scale)};
@@ -199,10 +200,10 @@ function defenseMount(e,i){
  return {b,anchor};
 }
 function defenseBatteryPose(e,i){
- const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.scale*.27,aim=equipmentAimBasis(axis,b);
+ const {anchor,b}=defenseMount(e,i),axis=e.batteries?.[i]||b[2],size=e.outerBattery!=null?12:e.scale*.27,aim=equipmentAimBasis(axis,b);
  const age=simTime-(e.batteryFlash?.[i]??-10),recoil=Math.max(0,1-age/.36);
  const breech=V.add(anchor,V.mul(axis,-size*.23*recoil));
- const bore=e.evacHeavy||e.plasmaBattery?[0,0,1.65]:[(e.batteryTube?.[i]??i) ? .24 : -.24,.19,1.66];
+ const bore=e.evacHeavy||e.plasmaBattery||e.outerBattery!=null?[0,0,1.65]:[(e.batteryTube?.[i]??i) ? .24 : -.24,.19,1.66];
  return {anchor,b,axis,size,aim,age,breech,muzzle:mountToWorld(bore,breech,aim,size)};
 }
 function trackBatteryAxis(from,to,basis,dt){
@@ -220,7 +221,7 @@ function updateDefenseBattery(e,victim,dt){
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
  const weapon=U.guns[e.gunIndex],damage=e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
- for(let i=0;i<2;i++){
+ for(let i=0;i<(e.outerBattery!=null?1:2);i++){
   if(choirBatteryDark(e,i))continue;
   const {b,anchor}=defenseMount(e,i),lead=intercept(victim,weapon.projectileSpeed,anchor)||victim.pos;
   const desired=V.unit(V.sub(lead,anchor));
@@ -233,9 +234,9 @@ function updateDefenseBattery(e,victim,dt){
  }
 }
 function drawDefenseBattery(e,r,t,cut=null){
- for(let i=0;i<2;i++){
+ for(let i=0;i<(e.outerBattery!=null?1:2);i++){
   const gun=defenseBatteryPose(e,i),{anchor,breech,size,aim,b}=gun;
-  if(e.evacHeavy||e.plasmaBattery){
+  if(e.evacHeavy||e.plasmaBattery||e.outerBattery!=null){
    r.mesh('choir-socket',Landmarks.choirGunSocket,anchor,size,b,7,'#ffffff','art/material-choir.webp',0,cut);
    r.mesh('choir-emitter',Landmarks.choirGunEmitter,gun.breech,size,aim,7,'#ffffff','art/material-choir.webp',0,cut);
    if(!choirBatteryDark(e,i)&&(!cut||V.dot(V.sub(gun.muzzle,cut.origin),cut.axis)>=0))r.glow(gun.muzzle,'#87dae1',size*(gun.age<.12?.46:.10));continue;

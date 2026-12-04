@@ -399,7 +399,8 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.outlaw?.collector)delete p.mission.outlaw.collector.waiting;
  if(outboundAshby()?.outbound)delete p.mission.outbound.filmPilot;
  if(!e||e.dead){notify('Select a contact first.');return}
- if(transit||flight.sequence)return;if(kind==='dock'&&!checkDocking(e))return;
+ if(kind==='goto'&&outerSphereActive()&&!(state.outerFlight?.dockRequested&&outerLockTarget(e))){notify('Outer wall interference · fly manually or join formation');return}
+ if(transit||flight.sequence)return;if(kind==='dock'&&requestOuterLock(e))return;if(kind==='dock'&&!checkDocking(e))return;
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
@@ -412,6 +413,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name)
 }
 function manualFlight(){
+ const outer=p.mission?.expeditionState?.outerFlight;if(outer){delete outer.dockRequested;if(outer.lock){delete outer.lock;save()}}
  if(p.mission?.expeditionState?.forgeConvoy){
   if(transit?.lane){notify('Freight line coupled · manual flight at the last relay');return}
   delete p.mission.expeditionState.forgeConvoy.waiting;

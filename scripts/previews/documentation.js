@@ -65,6 +65,33 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='sphereBarrier'){
+   p.mission.sphereRevision=1;
+   p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=p.bots=ship().repairCapacity;
+   p.mission.sphereWing=Object.fromEntries(sortiePairs.flatMap((_,i)=>[0,1].map(j=>['sortie'+i+'-'+j,{}])));
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   maneuver('formation',expeditionShip('kade'));
+   const r=expeditionState().outerFlight;
+   for(let i=0;i<2600;i++){
+    updateFlight(.05);
+    if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
+    if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+    if(mode!=='flight')throw Error('Surface camera lost at '+r.clock+' s, '+flight.pos+' · '+mode);
+    if(scene.subject==='Ochre moon'&&r.clock>=2){
+     const moon=world.find(e=>e.name===scene.subject);
+     look(moon,[-1260,430,1120],[0,-190,0]);break;
+    }
+    if(r.centre){
+     if(scene.subject==='Entrance generator 1')look(expeditionShip('feed0'),[380,225,-300],[0,-90,0]);
+     else if(scene.subject==='Outer airlock')look(world.find(e=>e.spherePart==='outerAirlock'),[710,580,-500],[0,-210,0]);
+     else if(scene.subject==='Outer wall turret 1')look(expeditionShip('outerBattery0'),[105,207,-70],[0,127,0]);
+     else throw Error('Unknown outer sphere subject '+scene.subject);
+     break;
+    }
+    if(i===2599)throw Error('Orrel never identified the entrance');
+   }
+   flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
   if(scene.leg==='choirIngress'){
    p.mission.sortieChart=1;p.juniperSurvey=p.juniperFerryChart=1;p.port=ferryName;stationFerry(p.system);
    p.ship=U.ships.findIndex(h=>h.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();

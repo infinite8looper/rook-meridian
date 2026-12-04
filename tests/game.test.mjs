@@ -209,7 +209,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(!ashbyAtHearth())completedSteps++;
    continue;
   }if(wardOnPad()&&!p.wardReply)answerWard('crew');launch(lastPortTab==='borderBrief');continue}
-  if(!obj()&&(expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
+  if(!obj()&&(expeditionLeg()==='sphereBarrier'&&expeditionState().outerFlight||expeditionLeg()==='rescueDeparture'&&expeditionState().vigilDeparture||
    ['yards','field','ice'].includes(expeditionLeg())&&(expeditionState().departure||expeditionState().glassContact||expeditionState().escapeCollar))){
    for(let t=0;t<900&&!obj();t++)updateFlight(.1);
   }
@@ -331,7 +331,8 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    }
   else if(stage.sphere){
    for(let i=0;i<800&&step()===stage;i++){
-    const goal=sphereObjective(),from=flight.pos.slice();flight.pos=goal.spherePart==='sphereGenerator'?V.add(goal.pos,[0,0,-210]):goal.pos.slice();
+    const s=expeditionState();if(s.outerFlight)for(const e of expeditionShips())moveOuterActor(e,s,1);
+    const goal=sphereObjective(),from=flight.pos.slice();if(!goal){updateSphereFlight(1);updateRadio(1);continue}flight.pos=goal.spherePart==='outerSphereGenerator'?V.add(goal.pos,[0,240,0]):goal.spherePart==='sphereGenerator'?V.add(goal.pos,[0,0,-210]):goal.pos.slice();
     if(expeditionState().phase==='cross')sweepSphereFlight(from);
     if(goal.spherePart&&goal.expeditionFoe)hurt(goal,1e5);
     updateSphereFlight(1);updateRadio(1);
@@ -4735,6 +4736,32 @@ test('prototype finale saves preserve the escorted distance, hull damage and rem
 });
 
 const spherePilot=idx=>`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,cellCustody:'Rook',mission:{source:'story',index:12,step:${idx},n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1}});spawnLocal();enterFlight();`;
+test('the gate escort reaches the ochre moon before four squadrons break over the closed airlock',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:12,system:'Omicron Major',port:null,folioMounted:true,mission:{source:'story',index:12,step:6,n:0,system:'Omicron Major',evacRevision:1,sphereRevision:1,sphereWing:{orrel:{health:912},kade:{health:812},ward:{health:720},otto:{health:740},'sortie2-1':{health:210,missileStock:1}}}});
+ const saved=new Map();localStorage.setItem=(k,v)=>saved.set(k,v);localStorage.getItem=k=>saved.get(k)||null;spawnLocal();enterFlight();updateSphereFlight(.1);
+ const outerShot=(x,z)=>projectileImpact({who:'player'},[x,600,z],[x,-600,z])?.entity.spherePart;`);
+ assert.equal(run('outerSphereActive()&&!sphereObjective()&&!world.some(e=>e.spherePart==="sphereCity")'),true);
+ assert.equal(run("expeditionShip('sortie2-1').health===210&&!expeditionShip('sortie2-0')&&expeditionShip('sortie2-1').missileStock===1"),true);
+ assert.equal(run('outerShot(0,0)'),'outerDome');assert.equal(run('outerShot(760,550)'),'sphereShell');
+ run('flight.pos=[0,-600,0];sweepSphereFlight([0,600,0])');assert.ok(run('flight.pos[1]>55'));
+ run("flight.pos=[0,19000,0];updateSphereFlight(.1)");assert.ok(run('dist(flight.pos,outerGateFix)<300&&!!expeditionState().outerCheckpoint'));
+ run("expeditionShip('ward').pos=V.add(outerMoonFix,[0,0,2001]);updateSphereFlight(.1)");
+ assert.equal(run('expeditionHostiles().filter(e=>e.outerGuard!=null).length'),0);
+ run("expeditionShip('ward').pos=V.add(outerMoonFix,[0,0,1999]);updateSphereFlight(.1)");
+ assert.equal(run('expeditionHostiles().filter(e=>e.outerGuard!=null).length'),12);
+ run("expeditionShip('kade').pos=[0,3499,0];updateSphereFlight(.1);expeditionState().outerFlight.heard.push('outerAssign');updateSphereFlight(.1);save();startPilot('classic')");
+ assert.equal(run("expeditionState().phase==='feeds'&&sphereObjective().feedIndex!=null&&!pilotControlState('goto',sphereObjective(),'manual').available"),true);
+ run("const ward=expeditionShip('ward');ward.health=110;hurt(expeditionShip('feed2'),1e5);updateSphereFlight(.1);hurt(expeditionShip('feed0'),1e5);updateSphereFlight(.1)");
+ assert.equal(run('ward.health>=ward.maxHealth*.75'),true);
+ run("hurt(expeditionShip('feed1'),1e5);hurt(expeditionShip('feed3'),1e5);updateSphereFlight(.1);updateSphereFlight(4.9)");
+ assert.equal(run('outerShot(0,0)'),'outerDome');run('updateSphereFlight(.11)');assert.equal(run('outerShot(0,0)'),undefined);
+ run("flight.pos=[42,310,34];flight.pitch=.4;const lock=world.find(e=>e.spherePart==='outerAirlock');focusId=lock.id;pilotCommand('dock');updateFlight(3.4);save();const pos=flight.pos.slice();startPilot('classic');");
+ assert.ok(run("expeditionState().outerFlight.lock.age>=3.4&&dist(pos,flight.pos)<.01&&flight.pitch< -1.45"));
+ run("for(let i=0;i<100&&expeditionLeg()==='sphereBarrier';i++)updateFlight(.05)");
+ assert.ok(run("expeditionLeg()==='sphereCity'&&p.mission.sphereWing['sortie2-1']&&!p.mission.sphereWing['sortie2-0']"));
+});
+
 test('the entrance shield blocks the pilot and shots until all four live generators go down',()=>{
  const run=game(true);run(`const saved=new Map();localStorage.getItem=k=>saved.get(k)||null;localStorage.setItem=(k,v)=>saved.set(k,v);`+spherePilot(6)+`
  const shot=(x,z)=>projectileImpact({who:'player'},[x,0,-700],[x,0,z])?.entity.spherePart;

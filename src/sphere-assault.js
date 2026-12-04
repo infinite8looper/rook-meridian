@@ -1,5 +1,20 @@
 'use strict';
 const sphereTalk={
+ outerSight:['Ellis Ward','There is a curved line across the whole scope. I thought I had cracked the glass again. It moves when I turn my head.'],
+ outerWall:['Orrel','That is the outside of something built. I can measure the curve. If the instrument is right, there is room for a star inside it.'],
+ outerWay:['Nami Kade','All right. Somebody put the wall there for a reason. How did they get in and out of it?'],
+ outerCourse:['Orrel','There is a patch by the little sand moon with four distinct returns. Everybody turn toward the patch. Keep a good look underneath you.'],
+ outerLock:['Nami Kade','I have found a throat in the surface. I tried to put a ranging pulse through it. The covering threw every bit of that pulse back at me. Four machines are keeping it up.'],
+ outerAssign:['Orrel','Rook, take your wing across those four generators. Everybody else, pick up the fighters. Nobody has to hold that whole sky by themselves.'],
+ outerOne:['Nami Kade','One line gone. I can see a seam in the field from here.'],
+ outerTwo:['Ellis Ward','Two down. I have one of their fast ships trying to get underneath you, Rook. Keep going.'],
+ outerThree:['von Kessel','The third generator has gone dark. The last one is putting a great deal of light through a very small cable.'],
+ outerDrop:['Nami Kade','That was the last feed! The light is draining toward the middle. Give it a moment.'],
+ outerDoor:['Orrel','Rook, go in first. Take your people straight through the opening. The rest of us are right behind you.'],
+ outerReply:['Nami Kade','I have you in sight, Elias. Take her down.'],
+ outerLostAmber:['Nami Kade','I have lost an Amber ship. I marked its last fix on the flight board.'],
+ outerLostKiln:['Nami Kade','One of the Kiln marks just went out. Ward, hold that place for the recorder.'],
+ outerLostLantern:['Nami Kade','Lantern is one ship short. I am getting wreckage back from that corner of the wall.'],
  emerge:['Nami Kade','Alpha, sound off. I have the gate behind us and a solid return clear across the scope ahead.'],
  plates:['Ellis Ward','Those marks on it are casting shadows. That is a surface, Elias. There must be a billion square miles of it.'],
  faint:['Mara Senet','We can hear you through the gate. There are four strong signals near your bearing. Follow them down.'],
@@ -57,6 +72,7 @@ const sphereFeedSites=Array.from({length:4},(_,i)=>[Math.cos(i*Math.PI/2)*2460,M
 const cityFeedSites=Array.from({length:4},(_,i)=>V.add(sphereCityOrigin,[Math.cos(i*Math.PI/2+.48)*2420,380+85*(i%2),Math.sin(i*Math.PI/2+.48)*2420]));
 function sphereSector(){
  if(!step()?.sphere||p.system!=='Omicron Major')return;
+ if(outerSphereActive()){placeOuterSphere();return}
  world=world.filter(e=>e.destination==='Omicron Minor');hazardZones=[];
  for(const e of world)e.pos=V.add(sphereExit,[0,0,-300]);
  add('lairHull','Sphere entrance',[0,0,0],{spherePart:'sphereShell',pitch:Math.PI/2,r:96000});
@@ -66,12 +82,25 @@ function sphereSector(){
 }
 function sphereSeals(){
  const barrier=expeditionLeg()==='sphereBarrier',s=expeditionState();
+ if(s.outerFlight){outerSphereSeals(s);return}
  const outer=barrier&&s.phase!=='cross',city=barrier||!['commit','stream','watch'].includes(s.phase);
  for(const [part,on,pos,r,pitch] of [['sphereSeal',outer,[0,0,120],275,Math.PI/2],['cityField',city,sphereCityOrigin,920,0]]){
   const field=world.find(e=>e.spherePart===part);
   if(on&&!field)add('lairHull',part==='sphereSeal'?'Entrance shield':'City field',pos.slice(),{spherePart:part,r,pitch});
   if(!on&&field)world=world.filter(e=>e!==field);
  }
+}
+function visitSphereHardware(e,contact){
+ const b=V.basis(e.yaw,e.pitch,e.roll);
+ let hit=contact(sphereGeometry(e),e.pos,b,e.scale);
+ if(e.outerBattery!=null){
+  const pose=defenseBatteryPose(e,0);
+  for(const [mesh,point,axes] of [[Landmarks.choirGunSocket(),pose.anchor,b],[Landmarks.choirGunEmitter(),pose.breech,pose.aim]]){
+   const gun=contact(mesh,point,axes,pose.size);
+   if(gun&&(!hit||gun.distance<hit.distance))hit=gun;
+  }
+ }
+ return hit;
 }
 function sphereContact(e,from,axis,limit=Infinity){
  if(e.spherePart==='cityField'){
@@ -85,14 +114,30 @@ function sphereContact(e,from,axis,limit=Infinity){
   return null;
  }
  if(raySphere(from,axis,e.pos,e.r)===null)return null;
- return orientedMeshContact(Landmarks[e.spherePart](),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
+ return visitSphereHardware(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
 }
 function sweepSphereFlight(from){
  const travel=dist(from,flight.pos);
- for(const e of world)if(e.spherePart&&!e.dead&&dist(from,e.pos)<=e.r+travel+8)
+ if(outerSphereActive()&&travel>1e-6){
+  const sweep=fittedPilotSweep(from,flight.pos);
+  let closest=null;
+  for(const e of world){
+   if(!e.spherePart||e.dead||dist(from,e.pos)>e.r+travel+sweep.radius)continue;
+   const hit=visitSphereHardware(e,sweep.mesh);
+   if(hit&&(!closest||hit.distance<closest.distance))closest=hit;
+  }
+  if(closest)resolveHullImpact(from,V.unit(V.sub(flight.pos,from)),closest);
+ }else for(const e of world)if(e.spherePart&&!e.dead&&dist(from,e.pos)<=e.r+travel+8)
   sweepShipAgainst(from,flight.pos,(pt,axis,limit)=>sphereContact(e,pt,axis,limit));
  if(expeditionLeg()!=='sphereBarrier'||expeditionState().phase!=='cross')return;
  const to=flight.pos;
+ if(outerSphereActive()){
+  if(from[1]>-410&&to[1]<=-410){
+   const point=V.mix(from,to,(-410-from[1])/(to[1]-from[1]));
+   if(Math.hypot(point[0],point[2])<=245){expeditionState().crossed=true;save()}
+  }
+  return;
+ }
  if(from[2]<sphereThreshold&&to[2]>=sphereThreshold){
   const point=V.mix(from,to,(sphereThreshold-from[2])/(to[2]-from[2]));
   if(Math.hypot(point[0],point[1])<270){expeditionState().crossed=true;save()}
@@ -100,6 +145,7 @@ function sweepSphereFlight(from){
 }
 function buildSphereFlight(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',origin=s.origin??=flight.pos.slice();
+ if(s.outerFlight)return buildOuterSphere(s);
  sphereSeals();
  rescueActor('kade','Nami Kade',6,V.add(origin,[90,33,85]),990);
  rescueActor('ward','Ellis Ward',5,V.add(origin,[-88,30,90]),1000);
@@ -120,6 +166,7 @@ function buildSphereFlight(){
 }
 function sphereObjective(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier';
+ if(s.outerFlight)return outerObjective(s);
  if(s.phase==='start')return barrier?expeditionMark('Sphere approach',[0,190,-3600]):expeditionMark('City bearing',V.add(sphereCityOrigin,[0,490,-3800]));
  if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.expeditionRole.startsWith('feed')))||expeditionShip('ward');
  if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
@@ -127,12 +174,17 @@ function sphereObjective(){
 }
 function sphereOrders(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',lost=s.lost.filter(k=>k.startsWith('feed')).length;
+ if(s.outerFlight){
+  const task=s.phase==='cross'?'Enter the outer airlock.':s.outerFlight.feedsMarked?'Destroy the four entrance generators.':s.outerFlight.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.';
+  return [task,s.phase==='feeds'?lost+' / 4 generators disabled':outerObjective(s)?.name];
+ }
  return [({start:barrier?'Follow the four signals down to the sphere.':'Fly with Alpha to the city on the inner surface.',
   feeds:barrier?'Destroy the entrance generators.':'Break any two city power crystals.',
   cross:'Fly through the open well.',commit:'Carry the Folio to the illuminated coupling.',stream:'Stay with the core while the network comes online.',watch:'Regroup with your flight.'})[s.phase],
   s.phase==='feeds'?lost+' / '+(barrier?4:2)+' generators disabled':sphereObjective()?.name];
 }
 function moveSphereShip(e,dt){
+ const state=expeditionState();if(state.outerFlight)return moveOuterActor(e,state,dt);
  if(e.spherePart)return true;
  if(e.yardBattery){if(['stream','watch'].includes(expeditionState().phase))return true;const victim=rescueVictim(e)||flight;if(dist(e.pos,victim.pos)<1200)updateDefenseBattery(e,victim,dt);return true}
  const s=expeditionState();
@@ -147,7 +199,7 @@ function moveSphereShip(e,dt){
  followWingSlot(e,dt,e.expeditionRole==='kade'?[90,34,35]:e.expeditionRole==='ward'?[-94,32,55]:[-190,60,-140]);return true;
 }
 function updateSphereFlight(dt){
- const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;speakExpedition();
+ const s=expeditionState(),barrier=s.leg==='sphereBarrier';s.age+=dt;if(s.outerFlight){updateOuterSphere(s,dt);return}if(s.receivingMist>0)s.receivingMist=Math.max(0,s.receivingMist-dt);speakExpedition();
  if(s.phase==='start'){
   queueExpedition(...(barrier?['emerge','plates','faint']:['inside','sun','fix','splitCity']));
   if(dist(flight.pos,sphereObjective().pos)<1250)evacPhase('feeds',...(barrier?['latch','assign']:['avenue','dome','towers']));
@@ -168,16 +220,25 @@ function updateSphereFlight(dt){
   finishExpeditionLeg();
  }
 }
+function sphereGeometry(e){if(e.outerBattery!=null)return Landmarks.outerBattery(e.outerBattery<8);return e.spherePart==='outerSphereGenerator'?Landmarks.outerSphereGenerator(e.feedIndex):Landmarks[e.spherePart]()}
 function drawSpherePart(e,r,t){
- const part=e.spherePart,b=V.basis(e.yaw,e.pitch,e.roll),field=part==='cityField'||part==='sphereSeal';
- r.mesh(part,Landmarks[part],e.pos,e.scale,b,field?0:8,'#ffffff',field?null:'art/material-dyson.webp');
- if(part==='sphereShell'&&expeditionLeg()==='sphereBarrier'){
+ const part=e.spherePart,b=V.basis(e.yaw,e.pitch,e.roll),field=part==='cityField'||part==='sphereSeal'||part==='outerDome';
+ r.mesh(part+(e.outerBattery!=null?String(e.outerBattery<8):e.feedIndex??''),()=>sphereGeometry(e),e.pos,e.scale,b,field?0:8,'#ffffff',field?null:'art/material-dyson.webp');
+ if(part==='sphereShell'&&!outerSphereActive()&&expeditionLeg()==='sphereBarrier'){
   const s=expeditionState();
   for(let i=0;i<sphereFeedSites.length;i++)if(!s.lost.includes('feed'+i)){
    const delta=V.unit([sphereFeedSites[i][0],sphereFeedSites[i][1],0]);
    const point=d=>V.add(V.mul(delta,d),[0,0,-22]);
    r.beam(point(460),point(2390),'#a4cfb7',4);
    r.glow(point(460+(t*180+i*330)%1930),'#d2f1d5',10);
+  }
+ }
+ if(e.outerBattery!=null)drawDefenseBattery(e,r,t);
+ if(part==='outerDome'){
+  const latitude=.10+1.35*((t*.28)%1),radius=290*Math.cos(latitude),height=e.pos[1]+143*Math.sin(latitude);
+  for(let i=0;i<48;i++){
+   const edge=k=>[radius*Math.cos(k*Math.PI/24),height,radius*Math.sin(k*Math.PI/24)];
+   r.beam(edge(i),edge(i+1),'#9abad1',1.3);
   }
  }
  if(part==='sphereSeal'){
@@ -187,7 +248,7 @@ function drawSpherePart(e,r,t){
    r.beam([radial*Math.cos(a),radial*Math.sin(a),116],[radial*Math.cos(next),radial*Math.sin(next),116],'#a5d8e9',2);
   }
  }
- if(part==='sphereShell'&&expeditionLeg()==='sphereBarrier'&&expeditionState().phase==='cross'&&expeditionState().age<2){
+ if(part==='sphereShell'&&!outerSphereActive()&&expeditionLeg()==='sphereBarrier'&&expeditionState().phase==='cross'&&expeditionState().age<2){
   const q=expeditionState().age/2,radial=255+110*q;
   for(let i=0;i<36;i++){
    const a=i*Math.PI/18,next=a+Math.PI/18;
@@ -225,6 +286,11 @@ function migrateSphere(){
 }
 
 function sphereApproach(auto,from){
+ if(outerLockTarget(auto)&&auto.pos[1]>0&&Math.hypot(from[0],from[2])>240&&from[1]<250){
+  const bearing=V.unit([-from[0],0,-from[2]]);
+  return V.add(from,[18*bearing[0],370-from[1],18*bearing[2]]);
+ }
+ if(auto.spherePart==='outerSphereGenerator'&&Math.hypot(auto.pos[0]-from[0],auto.pos[2]-from[2])>320)return V.add(auto.pos,[0,300,0]);
  if(auto.spherePart==='sphereGenerator'){
   const separation=Math.hypot(auto.pos[0]-from[0],auto.pos[1]-from[1]);
   if(separation>290)return [auto.pos[0],auto.pos[1],-420];

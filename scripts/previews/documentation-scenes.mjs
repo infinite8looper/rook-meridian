@@ -78,5 +78,7 @@ export const documentationScenes={
  'juniper-home-gate':expedition(12,'choirIngress','Choir home gate'), 'juniper-gate-broadside':expedition(12,'choirIngress','Choir gate battleship'),
  'juniper-relief-join':expedition(12,'juniperLift','Slate Lead'), 'juniper-ferry-approach':expedition(12,'juniperLift','Night Ferry stern bay'),
  'juniper-siege':expedition(12,'juniperLift','Choir siege ship'), 'juniper-lighter':expedition(12,'juniperLift','Survey lighter · Quill and Senet'),
+ 'sphere-ochre-moon':expedition(12,'sphereBarrier','Ochre moon'), 'sphere-outer-generator':expedition(12,'sphereBarrier','Entrance generator 1'),
+ 'sphere-outer-airlock':expedition(12,'sphereBarrier','Outer airlock'), 'sphere-wall-emplacement':expedition(12,'sphereBarrier','Outer wall turret 1'),
  'sphere-city-gun':expedition(12,'sphereCity','Choir gun platform 1'), 'sphere-crystal':expedition(12,'sphereCity','City power crystal 1')
 };
