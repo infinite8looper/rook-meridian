@@ -125,7 +125,7 @@ function visitBadlandsQuay(port,r,basis,t=worldClock){
  r.mesh('badlands-crane',Landmarks.badlandsHoist,mountToWorld([52,64,-185],port.pos,basis,1),1,slew,17);
 }
 
-const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48,needle:5.44,quiet:7.44,scramble:6.08,unmask:4.32,blind:8.96,crossingBook:7.28,crossingNames:1.92,crossingBlank:5.92};
+const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48,needle:5.44,quiet:7.44,scramble:6.08,unmask:4.32,blind:8.96,crossingBook:7.28,crossingNames:1.92,crossingBlank:5.92,oldPaint:5.92,permit:4.64,gauge:4.88,lampTest:7.60};
 function badlandsFoldOrders(s){
  if(s.phase==='start')return ['Join Strider’s flight outside the repair berth.','Four watch fighters are leaving with the captain.'];
  if(s.phase==='open')return ['Enter the inner Badlands fold.','The far end is five kilometres below this one.'];

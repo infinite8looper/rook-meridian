@@ -586,7 +586,7 @@ function protectExpeditionHull(){
  for(const role of ['senet','kade','defector0','defector1','quill','tobin','shear0','onda','heron','serpent0','serpent1','serpent2','hasumi','marta','otto','anja','ward','strider','tender']){const e=expeditionShip(role);if(e)m.expeditionHull[role]=Math.max(1,e.health)}
 }
 function finishExpeditionLeg(){
- if(p.mission?.expeditionState?.vigilFold)p.mission.foldCrossed=true;
+ if(p.mission?.expeditionState?.vigilFold){p.mission.foldCrossed=true;p.zone21Survey=1}
  const run=p.mission?.expeditionState?.wickAssault;
  if(expeditionLeg()==='breakout'&&run?.calls?.length)p.mission.wickRelayCalls=run.calls.slice();
  if(p.mission.expeditionState?.serpentFlight||p.mission.expeditionState?.heronEscort){

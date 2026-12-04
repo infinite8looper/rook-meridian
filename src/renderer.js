@@ -317,6 +317,10 @@ class SpaceRenderer{
    sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
   }
   gl_FragColor=vec4(sky,1.);}`);
+  this.mineInstancing=gl.getExtension('ANGLE_instanced_arrays');
+  if(this.mineInstancing)this.mineShader=program(commonGL+`attribute vec3 aP,aN,aC,right,up;attribute vec4 pose;varying vec3 col;
+   void main(){mat3 basis=mat3(right,up,cross(right,up));vec3 n=basis*aN;col=aC*(.52+.64*max(0.,dot(n,vec3(-.45,.74,.48))));
+    gl_Position=project(pose.xyz+basis*aP*pose.w);}`,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`);
   this.fx=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;uniform float px;void main(){gl_Position=project(aP);gl_PointSize=clamp(aE*px/max(gl_Position.w,.5),1.0,110.0);col=aC;}`,`precision mediump float; varying vec3 col;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float b=exp(-r*r*4.6);gl_FragColor=vec4(col*(.75+1.6*b),b);}`);
   this.ray=program(commonGL+`attribute vec3 aP,aC;attribute float aE;varying vec3 col;varying float edge;void main(){gl_Position=project(aP);col=aC;edge=aE;}`,`precision mediump float;varying vec3 col;varying float edge;void main(){float a=pow(max(0.,1.-abs(edge)),1.4);gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);}`);
   this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec2 profile;varying vec3 fuel;varying vec2 section;
@@ -393,11 +397,11 @@ class SpaceRenderer{
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path.startsWith('art/orbital-')){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
- loc(p,name,attr=false){const key=(p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
+ loc(p,name,attr=false){const key=(p===this.mineShader?'m':p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':p===this.jetShader?'j':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
  use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
- begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
+ begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
   const image=camera.surfacePan!=null?Art.image(sky):null;
   const photoAspect=image?image.width/image.height:3,screenAspect=this.canvas.width/this.canvas.height;
@@ -670,6 +674,7 @@ class SpaceRenderer{
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=orbitalMaterials[o.texture]?.[2]||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}
   this.drawCanvasMesh(o)}
   this.drawCanvasGlows();this.drawBeams();return}
+  if(this.distantMines?.length)drawDistantFrostlineMines(this);
   if(this.ringMeshes?.length){
    const rings=this.ringMeshes;this.ringMeshes=null;this.use(this.geo);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);

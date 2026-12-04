@@ -368,6 +368,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(s.phase==='codes'){flight.pos=rescueGateOffset([120,75,80]);expeditionShip('kade').pos=flight.pos.slice()}
     if(s.phase==='arrival')expeditionShip('kade').pos=rescueSites.prison.slice();
     if(s.phase==='blockade')for(const boat of expeditionShips().filter(e=>e.rescueBoat!==undefined)){boat.pos=rescueGateOffset([0,0,0]);moveRescueShip(boat,1)}
+    if(s.phase==='fence'&&s.vigilArray&&chartedFrostline())for(const e of expeditionShips())if(e.rescueCapital||e.arrayEscort)moveRescueShip(e,1);
     updateRescueFlight(1);updateRadio(1);
    }
    if(step()?.expedition===stage.expedition)throw Error('Rescue stalled '+expeditionLeg()+'/'+expeditionState().phase);
@@ -8184,4 +8185,35 @@ test('the receiver notebook, weapon ray and pilot sweep use the operating gas co
  const gunMeshes=[];arraySurface(platform,(m,pos,b,size)=>{gunMeshes.push(m);return null});
  let swept=arraySurface(receiver,fittedPilotSweep(nose,receiver.pos).mesh);`);
  assert.equal(run("!!entry&&models.filter(m=>m.key==='working-gas-collector').length===3&&dist(models[1].basis[2],models[3].basis[2])>.5&&!!hit&&!gap&&!!swept&&gunMeshes.length===5"),true);
+});
+test('the Frostline minefield has an open approach lane, a cleared gate basin and repeatable spent mines',()=>{
+ const run=game(true);run(`p=newPilot('free');p.system='New York';spawnLocal();enterFlight();const gate=laneRoutePort('gate:Alaska');
+ const outside=slateSurveyPoint(67800,0,22000),belt=hazardZones.find(e=>e.frostline),entry=frostlineLanePoint(8200);
+ flight.pos=outside.slice();updateFrostlineMines();
+ const field=world.filter(e=>e.frostlineCell),mine=field.reduce((a,b)=>dist(a.pos,flight.pos)<dist(b.pos,flight.pos)?a:b),key=mine.fenceMine,second=field.find(e=>e!==mine);
+ flight.pos=mine.pos.slice();const before=p.shield;explodeHazard(mine);const damaged=p.shield<before;
+ flight.pos=gate.pos.slice();updateFrostlineMines();const gateEmpty=!world.some(e=>e.frostlineCell);
+ flight.pos=outside.slice();updateFrostlineMines();`);
+ assert.equal(run("dist(gate.pos,slateSurveyPoint(80632,0,12299))<.001&&dist(frostlineMinefieldPoint(entry),[71890+8200*Math.sin(frostlineLaneAngle),0,15440+8200*Math.cos(frostlineLaneAngle)])<.001"),true);
+ assert.equal(run("zoneDepth(belt,entry)===0&&zoneDepth(belt,gate.pos)===0&&zoneDepth(belt,outside)===1&&gateEmpty&&field.length>100"),true);
+ assert.equal(run("damaged&&!world.some(e=>e.fenceMine===key)&&dist(world.find(e=>e.fenceMine===second.fenceMine).pos,second.pos)<.001"),true);
+ run("p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);flight.pos=outside;updateFrostlineMines()");
+ assert.equal(run("!world.some(e=>e.fenceMine===key)&&world.some(e=>e.fenceMine===second.fenceMine)"),true);
+});
+test('Strider waits for Kade, takes the cruiser through its surveyed turn and releases the watch ten seconds later',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'New York',port:null,hearthSurvey:1,zone21Survey:1,vigilSurvey:1});
+ p.mission={source:'story',index:10,step:5,system:p.system,rescueRevision:1,foldCrossed:true};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.vigilArray;Object.assign(r,{clock:160,deployed:8,watchArrived:10,departed:159});
+ s.lost=['dish',...Array.from({length:6},(_,i)=>'screen'+i)];rescuePhase('muster');
+ let cap=expeditionShip('strider'),kade=expeditionShip('kade');flight.pos=V.add(cap.pos,[500,0,0]);kade.pos=V.add(cap.pos,[3500,0,0]);
+ function ticks(n){for(let i=0;i<n;i++){updateRadio(.1);updateRescueFlight(.1)}}
+ ticks(1200);let runin=r.heard.join(',');kade.pos=V.add(cap.pos,[2400,0,0]);ticks(1);
+ let watch=expeditionShip('selvedge0'),where=watch.pos.slice(),whereCap=cap.pos.slice();
+ function drive(n){for(let i=0;i<n;i++){updateRadio(.1);updateRescueFlight(.1);for(const e of expeditionShips())if(e.rescueCapital||e.arrayEscort)moveRescueShip(e,.1)}}
+ drive(85);`);
+ assert.equal(run("s.phase==='fence'&&runin.endsWith('oldPaint,rebel,permit,gauge,fence,lampTest')&&dist(watch.pos,where)<.01&&dist(cap.pos,whereCap)>600"),true);
+ run("save();startPilot('classic');s=expeditionState();r=s.vigilArray;cap=expeditionShip('strider');watch=expeditionShip('selvedge0');drive(900)");
+ assert.equal(run("s.phase==='fence'&&r.cruiserTurn&&r.watchTurn&&r.inRange&&Math.abs(dist(cap.pos,rescueGate().pos)-2400)<1&&Math.abs(dist(watch.pos,rescueGate().pos)-2000)<1"),true);
+ run("flight.pos=slateSurveyPoint(73500,0,14830);ticks(1)");assert.equal(run("s.phase==='prototypes'"),true);
 });

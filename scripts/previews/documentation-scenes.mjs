@@ -22,6 +22,8 @@ export const documentationScenes={
  'vigil-departure':expedition(10,'rescueDeparture','Nami Kade'),
  'selvedge-departure':expedition(10,'rescueShortcut','Captain Strider'),
  'badlands-listening-station':expedition(10,'rescueFence','Wake-tracking gas collector'),
+ 'frostline-mine-belt':flight({system:'New York',subject:'Exclusion mine',frostlineMines:true}),
+ 'frostline-cruiser-passage':expedition(10,'rescueFence','CNS Greyfin',{convoy:true}),
  'badlands-picket':expedition(10,'rescueAmbush','Border picket 1'),
  'badlands-repair-quay':flight({system:'New York',subject:'Buffalo Base',repairQuay:true}),
  'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),

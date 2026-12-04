@@ -10453,6 +10453,72 @@
     }
   },
   {
+    "key": "Kade\nIs that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "line": "Is that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "speaker": "Kade",
+    "text": "Is that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nMy aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "line": "My aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "speaker": "Kade",
+    "text": "My aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nIt heated the mess for twenty-seven people. You tell her I meant every word.",
+    "line": "It heated the mess for twenty-seven people. You tell her I meant every word.",
+    "speaker": "Strider",
+    "text": "It heated the mess for twenty-seven people. You tell her I meant every word.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSee those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "line": "See those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "speaker": "Strider",
+    "text": "See those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
     "key": "Strider\nMy ships are up here. Rook, those white strobes mark the safe turn. Form up alongside the Greyfin.",
     "line": "My ships are up here. Rook, those white strobes mark the safe turn. Form up alongside the Greyfin.",
     "speaker": "Strider",

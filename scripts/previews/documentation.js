@@ -14,6 +14,13 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(entity.pos,flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.frostlineMines){
+  p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(67200,1800,18470);updateEnvironment(0);
+  const mines=world.filter(e=>e.frostlineCell),nearest=mines.sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+  if(!nearest)throw Error('The outer belt has no generated mines');
+  const gate=laneRoutePort('gate:Alaska'),back=V.unit(V.sub(nearest.pos,gate.pos));
+  look(nearest,V.add(V.mul(back,45),[0,8,0]));flight.speed=0;flight.view='cockpit';return frame;
+ }
  if(scene.chapter!==undefined){
   const def=ClassicStory[scene.chapter],stage=def.steps.find(s=>scene.leg&&s.expedition===scene.leg||!scene.leg&&s.kind===scene.stage&&(!scene.target||s.targetName===scene.target));
   if(!stage)throw Error('Missing story stage for '+scene.subject);
@@ -25,6 +32,20 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
+  if(scene.convoy){
+   p.vigilSurvey=p.zone21Survey=p.hearthSurvey=1;p.mission.foldCrossed=true;p.mission.ferryOrigin='Texas';
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   const s=expeditionState(),r=s.vigilArray;
+   // The post-combat save starts with the receiver and interceptors destroyed.
+   Object.assign(r,{clock:160,departed:159,deployed:8,watchArrived:10,weapons:54,sighted:true});
+   s.lost=['dish',...Array.from({length:6},(_,i)=>'screen'+i)];rescuePhase('muster');
+   const leader=expeditionShip('strider');flight.pos=V.add(leader.pos,[700,0,0]);
+   maneuver('formation',leader);
+   for(let i=0;i<3800&&!(s.phase==='fence'&&r.cruiserTurn);i++)updateFlight(.05);
+   if(!r.cruiserTurn)throw Error('Greyfin never made the turn into the mine passage');
+   const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
+   look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
+  }
   if(scene.leg==='rescueShortcut'||scene.leg==='rescueFence'){
    p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';p.mission.foldCrossed=scene.leg==='rescueFence';
    const leaving=scene.leg==='rescueShortcut';if(leaving)p.port='Buffalo Base';
