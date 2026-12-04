@@ -67,11 +67,30 @@ function documentationPreview(scene,pointShip){
   }
   if(scene.leg==='rescueEscape'){
    p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
+   p.ship=U.ships.findIndex(hull=>hull.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();p.bats=10;p.bots=10;
    p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
    spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
    const lead=expeditionShip('strider');maneuver('formation',lead);
    for(let i=0;i<1800&&!expeditionState().prisonEscape.secondPair;i++)updateFlight(.05);
    if(!expeditionState().prisonEscape.secondPair)throw Error('Choir pursuit never appeared');
+   if(scene.gateShot){
+    const run=expeditionState().prisonEscape;
+    for(let i=0;i<5300;i++){
+     if(run.ramAt==null&&(flight.autoMode!=='formation'||getE(flight.auto)!==lead))maneuver('formation',lead);
+     if(run.ramAt!=null&&getE(flight.auto)===lead){flight.auto=null;flight.throttle=0;flight.cruise=false}
+     updateFlight(.05);
+     if(mode==='dead')throw Error('Camera ship lost at the Frostline blockade');
+     if(p.shield<maxShield()*.5&&p.bats)useSupply('bat');
+     if(p.hull<maxHull()*.65&&p.bots)useSupply('bot');
+     if(scene.gateShot==='fires'&&run.finalAt!=null&&run.clock-run.finalAt>.8){
+      const tender=expeditionShip('tender'),axes=V.basis(tender.yaw,tender.pitch);
+      look(tender,V.sub(mountToWorld([-118,60,-124],tender.pos,axes,1),tender.pos));
+      flight.speed=0;flight.view='cockpit';return frame;
+     }
+     if(scene.gateShot==='ram'&&run.closeAt!=null&&run.clock-run.closeAt>.65&&rescueCameraActive())return frame;
+    }
+    throw Error('Missing live blockade scene '+scene.gateShot);
+   }
    const axes=V.basis(lead.yaw,lead.pitch);
    look(lead,V.sub(mountToWorld([110,42,-235],lead.pos,axes,1),lead.pos));flight.view='cockpit';flight.speed=0;return frame;
   }

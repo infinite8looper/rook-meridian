@@ -120,6 +120,33 @@ const rescueTalk={
  holdWakes:['Strider','Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.'],
  lift:['Kade','Ivers is with me. We’re going straight back to the gate. Nobody breaks away to chase a target.'],
  blue:['Ward','Choir ships coming off the prison. I’ve got a whole screen of blue returns. Stay with the cruisers.'],
+ gateSilhouette:['Kade','That’s the Old Republic. The one behind her is October. They’ve turned broadside and there isn’t enough room to get the president through.'],
+ downriverBridge:['Mira Rusk','Greyfin, this is Rusk on Downriver. We’re taking the inside turn. I’ve got your laundry and thirty-two people who’d like to get home with it.'],
+ guardDownriver:['Kade','Escort flight, break off and cover Captain Rusk. We can take care of the president for a minute.'],
+ gateCrossfire:['Ward','Their ships are firing past us. They’re aiming at Downriver. Elias, see what you can draw away from her.'],
+ downriverHit:['Mira Rusk','Both after compartments are open to space. Ring the engine room on the hard line. Their lamps are still on.'],
+ downriverHelp:['Mira Rusk','Greyfin, we’re losing pressure on three decks. Can you put a light on your side door? I’m sending our boats over.'],
+ downriverLast:['Mira Rusk','Third boat, cast off. Go on, lad. Your father taught me that knot. I can get it from this end.'],
+ noCarrier:['Ward','Downriver, come back. Mira, I have your third boat. Can you hear me?'],
+ watchBoats:['Ward','Downriver, come back. Mira, I’m still on the boat channel. Can you hear me?'],
+ emptyChannel:['Ward','Nami, our receiver’s working. The sound stopped at her end.'],
+ takeBridge:['Strider','I have the boats on my board. Ellis, take their bearings. I’m going to need you to keep them off my bow.'],
+ askCourse:['Kade','You’re the wrong side of your own screen, Captain. Come around behind me.'],
+ ramCourse:['Strider','Look at October’s port beam. She’s holding that whole gate shut. I’ve enough left in the forward magazine to shift her.'],
+ askHelm:['Kade','Send the helm across to me. I can put your ship on that course from here.'],
+ manualHelm:['Strider','We ran that wire through the engine room. It went when we lost the after phones. Somebody has to hold the wheel.'],
+ hearBoats:['Kade','I can hear your boats, Captain. I can hear them asking you to come down.'],
+ wheelTurns:['Strider','They know what to do. My sister’s address is in the back of my book. Ellis has it.'],
+ promiseLetter:['Kade','I’ll go see her myself. You don’t have to put that in the book.'],
+ keepNames:['Strider','Ellis, read the boat names to me. I’d like to know who got clear.'],
+ boatsThree:['Ward','Dipper, Linnet, and Little May. Three lamps, Captain. I have all three.'],
+ boatsTwo:['Ward','Two lamps burning, Captain. I have their names in my book. I’ll find out who was in the other boat.'],
+ boatsOne:['Ward','One lamp, Captain. They’re taking names in there now. I’ll stay with them.'],
+ boatsNone:['Ward','I can’t find a lamp. I’m sorry, Captain. I’m going to leave their channel open.'],
+ turnAway:['Kade','Elias, give him the channel. I can see him at the wheel from here.'],
+ strikeFlash:['Kade','Captain! Ellis, can you raise the bridge?'],
+ gatePassage:['Kade','I see the far side. Take the president through first. Leave the receiver on until we lose this system.'],
+ gateRecall:['Kade','Elias, come back towards Greyfin. You’re six kilometres from the ship and I can’t cover both of you.'],
  net:['Strider','Two capital ships across the gate. Our launch has casualties and I can’t raise her engine room. Cover the launch while we clear her people off.'],
  aboard:['Kade','The last boat’s away. The Greyfin is still moving in. Captain, you’ve left the formation.'],
  magazine:['Strider','I have the charges we took off the supply ships. If I can bring my hull between those two, I can give you back the gate.'],
@@ -312,10 +339,11 @@ function rescueOrigin(){
 }
 function rescueCameraActive(){
  const s=p?.mission?.expeditionState;return !!(step()?.president&&p.mission.system===p.system&&s&&!s.manualCamera&&
-  (s.phase==='sacrifice'||s.phase==='reveal'&&s.age<9));
+  (s.phase==='sacrifice'&&(!s.prisonEscape||s.prisonEscape.fuseAt==null||s.prisonEscape.clock-s.prisonEscape.fuseAt<21)||s.phase==='reveal'&&s.age<9));
 }
 function rescueCamera(chase){
  const s=expeditionState(),sacrifice=s.phase==='sacrifice',length=sacrifice?16:9,at=sacrifice?s.impact:frostlineRecovery();
+ if(sacrifice&&s.prisonEscape)return prisonRamCamera(s,chase);
  const subject=sacrifice&&expeditionShip('strider'),focus=subject?V.mix(subject.pos,at,clamp(s.age/length,0,1)):at;
  const eye=V.add(focus,sacrifice?[-300+s.age*3,103,-330]:[-180+s.age*5,68,-260]);
  const mix=smoothStep(clamp(s.age/1.8,0,1))*smoothStep(clamp((length-s.age)/1.8,0,1));
@@ -384,7 +412,7 @@ function buildRescueFlight(){
  if(s.prisonEscape)buildPrisonBlockade(s);
  if(leg==='rescueEscape'&&['run','blockade','evacuate','sacrifice','open'].includes(phase)){
   if(!s.prisonEscape)rescueWing('tail','Choir interceptor',4,V.add(prisonPosition(),[250,100,420]),38,{faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
-  if(phase==='blockade')buildEvacuationBoats();
+  if(phase==='blockade'||s.prisonEscape&&s.prisonEscape.blockedAt!=null)buildEvacuationBoats();
   if(['blockade','evacuate','sacrifice','open'].includes(phase)){
    if(!s.prisonEscape)rescueCruiser('block0','Choir gate ship · port',rescueGateOffset([-160,65,-390]),true,true);
    if(!s.prisonEscape)rescueCruiser('block1','Choir gate ship · starboard',rescueGateOffset([150,55,-490]),true,true);
@@ -419,6 +447,7 @@ function rescueObjective(){
  case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):expeditionShip('strider');
   return rescueMark('Prison approach light',V.add(prisonPosition(),[-160,100,950]));
  case 'rescueEscape':
+  if(s.prisonEscape&&phase==='blockade')return expeditionShip('tender')||expeditionShip('strider');
   if(s.prisonEscape&&['start','run'].includes(phase))return expeditionShip('strider');
   if(['sacrifice','evacuate'].includes(phase))return expeditionShip('strider')||rescueGate();
   if(phase==='blockade')return first('gateChoir')||rescueMark('Evacuation boat rendezvous',rescueGateOffset([300,140,-1080]));
@@ -430,13 +459,17 @@ function buildEvacuationBoats(){
  const s=expeditionState(),source=expeditionShip('tender')||expeditionShip('strider');
  for(let i=0;i<3;i++){
   if((s.cover||0)<i*16||(s.evacuated||[]).includes(i)||expeditionShip('boat'+i))continue;
+  if(s.prisonEscape&&(s.lost.includes('boat'+i)||!s.ships['boat'+i]&&s.prisonEscape.lostAt!=null))continue;
   const start=V.add(source?.pos||rescueGate().pos,[(i-1)*22,-20,54]);
-  rescueActor('boat'+i,'Greyfin evacuation boat '+(i+1),1,start,240,false,{rescueBoat:i,r:5,scale:1.8});
+  rescueActor('boat'+i,(s.prisonEscape?'Downriver':'Greyfin')+' evacuation boat '+(i+1),1,start,240,false,{rescueBoat:i,r:5,scale:1.8});
  }
 }
 function rescueOrders(){
  const s=expeditionState();
  if(s.prisonEscape&&['start','run'].includes(s.phase))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
+ if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',(s.evacuated?.length||0)+' of 3 boats clear · '+(s.lost.filter(q=>q.startsWith('boat')).length)+' lost'];
+ if(s.prisonEscape&&s.phase==='evacuate')return ['Cover the surviving boats.','Listen to Greyfin’s bridge channel.'];
+ if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
  if(s.prisonArrival)return [s.phase==='berth'?'Dock at the visitors’ ward.':s.prisonArrival.reached!=null?'Hold for Kade at the visitors’ entrance.':'Escort Greyfin across the prison system.',s.prisonArrival.reached!=null?'The watch keeps the approach open.':'The four rows of beacons mark the clear passage.'];
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
@@ -639,7 +672,9 @@ function rescueCasualty(e){
  const s=expeditionState(),m=p.mission,role=e.expeditionRole;
  if(e.watchSlot!=null||e.arrayEscort){s.lost.push(role);delete s.ships[role];save();return true}
  if(e.rescueBoat!==undefined){
-  delete s.ships[role];s.cover=e.rescueBoat*16;
+  delete s.ships[role];
+  if(s.prisonEscape){s.lost.push(role);log(e.name+' lost on the gate approach.');save();return true}
+  s.cover=e.rescueBoat*16;
   notify(e.name+' lost · retrying the evacuation launch');buildEvacuationBoats();save();return true;
  }
  if(role==='tender'){m.rescueTenderLost=true;s.lost.push(role);delete s.ships[role];log('Downriver lost.');selectExpedition();save();return true}

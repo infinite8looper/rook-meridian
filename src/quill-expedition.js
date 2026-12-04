@@ -589,6 +589,10 @@ function protectExpeditionHull(){
 }
 function finishExpeditionLeg(){
  if(p.mission?.expeditionState?.vigilArray?.gateWatch)rememberPrisonWing(p.mission.expeditionState);
+ if(p.mission?.expeditionState?.prisonEscape){
+  const s=p.mission.expeditionState;rememberPrisonWing(s);
+  p.downriverBoats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};
+ }
  if(p.mission?.expeditionState?.vigilFold){p.mission.foldCrossed=true;p.zone21Survey=1}
  const run=p.mission?.expeditionState?.wickAssault;
  if(expeditionLeg()==='breakout'&&run?.calls?.length)p.mission.wickRelayCalls=run.calls.slice();

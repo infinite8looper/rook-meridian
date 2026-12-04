@@ -357,7 +357,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Lair stalled '+expeditionLeg()+'/'+lairState().phase);
   }
   else if(stage.president){
-   const flightLimit=stage.expedition==='rescueFence'?600:320;
+   const flightLimit=['rescueFence','rescueEscape'].includes(stage.expedition)?600:320;
    for(let i=0;i<flightLimit&&step()?.expedition===stage.expedition;i++){
     const s=expeditionState(),goal=rescueObjective();
     if(!goal&&s.vigilDeparture&&s.phase==='start'){updateRescueFlight(1);updateRadio(1);continue}
@@ -369,7 +369,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(s.phase==='codes'){flight.pos=rescueGateOffset([120,75,80]);expeditionShip('kade').pos=flight.pos.slice()}
     if(s.phase==='arrival'&&!s.prisonArrival)expeditionShip('kade').pos=prisonPosition().slice();
     if(s.phase==='blockade')for(const boat of expeditionShips().filter(e=>e.rescueBoat!==undefined)){boat.pos=rescueGateOffset([0,0,0]);moveRescueShip(boat,1)}
-    if(s.prisonArrival||s.prisonEscape&&s.phase==='run')for(const e of expeditionShips())moveRescueShip(e,1);
+    if(s.prisonArrival||s.prisonEscape)for(const e of expeditionShips())moveRescueShip(e,1);
     if((s.phase==='fence'||s.vigilArray?.gateWatch)&&s.vigilArray&&chartedFrostline())for(const e of expeditionShips())if(e.rescueCapital||e.arrayEscort)moveRescueShip(e,1);
     updateRescueFlight(1);updateRadio(1);
    }
@@ -8309,9 +8309,36 @@ test('leaving the Frostline ward saves a separate flight recorder and sends all 
  ticks(29);`);assert.equal(run('dist(cap().pos,first)<.01'),true);
  run("ticks(160);maneuver('formation',cap());flight.pos=V.add(cap().pos,[40,0,-80]);save();const at=cap().pos.slice();startPilot('classic');s=expeditionState();r=s.prisonEscape;");
  assert.equal(run("dist(cap().pos,first)>2000&&dist(cap().pos,at)<.01&&getE(flight.auto)===cap()&&s.prisonCheckpoint.missiles===stores"),true);
- run("ticks(1350);");
- assert.equal(run("s.phase==='blockade'&&r.heard.join(',')==='wardOutbound,wakeLights,wardGunboat,wardContact,blue,insideScreen,holdWakes'&&r.secondPair&&expeditionShips().filter(e=>e.prisonContact!=null&&!e.cloak).length===5&&!!expeditionShip('prisonGunboat')"),true);
+ run("for(let i=0;i<1350&&s.phase==='run';i++)ticks(1);");
+ assert.equal(run("s.phase==='blockade'&&r.heard.slice(0,7).join(',')==='wardOutbound,wakeLights,wardGunboat,wardContact,blue,insideScreen,holdWakes'&&r.secondPair&&expeditionShips().filter(e=>e.prisonContact!=null&&!e.cloak).length===5&&!!expeditionShip('prisonGunboat')"),true);
  run("p.striderFell=true;p.missiles=0;mode='dead';respawn();s=expeditionState();r=s.prisonEscape;");
  assert.equal(run("mode==='flight'&&p.iversAboard&&p.wardRecorder==='Kade'&&!p.striderFell&&dist(flight.pos,[65165,0,15065])<.01&&p.missiles===stores&&!s.prisonCheckpoint.mission.expeditionState.prisonCheckpoint&&r.clock===0&&dist(cap().pos,first)<.01&&!expeditionShip('prisonGunboat')"),true);
  run("save();startPilot('classic');mode='dead';respawn();");assert.equal(run("dist(flight.pos,[65165,0,15065])<.01&&!!expeditionState().prisonCheckpoint"),true);
+});
+
+test('the Frostline blockade preserves a damaged cruiser, replacement patrol and evacuation boats through the sacrifice',()=>{
+ const run=game(true);run(`mountViewer=()=>{};const slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;
+ p=newPilot('classic');Object.assign(p,{chapter:10,system:'Alaska',port:null,prisonSurvey:1,iversAboard:true});
+ const wing=Object.fromEntries(['strider','tender','kade','ward','selvedge0','cruiserEscort0'].map(id=>[id,{}]));
+ p.mission={source:'story',index:10,step:8,system:p.system,rescueRevision:1,prisonWing:wing};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.prisonEscape;Object.assign(r,{clock:60,warnedAt:20,uncloakedAt:30,contacts:[66000,500,28500],secondPair:true,heard:['holdWakes']});
+ rescuePhase('run');expeditionShip('strider').pos=[64800,50,27900];flight.pos=[64400,80,27900];updateRescueFlight(.05);
+ const count=()=>expeditionShips().filter(e=>e.prisonContact!=null);
+ for(const e of count())hurt(e,1e5);updateRescueFlight(.05);
+ let tender=expeditionShip('tender');tender.shield=0;for(let i=0;i<3;i++)hurt(tender,20,20,'projectile',false);
+ const hitClock=r.fireAt;save();startPilot('classic');s=expeditionState();r=s.prisonEscape;tender=expeditionShip('tender');`);
+ assert.equal(run("s.phase==='blockade'&&r.pursuitWaves===1&&count().length===5&&r.tenderHits===3&&r.fireAt===hitClock&&r.calls.includes('downriverHit')"),true);
+ run(`hurt(tender,tender.maxHealth*.45,null,'projectile',false);updateRescueFlight(.1);const helpAt=r.clock;
+ hurt(tender,1e6,null,'projectile',false);updateRescueFlight(.1);`);
+ assert.equal(run("r.finalAt-r.blockedAt<1&&expeditionShip('tender').health===1&&r.calls.includes('downriverHelp')&&r.calls.includes('downriverLast')&&expeditionShips().filter(e=>e.rescueBoat!=null).length===3"),true);
+ run(`hurt(expeditionShip('boat1'),1e5);save();startPilot('classic');s=expeditionState();r=s.prisonEscape;
+ const seen=[];let closeDistance=null;for(let i=0;i<4000&&s.phase!=='open';i++){
+  updateRadio(.1);updateRescueFlight(.1);
+  for(const e of expeditionShips())if(!e.expeditionFoe||e.expeditionRole==='block0')moveRescueShip(e,.1);
+  const a=expeditionShip('strider'),b=expeditionShip('block1');
+  if(r.closeAt!=null&&closeDistance==null)closeDistance=dist(a.pos,b.pos);
+  if(!seen.includes(s.phase))seen.push(s.phase);
+ }`);
+ assert.equal(run("s.phase==='open'&&p.striderFell&&p.mission.rescueTenderLost&&closeDistance<=1000&&closeDistance>900&&r.fuseAt-r.closeAt>=1&&r.clock-r.fuseAt>=21"),true);
+ assert.equal(run("['tender','strider','block0','block1','boat1'].every(role=>s.lost.includes(role)&&!expeditionShip(role))&&s.evacuated.length===2&&r.heard.includes('boatsTwo')&&r.heard.includes('gatePassage')&&r.heard.indexOf('goodbye')<r.heard.indexOf('gap')"),true);
 });
