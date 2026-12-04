@@ -222,6 +222,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
   U.ships.forEach((ship,i)=>(ship.yards||(hullMarkets[ship.registry]?.[1]||"Manhattan").split('|')).forEach(port=>add(shipVendors,port,i)));
   const hash=s=>{let v=2166136261;for(const ch of String(s))v=Math.imul(v^ch.charCodeAt(0),16777619);return v>>>0};
   U.guns.forEach((gun,i)=>{
+    if(gun.workshop)return;
     if(gun.yards){gun.yards.forEach(port=>add(gunVendors,port,i));return}
     let outlets=armories.find(([re])=>re.test(gun.registry))?.[1].split('|');
     if(!outlets)outlets=gun.tier===10?salvage:independent;
@@ -231,6 +232,11 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     for(let j=0;j<count;j++)add(gunVendors,outlets[(start+j)%outlets.length],i);
   });
 
+  function localGunStock(system,port){
+    const extra=gunVendors.get(port)||[],retail=GunMarkets.stock(system,port);
+    if(!retail)return extra;
+    return union(retail,extra.filter(i=>!GunMarkets.requirements(U.guns[i])));
+  }
   // Verified local routes include Manhattan/Stokes (boron), Dresden diamond mines,
   // Ogashawa (fuel), Falkland (niobium), and the source of Cardamine at Malta.
   const specialties={
@@ -272,7 +278,7 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
       hostile:[remarks[2],"Pilot, "+d.rival+" has the approach covered."],port:[remarks[3],"Control has assigned an approach to "+(s.base||s.name)+"."]};
     const basePorts=(s.ports||[]).map(p=>p.name);
     const shipCatalog=union(...basePorts.map(p=>shipVendors.get(p)||[]));
-    const gunCatalog=union(...basePorts.map(p=>gunVendors.get(p)||[]));
+    const gunCatalog=union(...basePorts.map(p=>localGunStock(s.name,p)));
     const goods=union(d.exports,d.imports,names("food air water retail"));
     const result={...d,theme,region:theme,desc:s.description||d.industry,description:s.description||d.industry,palette:s.color||"#88bfcc",radio,
       hazard:/radiation|remnant/.test(d.locality)?"radiation":/mine|exclusion/.test(d.locality)?"restricted":/ice/.test(d.locality)?"ice":theme==="sigma"?"gas":theme==="uncharted"?"interference":"debris",
@@ -305,9 +311,9 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     stock=union(stock,localAdds);
     if(!black&&p.name!=="Malta")stock=stock.filter(n=>n!==code.card);
     if(!black&&s.house==="Liberty")stock=stock.filter(n=>n!==code.relic);
-    const ships=(shipVendors.get(p.name)||[]).slice(),guns=(gunVendors.get(p.name)||[]).slice();
+    const ships=(shipVendors.get(p.name)||[]).slice(),guns=localGunStock(s.name,p.name).slice();
     // Modded or minor docks with no named armourer still offer a used low class gun.
-    if(!guns.length){
+    if(!guns.length&&!GunMarkets.stock(s.name,p.name)){
       const basic=black?[5,7,10,12,20,24]:military?[0,2,8,9,13,18]:[3,4,11,16,14,15];
       guns.push(basic[h%basic.length],basic[(h+3)%basic.length]);
     }

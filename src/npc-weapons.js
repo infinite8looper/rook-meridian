@@ -50,7 +50,11 @@ function npcWeaponMounts(e,includeDestroyed=false){
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
- if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&!g.missionLoot&&g.tier<=limit?[i]:[]));
+ if(!cache.has(limit)){
+  const available=i=>U.guns[i].turret&&!U.guns[i].missionLoot&&U.guns[i].tier<=limit;
+  const local=regionalCombatProfile().guns.filter(available);
+  cache.set(limit,local.length?local:U.guns.flatMap((g,i)=>available(i)?[i]:[]));
+ }
  const turrets=cache.get(limit);
  const turretCount=e.turretLoadout?.length??Math.min(e.turretSlots??Infinity,hull?.turrets||0);
  if(!e.structure&&!e.capital&&(e.turretLoadout||turrets.length))for(let slot=0;slot<turretCount;slot++)mounts.push({index:e.turretLoadout?.[slot]??e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
@@ -141,7 +145,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
 function fireCombatSalvo(e,aimPoint,victim,dt){
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
- const pause=()=>(e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
+ const patrol=!p.mission&&!e.mission&&!e.capital&&!e.structure;
+ const pause=()=>(patrol?1.4:e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
  if(bank?.triggerUntil!==undefined&&bank.time>=bank.triggerUntil){
   delete bank.triggerUntil;e.fire=pause();return;
  }
@@ -170,7 +175,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  if(!starting)return;
  if(!fired){e.fire=.12;return}
  if(e.structure||e.capital){e.fire=pause();return}
- e.weaponBank.triggerUntil=e.weaponBank.time+(tier>=5?.55:.30);
+ e.weaponBank.triggerUntil=e.weaponBank.time+(patrol?.75+tier*.08:tier>=5?.55:.30);
 }
 function defendNpcRetreat(e,dt){
  updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);

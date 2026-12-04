@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Retail turrets in flight
+
+The 18-launcher checkpoint reached the development branch in `937d1ab`, with 736 passing tests. The last verified live build was the outer sphere, with 303 checked files. The homecoming and restored shipyards are on main at `b1c5297`. [Public capture and deployment run](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361)
+
+The gun-market pass restores all 78 retail turret models. The normal dealer function matched all 1,196 original gun and turret offers across 172 named counter configurations. Regional patrols now equip locally sold turrets when their hull and pilot class allow, and free-flight raiders break off close passes and reacquire the target with their forward guns. At Hearth both WebGL and Canvas pilots bought a Writ Mk II Turret for a Broadback, fitted it to the turret hardpoint, reloaded and launched. It trained nine degrees in 0.1 seconds, then fired aft along the actual barrel from its muzzle at 700 m/s. The new dealer photographs show the Writ’s cast cheeks and the Scribe’s exposed braces, with the display framed to fit the physical model.
+
+All 737 tests passed on the final turret code. Both renderers repeated the purchase and aft-firing check. All 156 dealer and mounted turret meshes had finite vertices and normals, between 1,436 and 3,956 triangles per model. The three updated dealer images came from browser build `2b7c59ee6b21d8ad`.
+
+Continue with the retail shield, thruster, mine and countermeasure dealers, individual fitting performance, wrecks and loot, and post-campaign exploration. Retain the broader campaign, scale, art, audio and mobile backlog in TASKS. If the homecoming release has finished, verify the public receipt and files before promoting `937d1ab` and the turret work. The watcher writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
 ## December 4 · Launcher dealers and electromagnetic rounds
 
 All 303 published files for the outer sphere matched the deployed receipt. The complete finale and shipyards reached main in `b1c5297`. [Pages release and current-game captures](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361). The new independent receipt watcher is `/private/tmp/rook-verify-homecoming-deploy.py`; it writes to `/private/tmp/rook-hearth-homecoming-public.log`.

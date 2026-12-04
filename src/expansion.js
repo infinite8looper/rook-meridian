@@ -170,3 +170,6 @@ for(const [registry,kind,tier,damage,tracking,ammoPrice] of [
  if(kind==='emp')launcher.shieldDamage=+(damage*40+damage*.5).toFixed(3);
  Universe.secondaries.push(launcher);
 }
+
+// These saved gun slots follow Registry Light. Append subsequent guns below.
+registerRetailTurrets(Universe.guns);

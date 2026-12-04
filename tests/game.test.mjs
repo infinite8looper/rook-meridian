@@ -50,7 +50,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),214);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),292);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -130,6 +130,26 @@ test('original shipyards use individual hull ranks independently of weapon class
  assert.equal(run("Regions.hullMarketRank(U.ships.find(s=>s.expansion))"),undefined);
 });
 
+test('retail turret families preserve saved gun indices and their original counter clearances',()=>{
+ const run=game();
+ assert.equal(run("U.guns[213].name"),'Registry Light');
+ assert.equal(run("U.guns[281].registry"),'Justice Mk II Turret');
+ assert.equal(run("U.guns.filter(g=>g.workshop).length"),78);
+ assert.equal(run("new Set(U.guns.filter(g=>g.workshop).map(g=>g.name)).size"),78);
+ assert.ok(run("U.guns.filter(g=>g.workshop).every(g=>g.turret&&g.turnRate===Math.PI/2&&Regions.outlets('gun',U.guns.indexOf(g)).length)"));
+ run(`let idx=U.guns.findIndex(g=>g.registry==='Justice Mk II Turret'),cupola=U.guns[idx];
+  p.system='New York';p.port='Manhattan';mode='station';p.ship=7;p.credits=10000;p.rank=2;
+  mountViewer=()=>{};const simOwner=portOwner(p.port);p.rep[simOwner]=-21;
+  counter.type='gun';counter.stock='dealer';counter.selected.gun=idx;let wallet=p.credits;
+  checkout('transact');`);
+ assert.ok(run("wallet===p.credits&&!inventoryCounts()[idx]&&dealerStock('gun').includes(idx)"));
+ run("p.rep[simOwner]=-20;checkout('transact');counter.stock='hold';counter.selected.gun=idx;checkout('fit','turret')");
+ assert.ok(run("inventoryCounts()[idx]===1&&p.turretMounts.includes(idx)&&!(p.mounts||[p.gun]).includes(idx)&&p.credits===wallet-cupola.price"));
+ assert.ok(run("Items.weapon(cupola).p.length>0&&Items.weapon(cupola).p.every(Number.isFinite)"));
+ const earlier=run("GunMarkets.stock('Hamburg','Battleship Night Ferry').includes(U.guns.findIndex(g=>g.registry==='Adv. Starbeam Turret'))");
+ const later=run("GunMarkets.stock('Omicron Minor','Battleship Night Ferry').includes(U.guns.findIndex(g=>g.registry==='Adv. Starbeam Turret'))");
+ assert.equal(earlier,true);assert.equal(later,false);
+});
 test('retail launcher sales and ammunition follow separate rank, port and standing clearances',()=>{
  const run=game();run(`const stock=(sys,port)=>Regions.dealer(sys,port).secondaries.map(i=>U.secondaries[i].registry);
  let seeker=U.secondaries.findIndex(s=>s.registry==='Firestalker'),emp=U.secondaries.findIndex(s=>s.registry==='Neutralizer');
@@ -159,7 +179,7 @@ test('an EMP rocket hits the shield from its rack, then leaves exposed armor lar
 });
 
 test('market clearance checks rank and seller standing separately',()=>{const run=game();run(`let high=U.guns.find(g=>g.tier===10);p.credits=6500;p.rank=1;`);assert.match(run(`marketRestriction('gun',high)`),/Pilot rank/);run('p.rank=40');assert.match(run(`marketRestriction('gun',high)`),/standing 25/);run('p.rep[portOwner(p.port)]=25');assert.equal(run(`marketRestriction('gun',high)`),'');});
-test('gun purchase mutation cannot bypass reputation restriction',()=>{const run=game();run(`mode='station';p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=-35;counter.type='gun';counter.stock='dealer';counter.selected.gun=dealerStock('gun')[0];let before=p.credits,owned=JSON.stringify(inventoryCounts());checkout('transact')`);assert.equal(run('p.credits===before'),true);assert.equal(run('JSON.stringify(inventoryCounts())===owned'),true);});
+test('gun purchase mutation cannot bypass reputation restriction',()=>{const run=game();run(`mode='station';p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=-35;counter.type='gun';counter.stock='dealer';counter.selected.gun=dealerStock('gun').find(i=>marketRequirements('gun',U.guns[i]).standing>-35);if(counter.selected.gun==null)throw Error('Missing restricted stock');let before=p.credits,owned=JSON.stringify(inventoryCounts());checkout('transact')`);assert.equal(run('p.credits===before'),true);assert.equal(run('JSON.stringify(inventoryCounts())===owned'),true);});
 test('owned hardware and guns remain refittable after standing falls',()=>{const run=game();run(`mode='station';p.ship=4;p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.hardware.shield='balanced';p.rep[portOwner(p.port)]=-100;let before=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),true);assert.equal(run('p.credits===before'),true);assert.equal(run('refitBank(0,0)'),true);});
 test('contract acceptance enforces rank and employer standing before departure',()=>{const run=game();run(`let job={title:'Restricted',rankRequired:40,employer:'Ageira Technologies',system:p.system,reward:1,steps:[{kind:'scan',text:'Scan'}]};let previousMode=mode;startMission('job',0,job)`);assert.equal(run('p.mission'),null);assert.equal(run('mode===previousMode'),true);run(`p.rank=40;p.rep['Ageira Technologies']=-1;startMission('job',0,job)`);assert.equal(run('p.mission'),null);run(`p.rep['Ageira Technologies']=0;startMission('job',0,job)`);assert.equal(run('p.mission.def.title'),'Restricted');});
 test('every refreshed board includes a rank-one assignment',()=>{const run=game();assert.equal(run(`(()=>{p.port=sys().base;for(boardSeed=0;boardSeed<100;boardSeed++)if(!jobs().some(job=>job.rankRequired===1))return false;return true})()`),true);});

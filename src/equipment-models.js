@@ -131,6 +131,48 @@
   }
   const familyNotes={laser:'A straight optical path ends at a recessed focusing lens.',plasma:'A broad magnetic chamber holds the discharge behind a heavily shielded muzzle.',pulse:'Two energized arms form the emitter of this shield-stripping pulse gun.',photon:'A precision optical assembly contains a multi-element photon emitter.',particle:'Staged accelerator housings surround the central particle channel.',neutron:'A thick, armored containment assembly encloses the neutron emitter.',tachyon:'Spaced field rings surround a narrow tachyon projector.',prototype:'Experimental field hardware combines exposed conductors with a reinforced firing head.',nomad:'A luminous crystalline organ grows inside the weapon’s curved alien shell.',missile:'A clustered launcher holds individual conventional missile canisters.',homing:'Seeker-equipped rounds sit in independent tracking-missile cells.',torpedo:'A large launch cradle supports a heavy anti-ship torpedo.',disruptor:'A short launch pack carries cruise-disruption rounds.'};
   const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f',emp:'#88e6ed'};
+  // Cupolas share the attachment shoe. Cast naval cheeks, civilian service
+  // hatches and salvaged faction trunnions rotate with the actual gun head.
+  const workshopPaint={li:'#657a87',br:'#827962',ku:'#687660',rh:'#707883',fc_or:'#444859',
+    co:'#969485',gd_im:'#89836c',gd_gm:'#b1a175',gd_bh:'#717d82',gd_z:'#8b8374',
+    fc_c:'#996b57',fc_lr:'#79564c',fc_lh:'#677675',fc_ou:'#687b82',fc_rh:'#6d6561'};
+  function turretHousing(m,item,armor,accent){
+    const cast=['li','br','ku','rh','fc_or'].includes(item.workshop);
+    const civilian=item.workshop==='co'||item.workshop.startsWith('gd_');
+    const radius=.37+item.tier*.009,paint=workshopPaint[item.workshop]||'#81796b';
+    const wear=noise(seed(item.registry));
+
+    for(const side of [-1,1]){
+      const hinge=[side*.36,0,-.83],cap=[side*(cast?.57:.50),0,-.83];
+      frustum(m,hinge,cap,radius,radius*.82,paint,24);
+      frustum(m,cap,add(cap,[side*.025,0,0]),radius*.58,radius*.55,dark,16);
+      for(let i=0;i<6;i++){
+        const a=i*TAU/6,pin=add(cap,[side*.027,Math.cos(a)*radius*.67,Math.sin(a)*radius*.67]);
+        frustum(m,pin,add(pin,[side*.018,0,0]),.020,.020,silver,6);
+      }
+      // Maker's witness marks and rubbed paint follow the outboard cap.
+      for(let i=0;i<8;i++){
+        const a=wear()*TAU,rad=radius*(.63+.12*wear());
+        const start=add(cap,[side*.005,rad*Math.cos(a),rad*Math.sin(a)]);
+        frustum(m,start,add(start,[0,-.015*Math.sin(a),.015*Math.cos(a)]),.006,.002,armor,4);
+      }
+      const band=add(cap,[side*.03,radius*.19,0]);
+      for(let i=0;i<1+item.tier%3;i++)block(m,add(band,[0,0,i*.038]),[.012,.10,.016],i?gold:silver);
+      if(cast){
+        frustum(m,[side*.33,.17,-1.27],[side*.43,.15,-.68],.22,.20,paint,10);
+        for(let i=0;i<5;i++)block(m,[side*.43,.305,-1.16+i*.078],[.12,.028,.027],dark);
+      }else if(civilian){
+        block(m,[side*.32,.26,-.99],[.24,.15,.69],paint);
+        ztube(m,side*.32,.33,-1.14,-.82,.065,.065,dark,14);
+        ztube(m,side*.32,.33,-.82,-.798,.053,.05,accent,14,.40);
+      }else{
+        for(const y of [-.14,.14]){
+          frustum(m,[side*.42,y,-1.28],[side*.47,y,-.70],.046,.046,silver,10);
+          frustum(m,[side*.47,y,-.70],[side*.29,y,-.26],.062,.050,armor,10);
+        }
+      }
+    }
+  }
   function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
     if(kind==='nomad'){
       crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
@@ -162,6 +204,7 @@
     // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
     if(!item.mounted){block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);}
     if((turret||item.turret)&&!item.mounted){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,24);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,24);}
+    if(item.workshop)turretHousing(m,item,armor,accent);
     if(name==='Registry Light'){
       for(const side of [-1,1]){
         ztube(m,side*.34,.14,-1.16,-.43,.10,.10,steel,16);

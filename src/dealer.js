@@ -90,9 +90,9 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
   const mesh=type==='ship'?(o.livery?Models.ship(o.model,o.livery):shipMesh(o.model)):type==='goods'?Items.commodity(o):Items.weapon(o);
   counter.view={mesh,key:'catalog-'+type+'-'+i,el};
  }
- if((entry?entry.type:counter.type)==='ship'){
+ if(['ship','gun','launcher'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
-  // Each horizontal slice bounds one part of the hull through a full turn.
+  // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();
   for(let i=0;i<points.length;i+=3){
    const x=position[0]+size*points[i],y=position[1]+size*points[i+1],z=position[2]+size*points[i+2],key=Math.floor(y*8);
@@ -100,25 +100,25 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
    if(!slice){slice={low:y,high:y,radius2:0};slices.set(key,slice)}
    slice.low=Math.min(slice.low,y);slice.high=Math.max(slice.high,y);slice.radius2=Math.max(slice.radius2,x*x+z*z);
   }
-  view.hullEnvelope=Array.from(slices.values(),s=>({low:s.low,high:s.high,radius:Math.sqrt(s.radius2)}));
-  const heights=view.hullEnvelope;
-  view.hullCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
+  view.orbitEnvelope=Array.from(slices.values(),s=>({low:s.low,high:s.high,radius:Math.sqrt(s.radius2)}));
+  const heights=view.orbitEnvelope;
+  view.orbitCenterY=(Math.min(...heights.map(s=>s.low))+Math.max(...heights.map(s=>s.high)))/2;
  }
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
  let drag=null;el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);counter.spin=false;e.preventDefault()};el.onpointermove=e=>{if(!drag)return;counter.heading+=(e.clientX-drag[0])*.011;counter.tilt=clamp(counter.tilt+(e.clientY-drag[1])*.009,-1.37,1.37);drag=[e.clientX,e.clientY]};el.onpointerup=el.onpointercancel=()=>drag=null;el.onwheel=e=>{e.preventDefault();counter.zoom=clamp(counter.zoom*(e.deltaY<0?1.1:.91),.65,1.85)};el.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;e.preventDefault();e.stopPropagation();counter.spin=false;if(e.code==='ArrowUp'||e.code==='ArrowDown')counter.tilt=clamp(counter.tilt+(e.code==='ArrowUp'?.12:-.12),-1.37,1.37);else counter.heading+=e.code==='ArrowRight'?.18:-.18};
  let amount=$('#amount');if(amount)amount.oninput=()=>{counter.qty=Number(amount.value);$('#lotNumber').textContent=counter.qty;const o=U.goods[counter.selected.goods],q=quoteAt(o),held=counter.stock==='hold';ui.querySelector('[data-action="transact"]').textContent=(held?'Sell ':'Buy ')+counter.qty+' · '+num((held?q.sell:q.buy)*counter.qty)+' cr'};
  viewerFrame(.016)
 }
-// Fit a full turn of the hull at this tilt. The cylinder keeps the camera
-// distance steady while a pilot spins a long freighter on the dealer stand.
-function shipInspectionRange(view,cosTilt){
+// Fit a full turn at this tilt. The cylindrical bound keeps the camera still
+// while the pilot rotates a long hull or an asymmetric weapon.
+function inspectionRange(view,cosTilt){
  const sinTilt=Math.sin(counter.tilt),slope=Math.tan(.84/2)*.90;
  const aspect=Math.max(.1,view.el.clientWidth/Math.max(1,view.el.clientHeight));
  const side=Math.hypot(cosTilt,1/(aspect*slope));
  const top=Math.abs(cosTilt-sinTilt/slope),bottom=Math.abs(cosTilt+sinTilt/slope);
  let fit=0,nearest=0;
- for(const {low,high,radius} of view.hullEnvelope){
-  for(const y of [low-view.hullCenterY,high-view.hullCenterY]){
+ for(const {low,high,radius} of view.orbitEnvelope){
+  for(const y of [low-view.orbitCenterY,high-view.orbitCenterY]){
    const depth=y*sinTilt,rise=y*cosTilt/slope;
    fit=Math.max(fit,radius*side+depth,radius*top+depth+rise,radius*bottom+depth-rise);
    nearest=Math.max(nearest,radius*cosTilt+depth);
@@ -126,7 +126,7 @@ function shipInspectionRange(view,cosTilt){
  }
  return Math.max(nearest+.35,fit/counter.zoom);
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;if(cv.workbench){drawTobinRack(cv);return}const ct=Math.cos(counter.tilt),rad=cv.hullEnvelope?shipInspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.hullCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];let cam=lookAt(eye,[0,centerY,0],.84);const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',.88);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
+function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;if(cv.workbench){drawTobinRack(cv);return}const ct=Math.cos(counter.tilt),rad=cv.orbitEnvelope?inspectionRange(cv,ct):6.05/counter.zoom,centerY=cv.orbitCenterY||0,eye=[Math.sin(counter.heading)*ct*rad,centerY+Math.sin(counter.tilt)*rad,Math.cos(counter.heading)*ct*rad];let cam=lookAt(eye,[0,centerY,0],.84);const r=modelRenderer;r.begin(cam,'art/sky-'+regionArt()+'.webp','#152634',.88);if(!cv.fieldOnly)r.mesh(cv.key,cv.mesh,cv.position||[0,0,0],cv.size||1,null,cv.mode||0,cv.mode===13&&cv.raking?'#ffd29a':'#ffffff',cv.texture);if(cv.mesh?.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cv.mesh,cv.position||[0,0,0],cv.size||1,V.basis(),0);cv.extra?.();r.finish()}
 function refreshCounter(){let y=$('.catalogList')?.scrollTop||0,h=$('.panelmain')?.scrollTop||0;stationPage(lastPortTab);if($('.catalogList'))$('.catalogList').scrollTop=y;if($('.panelmain'))$('.panelmain').scrollTop=h}
 function checkout(a,k){const type=counter.type,idx=counter.selected[type],o=wares(type)[idx],held=counter.stock==='hold',stocks=inventoryCounts();switch(a){
  case 'stock':counter.stock=k;counter.qty=1;refreshCounter();return true;case 'pickware':counter.selected[type]=+k;counter.qty=1;refreshCounter();setFocusAction('pickware:'+k);return true;

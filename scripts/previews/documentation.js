@@ -5,11 +5,15 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
- if(scene.launcher){
-  const index=U.secondaries.findIndex(s=>s.registry===scene.launcher);
-  armTab='secondary';stationPage('outfit');
+ if(scene.launcher||scene.gun){
+  const index=scene.gun?U.guns.findIndex(s=>s.name===scene.gun):U.secondaries.findIndex(s=>s.registry===scene.launcher);
+  armTab=scene.gun?'guns':'secondary';stationPage('outfit');
   const control=ui.querySelector('[data-action="pickware:'+index+'"]');
-  if(!control)throw Error('Missing launcher at '+at);control.click();return ()=>viewerFrame(.016);
+  if(!control)throw Error('Missing weapon at '+at);control.click();
+  if(scene.gun){
+   ui.querySelector('[data-action="orbit:right"]').click();
+  }
+  return ()=>viewerFrame(.016);
  }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
  if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}

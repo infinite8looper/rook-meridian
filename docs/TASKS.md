@@ -390,7 +390,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the original 38 net-worth ranks, retain earned promotions after losses, and carry rank 17 through the last four assignments until the homecoming.
 - [x] Restore all original ship dealer rank requirements and verify all 80 distinct hull-and-yard offers, including the moving Order carrier.
 - [x] Restore all 17 retail launcher models and their counter inventories, rank and reputation clearances, and the separate requirements for buying ammunition. Verify an EMP purchase, reload, launch and shield strike in both browser renderers.
-- [ ] Audit late-campaign border permits, asset valuation, gun and hardware dealers, recoverable ordnance, and commodity markets against the original data.
+- [x] Restore the 78 retail turrets and individual clearance requirements for all 220 retail gun and turret models. Compare every original counter, including both career stages on the Order carrier. Buy, fit, reload and fire a retail turret in both browser renderers.
+- [ ] Audit late-campaign border permits, asset and ammunition valuation, hardware dealers, recoverable ordnance, and commodity markets against the original data.
 - [ ] Visually verify requirements in the dealer, hardware and dispatch screens.
 
 ## Campaign progression audit

@@ -5,6 +5,8 @@ const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...op
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
  'broadback-turret-bank':flight({turret:true}), 'raider-equipment-scan':flight({hostile:'scan'}), 'tracked-interceptor-gun':flight({hostile:'track'}),
+ 'writ-turret-counter':flight({port:'Manhattan',gun:'Writ Mk II Turret'}),
+ 'scribe-turret-counter':flight({port:'Buffalo Base',gun:'Scribe Turret'}),
  'hearth-emp-counter':flight({port:'Manhattan',launcher:'Eraser'}), 'emp-shield-impact':flight({weapon:'emp'}),
  'weapon-repairs':flight({repairs:true}), 'hearth-handover':flight({recruit:true}),
  'ashby-briefing':flight({caseRoom:'bar'}),'lonner-manifest':flight({caseRoom:'pad'}),'port-news':flight({tab:'news'}),
