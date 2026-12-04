@@ -48,6 +48,20 @@ const archTalk={
  missing:['Onda','Silver lead has stopped transmitting. The rest of you, stay with your partners. Aki knows where we’ll look for her.'],
  scheme:['Onda','There’s a service bore through the underside of the retreat. You can fly up the shaft or go outside over the rim. The cruiser covers the upper approach.'],
  screen:['Elias Rook','The contacts ahead aren’t turning for Silver Spire. They’re coming straight at us.'],
+ silverRecall:['Onda','Elias, the far ships are baiting you toward the gallery. I’m holding my light on this side of the cloud. Come back into the flight.'],
+ silverLastCall:['Onda','I can hear your set but I can’t see you. Turn back to the cloud before they take us apart one ship at a time.'],
+ silverAbort:['Onda','Break away. Tell the lift desk to clear a place for us. We have to bring the flight together and try again.'],
+ silverFirstLoss:['Aki Noda','One seat empty. I’ve sent the last position to Yae. Keep the rescue frequency clear for a minute.'],
+ silverTwoLost:['Aki Noda','That makes two. I’ve got open places on my starboard side if somebody on the reserve shift can hear me.'],
+ silverReserve:['Haruto Nishi','Four of us, Aki. I heard you through the landing lead while we were waiting for the engine checks. We’re coming up from the east.'],
+ silverConfirm:['Onda','Haruto, is that your own ship? You were still flying the relief crew’s spare at the yard.'],
+ silverOwnShip:['Haruto Nishi','Bought her off a woman who ran mail out to Silver Spire. The passenger seat squeaks. You can listen for it when we get home.'],
+ silverTakeSlot:['Aki Noda','I’ll put the first two on the outside. Come to the light on my lower wing and I’ll show you the gap.'],
+ silverThirdLoss:['Aki Noda','We lost another one. I still have the beacon. There’ll be somebody here to look for them when the guns go quiet.'],
+ silverFourthLoss:['Aki Noda','I make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.'],
+ silverFifthLoss:['Onda','Five names. I’ve written them on the back of the survey chart. Bring the ships we have left around to my light.'],
+ silverSight:['Onda','See that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.'],
+ silverShield:['Kaoru Imai','Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.'],
  silverFight:['Onda','Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.'],
  fight:['Onda','Eight naval fighters. Break formation. Get them out here before they can double back on the base.'],
  resume:['Onda','Bring the flight together again. That glow on the horizon is the governor’s roof.'],
@@ -250,6 +264,7 @@ function archObjective(){
   if(phase==='refuge')return expeditionMark('Silver Spire relief flight',V.add(archSites().refuge,[160,95,250]));
   if(phase==='approach')return expeditionMark('Outer patrol line',archSites().patrol);
   if(phase==='patrol')return archActors('advance')[0]||expeditionShip('onda');
+  if(phase==='ridge'&&s.silverFlight?.battle)return archPort();
   if(phase==='ridge')return expeditionMark('Cedar Spire approach',V.add(archSites().gallery,[-900,220,-1040]));
   if(phase==='siege'&&s.boreLeg!=null)return archRouteFix(s.boreLeg);
   if(phase==='siege')return archActors('feed').sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0]||archPort();
@@ -282,6 +297,7 @@ function restoreArchRoute(){
 function archOrders(){
  const s=expeditionState(),phase=s.phase;
  if(s.archDeparture)return archDepartureOrders(s);
+ if(s.silverFlight?.battle&&phase==='patrol')return [s.silverFlight.battle.warning?'Return to Onda’s flight.':'Break the seven-ship interception.',archActors('advance').length+' fighters · '+(dist(flight.pos,expeditionShip('onda').pos)/1000).toFixed(1)+' km to Onda'];
  if(s.silverFlight&&s.phase==='refuge')return [s.silverFlight.inside?'Listen to the Silver Spire lift desk.':'Fly to Silver Spire outpost.',(dist(flight.pos,archSites().refuge)/1000).toFixed(1)+' km · ore lift'];
  if(s.silverFlight&&s.phase==='approach')return ['Fly to the governor’s retreat.',(dist(flight.pos,archSites().gallery)/1000).toFixed(1)+' km · Cedar Spire'];
  const orders={
@@ -310,11 +326,16 @@ function updateArchFlight(dt){
    if(s.silverFlight){
     const forward=flight.direction[2],lateral=flight.direction[0],angle=75*Math.PI/180;
     s.silverFlight.ambushAt=V.add(flight.pos,V.mul(V.add(V.mul(forward,Math.cos(angle)),V.mul(lateral,Math.sin(angle))),2500));
-    archPhase('patrol','screen','silverFight');
+    if(s.silverFlight.battle){
+     const b=s.silverFlight.battle,site=archSites().gallery;
+     b.hold=V.add(site,V.mul(V.unit(V.sub(flight.pos,site)),Math.max(14200,dist(flight.pos,site))));
+     manualFlight();flight.cruise=false;flight.throttle=0;queueFlightOrders(s.silverFlight,'screen','silverFight');archPhase('patrol');
+    }else archPhase('patrol','screen','silverFight');
    }else archPhase('patrol','screen','fight');
   }
-  if(phase==='patrol'&&!archActors('advance').length)archPhase('ridge','resume');
-  if(phase==='ridge'&&yardNear(archObjective(),950))archPhase('siege','face','feeds',...(p.mission.archLost?.includes('relief0')?[]:['flank']));
+  if(s.silverFlight?.battle&&updateSilverBattle(s,dt))return;
+  if(!s.silverFlight?.battle&&phase==='patrol'&&!archActors('advance').length)archPhase('ridge','resume');
+  if(!s.silverFlight?.battle&&phase==='ridge'&&yardNear(archObjective(),950))archPhase('siege','face','feeds',...(p.mission.archLost?.includes('relief0')?[]:['flank']));
   if(phase==='siege'){
    if(s.boreLeg!=null&&yardNear(archRouteFix(s.boreLeg),28)){
     if(s.boreLeg===2){delete s.boreLeg;flight.auto=null;flight.throttle=0}
@@ -356,6 +377,12 @@ function moveArchShip(e,dt){
 }
 function archVictim(e){
  const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser&&(q.silverPatrol==null||silverContactHostile(q)));
+ if(e.expeditionRole.startsWith('advance')&&p.mission?.expeditionState?.silverFlight?.battle){
+  const order=archActors('advance').sort((a,b)=>a.passSlot%3-b.passSlot%3||a.passSlot-b.passSlot);
+  if(order.indexOf(e)<3)return null;
+  const allies=expeditionShips().filter(q=>!q.expeditionFoe);
+  return allies.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ }
  if(!e.expeditionFoe)return hostile.filter(q=>dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  if(e.archFeed!==undefined||e.archCruiser||e.silverPatrol!=null&&!silverContactHostile(e))return null;
  const n=e.passSlot||0;if(n%3===0)return null;
@@ -366,6 +393,7 @@ function archCasualty(e){
  const m=p.mission,s=expeditionState(),role=e.expeditionRole;
  if(s.archLaunchCheckpoint&&role==='onda'){retryExpeditionFlight('archLaunchCheckpoint');notify('Onda’s flight lost · Brass Spire launch restored');return true}
  if(!['onda','kade','hasumi'].includes(role)){
+  if(s.silverFlight?.battle&&!e.expeditionFoe)s.silverFlight.battle.losses++;
   if(role==='relief0'){m.expeditionCalls=(m.expeditionCalls||[]).filter(k=>archTalk[k]?.[0]!=='Aki Noda');queueExpedition('missing')}
   (m.archLost??=[]).push(role);s.lost.push(role);delete s.ships[role];selectExpedition();save();return true;
  }

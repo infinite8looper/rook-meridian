@@ -115,7 +115,8 @@
 - [x] Fly the Brass Spire picket, all nine approach calls, the pilot’s 2 km clearance, the receiving dock, the empty-case debrief and the return of the workers. Check the arrival payment, each of the 23 standing changes and the independent work interval.
 - [x] Follow Onda’s rank-16 invitation into the next sortie. Verify the offer, rejection, reoffer, launch and the 14 km, 3 km and 1 km calls before the Silver Spire crossing.
 - [x] Survey Silent Arch’s two passages, two fragment fields and ore lift. Restore the three ships at the hole, seven at the lift, four optional four-ship patrols and the separate seven-heavy-fighter interception. Verify the 9 km, 5 km, 1.5 km and 14.75 km calls and restore the flight after saving.
-- [ ] Restore the governor’s defense ships from the moment Rook enters Silent Arch, the relief and withdrawal branches in the cloud battle, the scale and orientation of the fortress, and the original routes and reinforcement waves during the siege.
+- [x] Fly the cloud battle, return on Onda’s recall and retry from Silver Spire after abandoning his flight. Check the seven heavies, changing pilot assignments, wing losses, four reserve ships, and the 11.75 km and 6.25 km approach calls.
+- [ ] Restore the governor’s defense ships from system entry, the scale and orientation of the fortress, the original routes and both independent reinforcement waves during the siege.
 - [ ] Audit the Chapter Nine return, including its 10,000-credit end payment and original political consequences. Preserve existing commissions on earlier saves.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 

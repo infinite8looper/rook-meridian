@@ -40,6 +40,7 @@ export const documentationScenes={
  'shear-escort':expedition(6,'refugeRun','Shear One'),
  'heron-escort':{kind:'heartwaterRaid',shot:'release'}, 'yard-watch':{kind:'heartwaterRaid',shot:'boarding'},
  'heartwater-yard-defenders':{kind:'heartwaterRaid',shot:'guards'},
+ 'silver-cloud-intercept':{kind:'silverOutpost',shot:'cloud'},
  'silver-lift-desk':{kind:'silverDesk'},
  'silver-ore-lift':{kind:'silverOutpost',shot:'lift'}, 'silver-hidden-watch':{kind:'silverOutpost',shot:'watch'},
  'arch-reoffer':{kind:'archPassage',shot:'reoffer'}, 'arch-yard-channel':{kind:'archPassage',shot:'passage'},

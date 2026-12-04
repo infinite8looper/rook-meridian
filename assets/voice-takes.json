@@ -21208,5 +21208,145 @@
     "text": "Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
     "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
     "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "49015957f142cde103e2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1224825175,
+    "speaker": "Haruto Nishi",
+    "text": "Four of us, Aki. I heard you through the landing lead while we were waiting for the engine checks. We\u2019re coming up from the east.",
+    "reference_sha256": "8081dded7065406cf3ce625c6bce2c767d46591fcadbfd0cf3463fadf80b6be7",
+    "reference_text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line."
+  },
+  "a82eac00a457aaf32eea.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2821630976,
+    "speaker": "Haruto Nishi",
+    "text": "Bought her off a woman who ran mail out to Silver Spire. The passenger seat squeaks. You can listen for it when we get home.",
+    "reference_sha256": "8081dded7065406cf3ce625c6bce2c767d46591fcadbfd0cf3463fadf80b6be7",
+    "reference_text": "Got it. Four is holding by the old oxygen siding. I make the transport well beyond him, at the end of the pressure line."
+  },
+  "b48ce5d5ad07ad5bbb01.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3029132757,
+    "speaker": "Onda",
+    "text": "Elias, the far ships are baiting you toward the gallery. I\u2019m holding my light on this side of the cloud. Come back into the flight.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "68276f21b1d572087749.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1747414817,
+    "speaker": "Onda",
+    "text": "I can hear your set but I can\u2019t see you. Turn back to the cloud before they take us apart one ship at a time.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "295508a8bece11448b83.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 693438632,
+    "speaker": "Onda",
+    "text": "Break away. Tell the lift desk to clear a place for us. We have to bring the flight together and try again.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "432ff953386313157bf5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1127217491,
+    "speaker": "Onda",
+    "text": "Haruto, is that your own ship? You were still flying the relief crew\u2019s spare at the yard.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "8dca0f07244a0229357a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2378829575,
+    "speaker": "Onda",
+    "text": "Five names. I\u2019ve written them on the back of the survey chart. Bring the ships we have left around to my light.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "019a73798adb351509cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 26899321,
+    "speaker": "Onda",
+    "text": "See that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "f4df55090bd5dbc35333.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4108277001,
+    "speaker": "Aki Noda",
+    "text": "One seat empty. I\u2019ve sent the last position to Yae. Keep the rescue frequency clear for a minute.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "668994cee6d51c14285d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1720292558,
+    "speaker": "Aki Noda",
+    "text": "That makes two. I\u2019ve got open places on my starboard side if somebody on the reserve shift can hear me.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "50d8ef163e24d2f61073.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1356394262,
+    "speaker": "Aki Noda",
+    "text": "I\u2019ll put the first two on the outside. Come to the light on my lower wing and I\u2019ll show you the gap.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "c610cc14dce4fde0e479.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3322989588,
+    "speaker": "Aki Noda",
+    "text": "We lost another one. I still have the beacon. There\u2019ll be somebody here to look for them when the guns go quiet.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "e38a6a9821b260b575f1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3817499288,
+    "speaker": "Aki Noda",
+    "text": "I make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.",
+    "reference_sha256": "25383f4e52b900e449db8fab57cbb677b9da054c2073ce60d64d422846706af3",
+    "reference_text": "I had the engine covers off that Lintel until midnight. If you hear a rattle, Lieutenant, that\u2019s the last spanner you borrowed from me. Silver Spire flight, four ships ready."
+  },
+  "2188440bf63b6c1e805f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 562578443,
+    "speaker": "Kaoru Imai",
+    "text": "Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
+    "reference_sha256": "db29fbb41e69d89505c9e68e68acf2235baed9fd326162d1ec1c22f17cc042f1",
+    "reference_text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?"
   }
 }

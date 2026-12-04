@@ -126,8 +126,11 @@ function paySpireArrival(m){
  m.spireSettlement=true;m.legacyReward=10000+bonus;m.balancePaid=10000;p.credits+=10000;
  log('Brass Spire arrivals · 10,000 cr for bringing Glass Heron home');
  if(bonus)log('Crew recovery · '+num(bonus)+' cr due at debrief for '+workers+' returned to the station');
+ settleSpireStandings('Glass Heron arrived at Brass Spire');
+}
+function settleSpireStandings(event){
  setCampaignStandings([['Kusari State Police',-80],['Kusari Naval Forces',-80],['Blood Dragons',65],['Golden Chrysanthemums',30],
-  ['Farmers Alliance',30],['Hogosha',30],...spireCommercialFactions.map(name=>[name,-65])],'Glass Heron arrived at Brass Spire');
+  ['Farmers Alliance',30],['Hogosha',30],...spireCommercialFactions.map(name=>[name,-65])],event);
 }
 const spireClipSeconds={
  spireHail:7.52,spireRecognize:6.56,spireName:6.64,spireEscort:7.36,spireDecoy:9.04,

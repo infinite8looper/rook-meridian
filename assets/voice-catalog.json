@@ -13166,6 +13166,230 @@
     }
   },
   {
+    "key": "Onda\nElias, the far ships are baiting you toward the gallery. I’m holding my light on this side of the cloud. Come back into the flight.",
+    "line": "Elias, the far ships are baiting you toward the gallery. I’m holding my light on this side of the cloud. Come back into the flight.",
+    "speaker": "Onda",
+    "text": "Elias, the far ships are baiting you toward the gallery. I’m holding my light on this side of the cloud. Come back into the flight.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nI can hear your set but I can’t see you. Turn back to the cloud before they take us apart one ship at a time.",
+    "line": "I can hear your set but I can’t see you. Turn back to the cloud before they take us apart one ship at a time.",
+    "speaker": "Onda",
+    "text": "I can hear your set but I can’t see you. Turn back to the cloud before they take us apart one ship at a time.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nBreak away. Tell the lift desk to clear a place for us. We have to bring the flight together and try again.",
+    "line": "Break away. Tell the lift desk to clear a place for us. We have to bring the flight together and try again.",
+    "speaker": "Onda",
+    "text": "Break away. Tell the lift desk to clear a place for us. We have to bring the flight together and try again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Aki Noda\nOne seat empty. I’ve sent the last position to Yae. Keep the rescue frequency clear for a minute.",
+    "line": "One seat empty. I’ve sent the last position to Yae. Keep the rescue frequency clear for a minute.",
+    "speaker": "Aki Noda",
+    "text": "One seat empty. I’ve sent the last position to Yae. Keep the rescue frequency clear for a minute.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Aki Noda\nThat makes two. I’ve got open places on my starboard side if somebody on the reserve shift can hear me.",
+    "line": "That makes two. I’ve got open places on my starboard side if somebody on the reserve shift can hear me.",
+    "speaker": "Aki Noda",
+    "text": "That makes two. I’ve got open places on my starboard side if somebody on the reserve shift can hear me.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Haruto Nishi\nFour of us, Aki. I heard you through the landing lead while we were waiting for the engine checks. We’re coming up from the east.",
+    "line": "Four of us, Aki. I heard you through the landing lead while we were waiting for the engine checks. We’re coming up from the east.",
+    "speaker": "Haruto Nishi",
+    "text": "Four of us, Aki. I heard you through the landing lead while we were waiting for the engine checks. We’re coming up from the east.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    }
+  },
+  {
+    "key": "Onda\nHaruto, is that your own ship? You were still flying the relief crew’s spare at the yard.",
+    "line": "Haruto, is that your own ship? You were still flying the relief crew’s spare at the yard.",
+    "speaker": "Onda",
+    "text": "Haruto, is that your own ship? You were still flying the relief crew’s spare at the yard.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Haruto Nishi\nBought her off a woman who ran mail out to Silver Spire. The passenger seat squeaks. You can listen for it when we get home.",
+    "line": "Bought her off a woman who ran mail out to Silver Spire. The passenger seat squeaks. You can listen for it when we get home.",
+    "speaker": "Haruto Nishi",
+    "text": "Bought her off a woman who ran mail out to Silver Spire. The passenger seat squeaks. You can listen for it when we get home.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.03,
+      "pitch": 0.98,
+      "id": "Haruto Nishi",
+      "slot": 1569526832,
+      "direction": "Adult man in his early thirties. Light baritone, soft edge, careful enunciation. Plain conversational English with short pauses while listening to a weak receiver. A mechanic doing his first night watch in a fighter."
+    }
+  },
+  {
+    "key": "Aki Noda\nI’ll put the first two on the outside. Come to the light on my lower wing and I’ll show you the gap.",
+    "line": "I’ll put the first two on the outside. Come to the light on my lower wing and I’ll show you the gap.",
+    "speaker": "Aki Noda",
+    "text": "I’ll put the first two on the outside. Come to the light on my lower wing and I’ll show you the gap.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Aki Noda\nWe lost another one. I still have the beacon. There’ll be somebody here to look for them when the guns go quiet.",
+    "line": "We lost another one. I still have the beacon. There’ll be somebody here to look for them when the guns go quiet.",
+    "speaker": "Aki Noda",
+    "text": "We lost another one. I still have the beacon. There’ll be somebody here to look for them when the guns go quiet.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Aki Noda\nI make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.",
+    "line": "I make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.",
+    "speaker": "Aki Noda",
+    "text": "I make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
+    "key": "Onda\nFive names. I’ve written them on the back of the survey chart. Bring the ships we have left around to my light.",
+    "line": "Five names. I’ve written them on the back of the survey chart. Bring the ships we have left around to my light.",
+    "speaker": "Onda",
+    "text": "Five names. I’ve written them on the back of the survey chart. Bring the ships we have left around to my light.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nSee that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.",
+    "line": "See that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.",
+    "speaker": "Onda",
+    "text": "See that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nOnda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
+    "line": "Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
+    "speaker": "Kaoru Imai",
+    "text": "Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
     "key": "Onda\nSeven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
     "line": "Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
     "speaker": "Onda",

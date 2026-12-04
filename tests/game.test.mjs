@@ -387,7 +387,9 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     }
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===archBerth()){dockAt(goal);continue}
-    if(['patrol','siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
+    if(s.silverFlight?.battle&&s.phase==='ridge')moveArchShip(expeditionShip('onda'),1);
+    if(s.phase==='patrol')for(const fighter of archActors('advance'))hurt(fighter,1e5);
+    if(['siege','contact','rescue'].includes(s.phase))for(const e of expeditionHostiles().slice())if(s.phase!=='siege'||e.archFeed!==undefined)hurt(e,1e5);
     updateArchFlight(1);updateRadio(1);
    }
    if(step()===stage)throw Error('Arch stalled '+expeditionLeg()+'/'+expeditionState().phase);
@@ -7334,4 +7336,54 @@ test('each Silver Spire patrol waits for its own 2.5 km crossing, reveals at 1 k
  run('at(archPort().pos,14751);tick()');assert.equal(run('s.phase'),'approach');
  run('at(archPort().pos,14749);tick()');assert.equal(run('s.phase'),'patrol');assert.equal(run('archActors("advance").length'),7);
  assert.ok(Math.abs(run('dist(flight.pos,r.ambushAt)')-2500)<.001);
+});
+
+function silverInterceptTest(){
+ const run=game(true);
+ run(`const memory=new Map();localStorage.getItem=k=>memory.get(k)||null;localStorage.setItem=(k,v)=>memory.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:null,mission:{source:'story',index:8,step:2,n:0,system:'Tohoku',archRevision:2}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.silverFlight;
+ const tick=(dt=.1)=>{if(radio)radio.time=0;updateArchFlight(dt)};
+ const lift=laneRoutePort('Ryuku Base');flight.pos=V.add(lift.pos,[0,1100,0]);for(let i=0;i<22;i++)tick();
+ const joinIntercept=()=>{flight.pos=V.add(archPort().pos,[-14749,0,0]);tick();expeditionShip('onda').pos=r.battle.hold.slice()};
+ joinIntercept();
+ const hit=(role,n=1,power=1)=>{for(let i=0;i<n;i++)hurt(expeditionShip(role),power,power,'pulse',false)};
+ const restored=()=>{s=expeditionState();r=s.silverFlight};`);
+ return run;
+}
+test('Onda recalls an absent pilot, cancels on rejoining, and restores the ore lift after the last call',()=>{
+ const run=silverInterceptTest();
+ assert.equal(run("archActors('advance').filter(e=>!archVictim(e)).length"),3);
+ run("const away=d=>{flight.pos=V.add(expeditionShip('onda').pos,[0,d,0])};away(3001);tick();away(2499);tick();away(3001);tick();tick(29)");
+ assert.equal(run('r.battle.warning'),1);assert.equal(run("r.calls.filter(k=>k==='silverRecall').length+r.heard.filter(k=>k==='silverRecall').length"),1);
+ run('tick(1);save();startPilot("classic");restored();tick(29)');
+ assert.equal(run('r.battle.warning'),2);run("tick(1);if(s.phase!=='patrol')throw Error('Aborted before radio');for(let i=0;i<10;i++){tick();restored()}");
+ assert.equal(run('s.phase'),'approach');assert.equal(run('r.battle.losses'),0);assert.ok(run('dist(flight.pos,lift.pos)')<1500);
+ run("joinIntercept();away(3001);tick();flight.pos=V.add(archPort().pos,[-8499,0,0]);tick();flight.pos=V.add(archPort().pos,[-7499,0,0]);tick()");
+ assert.equal(run('r.battle.warning'),3);
+});
+test('real wing casualties call four reserves, carry weapon hits through saves, and end scripted losses at five',()=>{
+ const run=silverInterceptTest();
+ run("hit('first1');hit('relief1',4);save();startPilot('classic');restored();hit('relief1');");
+ assert.equal(run('r.battle.losses'),2);assert.equal(run("archActors('reserve').length"),0);
+ run("for(const e of archActors('advance'))hurt(e,9999,9999,'pulse',false);tick()");
+ assert.equal(run('s.phase'),'ridge');assert.equal(run("archActors('reserve').length"),4);
+ assert.equal(run("getE(flight.auto)===expeditionShip('onda')"),true);
+ run("hit('lift0',5);hit('lift1',5);tick();hit('lift2',5);hit('lift3',8);tick();save();startPilot('classic');restored();");
+ assert.equal(run('r.battle.losses'),5);assert.equal(run("archActors('reserve').length"),4);assert.equal(run("!!expeditionShip('lift3')"),true);
+ run("for(let i=0;i<22;i++)tick()");
+ assert.equal(run("r.heard.filter(k=>silverLossCalls.flat().includes(k)).join(',')"),run("silverLossCalls.flat().join(',')"));
+ run("const fort=archPort();expeditionShip('onda').pos=V.add(fort.pos,[-11749,0,0]);flight.pos=V.add(fort.pos,[-6251,0,0]);tick();");
+ assert.equal(run('r.battle.sighted'),true);assert.equal(run('s.phase'),'ridge');run("flight.pos=V.add(fort.pos,[-6249,0,0]);tick();");
+ assert.equal(run('s.phase'),'siege');run("hit('first0',1,9999);for(let i=0;i<6;i++)tick();hit('first0',1,9999)");
+ assert.equal(run("!!expeditionShip('first0')"),false);
+});
+test('delivering the Folio at Brass Spire pays once and updates the 23 named factions',()=>{
+ const run=game(true);run(`const memory=new Map();localStorage.getItem=k=>memory.get(k)||null;localStorage.setItem=(k,v)=>memory.set(k,v);mountViewer=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',ondaFell:true,archFolio:true,mission:{source:'story',index:8,step:6,n:0,system:'Chugoku',archRevision:2}});
+ spawnLocal();stationPage('arch');const initial=p.credits;
+ for(let i=0;i<30&&archRoom()==='home';i++){const key=archLines('home')[p.mission.archLine||0];archRoomAction(key==='choose'?'hearing':'next')}
+ save();startPilot('classic');`);
+ assert.equal(run('p.chapter'),9);assert.equal(run('p.credits-initial'),10000);assert.equal(run('p.folioCustody'),'Kade');
+ assert.equal(run("p.rep['Kusari Naval Forces']"),-80);assert.equal(run("p.rep['Blood Dragons']"),65);assert.equal(run('spireCommercialFactions.filter(f=>p.rep[f]===-65).length'),17);
 });

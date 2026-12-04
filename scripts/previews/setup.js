@@ -451,12 +451,20 @@ async function preparePreview(scene){
  }else if(scene.kind==='silverOutpost'){
   mission(8,'expedition','archAttack');p.mission.archRevision=2;p.rep={'Blood Dragons':65};p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
   spawnLocal();const hole=archPortal();spawnLocal(false,{e:{kind:'hole',portalIndex:hole.portalIndex},previous:'Chugoku',axis:[0,0,1]});enterFlight();
-  const s=expeditionState(),r=s.silverFlight,port=laneRoutePort('Ryuku Base');let set=false,subject=null;
+  const s=expeditionState(),r=s.silverFlight,port=laneRoutePort('Ryuku Base');let set=false,departed=false,subject=null;
   for(let i=0;i<6500;i++){
    updateFlight(.05);
    if(r.marked&&!set){
     const goal=scene.shot==='watch'?expeditionMark('Uncharted contact bearing',silverPatrolSites[2]):port;
     maneuver('goto',goal);set=true;
+   }
+   if(scene.shot==='cloud'&&r.joined&&r.inside&&!departed){maneuver('goto',archPort());departed=true}
+   if(scene.shot==='cloud'&&s.phase==='patrol'){
+    const fighter=nearest(archActors('advance'),flight.pos);
+    if(fighter){
+     if(getE(flight.auto)!==fighter)maneuver('goto',fighter);
+     if(dist(flight.pos,fighter.pos)<115){subject=fighter;break}
+    }
    }
    if(scene.shot==='watch'&&r.patrols[2]?.engaged){
     const lead=expeditionShip('picket2-0');if(!lead)break;

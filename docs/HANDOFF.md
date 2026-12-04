@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Silver Spire cloud battle
+
+Silver Spire is backed up at `928b005`. [Pages run for the ore lift and quay repair](https://github.com/infinite8looper/rook-meridian/actions/runs/47247134703) is rebuilding from `149d943`. Verify its public capture receipt before the next deployment.
+
+Chrome flew from Brass Spire through the western passage and cleared the seven-ship interception with the ship’s own guns in WebGL and Canvas. Both flights restored every living ship’s position, shields and hull during combat, rejoined Onda and reached the governor’s shield calls. The ore-lift checkpoint and both abandonment routes have independent regression coverage. Haruto leads a four-ship reserve after two allied losses. Fourteen new prerecorded lines cover the recall, casualties, reserves and the approach. The updated debrief pays 10,000 credits and resets the source’s 23 faction standings. The cloud preview follows the normal flight from the western passage into combat. All 654 tests passed on the staged build. The README cockpit capture was generated from game bundle `90e8a795e12d9f31`.
+
+Continue with the governor’s anchored battleship, cruiser group, gunboat group, roof defenses and approach. The first four-ship reinforcement group arrives at the end of Kaoru’s call. The second waits for four defending ships to fall. Each replenishes independently until the docking request. The gallery, service bore, extraction and full return flight still need comparison against the recording.
+
 ## December 3 · Silver Spire rendezvous
 
 Onda’s departure is on GitHub at `04928f6`. Both browser renderers flew from Brass Spire through Silent Arch to the ore lift. On the new chart, Rook crossed 9 km at 8,992 m, 5 km at 4,995 m and 1.5 km at 1,498 m. Both runs restored the plotted course in flight, heard the thirteen transmissions, and met the seven heavy fighters at 14,749 m from the governor’s gallery. Four optional patrols have separate 2.5 km detection zones, four ships each and 1 km reveals. The lift desk and receiving-cut windows share the bodies, moving ore cage and lighting with free flight.

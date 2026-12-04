@@ -111,6 +111,7 @@ function buildSilverFlights(s){
   const title=i===0?'Aki Noda · ore lift lead':(group?'Third':'Second')+' flight '+(slot+1);
   archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
  }
+ if(run.battle?.reserves)buildSilverReserves();
  for(let i=0;i<silverPatrolSites.length;i++)buildSilverPatrol(s,i);
 }
 function silverContactHostile(e){
@@ -119,6 +120,7 @@ function silverContactHostile(e){
 }
 function moveSilverShip(e,s,dt){
  const run=s.silverFlight;
+ if(run.battle&&moveSilverBattleShip(e,s,dt))return true;
  if(e.silverWing!=null&&!run.joined){e.vel=[0,0,0];return true}
  if(e.silverPatrol==null)return false;
  const patrol=run.patrols[e.silverPatrol];
@@ -160,15 +162,21 @@ function updateSilverApproach(s,dt){
  if(r.half&&!r.inside&&range<1500){r.inside=true;selectExpedition();save()}
  if(r.liftHeight!=null)r.liftHeight=Math.min(89,r.liftHeight+dt*7);
  updateSilverPatrols(s,dt);
- if(!r.joined&&r.heard.includes('silverChart')){
-  r.joined=true;queueFlightOrders(r,'silverPlan','silverBore');archPhase('approach');save();
+ if(!r.joined&&(!r.battle||r.inside)&&r.heard.includes('silverChart')){
+  r.joined=true;queueFlightOrders(r,'silverPlan','silverBore');archPhase('approach');
+  if(r.battle)s.silverCheckpoint=JSON.parse(JSON.stringify(p));save();
  }
 }
 const silverClipSeconds={
  silverArrive:7.04,silverCount:9.2,silverBearing:8.0,silverLead:8.0,
  silverWires:9.44,silverQuiet:6.88,silverDesk:8.72,silverStaff:7.92,
  silverRadar:8.56,silverDeadline:8.08,silverChart:7.76,silverPlan:7.04,
- silverBore:9.04
+ silverBore:9.04,
+ silverReserve:7.44,silverOwnShip:8.16,silverRecall:8.4,
+ silverLastCall:6.8,silverAbort:6.56,silverConfirm:5.76,
+ silverFifthLoss:6.64,silverSight:8.48,silverFirstLoss:7.04,
+ silverTwoLost:6.08,silverTakeSlot:5.68,silverThirdLoss:6.88,
+ silverFourthLoss:7.36,silverShield:6.96
 };
 
 const silverWindows={lift:'Ore lift',cut:'Receiving cut'};
@@ -182,4 +190,94 @@ function renderSilverWindow(){
  const height=silverLiftHeight(worldClock);
  const aim=at(lift?[-59,20+height*.62,20]:[8,1,-112]);
  renderWorld(lookAt(eye,aim,1.17,basis[1]),true);
+}
+
+const silverRecallCalls=['silverRecall','silverLastCall','silverAbort'];
+const silverLossCalls=[['silverFirstLoss'],['silverTwoLost','silverReserve','silverConfirm','silverOwnShip','silverTakeSlot'],
+ ['silverThirdLoss'],['silverFourthLoss'],['silverFifthLoss']];
+const silverHitLimits={first1:1,relief1:5,relief2:5,lift0:5,lift1:5,lift2:5,lift3:5};
+function applySilverBattleHit(ship,s,damage){
+ const role=ship.expeditionRole,r=s.silverFlight,b=r.battle;
+ if(role==='first0'&&!r.heard.includes('silverShield')||role==='relief0'&&b.reported<4){
+  ship.health=Math.max(ship.health,ship.maxHealth*.99);return;
+ }
+ if(!b.hold||b.losses>=5||!silverHitLimits[role]||damage<=0)return;
+ b.hits[role]=(b.hits[role]||0)+1;
+ if(b.hits[role]>=silverHitLimits[role])ship.health=0;
+}
+function buildSilverReserves(){
+ const anchor=[-42532,2000,17084];
+ for(let i=0;i<4;i++){
+  const pos=V.add(anchor,[[0,0,0],[-72,25,-90],[72,25,-90],[0,-40,-155]][i]);
+  archActor('reserve'+i,i?'Silver Spire reserve '+(i+1):'Haruto Nishi · reserve lead',i===0?12:11,pos,335,{gunIndex:7,passSlot:i});
+ }
+}
+function reportSilverLosses(s){
+ const r=s.silverFlight,b=r.battle;
+ while(b.reported<Math.min(5,b.losses)){
+  const calls=silverLossCalls[b.reported++];
+  queueFlightOrders(r,...calls);
+  if(b.reported===2){b.reserves=true;buildSilverReserves()}
+  save();
+ }
+}
+function moveSilverBattleShip(e,s,dt){
+ const role=e.expeditionRole,b=s.silverFlight.battle;
+ if(s.phase==='ridge'&&role==='onda'){
+  steerPatrol(e,archSites().gallery,380,dt);return true;
+ }
+ if(s.phase!=='patrol'||!b.hold)return false;
+ if(role==='onda'){
+  if(dist(e.pos,b.hold)>120||!archVictim(e)){
+   steerPatrol(e,b.hold,350,dt);return true;
+  }
+ }
+ const onda=expeditionShip('onda');
+ if(onda&&role.startsWith('advance')&&dist(e.pos,onda.pos)>1970){
+  steerPatrol(e,onda.pos,315,dt);return true;
+ }
+ if(onda&&!e.expeditionFoe&&e!==onda&&!archVictim(e)){
+  const slot=e.passSlot??0;
+  followWingSlot(e,dt,[(slot%2?1:-1)*(65+45*slot),20+slot*25,(role.startsWith('first')?-1:1)*(145+60*slot)],onda);return true;
+ }
+ return false;
+}
+function clearSilverRecall(r){
+ const b=r.battle;
+ delete b.warning;delete b.elapsed;
+ r.calls=r.calls.filter(k=>!silverRecallCalls.includes(k));r.heard=r.heard.filter(k=>!silverRecallCalls.includes(k));
+ if(radio?.orderBook===r&&silverRecallCalls.includes(radio.flightOrder)){AudioDeck.stopVoice();radio=null}
+}
+function updateSilverBattle(s,dt){
+ const r=s.silverFlight,b=r.battle,onda=expeditionShip('onda'),site=archSites().gallery;
+ if(s.phase==='patrol'){
+  if(!archActors('advance').length){
+   clearSilverRecall(r);
+   for(const role of ['onda','first0','relief0']){
+    const pilot=expeditionShip(role);if(pilot)pilot.health=Math.max(pilot.health,pilot.maxHealth*.75);
+   }
+   queueFlightOrders(r,'resume');archPhase('ridge');if(onda)maneuver('formation',onda);reportSilverLosses(s);save();return true;
+  }
+  if(!onda)return true;
+  const gap=dist(flight.pos,onda.pos),fort=dist(flight.pos,site);
+  if(b.warning===3&&r.heard.includes('silverAbort')){
+   retryExpeditionFlight('silverCheckpoint');notify('Flight scattered · restored at the Silver Spire ore lift');return true;
+  }
+  if(b.warning&&b.warning<3&&gap<2500){clearSilverRecall(r);save();return true}
+  if(!b.warning&&gap>3000){b.warning=1;b.elapsed=0;queueFlightOrders(r,'silverRecall');save()}
+  else if(b.warning&&b.warning<3){
+   b.elapsed+=dt;
+   if(b.elapsed>=30||fort<(b.warning===1?8500:7500)){
+    b.warning++;b.elapsed=0;queueFlightOrders(r,silverRecallCalls[b.warning-1]);save();
+   }
+  }
+  return true;
+ }
+ if(['ridge','siege','berth'].includes(s.phase))reportSilverLosses(s);
+ if(s.phase!=='ridge')return false;
+ if(!b.sighted&&onda&&dist(onda.pos,site)<11750){b.sighted=true;queueFlightOrders(r,'silverSight');save()}
+ if(b.sighted&&dist(flight.pos,site)<6250){
+  manualFlight();flight.cruise=false;queueFlightOrders(r,'silverShield','feeds');archPhase('siege');save();
+ }
+ return true;
 }
