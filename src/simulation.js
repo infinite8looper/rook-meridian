@@ -140,7 +140,7 @@ function spawnLocal(restore=false,arrival=null){
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
- placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);spawnWrecks();
+ placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);spawnWrecks();
  if(s.name==='New York'){
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
@@ -803,7 +803,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'gate':case 'hole':case 'lane':transitStart(e);break;
  case 'wreck':searchWreck(e);break;
  case 'beacon':sound('scan');flight.auto=null;if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
- case 'salvage':if(e.boatIndex!==undefined){rescueResoluteBoat(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.courierPacket){collectCourier(e);break}if(e.recoveryCase!==undefined){collectRecovery(e);break}if(e.surveyRecorder){recoverSurveyRecorder(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(load()>=holdSize()){notify('Cargo hold full · one free unit required for the rescue pod');return}if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
+ case 'salvage':if(e.burialSlot!==undefined){collectDawnStore(e);break}if(e.boatIndex!==undefined){rescueResoluteBoat(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.courierPacket){collectCourier(e);break}if(e.recoveryCase!==undefined){collectRecovery(e);break}if(e.surveyRecorder){recoverSurveyRecorder(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(load()>=holdSize()){notify('Cargo hold full · one free unit required for the rescue pod');return}if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
  case 'traffic':case 'escort':case 'enemy':navigate(e);break;
  case 'rock':notify('Fire on the asteroid to release ore');break;
  case 'ring':if(!auto)navigate(e);break;
@@ -835,8 +835,22 @@ function secondary(){if(mode!=='flight'||warp||transit||flight.cruise||flight.ch
  });sound('missile',{kind:spec.kind,pan:slot%2?.36:-.36})
 }
 function useSupply(k){if(k==='bot'||k==='bat'){let hull=k==='bot',stat=hull?'hull':'shield',stock=hull?'bots':'bats',max=hull?maxHull():maxShield();if(!p[stock]||p[stat]>=max-.1){notify(p[stock]?'Already at full capacity':'No reserves remaining');return}p[stock]--;p[stat]=Math.min(max,p[stat]+(hull?0:p.shieldCharge||0)+max*.65);if(!hull){p.shieldRecovery=0;delete p.shieldCharge}sound('shield');notify(hull?'Nanobots repairing hull':'Shield battery deployed');save();return}
- if(k==='cm'){if(!p.cm){notify('Countermeasures empty');return}p.cm--;deployCountermeasure(null,hardwareSpec('countermeasure'));sound('cm');notify('Countermeasures away')}
- if(k==='mine'){if(!p.mines){notify('Mine bay empty');return}p.mines--;wagerWeaponDischarge();let e=add('mine','Proximity mine',forwardPoint(-18),{owner:'player',vel:V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45)),scale:1.8,r:4,life:hardwareSpec('mine').lifetime,mineSpec:{...hardwareSpec('mine')},armedAt:simTime+(hardwareSpec('mine').arming||1.2)});sound('mine');notify('Mine deployed')}save()}
+ if(k!=='cm'&&k!=='mine')return;
+ const type=k==='cm'?'countermeasure':'mine',field=ordnanceFields[type],spec=hardwareSpec(type);
+ if(!p[field]){notify(k==='cm'?'Countermeasures empty':'Mine bay empty');return}
+ if(simTime<(flight[type+'Ready']||0))return;
+ const rack=spec.cartridge?ordnanceRack(type):null;
+ p[field]--;flight[type+'Ready']=simTime+(spec.refire||0);
+ if(rack)flight[type+'Feed']=(flight[type+'Feed']||0)+1;
+ if(k==='cm'){deployCountermeasure(null,spec,rack);sound('cm');notify('Countermeasures away')}
+ else{
+  wagerWeaponDischarge();
+  const pos=rack?rack.outlet:forwardPoint(-18),vel=rack?V.add(flight.vel,V.mul(rack.aft,20)):V.add(V.mul(flight.vel,.3),V.mul(flight.direction[2],-45));
+  add('mine',spec.cartridge||'Proximity mine',pos,{owner:'player',vel,r:spec.cartridge?1.2:4,scale:spec.cartridge?.65:1.8,life:spec.lifetime,mineSpec:spec,armedAt:simTime+(spec.cartridge?0:spec.arming||1.2),safeUntil:simTime+(spec.ownerSafe||0)});
+  sound('mine');notify('Mine deployed');
+ }
+ save();
+}
 function takeHit(n,kind,shieldPower=n,contact=null){
  if(mode!=='flight'||warp||collectorCameraShot(p?.mission?.outlaw)==='final')return;
  if((p.mission?.expeditionState?.prisonEscape&&expeditionState().phase==='sacrifice'||p.mission?.expeditionState?.prisonReturn&&expeditionState().phase==='reveal')&&rescueCameraActive())return;

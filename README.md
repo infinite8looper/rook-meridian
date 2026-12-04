@@ -33,6 +33,7 @@ For the highest rendering quality, use a WebGL-capable browser. Audio starts aft
 | Cancel maneuver or leave a lane | Esc or Free flight |
 | Interact / salvage / missile | E / B / Q |
 | Nanobots / shield battery | G / F |
+| Drop mine / launch countermeasure | H / Y |
 | Map / contacts / pause | M / L / F1 |
 | Cockpit ↔ chase / rear view | F5 / hold V |
 | Turret view (equipped hulls) | U; mouse rotates aim |
@@ -263,7 +264,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
 - 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 98 dedicated turrets, and 18 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
-- 110 shield generators across three technologies, nine thrusters, three mine droppers, and three countermeasure dispensers.
+- 110 shield generators across three technologies, nine thrusters, 13 mine droppers, and six countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
@@ -1019,6 +1020,24 @@ From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and
 | ![Cloud moving over a blue ice world outside the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-ice.webp?capture=da675c2f8806a71f) | ![The horizon of Lantern Beacon from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/twin-world-highlands.webp?capture=cdf8d3fadbc44580) |
 
 Each named planet has its own geography and weather, generated from its class and identity. Coastlines, dune fields, ice fissures, volcanic faults and gas bands persist between visits and match the globe in the notebook. Winds carry a separate cloud layer across the terrain.
+
+### Mines and countermeasures
+
+At Hearth, open **Equipment → Ship hardware → Mine droppers** to buy the Scentline. Buy its mines separately. Refitting a different dropper puts the unused rounds in your locker. Press **H** in flight to eject a mine from a tube under the hull. A Scentline will turn toward the nearest ship within 400 m, including a friendly ship. Once the four-second owner interlock expires, that can be you.
+
+Press **Y** to eject a countermeasure. A Spangle decoy has three seconds to draw incoming guided fire. Each missile within 1 km gives the decoy one chance to divert it. The equipment dealer’s ammunition tab lets you inspect the cartridge and see how many you still have aboard.
+
+| Scentline dropper | Spangle cartridge |
+| --- | --- |
+| ![The Scentline on the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-scentline-dropper.webp?capture=ffd1521dd4646f54) | ![The Spangle decoy and its ammunition counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-spangle-decoy.webp?capture=4e27bde0306ef3c8) |
+
+### The burial flights of Hollow Dawn
+
+In free flight or after the campaign, ask at a Hollow Dawn bar about the Castaway burial flights. Twenty-three cold fighters lie near the passage to Uncharted Dawn. Approach slowly in the Wake Cloud. Radiation damages the ship and reduces the time you can spend inspecting each hull. Nineteen have already been stripped. On a fighter with a sealed cradle, fire into the hull and watch for loose stores. Select one and press **Shift+B**, or use **B** to tractor everything in range. The flight recorder remembers what you left behind. A recovered Serration takes its own mines and fits at an equipment counter.
+
+| Fighter 23 at the fold | The stores from fighter 16 |
+| --- | --- |
+| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=21b07dc8a2a0a4c9) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=a2189e9eca6352fd) |
 
 ### Shield generators
 

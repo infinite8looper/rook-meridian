@@ -21,6 +21,7 @@
   function ytube(m,x,z,y1,y2,r1,r2,c,n=10,e=0){frustum(m,[x,y1,z],[x,y2,z],r1,r2,c,n,e);}
   function ring(m,center,r,w,col,axis='y',n=20,e=0){const points=Array.from({length:n},(_,i)=>{const a=TAU*i/n;return add(center,axis==='y'?[r*Math.cos(a),0,r*Math.sin(a)]:[r*Math.cos(a),r*Math.sin(a),0]);});for(let i=0;i<n;i++)frustum(m,points[i],points[(i+1)%n],w,w,col,5,e);}
   function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;
+    if(m.feedPorts)m.feedPorts=m.feedPorts.map(port=>mul(sub(port,center),k));
     if(m.boostNozzle){m.boostNozzle.point=mul(sub(m.boostNozzle.point,center),k);m.boostNozzle.radius*=k;}
     return m;}
   function crystal(m,base,axis,r,colors,n=6,em=0){const ortho=unit(cross(unit(axis),[0,0,1])),v=unit(cross(unit(axis),ortho)),tip=add(base,axis),center=add(base,mul(axis,.50));let A=[],B=[];for(let i=0;i<n;i++){const s=add(mul(ortho,Math.cos(i*TAU/n)*r),mul(v,Math.sin(i*TAU/n)*r));A.push(add(base,mul(s,.77)));B.push(add(add(base,mul(axis,.65)),s));}for(let i=0;i<n;i++){let j=(i+1)%n,col=colors[i%colors.length];tri(m,A[i],A[j],B[j],col,em,center);tri(m,A[i],B[j],B[i],col,em,center);tri(m,B[i],B[j],tip,colors[j%colors.length],em+.03,center);}cap(m,A,colors[0],em,center);}
@@ -84,6 +85,30 @@
       frustum(m,[-.2,.18,.1],[.23,.19,-.14],.045,.012,signal,6);
     }
   }
+  function mineBody(spec){
+    const m=fresh(),fast=spec.speed===80,metal=fast?'#80675e':'#667785',heavy=spec.damage>190;
+    ztube(m,0,0,-.50,-.35,.19,.32,dark,20);ztube(m,0,0,-.35,.27,.32,.30,metal,28);
+    ztube(m,0,0,.27,.49,.30,.11,steel,24);ztube(m,0,0,.49,.53,.10,.08,amber,16,.42);
+    for(const z of [-.24,0,.2])ztube(m,0,0,z,z+.035,.331,.331,heavy?gold:silver,24);
+    for(let i=0;i<(fast?4:3);i++){
+      const a=TAU*i/(fast?4:3),x=Math.cos(a),y=Math.sin(a);
+      frustum(m,[x*.26,y*.26,-.04],[x*.43,y*.43,-.32],.045,.06,metal,6);
+      frustum(m,[x*.43,y*.43,-.32],[x*.43,y*.43,-.51],.06,.038,dark,6);
+    }
+    return normalize(m);
+  }
+  function flareBody(spec){
+    const m=fresh(),band=spec.chance>=.9?gold:spec.chance>=.8?silver:'#a9654e';
+    ztube(m,0,0,-.54,.34,.16,.16,steel,24);
+    ztube(m,0,0,.34,.5,.16,.09,band,24);
+    for(const z of [-.48,-.32,.16,.25])ztube(m,0,0,z,z+.034,.168,.168,band,24);
+    for(let i=0;i<6;i++){
+      const a=TAU*i/6,x=Math.cos(a),y=Math.sin(a);
+      frustum(m,[x*.15,y*.15,-.13],[x*.23,y*.23,-.44],.017,.033,dark,5);
+    }
+    ztube(m,0,0,-.55,-.54,.102,.105,'#b9e6da',18,.22);
+    return normalize(m);
+  }
   function hardwareModel(item,type){
     const m=fresh(),tier=item.tier||1;
     if(type==='thruster'){
@@ -138,6 +163,24 @@
       block(m,[0,.11,span*.42],[width*.78,.045,.075],steel);
       if(item.frame)for(let i=0;i<Math.ceil(tier/2);i++)
         block(m,[(i-2)*.05,.139,span*.42],[.026,.009,.047],band,.22);
+    }else if(item.cartridge){
+      const mine=type==='mine',fast=mine&&item.speed===80,alloy=mine?(fast?'#75645d':'#66737a'):'#536b70';
+      const width=mine?.36:.49,row=mine?1:2;
+      block(m,[0,.23,0],[width*2+.2,.13,1.05],dark,0,0,.92);
+      m.feedPorts=[];
+      for(let i=0;i<2*row;i++){
+        const x=(i%2-.5)*(mine?.38:.29),y=.06-Math.floor(i/2)*.29,r=mine?.195:.14;
+        ztube(m,x,y,-.59,.47,r,r*.91,alloy,24);
+        ztube(m,x,y,-.605,-.58,r*1.12,r*1.12,steel,24);
+        ztube(m,x,y,-.612,-.604,r*.83,r*.83,black,24);
+        for(const z of [-.41,-.12,.17])ztube(m,x,y,z,z+.04,r*1.05,r*1.05,fast?gold:silver,20);
+        m.feedPorts.push([x,y,-.615]);
+      }
+      for(const side of [-1,1]){
+        const x=side*width;
+        block(m,[x,.12,0],[.075,.2,.78],alloy);
+        for(const z of [-.27,0,.27])ytube(m,x,z,.213,.244,.036,.032,gold,6);
+      }
     }else{
       block(m,[0,-.22,0],[1.04,.28,1.12],steel);
       const n=type==='mine'?2:4;for(let i=0;i<n;i++){const x=(i%2-.5)*.43,y=.02+Math.floor(i/2)*.26;
@@ -316,5 +359,5 @@
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

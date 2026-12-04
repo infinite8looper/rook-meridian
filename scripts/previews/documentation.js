@@ -5,11 +5,11 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
- if(scene.thruster||scene.shield){
-  const type=scene.shield?'shield':'thruster';
+ const type=['thruster','shield','mine','countermeasure'].find(key=>scene[key]);
+ if(type){
   if(scene.shieldHull)p.ship=U.ships.findIndex(h=>h.name===scene.shieldHull);
   stationPage('outfit');
-  for(const action of ['armtab:hardware','hardwaresection:'+type,'inspecthardware:'+(scene.shield||scene.thruster),'orbit:right']){
+  for(const action of ['armtab:hardware','hardwaresection:'+type,...(scene.cartridges?['hardwarestock:ammo']:[]),'inspecthardware:'+scene[type],'orbit:right']){
    const control=ui.querySelector('[data-action="'+action+'"]');
    if(!control)throw Error('Missing hardware control '+action+' at '+at);
    control.click();
@@ -35,6 +35,21 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.burial){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort('hole:Unknown Alpha');
+  const outward=V.unit(V.sub(wreck.pos,hole.pos));
+  look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);
+  if(scene.openCradle){
+   const axis=V.unit(V.sub(wreck.pos,flight.pos)),spec=U.guns.find(g=>g.beam);
+   fireBeam(flight.pos,axis,spec,0);
+   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===1);
+   if(!cargo)throw Error('The wreck kept its freight clamps closed after beam contact');
+   focusId=cargo.id;
+  }
+  return frame;
+ }
  if(scene.frostlineMines){
   p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(67200,1800,18470);updateEnvironment(0);
   const mines=world.filter(e=>e.frostlineCell),nearest=mines.sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];

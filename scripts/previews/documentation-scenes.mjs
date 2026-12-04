@@ -5,6 +5,10 @@ const story=(chapter,stage,subject,options)=>flight({chapter,stage,subject,...op
 const expedition=(chapter,leg,subject,options)=>flight({chapter,leg,subject,...options});
 export const documentationScenes={
  'broadback-turret-bank':flight({turret:true}), 'raider-equipment-scan':flight({hostile:'scan'}), 'tracked-interceptor-gun':flight({hostile:'track'}),
+ 'hearth-scentline-dropper':flight({port:'Manhattan',mine:'scentline'}),
+ 'hearth-spangle-decoy':flight({port:'Manhattan',countermeasure:'spangle',cartridges:true}),
+ 'hollow-dawn-burial':flight({system:'Omicron Alpha',burial:23}),
+ 'hollow-dawn-open-cradle':flight({system:'Omicron Alpha',burial:16,openCradle:true}),
  'hearth-freight-shield':flight({port:'Manhattan',shield:'graviton-2-freight',shieldHull:'Broadback'}),
  'vigil-field-generator':flight({system:'Omicron Minor',port:'Toledo',shield:'vigil-heavy',shieldHull:'Crowned Kite'}),
  'slipway-boost':flight({controls:'boost',view:'turret'}),

@@ -78,7 +78,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -158,6 +158,12 @@ function notebookNote(e){
  if(isLanternNotebookEntry(e))return 'The pale face is the mine itself. I count the ore lift passing the tower before I turn in. The collar is below it, between the two service galleries.';
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
+ if(e.type==='wreck'&&e.burialSerial){
+  const state=p.dawnStores?.[e.burialSerial];
+  if(state?.claimed===15)return 'I took the stores and left the frame where I found it. The nose still points into the ring of dead ships.';
+  if(state?.open)return 'The cradle came apart at the clamps. I marked its position so I could come back for the other stores.';
+  return 'No engine heat and no running lights. Someone stopped the spin before leaving this fighter beside the fold.';
+ }
  if(e.type==='wreck')return 'I kept the silhouette and the system fix. The empty hull will still be here after someone takes the cargo.';
  if(e.type==='lane')return 'I traced this stretch of freight rings. The far end stays on the chart if I have to break out halfway.';
  return e.type==='hole'?'There is no traffic control on this crossing. I recorded the exit toward '+(e.destination||'the far side')+'.':'The outbound face takes me toward '+(e.destination||'the next system')+'. I marked the ring axis on the chart.';
@@ -225,11 +231,12 @@ function notebookModel(e,r){
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
  else if(e.type==='capital'&&e.design==='division'){mesh=Landmarks.veilFlagship(e.name);mode=18}
  else if(e.type==='capital')mesh=({sundial:Landmarks.sundial,choirGunboat:Landmarks.choirGunboat,choir:/gunboat/i.test(e.name)?Landmarks.choirGunboat:Landmarks.choirLaunchVessel,prison:Landmarks.prisonTransport,flag:Landmarks.margravine,gunboat:()=>Landmarks.directorateGunboat(e.name)}[e.design]||(()=>shipMesh(e.model)))();
+ else if(e.type==='cartridge')mesh=e.hardwareType==='mine'?Items.mine(notebookHardware(e)):Items.flare(notebookHardware(e));
  else if(e.type==='hardware')mesh=Items.hardware(notebookHardware(e),e.hardwareType);
  else if(e.type==='planet'){mesh=r.sphere;mode=1;texture=planetSurfacePath(e,e.system)}
  else if(e.type==='station'&&!e.carrier&&e.name.startsWith('Battleship '))mesh=shipMesh(e.name==='Battleship Night Ferry'?37:36);
  else if(e.type==='station')mesh=e.prisonWard?Landmarks.prisonWard():isResearchBerth(e)?Landmarks.researchLab(false):e.bellStation?Landmarks.bellOreWorks():e.yardGantry?Landmarks.quietLandingYard():e.wick?Landmarks.wickSurvey():e.beckford?Landmarks.collectionStation(-1):e.carrier?shipMesh(e.model):Models.station(e.model);
- else if(e.type==='wreck')mesh=e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
+ else if(e.type==='wreck')mesh=e.burialSerial?dawnWreckHull(e):e.supplyArm?Landmarks.abandonedLoadingArm():e.collectorFragment?Landmarks.collectionStation(-1):shipMesh(e.model);
  else if(e.type==='lane')mesh=Models.tradeLane();
  else if(e.type==='hole'){mesh=r.sphere;mode=1;texture='art/sky-plasma.webp'}
  else if(e.choirGate){mesh=Models.choirGate();mode=7;texture='art/material-choir.webp'}

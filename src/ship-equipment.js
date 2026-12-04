@@ -37,13 +37,14 @@ function fixedSocket(model,slot,launcher=false){
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
- const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:launcher==='shield'?.4:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
+ const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='mine'?.28:launcher==='countermeasure'?.75:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
+ const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:launcher==='shield'?.4:launcher==='mine'||launcher==='countermeasure'?.22:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  // A ventral rack on a thin wing still needs clearance from the gun feet above it.
  const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;
  const previous=Array.from({length:gunCount},(_,i)=>fixedSocket(model,i).surface);
- if(launcher==='shield')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
+ if(launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'shield').surface);
+ if(launcher==='shield'||launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
  function probe(px,pz){
   const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
   if(!hit)return;
@@ -168,6 +169,18 @@ function missileRackRounds(craft=flight){
  }
  return rounds;
 }
+function ordnanceRack(type,craft=flight){
+ const spec=hardwareSpec(type),mesh=Items.hardware(spec,type),size=type==='mine'?.28:.23;
+ const socket=fixedSocket(ship().model,0,type),basis=socket.basis.map(a=>worldWeaponAxis(a,craft.direction));
+ const foot=mountToWorld(socket.surface,craft.pos,craft.direction,pilotHullScale);
+ // The attachment shoe is the positive-Y face of the dispenser. Its tubes
+ // eject aft along the hull axis while the shoe seats against the keel.
+ const aft=V.mul(craft.direction[2],-1),right=V.unit(V.cross(V.mul(basis[1],-1),craft.direction[2]));
+ const axes=[right,V.cross(craft.direction[2],right),craft.direction[2]];
+ const center=V.add(foot,V.mul(basis[1],contactTree(mesh).hi[1]*size-.018));
+ const index=(craft[type+'Feed']||0)%mesh.feedPorts.length;
+ return {spec,mesh,center,size,axes,aft,outlet:mountToWorld(mesh.feedPorts[index],center,axes,size)};
+}
 function renderPlayerEquipment(craft=flight){visitPlayerEquipment(craft,renderer)}
 function visitPlayerEquipment(craft,r){
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
@@ -182,6 +195,12 @@ function visitPlayerEquipment(craft,r){
   const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
   const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
   r.fitting?.('Shield generator');r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
+ }
+ for(const type of ['mine','countermeasure']){
+  if(!hardwareSpec(type).cartridge)continue;
+  const rack=ordnanceRack(type,craft);
+  r.fitting?.(type==='mine'?'Mine dropper':'Countermeasure dispenser');
+  r.mesh('dispenser-'+rack.spec.id,()=>rack.mesh,rack.center,rack.size,rack.axes);
  }
  const boost=hardwareSpec('thruster');
  if(boost.jacket){

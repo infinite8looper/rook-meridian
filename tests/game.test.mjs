@@ -8870,3 +8870,78 @@ test('a retail generator draws power while offline and restores protection at th
  assert.equal(run('p.shieldCharge'),undefined);
  assert.ok(Math.abs(run('p.shield')-(1.995+90*.65))<1e-7);
 });
+
+test('ordnance counters keep cartridges with their own feeds across purchases, refits and saves',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.rank=10;p.credits=6500;
+ const mineCount=p.mines;fitHardware('mine','scentline');const unloaded=p.mines;
+ buyOrdnance('mine','scentline');fitHardware('mine','mooring');buyOrdnance('mine','scentline');
+ p=JSON.parse(JSON.stringify(p));fitHardware('mine','scentline');`);
+ assert.equal(run('unloaded'),0);assert.equal(run('p.mines'),6);
+ assert.equal(run('p.credits'),6500-860-500-6*43);
+ run(`fitHardware('mine','standard');p.port='Ryuku Base';let money=p.credits`);
+ assert.equal(run('p.mines'),run('mineCount'));
+ assert.equal(run("buyOrdnance('mine','scentline')"),false);
+ assert.equal(run("fitHardware('mine','scentline')"),true);
+ assert.equal(run('p.mines'),6);assert.equal(run('p.credits'),run('money'));
+ assert.equal(run("fitHardware('mine','serration')"),false);
+});
+
+test('a retail dropper ejects from the fitted tube, cycles once per second and follows the nearest ship',()=>{
+ const run=game();run(`p.hardware.mine='scentline';p.mines=3;world=[];simTime=0;
+ const rack=ordnanceRack('mine'),ally=add('traffic','Recovery tug',V.add(rack.outlet,[0,0,-38]),{model:0,scale:2,r:7,shield:1000,health:1000,gunIndex:0,faction:'Zoners'});
+ useSupply('mine');useSupply('mine');const mine=world.find(e=>e.kind==='mine'),startGap=dist(rack.outlet,mine.pos),before=p.shield;
+ let peak=0;for(let i=0;i<90&&!mine.dead;i++){simTime+=1/60;updateMine(mine,1/60);peak=Math.max(peak,V.len(mine.vel))}
+ const hit=mine.dead&&ally.shield<1000;
+ simTime=1.1;const next=ordnanceRack('mine');useSupply('mine');`);
+ assert.equal(run('startGap'),0);assert.equal(run('hit'),true);
+ assert.ok(run('peak')>20&&run('peak')<=80.001);
+ assert.equal(run('p.shield'),run('before'));assert.equal(run('p.mines'),1);
+ assert.ok(run('dist(next.outlet,rack.outlet)')>.1);
+});
+
+test('each retail flare attempts diversion once per incoming missile and enforces its ejection interval',()=>{
+ const run=game();run(`p.hardware.countermeasure='spangle';p.cm=6;world=[];bolts=[];simTime=0;
+ launchBolt(V.add(flight.pos,[0,0,100]),[0,0,10],{who:'enemy',track:1});
+ let rolls=0;Math.random=()=>{rolls++;return .8};
+ useSupply('cm');const decoy=world[0];let after=rolls;
+ for(let i=0;i<10;i++)updateCountermeasure(decoy,.01);
+ const first=bolts[0].decoy===undefined&&rolls===after;
+ useSupply('cm');const stock=p.cm;simTime=.26;Math.random=()=>.69;useSupply('cm');`);
+ assert.equal(run('first'),true);assert.equal(run('stock'),5);assert.equal(run('p.cm'),4);
+ assert.equal(run('bolts[0].decoy===world[1].id'),true);
+});
+
+test('Hollow Dawn restores the 23 burial flights, their hazardous passage and four source manifests',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();
+ const wrecks=world.filter(e=>e.burialSerial),hole=laneRoutePort('hole:Unknown Alpha');
+ const cloud=environmentAt(hole.pos),hollow=environmentAt([26742,0,-19038]);
+ const loaded=wrecks.filter(e=>e.burialWeapon);
+ const hull=dawnWreckHull(wrecks[0]),other=dawnWreckHull(wrecks[1]);`);
+ assert.equal(run('wrecks.length'),23);assert.equal(run('loaded.length'),4);
+ assert.deepEqual([...run('loaded.map(e=>e.burialSerial)')],[16,17,18,23]);
+ assert.ok(run('dist(hole.pos,[0,0,0])')>28000);assert.equal(run('cloud.sensorRange'),1400);
+ assert.equal(run('hollow.sensorRange'),4000);assert.ok(run('cloud.radiation>0'));
+ assert.ok(run('hull.p===other.p&&hull.c[0]!==other.c[0]&&hull.e.every(v=>v===0)'));
+ run("p=JSON.parse(JSON.stringify(p));delete p.dawnBurialChart;p.loc={pos:[0,0,0]};p.port=null;spawnLocal(true)");
+ assert.equal(run('world.some(e=>e.burialSerial)'),false);
+});
+
+test('gunfire and beams open the sealed cradles once and each recovered lot survives a reload',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.discovered={'Omicron Alpha/Outcast wreck':true};spawnLocal();enterFlight();
+ let wreck=world.find(e=>e.burialSerial===16),axis=[0,0,1],from=V.add(wreck.pos,[0,0,-80]);
+ const shot={who:'player',age:0,ttl:1,damage:18,col:'#fff',vel:[0,0,700]};
+ const hit=projectileImpact(shot,from,V.add(wreck.pos,[0,0,65]));applyProjectileImpact(shot,hit);
+ openDawnStores(wreck,wreck.pos);const pods=world.filter(e=>e.burialSlot!==undefined);
+ const recoveredGun=dawnManifest(wreck)[0];collectDawnStore(pods[0]);collectDawnStore(pods[0]);
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===16);
+ const remaining=world.filter(e=>e.burialSlot!==undefined);remaining.forEach(collectDawnStore);
+ const dry=world.find(e=>e.burialSerial===1);openDawnStores(dry,dry.pos);
+ const second=world.find(e=>e.burialSerial===17);fireBeam(V.add(second.pos,[0,0,-80]),axis,{range:160,damage:10,beamLife:.2,beamWidth:.2,color:'#fff'},0);
+ world.filter(e=>e.burialSerial===17&&e.burialSlot!==undefined).forEach(collectDawnStore);`);
+ assert.equal(run('pods.length'),4);assert.equal(run('remaining.length'),3);
+ assert.equal(run('recoveredGun.count'),1);assert.equal(run('inventoryCounts()[recoveredGun.index]'),1);
+ assert.equal(run('p.dawnStores[16].claimed'),15);assert.equal(run('p.dawnStores[17].claimed'),15);
+ assert.equal(run('p.dawnStores[1]'),undefined);
+ assert.equal(run('p.hardwareSpares.serration'),1);assert.equal(run('p.nullRounds'),20);
+ assert.equal(run('p.ordnanceLocker.mine.serration'),10);
+});

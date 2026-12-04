@@ -203,7 +203,7 @@ function purchaseShip(){let s=U.ships[selectedShip],cost=shipCost(selectedShip);
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades'){body='<div class="section">'+Object.entries(upgrades).map(([k,[label,detail,c]])=>{const lvl=p.up[k],price=c*(lvl+1);return '<div class="equiprow"><div><b>'+label+' · '+lvl+' / 5</b><div class="small">'+detail+'</div></div>'+button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn','',lvl>=5||price>p.credits)+'</div>'}).join('')+'</div><h2>Service bay</h2>'+Object.entries(supplies()).map(([k,[name,price,reason]])=>'<div class="equiprow"><span>'+name+(reason?' · '+esc(reason):'')+'</span>'+button(num(price)+' cr','supply:'+k,'smallBtn','',!!reason||p.credits<price||(['bots','bats'].includes(k)&&repairSupplyOffer(k).count===0)||(k==='repair'&&price===0))+(['bots','bats'].includes(k)?button('Sell one · '+repairSupplyPrice[k]+' cr','sellsupply:'+k,'smallBtn','',!p[k]):'')+'</div>').join('')}
- if(armTab==='upgrades')body=gunRepairRows()+body;
+ if(armTab==='upgrades')body=gunRepairRows()+body+nullRoundCounter();
  if(armTab==='hardware')body=hardwareBody();
  return '<h2>Equipment dealer</h2>'+tabs+body}
 function ammoRestriction(spec){
@@ -211,7 +211,13 @@ function ammoRestriction(spec){
  if(LauncherMarkets.stock(p.port)?.length===0)return 'No munitions counter at this berth';
  return marketRestriction('ammo',spec);
 }
-function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:['4 rounds · '+U.secondaries[p.secondary].name+' ('+p.missiles+' aboard)',U.secondaries[p.secondary].ammoPrice*4,ammoRestriction(U.secondaries[p.secondary])],mines:['3 proximity mines ('+p.mines+' aboard)',145],cm:['6 countermeasure decoys ('+p.cm+' aboard)',100],bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
+function magazineSupply(type){
+ const field=ordnanceFields[type],spec=hardwareSpec(type);
+ if(!spec.cartridge)return type==='mine'?['3 proximity mines ('+p.mines+' aboard)',145]:['6 countermeasure decoys ('+p.cm+' aboard)',100];
+ const offer=ordnanceOffer(type,spec);
+ return [offer.count+' rounds · '+spec.cartridge+' ('+p[field]+' aboard)',offer.price,offer.restriction];
+}
+function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:['4 rounds · '+U.secondaries[p.secondary].name+' ('+p.missiles+' aboard)',U.secondaries[p.secondary].ammoPrice*4,ammoRestriction(U.secondaries[p.secondary])],mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
 function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;p.credits-=q[1];if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=['bots','bats'].includes(k)?repairSupplyOffer(k).count:{missiles:4,mines:3,cm:6}[k]}
  else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;p.credits-=price;p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
@@ -362,7 +368,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ashby'){ashbyAction(k);return}
  if(a==='hearth'){hearthAction(k);return}
  if(a==='wardreply'){answerWard(k);return}
- if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){jettison(+k);cargoPage();return}
+ if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){
+  const [type,id]=k.split('/'),spec=Hardware[type]?.find(o=>o.id===id);
+  if(mode==='station'&&spec&&p.hardwareSpares?.[id]>0){p.hardwareSpares[id]--;p.credits+=Math.floor(spec.price*.6);save();refreshStation()}return
+ }if(a==='ordnance'){const [type,id]=k.split('/');buyOrdnance(type,id);refreshStation();return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){jettison(+k);cargoPage();return}
  if(navigationAction(a,k))return;if(['stock','pickware','lot','orbit','fit','unfit','sellware','transact'].includes(a)&&mode==='station'){checkout(a,k);return}
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}

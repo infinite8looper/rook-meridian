@@ -57,6 +57,12 @@ function passageVisibility(z,pos){
  return visibility;
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
+  const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};
+  hazardZones.push({...bounds,name:'Wake Cloud',kind:'nebula',color:'#285a50',visibility:1400,
+   pockets:[{pos:[26742,0,-19038],r:7000,edge:.2,visibility:4000}]},
+   {...bounds,name:'Wake Cloud',kind:'radiation',dose:1.2});
+ }
  if(p.system==='New York'&&chartedFrostline())hazardZones.push({name:'Restricted mine belt',kind:'minefield',pos:slateSurveyPoint(81640,0,2050),r:30000,frostline:true,origin:slateSurveyPoint(0,0,0)});
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();

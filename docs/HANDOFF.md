@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Hollow Dawn and retail ordnance
+
+Shield generators are backed up in `2699bac` with all 741 tests passing. Hollow Dawn now has the 23 original Castaway wrecks at the fold, four sealed freight cradles, persistent inventory for each lot and the original two fog distances. The equipment counter adds nine purchasable mine droppers, the Serration salvage dropper and three decoy dispensers. The market audit verified 820 fittings and 2,158 cartridge offers across 172 named counters. All 76 representative mine and decoy fittings touched their hulls across 38 player models.
+
+In WebGL and Canvas, a pilot spent 1,639 credits on a Scentline, a Spangle and their first loads. Both ejected from the model outlets. The same pilot opened fighter 16 with the mounted forward guns, tractored one lot, reloaded with three lots outside, then collected the rest. At the next dealer the recovered Serration installed with five mines. Two Scentline mines, five Spangle decoys and ten Null Letter warheads remained aboard. Four new documentation scenes were captured from current build `219dfdf7d290c595`.
+
+All 746 tests passed. The static build verified 348 documentation media links. Continue with the other frontier graveyards, alien weapon drops and ammunition trading. Check the homecoming public receipt before merging the tested development changes to main. The release watcher writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
 ## December 4 · Shield markets and shipyard fittings
 
 The afterburner update is backed up at `f3265a5` with 739 passing tests. The new shield pass restores the 79 sold variants, the class-eight Colossus hull-package generator and the fitted equipment supplied with all 31 original shipyard hulls. All 1,782 historical offers match the running stock function across 172 named counter configurations. The 80 models contain 2,904 to 7,688 triangles each. Original casings fit the three distinct shield mounts. The 30 Meridian workshop generators and old saved factory shields remain usable.
