@@ -257,7 +257,7 @@ function asteroidMesh(e,coarse=false){
  }
  return v[key]={p,n,c,e:base.e};
 }
-function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
+function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.walkerFace!=null||e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.
 function warmFlightContacts(craft){

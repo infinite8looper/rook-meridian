@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3208595025,
+  "record": {
+    "key": "Tomas Renn\nThat bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change.",
+    "line": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change.",
+    "speaker": "Tomas Renn",
+    "text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 0.96,
+      "id": "Tomas Renn",
+      "slot": 2114510095,
+      "direction": "A man approaching retirement, quiet German-accented English, warm thin tenor. An assay engineer accustomed to making himself heard in a noisy shop without raising his voice."
+    },
+    "scene": "saffron-shift",
+    "audition_seed": 3208595025
+  }
+}

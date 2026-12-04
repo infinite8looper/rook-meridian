@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Working shifts in the Saffron Bank
+
+The freight train and its chart are backed up at `a6c2239` and passed all 779 tests. Ten mine vessels now occupy the three claims. Eight work individual faces with two articulated and collidable cutters each. Two tenders have their arms stowed. Each ship has ten functional turrets and a distinct worn hull. The adjacent maintenance platform has seven guns. Eleven tank and processing buildings restore the three working sites. Vera Keene, Tomas Renn and Luz Arroyo have seventeen prerecorded calls, including a salvage lead from each shift. Hail the same crew twice and look in Rook’s log.
+
+Chrome’s WebGL and Canvas pilots launched from the guild station and flew 10.65 km to the silver face in 26.6 simulated seconds. They scanned the ten emplacements, hit the excavator with the ship’s guns and drew fire from two ventral mounts. Reloading restored the precise moving cutter position. Both browsers found zero positional error for sixteen fully engaged cutters relative to their sampled rock surfaces. Browser logs are `/private/tmp/rook-miner-{webgl,canvas}-final.log`. Focused geometry, notebook, radio and gun checks are in `/private/tmp/rook-miner-crew-final.log`. Full-suite log is `/private/tmp/rook-excavator-full.log`. The current Pages publication is the earlier Gloaming and Silt promotion `ff34246`; its receipt checker writes to `/private/tmp/rook-gloaming-public.log`.
+
+Continue from the guild’s copper and silver trade. Four guild vessels in BW03 have two external moorings, medium and large. Their other six neighbours have none. The original market and hull definitions are in `/private/tmp/rook-market-reference.tar.gz`. Verify the playable ship classes, port prices, trade and patrol paths from the original data. The long-term tracker is in TASKS.md.
+
 ## December 4 · The Saffron Bank freight train
 
 The prior Alborada Pages release passed its public receipt check for all 332 files. Hollow Dusk, Silt Sound and the sealed freight warrants are published to `main` at `ff34246`. Development checkpoint `fba8a7d` passed all 776 tests in a fresh checkout. Pages run 47401283828 rebuilds the media. The public verifier writes to `/private/tmp/rook-gloaming-public.log`. Wait for that verifier before another promotion.

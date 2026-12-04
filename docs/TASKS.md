@@ -332,7 +332,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the Hollow Dusk mining berth and two armed fold platforms with live guns, correct firing ranges, moving lifts, ship-scale collision and notebook models.
 - [x] Restore Hollow Dusk’s five encounter areas, both freight runs, five-leg Castaway and four-leg Gas Guild patrols, individual combat stores, docking traders and regional flight and bar scores.
 - [x] Restore Omega-7’s five wrecks, station and gate positions, two surveyed freight lanes, amber cloud, three oxygen pockets and prospecting fields. Observe all four train loads in flight and reload during their release.
-- [ ] Restore Omega-7’s ten excavators, eight drill faces, mine buildings, tanks and maintenance platform. Verify a real approach through the operating works. Compare the regional patrol and trading paths.
+- [x] Fly from the guild station to the operating excavators. Restore all ten vessels, eight faces, eleven process buildings and the seven-gun maintenance platform. Scan and hail the crews, test incoming and outgoing fire, and resume the drills from a saved pilot in both renderers.
+- [ ] Restore the guild miners’ medium and large external freight moorings and their silver and copper counters. Ordinary fighters use the three full-service stations.
+- [ ] Restore the regional freight and patrol routes in Omega-7. Follow a loaded commercial transport through an entire exchange and a Red Hessian courier through an unregulated fold.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

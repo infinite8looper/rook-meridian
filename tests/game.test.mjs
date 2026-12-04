@@ -9490,3 +9490,44 @@ test('Saffron fields separate barren stencils, mineable drift, detection and two
  assert.ok(run('size===9&&rock.ore===0&&ore.length>0&&ore.every(e=>e.good==="Silver"&&e.ore===1)'));
  assert.ok(run('gas.trigger===80&&gas.blastRange===200&&hit<shield&&single&&firstCooldown>1.99&&clear'));
 });
+
+test('Saffron cutters articulate on eight physical ore faces and keep their place across a save',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();
+ const miners=world.filter(e=>e.walkerRig!=null),working=miners.filter(e=>e.cutterSeats),decks=world.filter(e=>e.walkerBuilding);
+ const measurements=working.flatMap(e=>e.cutterSeats.map((seat,i)=>{
+  const b=V.basis(e.yaw,e.pitch,e.roll),loaded=(5.5-e.walkerRig*.31-i*.42)/.16,arm=walkerArms(e,loaded,b)[i],loose=walkerArms(e,loaded+3.125,b)[i];
+  const face=getE(e.walkerFaceId),axis=V.unit(V.sub(arm.tip,arm.root));
+  const surface=orientedMeshContact(asteroidMesh(face),face.pos,asteroidBasis(face),face.scale,arm.root,axis,200);
+  p.walkerGasTime=loaded;
+  const a=lookAt(arm.root,arm.joint).basis,point=mountToWorld([2.45,0,24],arm.root,a,1),start=V.add(point,V.mul(a[1],5));
+  const link=weaponRayContact(start,V.mul(a[1],-1),e,12);
+  return [dist(arm.root,arm.joint),dist(arm.joint,arm.tip),Math.abs(surface.distance-dist(arm.root,arm.tip)),dist(loose.tip,arm.tip),link?.distance];
+ }));
+ const rig=miners[0],b=V.basis(rig.yaw),before=walkerArms(rig,p.walkerGasTime,b)[0].joint;
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const fresh=world.find(e=>e.walkerRig===0),after=walkerArms(fresh,p.walkerGasTime,b)[0].joint;
+ const parked=miners.filter(e=>!e.cutterSeats).every(e=>dist(walkerArms(e,1,V.basis(e.yaw))[0].tip,walkerArms(e,6,V.basis(e.yaw))[0].tip)<.00001);`);
+ assert.equal(run("DisplayNames.text('Marta Aster recorded the Aster Chain.')"),'Marta Yarrow recorded the Aster Chain.');
+ assert.ok(run('miners.length===10&&working.length===8&&decks.length===11&&parked'));
+ assert.ok(run('measurements.every(([a,b,d,stroke,link])=>Math.abs(a-54)<1e-5&&Math.abs(b-62)<1e-5&&d<.001&&stroke>2&&link<6)'));
+ assert.ok(run('dist(before,after)<1e-6'));
+});
+
+test('Saffron crews identify their work and defend it from individual mounted barrels',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();
+ const rig=world.find(e=>e.walkerRig===0),deck=world.find(e=>e.walkerPlatform),subjects=[rig,deck];
+ const results=subjects.map(e=>{
+  flight.pos=V.add(e.pos,[160,64,100]);focusId=e.id;scanTarget();hail();const hailText=radio.line,report=e.scanReport;hail();
+  if(!p.log.some(t=>t.includes(walkerShift(e).lead))||radio.speaker!==walkerShift(e).speaker)throw Error('Missing crew lead');
+  observeContact(e,'Installation scan');const book=Object.values(p.notebook).find(q=>q.name===e.name);
+  const preview=notebookModel(book,renderer);preview.extra();
+  const axis=V.unit(V.sub(e.pos,flight.pos)),hit=weaponRayContact(flight.pos,axis,e,300);
+  applyProjectileImpact({who:'player',damage:1e6,ttl:1,col:'#fff',weaponKind:'pulse'},{entity:e,point:V.add(flight.pos,V.mul(axis,hit.distance))});
+  for(let i=0;i<24;i++)updateDefenseBattery(e,flight,.1);
+  const shots=bolts.filter(q=>q.source===e.id);
+  return [report.weapons.length,report.weapons.map(w=>w.tier).join(''),!!report.activity,hailText,e.retaliating,e.health,shots.length,
+   shots.every(q=>{const i=Number(q.mount.slice(1));return dist(q.pos,defenseBatteryPose(e,i).muzzle)<1.5&&walkerClearBore(e,i,V.unit(q.vel))})];
+ });
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const angry=subjects.every(e=>world.find(q=>q.name===e.name).retaliating);`);
+ assert.equal(run('JSON.stringify(results.map(row=>row.slice(0,2)))'),JSON.stringify([[10,'1111222233'],[7,'3333333']]));
+ assert.ok(run("results.every(r=>r[2]&&r[3].length>20&&r[4]&&r[5]===10000&&r[6]>0&&r[7])&&angry"));
+});

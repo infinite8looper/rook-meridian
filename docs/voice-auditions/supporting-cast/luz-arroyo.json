@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 641696332,
+  "record": {
+    "key": "Luz Arroyo\nBlue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way.",
+    "line": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way.",
+    "speaker": "Luz Arroyo",
+    "text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.0999999999999999,
+      "id": "Luz Arroyo",
+      "slot": 3700561139,
+      "direction": "A bilingual woman in her thirties with a low clear speaking voice and a subtle Mexican American accent. An experienced mechanical fitter, precise about sound and machinery. Speak naturally to one visitor."
+    },
+    "scene": "saffron-shift",
+    "audition_seed": 641696332
+  }
+}

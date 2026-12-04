@@ -33,7 +33,7 @@ function placeWalkerChart(){
  // Keep the expansion world's landing ring beyond the original 80 km gas bank.
  const globe=world.find(e=>e.kind==='planet');if(globe)globe.pos=[70000,0,48000];
  world=world.filter(e=>!(e.kind==='rock'&&/^Asteroid \d+$/.test(e.name)));
- placeSurveyPorts(walkerPorts);
+ placeSurveyPorts(walkerPorts);placeWalkerWorks();
  const sites=[
   [-3859,0,8456,160],[-2014,80,12214,125],[-9019,-180,12897,125],
   [3812,0,-4254,210],[11745,400,-7292,165],[11166,-375,-8214,210],[7347,-50,-6381,165],
@@ -121,7 +121,7 @@ function updateWalkerDrift(dt){
    continue;
   }
   if(previous[i]?.entity)previous[i].entity.dead=true;
-  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&['station','rock','wreck','gate','hole'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
+  if(insideWalkerClearing(site,piece.pos,piece.size)||world.some(e=>!e.dead&&(isWalkerRig(e)||e.walkerBuilding||['station','rock','wreck','gate','hole'].includes(e.kind))&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
   const seam=walkerSeams.find(([x,z,r])=>dist(piece.pos,[x,0,z])<r);
   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=seam&&rand()<1/seam[4];
   const count=rich?(seam[5]||1)+Math.floor(rand()*((seam[6]||1)-(seam[5]||1)+1)):0;

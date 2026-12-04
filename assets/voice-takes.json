@@ -24718,5 +24718,175 @@
     "text": "That was a good hit. The field has shifted, but I still cannot see through it. Try another supply.",
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "5643ad2959095452fb0f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1447275817,
+    "speaker": "Vera Keene",
+    "text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge.",
+    "reference_sha256": "577fbde4c5ed27a4fb9165448f6a062cc4f7ee67b1bf0b7950430ca526fa074f",
+    "reference_text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge."
+  },
+  "ddc1d9ce1ad3d56c1479.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3720468942,
+    "speaker": "Vera Keene",
+    "text": "The copper is coming out in sheets today. Give us the stern crossing. I have two people on the forward rail.",
+    "reference_sha256": "577fbde4c5ed27a4fb9165448f6a062cc4f7ee67b1bf0b7950430ca526fa074f",
+    "reference_text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge."
+  },
+  "bc4db1fd76cf20a0e2a0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3159208445,
+    "speaker": "Vera Keene",
+    "text": "I signed five silver bars onto the Five Bells. Last fix was east of here and three hundred metres below the chart. There were nine gun crews aboard.",
+    "reference_sha256": "577fbde4c5ed27a4fb9165448f6a062cc4f7ee67b1bf0b7950430ca526fa074f",
+    "reference_text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge."
+  },
+  "68a0f5cda77e9b0b0053.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1755379149,
+    "speaker": "Vera Keene",
+    "text": "Hold your fire. My brother is out there on that rail.",
+    "reference_sha256": "577fbde4c5ed27a4fb9165448f6a062cc4f7ee67b1bf0b7950430ca526fa074f",
+    "reference_text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge."
+  },
+  "3f54c4552ad08c8c73d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1062519893,
+    "speaker": "Vera Keene",
+    "text": "Both gun crews have you. Get clear of the claim.",
+    "reference_sha256": "577fbde4c5ed27a4fb9165448f6a062cc4f7ee67b1bf0b7950430ca526fa074f",
+    "reference_text": "Silver face. Watch the second head. My brother painted that yellow stripe so we could see its elbow from the bridge."
+  },
+  "d6fb8983f198131ef18b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3606808963,
+    "speaker": "Tomas Renn",
+    "text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change.",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change."
+  },
+  "70e8d790b72c4e6b21c5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1894307728,
+    "speaker": "Tomas Renn",
+    "text": "We have both heads folded for the assay. My daughter is on her first shift in that office. She weighs every sample twice.",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change."
+  },
+  "83f81d07b103c7cdbe89.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2214075655,
+    "speaker": "Tomas Renn",
+    "text": "Listen below the western oxygen pocket. Three raiders went in. Only two of the distress calls were on the same frequency.",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change."
+  },
+  "b39a36a77070cf04d21d.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3013228199,
+    "speaker": "Tomas Renn",
+    "text": "Stop shooting. The assay launch has people aboard.",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change."
+  },
+  "26194b112e1accbccfdc.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 639191825,
+    "speaker": "Tomas Renn",
+    "text": "Clear our working area. I have called both watches.",
+    "reference_sha256": "d25de2c2a1ed5eab737c56e56eed106cca773d998ffe1831df3ea6e651088535",
+    "reference_text": "That bright seam is silver. It took our last cutter tooth clean off. We found it in the sieve at shift change."
+  },
+  "dead17b9adb0dad5591a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3735885753,
+    "speaker": "Luz Arroyo",
+    "text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "e5e0ae765ec31da346c2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3856707190,
+    "speaker": "Luz Arroyo",
+    "text": "Cobalt face. That tapping is the cutter loading up. I would sooner hear it than trust a needle in the red.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "f552f433b184f51434d5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4115854387,
+    "speaker": "Luz Arroyo",
+    "text": "We are pulling the heads for service. Stand away from the folded arms. The accumulator still holds pressure.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "07abc8eb4af29c13a01b.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 128698603,
+    "speaker": "Luz Arroyo",
+    "text": "Keep the outer lifts clear. My crew has a pressure vessel coming up for inspection.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "ca05e3326eafff487467.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3389383474,
+    "speaker": "Luz Arroyo",
+    "text": "I used to load engine parts on the Aster Chain. Four blue pods. Even if the train is cold, each pod has its own release.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "31e19a4889323ff5cf36.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 836868680,
+    "speaker": "Luz Arroyo",
+    "text": "Cut your fire. My crew is outside the pressure doors.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
+  },
+  "e4118900e44f4398a591.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3826354432,
+    "speaker": "Luz Arroyo",
+    "text": "Those sights are on you. Turn away from the works.",
+    "reference_sha256": "775ca9e36200d583f6841f94b97a789de155846fd9686fa7e87b809c67f2309c",
+    "reference_text": "Blue on the teeth and red in the bin. Copper. The trick is slowing the feed before the next pocket gives way."
   }
 }

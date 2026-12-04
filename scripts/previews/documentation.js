@@ -50,6 +50,14 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.walkerRig!=null||scene.walkerPlatform){
+  p.port=null;spawnLocal();enterFlight();
+  const rig=world.find(e=>scene.walkerPlatform?e.walkerPlatform:e.walkerRig===scene.walkerRig);
+  look(rig,scene.walkerPlatform?[83,58,-108]:[192,-83,-118],scene.walkerPlatform?[0,-20,0]:[0,-44,-70]);
+  flight.view='cockpit';flight.speed=0;updateEnvironment(2.8);scanTarget();
+  if(!rig.scanReport?.activity)throw Error('Missing mining work order');
+  return frame;
+ }
  if(scene.shelfPacket){
   p.port=null;p.rep.Outcasts=40;spawnLocal();enterFlight();
   flight.pos=[1162,40,-6647];updateEnvironment(0);

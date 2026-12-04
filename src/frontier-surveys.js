@@ -147,7 +147,7 @@ function updateOuterWreckFields(){
  if(flight.outerRockCell===key)return;
  flight.outerRockCell=key;
  const active=new Set(),previous=flight.outerRockCells||new Set();
- const solids=world.filter(e=>e.shelfBattery||e.finchOutcrop||e.walkerOutcrop||['planet','station','gate','hole','wreck','lane'].includes(e.kind));
+ const solids=world.filter(e=>isWalkerRig(e)||e.walkerBuilding||e.shelfBattery||e.finchOutcrop||e.walkerOutcrop||['planet','station','gate','hole','wreck','lane'].includes(e.kind));
  for(const zone of hazardZones){
   if(!zone.surveyField||dist(flight.pos,zone.pos)>zone.r+zone.site.reach)continue;
   const site=zone.site,depth=Math.ceil(site.reach/400);

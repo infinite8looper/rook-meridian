@@ -1099,6 +1099,14 @@ Take the eastern gate into the amber cloud. The freight train *Aster Chain* lies
 | --- | --- |
 | ![Blue engine-component pods releasing from Aster Chain in the amber cloud](https://infinite8looper.github.io/rook-meridian/previews/aster-chain-pods.webp?capture=f3f20e8badfdc4d8) | ![Five Bells seen from the cockpit in the Saffron Bank](https://infinite8looper.github.io/rook-meridian/previews/five-bells-silver.webp?capture=501b4891481c3cb9) |
 
+### Working the Saffron claims
+
+Fly south from the guild station and hail Union Silver One. Vera Keene can tell you where she last saw the missing silver hauler. Tomas Renn works the assay claim, and Luz Arroyo runs the East Furnace shift. Scan their ships to identify the working mineral and individual gun ranges. A second hail asks for news and records the lead in Rook’s log.
+
+| The silver cutters working a face | East Furnace lifts and maintenance platform |
+| --- | --- |
+| ![Two articulated cutters meeting the silver asteroid beneath the excavator](https://infinite8looper.github.io/rook-meridian/previews/saffron-cutters.webp?capture=8a059cb97224e2a5) | ![Seven lifts and their gun crews around the East Furnace pressure deck](https://infinite8looper.github.io/rook-meridian/previews/east-furnace-platform.webp?capture=0055d6c9449dc3d5) |
+
 ### Landing at Glass Hollow
 
 Two watches guard the green folds. Each has two turrets. The four guns at Glass Hollow Station cover its excavated mining berth. Scan a watch to read its effective range. A friendly pilot can follow the approach lights between two working ore lifts, dock under the pressure gallery and trade inside the rock.
