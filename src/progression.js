@@ -72,6 +72,7 @@ function pilotRank(){
 function marketRequirements(type,item){
  if(type==='gun'){const required=GunMarkets.requirements(item);if(required)return required}
  if(type==='launcher'||type==='ammo'){const required=LauncherMarkets.requirements(item,type==='ammo');if(required)return required}
+ if(type==='thruster'&&item.jacket)return {rank:item.rank,standing:-100};
  const rank=type==='ship'&&Regions.hullMarketRank(item);
  if(rank)return {rank,standing:-100};
  const tier=item?.weaponClass||item?.tier||1;

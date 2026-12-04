@@ -20,7 +20,9 @@
   function ztube(m,x,y,z1,z2,r1,r2,c,n=10,e=0){frustum(m,[x,y,z1],[x,y,z2],r1,r2,c,n,e);}
   function ytube(m,x,z,y1,y2,r1,r2,c,n=10,e=0){frustum(m,[x,y1,z],[x,y2,z],r1,r2,c,n,e);}
   function ring(m,center,r,w,col,axis='y',n=20,e=0){const points=Array.from({length:n},(_,i)=>{const a=TAU*i/n;return add(center,axis==='y'?[r*Math.cos(a),0,r*Math.sin(a)]:[r*Math.cos(a),r*Math.sin(a),0]);});for(let i=0;i<n;i++)frustum(m,points[i],points[(i+1)%n],w,w,col,5,e);}
-  function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;return m;}
+  function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;
+    if(m.boostNozzle){m.boostNozzle.point=mul(sub(m.boostNozzle.point,center),k);m.boostNozzle.radius*=k;}
+    return m;}
   function crystal(m,base,axis,r,colors,n=6,em=0){const ortho=unit(cross(unit(axis),[0,0,1])),v=unit(cross(unit(axis),ortho)),tip=add(base,axis),center=add(base,mul(axis,.50));let A=[],B=[];for(let i=0;i<n;i++){const s=add(mul(ortho,Math.cos(i*TAU/n)*r),mul(v,Math.sin(i*TAU/n)*r));A.push(add(base,mul(s,.77)));B.push(add(add(base,mul(axis,.65)),s));}for(let i=0;i<n;i++){let j=(i+1)%n,col=colors[i%colors.length];tri(m,A[i],A[j],B[j],col,em,center);tri(m,A[i],B[j],B[i],col,em,center);tri(m,B[i],B[j],tip,colors[j%colors.length],em+.03,center);}cap(m,A,colors[0],em,center);}
   function crate(m,p,size,col,stripe){block(m,p,size,col,0,0,.97);let [x,y,z]=p,[w,h,d]=size;
     for(const s of [-1,1]){block(m,[x+w*.30*s,y,z],[.07*w,h*1.035,d*1.024],stripe);block(m,[x,y-h*.51,z+s*d*.34],[w*1.03,.055*h,.10*d],dark);}
@@ -88,6 +90,27 @@
       ztube(m,0,0,-.7,.45,.38,.29,steel,24);ztube(m,0,0,-.77,-.69,.42,.36,dark,24);
       ztube(m,0,0,-.78,-.77,.27,.27,ice,24,.6);
       for(let i=0;i<12;i++){const a=TAU*i/12;ztube(m,.34*Math.cos(a),.34*Math.sin(a),-.48,.15,.025,.022,gold,6)}
+      if(item.jacket){
+        m.boostNozzle={point:[0,0,-.78],radius:.24};
+        const paint=item.id==='vigil'?'#716860':['#586f78','#78735d','#735b48','#506873'][item.jacket-1];
+        for(let i=0;i<item.jacket;i++){
+          const angle=(i+.5)*TAU/item.jacket,x=Math.cos(angle),y=Math.sin(angle);
+          const elbow=[x*.45,y*.45,-.23],inlet=[x*.32,y*.32,.30];
+          frustum(m,[x*.37,y*.37,-.52],elbow,.038,.048,paint,12);
+          frustum(m,elbow,inlet,.048,.035,silver,12);
+          ztube(m,inlet[0],inlet[1],.26,.36,.060,.052,gold,12);
+        }
+        for(let i=0;i<7+item.jacket;i++){
+          const z=-.57+i*.076,r=.38-(z+.57)*.08;
+          ztube(m,0,0,z,z+.024,r+.022,r+.022,i%3===0?paint:dark,36);
+        }
+        ztube(m,0,0,.41,.48,.31,.26,paint,32);
+        ztube(m,0,0,.48,.52,.19,.19,black,24);
+        for(let i=0;i<12;i++){
+          const angle=i*TAU/12;
+          ztube(m,.24*Math.cos(angle),.24*Math.sin(angle),.465,.492,.018,.016,silver,6);
+        }
+      }
     }else if(type==='shield'){
       block(m,[0,-.32,0],[1.15,.17,.8],dark);for(const x of [-.32,0,.32]){
         ztube(m,x,0,-.37,.37,.15,.15,steel,16);

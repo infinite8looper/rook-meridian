@@ -85,12 +85,14 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
 }
 function modelViewerControls(label='MODEL VIEW'){return '<div class="modelbox" id="modelbox" tabindex="0" aria-label="Interactive 3D model. Drag to rotate. Scroll to zoom."><span class="vlabel">'+esc(label)+'</span><div class="viewCmd">'+button('↶','orbit:left','smallBtn','Rotate model left')+button('↷','orbit:right','smallBtn','Rotate model right')+button(counter.spin?'Ⅱ':'▷','orbit:spin','smallBtn','Toggle model rotation')+button('−','orbit:out','smallBtn','Zoom out')+button('+','orbit:in','smallBtn','Zoom in')+'</div></div>';}
-function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}el.prepend(modelCanvas);if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
+function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}if(!modelCanvas){modelCanvas=document.createElement('canvas');modelCanvas.id='displaymodel';modelRenderer=new SpaceRenderer(modelCanvas,true);modelRenderer.showroom=true}el.prepend(modelCanvas);
+ if(!entry&&el.closest?.('[data-hardware-inspection]'))entry={type:'hardware',hardwareType:hardwareSection,id:hardwareSection+'/'+inspectedHardware};
+ if(entry)counter.view={...notebookModel(entry,modelRenderer),el};else{
   const type=counter.type,i=counter.selected[type],o=wares(type)[i];if(!o)return;
   const mesh=type==='ship'?(o.livery?Models.ship(o.model,o.livery):shipMesh(o.model)):type==='goods'?Items.commodity(o):Items.weapon(o);
   counter.view={mesh,key:'catalog-'+type+'-'+i,el};
  }
- if(['ship','gun','launcher'].includes(entry?entry.type:counter.type)){
+ if(['ship','gun','launcher','hardware'].includes(entry?entry.type:counter.type)){
   const view=counter.view,position=view.position||[0,0,0],size=view.size||1,points=view.mesh.p;
   // Bound each horizontal slice through a full turn on the display stand.
   const slices=new Map();

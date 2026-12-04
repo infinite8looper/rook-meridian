@@ -30,8 +30,8 @@ function observeCargo(name,source){
  const index=U.goods.findIndex(g=>g.name===name);if(index>=0)return observeWare('goods',index,source);
  return false;
 }
-function observeHardware(type,spec){
- if(spec)recordObservation('hardware',type+'/'+spec.id,spec.name,'Equipment locker',{hardwareType:type});
+function observeHardware(type,spec,source='Equipment locker'){
+ if(spec)recordObservation('hardware',type+'/'+spec.id,spec.name,source,{hardwareType:type});
 }
 function recordPilotInventory(){
  observeWare('ship',p.ship,'Pilot registry');

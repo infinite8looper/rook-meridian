@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Afterburner endurance and external fittings
+
+The verified turret update is on the development branch at `4ec4e55`. The equipment dealer now has interactive hardware models, including all five retail thrusters. A new pilot carries the Slipway. Saved pilots with the original factory thruster keep its tuning. Each retail thruster pulls the same boost speed on a given hull, with sustained burn times from 15.4 to 40 seconds. All 198 dealer offers match the retail source across the 172 named counter configurations. The original 100-credit campaign fitting is available from the Vigil at rank 16.
+
+In WebGL and Canvas the same pilot inspected and bought the Long Relay for 6,000 credits at Brass Spire Station, reloaded a save, launched and burned for three seconds. Both runs left 92.5% reserve. The rear jet began exactly at the model nozzle and pointed straight aft. All 38 distinct player meshes put the representative booster housing into contact with the keel. The hardware turntable, auxiliary nozzle in flight and cockpit boost screenshots were captured from browser build `82a2a6b8e1678289`. The three captures are in `/private/tmp/rook-thruster-gallery` and registered for automated release recapture.
+
+All 739 tests passed on the final afterburner code. The build verified 342 documentation media links.
+
+Next, finish the 79 retail shield generators. The source archive lists 1,782 positive-stock offers after deduplicating ports and carrier stages. Flight hardware includes 26 class/technology combinations in three hull-specific casings plus a subsidized heavy generator. Then audit mines, countermeasures, floating wreck loot and the remaining post-campaign systems. Check the homecoming Pages run and its independent receipt before promoting the development branch.
+
 ## December 4 · Retail turrets in flight
 
 The 18-launcher checkpoint reached the development branch in `937d1ab`, with 736 passing tests. The last verified live build was the outer sphere, with 303 checked files. The homecoming and restored shipyards are on main at `b1c5297`. [Public capture and deployment run](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361)

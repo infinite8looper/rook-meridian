@@ -144,7 +144,7 @@ The flight HUD now includes a purple thruster reserve bar and percentage. Cruise
 
 The browser checks hold the real afterburner input, observe reserve consumption, and compare the displayed percentage and accessible value against simulation state. Both WebGL and Canvas checks pass. Simulation tests cover autopilot charging, disruption countdown, low reserve and lane status. Desktop (1440 × 900) and compact (900 × 650) layouts were visually inspected; the compact countdown wraps without overlapping other controls. The screenshot uses controlled reserve/charge values to demonstrate both readouts, rather than an organically timed flight state.
 
-![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=eb75b2722652754e)
+![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=e2ec686d43a3d71c)
 
 ## Jump entry motion
 

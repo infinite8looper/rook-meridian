@@ -11,7 +11,8 @@
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
 - [x] Fly the charted interior from the receiving lock to the five supplies and fifteen eight-gun platforms. Compare the failed and successful reference runs, restore the flight at three checkpoints, let the core draw the pursuing wing away and complete both reunion choices. Verify pardons, individual standings, settlement and a reloaded post-story pilot.
 - [x] Verify the Chapter Twelve recovery release and fresh captures on GitHub Pages.
-- [ ] Verify the outer-sphere release on Pages, then promote and verify the complete finale.
+- [x] Verify all 303 published outer-sphere files against the Pages receipt.
+- [ ] Verify the complete finale release on Pages, then publish the equipment counters.
 
 ## The Vigil and the presidential rescue
 
@@ -317,6 +318,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 ## Equipment and faction parity pass
 
 - [x] Add 30 shield generators and symmetric weapon/shield interactions.
+- [x] Restore five retail afterburners, 198 port-and-stage offers, their individual ranks and burn curves, physical keel mounts, notebook models and a dealer turntable.
+- [ ] Restore the 79 sold light fighter, heavy fighter and freighter shield generators, including the Vigil issue unit. Check mount class, resistance, recharge, collapse, price and dealer stock.
 - [x] Add selectable thrusters, mine droppers and countermeasure dispensers.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

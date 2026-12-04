@@ -362,7 +362,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ashby'){ashbyAction(k);return}
  if(a==='hearth'){hearthAction(k);return}
  if(a==='wardreply'){answerWard(k);return}
- if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);stationPage('outfit');return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){jettison(+k);cargoPage();return}
+ if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage('bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='hardware'){const [type,id]=k.split('/');fitHardware(type,id);refreshStation();return}if(a==='jettisongun'){jettisonEquipment(+k);cargoPage();return}if(a==='jettison'){jettison(+k);cargoPage();return}
  if(navigationAction(a,k))return;if(['stock','pickware','lot','orbit','fit','unfit','sellware','transact'].includes(a)&&mode==='station'){checkout(a,k);return}
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}

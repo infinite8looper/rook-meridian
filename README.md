@@ -263,7 +263,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
 - 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 98 dedicated turrets, and 18 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
-- 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
+- 30 shield generators across three technologies, nine thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
@@ -1020,11 +1020,19 @@ From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and
 
 Each named planet has its own geography and weather, generated from its class and identity. Coastlines, dune fields, ice fissures, volcanic faults and gas bands persist between visits and match the globe in the notebook. Winds carry a separate cloud layer across the terrain.
 
+### Afterburners
+
+Every new Waylark carries a **Slipway**. Hold **Tab** to burn for up to 15.4 seconds. Release it to recharge. The **Long Relay** at Brass Spire Station gives the same thrust for 40 seconds. The Night Ferry quartermaster offers pilots of rank 16 a **Vigil issue** booster for 100 credits. Inspect the return lines on the equipment dealer’s turntable, or look under the keel in turret view to see the fitted booster fire.
+
+| Long Relay at Brass Spire Station | Slipway firing beneath the Waylark |
+| --- | --- |
+| ![Long Relay afterburner and its four cooling lines at the equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/relay-thruster-counter.webp?capture=355c82836a0a3b85) | ![The Waylark boosting in turret view with its auxiliary nozzle lit](https://infinite8looper.github.io/rook-meridian/previews/slipway-boost.webp?capture=71bdb45615a30091) |
+
 ### Earlier gameplay captures
 
 ![The Waylark in the Meridian system](https://infinite8looper.github.io/rook-meridian/previews/meridian-flight.webp?capture=a0898b6c0dba6296)
 
-![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=eb75b2722652754e)
+![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=e2ec686d43a3d71c)
 
 ![Waystation Nine concourse](https://infinite8looper.github.io/rook-meridian/previews/waystation-concourse.webp?capture=39f7cc07ef31f59c)
 

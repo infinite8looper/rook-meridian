@@ -37,8 +37,8 @@ function fixedSocket(model,slot,launcher=false){
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const x=launcher?lo[0]+width*(launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
- const z=launcher?lo[2]+depth*.66:preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
+ const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
+ const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  // A ventral rack on a thin wing still needs clearance from the gun feet above it.
  const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;
@@ -173,6 +173,19 @@ function visitPlayerEquipment(craft,r){
  r.fitting?.(mount.label,mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
+ }
+ const boost=hardwareSpec('thruster');
+ if(boost.jacket){
+  const rack=hullMissileRack(ship().model,craft.pos,craft.direction,pilotHullScale,'thruster');
+  const center=V.add(rack.pos,V.mul(rack.basis[1],.15)),size=.34;
+  r.fitting?.('Thruster');
+  r.mesh('mounted-thruster-'+boost.id,()=>Items.hardware(boost,'thruster'),center,size,rack.basis);
+  if(craft.boost&&r.jets){
+   const socket=Items.hardware(boost,'thruster').boostNozzle;
+   const nozzle=mountToWorld(socket.point,center,rack.basis,size),axis=V.mul(rack.basis[2],-1);
+   queueDriveJet(r,nozzle,axis,size*socket.radius,2.6,[.51,.83,1],worldClock*16);
+   r.glow(nozzle,'#b6dfff',.52);
+  }
  }
  const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,rack.basis);}
 }

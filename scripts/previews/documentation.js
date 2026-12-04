@@ -5,6 +5,15 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.thruster){
+  stationPage('outfit');
+  for(const action of ['armtab:hardware','hardwaresection:thruster','inspecthardware:'+scene.thruster,'orbit:right']){
+   const control=ui.querySelector('[data-action="'+action+'"]');
+   if(!control)throw Error('Missing hardware control '+action+' at '+at);
+   control.click();
+  }
+  return ()=>viewerFrame(.016);
+ }
  if(scene.launcher||scene.gun){
   const index=scene.gun?U.guns.findIndex(s=>s.name===scene.gun):U.secondaries.findIndex(s=>s.registry===scene.launcher);
   armTab=scene.gun?'guns':'secondary';stationPage('outfit');
@@ -406,7 +415,11 @@ function documentationPreview(scene,pointShip){
  }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
- if(scene.controls==='boost'){keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120)}
+ if(scene.controls==='boost'){
+  if(flight.view==='turret'){flight.turretYaw=.7;flight.turretPitch=.52;}
+  keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120);
+  if(!flight.boost||flight.thruster>=100)throw Error('The preview pilot did not engage the afterburner');
+ }
  if(scene.controls==='tractor'){
   const salvage=add('salvage','Scrap Metal',mountToWorld([5,2,48],flight.pos,flight.direction,1),{good:U.goods[0].name,amount:1,r:2.5});
   focusId=salvage.id;collect(true);if(!salvage.dead)throw Error('Salvage never entered the hold');

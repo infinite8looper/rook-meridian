@@ -8794,3 +8794,39 @@ test('the Meridian recovery saves the surviving escort at the gate and pays the 
  run("showPresidentialRoom();for(let i=0;i<18;i++)presidentialAction('next');");
  assert.equal(run("!p.mission&&p.credits===bank+10000&&!p.iversAboard&&p.wardRecorder==='Vigil'&&p.rank>=17"),true);
 });
+
+test('retail afterburners follow the berth, fit any hull and retain their purchased burn time',()=>{
+ const run=game();
+ run(`mode='station';p.port='Manhattan';p.credits=10000;p.rank=6;hardwareSection='thruster'`);
+ assert.equal(run("hardwareSpec('thruster').id"),'yard');
+ assert.equal(run("hardwareBody().includes('Towline thruster')"),false);
+ assert.equal(run("fitHardware('thruster','tug')"),false);
+ run("p.port='Kyoto Base'");
+ assert.equal(run("fitHardware('thruster','relay')"),true);
+ assert.equal(run('p.credits'),4000);
+ run(`p=JSON.parse(JSON.stringify(p));p.port='Manhattan';fitHardware('thruster','yard')`);
+ assert.equal(run("fitHardware('thruster','relay')"),true);
+ assert.equal(run('p.credits'),4000);
+ run(`launch(true);if(mode==='approach')finishApproach();world=[];ambient=()=>{};stick.boost=true;
+ for(let i=0;i<120;i++)updateFlight(1/30);const longReserve=flight.thruster;
+ stick.boost=false;for(let i=0;i<60;i++)updateFlight(1/60);const charged=flight.thruster;
+ flight.thruster=.1;stick.boost=true;for(let i=0;i<10;i++)updateFlight(.1);`);
+ assert.ok(Math.abs(run('longReserve')-90)<1e-6);
+ assert.ok(Math.abs(run('charged')-100)<1e-6);
+ assert.equal(run('flight.boost'),false);
+ run('stick.boost=false;updateFlight(.1);stick.boost=true;updateFlight(.1)');
+ assert.equal(run('flight.boost'),true);
+ run("delete p.hardware;delete p.hardwareOwned");
+ assert.equal(run("hardwareSpec('thruster').id"),'standard');
+});
+
+test('the Vigil quartermaster sells a subsidized thruster with the original rank and force',()=>{
+ const run=game();
+ run("mode='station';p=newPilot('classic');p.port='Battleship Night Ferry';p.credits=1000;p.rank=15");
+ assert.equal(run("fitHardware('thruster','vigil')"),false);
+ run("p.rank=16");
+ assert.equal(run("fitHardware('thruster','vigil')"),true);
+ assert.equal(run('p.credits'),900);
+ assert.equal(run("hardwareSpec('thruster').drain"),5);
+ assert.equal(run("Hardware.thruster.filter(s=>s.jacket).every(s=>s.speed===1&&s.tier===1)"),true);
+});

@@ -112,6 +112,8 @@ The same market table identifies 142 retail forward guns and 78 turret variants.
 
 
 
+The five retail thrusters all generate 72,000 force units. Their power draws are 165, 150, 133, 125 and 150 units per second. A normal plant stores 1,000 units and returns 100 per second. That gives full burns of 15.4, 20, 30.3, 40 and 20 seconds, with a ten-second refill. Rook Meridian uses its hull-specific boost speeds to fit its local navigation scale. The five retail units give the same speed increase on a given hull. Dealers carry seven different assortments, counting the six port configurations without a thruster counter. The four existing Meridian designs retain their separate tuning. [Thruster specifications](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/EQUIPMENT/st_equip.ini) · [Power-plant reservoirs](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/EQUIPMENT/misc_equip.ini) · [Retail thruster comparison](https://freelancer.fandom.com/wiki/Thrusters)
+
 ## Missile guidance reference
 
 The [pilot manual combat section](https://download.wcnews.com/files/manuals/Freelancer%20-%20Manual.pdf#page=13) distinguishes homing missiles suited to fast targets from torpedoes suited to stationary targets. It does not establish a player acquisition countdown. The implementation therefore removes its misleading HUD countdown instead of enforcing it. Tracking rates retain the catalog values; launch/seeker angles are provisional and require further source and footage comparison.
