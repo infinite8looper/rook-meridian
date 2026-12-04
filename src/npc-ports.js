@@ -17,15 +17,17 @@ function updatePortDeparture(dt){
  const request=flight.portRequest?.kind==='launch'?flight.portRequest:null;
  const mine=p.port==='Bellwether Mine'&&(bellLeg()==='convoy'||p.mission?.mineWatch&&p.mission.mineWatch.phase!=='landed'||lastPortTab.startsWith('bellWindow-'));
  const relief=p.paleRepairs&&p.system==='California'&&p.port==='Willard Research Station';
- if(!request&&!mine&&!relief)return;
- const port=request?getE(request.port):relief?defenseStation():bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
+ const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
+ if(!request&&!mine&&!relief&&!spire)return;
+ const port=request?getE(request.port):relief?defenseStation():spire?yardPort():bellPort();if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;updateMineWatch(dt);
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
+  if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
   if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
-  else if(mine&&npc.kind==='traffic'&&!npc.mission&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+  else if((mine||spire)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
  if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
 }

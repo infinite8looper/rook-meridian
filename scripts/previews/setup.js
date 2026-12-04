@@ -443,6 +443,30 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='spireHome'){
+  mission(7,'expedition','yardHome');p.mission.yardRevision=2;p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
+  spawnLocal();const mouth=expeditionPortal('hole','Honshu');
+  spawnLocal(false,{e:{kind:'hole',portalIndex:mouth.portalIndex},previous:'Honshu',axis:[0,0,1]});enterFlight();
+  const state=expeditionState(),run=state.spireArrival,ship=yardShip('heron'),port=yardPort();
+  maneuver('formation',ship);let directed=false,ready=false;
+  for(let i=0;i<4300;i++){
+   if(mode==='approach')approachFrame(.1);
+   else if(mode==='station')updatePortDeparture(.1);
+   else updateFlight(.05);
+   if(scene.shot==='watch'&&radio?.flightOrder==='spireCourse'&&dist(flight.pos,ship.pos)<120){ready=true;break}
+   if(run.permit&&!directed){maneuver('dock',port);directed=true}
+   if(scene.shot==='berth'&&directed&&mode==='flight'&&dist(flight.pos,port.pos)<500){ready=true;break}
+   if(scene.shot==='window'&&mode==='station'&&p.spireFreighter?.link===1){ready=true;break}
+  }
+  if(!ready)throw Error('Brass Spire capture missed '+scene.shot);
+  if(scene.shot==='window'){showSpireWindow('quay');paint=renderSpireWindow}
+  else{
+   const subject=scene.shot==='watch'?ship:port;
+   const at=scene.shot==='watch'?ship.pos:V.mix(port.pos,berthFrame(port).mouth,.55);
+   pointShip(V.unit(V.sub(V.add(at,[0,-.10*dist(at,flight.pos),0]),flight.pos)));flight.view='cockpit';focusId=subject.id;showHUD();
+   await new Promise(resolve=>setTimeout(resolve,2400));
+   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+  }
  }else if(scene.kind==='heartwaterRaid'){
   mission(7,'expedition','yardRaid');p.mission.yardRevision=2;p.yardPromise='roll';
   p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);

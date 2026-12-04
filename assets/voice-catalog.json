@@ -27442,6 +27442,169 @@
     }
   },
   {
+    "key": "Miki Ito\nTransport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "line": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "speaker": "Miki Ito",
+    "text": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Miki Ito",
+      "slot": 2912331646,
+      "direction": "Adult woman, low clear speaking voice with a light Japanese accent. An experienced harbour pilot who speaks deliberately over a headset and recognizes an old friend."
+    }
+  },
+  {
+    "key": "Onda\nMiki, it’s Onda. His coat is still on the third peg. I said I would keep it for him.",
+    "line": "Miki, it’s Onda. His coat is still on the third peg. I said I would keep it for him.",
+    "speaker": "Onda",
+    "text": "Miki, it’s Onda. His coat is still on the third peg. I said I would keep it for him.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Miki Ito\nI hear you, Lieutenant. Both batteries are safe. Tell your transport the porch light is on.",
+    "line": "I hear you, Lieutenant. Both batteries are safe. Tell your transport the porch light is on.",
+    "speaker": "Miki Ito",
+    "text": "I hear you, Lieutenant. Both batteries are safe. Tell your transport the porch light is on.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Miki Ito",
+      "slot": 2912331646,
+      "direction": "Adult woman, low clear speaking voice with a light Japanese accent. An experienced harbour pilot who speaks deliberately over a headset and recognizes an old friend."
+    }
+  },
+  {
+    "key": "Onda\nSumi, give her three flashes. My father used to leave that light on all night when the fishing boats were out.",
+    "line": "Sumi, give her three flashes. My father used to leave that light on all night when the fishing boats were out.",
+    "speaker": "Onda",
+    "text": "Sumi, give her three flashes. My father used to leave that light on all night when the fishing boats were out.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nI have the light. Sumi, bring us in on the old freight course. Elias, take her port side.",
+    "line": "I have the light. Sumi, bring us in on the old freight course. Elias, take her port side.",
+    "speaker": "Kade",
+    "text": "I have the light. Sumi, bring us in on the old freight course. Elias, take her port side.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nOnda, why put the crest on a working ship? Anyone who wanted the governor could see it coming for miles.",
+    "line": "Onda, why put the crest on a working ship? Anyone who wanted the governor could see it coming for miles.",
+    "speaker": "Kade",
+    "text": "Onda, why put the crest on a working ship? Anyone who wanted the governor could see it coming for miles.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nMy first posting was on his launch. His chair had a frayed cushion. On inspection days we carried a polished spare down to the empty launch beside us.",
+    "line": "My first posting was on his launch. His chair had a frayed cushion. On inspection days we carried a polished spare down to the empty launch beside us.",
+    "speaker": "Onda",
+    "text": "My first posting was on his launch. His chair had a frayed cushion. On inspection days we carried a polished spare down to the empty launch beside us.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nThen let’s open the case before we tell Hasumi we found his book. Did you actually see Takase go aboard?",
+    "line": "Then let’s open the case before we tell Hasumi we found his book. Did you actually see Takase go aboard?",
+    "speaker": "Kade",
+    "text": "Then let’s open the case before we tell Hasumi we found his book. Did you actually see Takase go aboard?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nI saw the museum porters bring that case out under guard. I wanted that to mean he was there. That’s what I saw, Kade.",
+    "line": "I saw the museum porters bring that case out under guard. I wanted that to mean he was there. That’s what I saw, Kade.",
+    "speaker": "Onda",
+    "text": "I saw the museum porters bring that case out under guard. I wanted that to mean he was there. That’s what I saw, Kade.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nRook, you have the receiving doors. Set down when you’re ready. I’ll meet you by the hoist with the key.",
+    "line": "Rook, you have the receiving doors. Set down when you’re ready. I’ll meet you by the hoist with the key.",
+    "speaker": "Onda",
+    "text": "Rook, you have the receiving doors. Set down when you’re ready. I’ll meet you by the hoist with the key.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Sumi Hara\nHome patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
     "line": "Home patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.",
     "speaker": "Sumi Hara",

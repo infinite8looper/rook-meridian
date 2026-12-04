@@ -1,0 +1,174 @@
+'use strict';
+
+const spirePorts=[
+ ['Kyoto Base',63,460,180],['hole:Honshu',10074,11080,45],['hole:Hokkaido',-7977,15244,0],
+ ['hole:Tohoku',15573,67,90],['hole:Sigma-13',7962,2831,70]
+];
+const spirePicket=[9542,0,10445],spireMooring=[23,0,1537];
+const spireLight={pos:[63,30000,-40000],directional:true};
+const spireGunSites=[[-8402,14572],[-7384,14826],[9297,11073],[10202,10308],[14801,543],[14975,-467]];
+function chartedBrassSpire(){return p.system==='Chugoku'&&p.brassSpireSurvey&&(!p.mission?.yardRevision||p.mission.yardRevision>=2)}
+function placeBrassSpire(){
+ world=world.filter(e=>!['rock','planet','lane'].includes(e.kind));
+ placeSurveyPorts(spirePorts);
+ Object.assign(yardPort(),{brassSpire:true,r:238,scale:1});
+ for(const [i,[x,z]] of spireGunSites.entries()){
+  const key='Passage watch '+(i+1),saved=p.spireBatteries?.[key];if(saved?.down)continue;
+  add('traffic',key,[x,0,z],{spireBattery:key,structure:true,yardBattery:true,faction:'Blood Dragons',r:34,scale:15,
+   model:0,yaw:i*Math.PI*.7,maxHealth:520,health:520,shield:110,gunIndex:reliefGunIndex(),...saved});
+  add('rock','Anchored basalt footing',[x,-32,z],{r:31,scale:31,model:17+i,anchored:true,good:'Scrap Metal'});
+ }
+ restoreSpireFreighter();
+}
+function visitBrassSpire(port,r,basis,t=worldClock){
+ r.mesh('brass-spire-rock',Landmarks.spireRock,port.pos,1,basis,16);
+ r.mesh('brass-spire-quays',Landmarks.spireQuays,port.pos,1,basis,17);
+ const reach=p.spireFreighter?.link||0;
+ for(let i=0;i<4;i++){
+  const sleeve=mountToWorld([89.6+i*(1+2.6*reach),15.6,-212],port.pos,basis,1);
+  r.mesh('brass-spire-link-'+i,()=>Landmarks.spireLink(i),sleeve,1,basis,9);
+ }
+ const dish=V.basis(.50*Math.sin(t*.08),.52+.16*Math.cos(t*.11)).map(axis=>worldWeaponAxis(axis,basis));
+ r.mesh('brass-spire-watch-dish',Landmarks.hollowTrackingDish,mountToWorld([-63,89,-127],port.pos,basis,1),10,dish,9);
+}
+const spireClearings=[
+ [76,0,475,1000],[-7967,0,15236,500],[10029,0,11070,500],[15575,0,65,500],[7942,0,2819,400],
+ [-1343,0,-16272,600],[-12460,0,-11230,600],[-17482,0,-760,600],[2655,0,23500,600]
+].map(([x,y,z,r])=>({pos:[x,y,z],r}));
+const spireAccess=[
+ [[-1128,600,647],-85,-30,900],[[862,-120,1372],35,0,700],[[-261,-250,-649],15,0,900]
+].map(([pos,yaw,pitch,length])=>({pos,basis:V.basis(yaw*Math.PI/180,pitch*Math.PI/180),length}));
+function spireRockClear(pos,r){
+ if(spireClearings.some(c=>dist(pos,c.pos)<c.r+r))return false;
+ for(const {pos:center,basis,length} of spireAccess){
+  const v=V.sub(pos,center);
+  if(Math.abs(V.dot(v,basis[0]))<=75+r&&Math.abs(V.dot(v,basis[1]))<=75+r&&Math.abs(V.dot(v,basis[2]))<=length/2+r)return false;
+ }
+ if(segmentGap([10074,0,11080],spireMooring,pos)<115+r)return false;
+ return spireGunSites.every(([x,z])=>dist(pos,[x,0,z])>65+r);
+}
+function placeSpireCloud(){
+ hazardZones=[{name:'Brass Spire rock field',pos:[-1299,0,-680],r:100000,kind:'nebula',cloudScatter:true,
+  color:'#1e325a',visibility:1300,shelter:spireClearings[0],pockets:[{pos:[79,0,510],r:6000,edge:.3,visibility:10000}]}];
+}
+function updateSpireRocks(){
+ const cell=400,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
+ if(flight.spireCell===key)return;
+ flight.spireCell=key;
+ const active=new Set(),known=flight.spireCells||new Set();
+ for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)for(let dz=-4;dz<=4;dz++){
+  if(dx*dx+dy*dy+dz*dz>20)continue;
+  const cellPos=[grid[0]+dx,grid[1]+dy,grid[2]+dz],id=cellPos.join(',');
+  active.add(id);if(known.has(id))continue;
+  const center=cellPos.map(v=>(v+.5)*cell);
+  if(dist(center,hazardZones[0].pos)>100000)continue;
+  const rand=seeded('Brass Spire basalt '+id);if(rand()<.60)continue;
+  const occupied=[];
+  for(let i=0;i<3;i++){
+   const offset=[rand()-.5,rand()-.5,rand()-.5];
+   const r=5+rand()**2*40,model=Math.floor(rand()*24),yaw=rand()*6.28,spin=rand()*.014;
+   const pos=V.add(center,V.mul(offset,cell-2*(r+8))),stone=id+'/'+i;
+   if(occupied.some(other=>dist(other.pos,pos)<r+other.r+12)||!spireRockClear(pos,r))continue;
+   occupied.push({pos,r});if(p.spireMined?.[stone])continue;
+   add('rock','Brass Spire basalt',pos,{spireCell:id,spireStone:stone,r,scale:r,model,yaw,spin,fieldRock:true,ore:2,good:'Copper'});
+  }
+ }
+ world=world.filter(e=>!e.spireCell||active.has(e.spireCell));flight.spireCells=active;
+}
+
+const spireArrivalCalls=['spireHail','spireName','spireRecognize','spireEscort','spireCourse','spireCase','spireDecoy','spireSeal','spireAnswer'];
+function updateSpireArrival(s,dt){
+ const run=s.spireArrival,port=yardPort();
+ queueFlightOrders(run,...spireArrivalCalls);
+ playFlightOrders(run,yardTalk,spireClipSeconds);
+ if(run.signalAge==null&&run.heard.includes('spireEscort')){run.signalAge=0;save()}
+ else if(run.signalAge<2.25)run.signalAge=Math.min(2.25,run.signalAge+dt);
+ if(!run.inbound&&run.heard.includes('spireCourse')){
+  run.inbound=true;if(!run.permit)yardCheckpoint('inbound');else save();
+ }
+ if(!run.permit&&dist(flight.pos,port.pos)<2000){
+  run.permit=true;queueFlightOrders(run,'spireLand');yardCheckpoint('berth');
+ }
+}
+function moveSpireWing(e,s,dt){
+ const run=s.spireArrival,h=yardShip('heron'),role=e.expeditionRole;
+ if(role==='patrol'){
+  const gap=dist(e.pos,flight.pos);
+  if(gap>500&&dt>0)steerPatrol(e,flight.pos,Math.min(235,(gap-500)/dt),dt);
+  else e.vel=[0,0,0];
+  return true;
+ }
+ if(!h)return false;
+ if(e===h){
+  const pulse=run.signalAge;
+  e.signalFlash=pulse>=0&&pulse<2.25&&pulse%.75<.28;
+  if(!run.inbound||run.moored){e.vel=[0,0,0];e.thrust=0;return true}
+  const gap=dist(e.pos,spireMooring);
+  if(gap<=500){run.moored=true;e.vel=[0,0,0];save();return true}
+  const speed=Math.min(300,65+(gap-500)*.45,Math.max(0,gap-490)/dt);
+  steerPatrol(e,spireMooring,speed,dt);e.thrust=clamp(speed/180,.1,1.5);return true;
+ }
+ const i=Number(role.at(-1));
+ const slot=role==='onda'?[94,33,120]:role==='kade'?[-84,42,58]:[(i-1)*118,64,-120-72*i];
+ followWingSlot(e,dt,slot,h);return true;
+}
+function spireOrders(s){
+ if(s.spireArrival.permit)return ['Land at Brass Spire when ready.','Receiving doors cleared · approach the signal mast'];
+ if(s.spireArrival.inbound)return ['Accompany Glass Heron to the receiving mast.',(dist(flight.pos,yardPort().pos)/1000).toFixed(1)+' km to Brass Spire'];
+ return ['Hold with Glass Heron while Onda identifies the convoy.','Miki Ito · border watch'];
+}
+const spireCommercialFactions=['ALG Waste Disposal','Border World Exports','Bretonia Mining and Manufacturing','Gateway Shipping',
+ 'Cryer Pharmaceuticals','Interspace Commerce','Daumann Heavy Construction','Kishiro Technologies','Kruger Minerals','Deep Space Engineering',
+ 'Synth Foods','Orbital Spa and Cruise','Republican Shipping','Samura Industries','Universal Shipping','Planetform, Inc.','Ageira Technologies'];
+function paySpireArrival(m){
+ if(m.spireSettlement)return;
+ const workers=(m.yardPatients||[]).filter(person=>person.state==='aboard').length,bonus=workers*1600;
+ m.spireSettlement=true;m.legacyReward=10000+bonus;m.balancePaid=10000;p.credits+=10000;
+ log('Brass Spire arrivals · 10,000 cr for bringing Glass Heron home');
+ if(bonus)log('Crew recovery · '+num(bonus)+' cr due at debrief for '+workers+' returned to the station');
+ setCampaignStandings([['Kusari State Police',-80],['Kusari Naval Forces',-80],['Blood Dragons',65],['Golden Chrysanthemums',30],
+  ['Farmers Alliance',30],['Hogosha',30],...spireCommercialFactions.map(name=>[name,-65])],'Glass Heron arrived at Brass Spire');
+}
+const spireClipSeconds={
+ spireHail:7.52,spireRecognize:6.56,spireName:6.64,spireEscort:7.36,spireDecoy:9.04,
+ spireAnswer:7.52,spireLand:7.12,spireCourse:5.28,spireCase:5.68,spireSeal:5.36
+};
+
+function recordSpireFreighter(ship){
+ const record=p.spireFreighter??={phase:'outer'};
+ Object.assign(record,{pos:ship.pos.slice(),vel:ship.vel.slice(),yaw:ship.yaw,pitch:ship.pitch,health:ship.health,shield:ship.shield});
+ if(ship.health<=0)record.down=true;
+}
+function restoreSpireFreighter(){
+ const record=p.spireFreighter;if(!record||record.down||world.some(e=>e.spireFreighter))return;
+ add('traffic','Glass Heron',record.pos.slice(),{spireFreighter:true,model:43,faction:'Blood Dragons',r:29,scale:9,
+  maxHealth:1320,hullIndex:U.ships.findIndex(h=>h.model===43),cargo:{Gold:22,Diamonds:9,'Consumer Goods':28},
+  health:record.health,shield:record.shield,thrust:record.phase==='unloading'?0:.25,yaw:record.yaw,pitch:record.pitch,vel:record.vel.slice()});
+}
+function unloadSpireFreighter(ship,dt){
+ const record=p.spireFreighter,port=yardPort();if(!record||!port)return;
+ if(record.phase==='unloading'){
+  ship.vel=[0,0,0];ship.thrust=0;
+  record.link=clamp((record.link||0)+dt/7,0,1);return;
+ }
+ const approach=record.phase==='outer',local=approach?[111,16,-380]:[111,16,-204];
+ const dest=mountToWorld(local,port.pos,V.basis(port.yaw,port.pitch,port.roll),1);
+ const speed=approach?Math.min(150,26+dist(ship.pos,dest)*.22):Math.min(32,3+dist(ship.pos,dest)*.17);
+ const reached=steerPatrol(ship,dest,speed,dt);ship.thrust=clamp(V.len(ship.vel)/170,0,.8);
+ recordSpireFreighter(ship);
+ if(reached){record.phase=approach?'quay':'unloading';save()}
+}
+const spireWindows={quay:'Freight quay',mast:'Receiving mast'};
+function showSpireWindow(view){
+ if(!chartedBrassSpire()||p.port!==yardPort().name||!Object.hasOwn(spireWindows,view))return;
+ const hold=yardRoom()==='hold';
+ showPortWindow('spireWindow-',view,spireWindows,'Brass Spire','Watch gallery',hold?'Return to the cargo hold':'Landing deck',hold?'yard':'concourse');
+ renderSpireWindow();
+}
+function renderSpireWindow(){
+ const port=yardPort(),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
+ const quay=lastPortTab==='spireWindow-quay',eye=at(quay?[92,20,-172]:[-44,-23,-179]);
+ const ship=world.find(e=>e.spireFreighter&&!e.dead);
+ const target=quay&&ship?V.mix(ship.pos,at([94,15,-212]),.14):at(quay?[111,16,-203]:[-64,80,-127]);
+ renderWorld(lookAt(eye,target,quay?1.12:1.08,basis[1]),true);
+}

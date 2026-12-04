@@ -29,7 +29,7 @@ function updateRadio(dt){
  if(p?.mission?.passage?.landingRadio)updatePassageRadio(p.mission.passage,dt);
 }
 function say(line,speaker='Flight control',priority=0){if(!line||(radio?.priority||0)>priority&&radio.time>0)return;let split=line.indexOf(' — ');if(split>=0){speaker=line.slice(0,split);line=line.slice(split+3)}radio={speaker,line,priority,time:Math.max(8.3,line.length*.06+1.5)};AudioDeck.speak(line,speaker)}
-function newPilot(slot){return {slot,heartwaterSurvey:1,hoshinSurvey:1,azureSurvey:1,verdantSurvey:1,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,...(slot==='free'?{greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
+function newPilot(slot){return {slot,brassSpireSurvey:1,heartwaterSurvey:1,hoshinSurvey:1,azureSurvey:1,verdantSurvey:1,hollowSurvey:1,cedarSurvey:1,greyhavenHorizon:1,frontierHorizons:1,hearthHorizon:1,outerHorizonSurvey:1,riftSurvey:1,scholarsReachSurvey:1,...(slot==='free'?{greyhavenSurvey:1,wayfarerSurvey:1,foundryReturnSurvey:1,copperSurvey:1,borderSurvey:1}:{}),slateSurvey:1,juniperGrid:1,redMesaSurvey:1,...(slot==='classic'?{storyWork:{chapter:0,target:null}}:{}),ship:0,gun:0,secondary:0,gunOwned:[0],launcherOwned:[0],credits:slot==='free'?6500:2300,cargo:{},up:{armor:0,shield:0,drive:0,reactor:0,hold:0},system:homeSys,port:null,chapter:0,mission:null,visited:[homeSys],rep:{},kills:0,contracts:0,missiles:12,mines:6,cm:8,bots:5,bats:5,hull:100,shield:90,loc:null,route:null,log:[],last:Date.now()}}
 function newFlight(){return {pos:[0,0,0],vel:[0,0,0],yaw:0,pitch:0,roll:0,throttle:.5,speed:0,energy:100,thruster:100,boost:false,cruise:false,charge:0,engineKill:false,mouseFlight:false,auto:null,aimTime:0,fireCD:0,missileCD:0,lastHit:-20,view:prefs.pilotView,direction:V.basis(),cam:null}}
 function save(){if(!p||mode==='dead')return;const arrival=greyhavenApproach();if(arrival)saveIceHelm(arrival);recordPilotInventory();holdPatrolFormation();saveCustodyDeck();rememberCopperRide();saveFoundryFlight();savePatrol();rememberDepotRally();saveAshbyWing();rememberCourierFormation();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();snapshotHunt();rememberWatchReceiver();snapshotCustoms();snapshotCustody();rememberHomebound();saveWitness();saveWitnessDeparture();savePassage();rememberReturnShips();saveDefense();rememberRepairShips();snapshotEscape();snapshotOutlaws();snapshotExpedition();saveYardPassage();snapshotBell();saveWagerMotion();pilotRank();p.last=Date.now();p.route=routeEnd;p.loc=p.port?null:{pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll,controlBank:flight.controlBank||0};try{localStorage.setItem(slotKey(p.slot),JSON.stringify(p))}catch{if(!save.warned){save.warned=true;notify('Browser storage is unavailable. Use Export pilot in the pause menu.')}}}
 function log(t){p.log.unshift(t);p.log=p.log.slice(0,50)}
@@ -142,6 +142,7 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
    flight.pos=V.add(laneRoutePort('Rugen Station').pos,[0,115,350]);
   p.riftStellarSurvey=1;
  }
+ if(chartedBrassSpire()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite)))flight.pos=V.add(yardPort().pos,[0,0,690]);
  if(chartedHeartwater()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite))){
   const capital=berthFrame(laneRoutePort('Honshu'));
   flight.pos=V.add(capital.exit,V.mul(capital.axis,520));
@@ -149,6 +150,7 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
  if(s.name==='New Tokyo'&&p.hoshinSurvey&&!arrival&&!p.loc?.pos?.every(Number.isFinite))
   flight.pos=V.add(laneRoutePort('Shinagawa Station').pos,[0,125,350]);
  if(arrival){placeJumpArrival(arrival);plotHoshinLanes(arrival)}
+ if(chartedBrassSpire())updateSpireRocks();
  spawnClock=p.mission?60:44;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);buildStage(false);if(!p.mission){const goal=routeTarget()||invitedPort();focusId=goal?.id||world[0].id;if((p.ashbyCourse||p.willardCourse||p.departureCourse||p.quillCourse||p.wagerCourse||p.krellCourse||p.yardCourse||p.ondaCourse||p.kesselCourse||p.rescueCourse||p.lairCourse)&&goal)objectiveId=goal.id;}
  if(p.copperWork&&witnessAssignment()===p.copperWork)buildWitness();
  restoreRepairShips();warmFlightContacts(flight);loadFlightArt();
@@ -488,7 +490,7 @@ function progressStage(){const m=p.mission,st=step(),d=currentDef();if(!m||!st||
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
  else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
- p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(st.refugeRoom!=='tobin')changeReputation(m.employer||d.employer||sys().house,7,'Contract completed');if(wasStory){p.chapter++;beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
+ p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(st.refugeRoom!=='tobin'&&!m.spireSettlement)changeReputation(m.employer||d.employer||sys().house,7,'Contract completed');if(wasStory){p.chapter++;beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  const end=()=>{
   const receipt=balance?'Mission complete · '+num(balance)+' credits':st.archRoom==='home'?'Meridian Folio delivered':'Mission complete · account settled';
   notify(wasStory&&p.rank>previousRank?receipt+' · Advanced to pilot rank '+p.rank:receipt,4500);
@@ -616,7 +618,14 @@ function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regri
  if(wagerIsRunning()&&wagerState().phase==='lap')wagerLose(true);
  if(wagerIsRunning()&&e.name==='Battleship Wager'&&wagerState().phase==='won')progressStage();
  if(wagerIsRunning()&&e.name==='Battleship Wager'&&wagerState().attempt>2&&wagerState().phase==='retry'){delete p.mission.wagerRace}
- if(step()?.yard&&expeditionLeg()==='yardHome'&&expeditionState().phase==='berth'&&e===yardPort())finishExpeditionLeg();
+ if(step()?.yard&&expeditionLeg()==='yardHome'&&expeditionState().phase==='berth'&&e===yardPort()){
+  const arrival=expeditionState().spireArrival;
+  if(arrival){
+   const heron=yardShip('heron');if(heron){heron.spireFreighter=true;recordSpireFreighter(heron)}
+   p.mission.spireRecalled=arrival.calls.slice();paySpireArrival(p.mission);
+  }
+  finishExpeditionLeg();
+ }
  if(step()?.arch&&e===archBerth()){
   if(expeditionLeg()==='archReturn'){
    const m=p.mission,pending=(m.expeditionCalls||[]).slice();
@@ -782,6 +791,8 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true){if(e.dead||e.docked|
   if(e.collectorCruiser)e.health=Math.max(e.health,e.maxHealth*.4);
   if(e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.10);
  }
+ if(e.spireFreighter)recordSpireFreighter(e);
+ if(e.spireBattery)(p.spireBatteries??={})[e.spireBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.verdantBattery)(p.verdantBatteries??={})[e.verdantBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.iceBattery!==undefined)(p.lanternBatteries??={})[e.iceBattery]=e.health<=0?{down:true}:{health:e.health,shield:e.shield};
  if(e.raidPilot&&e.outlawRole==='kade')e.health=Math.max(e.health,e.maxHealth*.1);
@@ -864,7 +875,7 @@ function updateFlight(dt){
  }
  if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=auto.kind==='station'||auto.kind==='planet';let intended=f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto);
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
- const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&p.mission?.expeditionState?.heronEscort;
+ const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  if(f.autoMode==='formation'){
   const slot=flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:[-36,0,-54];
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0),1);
@@ -935,7 +946,8 @@ function updateLocalWorld(dt,playerFrom){
    if(e.trafficContact&&clearTrafficContact(e,dt))continue;
   }
   if(e.lanternMine&&p.mission?.outlaw?.raid&&p.mission.outlaw.engaged)moveLanternBattery(e,dt);
-  if(e.verdantBattery){const enemy=isHostile(e)?flight:npcOpponent(e);if(enemy)updateDefenseBattery(e,enemy,dt);continue}
+  if(e.spireFreighter){unloadSpireFreighter(e,dt);continue}
+  if(e.spireBattery||e.verdantBattery){const enemy=isHostile(e)?flight:npcOpponent(e);if(enemy)updateDefenseBattery(e,enemy,dt);continue}
   if(e.iceBattery!==undefined){moveLanternBattery(e,dt);continue}
   if(e.yardBattery&&e.depotSlot!==undefined){updateDefenseBattery(e,flight,dt);continue}
   if(e.strikeRole){

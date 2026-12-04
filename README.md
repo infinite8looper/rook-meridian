@@ -770,6 +770,12 @@ Once Sumi clears the siding, use **Formation** to fly alongside the wheelhouse. 
 | --- | --- |
 | ![Flying off the transport’s wheelhouse in formation](https://infinite8looper.github.io/rook-meridian/previews/heron-wheelhouse.webp) | ![Rook turning into the four-fighter interception](https://infinite8looper.github.io/rook-meridian/previews/heron-pursuit.webp) |
 
+At Brass Spire, Miki Ito challenges the governor’s crest. Hold formation through the rock field until the receiving mast clears you to land. The port pays 10,000 credits on arrival. After you open the museum shipment, the crew recovery fund pays another 1,600 for each worker you brought home. The watch gallery overlooks the quay where Sumi unloads the ship.
+
+| The convoy on Miki’s frequency | Brass Spire receiving doors | Sumi at the freight quay |
+| --- | --- | --- |
+| ![Cockpit view of Glass Heron in the outer rock field](https://infinite8looper.github.io/rook-meridian/previews/spire-watch.webp) | ![Approaching the receiving galleries cut into Brass Spire’s asteroid](https://infinite8looper.github.io/rook-meridian/previews/spire-rock-berth.webp) | ![Glass Heron seen through the freight gallery window after landing](https://infinite8looper.github.io/rook-meridian/previews/spire-quay-window.webp) |
+
 The boarding party crosses the gangway in a sealed pressure car. Watch the bridge retract into the shipyard before Glass Heron accelerates out from under the cranes.
 
 | Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |

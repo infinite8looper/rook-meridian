@@ -91,6 +91,16 @@ const yardTalk={
  sealed:['Sumi Hara','Three decks of sealed holds. I’d have to leave the bridge to open them. Can it wait until we have a floor under us?'],
  intercept:['Onda','Contacts coming out of the cloud beside the transport. Serpents, turn back with me. Keep their noses off the Heron.'],
  clear:['Sumi Hara','I can see the hole now. Come alongside, Rook. I’d rather take this thing across with a friendly ship in my window.'],
+ spireHail:['Miki Ito','Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.'],
+ spireName:['Onda','Miki, it’s Onda. His coat is still on the third peg. I said I would keep it for him.'],
+ spireRecognize:['Miki Ito','I hear you, Lieutenant. Both batteries are safe. Tell your transport the porch light is on.'],
+ spireEscort:['Onda','Sumi, give her three flashes. My father used to leave that light on all night when the fishing boats were out.'],
+ spireCourse:['Kade','I have the light. Sumi, bring us in on the old freight course. Elias, take her port side.'],
+ spireCase:['Kade','Onda, why put the crest on a working ship? Anyone who wanted the governor could see it coming for miles.'],
+ spireDecoy:['Onda','My first posting was on his launch. His chair had a frayed cushion. On inspection days we carried a polished spare down to the empty launch beside us.'],
+ spireSeal:['Kade','Then let’s open the case before we tell Hasumi we found his book. Did you actually see Takase go aboard?'],
+ spireAnswer:['Onda','I saw the museum porters bring that case out under guard. I wanted that to mean he was there. That’s what I saw, Kade.'],
+ spireLand:['Onda','Rook, you have the receiving doors. Set down when you’re ready. I’ll meet you by the hoist with the key.'],
  identify:['Sumi Hara','Home patrol has us painted. They see the governor’s crest on the hull. Onda, please answer them before they shoot our landing gear off.'],
  standDown:['Onda','Picket, this is Onda on my own set. The ship still has its old paint. The people on its bridge are ours. Send my name ahead.'],
  academy:['Elias Rook','You knew Onda before the Red Serpents? He kept looking at you as if you were going to finish his sentences.'],
@@ -183,7 +193,7 @@ function advanceYardVisit(){
 function yardLines(room){
  if(room==='offer'&&p.yardDeferred)return ['returnSeat',p.yardPromise==='roll'?'returnRoll':'returnLamp','returnOffer','toast'];
  if(room==='offer')return ['bowl','brass','law','glove','name','fired','ask','answer','choice',p.yardPromise||'warn',p.yardPromise==='roll'?'rollReply':'warnReply','offer','toast'];
- return ['academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
+ return [...(p.mission?.spireRecalled||[]),'academy','student','open','empty','absent','slip','record',p.yardPromise==='roll'?'rememberRoll':'rememberWarn',yardRollCall(),'request','choiceEnd',p.yardSlip||'lend','rest'];
 }
 function showYardRoom(){
  const room=yardRoom();if(!room)return;
@@ -193,6 +203,7 @@ function showYardRoom(){
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
  if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
+ if(room==='hold'&&chartedBrassSpire())actions+=button('Look out over the freight quay','dock:spireWindow-quay','act');
  showPortDialogue('yard',d,yardTalk[key],actions);
 }
 function yardRoomAction(action){
@@ -209,9 +220,9 @@ function yardRoomAction(action){
  delete m.yardLine;if(room==='offer')delete p.yardDeferred;AudioDeck.stopVoice();
  if(room==='hold'){
   p.yardRescued=(m.yardPatients||[]).filter(worker=>worker.state==='aboard').map(worker=>worker.name);
-  p.heronSecured=true;p.rank=Math.max(15,p.rank||1);p.yardWorth=pilotWorth()+currentDef().reward;
+  p.heronSecured=true;p.rank=Math.max(15,p.rank||1);p.yardWorth=pilotWorth()+(m.legacyReward??currentDef().reward)-(m.balancePaid||0);
   log('Brass Spire · Glass Heron arrived. '+(p.yardSlip==='lend'?'Hasumi has the signed inspection slip.':'The worker kept the signed slip. Hasumi has the berth code.'));
-  changeReputation('Blood Dragons',25,'Brought Glass Heron home');changeReputation('Kusari Naval Forces',-30,'Quiet Landing raid');
+  if(!m.spireSettlement){changeReputation('Blood Dragons',25,'Brought Glass Heron home');changeReputation('Kusari Naval Forces',-30,'Quiet Landing raid')}
  }
  progressStage();stationPage('concourse');save();
 }
@@ -256,6 +267,7 @@ function yardSector(){
  if(p.system==='Kyushu'&&p.azureSurvey)return;
  if(p.system==='New Tokyo'&&p.hoshinSurvey){placeHoshinSurvey();return}
  if(chartedHeartwater()){placeHeartwaterSurvey();return}
+ if(chartedBrassSpire()){placeBrassSpire();return}
  for(const [name,pos] of Object.entries(yardLayout[p.system]||{})){const e=laneRoutePort(name);if(e)e.pos=pos.slice()}
  const yard=p.system==='Honshu'&&laneRoutePort('Yukawa Shipyard');if(yard){yard.yardGantry=true;yard.scale=45;yard.r=6.15*yard.scale}
 }
@@ -286,7 +298,7 @@ function yardCrew(center,withWing){
   for(const [i,pos] of serpentWatchPositions.entries())yardActor('serpent'+i,i?'Serpent '+(i+1):'Kaoru Imai · Serpent One',11,pos.slice(),345,{passSlot:i});
   return;
  }
- if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,(expeditionState().heartwaterFlight||expeditionState().heronEscort)?['Kaoru Imai · Serpent One','Haruto Nishi · Serpent Two','Serpent Three'][i]:'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
+ if(withWing)for(let i=0;i<3;i++)yardActor('serpent'+i,(expeditionState().heartwaterFlight||expeditionState().heronEscort||expeditionState().spireArrival)?['Kaoru Imai · Serpent One','Haruto Nishi · Serpent Two','Serpent Three'][i]:'Serpent '+(i+1),11,V.add(at,[(i-1)*135,60,-150-i*35]),345,{passSlot:i});
 }
 function buildYardFlight(){
  const s=expeditionState(),leg=s.leg,origin=yardOrigin();
@@ -303,13 +315,15 @@ function buildYardFlight(){
   yardActor('heron','Glass Heron',43,V.add(origin,[40,60,-210]),1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
   if(s.heronEscort)buildHeronPursuit(s);
   else if(leg==='yardConvoy'&&s.phase==='intercept')yardFighters('pursuit',6,V.add(s.contact,[130,65,300]));
-  if(leg==='yardHome'&&['start','clearance'].includes(s.phase))yardActor('patrol','Brass Spire picket',12,V.add(origin,[320,60,-440]),570);
+  if(s.spireArrival)yardActor('patrol','Miki Ito · Brass Spire watch',12,spirePicket.slice(),570);
+  else if(leg==='yardHome'&&['start','clearance'].includes(s.phase))yardActor('patrol','Brass Spire picket',12,V.add(origin,[320,60,-440]),570);
  }
  spawnYardPods();return yardObjective();
 }
 function yardObjective(){
  const s=expeditionState(),phase=s.phase;
  if(s.serpentFlight)return serpentObjective(s);
+ if(s.spireArrival)return s.spireArrival.permit?yardPort():s.spireArrival.inbound?yardShip('heron'):yardShip('patrol');
  if(s.heronEscort)return heronEscortObjective(s);
  if(s.heartwaterFlight&&phase!=='watch')return heartwaterObjective(s);
  if(phase==='open')return yardPortal();
@@ -329,6 +343,7 @@ function yardObjective(){
  }
 }
 function yardOrders(){
+ if(expeditionState().spireArrival)return spireOrders(expeditionState());
  if(expeditionState().serpentFlight)return serpentOrders(expeditionState());
  if(expeditionState().heronEscort)return heronEscortOrders(expeditionState());
  if(expeditionState().heartwaterFlight)return heartwaterOrders(expeditionState());
@@ -412,6 +427,7 @@ function leaveYardCradle(){
 }
 function updateYardFlight(dt){
  const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
+ if(s.spireArrival){updateSpireArrival(s,dt);return}
  if(s.serpentFlight){updateSerpentFlight(s);return}
  const near=(point,range)=>dist(flight.pos,point)<range,heron=yardShip('heron');
  if(leg==='yardRaid'||leg==='yardConvoy')updateYardPods(dt,leg==='yardConvoy'&&heron&&dist(heron.pos,yardBerth())>2400);
@@ -452,6 +468,7 @@ function updateYardFlight(dt){
 function moveYardShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
  if(s.serpentFlight&&moveSerpentPilot(e,s,dt))return true;
+ if(s.spireArrival&&moveSpireWing(e,s,dt))return true;
  if(s.heronEscort&&moveHeronConvoy(e,s,dt))return true;
  if(s.heartwaterFlight&&moveHeartwaterGuard(e,s,dt))return true;
  if(e.yardBattery){const victim=yardShip('onda');if(victim)updateDefenseBattery(e,dist(e.pos,flight.pos)<dist(e.pos,victim.pos)?flight:victim,dt);return true}

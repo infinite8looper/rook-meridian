@@ -20858,5 +20858,105 @@
     "text": "I have the ship on my side. Rook, the pair underneath are turning back toward her.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "ddd5300b130e8c8a3bf9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3721736203,
+    "speaker": "Miki Ito",
+    "text": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "reference_sha256": "1176fb00dc3b671536f71f2ccd36af505ed30751dadcb2747f382c0d811a532b",
+    "reference_text": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch."
+  },
+  "93ba1f89f4e55c970811.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2478448521,
+    "speaker": "Miki Ito",
+    "text": "I hear you, Lieutenant. Both batteries are safe. Tell your transport the porch light is on.",
+    "reference_sha256": "1176fb00dc3b671536f71f2ccd36af505ed30751dadcb2747f382c0d811a532b",
+    "reference_text": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch."
+  },
+  "6f9a1f27f9b42a2fc77e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1872371495,
+    "speaker": "Onda",
+    "text": "Miki, it\u2019s Onda. His coat is still on the third peg. I said I would keep it for him.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "011888a23d8750e702f7.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 18385058,
+    "speaker": "Onda",
+    "text": "Sumi, give her three flashes. My father used to leave that light on all night when the fishing boats were out.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "8707cf9f3135fa0970c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2265436063,
+    "speaker": "Onda",
+    "text": "My first posting was on his launch. His chair had a frayed cushion. On inspection days we carried a polished spare down to the empty launch beside us.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "4c59529afaf2afbb1470.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1280922266,
+    "speaker": "Onda",
+    "text": "I saw the museum porters bring that case out under guard. I wanted that to mean he was there. That\u2019s what I saw, Kade.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "bbf3f09aa02677f5d397.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3153326234,
+    "speaker": "Onda",
+    "text": "Rook, you have the receiving doors. Set down when you\u2019re ready. I\u2019ll meet you by the hoist with the key.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "9c43e89c6dfdf2a60e59.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2621696156,
+    "speaker": "Nami Kade",
+    "text": "I have the light. Sumi, bring us in on the old freight course. Elias, take her port side.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "0e465fd380a78c1e6765.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 239493075,
+    "speaker": "Nami Kade",
+    "text": "Onda, why put the crest on a working ship? Anyone who wanted the governor could see it coming for miles.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "95e117adb22b62d73b74.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2514556845,
+    "speaker": "Nami Kade",
+    "text": "Then let\u2019s open the case before we tell Hasumi we found his book. Did you actually see Takase go aboard?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   }
 }

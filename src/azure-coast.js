@@ -115,9 +115,11 @@ function drawVesperRings(e,r){
  }
 }
 function settleAzureAccord(){
- const reason='Hasumi’s ferry dispatch';
+ setCampaignStandings([['Kusari State Police',30],['Kusari Naval Forces',30],['Outcasts',0],['Rheinland Military',-80],['Rheinland Police',-80]],'Hasumi’s ferry dispatch');
+}
+function setCampaignStandings(standings,reason){
  p.reputationEvents??=[];
- for(const [faction,value] of [['Kusari State Police',30],['Kusari Naval Forces',30],['Outcasts',0],['Rheinland Military',-80],['Rheinland Police',-80]]){
+ for(const [faction,value] of standings){
   const amount=value-factionStanding(faction);p.rep[faction]=value;
   if(amount)p.reputationEvents.unshift({faction,amount,reason});
  }

@@ -181,7 +181,11 @@ class SpaceRenderer{
     float lines=.80+.13*sin(radius*520.)+.07*sin(radius*1220.);
     result=col*lines;
    }
-   else {float rock=mode==3||mode==10||mode==14?1.:0.;float density=mode==10?.74:mode==9?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+   else {float rock=mode==3||mode==10||mode==14||mode==16?1.:0.;float density=mode==16?.024:mode==10?.74:(mode==9||mode==17)?.043:mode==8?.0009:mode==6?.009:mode==7?.73:mix(.92,1.65,rock);vec3 mat=detail(loc*density,normalize(localN));
+    if(mode==16){
+     vec3 vein=detail(loc*.093+vec3(.35,.43,.27),normalize(localN));
+     mat=mix(mat,vein,.37);
+    }
     if(mode==14){
      vec3 fracture=detail(loc*4.3+vec3(.31,.47,.17),normalize(localN));
      mat=mix(mat,fracture,.53);
@@ -211,6 +215,15 @@ class SpaceRenderer{
     float rim=pow(1.-nv,4.),bounce=max(dot(n2,normalize(vec3(.7,-.1,.3))),0.);
     vec3 linear=(diffuse+spec)*vec3(4.1,3.55,2.85)*nl+albedo*(vec3(.08,.105,.15)+vec3(.055,.085,.12)*bounce)*ao;
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*em*3.;
+    if(mode==16||mode==17){
+     // The two terrace floodlights graze the mineral face above the arrivals cut.
+     for(int side=0;side<2;side++){
+      vec3 fixture=vec3(side==0?-56.:76.,-17.,-197.)-loc;
+      float incidence=max(0.,dot(normalize(localN),normalize(fixture)));
+      linear+=albedo*vec3(1.35,1.12,.92)*incidence/(1.+dot(fixture,fixture)*.00016);
+     }
+     linear+=albedo*vec3(.13,.13,.17);
+    }
     if(mode==9){
      // Sky exposure drops behind the gallery lip. Gantry lamps graze the side walls.
      float recess=(1.-smoothstep(-22.,8.,loc.z))*(1.-smoothstep(15.8,18.3,abs(loc.x)))*(1.-smoothstep(9.2,12.,abs(loc.y)));
@@ -256,7 +269,7 @@ class SpaceRenderer{
    sky=mix(sky,sky*(.48+2.*blocks)+blocks*(.11+.13*daylight),districtMix*latitude);
   }
   float sun=max(dot(d,normalize(vec3(-.52,.68,-.49))),0.);
-  if(stellarRadius<=0.)sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));
+  if(stellarRadius==0.)sky+=vec3(1.,.75,.49)*(.18*pow(sun,85.)+1.35*pow(sun,2600.));
   if(fogDensity>0.)sky=mix(cloudLight(tex,d,eye,fogColor),sky,exp(-fogDensity*1200.));
   if(stellarRadius>0.){
    float radial=length(d-stellarAxis)/stellarRadius;
@@ -411,7 +424,7 @@ class SpaceRenderer{
     }
     c.restore();
    }
-   if(star){
+   if(star&&!star.directional){
     const point=this.project(star.pos);
     if(point.z>0){
      const x=point.x*w,y=point.y*h,radius=Math.min(w*2,star.radius*h/(2*this.lens[1]*point.z));
@@ -425,7 +438,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform1f(this.loc(this.sky,'atmospheric'),surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform3fv(this.loc(this.sky,'stellarAxis'),star?V.unit(V.sub(star.pos,camera.eye)):[0,0,1]);
-  gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
+  gl.uniform1f(this.loc(this.sky,'stellarRadius'),star?.directional?-1:star?star.radius/Math.max(star.radius,dist(star.pos,camera.eye)):0);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,filaments||this.white);
   gl.uniform1i(this.loc(this.sky,'interstellarMap'),4);gl.uniform1f(this.loc(this.sky,'interstellarMix'),filamentMix);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,district||this.white);gl.uniform1i(this.loc(this.sky,'districtMap'),2);
@@ -460,9 +473,9 @@ class SpaceRenderer{
    this.projectorContacts.set(this.projectorContact,{mesh:obj.m,basis,scale,radius:rad});
   }
   if(!gl){this.faces.push({obj,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,revealZ});return}
-  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9?'art/material-hull.webp':mode===3||mode===14?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
+  const p=this.geo;gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);this.attr(p,'aP',3,40,0);this.attr(p,'aN',3,40,12);this.attr(p,'aC',3,40,24);this.attr(p,'aE',1,40,36);gl.uniformMatrix3fv(this.loc(p,'orient'),false,basis.flat());gl.uniform3fv(this.loc(p,'scale'),scale);gl.uniform3fv(this.loc(p,'pos'),pos);gl.uniform1i(this.loc(p,'mode'),mode);gl.uniform1f(this.loc(p,'revealZ'),revealZ??-1e10);if(mode===5)gl.uniform1f(this.loc(p,'deckCartZ'),deckCartZ);gl.uniform3fv(this.loc(p,'tint'),rgb(color));const t=this.tex(texture||(mode===0||mode===5||mode===9||mode===17?'art/material-hull.webp':mode===3||mode===14||mode===16?'art/material-rock.webp':null));gl.bindTexture(gl.TEXTURE_2D,t||this.white);gl.uniform1f(this.loc(p,'hasTex'),t?(mode===1?Art.opacity(texture):1):0);gl.activeTexture(gl.TEXTURE2);
   const orbital=mode===1?orbitalMaterials[texture]:null;
-  const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14?'art/material-rock-surface.webp':mode===0||mode===9?'art/material-hull-surface.webp':null;
+  const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16?'art/material-rock-surface.webp':mode===0||mode===9||mode===17?'art/material-hull-surface.webp':null;
   const rel=this.tex(reliefPath);
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);

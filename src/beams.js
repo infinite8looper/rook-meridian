@@ -97,7 +97,7 @@ function fireBeam(origin,axis,spec,mount,right=flight.direction[0]){let hit=null
  if(hit?.kind==='lane')damageLane(hit,spec.damage);
  if(hit?.kind==='hazard'){hit.health-=spec.damage;if(hit.health<=0)explodeHazard(hit)}
  if(hit?.kind==='enemy')hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
- if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;for(let i=0;i<(hit.ore||1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
+ if(hit?.kind==='rock'){hit.hp=(hit.hp??26)-spec.damage;burst(end,spec.color,4,12);if(hit.hp<=0){hit.dead=true;if(hit.spireStone)(p.spireMined??={})[hit.spireStone]=true;for(let i=0;i<(hit.ore||1);i++)add('salvage',(hit.good||'Scrap Metal')+' fragment',V.add(hit.pos,[i*5,0,0]),{good:hit.good||'Scrap Metal',r:3,scale:2});notify('Ore released · B to tractor')}}
  if(hit?.kind==='station'){hitWatchPort(hit,spec.damage,null,false,end);defenseImpact(hit,spec.damage)}
  if(hit?.kind==='traffic'&&!hitSurveyDrive(hit,spec.damage,axis,false,true))hurt(hit,hitNpcFitting(hit,fitting,spec.damage,end,true),spec.shieldDamage,spec.kind);
 }

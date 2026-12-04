@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Brass Spire arrival
+
+The shipyard escape is backed up at `08d426e` with 645 passing tests. All 236 public files in the Heartwater release matched its capture receipt, including the game bundle and the Frostline recording. In WebGL and Canvas, Rook flew from the Heartwater shipyard via the four pursuing fighters to Brass Spire, restored the formation in the rock field, received clearance at 1,997 m, heard all ten transmissions and docked through the receiving cut. Both runs recovered Masu and Iri, earned 10,000 credits on landing and another 3,200 after the signed-slip decision. Reloading on the ground preserved the account. Ten offline Qwen takes include Miki Ito’s first two lines.
+
+All 647 tests passed. Three new screenshots were captured from browser build `604c1fd0cd5a8e92` and visually checked. Nearby rock cells keep a clear approach to the receiving cut. The rock field, independent watch batteries and station gallery are available in free flight. The freight quay keeps the delivered Heron and extends a transfer sleeve against its port cargo doors. The next story flight leaves this system with Onda. Compare the rank-16 interval, reoffer, remote Kade exchange and the pilot’s 14 km, 3 km and 1 km triggers with the original. Preserve the full backlog and continue after compaction.
+
 ## December 3 · Glass Heron escape
 
 The full Heartwater shipyard build passed 643 tests and is backed up at `d2b23a3`. The preceding Hoshin release matched all 233 published hashes. The [Heartwater Pages build](https://github.com/infinite8looper/rook-meridian/actions/runs/47237603195) is generating new media from the game. Verify those media and the bundle against the receipt before the next main push.

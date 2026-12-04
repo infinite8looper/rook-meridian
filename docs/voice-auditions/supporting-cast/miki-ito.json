@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3431020600,
+  "record": {
+    "key": "Miki Ito\nTransport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "line": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "speaker": "Miki Ito",
+    "text": "Transport with the gold crest, flash your port lamp. The last ship to wear that crest took my brother off this watch.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Miki Ito",
+      "slot": 2912331646,
+      "direction": "Adult woman, low clear speaking voice with a light Japanese accent. An experienced harbour pilot who speaks deliberately over a headset and recognizes an old friend."
+    },
+    "audition_seed": 3431020600
+  }
+}

@@ -40,6 +40,7 @@ export const documentationScenes={
  'shear-escort':expedition(6,'refugeRun','Shear One'),
  'heron-escort':{kind:'heartwaterRaid',shot:'release'}, 'yard-watch':{kind:'heartwaterRaid',shot:'boarding'},
  'heartwater-yard-defenders':{kind:'heartwaterRaid',shot:'guards'},
+ 'spire-watch':{kind:'spireHome',shot:'watch'}, 'spire-rock-berth':{kind:'spireHome',shot:'berth'}, 'spire-quay-window':{kind:'spireHome',shot:'window'},
  'heron-wheelhouse':{kind:'heartwaterRaid',shot:'convoy'}, 'heron-pursuit':{kind:'heartwaterRaid',shot:'pursuit'},
  'arch-scouts':expedition(8,'archAttack','JFS Morning Bell',{phase:'siege',age:3.6,offset:[140,75,-360]}), 'arch-rendezvous':expedition(8,'archEscape','Lord Hasumi'),
  'kessel-strike':expedition(9,'kesselYard','Experimental battleship 2',{phase:'attack',age:4,offset:[235,105,-420]}), 'kessel-extraction':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'reveal',age:5,offset:[210,105,-450]}),

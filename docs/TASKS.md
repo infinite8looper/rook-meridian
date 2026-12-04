@@ -112,7 +112,8 @@
 - [x] Rebuild Onda’s five opening calls, the eight-relay Heartwater gate line, his exit at its eighth relay, the three waiting Serpents and the 9 km and 800 m hole triggers. Compare radio timing, save recovery and the actual crossing.
 - [x] Restore the 24.6 km Heartwater approach, scout, two Onda range checks, eight cloaked guards, two platform deadlines, six-loss withdrawal and pressure bridge. Fly the rescue through release in both renderers and reload the damaged wing after a battery falls.
 - [x] Follow the captured transport around the siding, join the wheelhouse formation, fight four pursuing ships and regroup at the western hole. Preserve the working helm and ship damage across reloads, plus reports on fighter losses and transport hull damage.
-- [ ] Compare the Brass Spire border challenge, colony approach, debrief, payment, standing changes and subsequent independent work with the complete original home flight. Maintain the crew and rescue outcomes.
+- [x] Fly the Brass Spire picket, all nine approach calls, the pilot’s 2 km clearance, the receiving dock, the empty-case debrief and the return of the workers. Check the arrival payment, each of the 23 standing changes and the independent work interval.
+- [ ] Follow Onda’s rank-16 invitation into the next sortie. Verify the offer, rejection, reoffer, launch and the 14 km, 3 km and 1 km calls before the Silver Spire crossing.
 - [ ] Survey the Hoshin cargo platforms, salvage opportunities, trade stocks and off-route patrols. Check the optional routes on a pilot’s return after the campaign.
 
 ## Required end state — original baseline plus expansion

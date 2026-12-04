@@ -400,6 +400,12 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      if(serpentWingAtHole()){interact(hole);while(transit)updateTransit(.2);continue}
      updateYardFlight(1);updateRadio(1);continue;
     }
+    if(s.spireArrival){
+     const r=s.spireArrival;
+     if(r.inbound)flight.pos=V.add(yardPort().pos,[0,0,1540]);
+     if(r.permit&&r.heard.includes('spireLand')){dockAt(yardPort());continue}
+     updateYardFlight(1);updateRadio(1);continue;
+    }
     if(s.heronEscort){
      const r=s.heronEscort,heron=yardShip('heron'),hole=yardPortal();
      if(!r.siding)heron.pos=heronSidingExit.slice();
@@ -7189,4 +7195,60 @@ test('Glass Heron clears the last siding, holds for four pursuers and crosses th
  h.shield=17;finishExpeditionLeg();p.system='Chugoku';spawnLocal();enterFlight();
  const intact=yardShip('heron').health===610&&yardShip('heron').shield===17;
  `);for(const k of ['leaves','outside','turned','hullCall','four','stopped','resumed','rejoin','waiting','canceled','grouped','intact'])assert.ok(run(k),k);
+});
+
+test('Brass Spire has four charted holes, six batteries and a navigable receiving cut in the basalt',()=>{
+ const run=game();const result=run(`(()=>{p.system='Chugoku';spawnLocal();enterFlight();
+  const port=yardPort(),berth=berthFrame(port);
+  const chart=spirePorts.every(([name,x,z])=>dist(laneRoutePort(name).pos,[x,0,z])<.001);
+  const field=hazardZones[0],outside=expeditionPortal('hole','Honshu').pos;
+  const cloud=environmentAt(outside),pocket=environmentAt(port.pos);
+  flight.pos=outside.slice();updateSpireRocks();const stone=world.find(e=>e.spireStone),pos=stone.pos.slice(),id=stone.spireStone;
+  flight.pos=V.add(outside,[9000,0,0]);updateSpireRocks();const unloaded=!world.some(e=>e.spireStone===id);
+  flight.pos=outside.slice();updateSpireRocks();const returnRock=world.find(e=>e.spireStone===id);
+  const repeats=!!returnRock&&dist(returnRock.pos,pos)===0;
+  const axis=V.mul(berth.axis,-1),rock=Landmarks.spireRock(),basis=V.basis(port.yaw,port.pitch,port.roll);
+  const interior=orientedMeshContact(rock,port.pos,basis,1,berth.mouth,axis);
+  const wall=orientedMeshContact(rock,port.pos,basis,1,mountToWorld([75,0,-250],port.pos,basis,1),basis[2]);
+  const noPlanet=!world.some(e=>e.kind==='planet'||e.kind==='lane');
+  const six=world.filter(e=>e.spireBattery).length===6;
+  const zones=field.r===100000&&cloud.sensorRange===1300&&pocket.sensorRange===10000&&!pocket.stellarDamage;
+  observeContact(port,'Landing clearance');const entry=Object.values(p.notebook).find(e=>e.brassSpire);
+  let rockRendered=false;const view=notebookModel(entry,{mesh:key=>{if(key==='brass-spire-rock')rockRendered=true}});view.extra();
+  const fitted=p.ship;p.ship=U.ships.findIndex(h=>h.name==='Bale');
+  const gateClear=!berthBodyContact(port,(mesh,at,b,size)=>sweepHullMesh(shipMesh(ship().model),berth.mouth,berth.inside,berth.basis,pilotHullScale,mesh,at,b,size));p.ship=fitted;
+  const hardware=interior&&interior.distance>65&&wall&&wall.distance<155&&gateClear;
+  p.brassSpireSurvey=0;spawnLocal();const legacy=!yardPort().brassSpire&&dist(yardPort().pos,[-6700,780,17800])<.001;
+ return {chart,six,noPlanet,zones,unloaded,repeats,hardware,rockRendered,legacy};})()`);for(const [name,value] of Object.entries(result))assert.ok(value,name);
+});
+
+test('the Brass Spire watch releases the convoy on Kade’s fifth call and settles the account on landing',()=>{
+ const run=game(true);const result=run(`(()=>{mountViewer=()=>{};const records=new Map();localStorage.getItem=k=>records.get(k)||null;localStorage.setItem=(k,v)=>records.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:7,system:'Chugoku',mission:{source:'story',index:7,step:4,n:0,system:'Chugoku',yardRevision:2,
+   yardPatients:[{name:'Masu',state:'aboard'},{name:'Iri',state:'lost'}],expeditionHull:{heron:615},serpentShields:{heron:67}}});
+  spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Honshu',axis:[0,0,1]});enterFlight();
+  let s=expeditionState(),r=s.spireArrival,ship=yardShip('heron'),watch=yardShip('patrol'),port=yardPort();
+  const picket=dist(watch.pos,spirePicket)<.01&&world.filter(e=>e.spireBattery).every(e=>!isHostile(e));
+  const start=ship.pos.slice();updateYardFlight(.05);moveYardShip(ship,.1);
+  const stationary=!r.inbound&&dist(ship.pos,start)===0&&r.calls.join()===spireArrivalCalls.join();
+  let i=0;while(!r.inbound&&i++<1200){updateYardFlight(.1);updateRadio(.1)}
+  const ordered=r.heard.includes('spireCourse')&&!r.heard.includes('spireCase');moveYardShip(ship,.2);
+  const moved=dist(start,ship.pos)>0;ship.pos=spireMooring.slice();moveYardShip(ship,.1);
+  flight.pos=V.add(port.pos,[0,0,2001]);updateYardFlight(.2);const specific=!r.permit&&r.moored&&ship.health===615&&ship.shield===67;
+  save();startPilot('classic');s=expeditionState();r=s.spireArrival;port=yardPort();ship=yardShip('heron');
+  const reload=r.inbound&&!r.permit&&r.moored&&dist(ship.pos,spireMooring)<.01;
+  flight.pos=V.add(port.pos,[0,0,1999]);updateYardFlight(.1);const cash=p.credits;
+  const permitted=s.phase==='berth'&&yardObjective()===port&&dockingAllowed(port)&&!p.port&&!p.mission.spireSettlement;
+  dockAt(port);const land=p.credits===cash+10000&&p.mission.spireSettlement&&p.mission.spireRecalled.includes('spireLand');
+  save();startPilot('classic');dockAt(yardPort());paySpireArrival(p.mission);
+  const packet=world.find(e=>e.spireFreighter);const boarded=packet&&packet.health===615&&packet.shield===67;
+  for(let i=0;i<1700&&p.spireFreighter.link!==1;i++)updatePortDeparture(.1);
+  const quay=p.spireFreighter.phase==='unloading'&&p.spireFreighter.link===1&&packet.thrust===0;
+  const atQuay=packet.pos.slice();save();startPilot('classic');
+  const persisted=dist(world.find(e=>e.spireFreighter).pos,atQuay)<.01&&p.spireFreighter.link===1;
+  const cameraBefore=renderer.cam;stationPage('spireWindow-quay');const gallery=lastPortTab==='spireWindow-quay'&&renderer.cam!==cameraBefore;
+  const once=p.credits===cash+10000&&p.rep['Blood Dragons']===65&&p.rep['Kusari State Police']===-80&&spireCommercialFactions.every(f=>p.rep[f]===-65);
+  stationPage('yard');for(let j=0;j<40&&p.mission;j++){const key=yardLines('hold')[p.mission.yardLine||0];yardRoomAction(key==='choiceEnd'?'lend':'next')}
+  const settled=p.chapter===8&&p.heronSecured&&p.yardRescued.join()==='Masu'&&p.credits===cash+11600&&p.rep['Blood Dragons']===65;
+ return {picket,stationary,ordered,moved,specific,reload,permitted,land,boarded,quay,persisted,gallery,once,settled};})()`);for(const [name,value] of Object.entries(result))assert.ok(value,name);
 });

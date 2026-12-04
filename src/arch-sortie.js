@@ -148,7 +148,7 @@ function archPort(){return laneRoutePort("Takase's Arch")}
 function archPortal(){return expeditionPortal('hole',p.system==='Chugoku'?'Tohoku':'Chugoku')}
 function archSector(){
  if(!['Tohoku','Chugoku'].includes(p.system))return;
- const hole=archPortal();if(hole)hole.pos=(p.system==='Chugoku'?[18900,-220,-16700]:[-28500,260,-23800]).slice();
+ const hole=archPortal();if(hole&&!chartedBrassSpire())hole.pos=(p.system==='Chugoku'?[18900,-220,-16700]:[-28500,260,-23800]).slice();
  if(p.system!=='Tohoku')return;
  const port=archPort(),relief=laneRoutePort('Ryuku Base');
  if(relief)relief.pos=archRefuge.slice();
