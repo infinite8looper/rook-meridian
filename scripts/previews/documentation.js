@@ -66,6 +66,26 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.saffronPatrol){
+  p.port=null;p.rep['Red Hessians']=65;p.rep.Corsairs=65;spawnLocal();enterFlight();
+  const route=saffronRouteByKey.get(scene.saffronPatrol),line=route.legs[0];
+  const fixes=[.43,.08,.92,.2,.8,.33,.65,.5].map(t=>V.mix(...line,t));
+  flight.pos=fixes.find(pos=>!saffronPatrolRoutes.some(other=>other!==route&&other.legs.some(l=>insideSaffronLeg(l,pos))))||fixes[0];
+  for(let i=0;i<80&&!world.some(e=>e.saffronPatrol===route.key);i++)updateSaffronPatrols(90);
+  let lead=world.find(e=>e.saffronPatrol===route.key&&e.patrolPlace===0);
+  if(!lead)throw Error('Missing scheduled patrol '+route.key);
+  const origin=lead.pos.slice(),slot=lead.patrolSlot;
+  flight.pos=mountToWorld([-32,20,-80],lead.pos,V.basis(lead.yaw),1);pointShip(V.basis(lead.yaw)[2]);
+  focusId=lead.id;scanShip(lead);maneuver('formation',lead);
+  for(let i=0;i<500&&dist(origin,lead.pos)<380;i++)updateFlight(.12);
+  if(dist(origin,lead.pos)<380)throw Error('Patrol failed to leave its fix');
+  save();startPilot('free');lead=world.find(e=>e.patrolSlot===slot);
+  if(!lead?.scanned||flight.auto!==lead.id)throw Error('Patrol lost after reload');
+  for(let i=0;i<35;i++)updateFlight(.1);
+  look(lead,mountToWorld([19,8,36],[0,0,0],V.basis(lead.yaw,lead.pitch),1));
+  flight.view='cockpit';updateEnvironment(0);scanTarget();
+  return frame;
+ }
  if(scene.freightCorrespondence){
   p.port=null;p.rep['Red Hessians']=45;spawnLocal();enterFlight();
   const witnesses=[];

@@ -9846,3 +9846,73 @@ test('a pilot who already identified Five Bells can tell the family without recr
  const reply=radio.line,note=freightCorrespondence({claimTrain:true});placeFreightSearch();`);
  assert.ok(run("reply===freightCrews.guild.answer&&p.claimStory.guild.answered&&!p.claimStory.fix&&!world.some(e=>e.freightSearch)&&p.credits===credits&&JSON.stringify(p.cargo)===cargoBefore&&note.includes('Sal Paredes')"));
 });
+
+test('the Saffron patrol chart has fifty full cylinders, repeated return legs and two reversible open beats',()=>{
+ const run=game();run(`const routes=saffronPatrolRoutes;
+ const count=routes.reduce((sum,r)=>sum+r.zones.length,0),visits=routes.reduce((sum,r)=>sum+r.legs.length,0);
+ const joins=routes.flatMap(r=>r.legs.slice(1).map((l,i)=>dist(l[0],r.legs[i][1])));
+ const loops=routes.filter(r=>r.closed).map(r=>dist(r.legs.at(-1)[1],r.legs[0][0]));
+ const bounds=routes.every(r=>r.legs.every(line=>{
+  const mid=V.mix(...line,.5),axis=V.unit(V.sub(line[1],line[0]));
+  return insideSaffronLeg(line,V.add(mid,[0,749,0]))&&!insideSaffronLeg(line,V.add(mid,[0,751,0]))&&!insideSaffronLeg(line,V.add(line[1],axis));
+ }));
+ const open=routes.filter(r=>!r.closed).map(r=>r.zones[0][3]).sort((a,b)=>a-b);
+ `);
+ assert.ok(run('count===50&&visits===52&&routes.length===12&&Math.max(...joins)<151&&Math.max(...loops)<670&&bounds'));
+ assert.equal(run('open.join()'),'8329,31354');
+});
+
+test('Saffron patrols use fitted fighter hulls, faction-specific magazines and the actual hostile industrial fleets',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();
+ const patrol=(key,fleet,place,group)=>{const r=saffronRouteByKey.get(key);return createSaffronPatroller(r,fleet,group+place,group,place,0,false,[31000+place*80,150,21000]);};
+ const assay=patrol('kruger2','assay',0,0),miner=patrol('img3','guild',0,10),hunter=patrol('bounty1','hunter',0,20);
+ const red=patrol('hessians3','hessian',0,30),wing=patrol('hessians3','hessian',1,30),corsair=patrol('hessians3','corsair',0,40);
+ const scans=[assay,miner,hunter,red,wing,corsair].map(e=>{flight.pos=V.add(e.pos,[0,24,-52]);scanShip(e);return [e.scanReport.weapons.length,e.mineStock,e.scanReport.magazines,e.scanReport.destination]});
+ const valid=[assay,miner,hunter,red,wing,corsair].every(e=>npcWeaponMounts(e).every(m=>m.index>=0)&&!e.freightCrew&&!e.claimEscort);
+ const before=[npcOpponent(assay),npcOpponent(miner),npcOpponent(hunter),npcOpponent(corsair)].map(e=>e?.faction);
+ recordAggression(red);
+ const kit=e=>npcWeaponMounts(e).map(m=>U.guns[m.index].registry).join('/');
+ `);
+ assert.ok(run('valid&&scans.every(r=>r[2].length&&r[3].includes("leg 1/"))'));
+ assert.equal(run('scans.map(row=>row[0]).join()'),'4,3,6,6,6,6');
+ assert.equal(run('scans.map(row=>row[1]).join()'),'20,20,5,20,20,5');
+ assert.ok(run(`kit(wing)==='RoterBlitz/Natter Zwei/Natter Zwei/Natter Zwei/Natter Zwei/Natter Zwei'&&kit(red).split('Natterturn').length===4&&kit(corsair).split('Angelito Mk III').length===5`));
+ assert.ok(run("before[0]==='Red Hessians'&&before[1]==='Corsairs'&&['Red Hessians','Corsairs'].includes(before[2])&&before[3]&&wing.retaliating&&!assay.retaliating"));
+});
+
+test('Saffron patrol pilots reverse at their far endpoint and keep group, fittings, magazines and mine ownership on reload',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;spawnLocal();enterFlight();p.saffronPatrols={next:7,wait:{hessians5:41}};
+ const route=saffronRouteByKey.get('hessians5'),line=route.legs[0];
+ let red=createSaffronPatroller(route,'hessian',5,5,0,0,false,line[1].slice());
+ let wing=createSaffronPatroller(route,'hessian',6,5,1,0,false,V.add(red.pos,[80,0,-110]));
+ flySaffronPatrol(red,.06);flySaffronPatrol(wing,.06);
+ red.mineStock=12;red.disruptorStock=2;red.fittingHealth={'2':0};red.shield-=42;red.weaponBank={energy:34};red.vel=[11,12,13];
+ const mine=Hardware.mine.find(m=>m.id==='mooring');patrolMine(mine,V.add(red.pos,[0,12,0]),[0,0,4],16,3,5,'saffron');
+ const pos=red.pos.slice();saveSaffronPatrols();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ red=world.find(e=>e.patrolSlot===5);wing=world.find(e=>e.patrolSlot===6);const restoredMine=world.find(e=>e.saffronMine);
+ `);
+ assert.ok(run('red.patrolReverse&&wing.patrolReverse&&red.patrolGroup===wing.patrolGroup&&red.patrolPlace===0&&red.patrolLeg===0&&dist(pos,red.pos)<.001'));
+ assert.ok(run("red.mineStock===12&&red.disruptorStock===2&&red.fittingHealth['2']===0&&red.weaponBank.energy===34&&red.shield===red.maxShield-42&&red.vel.join()==='11,12,13'&&restoredMine.ownerId===red.id&&p.saffronPatrols.wait.hessians5===41"));
+});
+
+test('Saffron patrols draw either faction on the shared circuit, observe the patrol population limit and shoot their rivals',()=>{
+ const run=game();run(`p.system='Omega-7';p.port=null;p.rep['Red Hessians']=60;spawnLocal();enterFlight();
+ const mixed=saffronRouteByKey.get('hessians3'),state=p.saffronPatrols={next:0,wait:{}},base=[-12000,1800,5000];
+ flight.pos=V.mix(...mixed.legs[0],.5);const savedRandom=Math.random;
+ const pick=roll=>{Math.random=()=>roll;spawnSaffronPatrol(mixed,0,state,[]);const group=world.filter(e=>e.saffronPatrol&&!e.dead);
+  const fleet=group[0]?.patrolFleet,count=group.length;spawnSaffronPatrol(mixed,0,state,group);
+  const unchanged=world.filter(e=>e.saffronPatrol&&!e.dead).length===count;group.forEach(e=>e.dead=true);return [fleet,count,unchanged]};
+ const groups=[pick(.12),pick(.84)];Math.random=savedRandom;
+ flight.pos=V.add(base,[500,100,0]);flight.throttle=0;
+ const red=createSaffronPatroller(saffronRouteByKey.get('hessians5'),'hessian',50,50,0,0,false,base.slice());
+ const blue=createSaffronPatroller(saffronRouteByKey.get('kruger2'),'assay',51,51,0,0,false,V.add(base,[0,0,340]));
+ red.yaw=0;blue.yaw=Math.PI;red.pitch=blue.pitch=0;red.vel=blue.vel=[0,0,0];
+ const before=blue.shield,mounts=new Set();
+ for(let t=0;t<400&&blue.shield>=before;t++){updateFlight(.05);for(const b of bolts)if(b.source===red.id)mounts.add(b.mount);}
+ const hit=blue.shield<before;blue.dead=true;p.rep['Red Hessians']=-65;
+ flight.pos=V.add(red.pos,V.mul(V.basis(red.yaw,red.pitch)[2],200));flight.vel=[0,0,0];const pilotShield=p.shield;
+ for(let t=0;t<500&&p.shield>=pilotShield;t++)updateFlight(.05);
+ `);
+ assert.equal(run('JSON.stringify(groups)'),JSON.stringify([['corsair',3,true],['hessian',4,true]]));
+ assert.ok(run('hit&&mounts.size>0&&p.shield<pilotShield'));
+});

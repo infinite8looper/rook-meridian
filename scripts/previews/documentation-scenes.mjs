@@ -20,6 +20,8 @@ export const documentationScenes={
  'slate-gate-receiving':flight({system:'Omega-7',port:'Freistadt Base',harbor:'arrival'}),
  'indigo-ore-gantry':flight({system:'Omega-7',port:'Briesen Mining Facility',harbor:'freight'}),
  'silversmith-assay-quay':flight({system:'Omega-7',port:'Elbich Mining Facility',harbor:'freight'}),
+ 'saffron-assay-patrol':flight({system:'Omega-7',saffronPatrol:'kruger2'}),
+ 'saffron-long-return':flight({system:'Omega-7',saffronPatrol:'hessians5'}),
  'saffron-outlaw-packet':flight({system:'Omega-7',port:'Freistadt Base',walkerPacket:'west'}),
  'saffron-ore-transfer':flight({system:'Omega-7',claimTransfer:true}),
  'assay-bond-vault':flight({system:'Omega-7',corporateFreight:'vault'}),

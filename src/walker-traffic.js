@@ -17,15 +17,9 @@ function walkerPacketManifest(slot,outbound){
  return {[name]:7+seed%39};
 }
 function walkerPacket(route,slot,pos,leg,outbound){
- const hull=U.ships.find(h=>h.registry==='Stiletto'),gun=name=>U.guns.findIndex(w=>w.registry===name);
- const e=makeEnemy(pos,false,slot%4,{model:hull.model}),strength=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
- const health=Math.round(4900*1.873887*.04*strength),shield=Math.round(3948*.15*strength);
- const guns=['Natterturn','Natterturn','Natterturn','RoterBlitz','RoterBlitz','RoterBlitz'].map(gun);
- return Object.assign(e,{walkerPacket:route.id,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,kind:'traffic',name:(route.id==='west'?'Ash Post':'Rill Post')+' '+(slot+1),
-  faction:'Red Hessians',vesselClass:hull.name,model:hull.model,hullIndex:U.ships.indexOf(hull),personality:'merchant',
-  health,maxHealth:health,shield,maxShield:shield,shieldType:'Positron',fitClass:8,gunIndex:guns[0],gunLoadout:guns,gunSlots:6,turretLoadout:[],
-  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:5,launcherIndex:null,missileStock:0,mineStock:20,mineDelay:8,cmStock:20,
-  cargo:walkerPacketManifest(slot,outbound),retaliating:false,aggressed:false,laneTarget:null});
+ const e=fitSaffronFighter('hessian','Red Hessians',pos,slot);
+ return Object.assign(e,{walkerPacket:route.id,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
+  name:(route.id==='west'?'Ash Post':'Rill Post')+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound)});
 }
 function packetRoute(e){return walkerPacketRoutes.find(r=>r.id===e.walkerPacket)}
 function flyWalkerPacket(e,dt){

@@ -1123,6 +1123,14 @@ Amber Gate ships silver. Indigo Anchor ships copper and cobalt. Follow either co
 | --- | --- |
 | ![The carrier’s running lights and the open pressure vault, seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/assay-bond-vault.webp?capture=3f38d3d1fec5ae35) | ![A copper train crossing the energized gate with its cargo visible on Rook’s scanner](https://infinite8looper.github.io/rook-meridian/previews/furnace-train-gate.webp?capture=a04f815f504b26b7) |
 
+### Riding with the Saffron patrols
+
+Twelve patrol routes cross the Bank. The assay and furnace companies guard the approaches to their works, and the guild tends the silver claim. Two warrant flights hunt outlaws. On the Long Return, Red Hessian flight leaders carry six guns and twenty mines. A friendly pilot can join either wing, save in formation and follow the same ship through its next turn. A ship scan gives the current patrol leg, installed weapons and magazines.
+
+| Assay perimeter | Long Return |
+| --- | --- |
+| ![Patrol across the assay approaches, seen from Rook’s forward cockpit](https://infinite8looper.github.io/rook-meridian/previews/saffron-assay-patrol.webp) | ![The six-gun flight leader on the Long Return](https://infinite8looper.github.io/rook-meridian/previews/saffron-long-return.webp) |
+
 ### Following the outlaw post
 
 The Ash Post flies the western fold and the Rill Post flies the eastern fold. Both call at Slate Gate. With friendly standing, select a courier and join formation to follow it through the dogleg in the cloud. Scan the ship to see its six guns, disruptor rounds, mines, decoys, current cargo and declared destination. Its next outbound shipment is already aboard when the ship emerges from the station.

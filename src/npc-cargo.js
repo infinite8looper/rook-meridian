@@ -25,6 +25,11 @@ function scanShip(e){
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
  if(e.siltRole||e.shelfRole||e.walkerPacket||e.claimEscort)inspectPatrolStores(e,e.walkerPacket||e.claimEscort?'mooring':e.shelfMineType||siltFleets[e.siltRole].mine);
+ if(e.saffronPatrol){
+  inspectPatrolStores(e,'mooring');const route=saffronRouteByKey.get(e.saffronPatrol);
+  e.scanReport.destination=route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
+  e.scanReport.activity=e.patrolPlace?'Patrol wing':'Patrol leader';
+ }
  if(e.claimTrain){
   e.scanReport.ship=e.claimArmored?'Armored transport':'Freight train';e.scanReport.role=e.claimArmored?'Bonded cargo carrier':'Ore carrier';e.scanReport.destination=claimFreightPort(e)?.name;
   const phase=e.claimVisit?.phase;e.scanReport.activity=phase?({dock:e.claimArmored?'Entering receiving bay':'Coupling',unload:'Discharging cargo',load:'Taking on cargo',release:e.claimArmored?'Backing out of receiving bay':'Clearing the moor'})[phase]:e.claimPassage?'Crossing the jump gate':'Hauling on the claim route';

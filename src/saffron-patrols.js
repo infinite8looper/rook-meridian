@@ -1,0 +1,243 @@
+'use strict';
+// Retail Bw03 path_label order. Each cylinder gives X, Z, forward bearing and length
+// in metres. A negative leg number flies the same cylinder in the opposite direction.
+const saffronPatrolRoutes = [
+ {key:'kruger2',name:'Assay perimeter',fleet:'assay',closed:true,order:[1, 2, 3],
+  zones:[
+   [12466, -8939, 12, 13592],
+   [19721, -1748, 85, 11763],
+   [18420, -8350, -135, 20223],
+  ]},
+ {key:'daumann2',name:'Furnace watch',fleet:'furnace',closed:true,order:[1, 2, 3, 4],
+  zones:[
+   [24778, 8613, 43, 6290],
+   [22266, 11277, -85, 9382],
+   [16735, 8808, -163, 5953],
+   [19213, 6072, 87, 6884],
+  ]},
+ {key:'bounty1',name:'Five Bells warrant',fleet:'hunter',closed:true,order:[1, 2, 3, 4, 5],
+  zones:[
+   [-5096, 2042, 55, 2346],
+   [7465, 2847, 89, 23207],
+   [20647, 4893, 39, 4969],
+   [10552, 6470, -92, 23357],
+   [-3464, 3731, -136, 6702],
+  ]},
+ {key:'bounty2',name:'Western warrant',fleet:'hunter',closed:true,order:[1, 2, 3, 4, 5, 6],
+  zones:[
+   [-3557, 6038, 18, 11085],
+   [-6821, 13440, -67, 10884],
+   [-20394, 14632, -96, 17242],
+   [-28976, 9265, -180, 8842],
+   [-17924, 4144, 94, 22174],
+   [-6299, 2342, 153, 2472],
+  ]},
+ {key:'hessians3',name:'Broken compass',fleet:'mixed',closed:true,order:[1, 2, 3, 4, 5],
+  zones:[
+   [-16568, 16407, 90, 8508],
+   [-12560, 8657, -178, 15473],
+   [-19838, 602, -93, 14078],
+   [-27960, 6956, -9, 13529],
+   [-24918, 14975, 72, 8687],
+  ]},
+ {key:'hessians4',name:'Indigo sweep',fleet:'hessian',closed:true,order:[1, 2, 3, 4, 5],
+  zones:[
+   [25042, 8066, 151, 13232],
+   [20911, -5234, -136, 21025],
+   [12701, -6075, -7, 13463],
+   [16147, 405, 93, 8622],
+   [21280, 7010, 7, 13703],
+  ]},
+ {key:'hessians5',name:'Long return',fleet:'hessian',closed:false,order:[1],
+  zones:[
+   [16692, -812, -159, 31354],
+  ]},
+ {key:'hessians6',name:'Copper hook',fleet:'hessian',closed:true,order:[1, 2, 3, 4, -1],
+  zones:[
+   [22088, 10984, -179, 6015],
+   [21561, 4074, -173, 7861],
+   [16410, 351, -88, 9359],
+   [16920, 4235, 54, 12747],
+  ]},
+ {key:'hessians7',name:'Amber sound',fleet:'hessian',closed:false,order:[1],
+  zones:[
+   [22739, 9963, 167, 8329],
+  ]},
+ {key:'corsairs1',name:'Castaway circuit',fleet:'corsair',closed:true,order:[1, 2, 3, 4, 5, 6, 7],
+  zones:[
+   [-17482, 14957, 116, 7258],
+   [-13826, 3126, 178, 20527],
+   [-7990, -8312, 102, 11152],
+   [97, -6755, 44, 7603],
+   [1732, -723, -17, 6885],
+   [642, 7708, -1, 10275],
+   [-10011, 14743, -80, 21468],
+  ]},
+ {key:'img3',name:'Silver claim watch',fleet:'guild',closed:true,order:[1, 2, 3, 4, 5],
+  zones:[
+   [-5380, -3488, 179, 10879],
+   [-3944, -9247, 103, 2765],
+   [140, -6828, 45, 7747],
+   [2290, -1989, -16, 4361],
+   [-1951, 1130, -74, 7584],
+  ]},
+ {key:'corsairs3',name:'Crooked needle',fleet:'corsair',closed:true,order:[1, 2, 3, 4, -1],
+  zones:[
+   [-12525, 13425, 109, 17453],
+   [-525, 6443, 137, 11131],
+   [9519, 2099, 92, 12569],
+   [5732, 6175, -67, 21910],
+  ]},
+].map(route=>{
+ const lines=route.zones.map(([x,z,bearing,length])=>{
+  const center=[x,0,z],axis=V.basis(bearing*Math.PI/180)[2],half=V.mul(axis,length/2);
+  return [V.sub(center,half),V.add(center,half)];
+ });
+ const legs=route.order.map(number=>number>0?lines[number-1]:lines[-number-1].slice().reverse());
+ return {...route,legs};
+});
+
+const saffronFactions={
+ assay:'Kruger Minerals',furnace:'Daumann Heavy Construction',guild:'Independent Miners Guild',
+ hunter:'Bounty Hunters Guild',hessian:'Red Hessians',corsair:'Corsairs'
+};
+const saffronFittings={
+ company:{hull:'Hawk',frame:3300,armor:1.601613,shield:1539,type:'Graviton',guns:[['Adv. Flashpoint',4]],mines:20},
+ guild:{hull:'Hawk',frame:3300,armor:1.601613,shield:2884,type:'Positron',guns:[['Vampire 2',3]],launcher:'Catapult',mines:20},
+ hunter:{hull:'Barracuda',frame:3600,armor:1.873887,shield:2884,type:'Molecular',guns:[['Winchester Mk II',5],['Winchester Mk I',1]],mines:5},
+ corsair:{hull:'Centurion',frame:9200,armor:.854701,shield:3948,type:'Positron',guns:[['Angelito Mk III',4],['Angelito Mk II',2]],mines:5},
+ hessian:{hull:'Stiletto',frame:4900,armor:1.873887,shield:3948,type:'Positron',guns:[['Natterturn',3],['RoterBlitz',3]],mines:20},
+ hessianWing:{hull:'Stiletto',frame:4900,armor:1.17,shield:2884,type:'Positron',guns:[['RoterBlitz',1],['Natter Zwei',5]],mines:20}
+};
+function fitSaffronFighter(fit,faction,pos,slot){
+ const spec=saffronFittings[fit],hull=U.ships.find(h=>h.registry===spec.hull);
+ const guns=spec.guns.flatMap(([name,n])=>Array(n).fill(U.guns.findIndex(w=>w.registry===name)));
+ const e=makeEnemy(pos,false,slot%4,{model:hull.model}),scale=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
+ const health=Math.round(spec.frame*spec.armor*.04*scale),shield=Math.round(spec.shield*.15*scale);
+ return Object.assign(e,{kind:'traffic',model:hull.model,faction,vesselClass:hull.name,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,
+  shield,maxShield:shield,shieldType:spec.type,gunSlots:guns.length,gunIndex:guns[0],gunLoadout:guns,turretLoadout:[],fitClass:Math.max(7,...guns.map(i=>U.guns[i].tier)),
+  launcherIndex:spec.launcher?U.secondaries.findIndex(w=>w.registry===spec.launcher):null,missileStock:spec.launcher?20:0,
+  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),disruptorStock:5,mineStock:spec.mines,mineDelay:8,cmStock:20,
+  cargo:{},aggressed:false,retaliating:false,laneTarget:null});
+}
+function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos){
+ const fit=fleet==='assay'||fleet==='furnace'?'company':fleet==='hessian'&&place?'hessianWing':fleet;
+ const e=fitSaffronFighter(fit,saffronFactions[fleet],pos,slot);
+ return Object.assign(e,{saffronPatrol:route.key,patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
+  patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
+}
+function saffronWingOffset(place){
+ return place===0?[0,0,0]:[(place%2?-1:1)*(45+11*place),8+4*place,-49-27*place];
+}
+function spawnSaffronPatrol(route,leg,state,near){
+ if(near.length>=3||near.some(e=>e.saffronPatrol))return;
+ const count=(route.fleet==='hunter'?2:3)+Math.floor(Math.random()*2);
+ if(near.length+count>4)return;
+ const [from,to]=route.legs[leg],delta=V.sub(to,from),length=V.len(delta),axis=V.mul(delta,1/length);
+ const reverse=Math.random()<.5,along=V.dot(V.sub(flight.pos,from),axis),direction=V.mul(axis,reverse?-1:1);
+ const yaw=Math.atan2(direction[0],direction[2]),basis=V.basis(yaw);
+ const fleet=route.fleet==='mixed'?(Math.random()<.5?'corsair':'hessian'):route.fleet;
+ for(let attempt=0;attempt<12;attempt++){
+  const d=clamp(along+(attempt%2?-1:1)*(950+attempt*70),220,length-220);
+  const center=V.add(V.add(from,V.mul(axis,d)),V.mul(basis[0],(attempt%3-1)*170));
+  const seats=Array.from({length:count},(_,i)=>mountToWorld(saffronWingOffset(i),center,basis,1));
+  if(seats.some(pos=>dist(pos,flight.pos)<500||world.some(q=>!q.dead&&dist(pos,q.pos)<(q.r||0)+40)))continue;
+  const group=state.next;
+  for(const [place,pos] of seats.entries()){
+   const e=createSaffronPatroller(route,fleet,state.next++,group,place,leg,reverse,pos);
+   e.yaw=yaw;e.pitch=0;e.roll=0;e.vel=V.mul(direction,75);
+  }
+  break;
+ }
+}
+// Retail patrol volumes have flat end caps, including the two open-ended beats.
+function insideSaffronLeg(line,pos){
+ const [a,b]=line,ab=V.sub(b,a),ap=V.sub(pos,a),t=V.dot(ap,ab)/V.dot(ab,ab);
+ return t>=0&&t<=1&&V.len(V.sub(ap,V.mul(ab,t)))<=750;
+}
+function updateSaffronPatrols(dt){
+ if(!chartedWalker()||!p.saffronTerminalChart||p.port||p.mission||transit||warp||flight.sequence)return false;
+ const state=p.saffronPatrols??={next:0,wait:{}};
+ for(const e of world)if(e.saffronPatrol&&!e.dead){
+  if(dist(e.pos,flight.pos)>22500)e.dead=true;
+  else layPatrolMine(e,dt,'mooring');
+ }
+ let inside=false;
+ for(const route of saffronPatrolRoutes){
+  const leg=route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos));
+  if(leg<0)continue;
+  inside=true;state.wait[route.key]=(state.wait[route.key]??90)-dt;
+  if(state.wait[route.key]>0)continue;
+  const near=world.filter(e=>isFlightVessel(e)&&dist(e.pos,flight.pos)<3000);
+  state.wait[route.key]=near.some(isHostile)?30:90;
+  if(Math.random()<(route.fleet==='hunter'?.4:.29))spawnSaffronPatrol(route,leg,state,near);
+ }
+ return inside;
+}
+const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
+function flySaffronPatrol(e,dt){
+ const route=saffronRouteByKey.get(e.saffronPatrol);
+ const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
+ let point,waypoint;
+ if(leader){
+  e.patrolLeg=leader.patrolLeg;e.patrolReverse=leader.patrolReverse;
+  point=mountToWorld(saffronWingOffset(e.patrolPlace),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
+  waypoint=leader.id;
+ }else{
+  point=route.legs[e.patrolLeg][e.patrolReverse?0:1];
+  if(dist(e.pos,point)<85){
+   const next=e.patrolLeg+(e.patrolReverse?-1:1);
+   if(!route.closed&&(next<0||next>=route.legs.length))e.patrolReverse=!e.patrolReverse;
+   else e.patrolLeg=(next+route.legs.length)%route.legs.length;
+   point=route.legs[e.patrolLeg][e.patrolReverse?0:1];
+  }
+  waypoint=route.key+'/'+e.patrolLeg+'/'+e.patrolReverse;
+ }
+ e.speed=V.len(e.vel);
+ const target={id:waypoint,pos:point,offLane:true,escortCheckpoint:true,r:0};
+ const pass=walkerPassage(target,e,point);
+ if(pass)target.pos=pass;
+ if(!leader||pass||dist(point,e.pos)>400){updateNpcRoute(e,dt,target);return}
+ const delta=V.sub(point,e.pos),gap=V.len(delta);
+ const avoid=gap>1&&npcSceneryDetour(e,leader,V.mul(delta,1/gap),gap);
+ e.cruise=!!leader.cruise&&!avoid;
+ steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
+}
+function saveSaffronPatrols(){
+ const state=p.saffronPatrols;if(!state||!chartedWalker())return;
+ state.follow=flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
+ state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
+  slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
+  mineStock:e.mineStock,mineDelay:e.mineDelay,missileStock:e.missileStock,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:!!e.fleeing,cruise:e.cruise,cruiseCharge:e.cruiseCharge}));
+ state.mines=world.filter(e=>e.saffronMine&&!e.dead).map(e=>({slot:e.patrolOwner,pos:e.pos,vel:e.vel,life:e.life,safe:Math.max(0,e.safeUntil-simTime)}));
+}
+function restoreSaffronPatrols(restore,arrival){
+ const state=p.saffronPatrols;if(!state)return;
+ if(!chartedWalker()||!p.saffronTerminalChart||arrival||!restore){delete p.saffronPatrols;return}
+ for(const {route:key,fleet,slot,group,place,leg,reverse,...data} of state.ships||[]){
+  const route=saffronRouteByKey.get(key);
+  if(!route?.legs[leg]||!saffronFactions[fleet]||!data.pos?.every(Number.isFinite))continue;
+  Object.assign(createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,data.pos),data);
+ }
+ const mine=Hardware.mine.find(m=>m.id==='mooring');
+ for(const m of state.mines||[])patrolMine(mine,m.pos,m.vel,m.life,m.safe,m.slot,'saffron');
+}
+
+const saffronCompanyEnemies=['Bundschuh','Red Hessians','Xenos','Nomads'];
+const saffronEnemies={
+ assay:[...saffronCompanyEnemies,'Gas Miners Guild'],furnace:saffronCompanyEnemies,guild:['Corsairs','Outcasts','Nomads'],
+ hunter:['Blood Dragons','Bundschuh','Corsairs','Gaians','Golden Chrysanthemums','Lane Hackers','Liberty Rogues','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Nomads'],
+ hessian:['Bretonia Armed Forces','Bretonia Police','Rheinland Military','Rheinland Police','Daumann Heavy Construction','Kruger Minerals','Corsairs','Outcasts','Xenos','Gas Miners Guild','Nomads','Liberty Navy','Kusari Naval Forces','Bounty Hunters Guild'],
+ corsair:['Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','Farmers Alliance','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Gas Miners Guild','Nomads','Independent Miners Guild','Bounty Hunters Guild']
+};
+function saffronOpponent(e,fleet){
+ const rivals=saffronEnemies[fleet];
+ return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<1200),e.pos)||null;
+}
+
+function resumeSaffronFormation(){
+ const follow=p.saffronPatrols?.follow;
+ if(follow==null||!chartedWalker())return;
+ const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
+ if(leader&&!isHostile(leader))maneuver('formation',leader);
+}

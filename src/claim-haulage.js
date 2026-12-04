@@ -99,18 +99,13 @@ function createClaimTrain(route,slot,group,pos,toFace,armored=false){
  return e;
 }
 function createClaimEscort(route,slot,group,pos,place){
- const corporate=!!claimRuns[route].port,hull=U.ships.find(h=>h.registry==='Hawk'),gun=U.guns.findIndex(w=>w.registry===(corporate?'Adv. Flashpoint':'Vampire 2'));
- const e=makeEnemy(pos,false,slot%4,{model:hull.model}),strength=prefs.difficulty==='Cadet'?.68:prefs.difficulty==='Ace'?1.35:1;
- const health=Math.round(3300*1.601613*.04*strength),shield=Math.round((corporate?1539:2884)*.15*strength);
- Object.assign(e,{kind:'traffic',claimEscort:true,claimRoute:route,haulSlot:slot,haulGroup:group,escortPlace:place,name:'Assay flight '+(slot+1),
-  faction:claimRuns[route].faction||'Independent Miners Guild',vesselClass:hull.name,model:hull.model,hullIndex:U.ships.indexOf(hull),health,maxHealth:health,shield,maxShield:shield,shieldType:corporate?'Graviton':'Positron',
-  gunSlots:corporate?4:3,gunLoadout:Array(corporate?4:3).fill(gun),gunIndex:gun,turretLoadout:[],fitClass:7,launcherIndex:corporate?null:U.secondaries.findIndex(w=>w.registry==='Catapult'),
-  disruptorIndex:U.secondaries.findIndex(w=>w.registry==='Wasp'),missileStock:corporate?0:20,disruptorStock:5,mineStock:20,mineDelay:8,cmStock:20,cargo:{},aggressed:false,retaliating:false,laneTarget:null});
+ const faction=claimRuns[route].faction||'Independent Miners Guild',fit=claimRuns[route].port?'company':'guild';
+ const e=fitSaffronFighter(fit,faction,pos,slot);
+ Object.assign(e,{claimEscort:true,claimRoute:route,haulSlot:slot,haulGroup:group,escortPlace:place,name:'Assay flight '+(slot+1)});
  assignFreightCrew(e);return e;
 }
 function claimOpponent(e){
- const rivals=claimRuns[e.claimRoute].port?['Bundschuh','Red Hessians','Xenos','Nomads',...(e.faction==='Kruger Minerals'?['Gas Miners Guild']:[])]:['Corsairs','Outcasts','Nomads'];
- return nearest(world.filter(q=>q!==e&&!q.dead&&!q.docked&&isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<1200),e.pos)||null;
+ return saffronOpponent(e,claimRuns[e.claimRoute].port?(e.faction==='Kruger Minerals'?'assay':'furnace'):'guild');
 }
 function flyClaimEscort(e,dt){
  if(e.claimPassage){flyFreightGate(e,dt);return}
@@ -240,8 +235,11 @@ function spawnClaimFormation(i,state,nearbyCount,armored=false){
  }
 }
 function advanceDockedClaimTraffic(dt){
- if(!p.claimTraffic)return;
- for(const e of world)if((e.claimTrain||e.claimEscort)&&!e.dead)advanceParkedClaim(e,dt);
+ if(!p.claimTraffic&&!p.saffronPatrols)return;
+ for(const e of world)if(!e.dead){
+  if(e.saffronPatrol)flySaffronPatrol(e,dt);
+  else if(e.claimTrain||e.claimEscort)advanceParkedClaim(e,dt);
+ }
 }
 function advanceParkedClaim(e,dt){
  if(e.claimEscort){if(!e.npcPort||!updateNpcPort(e,dt))flyClaimEscort(e,dt)}else flyClaimTrain(e,dt);

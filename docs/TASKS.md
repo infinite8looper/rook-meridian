@@ -342,7 +342,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Fly both guild weigh trains through the silver and copper exchanges with physical freight couplings, six installed turrets, optional fighter escorts and persistent partial loads.
 - [x] Restore both corporate trade paths. Fly six-gun trains and nine-gun armored carriers from each mine to the Stuttgart gate, with physical pressure vaults, corporate escorts and local exports.
 - [x] Give the three freight crews distinct recorded voices and a personal search for Five Bells. Persist their bearings and replies, fly the chart fix and show the correspondence with the wreck in Rook’s notebook.
-- [ ] Restore the remaining 50 patrol cylinders across twelve Saffron routes. Account for different pilot loadouts and faction weights on individual legs, including the Corsair assignment on the first Hessian-labelled loop.
+- [x] Restore all fifty cylinders on twelve Saffron patrol routes and the equal Corsair/Hessian draw on the shared circuit. Fly a company turn and an outlaw reversal, restore formation, scan magazines, and verify hostile and friendly encounters.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
