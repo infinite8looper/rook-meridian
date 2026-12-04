@@ -351,10 +351,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
   }
   else if(stage.lair){
    for(let i=0;i<320&&step()===stage;i++){
-    const s=lairState(),goal=lairObjective();if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
+    const s=lairState(),goal=lairObjective();
+    if(s.colonyRescue)for(const e of colonyFoes())moveColonyRescue(e,s,.5);
+    if(!goal)throw Error('Lost lair objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
     if(goal===cellBerth()){dockAt(goal);continue}
+    if(s.colonyRescue&&goal.expeditionFoe&&isHostile(goal))hurt(goal,1e5);
+    if(s.colonyRescue&&s.phase==='homeward')flight.pos=laneRoutePort('Toledo').landingRing.slice();
     if(goal.lairCell){interact(goal);continue}
     if(s.phase==='feeds')for(const e of lairFoes('feed').slice())hurt(e,1e5);
     if(s.phase==='relief')for(const e of expeditionHostiles().slice())hurt(e,1e5);
@@ -4511,6 +4515,37 @@ test('surveyed airlocks separate the radiation chamber from its guards and prese
  run("flight.pos=V.add(cellPortal().pos,[0,0,-4950]);tick(.1);save();startPilot('classic');s=lairState();r=s.plasmaWatch");
  assert.ok(run("r.interceptors===4&&expeditionShips().filter(e=>e.plasmaGuard==='J').length===20&&expeditionShips().filter(e=>e.plasmaGunboat&&e.plasmaGuard==='J').length===4"));
  run("flight.pos=plasmaPoint(-970,0,10819);tick(.1);const left=s.timeLeft;tick(2)");assert.ok(run("r.dockOrder&&r.apertureHeld&&s.timeLeft===left"));
+});
+test('Juniper recovery tracks the five surveyed formations, timed decloaks, von Kessel’s guns and the landing ring',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:11,juniperSurvey:1,system:'Omicron Minor',port:null,cellCustody:'Rook',
+ mission:{source:'story',index:11,step:2,n:0,system:'Omicron Minor',lairRevision:1,lairChart:1,colonyWing:1}});
+ spawnLocal();enterFlight();let s=lairState(),r=s.colonyRescue;const wing=g=>colonyFoes().filter(e=>e.colonyWatch===g);
+ const tick=dt=>{updateLairFlight(dt);for(const e of colonyFoes())moveColonyRescue(e,lairState(),.01);updateRadio(dt)};
+ flight.pos=cellPortal().pos.slice();`);
+ assert.ok(run("colonyFoes().length===25&&colonyFoes().filter(e=>e.capital).length===5&&!colonyFoes().some(isHostile)&&dist(cellPortal().pos,laneRoutePort('Toledo').pos)>16000"));
+ assert.ok(run("regionArt()==='plasma'&&environmentAt(flight.pos).sensorRange===1500&&environmentAt(laneRoutePort('Toledo').pos).sensorRange===19500"));
+ run("updateJuniperRocks();const rock=world.find(e=>e.juniperCell),stoneKey=rock.spireStone;p.spireMined={[stoneKey]:true};flight.pos=laneRoutePort('Toledo').pos.slice();updateJuniperRocks();");
+ assert.ok(run("!world.some(e=>e.juniperCell)&&juniperStoneExcluded(juniperPass.center,100)"));
+ run("flight.pos=cellPortal().pos.slice();updateJuniperRocks();");
+ assert.ok(run("world.some(e=>e.juniperCell)&&!world.some(e=>e.spireStone===stoneKey||e.juniperCell&&juniperStoneExcluded(e.pos,e.r))"));
+ run("tick(1.1);tick(3);const q=wing(0)[1];hurt(q,1e5);tick(25);");
+ assert.ok(run("wing(0).length===4&&!expeditionShip('otto')&&!wing(1).some(isHostile)"));
+ run("tick(1);tick(3);for(const e of wing(0).filter(e=>!e.capital))hurt(e,1e5);tick(.1)");
+ assert.ok(run("s.phase==='relief'&&expeditionShip('otto')&&r.revealed[2]!=null&&r.revealed[4]==null&&wing(1).every(isHostile)"));
+ run("const heavy=wing(0)[0],key=heavy.expeditionRole,hp=heavy.health,shot={source:expeditionShip('otto').id};applyKesselHit(heavy,shot);applyKesselHit(heavy,shot);save();startPilot('classic');s=lairState();r=s.colonyRescue;");
+ assert.ok(run("r.strikes[key]===2&&expeditionShip(key).health===hp"));
+ run("applyKesselHit(expeditionShip(key),{source:expeditionShip('otto').id});tick(2.1);const fighter=wing(1).find(e=>!e.capital);applyKesselHit(fighter,{source:expeditionShip('otto').id});");
+ assert.ok(run("!expeditionShip(key)&&fighter.dead&&r.strikes[fighter.expeditionRole]===1"));
+ run("tick(33);tick(3);for(const e of colonyFoes().slice())hurt(e,1e5);tick(.1);");
+ assert.ok(run("s.phase==='homeward'&&lairObjective().name==='Toledo'&&Object.keys(r.revealed).length===5"));
+ run("flight.pos=laneRoutePort('Toledo').landingRing.slice();tick(.1)");
+ assert.ok(run("r.landing&&s.phase==='berth'&&dist(cellBerth().landingRing,juniperFix(1500,0,-2191))<.01"));
+ run(`const planet=cellBerth(),b=berthFrame(planet),kade=expeditionShip('kade');
+ kade.pos=V.add(navigationPoint(planet),V.mul(b.axis,420));kade.vel=[0,0,0];
+ for(let i=0;i<2400&&!kade.docked;i++)moveColonyRescue(kade,s,.05);
+ const before=p.credits;mountViewer=()=>{};dockAt(planet);`);
+ assert.ok(run("kade.docked&&kade.npcPort.holdDocked&&p.credits===before+10000&&p.cellCustody==='Juniper receiving'&&lairRoom()==='pad'"));
 });
 test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);

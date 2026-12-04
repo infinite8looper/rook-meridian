@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Juniper recovery and the laboratory
+
+The inner chamber and escape are backed up at `3ebd404` after 721 tests. The current colony encounter runs from the aperture to the occupied landing ring. The five formations include 25 attackers. Von Kessel lands three real hits on each gunboat before its breakup. Two Anubis flights, in WebGL and Canvas, restored saves during the lair, outbound pursuit and colony ambush. Both pilots landed, received 10,000 credits once, handed the cell to Senet and exposed the Folio network. One pilot listened to the ward tape and the other examined the field print. Fourteen recorded colony transmissions include Ward's conversation about the waiting families.
+
+The Juniper chart uses 1.5 km visibility in the green plasma, 19.5 km in the planet clearing, and 10 km near the outer passage. Source and playthrough links are in the Chapter Twelve comparison. GitHub Pages release `d6a739d` served all 288 files in its media manifest. Promote the tested recovery to main and verify the published media separately. Continue with the Chapter Thirteen laboratory projection, officer's invitation and optional ship dealer, then fly the orbital defense against the survey and film. The wider post-campaign and live art, audio and controls work stays open.
+
 ## December 4 · Cell chamber and escape
 
 Outer defenses are backed up in `1af0f32` after 719 tests. The new inner-flight checkpoint contains the physically separate 2,941 m passage, closed shell, radiation, cell grippers, actual tractor recovery, directional airlock transfer, and a core-entry death retry. Saves restore midway through either passage and between interceptor ambushes. Six outbound formations deploy from the upper and lower shelves. Two pairs of five-ship interception groups appear 8 km and 5 km from the hole. The 3.5 km radio contact, 500 m docking order and 100 m countdown cutoff track the original mission triggers.

@@ -67,6 +67,14 @@ const lairTalk={
  sight:['Kade','More inbound at twelve high. There’s a ship in among them with its running lights on.'],
  kessel:['von Kessel','Miss Kade, excuse the lights. Anja used to say every pilot deserves to know who is shooting over his shoulder. Keep to my left.'],
  gunships:['Ward','Von Kessel has the heavy ships. There are fighters underneath them. Peel those off and keep the cradle clear.'],
+ baronWing:['Ward','Otto? When I saw those running lights in the cloud I thought somebody had left a fishing boat out.'],
+ baronRoom:['Kade','I can use a fishing boat. Can you get underneath the gunships? Their batteries can’t follow you that far down.'],
+ baronAim:['von Kessel','Watch the silver rib behind the muzzle. Their barrels turn, but the feed stays in one place. Three rounds in the feed will do it.'],
+ colonyRidge:['von Kessel','See the bare patch on the ridge? That’s Juniper. Anja never planted trees in front of an approach light.'],
+ colonySignal:['Kade','I see a path in the snow, Otto. How many people did you bring through here?'],
+ colonyNames:['von Kessel','I have a book of their names. One day I’d like to take it home and knock on every door in it.'],
+ colonyPromise:['Kade','Let me have the first page when we’re down. I know some of those doors.'],
+ colonyLamp:['von Kessel','I’ll find you on the apron. Blue lights are the landing ring. I’ll go ahead and tell them what’s on your ship.'],
  clear:['Kade','That was closer than I like. What made you come all the way out here?'],
  owe:['von Kessel','The water board used to send us out looking for crews who missed a shift. I thought there ought to be someone waiting when you came through.'],
  news:['Orrel','We’ve lost another listening post. The Choir are openly attacking in Crown space. I’m putting down at the colony. The scientists have a bench ready.'],
@@ -187,16 +195,17 @@ function setupLairSector(){
    if((!p.mission.lairChart||dist(pos,hazardZones[0].pockets[0].pos)>7000+r)&&dist(pos,lairCenter)>lairExtent()+150)add('rock','Plasma scree',pos,{fieldRock:true,model:i%12,r,scale:r,yaw:rand()*6,spin:.01*rand(),ore:2});
   }
  }
- if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake)){
+ if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake||p.juniperSurvey)){
   const planet=laneRoutePort('Toledo');planet.pos=cellColony.slice();planet.texture='ice';
-  if(expeditionLeg()==='cellHome')add('hole','Failing recovery aperture',cellExit.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Beta',cellPortal:true});
+  if(p.juniperSurvey)placeJuniperColony(planet);
+  if(expeditionLeg()==='cellHome')add('hole','Failing recovery aperture',p.mission.colonyWing?juniperFix(-5027,0,-18614):cellExit.slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Beta',cellPortal:true});
  }
 }
 function lairMark(label,offset){const e=expeditionMark(label,lairOffset(offset));e.lairFix=true;return e}
 function cellBerth(){return expeditionLeg()==='cellHome'&&expeditionState().phase==='berth'?laneRoutePort('Toledo'):null}
 function cellPortal(){return world.find(q=>q.cellPortal&&!q.dead)}
 function cellPhase(phase,...calls){rescuePhase(phase,...calls)}
-function lairState(){const s=expeditionState();s.timeLeft??=600;plasmaWatch(s);return s}
+function lairState(){const s=expeditionState();s.timeLeft??=600;plasmaWatch(s);juniperRecovery(s);return s}
 function lairFoes(prefix){return expeditionHostiles().filter(e=>e.expeditionRole.startsWith(prefix))}
 function lairScreen(prefix,count,anchor){
  rescueWing(prefix,'Choir pursuit wing',count,anchor,38,{hull:185,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
@@ -208,6 +217,7 @@ function lairFeedPosition(i){
 function buildLairFlight(){
  const s=lairState(),raid=s.leg==='cellRaid',phase=s.phase,home=s.checkpoint||(raid?cellDrop():cellExit);
  if(inLairCore())return buildLairCore(s);
+ if(s.colonyRescue){buildColonyRescue(s);return colonyObjective(s)}
  if(s.plasmaWatch)buildPlasmaEscorts();else{
   rescueActor('kade','Nami Kade',6,V.add(home,[95,40,150]),900);
   rescueActor('ward','Ellis Ward',5,V.add(home,[-95,30,110]),830);
@@ -233,6 +243,7 @@ function buildLairFlight(){
 }
 function lairObjective(){
  const s=lairState(),phase=s.phase;
+ if(s.colonyRescue)return colonyObjective(s);
  if(s.leg==='cellHome'){
   if(phase==='berth')return cellBerth();
   if(phase==='start')return expeditionShip('ward');
@@ -261,6 +272,7 @@ function lairObjective(){
 }
 function lairOrders(){
  const s=lairState(),text={approach:'Fly to the survey bearing in the cloud.',feeds:'Destroy the three shield generators.',climb:'Climb clear of the outer rim.',lip:'Fly over the open northern vent.',throat:'Descend through the vent.',core:'Tractor the cell from its collar.',rise:'Climb back through the throat.',clear:'Clear the lip before turning for the hole.',open:'Reach the folding passage.',jam:'Stay with the flight. The carrier channel is jammed.',fight:'Hold off the Choir pursuit.',relief:'Clear the pursuit with von Kessel’s flight.',berth:'Land at Juniper Beacon with the cell.'};
+ if(s.colonyRescue){text.fight='Engage the fighters around the recovery aperture.';text.relief='Assist von Kessel against the Choir.';text.homeward='Escort the recovery flight to Juniper Beacon.'}
  text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
  text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
  const left=Math.max(0,Math.ceil(s.timeLeft)),time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' to collapse · ':'';
@@ -283,6 +295,7 @@ function updateLairFlight(dt){
  const s=lairState(),phase=s.phase;s.age+=dt;
  if(!inLairCore()||!s.plasmaWatch.calls.length)speakExpedition();
  const near=(e,d)=>e&&dist(flight.pos,e.pos)<d;
+ if(s.colonyRescue){updateColonyRescue(s,dt);return}
  if(s.leg==='cellHome'){
   if(phase==='start'&&s.age>2)cellPhase('jam','crossing','jam');
   if(phase==='jam'&&s.age>=12)cellPhase('fight','sight');
@@ -334,6 +347,7 @@ function lairVictim(e){
  const role=e.expeditionRole;
  if(e.lairFeed)return null;
  const s=expeditionState();
+ if(s.colonyRescue){const foe=colonyVictim(e);return foe===flight?null:foe}
  if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery||role==='kade'||role==='ward')){
   const victim=plasmaVictim(e,s);return victim===flight?null:victim;
  }
@@ -343,6 +357,7 @@ function lairVictim(e){
 }
 function moveLairShip(e,dt){
  const s=lairState(),phase=s.phase,role=e.expeditionRole;
+ if(s.colonyRescue)return moveColonyRescue(e,s,dt);
  if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery))return movePlasmaDefense(e,s,dt);
  if(s.plasmaWatch&&['kade','ward'].includes(role)&&['start','approach'].includes(phase))return movePlasmaEscort(e,s,dt);
  if(s.plasmaWatch?.exitAt!=null&&phase==='open'&&['ward','kade'].includes(role)){followWingSlot(e,dt,[role==='ward'?-20:20,0,-40]);return true}
@@ -419,7 +434,15 @@ function lairInvite(){
  const target=routeTarget()||laneRoutePort(ferryName);if(target)focusId=objectiveId=target.id;notify('Meet the recovery flight aboard Night Ferry.');save();
 }
 function landLairWing(){
- const m=p.mission;m.lairRecalled=(m.expeditionCalls||[]).slice();
+ const m=p.mission,r=lairState().colonyRescue;
+ if(r&&m.balancePaid==null){
+  m.balancePaid=currentDef().reward;p.credits+=m.balancePaid;p.cellCustody='Juniper receiving';
+  log('Juniper Beacon received the Choir cell · '+num(m.balancePaid)+' cr');
+ }
+ m.lairRecalled=(m.expeditionCalls||[]).slice();
+ if(r)for(const key of r.calls){
+  if(key!==radio?.flightOrder&&!m.lairRecalled.includes(key))m.lairRecalled.push(key);
+ }
  if(lairTalk[m.lairOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())m.lairRecalled.unshift(m.lairOnAir);
  m.expeditionCalls=[];finishExpeditionLeg();
 }

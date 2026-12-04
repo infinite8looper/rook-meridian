@@ -215,7 +215,7 @@
         action("dock","Meet President Ivers on the carrier.","",{system:"New York",targetName:"Battleship Night Ferry",carrier:true,rescueRoom:"report"})
       ], []),
     mission(12, "The Nomad Power Cell", "New York", "Night Ferry · the plasma lair · Toledo",
-      "Quill and Senet have found a socket in the Meridian Folio. Night Ferry can carry a recovery flight into the cloud where its power source lies.", 0, [], [
+      "Quill and Senet have found a socket in the Meridian Folio. Night Ferry can carry a recovery flight into the cloud where its power source lies.", 10000, [], [
         action("dock","Meet Kade and Ward aboard Night Ferry.","",{system:"New York",targetName:"Battleship Night Ferry",carrier:true,lairRoom:"offer",briefing:"lair"}),
         action("expedition","Enter the lair and return through the collapsing hole.","",{system:"Omicron Beta",expedition:"cellRaid",lair:true}),
         action("expedition","Break through to Toledo with the cell.","",{system:"Omicron Minor",expedition:"cellHome",lair:true}),

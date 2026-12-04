@@ -934,9 +934,11 @@ The launch puts you nearly ten kilometres above the lair. Ward and Kade form on 
 | --- | --- |
 | ![The Waylark approaching a Choir lair shield generator](https://infinite8looper.github.io/rook-meridian/previews/choir-expedition.webp?capture=35c803684d1eeeda) | ![The Choir power cell suspended in its inner chamber](https://infinite8looper.github.io/rook-meridian/previews/cell-homeward.webp?capture=e28d378d6cbda49b) |
 
-On the far side, the carrier channel goes silent. Hold off the pursuit until von Kessel arrives, then bring the cell to Juniper Beacon. At the laboratory, choose which piece of evidence Rook puts beside the Folio and sound the glyphs to reveal the network.
+On the far side of the passage, twenty fighters and five gunboats are waiting for the recovery flight. Von Kessel comes in when the first wing loses four ships. Watch where his shots land on the gunboats. Once the sky is clear, follow him to Juniper Beacon’s landing ring. The receiving crew signs for the cell and pays 10,000 credits. In the laboratory, choose the field print or the ward tape and sound the glyphs to reveal the network.
 
-![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp?capture=5e49cfa99c380d4e)
+| Ambush at the folding passage | The Folio network |
+| --- | --- |
+| ![A gunboat decloaking near Juniper Beacon](https://infinite8looper.github.io/rook-meridian/previews/juniper-recovery-flight.webp?capture=97112a4c5d940793) | ![Quill's laboratory with the Folio network illuminated](https://infinite8looper.github.io/rook-meridian/previews/choir-folio-lab.webp?capture=97112a4c5d940793) |
 
 ### The evacuation of Juniper Beacon · Chapter Thirteen
 

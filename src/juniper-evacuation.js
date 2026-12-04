@@ -106,7 +106,7 @@ function evacuationSector(){
  if(!p.mission?.evacRevision)return;
  const gate=expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major');
  if(gate)gate.pos=evacuationGate.slice();
- if(!hazardZones.some(z=>z.name==='Lantern cloud'))hazardZones.push({name:'Lantern cloud',kind:'mist',pos:evacuationFerry.slice(),r:10800});
+ if(!chartedJuniper()&&!hazardZones.some(z=>z.name==='Lantern cloud'))hazardZones.push({name:'Lantern cloud',kind:'mist',pos:evacuationFerry.slice(),r:10800});
 }
 function evacGate(){return expeditionPortal('gate','Omicron Major')||expeditionPortal('hole','Omicron Major')}
 function evacBerth(){

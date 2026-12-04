@@ -54,7 +54,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
    return true;
  }
  const ports=world.filter(o=>!o.dead&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
- if(ports.length<2)return false;
+ if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
  if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}

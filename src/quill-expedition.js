@@ -423,8 +423,11 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch;if(surveyed)saveFieldHelm(surveyed);
+ const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
+ if(s.colonyRescue){
+  s.colonyRescue.portVisits=Object.fromEntries(ships.filter(e=>e.npcPort).map(e=>[e.expeditionRole,escortPortVisit(e)]));
+ }
  if(s.vigilAmbush||s.vigilArray)saveBadlandsStores(s.vigilAmbush||s.vigilArray);
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -445,15 +448,15 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
-  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
+  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
-  ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch)&&(e.capital||e.yardBattery||e.plasmaBattery)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
+  ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue)&&(e.capital||e.yardBattery||e.plasmaBattery)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const state=p.mission?.expeditionState,vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch;if(vigil)resumeFieldHelm(vigil);
+ const state=p.mission?.expeditionState,vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue;if(vigil)resumeFieldHelm(vigil);
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
@@ -590,6 +593,7 @@ function protectExpeditionHull(){
 }
 function finishExpeditionLeg(){
  const watch=p.mission?.expeditionState?.plasmaWatch;
+ if(watch?.exitAt!=null){p.mission.colonyWing=true;p.juniperSurvey=1}
  if(watch?.exitAt!=null&&watch.calls.length){
   fileShellCalls(watch,key=>!['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key));
   queueExpedition(...watch.calls.filter(key=>['keelLeave','holeRequest','holeSignal','holeAnswer'].includes(key)&&radio?.flightOrder!==key));
@@ -1014,7 +1018,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='colonyCheckpoint'||key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

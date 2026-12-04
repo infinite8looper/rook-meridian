@@ -9508,6 +9508,138 @@
     }
   },
   {
+    "key": "Ward\nOtto? When I saw those running lights in the cloud I thought somebody had left a fishing boat out.",
+    "line": "Otto? When I saw those running lights in the cloud I thought somebody had left a fishing boat out.",
+    "speaker": "Ward",
+    "text": "Otto? When I saw those running lights in the cloud I thought somebody had left a fishing boat out.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nI can use a fishing boat. Can you get underneath the gunships? Their batteries can’t follow you that far down.",
+    "line": "I can use a fishing boat. Can you get underneath the gunships? Their batteries can’t follow you that far down.",
+    "speaker": "Kade",
+    "text": "I can use a fishing boat. Can you get underneath the gunships? Their batteries can’t follow you that far down.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "von Kessel\nWatch the silver rib behind the muzzle. Their barrels turn, but the feed stays in one place. Three rounds in the feed will do it.",
+    "line": "Watch the silver rib behind the muzzle. Their barrels turn, but the feed stays in one place. Three rounds in the feed will do it.",
+    "speaker": "von Kessel",
+    "text": "Watch the silver rib behind the muzzle. Their barrels turn, but the feed stays in one place. Three rounds in the feed will do it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nSee the bare patch on the ridge? That’s Juniper. Anja never planted trees in front of an approach light.",
+    "line": "See the bare patch on the ridge? That’s Juniper. Anja never planted trees in front of an approach light.",
+    "speaker": "von Kessel",
+    "text": "See the bare patch on the ridge? That’s Juniper. Anja never planted trees in front of an approach light.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Kade\nI see a path in the snow, Otto. How many people did you bring through here?",
+    "line": "I see a path in the snow, Otto. How many people did you bring through here?",
+    "speaker": "Kade",
+    "text": "I see a path in the snow, Otto. How many people did you bring through here?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "von Kessel\nI have a book of their names. One day I’d like to take it home and knock on every door in it.",
+    "line": "I have a book of their names. One day I’d like to take it home and knock on every door in it.",
+    "speaker": "von Kessel",
+    "text": "I have a book of their names. One day I’d like to take it home and knock on every door in it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Kade\nLet me have the first page when we’re down. I know some of those doors.",
+    "line": "Let me have the first page when we’re down. I know some of those doors.",
+    "speaker": "Kade",
+    "text": "Let me have the first page when we’re down. I know some of those doors.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "von Kessel\nI’ll find you on the apron. Blue lights are the landing ring. I’ll go ahead and tell them what’s on your ship.",
+    "line": "I’ll find you on the apron. Blue lights are the landing ring. I’ll go ahead and tell them what’s on your ship.",
+    "speaker": "von Kessel",
+    "text": "I’ll find you on the apron. Blue lights are the landing ring. I’ll go ahead and tell them what’s on your ship.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
     "key": "Kade\nThat was closer than I like. What made you come all the way out here?",
     "line": "That was closer than I like. What made you come all the way out here?",
     "speaker": "Kade",

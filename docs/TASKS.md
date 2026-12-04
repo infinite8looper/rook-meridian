@@ -1,5 +1,12 @@
 # Work tracker
 
+## The plasma lair and Juniper Beacon
+
+- [x] Fly both atmospheric locks, recover the cell, clock the escape and preserve radio recordings and checkpoints.
+- [x] Restore the five colony formations, von Kessel's intervention, the approach conversation, landing payment and separate laboratory handover. Fly both evidence choices.
+- [ ] Compare the full Chapter Thirteen offer, optional refit and orbital response with the playthrough, then repeat the comparison for the evacuation, sphere and settlement.
+- [ ] Verify the campaign recovery release and fresh captures on GitHub Pages.
+
 ## The Vigil and the presidential rescue
 
 - [x] Move Night Ferry during the debrief and preserve the drawings, standings and pay on arrival.

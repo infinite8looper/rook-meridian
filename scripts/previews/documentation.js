@@ -150,6 +150,16 @@ function documentationPreview(scene,pointShip){
    flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
    flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='cellHome'){
+   p.juniperSurvey=1;p.mission.lairChart=1;p.mission.colonyWing=true;p.cellCustody='Rook';
+   p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   const aperture=cellPortal();placeJumpArrival({e:aperture,previous:aperture.destination,axis:[0,0,1]});
+   for(let i=0;i<130;i++)updateFlight(.05);
+   const watch=expeditionShip('colony-0-0');
+   if(!watch||watch.name!==scene.subject||watch.cloak!==0||colonyFoes().length!==25)throw Error('Juniper ambush did not reveal its gunboat');
+   look(watch,[86,29,-112]);flight.speed=0;flight.view='cockpit';updateEnvironment(0);return frame;
+  }
   if(scene.leg==='cellRaid'&&scene.phase==='core'){
    // Load a pilot at the inner-airlock save, then fly the actual collection bearing.
    p.mission.lairChart=1;p.mission.ferryClear=true;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
