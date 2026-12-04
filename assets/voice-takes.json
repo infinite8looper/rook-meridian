@@ -22068,5 +22068,85 @@
     "text": "Five fresh returns on the same bearing. The ones you just took down were calling them in.",
     "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
     "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "75cc23c01b7c6e8df20f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1976312768,
+    "speaker": "von Kessel",
+    "text": "Watch the headframe on your left. We will turn once the last ship clears the rock.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "d9452c58f748ad7d7f1e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3645189208,
+    "speaker": "von Kessel",
+    "text": "The yard is beyond the red cloud. There were nine fitting slips on the survey. The station stopped publishing manifests last spring.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "54c5c6079b73e67716ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1422247431,
+    "speaker": "von Kessel",
+    "text": "At the first white lamp take your cruise engine off line. I am going in first. Watch the change in height at the third lamp.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "245f4ded2475fbd307e3.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 610225645,
+    "speaker": "von Kessel",
+    "text": "I am through the last pair. I am climbing. Anja, take the low side. Rook, the water planet should be behind your right shoulder.",
+    "reference_sha256": "271ebd99cc1302567cc9d26b2465e8a6017a8915841e6c8267390908d4c7a131",
+    "reference_text": "My own government barricaded a shipyard behind a minefield. Come see what is worth more to them than their pilots."
+  },
+  "aec730e7ee0775ebb638.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2932289767,
+    "speaker": "Anja Reiss",
+    "text": "My five are at the survey light. Three of them were on shift with me yesterday. I promised their foreman he would get his press crew back.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "8a2a319735087517574a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2318021015,
+    "speaker": "Anja Reiss",
+    "text": "We laid the lamps from a tug. I was sitting on the bow with a lead line because the sounder had stopped giving us a bottom.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "7ef7bb88c5c936581227.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2130164616,
+    "speaker": "Anja Reiss",
+    "text": "Riveter to the shop flight. Four, you follow Otto. Three, take the next opening. One and Two, wait for my light. Five, you bring up the rear.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
+  },
+  "58703912dc1ddfc5ad0c.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1483749650,
+    "speaker": "Anja Reiss",
+    "text": "A lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.",
+    "reference_sha256": "7621667e6b391037bce77af485591bc731e8418294736b14df6dffc075094a44",
+    "reference_text": "Otto. You\u2019re late. Give me your sleeve. You\u2019ve got grease on the cuff, just like my husband used to get from that wretched pump."
   }
 }

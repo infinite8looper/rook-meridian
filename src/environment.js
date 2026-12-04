@@ -36,7 +36,10 @@ function placePassageCloud(zone){
  ].map(([x,z,r,edge,visibility])=>({pos:copperSurveyPoint(x,z),r,edge,visibility}));
 }
 function zoneDepth(z,pos){
- if(z.forgePerimeter&&dist(pos,z.pos)<z.r&&insideForgePassage(pos))return 0;
+ if(z.forgePerimeter){
+  const gap=dist(pos,z.pos);
+  return gap>=z.r||insideForgePassage(pos)?0:clamp((z.r-gap)/(z.r*.05),0,1);
+ }
  if(z.exclusions?.some(e=>dist(e.pos,pos)<e.r))return 0;
  if(z.height)return Math.abs(pos[1]-z.pos[1])<=z.height/2&&Math.hypot(pos[0]-z.pos[0],pos[2]-z.pos[2])<=z.r?1:0;
  if(!z.axes)return clamp((z.r-dist(pos,z.pos))/(z.r*.3),0,1);
@@ -153,6 +156,7 @@ function scatterIce(rand,stretches,cloud){
 }
 function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;if(!z.shelter||dist(pos,z.shelter.pos)>z.shelter.r)result.labels.push(z.name+' · '+z.kind);
  if(z.star){if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
+ if(z.forgePerimeter){result.radiation+=depth*5;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
   const far=passageVisibility(z,pos);

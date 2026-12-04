@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselYard'&&chartedForge())m.expeditionState.forgeSortie={clock:0,pilots:{},calls:[],heard:[]};
   if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[]};
   if(leg==='kesselWater'&&chartedForge())m.expeditionState.forgeConvoy={calls:[],heard:[]};
   if(leg==='kesselPapers'&&chartedEisenmark())m.expeditionState.eisenmarkInspection={calls:[],heard:[]};
@@ -387,6 +388,7 @@ function expeditionState(){
   }
  }
  const state=m.expeditionState;
+ if(leg==='kesselYard'&&chartedForge()&&state.phase==='start'&&!state.forgeSortie)state.forgeSortie={clock:0,pilots:{},calls:[],heard:[]};
  // Adopt untouched arrival saves. A pilot already receiving the earlier clearance can finish it.
  if(leg==='kesselRelief'&&chartedForge()&&state.phase==='start'&&!state.amberDefense&&!state.heard.includes('records'))state.amberDefense={calls:[],heard:[]};
  if(leg==='homeward'&&p.greyhavenSurvey&&m.wickPassage&&state.phase==='start'&&!state.homeFlight&&!state.heard.includes('surrender'))state.homeFlight={calls:[],heard:[]};
@@ -405,7 +407,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
- const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense;if(surveyed)saveFieldHelm(surveyed);
+ const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie;if(surveyed)saveFieldHelm(surveyed);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -433,7 +435,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
- const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense;if(watch)resumeFieldHelm(watch);
+ const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie;if(watch)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
@@ -965,7 +967,7 @@ function retryExpeditionFlight(key){
  p=Registry.pilot(JSON.parse(JSON.stringify(point)));
  p.mission.expeditionState[key]=point;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
- spawnLocal(true);enterFlight();if(key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
+ spawnLocal(true);enterFlight();if(key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }
 function updateGlassContact(state){
  const contact=state.glassContact;

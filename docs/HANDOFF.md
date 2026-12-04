@@ -4,6 +4,10 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Press flight and the mine entrance
+
+The Amber Rest defense passed all 687 tests and is backed up at `7b533d5`. The strike now sends Otto, Anja and five print-shop pilots through the surveyed eleven-light inbound passage under seven separate clearances. The player can follow Otto or steer independently, and can leave the moving exterior camera. Each of the three battleships, three cruisers, four gunboats and four conditional three-fighter reserves has its own role. Eight cast recordings cover the approach. The archived second-session recording shows the departure across the planet and the cockpit handover at around 4:58–5:00. Compare actual captures `riveter-departure` and `forge-survey-lamps`. The matching bay at the end and the two, then two, then single remaining hulls in each chain are determined by the first prototype lost. The wing’s five timed calls and losses and Anja’s last flight are the next segment.
+
 ## December 4 · Amber Rest harbour defense
 
 The Forge Vale convoy, the repaired contract clearance and the physical yard fittings passed all 685 tests and are backed up at `cd36a2d`. The public Cedar and hangar run is 47271556287. Its full gallery receipt still needs verification.

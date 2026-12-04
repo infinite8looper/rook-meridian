@@ -116,6 +116,14 @@ const kesselFlightTalk = {
   pressDock: ['von Kessel', 'The last one is gone. Anja, bring your people in. I can cover the tug from here.'],
   welcome: ['Anja Reiss', 'My rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.'],
   meters: ['Anja Reiss', 'We measured a hundred metres between the mines where they’re closest. My right wing will take the markers in single file. Keep clear of the pilot in front if she slows down.'],
+  yardLaunch: ['von Kessel', 'Watch the headframe on your left. We will turn once the last ship clears the rock.'],
+  yardRoster: ['Anja Reiss', 'My five are at the survey light. Three of them were on shift with me yesterday. I promised their foreman he would get his press crew back.'],
+  yardLayout: ['von Kessel', 'The yard is beyond the red cloud. There were nine fitting slips on the survey. The station stopped publishing manifests last spring.'],
+  yardSounding: ['Anja Reiss', 'We laid the lamps from a tug. I was sitting on the bow with a lead line because the sounder had stopped giving us a bottom.'],
+  yardMeters: ['von Kessel', 'At the first white lamp take your cruise engine off line. I am going in first. Watch the change in height at the third lamp.'],
+  yardReady: ['Anja Reiss', 'Riveter to the shop flight. Four, you follow Otto. Three, take the next opening. One and Two, wait for my light. Five, you bring up the rear.'],
+  yardEcho: ['Anja Reiss', 'A lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.'],
+  yardFarLip: ['von Kessel', 'I am through the last pair. I am climbing. Anja, take the low side. Rook, the water planet should be behind your right shoulder.'],
   heat: ['von Kessel', 'We’re losing shield charge in here. My scanner couldn’t see this far from the outside. We’ll have to identify what’s at the far end when we come out.'],
   hull: ['Elias Rook', 'I see the drawings now. That’s a hull hanging in each berth. The lights are moving under the skin.'],
   attack: ['Anja Reiss', 'All flights, those are the ships we came to destroy. Take a berth and go in. The heavy gunners on the far side can only turn so fast.'],
@@ -263,11 +271,12 @@ const kesselRoute={
 };
 function kesselCameraActive(){
  const s=p?.mission?.expeditionState;
- return !!(step()?.kessel&&s?.leg===expeditionLeg()&&p.mission.system===p.system&&!s.manualCamera&&
-  ((s.leg==='kesselYard'&&s.phase==='attack')||(s.leg==='kesselFerry'&&s.phase==='reveal'))&&s.age<8);
+ return !!(step()?.kessel&&s?.leg===expeditionLeg()&&p.mission.system===p.system&&(forgeDepartureBroadcast(s)||!s.manualCamera&&
+  ((s.leg==='kesselYard'&&s.phase==='attack')||(s.leg==='kesselFerry'&&s.phase==='reveal'))&&s.age<8));
 }
 function kesselCamera(chase){
- const s=expeditionState(),yard=s.leg==='kesselYard',prototype=yard&&chartedForge()?kesselTargets('prototype')[0]:null;
+ const s=expeditionState();if(forgeDepartureBroadcast(s))return forgeDepartureCamera(s,chase);
+ const yard=s.leg==='kesselYard',prototype=yard&&chartedForge()?kesselTargets('prototype')[0]:null;
  const at=prototype?prototype.pos:yard?prototypeYardCenter():kesselFerry;
  const offset=prototype?[-185+s.age*4,82,-210+s.age*6]:yard?[-510+s.age*13,230,-740+s.age*16]:[-180+s.age*4,55,215-s.age*4];
  const mix=smoothStep(clamp(s.age/1.6,0,1))*smoothStep(clamp((8-s.age)/1.6,0,1));
@@ -397,17 +406,21 @@ function buildKesselFlight(){
   kesselActor('marta','Marta Seifert · Tin Kettle',45,s.eisenmarkInspection?[51381,23,8912]:s.forgeConvoy?[-78800,0,50006]:V.add(home,[80,35,140]),870,{scale:5,r:15,turretIndex:U.guns.findIndex(g=>g.registry==='Pilot Light'),hullIndex:U.ships.findIndex(h=>h.model===45),faction:'Daumann Heavy Construction'});
   if(leg==='kesselPapers'&&!s.eisenmarkInspection)kesselCapital('inspector','IDS Salt Wren',V.add(chartOrigin(laneRoutePort('New Berlin')),[1450,250,-2300]),false);
  }
- if(['kesselRelief','kesselYard','kesselFerry'].includes(leg))kesselActor('otto','Otto von Kessel',15,V.add(home,[-95,55,135]),950);
+ if(['kesselRelief','kesselYard','kesselFerry'].includes(leg))kesselActor('otto','Otto von Kessel',15,s.forgeSortie?[-751,-65,-42929]:V.add(home,[-95,55,135]),950);
  if(s.amberDefense)buildAmberDefense(s);
  else if(leg==='kesselRelief'&&['attack','reinforce'].includes(phase)){
   const base=laneRoutePort('Bruchsal Base');kesselWing('siege','Directorate base patrol',5,V.add(base.pos,[150,110,380]),true);
   if(phase==='reinforce')kesselWing('relief','Directorate reinforcement',4,V.add(base.pos,[-260,90,340]),true);
  }
  if(leg==='kesselYard'){
-  kesselActor('anja','Anja Reiss · Riveter',25,V.add(home,[65,40,100]),850);
-  kesselWing('rebel','Amber Rest strike wing',3,start,false,25);
+  if(s.forgeSortie)buildForgeWing(s);
+  else{
+   kesselActor('anja','Anja Reiss · Riveter',25,V.add(home,[65,40,100]),850);
+   kesselWing('rebel','Amber Rest strike wing',3,start,false,25);
+  }
   kesselMineField();
-  if(['attack','outbound','open'].includes(phase)){
+  if(s.forgeSortie)buildForgeGuard(s);
+  else if(['attack','outbound','open'].includes(phase)){
    for(const [i,berth] of loadedPrototypeBerths()){
     const at=berth.hull;
     if(chartedForge())fitForgeCouplings(i,berth);
@@ -450,7 +463,8 @@ function kesselObjective(){
   case 'kesselWater':return s.forgeConvoy&&s.phase==='approach'?kesselLocal('Juniper Rest receiving approach',berthFrame(laneRoutePort('Holstein')).mouth):expeditionShip('marta');
   case 'kesselRelief':if(s.amberDefense)return s.amberDefense.broken?nearest(expeditionHostiles(),flight.pos)||amberApproach():amberApproach();
    return s.phase==='start'?expeditionShip('otto'):kesselTargets('siege')[0]||kesselTargets('relief')[0]||kesselNavFix();
-  case 'kesselYard':if(s.phase==='start')return expeditionShip('anja');
+  case 'kesselYard':if(s.forgeSortie&&['start','survey'].includes(s.phase))return forgeSurveyFix();
+   if(s.phase==='start')return expeditionShip('anja');
    if(s.phase==='inbound'||s.phase==='outbound')return kesselChannelFix();
    if(s.phase==='attack')return kesselTargets('prototype').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0]||expeditionShip('otto');
    return kesselNavFix();
@@ -459,6 +473,7 @@ function kesselObjective(){
 }
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
+ if(s.forgeSortie){const orders=forgeSortieOrders(s);if(orders)return orders}
  if(s.amberDefense){
   if(s.phase==='berth')return ['Dock at Amber Rest.','The surviving interceptors are returning to the print works.'];
   if(s.amberDefense.broken)return ['Cover the print shop interceptors.',expeditionHostiles().length+' hostile fighters in the harbour'];
@@ -476,7 +491,7 @@ function kesselOrders(){
  return [s.phase==='reveal'?'Hold outside the carrier’s gun line.':orders[s.phase],s.phase==='attack'&&s.leg==='kesselYard'?kesselTargets('prototype').length+' experimental ships at berth':e?.name||''];
 }
 function updateKesselFlight(dt){
- const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.amberDefense){updateAmberDefense(s);return}if(s.forgeConvoy){updateForgeConvoy(s);return}if(s.eisenmarkInspection){updateEisenmarkInspection(s);return}if(s.eisenmarkApproach){updateEisenmarkApproach(s,dt);return}if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
+ const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.forgeSortie&&updateForgeApproach(s,dt))return;if(s.amberDefense){updateAmberDefense(s);return}if(s.forgeConvoy){updateForgeConvoy(s);return}if(s.eisenmarkInspection){updateEisenmarkInspection(s);return}if(s.eisenmarkApproach){updateEisenmarkApproach(s,dt);return}if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
  const near=(e,r)=>e&&dist(e.pos,flight.pos)<r;
  if(leg==='kesselDepart'&&phase==='start'){
   queueExpedition('apart','change','path');
@@ -537,14 +552,14 @@ function updateKesselFlight(dt){
  }
 }
 function kesselVictim(e){
- const s=expeditionState();if(s.amberDefense)return amberVictim(e,s);if(s.veilFleet)return veilFoeTarget(e,s);
+ const s=expeditionState();if(s.forgeSortie&&e.forgeInterceptor!=null)return e.passSlot===1?expeditionShip('otto'):null;if(s.amberDefense)return amberVictim(e,s);if(s.veilFleet)return veilFoeTarget(e,s);
  if(e.kesselHull||e.expeditionRole==='inspector')return null;
  if(!e.expeditionFoe)return expeditionHostiles().filter(q=>dist(e.pos,q.pos)<850).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0];
  if((e.passSlot??0)%3===0)return null;
  return expeditionShips().filter(q=>!q.expeditionFoe&&dist(e.pos,q.pos)<900).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos))[0]||null;
 }
 function moveKesselShip(e,dt){
- const s=expeditionState();if(s.amberDefense)return moveAmberShip(e,s,dt);if(s.veilFleet)return moveVeilBattleShip(e,s,dt);
+ const s=expeditionState();if(s.forgeSortie&&(moveForgeWing(e,s,dt)||moveForgeGuard(e,s,dt)))return true;if(s.amberDefense)return moveAmberShip(e,s,dt);if(s.veilFleet)return moveVeilBattleShip(e,s,dt);
  if(e.veilSlot!=null&&s.veilDeparture)return moveVeilDeparture(e,s,dt);
  if(e.eisenmarkWatch){
   if(e.retaliating&&dist(e.pos,flight.pos)<2400)updateDefenseBattery(e,flight,dt);

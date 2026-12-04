@@ -7948,3 +7948,31 @@ test('leaving Otto without cover restores a playable shore checkpoint and preser
  run("delete p.forgeSurvey;delete p.mission.expeditionState;spawnLocal(true);enterFlight()");
  assert.equal(run('!!expeditionState().amberDefense'),false);
 });
+test('the Forge strike wing uses its seven individual entry clearances and retains a saved lamp heading',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.forgeSortie,otto=expeditionShip('otto');flight.pos=berthFrame(laneRoutePort('Bruchsal Base')).exit;updateKesselFlight(.05);
+ let waiting=expeditionShip('rebel4').pos.slice();`);
+ assert.equal(run("expeditionShips().length===7&&getE(flight.auto)===otto&&r.launched"),true);
+ run("let origin=flight.pos.slice();for(let i=0;i<100;i++)updateFlight(.15);let normal=flightCamera(.05);");assert.equal(run("forgeDepartureBroadcast(s)&&normal.eye.every(Number.isFinite)&&dist(origin,flight.pos)>1000&&dist(flight.pos,otto.pos)<550"),true);
+ run("leaveFlightBroadcast()");assert.equal(run("!forgeDepartureBroadcast(s)&&getE(flight.auto)===otto"),true);
+ run("otto.pos=forgeRally.slice();flight.pos=forgeRally.slice();updateKesselFlight(.1);r.clock=r.stagedAt+16;for(const e of expeditionShips())moveForgeWing(e,s,1)");
+ assert.equal(run("s.phase==='inbound'&&dist(expeditionShip('rebel4').pos,waiting)<.01&&V.len(expeditionShip('rebel3').vel)>100"),true);
+ run("flight.pos=forgeBuoys.inbound[0].slice();updateKesselFlight(.1);maneuver('goto',kesselChannelFix());save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();");
+ assert.equal(run("getE(flight.auto).forgeBuoy==='inbound'&&getE(flight.auto).forgeMark===1"),true);
+ assert.equal(run("environmentAt(V.add(forgeMineCenter,[0,4400,0])).radiation>1&&forgeBuoys.inbound.every(pt=>environmentAt(pt).radiation===0)"),true);
+});
+test('the shipyard sends separate three-ship reserves for each of the four observed combat losses',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};spawnLocal();enterFlight();kesselPhase('attack');
+ let s=expeditionState(),r=s.forgeSortie;
+ function strike(role){hurt(expeditionShip(role),1e6,1e6,'laser',false);updateKesselFlight(.05)}
+ function count(){return expeditionShips().filter(e=>e.forgeInterceptor!=null).length}`);
+ assert.equal(run("forgeYardWatch.length===10&&expeditionShips().filter(q=>q.forgeWatch).length===10"),true);
+ run("strike('forgeWatch3');strike('forgeWatch6')");assert.equal(run("count()"),0);
+ for(const [role,count] of [['forgeWatch0',3],['forgeWatch4',6],['forgeWatch7',9],['prototype2',12]]){
+  run("strike('"+role+"')");assert.equal(run('count()'),count);
+ }
+ run("save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();buildForgeGuard(s);buildForgeGuard(s)");
+ assert.equal(run("count()===12&&s.forgeSortie.reserves.every(Boolean)&&!expeditionShip('forgeWatch7')"),true);
+});

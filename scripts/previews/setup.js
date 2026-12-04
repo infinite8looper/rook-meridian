@@ -483,6 +483,16 @@ async function preparePreview(scene){
   const camera=lookAt(flight.pos,at,grave?.68:.66);
   showHUD();focusId=subject.id;
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
+ }else if(scene.kind==='forgeSortie'){
+  mission(9,'expedition','kesselYard');p.port='Bruchsal Base';p.mission.kesselRevision=2;
+  spawnLocal();stationPage('concourse');launch();finishApproach();
+  const s=expeditionState(),departure=scene.shot==='departure';
+  for(let i=0;i<3600;i++){
+   updateFlight(.05);
+   if(departure?s.forgeSortie.clock>=17:s.phase==='inbound'&&s.section>=3)break;
+  }
+  if(departure?!forgeDepartureBroadcast(s):s.phase!=='inbound'||s.section<3)throw Error('Press flight did not reach '+scene.shot+' · '+mode+' / '+s.phase+' lamp '+s.section+' / '+flight.autoMode+' at '+flight.pos.map(Math.round).join(',')+' · Otto '+expeditionShip('otto')?.pos.map(Math.round).join(','));
+  showHUD();paint=()=>{renderFlightFrame(0);updateHUD()};
  }else if(scene.kind==='amberDefense'){
   mission(9,'expedition','kesselRelief');p.port='Holstein';p.mission.kesselRevision=2;
   spawnLocal();stationPage('concourse');launch();finishApproach();
