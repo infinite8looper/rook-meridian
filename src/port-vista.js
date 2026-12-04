@@ -5,17 +5,17 @@ function portVistaPlan(system,port,record={}){
  const rand=seeded(JSON.stringify([system.name,port.name])),surface=port.kind==='planet';
  const name=port.name.toLowerCase(),owner=String(port.owner||record.owner||'').toLowerCase();
  const structure=surface?'surface':port.carrier?'ship':
-  port.cedarRetreat||port.special==='arch'||port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||port.verdantGate||isResearchBerth(port)?'asteroid':'built';
+  port.cedarRetreat||port.special==='arch'||port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||port.amberRest||port.verdantGate||isResearchBerth(port)?'asteroid':'built';
  let role='freight';
  if(structure==='ship')role=port.wagerShip?'racing':'naval';
  else if(port.prisonWard||/prison|penitentiary/.test(name))role='custody';
  else if(port.yardGantry||/shipyard|dockyard|construction/.test(name))role='yard';
  else if(port.beckford||/research|laborator|observatory|institute|university|survey/.test(name))role='research';
- else if(port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||/mine|mining|quarry|excavation|gas miner/.test(name+' '+owner))role='mine';
+ else if(port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||port.amberRest||/mine|mining|quarry|excavation|gas miner/.test(name+' '+owner))role='mine';
  else if(port.carrier||record.carrier||/battleship|military|barracks|fort |army|navy|police|border|outpost|academy/.test(name+' '+owner))role='naval';
  else if(/farm|food|agricult|terraform/.test(name+' '+owner))role='grower';
  else if(/refin|foundry|industrial|chemical|fuel|smelt/.test(name+' '+owner)||port.texture==='greyhaven'||name==='pittsburgh'||name==='leeds')role='refinery';
- const surfaceType=name==='manhattan'?'capital':name==='leeds'?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
+ const surfaceType=name==='manhattan'?'capital':name==='leeds'||name==='new berlin'&&port.orbitalChart?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ocean:'ocean',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
  let frame=({custody:'naval',naval:'naval',racing:'race',research:'lab',grower:'grower',yard:'yard',mine:'ore',refinery:'ore'})[role]||'trade';
  if(structure==='asteroid'&&role!=='research')frame='rock';
  if(surface)frame=role==='refinery'&&surfaceType!=='cloud'?'ore':'surface';

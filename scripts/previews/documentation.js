@@ -1,7 +1,7 @@
 // These pilots run inside the browser capture tab. All drawing and HUD updates
 // belong to the shipped game. No screenshot pixels are inputs to these recipes.
 function documentationPreview(scene,pointShip){
- const frame=()=>{renderWorld(flightCamera(1/60));overlayFlight();updateHUD()};
+ const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
@@ -24,6 +24,7 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===0)p.mission.foundryRevision=4;
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
+  if(p.chapter===9)p.mission.kesselRevision=2;
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
   if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}
@@ -33,9 +34,20 @@ function documentationPreview(scene,pointShip){
    buildStage(false);
    for(let i=0;i<2000&&!p.mission.patrol.repairTime;i++)for(const actor of world.filter(e=>e.patrolRole))movePatrolActor(actor,.05);
   }
-  if(scene.phase){const state=expeditionState();state.phase=scene.phase;state.age=scene.age||0;buildStage(false)}
+  if(scene.leg==='kesselFerry'&&scene.phase){
+   AudioDeck.setVoice(false);
+   // Run the ambush and its radio exchange so both hulls, weapons and shutters share the live clock.
+   for(let i=0;i<2100&&(expeditionState().phase!==scene.phase||expeditionState().age<(scene.age||0));i++)updateFlight(.05);
+   if(expeditionState().phase!==scene.phase)throw Error('The extraction never reached '+scene.phase);
+  }else if(scene.phase){const state=expeditionState();state.phase=scene.phase;state.age=scene.age||0;buildStage(false)}
   const subject=scene.tender?patrolActor('tender'):scene.subject?world.find(e=>!e.dead&&e.name===scene.subject):obj();
-  look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
+  if(scene.leg==='kesselFerry'&&scene.phase==='berth'){
+   const port=kesselBerth(),b=berthFrame(port);
+   flight.pos=mountToWorld([75,31,385],b.mouth,b.basis,1);flight.vel=[0,0,0];flight.throttle=0;flight.speed=0;
+   pointShip(V.unit(V.sub(b.mouth,flight.pos)));focusId=port.id;
+   for(let i=0;i<650&&!expeditionShip('otto')?.npcPort;i++)updateFlight(.05);
+   for(let i=0;i<30;i++)updateFlight(.05);
+  }else look(subject,scene.offset||[42,21,-Math.max(110,subject?.r*3||0)]);
   flight.view=scene.view||'cockpit';return frame;
  }
  if(scene.job){

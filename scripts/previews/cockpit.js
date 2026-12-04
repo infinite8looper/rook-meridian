@@ -2,7 +2,7 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
  p=newPilot('free');p.ship=U.ships.findIndex(s=>s.name===hull);
  if(p.ship<0)throw Error('Missing flight deck '+hull);
  spawnLocal();enterFlight();flight.view='cockpit';flight.cam=null;flight.throttle=0;radio=null;
- const frame=()=>{renderWorld(flightCamera(1/60));overlayFlight();updateHUD()};
+ const frame=()=>{renderFlightFrame(1/60);updateHUD()};
  const point=(origin,axis)=>{
   flight.pos=origin;flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);
   flight.roll=0;flight.direction=V.basis(flight.yaw,flight.pitch);

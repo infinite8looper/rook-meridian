@@ -1,5 +1,22 @@
 # Work tracker
 
+## Eisenmark orbital approaches
+
+- [x] Place the capital, landing ring, moon, seven station berths, four gates, three holes and 66 lane relays. Keep old in-flight saves on their original chart until a safe arrival.
+- [x] Fly the lone inbound approach through the real mid-line relay. Keep the naval watch neutral, open the receiving ring eight kilometres from the relay and restore the arrival checkpoint if the window closes.
+- [x] Survey the four mining belts, two marked radiation zones and two salvageable fighters. Review the six gunboats alongside the orbital platework, their physical meshes and notebook entries.
+- [x] Fly with Marta to the far end of the outbound lane. Fourteen ships guard the gate, and Marta must be close enough to answer the manifest challenge. The landing market remains accessible before launch.
+- [x] Survey Forge Vale’s 26 relays, both escorted lines, the occupied stations and the separate final approach to the water planet. Restore both lane rides, Hasumi’s shore call and the nearby freighter before docking.
+- [x] Place all 22 mine-channel lights, 15 surveyed clearance volumes, nine slips and six commissioned experimental hulls. Retain the unoccupied slips and the secret border crossing.
+- [x] Launch with Otto and defend Amber Rest with five local interceptors against two five-ship flights. Check reserve calls, pilot losses, mid-battle reloads, loss of contact and the working berth.
+- [x] Stage Otto, Anja and the five press pilots through the eleven inbound survey lights, build the ten defending capital ships and fit all four conditional interceptor groups.
+- [x] Restore the five losses, Anja’s final approach and the timed shipyard fuses, then fly the withdrawal through the far mine channel. Compare against the filmed departure as well as the mission triggers.
+
+- [x] Rebuild the pursuit on the Hamburg side, the destroyed vessel, Hasumi’s rendezvous, and the docking and transfer aboard Night Ferry. Fly from the working strike through the carrier landing.
+
+- [x] Carry Rook and both signed prints to the carrier’s next anchorage. Verify the 10,000-credit settlement and access to the next briefing after reloading.
+- [ ] Compare Chapter Eleven’s carrier offer, launch clearances, Texas transit and meeting in the Badlands against the mission and playthrough.
+
 ## Docked interiors and visual continuity
 
 - [x] Fit each concourse to its port and its actual exterior construction. Look outward from the receiving bay. Keep the host vessel or station out of its own view and show a fitted ship on the deck. Reserve exposed rock for installations physically built into rock.

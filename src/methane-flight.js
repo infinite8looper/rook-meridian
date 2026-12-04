@@ -232,13 +232,13 @@ function sundialCloakBand(mesh,cut){
  }
  cached.set(index,points);return points;
 }
-function drawSundialCloak(e,r,b,hull,cut){
- const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*e.cloak);
+function drawCloakBand(e,r,b,hull,cut,cloak,edge,highlight){
+ const band=sundialCloakBand(hull,cut),strength=Math.sin(Math.PI*cloak);
  const points=band.map(p=>p&&mountToWorld([p.x,p.y,cut],e.pos,b,e.scale));
  for(let i=0;i<points.length;i++){
   const a=points[i],next=points[(i+1)%points.length];if(!a)continue;
-  if(next)r.beam(a,next,i%4?'#bb83ff':'#eee4ff',e.scale*(.007+.011*strength));
-  if(i%4===0)r.glow(a,'#b685ff',e.scale*(.045+.11*strength));
+  if(next)r.beam(a,next,i%4?edge:highlight,e.scale*(.007+.011*strength));
+  if(i%4===0)r.glow(a,edge,e.scale*(.045+.11*strength));
  }
 }
 function sundialCamera(s,chase){
@@ -279,11 +279,11 @@ function holdFieldPassage(s,hole){
 function saveFieldHelm(r){
  if(mode!=='flight'||transit)return;
  const auto=getE(flight.auto);
- r.helm={role:auto?.expeditionRole,mark:auto?.expeditionMark,portal:auto?.destination,portalKind:auto?.destination?auto.kind:null,lane:auto?.gridRings?escortLaneMarker(auto):null,port:auto?.kind==='planet'||auto?.kind==='station'?auto.name:null,mode:flight.autoMode,vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
+ r.helm={role:auto?.expeditionRole,mark:auto?.expeditionMark,buoy:auto?.forgeBuoy,light:auto?.forgeMark,portal:auto?.destination,portalKind:auto?.destination?auto.kind:null,lane:auto?.gridRings?escortLaneMarker(auto):null,port:auto?.kind==='planet'||auto?.kind==='station'?auto.name:null,mode:flight.autoMode,vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
 }
 function resumeFieldHelm(r){
  const h=r.helm;if(!h)return;
- const e=h.role?expeditionShip(h.role):h.mark?world.find(q=>q.expeditionMark===h.mark):h.portal?(h.portalKind?expeditionPortal(h.portalKind,h.portal):krellPortal()):h.lane?resolveEscortLane(h.lane):h.port?laneRoutePort(h.port):null;
+ const e=h.role?expeditionShip(h.role):h.buoy?world.find(q=>q.forgeBuoy===h.buoy&&q.forgeMark===h.light):h.mark?world.find(q=>q.expeditionMark===h.mark):h.portal?(h.portalKind?expeditionPortal(h.portalKind,h.portal):krellPortal()):h.lane?resolveEscortLane(h.lane):h.port?laneRoutePort(h.port):null;
  if(e&&h.mode)maneuver(h.mode,e);
  Object.assign(flight,{vel:h.vel.slice(),speed:V.len(h.vel),throttle:h.throttle,charge:h.charge,cruise:h.cruise});
 }

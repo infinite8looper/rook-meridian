@@ -24,6 +24,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  }
  const colors={
   terran:[[9,31,65],[21,71,104],[47,116,133],[176,154,104],[60,91,63],[92,104,74],[129,117,96],[213,220,215]],
+  ocean:[[5,23,49],[11,47,80],[23,80,113],[52,133,149],[98,174,172],[174,156,105],[79,111,75],[149,147,130]],
   ice:[[30,61,91],[54,102,125],[104,157,180],[175,200,207],[224,234,233],[121,159,180],[227,239,237]],
   desert:[[78,49,47],[144,81,52],[190,113,68],[216,164,110],[161,104,71],[132,89,68],[224,182,132]],
   volcanic:[[30,26,34],[61,49,47],[91,64,54],[52,46,49],[117,81,64],[154,114,88]],
@@ -37,7 +38,7 @@ function worldAtlasPainter(identity,kind,weather,width,height){
  const gaseous=['gas','amethyst','jade','cobalt'].includes(kind);
  const lavaColor=[247,84,13];
  const grading=[.89+.18*random(),.89+.18*random(),.89+.18*random()];
- const stops=kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
+ const stops=kind==='ocean'?[0,.23,.47,.64,.75,.77,.80,1]:kind==='terran'?[0,.28,.45,.46,.49,.61,.78,1]:palette.map((_,i)=>i/(palette.length-1));
  const scale=2.1+random()*2.25,seaLevel=(random()-.5)*.13,bands=14+random()*20,tilt=random()*6.28,polarIce=.84+.1*random();
  const storms=Array.from({length:5},()=>{
   const lat=(random()-.5)*2.1,lon=random()*Math.PI*2,cl=Math.cos(lat);
@@ -79,9 +80,9 @@ function worldAtlasPainter(identity,kind,weather,width,height){
    if(kind==='desert')h+=.06*Math.sin(65*(y+warp*.28)+11*hill);
    h=unit(h);let stop=1;while(stop<stops.length-1&&h>stops[stop])stop++;
    const mix=unit((h-stops[stop-1])/(stops[stop]-stops[stop-1]));
-   const snow=kind==='terran'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
+   const snow=kind==='terran'||kind==='ocean'?unit((Math.abs(y)-polarIce+.06*hill)*11):0;
    const lava=kind==='volcanic'||kind==='dyson'?Math.exp(-120*Math.abs(plate+.36*hill+.1*ridge))*unit(hill+.31):0;
-   const detail=(1+(.08*grain+.045*fine)*(kind==='terran'&&h<.45?.2:1));
+   const detail=(1+(.08*grain+.045*fine)*((kind==='terran'&&h<.45||kind==='ocean'&&h<.75)?.2:1));
    for(let k=0;k<3;k++){
     const color=blend(palette[stop-1][k],palette[stop][k],mix)*grading[k]*detail;
     pixels[index+k]=blend(color,218+4*k,snow)+lava*lavaColor[k];

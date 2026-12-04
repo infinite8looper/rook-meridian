@@ -27,7 +27,12 @@ function contractFlightSites(issuer,seed,count){
   .sort((a,b)=>dist(portFix,b.pos)-dist(portFix,a.pos));
  const exit=exits[Math.floor(rand()*Math.min(exits.length,3))];
  let heading=exit?Math.atan2(exit.pos[0]-portFix[0],exit.pos[2]-portFix[2]):rand()*Math.PI*2;
- const solids=world.filter(e=>['planet','station','gate','rock','lane','installation'].includes(e.kind));
+ const solids=world.filter(e=>['planet','station','gate','rock','lane','installation'].includes(e.kind)).map(e=>({
+  pos:e.pos,r:e.kind==='planet'||hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2)
+ }));
+ // A gas giant is a sphere with a known surface radius. Doubling a station's
+ // model scale is only a fallback for irregular obstacles without a berth.
+ for(const zone of hazardZones)if(zone.star)solids.push({pos:zone.pos,r:zone.r});
  const sites=[];let start=exit?.pos||portFix;
  for(let i=0;i<count;i++){
   const range=(sites.length?8500:exit?11500:18500)+rand()*4500,pitch=(rand()-.5)*.4;
@@ -35,7 +40,7 @@ function contractFlightSites(issuer,seed,count){
   for(let n=0;n<16;n++){
    const axis=V.basis(heading+Math.ceil(n/2)*(n%2?1:-1)*Math.PI/8,pitch)[2],pos=V.add(start,V.mul(axis,range));
    if(!sites.length&&dist(portFix,pos)<range*.85)continue;
-   const gap=Math.min(...solids.map(e=>dist(pos,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))));
+   const gap=Math.min(...solids.map(e=>dist(pos,e.pos)-e.r));
    if(gap>clearance){best=pos;clearance=gap}
    if(clearance>2200)break;
   }

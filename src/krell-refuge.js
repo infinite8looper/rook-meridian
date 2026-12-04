@@ -268,7 +268,9 @@ function showKrellRoom(visit=false){
 }
 function showPortDialogue(tab,d,[actor,line],buttons){
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
- ui.className=d.art==='cedar-receiving-corridor'?'hearth-meeting cedar-corridor':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const cedar=d.art==='cedar-receiving-corridor';
+ const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
+ ui.className=cedar?'hearth-meeting cedar-corridor':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,actor);save();
 }
 function krellRoomAction(action){

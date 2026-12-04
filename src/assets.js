@@ -13,6 +13,7 @@ globalThis.SIRIUS_ART={
   "art/horizon-cloud.webp": "assets/art/horizon-cloud.webp",
   "art/horizon-desert.webp": "assets/art/horizon-desert.webp",
   "art/horizon-ice.webp": "assets/art/horizon-ice.webp",
+  "art/horizon-ocean.webp": "assets/art/horizon-ocean.webp",
   "art/horizon-terran.webp": "assets/art/horizon-terran.webp",
   "art/horizon-volcanic.webp": "assets/art/horizon-volcanic.webp",
   "art/hearth-kade-reaction.webp": "assets/art/hearth-kade-reaction.webp",

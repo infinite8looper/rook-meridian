@@ -518,6 +518,7 @@ class SpaceRenderer{
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){let data=new Float32Array(obj.count*10);for(let i=0;i<obj.count;i++){data.set(m.p.slice(3*i,3*i+3),10*i);data.set(m.n.slice(3*i,3*i+3),10*i+3);data.set(m.c.slice(3*i,3*i+3),10*i+6);data[10*i+9]=m.e[i]||0}obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)}meshes.set(key,obj)}
+  if(mode===0&&obj.m.surfaceTexture){mode=7;texture=obj.m.surfaceTexture}
   const rad=obj.radius*Math.max(...scale);
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
   if(this.projectorContact?.pos===pos&&rad>(this.projectorContacts.get(this.projectorContact)?.radius||0)){

@@ -16,6 +16,12 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Rika Mohn':'A middle-aged woman who works on a printing press. Lower alto, light Hamburg accent in English, direct and wry with an easy smile.',
+'Jens Palm':'A man in his late twenties who sets type. Light high baritone, precise German-accented English, a quick conversational delivery.',
+'Ira Voigt':'A woman in her sixties who repairs freight lifts. Smoky contralto with a warm unhurried middle German accent in English.',
+'Lea Brand':'A young female printer. Clear, light middle register with a soft Austrian accent in English. Brisk and dry, gentle when she is worried.',
+'Niko Stern':'A man in his fifties who works nights. A quiet deep, slightly gravelly bass, relaxed English with a northern German accent.',
+
 'Elias Rook':'An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery.',
 'Nami Kade':'An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency.',
 'Ellis Ward':'An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery.',

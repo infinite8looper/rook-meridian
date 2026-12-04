@@ -4,16 +4,20 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 
+// Parse the shipped scripts once. Every pilot still gets its own browser globals and storage.
+const html=fs.readFileSync('index.html','utf8');
+const gameScripts=Array.from(html.matchAll(/<script src="([^"]+)"/g),([,path])=>{
+ let code=fs.readFileSync(path,'utf8');
+ if(path.endsWith('/input.js'))code=code.slice(0,code.indexOf('try{renderer=new SpaceRenderer'));
+ return new vm.Script(code,{filename:path});
+});
+
 function game(withSaving=false,preferences=null){
  const nodes=new Map(),noop=()=>{},pen=new Proxy({},{get:()=>noop,set:()=>true});
  function node(){return {style:{setProperty:noop},classList:{add:noop,remove:noop,contains:()=>false},innerHTML:'',textContent:'',clientWidth:1280,clientHeight:800,width:1280,height:800,isConnected:true,addEventListener:noop,setAttribute:noop,appendChild:noop,querySelector:()=>node(),querySelectorAll:()=>[],getContext:()=>pen,remove:noop};}
  const document={baseURI:'http://localhost/',querySelector:s=>{if(!nodes.has(s))nodes.set(s,node());return nodes.get(s)},querySelectorAll:()=>[],getElementById:s=>document.querySelector('#'+s),documentElement:node(),body:node(),createElement:()=>node(),addEventListener:noop,hidden:false};
  const context=vm.createContext({console,URL,document,localStorage:{getItem:key=>key==='sirius.prefs.3'&&preferences?JSON.stringify(preferences):null,setItem:noop},navigator:{getGamepads:()=>[]},Image:class{complete=false},setTimeout:noop,clearTimeout:noop,requestAnimationFrame:noop,addEventListener:noop,devicePixelRatio:1});
- const html=fs.readFileSync('index.html','utf8');
- for(const [,path] of html.matchAll(/<script src="([^"]+)"/g)){
-  let code=fs.readFileSync(path,'utf8');if(path.endsWith('/input.js'))code=code.slice(0,code.indexOf('try{renderer=new SpaceRenderer'));
-  vm.runInContext(code,context,{filename:path});
- }
+ for(const script of gameScripts)script.runInContext(context);
  const run=code=>vm.runInContext(code,context);
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};${withSaving?"":"save=()=>{};"}
@@ -122,7 +126,7 @@ for(const campaign of ['classic','register'])test(campaign+' campaign completes 
  run(`mountViewer=()=>{};takeHit=()=>{};p=newPilot('${campaign}');let completedSteps=0,expectedRewards=0;stationPage=tab=>{mode='station';lastPortTab=tab};
 for(let chapter=0;chapter<allStory().length;chapter++){
  if(p.slot==='classic'&&currentStoryWork()?.target!=null){p.credits+=Math.max(0,p.storyWork.target-pilotWorth());pilotRank()}
- const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
+ const definition=allStory()[chapter];expectedRewards+=definition.reward;p.system=p.slot==='classic'&&chapter===1?'New York':p.slot==='classic'&&chapter===10?rescueOriginSystem():definition.system;p.port=null;p.loc=null;spawnLocal();enterFlight();if(p.slot==='classic'&&chapter===1)p.port='Manhattan';if(p.slot==='classic'&&chapter===4)p.port='Cambridge';if(p.slot==='classic'&&chapter===5)p.port='Battleship Wager';if(p.slot==='classic'&&chapter===6){p.port='Leeds';startMission('story',chapter);krellRoomAction('next');krellRoomAction('next');krellRoomAction('sign')}else if(p.slot==='classic'&&chapter===7){p.port='Shinagawa Station';showYardRoom();while(!p.mission){const key=yardLines('offer')[p.yardBookmark||0];yardRoomAction(({choice:'warn',offer:'sign'})[key]||'next')}}else{if(p.slot==='classic'&&chapter===12){p.port='Toledo';showEvacuationRoom();while(!p.mission)evacuationAction(evacuationLine('offer')==='hull'?'sign':'next')}else if(p.slot==='classic'&&chapter===11){p.port=ferryName;showLairRoom();while(!p.mission)lairAction(lairLine('offer')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===10){p.port=ferryName;showPresidentialRoom();while(!p.mission)presidentialAction(rescueLine('brief')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===9){p.port='Kyoto Base';showKesselRoom();while(!p.mission)kesselRoomAction(kesselCurrent('map')==='offer'?'sign':'next')}else if(p.slot==='classic'&&chapter===8){p.system='Chugoku';spawnLocal();p.port='Kyoto Base';showArchRoom();while(!p.mission){const key=archLines('map')[p.archBookmark||0];archRoomAction(key==='offer'?'sign':'next')}}else startMission('story',chapter)}if(p.slot==='classic'&&chapter===2){arrive('New York');dockAt(laneRoutePort('Manhattan'))}if(p.slot==='classic'&&chapter===3)dockAt(laneRoutePort('Manhattan'));
  let guard=0;
  while(p.mission||mode==='cine'||mode==='approach'){
   if(++guard>300)throw Error('Stalled '+chapter+' / '+step()?.kind+' in '+mode+' at hull '+p.hull);
@@ -352,7 +356,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    if(step()===stage)throw Error('Lair stalled '+expeditionLeg()+'/'+lairState().phase);
   }
   else if(stage.president){
-   for(let i=0;i<320&&step()===stage;i++){
+   for(let i=0;i<320&&step()?.expedition===stage.expedition;i++){
     const s=expeditionState(),goal=rescueObjective();if(!goal)throw Error('No rescue objective '+s.leg+'/'+s.phase);
     flight.pos=goal.pos.slice();for(const role of ['kade','ward'])expeditionShip(role).pos=flight.pos.slice();
     if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
@@ -363,16 +367,22 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     if(s.phase==='blockade')for(const boat of expeditionShips().filter(e=>e.rescueBoat!==undefined)){boat.pos=rescueGateOffset([0,0,0]);moveRescueShip(boat,1)}
     updateRescueFlight(1);updateRadio(1);
    }
-   if(step()===stage)throw Error('Rescue stalled '+expeditionLeg()+'/'+expeditionState().phase);
+   if(step()?.expedition===stage.expedition)throw Error('Rescue stalled '+expeditionLeg()+'/'+expeditionState().phase);
   }
   else if(stage.kessel){
    for(let i=0;i<600&&step()===stage;i++){
     const s=expeditionState(),goal=kesselObjective();if(!goal)throw Error('Missing extraction objective '+s.leg+'/'+s.phase);
-    flight.pos=goal.pos.slice();for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
+    flight.pos=goal.pos.slice();
+    if(s.forgeSortie||s.tidalFlight){
+     // The orders advance when the actual pilots reach their lights and docking slots.
+     for(let quarter=0;quarter<4;quarter++)for(const escort of expeditionShips().filter(e=>!e.expeditionFoe))moveKesselShip(escort,.25);
+    }else for(const role of ['marta','hasumi','otto']){const escort=expeditionShip(role);if(escort)escort.pos=flight.pos.slice()}
     if(s.veilDeparture){const scout=expeditionShip('serpent0');if(scout)moveKesselShip(scout,1)}
     if(kesselLane()){exitExpeditionLane(kesselLane());continue}
-    if(expeditionCrossing(goal)){interact(goal);while(transit)updateTransit(.2);continue}
-    if(goal===kesselBerth()){dockAt(goal);continue}
+    if(expeditionCrossing(goal)){
+     interact(goal);if(transit){while(transit)updateTransit(.2);continue}
+    }
+    if(goal===kesselBerth()&&(!s.tidalFlight||s.tidalFlight.landed)){dockAt(goal);continue}
     if(['screen','attack','reinforce'].includes(s.phase))for(const foe of expeditionHostiles().slice())if(!foe.kesselCapital)hurt(foe,1e5);
     updateKesselFlight(1);updateRadio(1);
    }
@@ -5738,7 +5748,7 @@ test('bounty sector fixes are reachable and clear of local bodies at every issui
    const def={issuer:port.name,bountySeed:system.name+port.name,steps:bountySteps(3)};
    const sites=bountyLayout(def),bodies=world.filter(e=>['planet','station','gate','lane','rock'].includes(e.kind));
    if(sites.length!==2||dist(port.pos,sites[0])<9000||dist(...sites)<8400)return false;
-   for(const site of sites)if(!site.every(Number.isFinite)||bodies.some(e=>dist(site,e.pos)-(hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))<1800))return false;
+   for(const site of sites)if(!site.every(Number.isFinite)||bodies.some(e=>dist(site,e.pos)-(e.kind==='planet'?e.r:hasFixedBerth(e)?berthBodyRadius(e):Math.max(e.r,e.scale*2))<1800))return false;
   }
  }return true})()`));
 });
@@ -7807,4 +7817,252 @@ test('landing gear touches each hull and fitted ship footprints fit the photogra
   }
   return true;
  })()`),true);
+});
+
+test('Eisenmark has eight surveyed lines, a separate landing ring and a safe entry outside the primary',()=>{
+ const run=game();run("p.system='New Berlin';spawnLocal();const capital=laneRoutePort('New Berlin'),ring=eisenmarkInboundRelay()");
+ assert.equal(run("world.filter(e=>e.kind==='lane').length"),66);
+ assert.equal(run("new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size"),8);
+ assert.equal(run("ring.pos.join()"),'31815,0,22613');
+ assert.equal(run("berthFrame(capital).mouth.join()"),'51956,0,9796');
+ assert.ok(run("capital.r===58000&&laneRoutePort('Kiln Moon').uninhabited&&environmentAt([0,0,0]).stellarDamage>0&&!environmentAt(flight.pos).stellarDamage"));
+ run("delete p.eisenmarkSurvey;p.loc={pos:[200,50,-800]};p.port=null;spawnLocal(true)");
+ assert.ok(run("!chartedEisenmark()&&flight.pos.join()==='200,50,-800'"));
+});
+
+test('Eisenmark gives a solo inbound pilot a timed receiving window and a repeatable patrol checkpoint',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
+ p.mission={source:'story',index:9,kesselRevision:2,step:3,n:0,system:p.system};
+ spawnLocal();enterFlight();const hole=laneRoutePort('hole:Sigma-13'),relay=eisenmarkInboundRelay();
+ flight.pos=V.add(hole.pos,[0,0,130]);updateKesselFlight(4.9);`);
+ assert.ok(run("!expeditionShips().length&&expeditionState().phase==='start'"));
+ run("updateKesselFlight(.2);const watch=expeditionShips().filter(e=>e.eisenmarkWatch);");
+ assert.ok(run("watch.length===9&&watch.filter(e=>e.gunboat).length===6&&watch.every(e=>!isHostile(e)&&!isFriendly(e))"));
+ assert.ok(run("kesselObjective()===relay&&coupledExit(relay,[0,0,1]).gridIndex===0"));
+ run("boardExpeditionLane(relay)");assert.ok(run("watch.every(e=>!e.pendingLane&&!e.npcLane)"));
+ run("updateKesselFlight(40);const elapsed=expeditionState().eisenmarkApproach.elapsed;save();spawnLocal(true);enterFlight()");
+ assert.ok(run("expeditionState().eisenmarkApproach.elapsed===elapsed&&expeditionState().heard.includes('house')&&expeditionShips().length===9"));
+ run("updateKesselFlight(140);const failed=mode==='dead'&&expeditionState().eisenmarkApproach.failed;respawn();");
+ assert.ok(run("failed&&mode==='flight'&&!expeditionState().eisenmarkApproach.failed&&dist(flight.pos,hole.pos)<300"));
+ run("flight.pos=V.add(relay.pos,[8200,0,0]);updateKesselFlight(9);const worldPort=laneRoutePort('New Berlin');");
+ assert.ok(run("kesselBerth()===worldPort&&kesselObjective()===worldPort&&dockingAllowed(worldPort)"));
+ run("mountViewer=()=>{};dockAt(worldPort)");assert.ok(run("p.port==='New Berlin'&&step().kesselRoom==='scales'"));
+});
+
+test('quarantine buoys enclose both Eisenmark wrecks and their equipment survives a return visit',()=>{
+ const run=game();
+ run(`p.system='New Berlin';spawnLocal();
+ const wreck=world.find(e=>e.name==='Breaker squadron wreck'),union=world.find(e=>e.name==='Union tender Seven');
+ const count=name=>inventoryCounts()[U.guns.findIndex(g=>g.name===name)]||0;
+ const guns=count(wreck.loot),turrets=count(wreck.additionalGun),unionGuns=count(union.loot);
+ const radioactive=[wreck,union].every(w=>environmentAt(w.pos).radiation>0);
+ searchWreck(wreck);searchWreck(union);spawnLocal();searchWreck(world.find(e=>e.name===wreck.name));`);
+ assert.equal(run("world.filter(e=>e.quarantineLight).length"),64);
+ assert.ok(run("radioactive&&count(wreck.loot)===guns+2&&count(wreck.additionalGun)===turrets+1&&count(union.loot)===unionGuns+2"));
+});
+
+test('the outbound gate inspection holds the convoy until Marta answers the upper battleship and the examiner clears both ships',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
+ p.mission={source:'story',index:9,kesselRevision:2,step:5,n:0,system:p.system};
+ spawnLocal();enterFlight();const s=expeditionState(),papers=s.eisenmarkInspection,gate=kesselPortal(),marta=expeditionShip('marta'),flag=expeditionShip('inspector');
+ flight.pos=V.add(berthFrame(laneRoutePort('New Berlin')).exit,[0,35,50]);updateKesselFlight(1.1);
+ const opening=expeditionShips().filter(e=>e.eisenmarkWatch);for(let i=0;i<50;i++){updateRadio(1);updateKesselFlight(1)}
+ const lane=kesselLane();boardExpeditionLane(lane);exitExpeditionLane(lane);flight.pos=V.add(gate.pos,[0,0,6999]);updateKesselFlight(1);
+ for(let i=0;i<18;i++){updateRadio(1);updateKesselFlight(1)}
+ const waited=s.phase==='inspect'&&papers.heard.includes('halt')&&!papers.heard.includes('bluff')&&holdExpedition(gate);
+ marta.pos=V.add(flight.pos,[35,0,0]);for(let i=0;i<45;i++){updateRadio(1);updateKesselFlight(1)}`);
+ assert.ok(run("opening.length===23&&opening.filter(e=>e.vesselClass==='Directorate cruiser').length===14&&opening.every(e=>!e.pendingLane)"));
+ assert.ok(run("flag.pos[1]-gate.pos[1]===700&&expeditionShip('lowerFlag').pos[1]-gate.pos[1]===-700"));
+ assert.ok(run("waited&&papers.heard.join()==='freight,bill,papersCourse,halt,bluff,papersClear,papersAside'&&expeditionCrossing(gate)"));
+ run("hurt(flag,1);const challenge=opening.every(isHostile);save();spawnLocal(true);enterFlight();const remembered=expeditionShips().filter(e=>e.eisenmarkWatch).every(isHostile);kesselCasualty(expeditionShip('marta'));const lost=mode==='dead';respawn()");
+ assert.ok(run("challenge&&remembered&&lost&&mode==='flight'&&expeditionShip('marta')&&!expeditionState().eisenmarkInspection.challenged"));
+});
+
+test('Forge Vale water convoy uses both surveyed freight lines, the final free flight and Marta’s landing call',()=>{
+ const run=game();run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(s=>s.expedition==='kesselWater'),n:0,system:p.system};
+ spawnLocal();enterFlight();let s=expeditionState(),water=s.forgeConvoy,shore=laneRoutePort('Holstein'),ring=berthFrame(shore).mouth;`);
+ assert.equal(run("world.filter(e=>e.eisenmarkWatch&&!isHostile(e)).length"),33);
+ assert.equal(run("shore.r===52000&&shore.texture==='ocean'&&world.filter(e=>e.kind==='planet'&&e.uninhabited).length===2"),true);
+ assert.equal(run("forgeLanes.map(l=>l.rings.length).join('/')"),'7/9/10');
+ assert.equal(run("forgeEscapeHole().controlled&&forgeEscapeHole()!==laneRoutePort('hole:Hamburg')"),true);
+ run("s.age=2;updateKesselFlight(.05)");assert.equal(run('kesselLane().laneRoute'),'gate:New Berlin → Mannheim Station');
+ run("flight.pos=laneRoutePort('Mannheim Station').pos.slice();updateKesselFlight(.05);exitKesselLane()");
+ assert.equal(run('kesselLane().laneRoute'),'Mannheim Station → Mainz Storage Facility');
+ run("flight.pos=laneRoutePort('Mainz Storage Facility').pos.slice();updateKesselFlight(.05);exitKesselLane()");
+ assert.equal(run('s.phase'),'approach');assert.equal(run("kesselBerth()===null&&dist(flight.pos,ring)>5000"),true);
+ run("flight.pos=ring.slice();expeditionShip('marta').pos=V.add(ring,[6000,0,0]);for(let i=0;i<9;i++){if(radio)radio.time=0;updateKesselFlight(.05)}");
+ assert.equal(run("water.heard.join('/')"),'waterArrival/lockup/waterStores/newPort');assert.equal(run('kesselBerth()'),null);
+ run("expeditionShip('marta').pos=V.add(ring,[0,20,110]);for(let i=0;i<4;i++){if(radio)radio.time=0;updateKesselFlight(.05)}");
+ assert.equal(run("kesselBerth()===shore&&water.heard.at(-1)==='wetFarewell'"),true);
+});
+test('the charted prototype slips and mine lights retain their geography on a return visit',()=>{
+ const run=game();run("p.system='Frankfurt';spawnLocal();let dots=world.filter(e=>e.forgeBuoy);");
+ assert.equal(run("dots.length===22&&world.filter(e=>e.kind==='kesselFrame').length===63"),true);
+ assert.equal(run("yardChannel('inbound').every((a,i,list)=>!i||dist(a,list[i-1])<700)"),true);
+ assert.equal(run("new Set(prototypeBerths().map(s=>s.hull.join(','))).size"),9);
+ assert.equal(run("loadedPrototypeBerths().map(([i])=>i+1).join('/')"),'3/4/5/6/7/9');
+ assert.equal(run("forgeTracks.length"),15);
+ assert.equal(run("forgeBuoys.inbound.concat(forgeBuoys.outbound).every(insideForgePassage)&&world.filter(e=>e.forgeMine!=null).every(e=>!insideForgePassage(e.pos))"),true);
+ assert.equal(run("world.filter(e=>e.forgeMine!=null).length>100"),true);
+ assert.equal(run("laneRoutePort('Bruchsal Base').amberRest&&portVistaPlan(sys(),laneRoutePort('Bruchsal Base')).structure==='asteroid'"),true);
+ run("let testMine=world.find(e=>e.forgeMine!=null).forgeMine;explodeHazard(world.find(e=>e.forgeMine===testMine));spawnLocal();");
+ assert.equal(run("world.some(e=>e.forgeMine===testMine)"),false);
+ run("delete p.forgeSurvey;p.loc={pos:[1000,0,3100]};p.port=null;spawnLocal(true)");
+ assert.equal(run("!chartedForge()&&prototypeBerths().length===3&&dist(flight.pos,p.loc.pos)===0"),true);
+});
+test('each working Forge Vale service head reaches the live hull and retracts physically after a loss',()=>{
+ const run=game();run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};
+ spawnLocal();enterFlight();kesselPhase('attack');let heads=world.filter(e=>e.forgeSocket&&!e.ramOuter);`);
+ assert.equal(run('heads.length'),12);
+ assert.equal(run(`heads.every(head=>{
+  const hull=expeditionShip(head.forgeSocket),axis=V.basis(head.yaw,head.pitch,0)[2],tip=V.add(head.pos,V.mul(axis,head.ramLength/2));
+  const hit=orientedMeshContact(shipMesh(hull.model),hull.pos,V.basis(hull.yaw,hull.pitch,hull.roll),hull.scale,V.sub(tip,axis),axis,2);
+  return hit&&Math.abs(hit.distance-1)<.02;
+ })`),true);
+ run("let head=heads[0],mate=expeditionShip(head.forgeSocket);hurt(mate,1e6);updateKesselFlight(.5)");
+ assert.equal(run("head.ramExtension>0&&head.ramExtension<1&&dist(head.pos,head.full)>.5"),true);
+ run('updateKesselFlight(3)');assert.equal(run('dist(head.pos,head.park)<.01'),true);
+});
+test('the Amber Rest sortie deploys on Otto’s approach, releases reserves after two losses and admits Rook after ten',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselRelief'),n:0,system:p.system};
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.amberDefense,base=laneRoutePort('Bruchsal Base'),otto=expeditionShip('otto');
+ function at(x){return V.add(base.pos,[x,0,0])}function tick(){if(radio)radio.time=0;updateKesselFlight(.05)}
+ function kill(role){hurt(expeditionShip(role),1e6,1e6,'laser',false)}
+ flight.pos=at(2400);otto.pos=at(6500);maneuver('formation',otto);tick();save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();r=s.amberDefense;otto=expeditionShip('otto');base=laneRoutePort('Bruchsal Base');`);
+ assert.equal(run("flight.autoMode==='formation'&&getE(flight.auto)===otto"),true);
+ assert.equal(run('r.engaged||expeditionHostiles().length'),0);
+ run('otto.pos=at(5500);tick()');
+ assert.equal(run("expeditionHostiles().length===5&&expeditionShips().filter(q=>q.amberWing==='press').length===5&&r.broken"),true);
+ assert.equal(run("kesselBerth()"),null);
+ run("kill('assault0');tick()");assert.equal(run('!!r.reinforced'),false);
+ run("kill('assault1');tick()");assert.equal(run("expeditionHostiles().length"),8);
+ run("kill('press0');kill('press1');tick();save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();r=s.amberDefense;base=laneRoutePort('Bruchsal Base');tick()");
+ assert.equal(run("expeditionHostiles().length===8&&expeditionShips().filter(q=>q.amberWing==='press').length===3&&[...r.heard,...r.calls].includes('pressTwoLost')"),true);
+ run("for(const e of expeditionHostiles().slice(0,7))kill(e.expeditionRole);tick()");
+ assert.equal(run("kesselBerth()===null&&[...r.calls,...r.heard].includes('pressSeven')"),true);
+ run("kill(expeditionHostiles()[0].expeditionRole);tick()");
+ assert.equal(run("kesselBerth()===base&&r.calls.includes('welcome')"),true);
+ run("let local=expeditionShip('press2');local.pos=berthFrame(base).exit;moveKesselShip(local,.05);for(let i=0;i<1200&&!local.docked;i++)moveKesselShip(local,.05);");
+ assert.equal(run("local.docked&&r.landed.includes('press2')"),true);
+});
+test('leaving Otto without cover restores a playable shore checkpoint and preserves pre-survey sorties',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselRelief'),n:0,system:p.system};
+ spawnLocal();enterFlight();let base=laneRoutePort('Bruchsal Base');flight.pos=berthFrame(laneRoutePort('Holstein')).exit;updateKesselFlight(.05);
+ expeditionShip('otto').pos=V.add(base.pos,[4700,0,0]);flight.pos=V.add(base.pos,[12000,0,0]);updateKesselFlight(.05);`);
+ assert.equal(run("mode==='dead'&&expeditionState().amberDefense.failed"),true);
+ run('respawn()');assert.equal(run("mode==='flight'&&!expeditionState().amberDefense.failed&&!expeditionHostiles().length"),true);
+ run("delete p.forgeSurvey;delete p.mission.expeditionState;spawnLocal(true);enterFlight()");
+ assert.equal(run('!!expeditionState().amberDefense'),false);
+});
+test('the Forge strike wing uses its seven individual entry clearances and retains a saved lamp heading',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.forgeSortie,otto=expeditionShip('otto');flight.pos=berthFrame(laneRoutePort('Bruchsal Base')).exit;updateKesselFlight(.05);
+ let waiting=expeditionShip('rebel4').pos.slice();`);
+ assert.equal(run("expeditionShips().length===7&&getE(flight.auto)===otto&&r.launched"),true);
+ run("let origin=flight.pos.slice();for(let i=0;i<100;i++)updateFlight(.15);let normal=flightCamera(.05);");assert.equal(run("forgeDepartureBroadcast(s)&&normal.eye.every(Number.isFinite)&&dist(origin,flight.pos)>1000&&dist(flight.pos,otto.pos)<550"),true);
+ run("leaveFlightBroadcast()");assert.equal(run("!forgeDepartureBroadcast(s)&&getE(flight.auto)===otto"),true);
+ run("otto.pos=forgeRally.slice();flight.pos=forgeRally.slice();updateKesselFlight(.1);r.clock=r.stagedAt+16;for(const e of expeditionShips())moveForgeWing(e,s,1)");
+ assert.equal(run("s.phase==='inbound'&&dist(expeditionShip('rebel4').pos,waiting)<.01&&V.len(expeditionShip('rebel3').vel)>100"),true);
+ run("flight.pos=forgeBuoys.inbound[0].slice();updateKesselFlight(.1);maneuver('goto',kesselChannelFix());save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();resumeExpeditionLane();s=expeditionState();");
+ assert.equal(run("getE(flight.auto).forgeBuoy==='inbound'&&getE(flight.auto).forgeMark===1"),true);
+ assert.equal(run("environmentAt(V.add(forgeMineCenter,[0,4400,0])).radiation>1&&forgeBuoys.inbound.every(pt=>environmentAt(pt).radiation===0)"),true);
+});
+test('the shipyard sends separate three-ship reserves for each of the four observed combat losses',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};spawnLocal();enterFlight();kesselPhase('attack');
+ let s=expeditionState(),r=s.forgeSortie;
+ function strike(role){hurt(expeditionShip(role),1e6,1e6,'laser',false);updateKesselFlight(.05)}
+ function count(){return expeditionShips().filter(e=>e.forgeInterceptor!=null).length}`);
+ assert.equal(run("forgeYardWatch.length===10&&expeditionShips().filter(q=>q.forgeWatch).length===10"),true);
+ run("strike('forgeWatch3');strike('forgeWatch6')");assert.equal(run("count()"),0);
+ for(const [role,count] of [['forgeWatch0',3],['forgeWatch4',6],['forgeWatch7',9],['prototype2',12]]){
+  run("strike('"+role+"')");assert.equal(run('count()'),count);
+ }
+ run("save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();buildForgeGuard(s);buildForgeGuard(s)");
+ assert.equal(run("count()===12&&s.forgeSortie.reserves.every(Boolean)&&!expeditionShip('forgeWatch7')"),true);
+});
+test('all six Forge Vale berths lead to their matching impact and the wreckage survives a return',()=>{
+ const expected={3:[5,9,6,7,4],4:[9,7,5,3,6],5:[3,7,4,9,6],6:[7,9,3,5,4],7:[6,5,4,9,3],9:[4,3,6,7,5]};
+ for(const [first,order] of Object.entries(expected)){
+  const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+   p.mission={source:'story',index:9,kesselRevision:2,step:ClassicStory[9].steps.findIndex(k=>k.expedition==='kesselYard'),n:0,system:p.system};
+   spawnLocal();enterFlight();kesselPhase('attack');let s=expeditionState(),r=s.forgeSortie;
+   r.battleAt=1;r.clock=61;flight.pos=forgeBuoys.inbound.at(-1).slice();
+   let hull=expeditionShip('prototype'+(${first}-1));hull.shield=0;hurt(hull,hull.health*.91,0,'laser');
+   function tick(){updateForgeStrike(s,.05)}
+   for(const [slot,delay,cue] of pressLossOrders){r.heard.push(cue);tick()}
+   r.heard.push('pressSilent','pressAnswer','stay');r.clock+=8;tick();`);
+  assert.equal(run("s.phase"),'outbound');
+  assert.equal(run("r.impactSlip"),order[0]);
+  run("let anja=expeditionShip('anja');moveForgeStrike(anja,s,.05)");
+  assert.equal(run("r.impactAt"),undefined);
+  run("anja.pos=forgeSlips[r.impactSlip-1].hull.slice();moveForgeStrike(anja,s,.05)");
+  assert.equal(run("r.calls.includes('pressGoodbye')&&!r.impactAt"),true);
+  run("r.heard.push('pressGoodbye');moveForgeStrike(anja,s,.05);");
+  assert.equal(run("p.kesselAnjaLost&&!expeditionShip('anja')"),true);
+  for(const [delay,gone] of [[1.9,0],[2,1],[4,3],[6,5],[8,5]]){
+   run('r.clock=r.impactAt+'+delay+';tick()');
+   assert.deepEqual(JSON.parse(run("JSON.stringify(s.lost.filter(q=>q.startsWith('prototype')).map(q=>Number(q.slice(9))+1))")),[Number(first),...order.slice(0,gone)]);
+   if(delay===4)run("save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();r=s.forgeSortie");
+  }
+  assert.equal(run("p.kesselShipsDestroyed===6&&new Set(p.forgeRuinedSlips).size===6"),true);
+  run("spawnLocal(true)");
+  assert.equal(run("world.every(e=>!p.forgeRuinedSlips.includes(e.forgeSlip)||e.forgeBroken)&&!world.some(e=>e.slipMember==='cross'&&!e.dead&&p.forgeRuinedSlips.includes(e.forgeSlip))"),true);
+ }
+});
+test('Tidehaven has two distinct Forge crossings, 41 surveyed lane rings and a navigable orbital ring',()=>{
+ const run=game();run("p=newPilot('free');p.system='Hamburg';spawnLocal();let coast=laneRoutePort('Hamburg'),rings=world.filter(q=>q.kind==='lane'),hole=tidehavenSecret()");
+ assert.equal(run("tidehavenLanes.length===5&&tidehavenLanes.every(row=>world.some(q=>q.laneRoute===row.from+' → '+row.to))"),true);
+ assert.equal(run("tidehavenLanes.reduce((n,lane)=>n+lane.rings.length,0)"),41);
+ assert.equal(run("tidehavenPorts.every(([name,x,z])=>{const e=laneRoutePort(name);return e&&dist(chartOrigin(e),[x,0,z])<.01})"),true);
+ assert.equal(run("dist(hole.pos,laneRoutePort('hole:Frankfurt').pos)>34000&&dist(berthFrame(coast).mouth,[44130,0,-30345])<.01&&coast.r>=50000"),true);
+ assert.equal(run("hazardZones.filter(q=>q.kind==='dust').length===4&&environmentAt([0,0,0]).stellarDamage===10000"),true);
+ run("p.port=null;delete p.tidehavenSurvey;p.loc={pos:[70,130,660]};spawnLocal(true)");
+ assert.equal(run("!chartedTidehaven()&&dist(flight.pos,p.loc.pos)<.01"),true);
+});
+test('two distinct capital ships emerge at the Tidehaven crossing and clearance survives a radio reload',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='Hamburg';p.port=null;
+ p.mission={source:'story',index:9,step:11,kesselRevision:2,system:p.system};spawnLocal();enterFlight();
+ let s=expeditionState(),r=s.tidalFlight;const stepClock=dt=>{if(radio)radio.time=0;updateKesselFlight(dt)};
+ stepClock(3.95)`);
+ assert.equal(run("!expeditionShip('pursuit')&&!laneRoutePort('Battleship Night Ferry')&&dist(flight.pos,expeditionShip('otto').pos)<200"),true);
+ run("stepClock(.05);let hostile=expeditionShip('pursuit');moveKesselShip(hostile,.05)");
+ assert.equal(run("s.phase==='trap'&&hostile.cloak>.99&&!sensorVisible(hostile)&&r.calls.includes('tidalTrap')"),true);
+ run("stepClock(5.9);moveKesselShip(hostile,.05);stepClock(.11);let port=laneRoutePort('Battleship Night Ferry');");
+ assert.equal(run("s.phase==='reveal'&&dist(hostile.pos,tidehavenPursuit)<.01&&dist(port.pos,tidehavenCarrier)<.01&&port!==kesselBerth()"),true);
+ run("for(let i=0;i<3;i++)stepClock(.05);save();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);enterFlight();s=expeditionState();r=s.tidalFlight;for(let i=0;i<15;i++)stepClock(.1)");
+ assert.equal(run("s.phase==='berth'&&r.heard.join('/')==='tidalTrap/tidalHail/tidalBerth'&&world.filter(e=>e.name==='Battleship Night Ferry').length===1"),true);
+ run("port=kesselBerth();let otto=expeditionShip('otto');flight.pos=berthFrame(port).mouth;holdExpedition(port)");
+ assert.equal(run("r.waiting&&!r.landed"),true);
+ run("for(let i=0;i<1400&&!r.landed;i++)moveKesselShip(otto,.035);stepClock(.05)");
+ assert.equal(run("r.landed&&otto.docked&&!r.waiting"),true);
+});
+test('losing Otto restores the Tidehaven crossing with the two cloaked ships still concealed',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='Hamburg';p.port=null;p.mission={source:'story',index:9,step:11,kesselRevision:2,system:p.system};spawnLocal();enterFlight();updateKesselFlight(.1);flight.pos=V.add(expeditionShip('otto').pos,[6010,0,0]);updateKesselFlight(.1)`);
+ assert.equal(run("mode==='dead'&&expeditionState().tidalFlight.failed"),true);
+ run("respawn()");assert.equal(run("mode==='flight'&&!expeditionState().tidalFlight.failed&&!expeditionShip('pursuit')&&!laneRoutePort('Battleship Night Ferry')&&dist(flight.pos,expeditionShip('otto').pos)<200"),true);
+});
+test('the carrier transfers its passengers to the next mission, pays once and retains the signed plans on reload',()=>{
+ const run=game(true);run(`mountViewer=()=>{};let slots=new Map();localStorage.setItem=(k,v)=>slots.set(k,v);localStorage.getItem=k=>slots.get(k)||null;p=newPilot('classic');p.chapter=9;p.system='Hamburg';p.port='Battleship Night Ferry';p.credits=2750;
+ p.campaignPorts=[{system:'Hamburg',name:p.port,type:'station',carrier:true,owner:'The Order'}];p.kesselAnjaLost=true;p.kesselShipsDestroyed=6;p.kesselShipTotal=6;
+ p.mission={source:'story',index:9,step:12,kesselRevision:2,system:p.system,tidalBoarded:true};spawnLocal();stationPage('concourse');showKesselRoom();
+ while(p.mission.kesselLine!=='copies')kesselRoomAction('next');kesselRoomAction('next');save();startPilot('classic');showKesselRoom();`);
+ assert.equal(run("p.port===ferryName&&p.system==='Hamburg'&&p.credits===2750&&p.kesselPlans==='Vigil'"),true);
+ run("while(p.mission)kesselRoomAction('next');save();startPilot('classic')");
+ assert.equal(run("p.credits===12750&&p.ferryCrossed&&p.system==='Texas'&&p.port===ferryName&&p.chapter===10&&presidentialRoom()==='brief'&&p.rep.Nomads===-90"),true);
+ assert.equal(run("p.campaignPorts.filter(e=>e.name===ferryName).length===1&&dist(laneRoutePort(ferryName).pos,[-18220,100,-72225])<.01"),true);
+ run("startPilot('classic');showKesselRoom();kesselRoomAction('next')");assert.equal(run('p.credits'),12750);
+});
+test('a pre-strike save with an empty slip retains its guard ships and can finish the original withdrawal',()=>{
+ const run=game(true);run(`p.slot='classic';p.chapter=9;p.system='Frankfurt';p.port=null;
+ p.mission={source:'story',index:9,step:10,kesselRevision:2,system:p.system};spawnLocal();enterFlight();kesselPhase('attack');
+ let s=expeditionState(),r=s.forgeSortie;s.phase='outbound';s.section=10;s.lost.push('prototype2');p.mission.kesselLost=['prototype2'];
+ delete r.strikeRevision;r.launched=true;r.stagedAt=20;r.clock=200;p.kesselShipsDestroyed=1;p.kesselRearguard=true;
+ spawnLocal(true);enterFlight();s=expeditionState();r=s.forgeSortie;flight.pos=kesselChannelFix().pos.slice();updateKesselFlight(.05)`);
+ assert.equal(run("r.legacyStrike&&s.phase==='open'&&p.kesselRearguard&&p.kesselShipsDestroyed===1&&expeditionShip('forgeWatch2')&&!expeditionShip('prototype2')"),true);
 });

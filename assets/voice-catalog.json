@@ -10828,6 +10828,86 @@
     }
   },
   {
+    "key": "Rika Mohn\nIf the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "line": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "speaker": "Rika Mohn",
+    "text": "If the ink comes off on his hands, let it. That press is older than anybody in this room and we just got her running sweet again.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Rika Mohn",
+      "slot": 3706678427,
+      "direction": "A middle-aged woman who works on a printing press. Lower alto, light Hamburg accent in English, direct and wry with an easy smile."
+    }
+  },
+  {
+    "key": "Jens Palm\nWednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "line": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "speaker": "Jens Palm",
+    "text": "Wednesday is still in the chase. I can change it when we get back. Anybody asks, tell them today is Wednesday.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Jens Palm",
+      "slot": 1488082706,
+      "direction": "A man in his late twenties who sets type. Light high baritone, precise German-accented English, a quick conversational delivery."
+    }
+  },
+  {
+    "key": "Ira Voigt\nRika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "line": "Rika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "speaker": "Ira Voigt",
+    "text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Ira Voigt",
+      "slot": 3499170741,
+      "direction": "A woman in her sixties who repairs freight lifts. Smoky contralto with a warm unhurried middle German accent in English."
+    }
+  },
+  {
+    "key": "Lea Brand\nI put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "line": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "speaker": "Lea Brand",
+    "text": "I put your tin on his chair. And I saw what you set in the bottom margin, Jens. Your mother will want six copies.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Lea Brand",
+      "slot": 1171688239,
+      "direction": "A young female printer. Clear, light middle register with a soft Austrian accent in English. Brisk and dry, gentle when she is worried."
+    }
+  },
+  {
+    "key": "Niko Stern\nAnja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "line": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "speaker": "Niko Stern",
+    "text": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Niko Stern",
+      "slot": 3569772639,
+      "direction": "A man in his fifties who works nights. A quiet deep, slightly gravelly bass, relaxed English with a northern German accent."
+    }
+  },
+  {
     "key": "Kade\nPut your cup down here a minute. You’ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
     "line": "Put your cup down here a minute. You’ve got a cut across the back of that hand. Sumi left a tin of dressings on the sill.",
     "speaker": "Kade",
@@ -12278,6 +12358,54 @@
     }
   },
   {
+    "key": "Marta Seifert\nTake Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "line": "Take Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "speaker": "Marta Seifert",
+    "text": "Take Forty with me. When the lamps turn over, look above the gate. The Salt Wren keeps the upper berth because her captain gets sick watching ships go over his head.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Directorate examiner\nTin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "line": "Tin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "speaker": "Directorate examiner",
+    "text": "Tin Kettle, I have your stamp. Both transponders cleared for the gate. Tell your fitter to keep the receipt this time.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Marta Seifert\nHe kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "line": "He kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "speaker": "Marta Seifert",
+    "text": "He kept his end of it. Remind me to put a jar of that jam aside for him when we get home.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
     "key": "Directorate examiner\nWestbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
     "line": "Westbound freight, cut your drive at the lane head. Give me your carrier number and a destination. One ship is flying empty.",
     "speaker": "Directorate examiner",
@@ -12323,6 +12451,38 @@
       "id": "Directorate examiner",
       "slot": 354727083,
       "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Marta Seifert\nKeep me on your port side. Two lanes from here. My daughter could pick out which deck I was on by the dents in these tanks.",
+    "line": "Keep me on your port side. Two lanes from here. My daughter could pick out which deck I was on by the dents in these tanks.",
+    "speaker": "Marta Seifert",
+    "text": "Keep me on your port side. Two lanes from here. My daughter could pick out which deck I was on by the dents in these tanks.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
+    }
+  },
+  {
+    "key": "Marta Seifert\nThose sheds were full of seed grain last winter. See the new locks? My sister went in there to weigh a delivery. Her coat is still in our hall.",
+    "line": "Those sheds were full of seed grain last winter. See the new locks? My sister went in there to weigh a delivery. Her coat is still in our hall.",
+    "speaker": "Marta Seifert",
+    "text": "Those sheds were full of seed grain last winter. See the new locks? My sister went in there to weigh a delivery. Her coat is still in our hall.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Marta Seifert",
+      "slot": 2850118915,
+      "direction": "A working German cargo captain in her thirties. Brisk, bright, lightly accented conversational English. Dry and practical, full round vowels."
     }
   },
   {
@@ -12422,6 +12582,134 @@
     }
   },
   {
+    "key": "von Kessel\nKeep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "line": "Keep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "speaker": "von Kessel",
+    "text": "Keep the coast on your left until we clear the pumps. Anja flies from an old iron mine. The press was there before the fighters were.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThat is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "line": "That is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "speaker": "von Kessel",
+    "text": "That is her launch on the near side. Break formation here, Rook. I will take the pair coming down on it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nWe have twenty people on the freight lift. I need another minute to get them below deck.",
+    "line": "We have twenty people on the freight lift. I need another minute to get them below deck.",
+    "speaker": "Anja Reiss",
+    "text": "We have twenty people on the freight lift. I need another minute to get them below deck.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nFive fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "line": "Five fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "speaker": "Anja Reiss",
+    "text": "Five fresh returns on the same bearing. The ones you just took down were calling them in.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nTwo of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "line": "Two of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "speaker": "von Kessel",
+    "text": "Two of the print-shop pilots are down. Mark their suits. We can send the tug when the firing stops.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nOne of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "line": "One of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "speaker": "von Kessel",
+    "text": "One of Anja’s fighters still answering. Stay with that pilot if you can.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThree Directorate fighters left. There is one climbing back across your bow.",
+    "line": "Three Directorate fighters left. There is one climbing back across your bow.",
+    "speaker": "von Kessel",
+    "text": "Three Directorate fighters left. There is one climbing back across your bow.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nThe last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "line": "The last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "speaker": "von Kessel",
+    "text": "The last one is gone. Anja, bring your people in. I can cover the tug from here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
     "key": "Anja Reiss\nMy rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
     "line": "My rigger has a green lamp out for you. Come in above the damaged arm. She’ll show you where there’s still a piece of deck.",
     "speaker": "Anja Reiss",
@@ -12451,6 +12739,278 @@
       "id": "Anja Reiss",
       "slot": 97816698,
       "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nWatch the headframe on your left. We will turn once the last ship clears the rock.",
+    "line": "Watch the headframe on your left. We will turn once the last ship clears the rock.",
+    "speaker": "von Kessel",
+    "text": "Watch the headframe on your left. We will turn once the last ship clears the rock.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nMy five are at the survey light. Three of them were on shift with me yesterday. I promised their foreman he would get his press crew back.",
+    "line": "My five are at the survey light. Three of them were on shift with me yesterday. I promised their foreman he would get his press crew back.",
+    "speaker": "Anja Reiss",
+    "text": "My five are at the survey light. Three of them were on shift with me yesterday. I promised their foreman he would get his press crew back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nThe yard is beyond the red cloud. There were nine fitting slips on the survey. The station stopped publishing manifests last spring.",
+    "line": "The yard is beyond the red cloud. There were nine fitting slips on the survey. The station stopped publishing manifests last spring.",
+    "speaker": "von Kessel",
+    "text": "The yard is beyond the red cloud. There were nine fitting slips on the survey. The station stopped publishing manifests last spring.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nWe laid the lamps from a tug. I was sitting on the bow with a lead line because the sounder had stopped giving us a bottom.",
+    "line": "We laid the lamps from a tug. I was sitting on the bow with a lead line because the sounder had stopped giving us a bottom.",
+    "speaker": "Anja Reiss",
+    "text": "We laid the lamps from a tug. I was sitting on the bow with a lead line because the sounder had stopped giving us a bottom.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nAt the first white lamp take your cruise engine off line. I am going in first. Watch the change in height at the third lamp.",
+    "line": "At the first white lamp take your cruise engine off line. I am going in first. Watch the change in height at the third lamp.",
+    "speaker": "von Kessel",
+    "text": "At the first white lamp take your cruise engine off line. I am going in first. Watch the change in height at the third lamp.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nRiveter to the shop flight. Four, you follow Otto. Three, take the next opening. One and Two, wait for my light. Five, you bring up the rear.",
+    "line": "Riveter to the shop flight. Four, you follow Otto. Three, take the next opening. One and Two, wait for my light. Five, you bring up the rear.",
+    "speaker": "Anja Reiss",
+    "text": "Riveter to the shop flight. Four, you follow Otto. Three, take the next opening. One and Two, wait for my light. Five, you bring up the rear.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Anja Reiss\nA lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.",
+    "line": "A lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.",
+    "speaker": "Anja Reiss",
+    "text": "A lamp went out while we were laying the cable. That is why there is a bend between the fourth and fifth pair.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "Ira Voigt\nThree here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
+    "line": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Rika, am I clear of you?",
+    "speaker": "Ira Voigt",
+    "text": "Three here. The canopy has gone opaque. I can hear the lamp on the dash clicking. Ena, am I clear of you?",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Ira Voigt",
+      "slot": 3499170741,
+      "direction": "A woman in her sixties who repairs freight lifts. Smoky contralto with a warm unhurried middle German accent in English."
+    }
+  },
+  {
+    "key": "Lea Brand\nMy port side is open. I cannot bring the nose up. Keep going, Otto. I am below the track.",
+    "line": "My port side is open. I cannot bring the nose up. Keep going, Otto. I am below the track.",
+    "speaker": "Lea Brand",
+    "text": "My port side is open. I cannot bring the nose up. Keep going, Otto. I am below the track.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.06,
+      "pitch": 0.96,
+      "id": "Lea Brand",
+      "slot": 1171688239,
+      "direction": "A young female printer. Clear, light middle register with a soft Austrian accent in English. Brisk and dry, gentle when she is worried."
+    }
+  },
+  {
+    "key": "Niko Stern\nThere is a light coming through where my feet should be. Anja, hold on to that key for me.",
+    "line": "There is a light coming through where my feet should be. Anja, hold on to that key for me.",
+    "speaker": "Niko Stern",
+    "text": "There is a light coming through where my feet should be. Anja, hold on to that key for me.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Niko Stern",
+      "slot": 3569772639,
+      "direction": "A man in his fifties who works nights. A quiet deep, slightly gravelly bass, relaxed English with a northern German accent."
+    }
+  },
+  {
+    "key": "Rika Mohn\nOne to Riveter. The stick has gone loose in my hand. I am turning the motor off. Give my love to the shop.",
+    "line": "One to Riveter. The stick has gone loose in my hand. I am turning the motor off. Give my love to the shop.",
+    "speaker": "Rika Mohn",
+    "text": "One to Riveter. The stick has gone loose in my hand. I am turning the motor off. Give my love to the shop.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Rika Mohn",
+      "slot": 3706678427,
+      "direction": "A middle-aged woman who works on a printing press. Lower alto, light Hamburg accent in English, direct and wry with an easy smile."
+    }
+  },
+  {
+    "key": "Jens Palm\nAnja, can you see me? There is a fire in the back and I cannot reach the handle.",
+    "line": "Anja, can you see me? There is a fire in the back and I cannot reach the handle.",
+    "speaker": "Jens Palm",
+    "text": "Anja, can you see me? There is a fire in the back and I cannot reach the handle.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.0999999999999999,
+      "id": "Jens Palm",
+      "slot": 1488082706,
+      "direction": "A man in his late twenties who sets type. Light high baritone, precise German-accented English, a quick conversational delivery."
+    }
+  },
+  {
+    "key": "Anja Reiss\nJens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
+    "line": "Jens? Rika? Riveter calling any of the press flight. Otto, that is all five.",
+    "speaker": "Anja Reiss",
+    "text": "Jens? Ena? Riveter calling any of the press flight. Otto, that is all five.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nI can see you. Come back up past the gantry. You can still get out with us.",
+    "line": "I can see you. Come back up past the gantry. You can still get out with us.",
+    "speaker": "von Kessel",
+    "text": "I can see you. Come back up past the gantry. You can still get out with us.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Anja Reiss\nOtto, I have the big ship right in front of me. Take the key to my sister. She is on days this month.",
+    "line": "Otto, I have the big ship right in front of me. Take the key to my sister. She is on days this month.",
+    "speaker": "Anja Reiss",
+    "text": "Otto, I have the big ship right in front of me. Take the key to my sister. She is on days this month.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Anja Reiss",
+      "slot": 97816698,
+      "direction": "A German woman in her fifties with a deep alto, firm unhurried diction, long familiarity with her crew and a lively grain in her voice."
+    }
+  },
+  {
+    "key": "von Kessel\nI have it written down. Rook, get on the far row of lamps. I will be right behind you.",
+    "line": "I have it written down. Rook, get on the far row of lamps. I will be right behind you.",
+    "speaker": "von Kessel",
+    "text": "I have it written down. Rook, get on the far row of lamps. I will be right behind you.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nI am through the last pair. I am climbing. Anja, take the low side. Rook, the water planet should be behind your right shoulder.",
+    "line": "I am through the last pair. I am climbing. Anja, take the low side. Rook, the water planet should be behind your right shoulder.",
+    "speaker": "von Kessel",
+    "text": "I am through the last pair. I am climbing. Anja, take the low side. Rook, the water planet should be behind your right shoulder.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
     }
   },
   {
@@ -12597,6 +13157,54 @@
       "id": "von Kessel",
       "slot": 2832184620,
       "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "von Kessel\nRook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "line": "Rook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "speaker": "von Kessel",
+    "text": "Rook, look high to port. See those rows of windows coming on? That is an entire battleship. She was waiting at the mouth.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "von Kessel",
+      "slot": 2832184620,
+      "direction": "An older adult male voice with a warm resonant bass, lightly German-accented English, measured reflective phrasing and understated confidence."
+    }
+  },
+  {
+    "key": "Hasumi\nHold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "line": "Hold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "speaker": "Hasumi",
+    "text": "Hold that course, Otto. Your signal reached us on the other side. Watch the empty space above her. We have been here since the change of watch.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Hasumi\nNight Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "line": "Night Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "speaker": "Hasumi",
+    "text": "Night Ferry to both fighters. The blue lamps on our stern mark your bay. Cross below our gun line. I will meet you at the pressure door.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
     }
   },
   {
@@ -12913,6 +13521,22 @@
       "id": "Nami Kade",
       "slot": 1,
       "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nFeel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "line": "Feel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "speaker": "Orrel",
+    "text": "Feel the deck lift? The tow cradles have let us go. By the time we finish supper those blue windows will have a different sky behind them. I had your flight pay sent to the purser.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
     }
   },
   {

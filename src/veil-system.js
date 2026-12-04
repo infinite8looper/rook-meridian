@@ -145,6 +145,8 @@ function placeVeilWorks(){
   amount:50,salvaged:!!p.discovered[entry],r:contactTree(veilSolidMesh('tank rack ruin')).radius,scale:1});
 }
 function veilSolidMesh(part){
+ if(part==='Tidal fitting hall')return Landmarks.quietLandingYard();
+ if(part==='Tidal guard platform')return Landmarks.platform();
  if(part==='pump')return Landmarks.veilPump();
  return veilModuleNames[part]?Landmarks.veilYardModule(part):Landmarks.veilFragment(part);
 }

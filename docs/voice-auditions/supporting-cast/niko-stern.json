@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 140058447,
+  "record": {
+    "key": "Niko Stern\nAnja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "line": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "speaker": "Niko Stern",
+    "text": "Anja, take my key. If I have to put down somewhere else, one of you will have to let the morning shift in.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Niko Stern",
+      "slot": 3569772639,
+      "direction": "A man in his fifties who works nights. A quiet deep, slightly gravelly bass, relaxed English with a northern German accent."
+    },
+    "audition_seed": 140058447
+  }
+}

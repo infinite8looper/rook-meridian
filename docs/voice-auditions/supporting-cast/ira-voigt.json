@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 1721147481,
+  "record": {
+    "key": "Ira Voigt\nRika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "line": "Rika, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "speaker": "Ira Voigt",
+    "text": "Ena, there is a little tin in my locker for the lift boy. He has worn two holes in his gloves working on that cable.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.015,
+      "pitch": 0.94,
+      "id": "Ira Voigt",
+      "slot": 3499170741,
+      "direction": "A woman in her sixties who repairs freight lifts. Smoky contralto with a warm unhurried middle German accent in English."
+    },
+    "audition_seed": 1721147481
+  }
+}

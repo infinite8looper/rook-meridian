@@ -2,7 +2,7 @@
 function spawnArtifacts(){
  p.artifacts=p.artifacts||{};
  for(const a of U.artifacts.filter(a=>a.system===p.system&&!p.artifacts[a.id])){
-  const rand=seeded(a.id),pos=a.id===warClaim.id&&chartedVeil()?V.add(veilGrave,[50,50,-80]):a.pos?.slice()||[-1400-rand()*500,180+rand()*220,-700-rand()*900];
+  const rand=seeded(a.id),pos=chartedEisenmark()&&a.name==='Cinder Tablet'?[-51280,230,-26310]:a.id===warClaim.id&&chartedVeil()?V.add(veilGrave,[50,50,-80]):a.pos?.slice()||[-1400-rand()*500,180+rand()*220,-700-rand()*900];
   add('wreck','Uncharted signal · '+a.name,pos,{entry:a.id,artifact:a.id,loot:a.name,amount:1,scale:5.1,r:14,model:a.model??29,roll:.6,yaw:rand()*6});
  }
 }
