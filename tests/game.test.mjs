@@ -10034,3 +10034,40 @@ test('Saffron patrols draw either faction on the shared circuit, observe the pat
  assert.equal(run('JSON.stringify(groups)'),JSON.stringify([['corsair',3,true],['hessian',4,true]]));
  assert.ok(run('hit&&mounts.size>0&&p.shield<pilotShield'));
 });
+
+test('dosimeter measures actual shielded hull loss per minute at different flight rates',()=>{
+ const run=game();
+ for(const hz of [30,60,144]){
+  for(const charge of [0,.5,1]){
+   const result=run(`(()=>{
+    world=[];hazardZones=[{name:'Test belt',kind:'radiation',r:4000,pos:[0,0,0],dose:2.64}];
+    flight.pos=[0,0,0];p.hull=maxHull();p.shield=maxShield()*${charge};
+    const start=p.hull,reading=radiationReading(environmentAt(flight.pos));
+    for(let i=0;i<${hz};i++)updateEnvironment(1/${hz});
+    return [start-p.hull,reading.loss,reading.band,radiationRate(reading.loss)];
+   })()`);
+   assert.ok(Math.abs(result[0]-2.64*(1-.45*charge))<1e-8);
+   assert.ok(Math.abs(result[1]-result[0])<1e-8);assert.equal(result[2],2);
+   assert.equal(result[3],String(Math.round(result[0]*60)));
+  }
+ }
+});
+
+test('radiation caution rearms at stronger fields and independently of a shield alarm',()=>{
+ const run=game();run(`
+ p.system='Omega-11';spawnLocal();world=[];
+ const tone=[];sound=name=>tone.push(name);const messages=[];notify=s=>messages.push(s);
+ const visit=(dose,extra={})=>{environment={radiation:dose,labels:[],...extra};radiationAlarm(radiationReading());return cockpitLamps()[2]};
+ visit(.18);pressCockpitLamp('caution');const first=flight.cautionAcknowledged;
+ visit(.18);const held=flight.cautionAcknowledged;
+ visit(2.64);const hotter=!flight.cautionAcknowledged;
+ pressCockpitLamp('caution');p.shield=0;cockpitLamps();const low=!flight.cautionAcknowledged;
+ pressCockpitLamp('caution');visit(.00012,{radiationShadow:true});const sheltered=flight.cautionAcknowledged;
+ const shadow=radiationReport(radiationReading());p.shield=maxShield();const clear=!visit(0)&&!flight.cautionAcknowledged;
+ visit(.18);const renewed=!flight.cautionAcknowledged;visit(0,{stellarDamage:10000});const lethal=radiationReading();
+ `);
+ assert.ok(run('first&&held&&hotter&&low&&sheltered&&clear&&renewed'));
+ assert.equal(run('shadow'),'PLANET SHADOW · <0.1 hull/min');
+ assert.equal(run('lethal.band===3&&lethal.loss===10000&&lethal.label==="STELLAR HEAT"'),true);
+ assert.equal(run('tone.length'),3);assert.ok(run('messages.some(s=>s.includes("Shields low"))'));
+});

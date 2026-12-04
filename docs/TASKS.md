@@ -352,7 +352,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Give the three freight crews distinct recorded voices and a personal search for Five Bells. Persist their bearings and replies, fly the chart fix and show the correspondence with the wreck in Rook’s notebook.
 - [x] Restore all fifty cylinders on twelve Saffron patrol routes and the equal Corsair/Hessian draw on the shared circuit. Fly a company turn and an outlaw reversal, restore formation, scan magazines, and verify hostile and friendly encounters.
 - [x] Restore all ten Rift-11 hulls, four sealed holds, the four fragment shelves, inner diamond belt and six connections. Fly the two loaded salvage runs through radiation, mine loose diamonds and restore both salvage states from a portable pilot.
-- [ ] Restore Rift-11’s operating company miner, three independent gun platforms and the separate encounter and trade patrols. Carry the original thermal warning onto the cockpit instruments and check it during a real flight through the planetary shadow.
+- [x] Show radiation in the forward and aft glass, cockpit instruments and external HUD. The caution lamp and touch control acknowledge the warning. Fly through the planetary shadow and measure the hull loss on both sides.
+- [ ] Restore Rift-11’s operating company miner, three independent gun platforms and the separate encounter and trade patrols.
 - [ ] Complete the remaining native wreck and mining tables. Compare patrol batteries at the remaining frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.

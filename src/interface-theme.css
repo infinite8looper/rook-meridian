@@ -416,3 +416,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 
 .story-camera .folio-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+
+.dosimeter{display:block;min-height:32px;width:100%;margin-top:6px;padding:4px 7px;border:1px solid currentColor;border-radius:2px;background:#111b20e6;color:#a7c8bc;text-align:left;font:600 11px/1.3 var(--mono);letter-spacing:.025em;pointer-events:auto;touch-action:manipulation}
+.dosimeter[hidden]{display:none}
+.dosimeter[data-band="1"]{color:#f0bf81}
+.dosimeter:is([data-band="2"],[data-band="3"]){color:#ff9d83;background:#32211ee6}
+.dosimeter:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.deck-stage .dosimeter{min-height:18px;padding:2px 4px;font-size:10px}
+@media(pointer:coarse){#ui.flight>.tele .dosimeter{min-height:44px}}
