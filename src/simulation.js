@@ -864,11 +864,12 @@ function updateFlight(dt){
  }
  if(auto){const stationary=f.autoMode==='goto',dock=f.autoMode==='dock',port=auto.kind==='station'||auto.kind==='planet';let intended=f.autoMode==='trail'?borderTrailPoint(auto):navigationPoint(auto);
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
+ const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&p.mission?.expeditionState?.heronEscort;
  if(f.autoMode==='formation'){
-  const slot=flagshipSlot?[0,50,-275]:[-36,0,-54];
+  const slot=flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:[-36,0,-54];
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0),1);
  }
- const avoid=autopilotObstacle(auto,f,flagshipSlot?intended:originalGoal);
+ const avoid=autopilotObstacle(auto,f,flagshipSlot||heronSlot?intended:originalGoal);
  let to=V.sub(avoid||intended,f.pos),d=dist(intended,f.pos),aimD=V.len(to);
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;

@@ -128,7 +128,10 @@ function moveHeartwaterGuard(e,s,dt){
 }
 function checkHeartwaterScreen(s){
  const r=s.heartwaterFlight;
- if(r.six||s.lost.filter(role=>/^escort[0-7]$/.test(role)).length<6)return;
+ const count=s.lost.filter(role=>/^escort[0-7]$/.test(role)).length;
+ const response=['yardGuardOne','yardGuardTwo','yardGuardThree'][count-1];
+ if(response)queueFlightOrders(r,response);
+ if(r.six||count<6)return;
  r.six=true;queueFlightOrders(r,'yardSix');selectExpedition();
 }
 function recordHeartwaterCheckpoint(s){
@@ -167,7 +170,7 @@ function updateHeartwaterRaid(s,dt){
   if(s.phase==='board'&&r.heard.includes('free'))yardCheckpoint('release');
   if(s.phase==='release'&&s.age>=yardReleaseShotTime&&heron&&dist(heron.pos,heronCradle)>365){leaveYardCradle();return}
  }
- playFlightOrders(r,yardTalk,heartwaterClipSeconds);
+ checkHeronDamage(s);playFlightOrders(r,yardTalk,heartwaterRaidClipSeconds);
 }
 const heartwaterClipSeconds={
  harbourCount:7.84,harbourFix:8.16,harbourOrder:6.88,harbourCargo:6.00,harbourBunks:7.76,

@@ -377,6 +377,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
+ if(state?.heronEscort?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.heronEscort.waiting;
  if(state?.serpentFlight?.waiting&&(kind!=='dock'||e!==yardPortal()))delete state.serpentFlight.waiting;
  if(state?.coastGuide?.waiting&&(kind!=='dock'||e!==krellPortal()))delete state.coastGuide.waiting;
  if(p.mission?.expeditionState?.cedarFlight?.waiting&&(kind!=='dock'||e!==krellLane()))delete p.mission.expeditionState.cedarFlight.waiting;
@@ -401,6 +402,7 @@ function manualFlight(){
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
  if(queue)delete queue.waiting;
+ if(state?.heronEscort)delete state.heronEscort.waiting;
  if(p.mission?.expeditionState?.serpentFlight){
   if(transit?.lane&&transit.e.laneRoute===serpentGateLine){notify('Heartwater line coupled · manual flight at the gate relay');return}
   delete p.mission.expeditionState.serpentFlight.waiting;
@@ -475,6 +477,15 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }else if(e.kind==='kesselFrame'){
    skirt(e.pos,e.r+3,(from,axis,limit)=>kesselFrameContact(e,from,axis,limit),
     sweep=>sweep.mesh(kesselFrameMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.r));
+  }else if(e.shipyardHub){
+   const basis=V.basis(e.yaw,e.pitch,e.roll),works=yardWorksCenter(e,basis);
+   const hall=V.mix(e.pos,works,.5),span=dist(e.pos,works)*.5+e.scale*1.45;
+   // The office and its long access tube do not share the gantry's centre.
+   // A tangent around their combined bound can drive a pilot into the cranes.
+   const office=(from,axis,limit)=>orientedMeshContact(Landmarks.quietLandingHub(),e.pos,basis,e.scale,from,axis,limit);
+   skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
+   const gantry={...e,pos:works,shipyardHub:false};
+   skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
   }else if(e.yardGantry||e.hollowRelay||e.verdantGate){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){

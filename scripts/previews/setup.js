@@ -450,10 +450,27 @@ async function preparePreview(scene){
   p.gun=gun;p.gunOwned=[gun];p.mounts=[gun,gun,gun];p.hull=maxHull();p.shield=maxShield();p.bats=12;p.bots=12;
   spawnLocal();const mouth=expeditionPortal('hole','New Tokyo');
   spawnLocal(false,{e:{kind:'hole',portalIndex:mouth.portalIndex},previous:'New Tokyo',axis:[0,0,1]});enterFlight();
-  const s=expeditionState(),run=s.heartwaterFlight,port=laneRoutePort('Yukawa Shipyard'),heron=yardShip('heron');
+  const s=expeditionState(),run=s.heartwaterFlight,port=laneRoutePort('Yukawa Shipyard');
+  let heron=yardShip('heron');
   let ordered=false,ready=false;
-  for(let i=0;i<6500;i++){
+  for(let i=0;i<8500;i++){
    updateFlight(.05);
+   if(['convoy','pursuit'].includes(scene.shot)&&expeditionLeg()==='yardConvoy'){
+    const leg=expeditionState(),escort=leg.heronEscort;heron=yardShip('heron');
+    if(leg.phase==='intercept'){
+     if(flight.auto)manualFlight();
+     const pursuer=nearest(expeditionHostiles().filter(e=>e.heronPursuer),flight.pos);
+     if(!pursuer)throw Error('The Heron lost its pursuing flight');
+     const gap=dist(flight.pos,pursuer.pos);
+     pointShip(V.unit(V.sub(pursuer.pos,flight.pos)));flight.throttle=1;focusId=pursuer.id;
+     renderer.cam=flightCamera(.05);if(gap<spec.range)firePrimary();
+     if(scene.shot==='pursuit'&&gap<165&&bolts.some(b=>b.who==='player')){ready=true;break}
+    }else{
+     if(flight.auto!==heron.id)maneuver('formation',heron);
+     if(scene.shot==='convoy'&&escort.siding&&radio?.flightOrder==='heronGather'&&dist(flight.pos,heron.pos)<150){ready=true;break}
+    }
+    continue;
+   }
    if(expeditionState()!==s)throw Error('Night watch lost before the '+scene.shot+' shot');
    if(run.marked&&!ordered){maneuver('goto',heron);ordered=true}
    if(scene.shot==='station'&&run.revealed||scene.shot==='guards'&&radio?.flightOrder==='veilNumbers'||
@@ -476,14 +493,24 @@ async function preparePreview(scene){
   if(!ready)throw Error('Missed Heartwater '+scene.shot);
   const axes=V.basis(port.yaw,port.pitch,port.roll);
   let subject=heron,aim=heron.pos,offset=[80,62,-117];
+  const flying=['convoy','pursuit'].includes(scene.shot);
+  if(flying){
+   subject=scene.shot==='convoy'?heron:target();
+   aim=scene.shot==='convoy'?V.add(heron.pos,[0,-.15*dist(flight.pos,heron.pos),0]):subject.pos;
+  }
   if(scene.shot==='station'){subject=port;aim=V.mix(port.pos,heron.pos,.55);offset=[410,170,140]}
   if(scene.shot==='guards'){subject=yardShip('escort0');aim=subject.pos;offset=[17,6,21]}
   if(scene.shot==='boarding'){
    visitYardHardware(port,{mesh(key,mesh,pos){if(key==='yard-transfer-cabin')aim=pos}},axes);
    offset=[12,9,-28];
   }
-  if(flight.auto)manualFlight();flight.pos=V.add(aim,offset);flight.vel=[0,0,0];flight.speed=0;flight.throttle=0;flight.cruise=false;flight.charge=0;const sight=scene.shot==='guards'?V.add(aim,[0,-4.5,0]):aim;pointShip(V.unit(V.sub(sight,flight.pos)));
-  flight.view=['guards','station'].includes(scene.shot)?'cockpit':'chase';focusId=subject.id;showHUD();
+  if(!flying){
+   if(flight.auto)manualFlight();
+   flight.pos=V.add(aim,offset);flight.vel=[0,0,0];flight.speed=0;flight.throttle=0;flight.cruise=false;flight.charge=0;
+  }
+  const sight=scene.shot==='guards'?V.add(aim,[0,-4.5,0]):aim;pointShip(V.unit(V.sub(sight,flight.pos)));
+  flight.view=['guards','station','convoy'].includes(scene.shot)?'cockpit':'chase';focusId=subject.id;showHUD();
+  if(flying)await new Promise(resolve=>setTimeout(resolve,2700));
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='serpentSortie'){
   mission(7,'expedition','yardOutbound');p.mission.yardRevision=2;p.port='Shinagawa Station';

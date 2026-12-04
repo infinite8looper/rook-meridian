@@ -764,6 +764,12 @@ Haruto picks up a fourth Serpent at the old oxygen siding. Glass Heron is 24.6 k
 
 ![A Directorate guard coming into view as the Serpents identify the yard defences](https://infinite8looper.github.io/rook-meridian/previews/heartwater-yard-defenders.webp)
 
+Once Sumi clears the siding, use **Formation** to fly alongside the wheelhouse. The western hole is 43 km away. Four Directorate fighters intercept the convoy on the way. If the transport takes damage, listen to Sumi’s reports from the bridge. Bring her back to Onda and Kade for the jump.
+
+| Alongside Glass Heron | The pursuing fighters |
+| --- | --- |
+| ![Flying off the transport’s wheelhouse in formation](https://infinite8looper.github.io/rook-meridian/previews/heron-wheelhouse.webp) | ![Rook turning into the four-fighter interception](https://infinite8looper.github.io/rook-meridian/previews/heron-pursuit.webp) |
+
 The boarding party crosses the gangway in a sealed pressure car. Watch the bridge retract into the shipyard before Glass Heron accelerates out from under the cranes.
 
 | Boarding party on the gangway | The Heron clearing its cradle | Kade opening the museum case |

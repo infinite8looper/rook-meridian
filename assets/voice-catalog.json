@@ -27070,6 +27070,295 @@
     }
   },
   {
+    "key": "Onda\nOne of their lights just went out. Kaoru, don’t follow it down. The other pilot is trying to pull you under the bridge.",
+    "line": "One of their lights just went out. Kaoru, don’t follow it down. The other pilot is trying to pull you under the bridge.",
+    "speaker": "Onda",
+    "text": "One of their lights just went out. Kaoru, don’t follow it down. The other pilot is trying to pull you under the bridge.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThat’s two. I can see the yard again. Sumi, is the car still running? Give me a lamp if you can’t spare a hand.",
+    "line": "That’s two. I can see the yard again. Sumi, is the car still running? Give me a lamp if you can’t spare a hand.",
+    "speaker": "Onda",
+    "text": "That’s two. I can see the yard again. Sumi, is the car still running? Give me a lamp if you can’t spare a hand.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThree down. I see the yellow lamp. Keep the next pair off that end of the bridge.",
+    "line": "Three down. I see the yellow lamp. Keep the next pair off that end of the bridge.",
+    "speaker": "Onda",
+    "text": "Three down. I see the yellow lamp. Keep the next pair off that end of the bridge.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nWe lost a Serpent. Sumi, leave that call sign on your roll until somebody searches the cockpit.",
+    "line": "We lost a Serpent. Sumi, leave that call sign on your roll until somebody searches the cockpit.",
+    "speaker": "Onda",
+    "text": "We lost a Serpent. Sumi, leave that call sign on your roll until somebody searches the cockpit.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nAnother seat empty. I know who took those two out on their first shift. I’m meant to get them home.",
+    "line": "Another seat empty. I know who took those two out on their first shift. I’m meant to get them home.",
+    "speaker": "Onda",
+    "text": "Another seat empty. I know who took those two out on their first shift. I’m meant to get them home.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThree missing. Keep the yard frequency clear. If anybody can reach a hand set, I want to hear it.",
+    "line": "Three missing. Keep the yard frequency clear. If anybody can reach a hand set, I want to hear it.",
+    "speaker": "Onda",
+    "text": "Three missing. Keep the yard frequency clear. If anybody can reach a hand set, I want to hear it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThat was the last of the yard pilots. Keep their coats in the office, Sumi. I’ll take them to the families myself.",
+    "line": "That was the last of the yard pilots. Keep their coats in the office, Sumi. I’ll take them to the families myself.",
+    "speaker": "Onda",
+    "text": "That was the last of the yard pilots. Keep their coats in the office, Sumi. I’ll take them to the families myself.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThere’s a crack in the cargo deck. We’ve lost half our pressure compartments. I have a man checking the inner doors.",
+    "line": "There’s a crack in the cargo deck. We’ve lost half our pressure compartments. I have a man checking the inner doors.",
+    "speaker": "Sumi Hara",
+    "text": "There’s a crack in the cargo deck. We’ve lost half our pressure compartments. I have a man checking the inner doors.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nRook, my hull is opening behind the bridge. I can keep the nose pointed at the hole. I can’t take another pass like that.",
+    "line": "Rook, my hull is opening behind the bridge. I can keep the nose pointed at the hole. I can’t take another pass like that.",
+    "speaker": "Sumi Hara",
+    "text": "Rook, my hull is opening behind the bridge. I can keep the nose pointed at the hole. I can’t take another pass like that.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nThat was the last clamp. Sumi, take the ship past the end of the siding before you turn. The cranes don’t give you much headroom.",
+    "line": "That was the last clamp. Sumi, take the ship past the end of the siding before you turn. The cranes don’t give you much headroom.",
+    "speaker": "Onda",
+    "text": "That was the last clamp. Sumi, take the ship past the end of the siding before you turn. The cranes don’t give you much headroom.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThe watch change is still on the harbour books. We have until the day clerk notices the governor’s pilot never signed in.",
+    "line": "The watch change is still on the harbour books. We have until the day clerk notices the governor’s pilot never signed in.",
+    "speaker": "Onda",
+    "text": "The watch change is still on the harbour books. We have until the day clerk notices the governor’s pilot never signed in.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nGoing past the siding now. My father used to put a chalk mark on the last post for the new helmsmen. It’s still there.",
+    "line": "Going past the siding now. My father used to put a chalk mark on the last post for the new helmsmen. It’s still there.",
+    "speaker": "Sumi Hara",
+    "text": "Going past the siding now. My father used to put a chalk mark on the last post for the new helmsmen. It’s still there.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nSerpents, take your places off her quarters. Rook, fly alongside the wheelhouse. She has a long way to turn and one good thruster.",
+    "line": "Serpents, take your places off her quarters. Rook, fly alongside the wheelhouse. She has a long way to turn and one good thruster.",
+    "speaker": "Onda",
+    "text": "Serpents, take your places off her quarters. Rook, fly alongside the wheelhouse. She has a long way to turn and one good thruster.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Sumi Hara\nFour hot tracks off the bow. They’re dropping their lights. I can see the first one through the glass up here.",
+    "line": "Four hot tracks off the bow. They’re dropping their lights. I can see the first one through the glass up here.",
+    "speaker": "Sumi Hara",
+    "text": "Four hot tracks off the bow. They’re dropping their lights. I can see the first one through the glass up here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Onda\nBreak away with me. Sumi, hold where you are. Keep them looking at the fighters until we can get you moving again.",
+    "line": "Break away with me. Sumi, hold where you are. Keep them looking at the fighters until we can get you moving again.",
+    "speaker": "Onda",
+    "text": "Break away with me. Sumi, hold where you are. Keep them looking at the fighters until we can get you moving again.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kade\nI have the ship on my side. Rook, the pair underneath are turning back toward her.",
+    "line": "I have the ship on my side. Rook, the pair underneath are turning back toward her.",
+    "speaker": "Kade",
+    "text": "I have the ship on my side. Rook, the pair underneath are turning back toward her.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Onda\nFour gone. Sumi, take her on. Rook, come back alongside where she can see you. I’ll call the crossing from the mouth.",
+    "line": "Four gone. Sumi, take her on. Rook, come back alongside where she can see you. I’ll call the crossing from the mouth.",
+    "speaker": "Onda",
+    "text": "Four gone. Sumi, take her on. Rook, come back alongside where she can see you. I’ll call the crossing from the mouth.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nThere’s the western hole. Our patrol is on the far side. I’m telling them to expect the governor’s paint and our voices.",
+    "line": "There’s the western hole. Our patrol is on the far side. I’m telling them to expect the governor’s paint and our voices.",
+    "speaker": "Onda",
+    "text": "There’s the western hole. Our patrol is on the far side. I’m telling them to expect the governor’s paint and our voices.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Kade\nForm up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.",
     "line": "Form up on Glass Heron. Sumi has the ship and its cargo. The governor’s escort will know which way we have to go.",
     "speaker": "Kade",

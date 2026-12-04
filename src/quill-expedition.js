@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='yardConvoy'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heronEscort={calls:[],heard:[]};
   if(leg==='yardRaid'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heartwaterFlight={calls:[],heard:[]};
   if(leg==='yardOutbound'&&p.hoshinSurvey&&m.yardRevision>=2)m.expeditionState.serpentFlight={calls:[],heard:[]};
   if(leg==='coastLane'&&p.azureSurvey&&m.krellRevision>=3)m.expeditionState.azureFlight={calls:[],heard:[]};
@@ -394,7 +395,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
- if(s.serpentFlight||s.heartwaterFlight)saveFieldHelm(s.serpentFlight||s.heartwaterFlight);
+ if(s.serpentFlight||s.heartwaterFlight||s.heronEscort)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
  const approach=s.hollowFlight||s.verdantApproach;
@@ -416,6 +417,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
  if(expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
@@ -546,7 +548,7 @@ function protectExpeditionHull(){
 function finishExpeditionLeg(){
  const run=p.mission?.expeditionState?.wickAssault;
  if(expeditionLeg()==='breakout'&&run?.calls?.length)p.mission.wickRelayCalls=run.calls.slice();
- if(p.mission.expeditionState?.serpentFlight){
+ if(p.mission.expeditionState?.serpentFlight||p.mission.expeditionState?.heronEscort){
   p.mission.serpentShields=Object.fromEntries(expeditionShips().filter(e=>!e.dead&&!e.expeditionFoe).map(e=>[e.expeditionRole,e.shield]));
  }
  if(p.mission.expeditionState?.fieldDeparture)rememberShearCrossing();
@@ -567,7 +569,7 @@ function expeditionCrossing(e){
  if(step()?.president)return s.phase==='open'&&e===rescuePortal();
  if(step()?.kessel)return s.phase==='open'&&e===kesselPortal();
  if(step()?.arch)return s.phase==='open'&&['archDeparture','archEscape'].includes(leg)&&e===archPortal();
- if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole());
+ if(step()?.yard)return s.phase==='open'&&e===yardPortal()&&(!s.serpentFlight||serpentWingAtHole())&&(!s.heronEscort||heronWingAtHole());
  if(step()?.krell)return s.phase==='open'&&(!s.fieldDeparture||s.fieldDeparture.jumpCleared)&&e===krellPortal();
  return leg==='yards'&&s.route===2&&(!s.departure||s.departure.cleared===2)&&e===expeditionPortal('gate','Omega-3')||
   leg==='breakout'&&s.phase==='hole'&&(!s.wickAssault?.calls||s.wickAssault.open)&&e===expeditionPortal('hole','Cambridge')||
@@ -610,6 +612,7 @@ function holdExpedition(e){
  }
  if(step()?.yard){
   const leg=expeditionLeg(),phase=expeditionState().phase;
+  if(expeditionState().heronEscort&&e===yardPortal())return holdHeronHole(expeditionState(),e);
   if(expeditionState().serpentFlight&&e===yardPortal())return holdSerpentHole(expeditionState(),e);
   if(leg==='yardHome'&&phase==='berth'&&e===yardPort())return false;
   if(e.kind==='lane'&&e!==yardLane()||leg==='yardConvoy'&&expeditionCrossing(e)&&dist(flight.pos,e.pos)<fieldRange(e)&&!yardNear(yardShip('heron'),850)){

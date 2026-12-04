@@ -400,6 +400,15 @@ for(let chapter=0;chapter<allStory().length;chapter++){
      if(serpentWingAtHole()){interact(hole);while(transit)updateTransit(.2);continue}
      updateYardFlight(1);updateRadio(1);continue;
     }
+    if(s.heronEscort){
+     const r=s.heronEscort,heron=yardShip('heron'),hole=yardPortal();
+     if(!r.siding)heron.pos=heronSidingExit.slice();
+     else if(!r.contacts)yardShip('onda').pos=V.add(hole.pos,[0,0,17999]);
+     else if(s.phase==='intercept')for(const e of expeditionHostiles())hurt(e,1e5);
+     else if(r.fought)for(const e of expeditionShips())e.pos=V.add(hole.pos,[0,90,0]);
+     if(s.phase==='open'){flight.pos=hole.pos.slice();interact(hole);while(transit)updateTransit(.2);continue}
+     updateYardFlight(1);updateRadio(1);continue;
+    }
     if(s.heartwaterFlight){
      const r=s.heartwaterFlight,heron=yardShip('heron');
      if(r.marked)yardShip('onda').pos=V.add(heron.pos,[0,90,-1700]);
@@ -4953,6 +4962,17 @@ test('Quiet Landing cranes, boarding car and retracting bridge share flight and 
  assert.ok(run('!flight.auto&&impacts===0&&dist(flight.pos,mark.pos)<80'));
 });
 
+test('Go To clears the visitor side of the cranes on its way to the outer siding',()=>{
+ const run=game();
+ run(`p.system='Honshu';p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);spawnLocal();enterFlight();
+  const yard=laneRoutePort('Yukawa Shipyard'),center=yardWorksCenter(yard,V.basis(yard.yaw,yard.pitch,yard.roll));
+  world=[yard];flight.pos=V.add(center,[-29,-4,53]);flight.yaw=.65;flight.pitch=.4;
+  flight.direction=V.basis(flight.yaw,flight.pitch);flight.throttle=0;
+  const mark=add('waypoint','Outer siding',V.add(center,[1300,40,-1400]),{r:6});
+  maneuver('goto',mark);for(let i=0;i<800&&flight.auto;i++)updateFlight(.05);`);
+ assert.ok(run('!flight.auto&&dist(flight.pos,mark.pos)<80'));
+});
+
 test('a freighter starting between the cranes clears the gantry before its visitor approach',()=>{
  const run=game();run(`p.system='Honshu';p.ship=U.ships.findIndex(s=>s.name==='Bale');spawnLocal();
   const yard=laneRoutePort('Yukawa Shipyard'),rot=V.basis(yard.yaw,yard.pitch,yard.roll);
@@ -7144,4 +7164,29 @@ test('the shipyard pressure clocks, six-guard withdrawal, boarding car and armed
   r.heard.push('yardCarCall','free');updateYardFlight(yardBoardTime+.1);const release=s.phase==='release';
   `);for(const k of ['clockOne','retried','interrupted','secondClock','resumed','board','survivors','escaped','release'])assert.ok(run(k),k+' guardsFirst='+guardsFirst);
  }
+});
+
+test('Glass Heron clears the last siding, holds for four pursuers and crosses the hole with Kade and Onda',()=>{
+ const run=game(true);run(`
+ mountViewer=()=>{};const records=new Map();localStorage.getItem=k=>records.get(k)||null;localStorage.setItem=(k,v)=>records.set(k,v);
+ p=newPilot('classic');Object.assign(p,{chapter:7,system:'Honshu',mission:{source:'story',index:7,step:3,n:0,system:'Honshu',yardRevision:2}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.heronEscort,h=yardShip('heron'),onda=yardShip('onda'),hole=yardPortal();
+ updateYardFlight(.1);const sailing=h.pos.slice();moveYardShip(h,.25);const leaves=dist(sailing,h.pos)>0&&r.calls.includes('heronGather');
+ h.pos=V.add(heronSidingExit,[501,0,0]);updateYardFlight(.05);const outside=!r.siding;
+ h.pos=V.add(heronSidingExit,[499,0,0]);onda.pos=V.add(hole.pos,[18001,0,0]);flight.pos=V.add(hole.pos,[8100,120,0]);updateYardFlight(.05);
+ const turned=r.siding&&!r.contacts&&heronEscortObjective(s)===h;
+ h.health=610;checkHeronDamage(s);checkHeronDamage(s);const hullCall=r.calls.filter(k=>k==='heronHalf').length===1;
+ onda.pos=V.add(hole.pos,[17999,0,0]);updateYardFlight(.05);let guards=expeditionHostiles();
+ const four=s.phase==='intercept'&&guards.length===4&&guards.every((e,i)=>e.heronPursuer&&e.faction==='Rheinland Military'&&Math.abs(dist(e.pos,flight.pos)-(2500-25*i))<.001);
+ const anchor=h.pos.slice();h.vel=[0,0,0];moveYardShip(h,.5);const stopped=dist(h.pos,anchor)===0;
+ guards[0].cloak=0;hurt(guards[0],5000);save();startPilot('classic');s=expeditionState();r=s.heronEscort;h=yardShip('heron');onda=yardShip('onda');hole=yardPortal();
+ const resumed=expeditionHostiles().length===3&&h.health===610&&s.heartwaterCheckpoint.mission.expeditionState.lost.length===0;
+ for(const fighter of expeditionHostiles()){fighter.cloak=0;hurt(fighter,5000)}
+ onda.pos=V.add(hole.pos,[801,0,0]);updateYardFlight(.1);const rejoin=r.fought&&!r.atHole&&s.phase==='run';
+ onda.pos=V.add(hole.pos,[799,0,0]);updateYardFlight(.1);r.heard.push('aftPermission');updateYardFlight(.1);
+ flight.pos=hole.pos.slice();const waiting=r.cleared&&!expeditionCrossing(hole)&&holdHeronHole(s,hole)&&r.waiting;manualFlight();const canceled=!r.waiting;
+ for(const role of ['onda','kade','heron'])yardShip(role).pos=V.add(hole.pos,[0,100,0]);const grouped=expeditionCrossing(hole);
+ h.shield=17;finishExpeditionLeg();p.system='Chugoku';spawnLocal();enterFlight();
+ const intact=yardShip('heron').health===610&&yardShip('heron').shield===17;
+ `);for(const k of ['leaves','outside','turned','hullCall','four','stopped','resumed','rejoin','waiting','canceled','grouped','intact'])assert.ok(run(k),k);
 });
