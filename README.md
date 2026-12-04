@@ -808,7 +808,15 @@ If you leave the chart on the table, Onda moves it to the end of the bar. You ca
 | --- | --- |
 | ![Onda beside the chart after Rook returns to the bar](https://infinite8looper.github.io/rook-meridian/previews/arch-reoffer.webp) | ![Kade transmitting to Rook’s cockpit on the approach to Silent Arch](https://infinite8looper.github.io/rook-meridian/previews/arch-yard-channel.webp) |
 
-Aki Noda brings four strike fighters from **Silver Spire**. The flight has to clear the outer patrol before it can draw the governor’s escorts off the landing gallery. The Jade battleship and its two gunboats cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
+Three Serpents meet Onda on the far side of the hole. Follow their bearing through the blue-green cloud to **Silver Spire**, 11 km from the passage. A detour can take you into one of four patrol areas. Each concealed flight has a heavy lead and three escorts. At the ore lift, Yae Morita reports that Takase’s departure launch is warming up. Aki and six other pilots join you. Seven heavy naval fighters intercept the strike on the way to the governor’s gallery.
+
+| Yae’s ore lift | A hidden naval patrol breaks cover |
+| --- | --- |
+| ![Silver Spire’s inhabited rock and working ore hoist from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/silver-ore-lift.webp) | ![A patrol reveals its ships in the Silver Spire cloud](https://infinite8looper.github.io/rook-meridian/previews/silver-hidden-watch.webp) |
+
+Free pilots can dock at Silver Spire and visit the lift desk. Both windows overlook the working station. [View from the lift desk](https://infinite8looper.github.io/rook-meridian/previews/silver-lift-desk.webp)
+
+Approach the gallery with the surviving flight. The Jade battleship and its two gunboats cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
 
 | The shielded gallery | Cockpit view inside the service bore |
 | --- | --- |

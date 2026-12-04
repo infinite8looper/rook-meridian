@@ -7288,3 +7288,50 @@ test('Silent Arch departure records the flight orders at their own ranges and re
  run("hurt(onda,2000,2000,'pulse',false);onda.pos=V.add(hole.pos,[45,0,0]);updateArchDeparture(s);while(transit)updateTransit(.1)");
  assert.equal(run('p.system'),'Tohoku');assert.equal(run("expeditionShip('onda').health"),666);assert.equal(run("expeditionShip('onda').shield"),0);
 });
+
+test('Silent Arch has two charted passages, a working ore lift, radiation shelf and a 1.2 km fog limit',()=>{
+ const run=game();run(`p=newPilot('free');p.system='Tohoku';p.port='Ryuku Base';spawnLocal();
+ const port=laneRoutePort('Ryuku Base'),hole=expeditionPortal('hole','Chugoku'),east=expeditionPortal('hole','Hokkaido');
+ const lift=t=>{let y;visitSilverSpire(port,{mesh:(key,fn,at)=>{if(key==='silver-ore-lift')y=at[1]}},V.basis(),t);return y};
+ const intake=berthFrame(port),farField=V.add(silverFields[1].pos,[100,0,300]);`);
+ assert.equal(run('world.filter(e=>e.kind==="planet"||e.kind==="lane").length'),0);assert.equal(run('world.filter(e=>e.archCrag).length'),9);
+ assert.equal(run('hole.pos.join(",")'),'-59029,0,16706');assert.equal(run('east.pos.join(",")'),'-48041,1000,34322');
+ assert.equal(run('world.filter(e=>e.silverSupply&&e.routeDestination===port.id).length'),2);
+ assert.equal(run('world.filter(e=>e.spireBattery).length'),3);assert.equal(run('environmentAt(silverFields[0].pos).sensorRange'),1200);
+ assert.equal(run('environmentAt(port.pos).density'),0);assert.ok(run('silverViewFog(port.pos,environmentAt(port.pos)).density')>0);assert.equal(run('environmentAt([-38282,1099,19725]).radiation'),20);
+ assert.equal(run('environmentAt([-38282,1101,19725]).radiation'),0);assert.equal(run('environmentAt([8999,0,0]).stellarDamage'),10000);
+ assert.ok(run('lift(10)-lift(0)')>15);assert.equal(run('hasFixedBerth(port)&&hasShutters(port)'),true);
+ run("stationPage('silverWindow-lift');const t=worldClock;updatePortDeparture(.2);stationPage('silverWindow-cut')");assert.equal(run('lastPortTab'),'silverWindow-cut');assert.ok(run('worldClock-t')>.19);
+ run('flight.pos=farField;updateSilverRocks();const stone=world.find(e=>e.silverCell);p.spireMined={[stone.spireStone]:true};flight.pos=port.pos;updateSilverRocks();flight.pos=farField;updateSilverRocks()');
+ assert.equal(run('world.some(e=>e.spireStone===stone.spireStone)'),false);
+ run("delete p.silentArchSurvey;p.port=null;p.loc={pos:[123,45,678]};spawnLocal(true)");
+ assert.equal(run('flight.pos.join(",")'),'123,45,678');assert.equal(run('laneRoutePort("Ryuku Base").pos.join(",")'),'-8800,650,-9600');
+});
+
+test('each Silver Spire patrol waits for its own 2.5 km crossing, reveals at 1 km and withdraws at the lift',()=>{
+ const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ p=newPilot('classic');Object.assign(p,{system:'Tohoku',chapter:8,port:null,mission:{source:'story',index:8,step:2,n:0,system:'Tohoku',archRevision:2}});
+ spawnLocal();enterFlight();let s=expeditionState(),r=s.silverFlight;
+ const at=(pos,d)=>{flight.pos=V.add(pos,[0,d,0])};
+ const tick=()=>{if(radio)radio.time=0;updateArchFlight(.1)};
+ for(let i=0;i<4;i++){
+  at(silverPatrolSites[i],2501);updateSilverPatrols(s,.1);if(r.patrols[i])throw Error('Early intercept');
+  at(silverPatrolSites[i],2499);updateSilverPatrols(s,.1);
+  const lead=expeditionShip('picket'+i+'-0');if(!lead||archActors('picket'+i+'-').length!==4||isHostile(lead)||sensorVisible(lead))throw Error('Hidden wing '+i);
+  at(lead.pos,1001);updateSilverPatrols(s,.1);if(r.patrols[i].engaged)throw Error('Early reveal');
+  at(lead.pos,999);updateSilverPatrols(s,.1);if(!isHostile(lead)||!sensorVisible(lead))throw Error('Missing reveal');
+ }
+ const damaged=expeditionShip('picket1-0');hurt(damaged,95,95,'pulse',false);const hp=damaged.health;save();startPilot('classic');s=expeditionState();r=s.silverFlight;
+ const port=laneRoutePort('Ryuku Base');at(port.pos,9100);for(let i=0;i<15;i++)tick();`);
+ assert.equal(run('r.marked&&!r.half'),true);assert.equal(run('expeditionShip("picket1-0").health'),run('hp'));
+ assert.equal(run('expeditionShips().filter(e=>e.silverWing!=null).length'),7);
+ run('at(port.pos,8999);tick();at(port.pos,4999);tick();at(port.pos,1501);tick()');
+ assert.equal(run('r.half&&r.near&&!r.inside'),true);
+ run('at(port.pos,1499);tick();const sampled=r.liftHeight;for(let i=0;i<12;i++)tick();save();startPilot("classic");s=expeditionState();r=s.silverFlight');
+ assert.equal(run('r.joined&&r.inside'),true);assert.equal(run('archObjective()===archPort()'),true);assert.ok(run('r.liftHeight')>=run('sampled'));
+ run('updateSilverPatrols(s,6);for(let i=0;i<6;i++)tick()');
+ assert.equal(run('archActors("picket").length'),0);assert.equal(run('r.heard.length'),13);
+ run('at(archPort().pos,14751);tick()');assert.equal(run('s.phase'),'approach');
+ run('at(archPort().pos,14749);tick()');assert.equal(run('s.phase'),'patrol');assert.equal(run('archActors("advance").length'),7);
+ assert.ok(Math.abs(run('dist(flight.pos,r.ambushAt)')-2500)<.001);
+});

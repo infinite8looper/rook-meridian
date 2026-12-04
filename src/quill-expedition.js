@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{}};
   if(leg==='archDeparture'&&m.archRevision>=2&&chartedBrassSpire())m.expeditionState.archDeparture={calls:[],heard:[]};
   if(leg==='yardHome'&&chartedBrassSpire()&&m.yardRevision>=2)m.expeditionState.spireArrival={calls:[],heard:[]};
   if(leg==='yardConvoy'&&p.heartwaterSurvey&&m.yardRevision>=2)m.expeditionState.heronEscort={calls:[],heard:[]};
@@ -397,7 +398,7 @@ function expeditionAnchor(){
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const ships=expeditionShips();if(!ships.length)return;
- if(s.archDeparture)saveFieldHelm(s.archDeparture);
+ if(s.archDeparture||s.silverFlight)saveFieldHelm(s.archDeparture||s.silverFlight);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
  if(s.coastGuide){const guide=expeditionShip('shear0');s.coastGuide.berth=guide&&escortPortVisit(guide)}
@@ -420,6 +421,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&p.mission.expeditionState?.archDeparture)resumeFieldHelm(p.mission.expeditionState.archDeparture);
  if(expeditionLeg()==='yardHome'&&p.mission.expeditionState?.spireArrival)resumeFieldHelm(p.mission.expeditionState.spireArrival);
  if(expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);

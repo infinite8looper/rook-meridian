@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Silver Spire rendezvous
+
+Onda’s departure is on GitHub at `04928f6`. Both browser renderers flew from Brass Spire through Silent Arch to the ore lift. On the new chart, Rook crossed 9 km at 8,992 m, 5 km at 4,995 m and 1.5 km at 1,498 m. Both runs restored the plotted course in flight, heard the thirteen transmissions, and met the seven heavy fighters at 14,749 m from the governor’s gallery. Four optional patrols have separate 2.5 km detection zones, four ships each and 1 km reveals. The lift desk and receiving-cut windows share the bodies, moving ore cage and lighting with free flight.
+
+All 651 tests passed on the staged survey. The three views were captured from browser build `f9833b2fc245d1ee`. The earlier public build passed all tests but its quay-window preview exceeded the hosted browser’s 90-second evaluation limit. The still now uses the game’s Skip approach control once docking begins, then waits for the freighter’s actual gangway before taking the picture.
+
+Continue with the governor’s anchored fleet, the triggered reinforcement waves and the two alternate approaches. Check both ports, both sides of the bore and the return to Brass Spire against the original. The [earlier Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47242797802) left Heartwater live. Publish the tested capture fix and verify the new receipt.
+
 ## December 3 · Onda’s departure for Silent Arch
 
 Brass Spire is backed up at `786e6fd`. The [Pages release](https://github.com/infinite8looper/rook-meridian/actions/runs/47242797802) is regenerating its captures. Check its public receipt for `2a04fa7` before the next main push. The previous release matched all 236 public hashes.

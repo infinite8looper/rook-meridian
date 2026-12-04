@@ -27,6 +27,19 @@ const archTalk={
  pass:['Elias Rook','Still carrying that night pass? I saw the corner of it sticking through your pocket.'],
  pocketReply:['Onda','I keep meaning to leave it on the shelf. Then I get out on the apron and wonder how I’m going to get home from work without it.'],
  hole:['Onda','There’s the passage. My first flight is waiting on the far side. Take us through.'],
+ silverArrive:['Onda','Serpent One, give me the count on the other side. I have Rook with me and I have an open channel to the rock.'],
+ silverCount:['Kaoru Imai','Three lights here, Lieutenant. When I left the receiving mast they were still unloading Sumi’s ship. Who would have thought we’d be back on watch together?'],
+ silverBearing:['Onda','Silver Spire is our first stop. I’m sending Rook the position of the ore lift. Two more flights are waiting under it.'],
+ silverLead:['Kaoru Imai','I see your tail lamp, Rook. You pick the way through. The wake off my port side is just Haruto dropping into place.'],
+ silverWires:['Onda','The last survey crew found a naval receiver buried in an old drill casing. Four patrols work these approaches. Keep to the outpost bearing.'],
+ silverQuiet:['Onda','Nothing has followed us through the hole. When we get within range I’ll try the shift desk on the wired set.'],
+ silverDesk:['Onda','Silver Spire, this is Onda calling the lift desk. Is Yae there? I can see the marker on the old loading floor.'],
+ silverStaff:['Yae Morita','I’m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.'],
+ silverRadar:['Yae Morita','I have a private launch warming up at the governor’s berth. His escorts have spread out around the rock. That usually means he’s going somewhere.'],
+ silverDeadline:['Onda','If he boards that launch he takes the Folio with him. His staff will swear he never came here. Send us the bearing while we can still reach him.'],
+ silverChart:['Yae Morita','Sent. You should see the gallery light on your chart now. Tell Aki the old man at the receiving hatch wants his thermos back.'],
+ silverPlan:['Onda','Aki, you used to service the governor’s lift. Where would you take a ship if you had to go in with those guns tracking you?'],
+ silverBore:['Aki Noda','Under the rock. There’s a shaft clear through to the foundations. Take Rook up the middle. We’ll make enough noise outside for two more ships to get past.'],
  flight:['Onda','First flight, slide in below us. The others are already at Silver Spire. Keep the approach clear until we know who’s at their backs.'],
  refuge:['Elias Rook','There are ships coming off the rock. Are they with us?'],
  second:['Onda','All of them. My old relief pilot is leading the second flight. She used to complain that I left crumbs in the seat rails. Give her a little room.'],
@@ -35,6 +48,7 @@ const archTalk={
  missing:['Onda','Silver lead has stopped transmitting. The rest of you, stay with your partners. Aki knows where we’ll look for her.'],
  scheme:['Onda','There’s a service bore through the underside of the retreat. You can fly up the shaft or go outside over the rim. The cruiser covers the upper approach.'],
  screen:['Elias Rook','The contacts ahead aren’t turning for Silver Spire. They’re coming straight at us.'],
+ silverFight:['Onda','Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.'],
  fight:['Onda','Eight naval fighters. Break formation. Get them out here before they can double back on the base.'],
  resume:['Onda','Bring the flight together again. That glow on the horizon is the governor’s roof.'],
  face:['Elias Rook','I see the landing gallery. There’s a field drawn right across the doors.'],
@@ -153,19 +167,19 @@ const archShape={x:1.21,z:.87,leanX:.23,leanZ:-.12};
 function archStonePoint(a,y,r){
  return [archShape.x*r*Math.cos(a)+archShape.leanX*(y+158),y,archShape.z*r*Math.sin(a)+archShape.leanZ*(y+158)];
 }
-const archRefuge=[-8800,650,-9600],archPatrol=[4500,780,4700],archGallery=[26500,1170,20100],archBreakout=[11500,480,17500];
 const archFeeds=[[-235,-95,88],[238,-92,-52],[-178,-98,-160],[166,-94,184]];
 const archFeedNames=['West terrace','East parapet','North garden','South lift'];
 function archPort(){return laneRoutePort("Takase's Arch")}
 function archPortal(){return expeditionPortal('hole',p.system==='Chugoku'?'Tohoku':'Chugoku')}
 function archSector(){
  if(!['Tohoku','Chugoku'].includes(p.system))return;
- const hole=archPortal();if(hole&&!chartedBrassSpire())hole.pos=(p.system==='Chugoku'?[18900,-220,-16700]:[-28500,260,-23800]).slice();
+ const hole=archPortal();if(hole&&!chartedBrassSpire()&&!surveyedSilentArch())hole.pos=(p.system==='Chugoku'?[18900,-220,-16700]:[-28500,260,-23800]).slice();
  if(p.system!=='Tohoku')return;
+ if(surveyedSilentArch())placeSilentArch();
  const port=archPort(),relief=laneRoutePort('Ryuku Base');
- if(relief)relief.pos=archRefuge.slice();
+ if(relief)relief.pos=archSites().refuge.slice();
  if(port){
-  port.pos=archGallery.slice();port.r=46;port.scale=115;port.yaw=port.pitch=port.roll=0;
+  port.pos=archSites().gallery.slice();port.r=46;port.scale=115;port.yaw=port.pitch=port.roll=0;
   const seed=seeded('Cedar Spire escarpment');
   for(let i=0;i<35;i++){
    const angle=i*2.39996,r=i<19?285+85*seed():150+140*seed(),size=13+seed()**2*50;
@@ -198,12 +212,15 @@ function archStart(){
 function buildArchFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,origin=archStart(),center=s.checkpoint||origin;
  if(leg==='archDeparture'||leg==='archAttack'){
-  archActor('onda','Lieutenant Onda',12,s.archDeparture?[-1549,719,726]:V.add(center,[75,25,95]),740,leg==='archAttack'&&p.mission.archCrossingShield!=null?{shield:p.mission.archCrossingShield}:{});
+  archActor('onda','Lieutenant Onda',12,s.archDeparture?[-1549,719,726]:s.silverFlight?[-58729,0,17086]:V.add(center,[75,25,95]),740,leg==='archAttack'&&p.mission.archCrossingShield!=null?{shield:p.mission.archCrossingShield}:{});
  }else archActor('hasumi','Lord Hasumi',12,V.add(center,[-75,40,85]),820);
  if(leg==='archAttack'){
-  archWing('first',3,origin,false);
-  if(!['start','refuge'].includes(phase))archWing('relief',4,archRefuge,false);
-  if(phase==='patrol')archWing('advance',8,archPatrol,true);
+  if(s.silverFlight)buildSilverFlights(s);else archWing('first',3,origin,false);
+  if(!s.silverFlight&&!['start','refuge'].includes(phase))archWing('relief',4,archSites().refuge,false);
+  if(phase==='patrol'){
+   const ambush=s.silverFlight?.ambushAt;
+   archWing('advance',ambush?7:8,ambush||archSites().patrol,true);
+  }
   if(['siege','berth'].includes(phase)){
    const pos=archPort().pos;
    for(let i=0;i<4;i++)archActor('feed'+i,archFeedNames[i]+' shield generator',35,V.add(pos,archFeeds[i]),380,
@@ -216,7 +233,7 @@ function buildArchFlight(){
    }
   }
  }else if(leg==='archEscape'){
-  if(['contact','rescue'].includes(phase))archWing('hunters',8,archBreakout,true);
+  if(['contact','rescue'].includes(phase))archWing('hunters',8,archSites().breakout,true);
   if(['rescue','open'].includes(phase)){archActor('kade','Nami Kade',6,V.add(center,[160,55,-120]),720);archWing('rescue',3,center,false)}
  }else if(leg==='archReturn'){archActor('kade','Nami Kade',6,V.add(origin,[110,60,130]),720);archWing('rescue',3,origin,false)}
  return archObjective();
@@ -224,19 +241,21 @@ function buildArchFlight(){
 function archObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(s.archDeparture)return archDepartureObjective(s);
+ if(s.silverFlight&&phase==='refuge')return laneRoutePort('Ryuku Base');
+ if(s.silverFlight&&phase==='approach')return archPort();
  if(phase==='open')return archPortal();
  if(leg==='archDeparture')return expeditionShip('onda');
  if(leg==='archAttack'){
   if(phase==='start')return expeditionShip('onda');
-  if(phase==='refuge')return expeditionMark('Silver Spire relief flight',V.add(archRefuge,[160,95,250]));
-  if(phase==='approach')return expeditionMark('Outer patrol line',archPatrol);
+  if(phase==='refuge')return expeditionMark('Silver Spire relief flight',V.add(archSites().refuge,[160,95,250]));
+  if(phase==='approach')return expeditionMark('Outer patrol line',archSites().patrol);
   if(phase==='patrol')return archActors('advance')[0]||expeditionShip('onda');
-  if(phase==='ridge')return expeditionMark('Cedar Spire approach',V.add(archGallery,[-900,220,-1040]));
+  if(phase==='ridge')return expeditionMark('Cedar Spire approach',V.add(archSites().gallery,[-900,220,-1040]));
   if(phase==='siege'&&s.boreLeg!=null)return archRouteFix(s.boreLeg);
   if(phase==='siege')return archActors('feed').sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0]||archPort();
   return archPort();
  }
- if(leg==='archEscape')return phase==='start'?expeditionMark('Far side rendezvous',archBreakout):archActors('hunters')[0]||expeditionShip('hasumi');
+ if(leg==='archEscape')return phase==='start'?expeditionMark('Far side rendezvous',archSites().breakout):archActors('hunters')[0]||expeditionShip('hasumi');
  return phase==='start'?expeditionMark('Brass Spire receiving mast',V.add(yardPort().pos,[400,100,-650])):yardPort();
 }
 function archBerth(){
@@ -248,7 +267,7 @@ function archPhase(phase,...calls){
 const boreFixes=[
  ['Lower approach light',[-700,-735,-335]],['Service bore entrance',[0,-685,archBoreZ]],['Upper shaft light',[0,-105,archBoreZ]]
 ];
-function archRouteFix(i){const [name,offset]=boreFixes[i];const fix=expeditionMark(name,V.add(archGallery,offset));fix.archRoute=true;return fix}
+function archRouteFix(i){const [name,offset]=boreFixes[i];const fix=expeditionMark(name,V.add(archSites().gallery,offset));fix.archRoute=true;return fix}
 function steerArchApproach(){
  if(mode!=='flight'||expeditionLeg()!=='archAttack'||expeditionState().phase!=='siege')return;
  const s=expeditionState();if(s.boreLeg==null){s.boreLeg=0;const e=archRouteFix(0);maneuver('goto',e);focusId=objectiveId=e.id}
@@ -263,6 +282,8 @@ function restoreArchRoute(){
 function archOrders(){
  const s=expeditionState(),phase=s.phase;
  if(s.archDeparture)return archDepartureOrders(s);
+ if(s.silverFlight&&s.phase==='refuge')return [s.silverFlight.inside?'Listen to the Silver Spire lift desk.':'Fly to Silver Spire outpost.',(dist(flight.pos,archSites().refuge)/1000).toFixed(1)+' km · ore lift'];
+ if(s.silverFlight&&s.phase==='approach')return ['Fly to the governor’s retreat.',(dist(flight.pos,archSites().gallery)/1000).toFixed(1)+' km · Cedar Spire'];
  const orders={
   archDeparture:{start:'Rendezvous with Onda outside Brass Spire.',open:'Fly to the Silent Arch jump hole with Onda.'},
   archAttack:{start:'Join the Serpent fighters at the hole.',refuge:'Meet the relief flight outside Silver Spire.',approach:'Fly ahead to the outer patrol line.',patrol:'Break the advance patrol.',ridge:'Fly to the governor’s retreat.',siege:'Destroy the four shield feeds protecting the landing gallery.',berth:'Dock with the gallery while the wing covers you.'},
@@ -278,13 +299,20 @@ function archOrders(){
 function updateArchFlight(dt){
  const s=expeditionState();s.age+=dt;speakExpedition();const phase=s.phase,leg=s.leg;
  if(s.archDeparture){updateArchDeparture(s);return}
+ if(s.silverFlight){updateSilverApproach(s,dt);if(['start','refuge'].includes(phase))return}
  const near=(pos,r)=>dist(flight.pos,pos)<r;
  if(leg==='archDeparture'){
   if(phase==='start'){queueExpedition('lift','pass','pocketReply');if(yardNear(expeditionShip('onda'),720))archPhase('open','hole')}
  }else if(leg==='archAttack'){
   if(phase==='start'){queueExpedition('flight');if(s.age>5&&yardNear(expeditionShip('onda'),900))archPhase('refuge')}
-  if(phase==='refuge'&&near(archRefuge,750))archPhase('approach','refuge','second','crumbs','scheme');
-  if(phase==='approach'&&near(archPatrol,790))archPhase('patrol','screen','fight');
+  if(phase==='refuge'&&near(archSites().refuge,750))archPhase('approach','refuge','second','crumbs','scheme');
+  if(phase==='approach'&&(s.silverFlight?near(archSites().gallery,14750):near(archSites().patrol,790))){
+   if(s.silverFlight){
+    const forward=flight.direction[2],lateral=flight.direction[0],angle=75*Math.PI/180;
+    s.silverFlight.ambushAt=V.add(flight.pos,V.mul(V.add(V.mul(forward,Math.cos(angle)),V.mul(lateral,Math.sin(angle))),2500));
+    archPhase('patrol','screen','silverFight');
+   }else archPhase('patrol','screen','fight');
+  }
   if(phase==='patrol'&&!archActors('advance').length)archPhase('ridge','resume');
   if(phase==='ridge'&&yardNear(archObjective(),950))archPhase('siege','face','feeds',...(p.mission.archLost?.includes('relief0')?[]:['flank']));
   if(phase==='siege'){
@@ -293,7 +321,7 @@ function updateArchFlight(dt){
     else{s.boreLeg++;maneuver('goto',archRouteFix(s.boreLeg))}
     selectExpedition();save();
    }
-   const remaining=archActors('feed').length,local=V.sub(flight.pos,archGallery),arc=archDischarge(simTime);
+   const remaining=archActors('feed').length,local=V.sub(flight.pos,archSites().gallery),arc=archDischarge(simTime);
    if(arc&&segmentGap(arc[0],arc[1],flight.pos)<12&&simTime-(s.lastArc??-8)>1.5){s.lastArc=simTime;takeHit(32,'pulse');notify('Service shaft · electrical discharge')}
    if(local[1]<-180&&Math.hypot(local[0],local[2]-95)<80){p.mission.archBore=true;queueExpedition('bore')}
    else if(local[1]>-65&&Math.hypot(local[0],local[2])<450&&!p.mission.archBore)queueExpedition('outside');
@@ -301,7 +329,7 @@ function updateArchFlight(dt){
    if(!remaining){delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
   }
  }else if(leg==='archEscape'){
-  if(phase==='start'){queueExpedition('slipAway');if(near(archBreakout,700))archPhase('contact','chase')}
+  if(phase==='start'){queueExpedition('slipAway');if(near(archSites().breakout,700))archPhase('contact','chase')}
   if(phase==='contact'&&(s.age>19||archActors('hunters').length<=4))archPhase('rescue','kade');
   if(phase==='rescue'&&!archActors('hunters').length)archPhase('open','where','later','road','hosts','ranks');
  }else if(leg==='archReturn'){
@@ -310,11 +338,12 @@ function updateArchFlight(dt){
 }
 function moveArchShip(e,dt){
  const role=e.expeditionRole;
+ const s=expeditionState();if(s.silverFlight&&moveSilverShip(e,s,dt))return true;
  if(e.archFeed!==undefined)return true;
  if(e.archCruiser||e.archGunboat){
   if(e.archGunboat){
    const a=expeditionState().age*.041+(role==='gunboat1'?Math.PI:0);
-   steerPatrol(e,V.add(archGallery,[385*Math.cos(a),85,340*Math.sin(a)]),48,dt);
+   steerPatrol(e,V.add(archSites().gallery,[385*Math.cos(a),85,340*Math.sin(a)]),48,dt);
   }
   const victim=archActors('relief').sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
   updateDefenseBattery(e,!victim||dist(flight.pos,e.pos)<dist(victim.pos,e.pos)?flight:victim,dt);return true;
@@ -326,9 +355,9 @@ function moveArchShip(e,dt){
  followWingSlot(e,dt,offset);return true;
 }
 function archVictim(e){
- const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser);
+ const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser&&(q.silverPatrol==null||silverContactHostile(q)));
  if(!e.expeditionFoe)return hostile.filter(q=>dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
- if(e.archFeed!==undefined||e.archCruiser)return null;
+ if(e.archFeed!==undefined||e.archCruiser||e.silverPatrol!=null&&!silverContactHostile(e))return null;
  const n=e.passSlot||0;if(n%3===0)return null;
  const allies=expeditionShips().filter(q=>!q.expeditionFoe&&dist(q.pos,e.pos)<950);
  return allies.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
@@ -391,7 +420,7 @@ function collideArchRock(port){
 }
 function archDischarge(time){
  const beat=time%5.6;if(beat>1.35)return null;
- const a=Math.floor(time/5.6)*2.39996,offset=[Math.cos(a)*76,0,Math.sin(a)*76],center=V.add(archGallery,[0,-365,archBoreZ]);
+ const a=Math.floor(time/5.6)*2.39996,offset=[Math.cos(a)*76,0,Math.sin(a)*76],center=V.add(archSites().gallery,[0,-365,archBoreZ]);
  return [V.add(center,offset),V.sub(center,offset)];
 }
 function drawArchFortress(port,r,b,t){
@@ -427,7 +456,7 @@ function archCameraActive(){
  return !!(s?.leg==='archAttack'&&s.phase==='siege'&&s.age<8&&!s.manualCamera&&p.system==='Tohoku');
 }
 function archCamera(chase){
- const age=expeditionState().age,eye=V.add(archGallery,[-560+age*11,230,740-age*19]),aim=V.add(archGallery,[65,-135,0]);
+ const age=expeditionState().age,eye=V.add(archSites().gallery,[-560+age*11,230,740-age*19]),aim=V.add(archSites().gallery,[65,-135,0]);
  const mix=smoothStep(clamp(age/1.5,0,1))*smoothStep(clamp((8-age)/1.5,0,1));
  return blendCamera(chase,lookAt(eye,aim,.95),mix);
 }

@@ -443,6 +443,33 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='silverDesk'){
+  p.system='Tohoku';p.port='Ryuku Base';spawnLocal();stationPage('concourse');
+  const enter=ui.querySelector('[data-action="dock:silverWindow-lift"]');if(!enter)throw Error('Missing public lift desk');enter.click();
+  for(let i=0;i<80;i++)updatePortDeparture(.1);
+  if(lastPortTab!=='silverWindow-lift')throw Error('Lift desk did not open');paint=renderSilverWindow;
+ }else if(scene.kind==='silverOutpost'){
+  mission(8,'expedition','archAttack');p.mission.archRevision=2;p.rep={'Blood Dragons':65};p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);
+  spawnLocal();const hole=archPortal();spawnLocal(false,{e:{kind:'hole',portalIndex:hole.portalIndex},previous:'Chugoku',axis:[0,0,1]});enterFlight();
+  const s=expeditionState(),r=s.silverFlight,port=laneRoutePort('Ryuku Base');let set=false,subject=null;
+  for(let i=0;i<6500;i++){
+   updateFlight(.05);
+   if(r.marked&&!set){
+    const goal=scene.shot==='watch'?expeditionMark('Uncharted contact bearing',silverPatrolSites[2]):port;
+    maneuver('goto',goal);set=true;
+   }
+   if(scene.shot==='watch'&&r.patrols[2]?.engaged){
+    const lead=expeditionShip('picket2-0');if(!lead)break;
+    if(getE(flight.auto)!==lead)maneuver('goto',lead);
+    if(dist(lead.pos,flight.pos)<165){subject=lead;break}
+   }
+   if(scene.shot==='lift'&&r.inside&&r.near&&dist(flight.pos,port.pos)<330){subject=port;break}
+  }
+  if(!subject)throw Error('Missed the Silver Spire '+scene.shot+' at '+Math.round(dist(flight.pos,port.pos))+' m on '+s.phase+' after '+r.heard.join(', '));
+  const aim=V.add(subject.pos,[0,-.17*dist(subject.pos,flight.pos),0]);
+  pointShip(V.unit(V.sub(aim,flight.pos)));flight.view='cockpit';focusId=subject.id;showHUD();
+  await new Promise(resolve=>setTimeout(resolve,1500));
+  paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='archPassage'){
   Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',heronSecured:true,yardSlip:'copy',rank:16});
   p.ship=U.ships.findIndex(h=>h.weaponClass===5&&h.mounts>=3);spawnLocal();stationPage('arch');
@@ -453,7 +480,7 @@ async function preparePreview(scene){
    paint=()=>{};
   }else{
    for(const key of archLines('map'))archRoomAction(key==='offer'?'sign':'next');
-   launch();while(mode==='approach')approachFrame(.1);
+   launch();if(mode==='approach')doAction('skipapproach');
    const state=expeditionState(),run=state.archDeparture,hole=archPortal();
    let directed=false;
    for(let i=0;i<4500;i++){
@@ -473,7 +500,8 @@ async function preparePreview(scene){
   const state=expeditionState(),run=state.spireArrival,ship=yardShip('heron'),port=yardPort();
   maneuver('formation',ship);let directed=false,ready=false;
   for(let i=0;i<4300;i++){
-   if(mode==='approach')approachFrame(.1);
+   if(mode==='approach'&&scene.shot==='window')doAction('skipapproach');
+   else if(mode==='approach')approachFrame(.1);
    else if(mode==='station')updatePortDeparture(.1);
    else updateFlight(.05);
    if(scene.shot==='watch'&&radio?.flightOrder==='spireCourse'&&dist(flight.pos,ship.pos)<120){ready=true;break}

@@ -12826,6 +12826,214 @@
     }
   },
   {
+    "key": "Onda\nSerpent One, give me the count on the other side. I have Rook with me and I have an open channel to the rock.",
+    "line": "Serpent One, give me the count on the other side. I have Rook with me and I have an open channel to the rock.",
+    "speaker": "Onda",
+    "text": "Serpent One, give me the count on the other side. I have Rook with me and I have an open channel to the rock.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nThree lights here, Lieutenant. When I left the receiving mast they were still unloading Sumi’s ship. Who would have thought we’d be back on watch together?",
+    "line": "Three lights here, Lieutenant. When I left the receiving mast they were still unloading Sumi’s ship. Who would have thought we’d be back on watch together?",
+    "speaker": "Kaoru Imai",
+    "text": "Three lights here, Lieutenant. When I left the receiving mast they were still unloading Sumi’s ship. Who would have thought we’d be back on watch together?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Onda\nSilver Spire is our first stop. I’m sending Rook the position of the ore lift. Two more flights are waiting under it.",
+    "line": "Silver Spire is our first stop. I’m sending Rook the position of the ore lift. Two more flights are waiting under it.",
+    "speaker": "Onda",
+    "text": "Silver Spire is our first stop. I’m sending Rook the position of the ore lift. Two more flights are waiting under it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Kaoru Imai\nI see your tail lamp, Rook. You pick the way through. The wake off my port side is just Haruto dropping into place.",
+    "line": "I see your tail lamp, Rook. You pick the way through. The wake off my port side is just Haruto dropping into place.",
+    "speaker": "Kaoru Imai",
+    "text": "I see your tail lamp, Rook. You pick the way through. The wake off my port side is just Haruto dropping into place.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 1.02,
+      "id": "Kaoru Imai",
+      "slot": 573034576,
+      "direction": "Woman in her late fifties, low clear register with a slight husk. Measured, matter-of-fact English over the radio. Let the warmth show when she recognizes an old coworker."
+    }
+  },
+  {
+    "key": "Onda\nThe last survey crew found a naval receiver buried in an old drill casing. Four patrols work these approaches. Keep to the outpost bearing.",
+    "line": "The last survey crew found a naval receiver buried in an old drill casing. Four patrols work these approaches. Keep to the outpost bearing.",
+    "speaker": "Onda",
+    "text": "The last survey crew found a naval receiver buried in an old drill casing. Four patrols work these approaches. Keep to the outpost bearing.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nNothing has followed us through the hole. When we get within range I’ll try the shift desk on the wired set.",
+    "line": "Nothing has followed us through the hole. When we get within range I’ll try the shift desk on the wired set.",
+    "speaker": "Onda",
+    "text": "Nothing has followed us through the hole. When we get within range I’ll try the shift desk on the wired set.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nSilver Spire, this is Onda calling the lift desk. Is Yae there? I can see the marker on the old loading floor.",
+    "line": "Silver Spire, this is Onda calling the lift desk. Is Yae there? I can see the marker on the old loading floor.",
+    "speaker": "Onda",
+    "text": "Silver Spire, this is Onda calling the lift desk. Is Yae there? I can see the marker on the old loading floor.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Yae Morita\nI’m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "line": "I’m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "speaker": "Yae Morita",
+    "text": "I’m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Yae Morita",
+      "slot": 1036731113,
+      "direction": "Middle-aged East Asian woman, mid register, round resonant vowels, warm practical English with a faint Japanese accent. An ore lift dispatcher speaking into a long-range set; clear and unhurried, privately worried about friends."
+    }
+  },
+  {
+    "key": "Yae Morita\nI have a private launch warming up at the governor’s berth. His escorts have spread out around the rock. That usually means he’s going somewhere.",
+    "line": "I have a private launch warming up at the governor’s berth. His escorts have spread out around the rock. That usually means he’s going somewhere.",
+    "speaker": "Yae Morita",
+    "text": "I have a private launch warming up at the governor’s berth. His escorts have spread out around the rock. That usually means he’s going somewhere.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Yae Morita",
+      "slot": 1036731113,
+      "direction": "Middle-aged East Asian woman, mid register, round resonant vowels, warm practical English with a faint Japanese accent. An ore lift dispatcher speaking into a long-range set; clear and unhurried, privately worried about friends."
+    }
+  },
+  {
+    "key": "Onda\nIf he boards that launch he takes the Folio with him. His staff will swear he never came here. Send us the bearing while we can still reach him.",
+    "line": "If he boards that launch he takes the Folio with him. His staff will swear he never came here. Send us the bearing while we can still reach him.",
+    "speaker": "Onda",
+    "text": "If he boards that launch he takes the Folio with him. His staff will swear he never came here. Send us the bearing while we can still reach him.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Yae Morita\nSent. You should see the gallery light on your chart now. Tell Aki the old man at the receiving hatch wants his thermos back.",
+    "line": "Sent. You should see the gallery light on your chart now. Tell Aki the old man at the receiving hatch wants his thermos back.",
+    "speaker": "Yae Morita",
+    "text": "Sent. You should see the gallery light on your chart now. Tell Aki the old man at the receiving hatch wants his thermos back.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Yae Morita",
+      "slot": 1036731113,
+      "direction": "Middle-aged East Asian woman, mid register, round resonant vowels, warm practical English with a faint Japanese accent. An ore lift dispatcher speaking into a long-range set; clear and unhurried, privately worried about friends."
+    }
+  },
+  {
+    "key": "Onda\nAki, you used to service the governor’s lift. Where would you take a ship if you had to go in with those guns tracking you?",
+    "line": "Aki, you used to service the governor’s lift. Where would you take a ship if you had to go in with those guns tracking you?",
+    "speaker": "Onda",
+    "text": "Aki, you used to service the governor’s lift. Where would you take a ship if you had to go in with those guns tracking you?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Aki Noda\nUnder the rock. There’s a shaft clear through to the foundations. Take Rook up the middle. We’ll make enough noise outside for two more ships to get past.",
+    "line": "Under the rock. There’s a shaft clear through to the foundations. Take Rook up the middle. We’ll make enough noise outside for two more ships to get past.",
+    "speaker": "Aki Noda",
+    "text": "Under the rock. There’s a shaft clear through to the foundations. Take Rook up the middle. We’ll make enough noise outside for two more ships to get past.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Aki Noda",
+      "slot": 830215231,
+      "direction": "A Japanese woman in her early forties. Dry, slightly raspy mezzo, quick colloquial English and an amused tone with her old crewmates. Direct and composed over a flight radio."
+    }
+  },
+  {
     "key": "Onda\nFirst flight, slide in below us. The others are already at Silver Spire. Keep the approach clear until we know who’s at their backs.",
     "line": "First flight, slide in below us. The others are already at Silver Spire. Keep the approach clear until we know who’s at their backs.",
     "speaker": "Onda",
@@ -12955,6 +13163,22 @@
       "id": "Elias Rook",
       "slot": 0,
       "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nSeven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
+    "line": "Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
+    "speaker": "Onda",
+    "text": "Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
     }
   },
   {

@@ -1,0 +1,185 @@
+'use strict';
+
+const silverPorts=[
+ ['Ryuku Base',-52535,7387,0],["Takase's Arch",-37988,20578,-71,1000],
+ ['hole:Chugoku',-59029,16706,-25],['hole:Hokkaido',-48041,34322,-45,1000]
+];
+const silverSun={pos:[0,0,0],radius:2000,atmosphere:11000,lethalRadius:9000};
+const silverWatchPosts=[[-51772,0,7248],[-53348,0,7069],[-52580,0,8234]];
+const archChart={
+ refuge:[-52535,0,7387],gallery:[-37988,1000,20578],patrol:[-48850,500,10600],breakout:[-42600,500,20300]
+};
+const oldArchChart={
+ refuge:[-8800,650,-9600],gallery:[26500,1170,20100],patrol:[4500,780,4700],breakout:[11500,480,17500]
+};
+function surveyedSilentArch(){return p.system==='Tohoku'&&p.silentArchSurvey&&(!p.mission?.archRevision||p.mission.archRevision>=2)}
+function archSites(){return surveyedSilentArch()?archChart:oldArchChart}
+const silverFields=[
+ {name:'Silver Spire',pos:[-58412,0,9268],axes:[11000,4000,12000],yaw:-20,reach:1300,empty:.30,ore:'Copper'},
+ {name:'Eastern Reach',pos:[-47092,1000,35848],axes:[7000,4000,5000],yaw:-45,reach:1550,empty:.50,ore:'Titanium'}
+].map(f=>({...f,cos:Math.cos(f.yaw*Math.PI/180),sin:Math.sin(f.yaw*Math.PI/180)}));
+const silverOpenings=[
+ {pos:[-59011,0,16769],r:500},{pos:[-48055,1000,34284],r:500},{pos:[-52580,0,7361],r:500}
+];
+const silverCrags=[
+ [-36645,800,11560,640,-70],[-30552,1200,6758,510,-60],[-44163,1000,22818,720,-20],
+ [-33067,500,15756,455,-49],[-39265,1000,15147,380,60],[-40084,1000,25233,360,-20],
+ [-45852,1000,9329,470,0],[-36382,1000,17292,370,-20],[-44401,1000,18303,510,-20]
+];
+function placeSilentArch(){
+ world=world.filter(e=>!['planet','rock','lane'].includes(e.kind)&&!(e.kind==='traffic'&&!e.mission));
+ placeSurveyPorts(silverPorts);
+ Object.assign(laneRoutePort('Ryuku Base'),{silverSpire:true,r:228,scale:1});
+ for(const [i,[x,y,z,r,yaw]] of silverCrags.entries()){
+  add('rock','Cedar shelf fragment '+(i+1),[x,y,z],{anchored:true,archCrag:true,hp:Infinity,model:18+i,scale:r,r:r*1.4,yaw:yaw*Math.PI/180,spin:0,ore:4,good:'Titanium'});
+ }
+ if(!step()?.arch){
+  const port=laneRoutePort('Ryuku Base');
+  for(const [name,offset,model] of [['Copper Ladle',[-240,145,-570],43],['Night Shift Tender',[375,90,790],11]]){
+   const spec=U.ships.find(h=>h.model===model),pos=V.add(port.pos,offset);
+   const npc=add('traffic',name,pos,{silverSupply:true,faction:'Blood Dragons',model,scale:model===43?6:3,r:model===43?24:9,
+    home:pos.slice(),pace:48,personality:'merchant',routeDestination:port.id,routeWait:0,cargo:{'Consumer Goods':4}});
+   if(spec)fitRegionalFighter(npc,spec,1,0);
+  }
+ }
+ for(const [i,pos] of silverWatchPosts.entries()){
+  const key='Silver Spire watch '+(i+1),saved=p.spireBatteries?.[key];if(saved?.down)continue;
+  add('traffic',key,pos.slice(),{spireBattery:key,yardBattery:true,faction:'Blood Dragons',structure:true,model:0,scale:12,r:32,yaw:[-170,0,90][i]*Math.PI/180,maxHealth:520,health:520,shield:110,gunIndex:reliefGunIndex(),...saved});
+  add('rock','Silver Spire gun footing',V.add(pos,[0,-29,0]),{anchored:true,hp:Infinity,model:11+i,r:35,scale:35,yaw:i,spin:0,ore:1,good:'Scrap Metal'});
+ }
+}
+function silverLiftHeight(t){return p.mission?.expeditionState?.silverFlight?.liftHeight??(8+81*Math.sin(t*.037))}
+function visitSilverSpire(port,r,basis,t=worldClock){
+ r.mesh('silver-outcrop',Landmarks.silverOutcrop,port.pos,1,basis,16);
+ r.mesh('silver-lift-works',Landmarks.silverLiftWorks,port.pos,1,basis,17);
+ const height=silverLiftHeight(t);
+ r.mesh('silver-ore-lift',Landmarks.silverLiftCar,mountToWorld([-59,height,20],port.pos,basis,1),1,basis,9);
+}
+const silverCloud={name:'Silver Spire cloud',kind:'nebula',pos:[-58350,0,9214],axes:[13000,6000,14000],r:14000,
+ cos:silverFields[0].cos,sin:silverFields[0].sin,visibility:1200,color:'#00465a',cloudScatter:true,pockets:[]};
+function placeSilentArchCloud(){
+ hazardZones=[{...silverCloud,exclusions:[silverOpenings[2]]},{name:'Silent Arch primary',kind:'stellar atmosphere',pos:silverSun.pos,r:silverSun.atmosphere,star:silverSun},
+  {name:'Cedar shelf discharge',kind:'radiation',pos:[-38282,0,19725],r:700,height:2200,dose:20}];
+}
+function silverViewFog(eye,local){
+ const depth=zoneDepth(silverCloud,eye);if(!depth)return local;
+ // The sensor desk is in a clearing. Looking through its windows still shows the bank beyond the rock.
+ const pocket=silverOpenings[2],offset=V.sub(pocket.pos,eye);
+ return {...local,density:depth*Math.log(20)/(.65*silverCloud.visibility),color:silverCloud.color,cloudScatter:true,
+  voidRadius:pocket.r,voidOffset:offset};
+}
+const silverStones=[[.6,.2,-.2,10],[.2,.8,.3,60],[.4,-.7,-.2,10],[-.3,-.3,.8,30],[-.2,-.1,-.6,90],[-.7,.4,-.4,60]];
+function updateSilverRocks(){
+ const cell=400,grid=flight.pos.map(v=>Math.floor(v/cell)),key=grid.join(',');
+ if(flight.silverCell===key)return;flight.silverCell=key;
+ const active=new Set(),known=flight.silverCells||new Set();
+ for(const field of silverFields){
+  if(dist(flight.pos,field.pos)>Math.max(...field.axes)+field.reach+cell)continue;
+  for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)for(let z=-4;z<=4;z++){
+   const index=[grid[0]+x,grid[1]+y,grid[2]+z],center=index.map(n=>(n+.5)*cell);
+   if(dist(flight.pos,center)>field.reach+cell/2||!zoneDepth(field,center))continue;
+   const id=field.name+'/'+index.join(',');active.add(id);if(known.has(id))continue;
+   const random=seeded('Silent Arch/'+id);if(random()<field.empty)continue;
+   for(const [i,[dx,dy,dz,size]] of silverStones.entries()){
+    const pos=V.add(center,[dx*200,dy*200,dz*200]),r=size*.5,stone=id+'/'+i,model=Math.floor(random()*24),yaw=random()*2*Math.PI;
+    if(p.spireMined?.[stone]||silverOpenings.some(q=>dist(q.pos,pos)<q.r+r*1.6)||silverWatchPosts.some(q=>dist(q,pos)<r*1.6+80))continue;
+    add('rock',field.name+' planetary fragment',pos,{silverCell:id,spireStone:stone,r,scale:r,model,yaw,spin:0,ore:2,good:field.ore,fieldRock:true});
+   }
+  }
+ }
+ world=world.filter(e=>!e.silverCell||active.has(e.silverCell));flight.silverCells=active;
+}
+
+const silverPatrolSites=[[-48530,1000,16815],[-51574,1000,20480],[-56217,1000,21996],[-61195,1000,21808]];
+const spireFlightCalls=['silverArrive','silverCount','silverBearing','silverLead','silverWires','silverQuiet','silverDesk','silverStaff','silverRadar','silverDeadline','silverChart','silverPlan','silverBore'];
+function buildSilverPatrol(s,i){
+ const patrol=s.silverFlight.patrols[i];
+ if(!patrol||patrol.gone)return;
+ for(let slot=0;slot<4;slot++){
+  const pos=V.add(silverPatrolSites[i],[[0,0,0],[-82,35,-90],[82,35,-90],[0,-42,-155]][slot]);
+  archActor('picket'+i+'-'+slot,'Governor’s patrol '+(i+1)+' · '+(slot?'escort '+slot:'lead'),slot?11:12,pos,slot?190:315,
+   {foe:true,silverPatrol:i,passSlot:slot,cloak:patrol.engaged?0:1,gunIndex:slot?6:8});
+ }
+}
+function buildSilverFlights(s){
+ const run=s.silverFlight;
+ const names=['Kaoru Imai · first flight','Serpent wing Two','Serpent wing Three'];
+ for(let i=0;i<3;i++)archActor('first'+i,names[i],11,V.add([-58829,0,17086],[(i-1)*85,i*30,-i*110]),345,{passSlot:i});
+ for(let i=0;i<7;i++){
+  const group=i<3?0:1,slot=i<3?i:i-3,role=(group?'lift':'relief')+slot;
+  const anchor=[-52440,group?-100:-300,7378],pos=V.add(anchor,[slot%2?75:-75,slot*20+8,-slot*87]);
+  const title=i===0?'Aki Noda · ore lift lead':(group?'Third':'Second')+' flight '+(slot+1);
+  archActor(role,title,i===0?44:11,pos,310,{silverWing:i,passSlot:i,gunIndex:6,...(i===0?{hullIndex:U.ships.findIndex(h=>h.model===44)}:{})});
+ }
+ for(let i=0;i<silverPatrolSites.length;i++)buildSilverPatrol(s,i);
+}
+function silverContactHostile(e){
+ const patrol=p.mission?.expeditionState?.silverFlight?.patrols[e.silverPatrol];
+ return !!patrol?.engaged&&!patrol.leaving&&!patrol.gone&&!e.dead;
+}
+function moveSilverShip(e,s,dt){
+ const run=s.silverFlight;
+ if(e.silverWing!=null&&!run.joined){e.vel=[0,0,0];return true}
+ if(e.silverPatrol==null)return false;
+ const patrol=run.patrols[e.silverPatrol];
+ if(patrol.leaving!=null){steerPatrol(e,V.add(e.pos,[500,70,500]),245,dt);return true}
+ if(patrol.engaged)return false;
+ const lead=expeditionShip('picket'+e.silverPatrol+'-0');
+ const aim=!e.passSlot||!lead?flight.pos:V.add(lead.pos,[(e.passSlot%2?1:-1)*80,35,-90*e.passSlot]);
+ steerPatrol(e,aim,195,dt);return true;
+}
+function updateSilverPatrols(s,dt){
+ const run=s.silverFlight;
+ for(const [i,site] of silverPatrolSites.entries()){
+  let patrol=run.patrols[i];
+  if(!patrol&&!run.inside&&dist(flight.pos,site)<2500){patrol=run.patrols[i]={};buildSilverPatrol(s,i);save()}
+  if(!patrol||patrol.gone)continue;
+  if(run.inside){
+   if(patrol.leaving==null){patrol.leaving=5;save()}
+   patrol.leaving-=dt;
+   if(patrol.leaving<=0){
+    patrol.gone=true;world=world.filter(e=>e.silverPatrol!==i);save();
+   }
+  }else if(!patrol.engaged){
+   const lead=expeditionShip('picket'+i+'-0');
+   if(lead&&dist(flight.pos,lead.pos)<1000){
+    patrol.engaged=true;for(const escort of archActors('picket'+i+'-'))escort.cloak=0;save();
+   }
+  }
+ }
+}
+function updateSilverApproach(s,dt){
+ const r=s.silverFlight,port=laneRoutePort('Ryuku Base'),range=dist(flight.pos,port.pos);
+ queueFlightOrders(r,...spireFlightCalls.slice(0,3));
+ playFlightOrders(r,archTalk,silverClipSeconds);
+ if(!r.marked&&r.heard.includes('silverBearing')){
+  r.marked=true;queueFlightOrders(r,'silverLead');archPhase('refuge');
+ }
+ if(r.marked&&!r.half&&range<9000){r.half=true;queueFlightOrders(r,'silverWires','silverQuiet');save()}
+ if(r.half&&!r.near&&range<5000){r.near=true;r.liftHeight=8+81*Math.sin(worldClock*.037);queueFlightOrders(r,...spireFlightCalls.slice(6,11));save()}
+ if(r.half&&!r.inside&&range<1500){r.inside=true;selectExpedition();save()}
+ if(r.liftHeight!=null)r.liftHeight=Math.min(89,r.liftHeight+dt*7);
+ updateSilverPatrols(s,dt);
+ if(!r.joined&&r.heard.includes('silverChart')){
+  r.joined=true;queueFlightOrders(r,'silverPlan','silverBore');archPhase('approach');save();
+ }
+}
+const silverClipSeconds={
+ silverArrive:7.04,silverCount:9.2,silverBearing:8.0,silverLead:8.0,
+ silverWires:9.44,silverQuiet:6.88,silverDesk:8.72,silverStaff:7.92,
+ silverRadar:8.56,silverDeadline:8.08,silverChart:7.76,silverPlan:7.04,
+ silverBore:9.04
+};
+
+const silverWindows={lift:'Ore lift',cut:'Receiving cut'};
+function showSilverWindow(view){
+ if(!surveyedSilentArch()||p.port!=='Ryuku Base'||!Object.hasOwn(silverWindows,view))return;
+ showPortWindow('silverWindow-',view,silverWindows,'Silver Spire','Lift desk','Landing deck','concourse');renderSilverWindow();
+}
+function renderSilverWindow(){
+ const port=laneRoutePort('Ryuku Base'),basis=V.basis(port.yaw,port.pitch,port.roll),at=v=>mountToWorld(v,port.pos,basis,1);
+ const lift=lastPortTab==='silverWindow-lift',eye=at(lift?[-116,54,45]:[-43,9,-61]);
+ const height=silverLiftHeight(worldClock);
+ const aim=at(lift?[-59,20+height*.62,20]:[8,1,-112]);
+ renderWorld(lookAt(eye,aim,1.17,basis[1]),true);
+}

@@ -41,7 +41,14 @@ class SpaceRenderer{
   // Use the regional sky's painted dust as the local cloud field. Both
   // surfaces and empty space converge to the same color along a sightline.
   const cloudLight=`
-  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter;
+  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter;uniform vec4 clearPocket;
+  float cloudPath(vec3 ray,float distanceToHull){
+    if(clearPocket.w<=0.)return distanceToHull;
+    float along=dot(clearPocket.xyz,ray),disc=along*along+clearPocket.w*clearPocket.w-dot(clearPocket.xyz,clearPocket.xyz);
+    if(disc<=0.)return distanceToHull;
+    float halfChord=sqrt(disc),entry=max(0.,along-halfChord),exitAt=min(distanceToHull,along+halfChord);
+    return distanceToHull-max(0.,exitAt-entry);
+  }
   vec3 nebulaLight(vec3 color,vec3 dir){
     if(interstellarMix<=0.)return color;
     vec3 weights=pow(abs(dir),vec3(6.));weights/=max(.001,weights.x+weights.y+weights.z);
@@ -243,7 +250,7 @@ class SpaceRenderer{
    }
    if(loc.z<revealZ)discard;
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,loc.z-revealZ));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*length(fromEye)));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
+   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));gl_FragColor=vec4(result,mode==15?.12+.42*col.r:1.);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform float skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius;uniform vec3 stellarAxis,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   ${cloudLight}
@@ -352,7 +359,7 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
  loc(p,name,attr=false){const key=(p===this.tunnel?'t':p===this.portal?'p':p===this.geo?'g':p===this.sky?'s':p===this.bill?'b':p===this.ray?'r':'f')+name;if(!this.locations.has(key))this.locations.set(key,attr?this.gl.getAttribLocation(p,name):this.gl.getUniformLocation(p,name));return this.locations.get(key)}
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<4;i++)gl.disableVertexAttribArray(i);gl.useProgram(p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){const c=this.canvas,w=Math.max(1,Math.round(c.clientWidth*Math.min(devicePixelRatio||1,1.8)*q)),h=Math.max(1,Math.round(c.clientHeight*Math.min(devicePixelRatio||1,1.8)*q));if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)]}
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1){this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.rays=[];this.ringMeshes=[];let gl=this.gl,tex=this.tex(sky);
   const clearPlate=this.showroom&&sky===null;
@@ -557,7 +564,13 @@ class SpaceRenderer{
   const lamp=o.mode===13?(o.color==='#ffffff'?[.1,.83,.54]:[-.90,.05,.44]):this.stellar?V.unit(V.sub(this.stellar.pos,pos)):[-.52,.69,-.49];
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
   const fog=this.fog?.density?rgb(this.fog.color):null;
-  const visibility=fog?Math.exp(-this.fog.density*.65*V.len(relative)):1;
+  let fogDistance=V.len(relative);
+  if(fog&&this.fog.voidRadius&&fogDistance>0){
+   const center=this.fog.voidOffset,along=V.dot(center,relative)/fogDistance;
+   const disc=along*along+this.fog.voidRadius**2-V.dot(center,center);
+   if(disc>0){const half=Math.sqrt(disc);fogDistance-=Math.max(0,Math.min(fogDistance,along+half)-Math.max(0,along-half))}
+  }
+  const visibility=fog?Math.exp(-this.fog.density*.65*fogDistance):1;
   const tint=o.mode===2?rgb(o.color):null,p=m.p,n=m.n,c=m.c;
   for(let i=0;i<p.length;i+=9){
    const nx=n[i],ny=n[i+1],nz=n[i+2];

@@ -1,0 +1,21 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2028299230,
+  "record": {
+    "key": "Yae Morita\nI\u2019m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "line": "I\u2019m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "speaker": "Yae Morita",
+    "text": "I\u2019m here. We closed the ore lift ten minutes ago. Seven pilots signed out their sets and the tea they left is going cold beside me.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.045,
+      "pitch": 1.0999999999999999,
+      "id": "Yae Morita",
+      "slot": 1036731113,
+      "direction": "Middle-aged East Asian woman, mid register, round resonant vowels, warm practical English with a faint Japanese accent. An ore lift dispatcher speaking into a long-range set; clear and unhurried, privately worried about friends."
+    },
+    "audition_seed": 2028299230
+  }
+}

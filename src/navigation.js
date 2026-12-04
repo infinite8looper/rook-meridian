@@ -5,7 +5,7 @@ function systemRadio(role,event){let faction=role==='hostile'?localProfile.rival
  return Voices.line(sys(),faction,event,standing(faction),Math.floor(simTime*.2)+p.visited.length)}
 function resetRegion(){localProfile=Regions.profile(sys());AudioDeck.setSystem(p.system,sys().house,localProfile);radioTimer=12+hash(p.system)%11;customsTimer=39}
 function regionalTraffic(){const l=localProfile,random=seeded(p.system+' traffic'),faction=l.faction||sys().house;let turns=0;
- for(let e of world.filter(c=>c.kind==='traffic'&&!c.gateWatch&&!c.structure&&!c.spireFreighter)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
+ for(let e of world.filter(c=>c.kind==='traffic'&&!c.gateWatch&&!c.structure&&!c.silverSupply&&!c.spireFreighter)){const patrol=turns%3===0,ids=patrol?l.policeModels:l.civilianModels,mi=ids?.length?ids[turns%ids.length]:e.model;
  e.patrol=patrol;e.faction=patrol?faction:sys().ports?.[turns%sys().ports.length]?.owner||'Independent traders';e.model=mi;e.name=(patrol?faction:(U.ships[mi]?.role==='Freighter'?'Freight convoy':'Civilian flight'))+' '+(['One','Three','Six','Eight','Nine'][turns%5]);
  if(!e.mission&&U.ships[mi]){
   const tier=regionalCombatProfile().tier;
@@ -133,6 +133,7 @@ function updateTransit(dt){const t=transit;if(!t)return false;if(t.formation)ret
   }
   if(t.e.destination==='Tau-31')p.cedarSurvey=1;
   if(t.e.destination==='New Tokyo')p.hoshinSurvey=1;
+  if(t.e.destination==='Tohoku')p.silentArchSurvey=1;
   if(t.e.destination==='Chugoku')p.brassSpireSurvey=1;
   if(t.e.destination==='Honshu')p.heartwaterSurvey=1;
   if(t.e.destination==='Kyushu')p.azureSurvey=1;
@@ -489,7 +490,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
    const gantry={...e,pos:works,shipyardHub:false};
    skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
-  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.brassSpire){
+  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));
