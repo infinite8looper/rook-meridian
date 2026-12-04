@@ -387,7 +387,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Enforce rank and neutral employer standing on job acceptance.
 - [x] Preserve refitting rights for already-owned equipment.
 - [x] Ensure a rank-one job appears on every refreshed board.
-- [ ] Audit post-campaign wealth ranks, late-campaign border permits and per-market requirements against the original data.
+- [x] Restore the original 38 net-worth ranks, retain earned promotions after losses, and carry rank 17 through the last four assignments until the homecoming.
+- [x] Restore all original ship dealer rank requirements and verify all 80 distinct hull-and-yard offers, including the moving Order carrier.
+- [ ] Audit late-campaign border permits, asset valuation, equipment dealers and commodity market requirements against the original data.
 - [ ] Visually verify requirements in the dealer, hardware and dispatch screens.
 
 ## Campaign progression audit
