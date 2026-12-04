@@ -152,18 +152,21 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
   delete bank.triggerUntil;e.fire=pause();return;
  }
  const starting=bank?.triggerUntil===undefined;
- const disrupt=starting&&!victim&&!e.structure&&!e.capital&&range<=1200&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
+ const fittedDisruptor=U.secondaries[e.disruptorIndex];
+ const disrupt=starting&&!victim&&!e.structure&&!e.capital&&range<=(fittedDisruptor?secondaryLockRange(fittedDisruptor):1200)&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
  const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
-  if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
-  const launcher=!disrupt&&U.secondaries[e.launcherIndex],speed=disrupt?700:190,damage=disrupt?2:launcher?.damage??12+tier*1.8;
+  const index=disrupt?e.disruptorIndex:e.launcherIndex,launcher=U.secondaries[index];
+  const fitted=launcher&&e.siltRole,speed=fitted?secondarySpeed(launcher):disrupt?700:190;
+  const damage=fitted?launcher.damage:disrupt?2:launcher?.damage??12+tier*1.8;
   let origin=e.pos,heading=axis;
   if(launcher){
    const rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
    if(V.dot(rack.basis[2],axis)<.65)return;
-   origin=rack.pos;heading=rack.basis[2];e.missileStock--;e.rackFeed=1.4;
+   origin=rack.pos;heading=rack.basis[2];if(!disrupt)e.missileStock--;e.rackFeed=1.4;
   }
-  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
+  if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
+  launchBolt(origin,V.mul(heading,speed),{who:'enemy',...(fitted?{missileModel:true,missileIndex:index}:{}),ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4,radius:3,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';

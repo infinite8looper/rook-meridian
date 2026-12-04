@@ -222,7 +222,7 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
+function asteroidTemplate(e){if(e.siltStone)return Landmarks.siltShale(e.model);if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
 function asteroidVariant(e){
  if(e.geologySeed==null||e.colonyPlate)return null;
  let variant=asteroidVariants.get(e);

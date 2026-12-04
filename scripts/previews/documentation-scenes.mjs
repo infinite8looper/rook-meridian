@@ -14,6 +14,7 @@ export const documentationScenes={
  'mauve-loom-orbit':flight({system:'Omicron Alpha',dawnGlobe:'Mauve Loom',outerLimb:true}),
  'dawn-cloud-belts':flight({system:'Omicron Alpha',dawnGlobe:'Mauve Loom'}),
  'alborada-drive-bell':flight({system:'Omicron Alpha',alborada:'exterior'}),
+ 'silt-sound-crossing':flight({system:'Omicron Alpha',silt:'crossing'}), 'silt-sound-patrol':flight({system:'Omicron Alpha',silt:'scout'}),
  'alborada-berth-deck':flight({system:'Omicron Alpha',alborada:'berths'}),
  'gannet-survey-hold':flight({system:'Omicron Theta',burial:1,openCradle:true,slot:2}),
  'pearl-diver-ice':flight({system:'Tau-37',burial:1}),

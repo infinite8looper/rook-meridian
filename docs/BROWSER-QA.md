@@ -237,3 +237,10 @@ In separate Chrome WebGL and Canvas flights, a pilot accepted Emil Vergas’s wa
 Actual Chrome WebGL and Canvas pilots scanned the Choir contact notebooks aboard the carrier, forced its surrender, and tractored the case with all twenty commercial units occupied. The cargo page showed the bonded locker after reload. The notebook displayed the case and the linguist’s account, and the desk paid 2,750 credits. A second pilot traced the Stolen transplant chests, scanned both the carrier and its loose case, and left the case at 150 of 250 hit points. Its seal and damage survived a reload. Destroying it paid 5,600 credits. Each transit case has 800 triangles with serial marks, latches, raised handles and distinct paint wear.
 
 The two README illustrations come from the browser’s own board, carrier surrender, tractor and notebook. Local capture build `6f0a0ee41d0501bc` produced both.
+
+
+## Silt Sound crossing
+
+Chrome WebGL and Canvas pilots entered Hollow Dawn through the Tau fold, 4,941 m from the dust field’s centre. Go To reached within 177 m of a chart waypoint in 19.8 simulated seconds. The sample contained 761 distant silhouettes inside the clipped shell and ten nearby moving rocks. Both pilots scanned a Backsword, restored its six identified gun mounts from the save, and navigated above the top of the field.
+
+Layer-by-layer browser inspection showed that haze could replace most of a distant planet with the sky texture. Planet weather also occupied the GPU sampler used for interstellar filaments. The field now measures the dust column along each sightline. Through the centre the column is 1 km upward and 8 km along the major axis. The field pictures verify independent shader samplers on every capture. The sampled CPU submission time for a turning camera in WebGL was 2.1 ms median. In a dedicated software-rendering run the median frame took 17.5 ms and the 90th percentile 34.1 ms. These are local Chrome measurements. The README pictures came from the running game at build `55aaa127db4a1ad0`.

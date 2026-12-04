@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Silt Sound
+
+Checkpoint `92b84dc` passed all 765 tests in a separate checkout. Main is on Alborada release `8970f2d`; its public verification is running in `/private/tmp/rook-alborada-public.log`. The previous release passed all 323 public file checks.
+
+Silt Sound restores Mahon’s field proportions, barren shale, dust, local quartet, D18 scout and assault formations, finite magazines, scanner, aft mines and saved attrition. Two actual Chrome pilots entered through the Tau fold, reached a chart pin, scanned a scout, reloaded and climbed clear. Planetary dust used to extend all the way to distant globes. The renderer now stops at the local field boundary on each ray and assigns the planet weather map its own texture unit. Two actual gameplay captures are stamped from `55aaa127db4a1ad0`. Final suite output is in `/private/tmp/rook-silt-release-full-suite.log`.
+
+Next survey the four retail EW02 / Omicron Beta hulks. The Hosho Maru and two escorts are within 200 metres of one another. One escort is empty in the source. The separate Pathfinder hunter lies roughly 11.5 km from the freighter. Preserve native angles, per-hull freight, open or expended sites, and collision clearances. Then continue the other native wreck and mining tables.
+
 ## December 4 · The sixty-one blue transit cases
 
 Development checkpoint `a9fb1b6` preserves full-hold live rescue. Its full run exposed two old Ashby cinematic tests that still expected the prisoner to consume a freight slot. Both now carry a full load through the actual handoff and check that the receipt moves Ashby while leaving the water aboard.

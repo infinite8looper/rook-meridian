@@ -50,6 +50,24 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.silt){
+  p.port=null;spawnLocal();enterFlight();flight.view='cockpit';flight.throttle=0;
+  flight.pos=siltFix(0,560,-980);updateEnvironment(0);
+  if(scene.silt==='scout'){
+   for(let i=0;i<12&&!world.some(e=>e.siltRole==='scout');i++)updateSiltPatrol(35);
+   const scout=world.find(e=>e.siltRole==='scout');if(!scout)throw Error('No Castaway patrol in Silt Sound');
+   look(scout,[29,16,-55],[0,-2,0]);scanTarget();
+  }else{
+   const rock=world.filter(e=>e.siltStone&&!e.dead).sort((a,b)=>b.scale-a.scale)[0];
+   if(!rock)throw Error('Silt Sound lacks foreground shale');
+   look(rock,[7,4,-23],[0,-2.5,0]);scanTarget();
+  }
+  updateEnvironment(0);
+  return ()=>{
+   frame();const gl=renderer.gl;
+   if(gl&&gl.getUniform(renderer.geo,gl.getUniformLocation(renderer.geo,'cloudShell'))===gl.getUniform(renderer.geo,gl.getUniformLocation(renderer.geo,'interstellarMap')))throw Error('Planet weather and interstellar dust share a texture unit');
+  };
+ }
  if(scene.dawnGlobe){
   p.port=null;spawnLocal();enterFlight();
   const body=world.find(e=>e.name===scene.dawnGlobe),towardSun=V.unit(V.sub(dawnSun.pos,body.pos));

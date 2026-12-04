@@ -1045,6 +1045,16 @@ At the equipment dealer, open **Ammunition** and choose a cartridge. Use the qua
 | --- | --- |
 | ![A Trailmark missile on the dealer turntable beside the quantity slider](https://infinite8looper.github.io/rook-meridian/previews/hearth-missile-counter.webp?capture=4c8ca48ecec80c9d) | ![The Heelhook mine with its outer shoes and sensor glass in the notebook](https://infinite8looper.github.io/rook-meridian/previews/hearth-mine-ledger.webp?capture=77a28501782d05b3) |
 
+### Silt Sound
+
+The Tau fold opens inside a shallow sheet of shale in Hollow Dawn. From its middle, a climb of one kilometre clears the dust. Staying in the traffic plane keeps the ship among distant dark shapes and small tumbling stones. Scanning a nearby piece identifies barren shale. The bass, mallets and clarinet give way to the combat score when the shooting starts.
+
+Castaway sounders fly alone or in pairs. A Guild hunting flight brings two or three ships. The two groups are rivals. Your standing with each determines whether its pilots also come after you. Scan a hull and open Target status to see its guns, turret and remaining magazines. Both sides carry cruise disruptors and can drop a mine in front of a pilot chasing their tail.
+
+| Layered shale in the dust sheet | Scanning a Castaway sounder |
+| --- | --- |
+| ![A tumbling shale fragment ahead of Rook in Silt Sound](https://infinite8looper.github.io/rook-meridian/previews/silt-sound-crossing.webp?capture=9793e339f821a88d) | ![A Castaway sounder under scan beyond the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/silt-sound-patrol.webp?capture=b19b8a1bcdb3d86c) |
+
 ### The burial flights of Hollow Dawn
 
 In free flight or after the campaign, ask at a Hollow Dawn bar about the Castaway burial flights. Twenty-three cold fighters lie near the passage to Uncharted Dawn. Approach slowly in the Wake Cloud. Radiation damages the ship and reduces the time you can spend inspecting each hull. Nineteen have already been stripped. On a fighter with a sealed cradle, fire into the hull and watch for loose stores. Select one and press **Shift+B**, or use **B** to tractor everything in range. The flight recorder remembers what you left behind. A recovered Serration takes its own mines and fits at an equipment counter.

@@ -169,7 +169,7 @@ function drawContact(e,r,camera,t){
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
   if(e.fieldRock&&range>(fallback?2800:8500))break;
   if((e.prisonIceCell||e.mantleCell||e.outerRockCell)&&fallback&&drawPrisonIceCard(e,r,range))break;
-  const key=(e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
+  const key=(e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
   const gpu=!!r.gl,variant=asteroidVariant(e);
   r.mesh(gpu||!variant?key:e,gpu?()=>asteroidTemplate(e):()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),
    e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
@@ -248,7 +248,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison())drawPrisonDrift(r);if(innerSphereActive())drawInnerDrift(r);
- drawAlboradaDrift(r);drawPassageIce(r,camera,t);
+ drawAlboradaDrift(r);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
  renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){

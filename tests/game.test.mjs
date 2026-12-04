@@ -9261,3 +9261,51 @@ test('the disposal carrier and its ejected blue case retain the same physical se
  assert.equal(run('scanned'),1);assert.equal(run('left'),150);
  for(const check of ['restored','blocked','!!entry','entry.name===name','!p.mission','p.credits===funds+offer.reward','p.contracts===contracts+1'])assert.ok(run(check),check);
 });
+
+test('Silt Sound is a thin navigable dust sheet with stable distant shapes and ten barren moving contacts',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=siltSound.pos.slice();
+ const zone=hazardZones.find(z=>z.silt),clearance=Math.min(...world.filter(e=>e.kind==='planet').map(e=>dist(e.pos,flight.pos)-e.r));
+ updateEnvironment(.1);const first=flight.siltSilhouettes,rocks=world.filter(e=>e.siltStone&&!e.dead),rock=rocks[0],before=rock.pos.slice();
+ const near=environmentAt(flight.pos),outside=environmentAt(siltFix(0,1050,0)),vertical=dustColumn(near,[0,1,0]),
+ across=dustColumn(near,V.unit(V.sub(siltFix(8000,0,0),siltSound.pos))),reach=Math.max(...rocks.map(e=>dist(e.pos,flight.pos)));
+ const surfaces=new Set(rocks.map(e=>e.geologySeed));updateEnvironment(1);
+ const moved=dist(before,rock.pos),same=first===flight.siltSilhouettes;
+ const pilot=flight.pos.slice(),axis=[0,0,1],start=V.sub(rock.pos,[0,0,12]);
+ const crates=world.filter(e=>e.kind==='salvage').length;
+ fireBeam(start,axis,{range:24,damage:100,beamLife:.2,beamWidth:.2,color:'#fff'},0);
+ const broken=rock.dead&&world.filter(e=>e.kind==='salvage').length===crates;
+ flight.pos=V.add(pilot,[401,0,0]);updateEnvironment(.1);const overlap=first.some(e=>flight.siltSilhouettes.includes(e));
+ flight.pos=siltFix(0,3700,0);updateEnvironment(.1);`);
+ assert.ok(run('zone&&clearance>5500&&near.labels.includes("Silt Sound · dust field")&&!outside.labels.includes("Silt Sound · dust field")'));
+ assert.ok(run('Math.abs(vertical-1000)<1e-6&&Math.abs(across-8000)<1e-6'));
+ assert.ok(run('reach<=500&&rocks.length===10&&surfaces.size===10&&moved>0&&moved<=15&&same&&overlap&&broken'));
+ assert.ok(run('!flight.siltDrift&&!world.some(e=>e.siltStone)&&zoneDepth(zone,siltFix(0,0,6001))===0&&zoneDepth(zone,siltFix(7990,0,0))>0'));
+});
+
+test('Castaway scouts and Guild hunters meet in Silt Sound with their own fittings and saved ammunition',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=siltSound.pos.slice();
+ p.rep={'Outcasts':12,'Bounty Hunters Guild':5};Math.random=()=>.21;
+ updateSiltPatrol(19);const quiet=!world.some(e=>e.siltRole);updateSiltPatrol(1);
+ const scout=world.find(e=>e.siltRole==='scout');const hunterRoll=[.59,.38,.21];
+ Math.random=()=>hunterRoll.shift()??.21;updateSiltPatrol(20);
+ const hunters=world.filter(e=>e.siltRole==='hunter'),hunter=hunters[0],scoutMounts=npcWeaponMounts(scout),hunterMounts=npcWeaponMounts(hunter);
+ if(hunters.length!==2||scoutMounts.some(m=>!U.guns[m.index])||hunterMounts.some(m=>!U.guns[m.index]))throw Error('Missing retail fittings');
+ const friendly=!isHostile(scout)&&!isHostile(hunter),opposed=npcOpponent(scout)?.siltRole==='hunter';
+ scout.pos=V.add(flight.pos,[100,0,0]);scout.yaw=0;scout.pitch=0;scout.roll=0;
+ hunter.pos=V.add(scout.pos,[0,0,-95]);hunters[1].pos=V.add(scout.pos,[0,0,900]);scout.mineDelay=0;
+ laySiltMine(scout,1);const mine=world.find(e=>e.siltMine),deployed=mine?.siltMine==='gavel'&&mine.ownerId===scout.id;
+ scout.health-=37;scout.shield=58;hunter.dead=true;scout.missileStock=14;scout.cmStock=6;
+ saveSiltPatrol();p=Registry.pilot(JSON.parse(JSON.stringify(p)));spawnLocal(true);
+ const restored=world.find(e=>e.siltRole==='scout'),remaining=world.filter(e=>e.siltRole==='hunter');
+ const savedMine=world.find(e=>e.siltMine);flight.pos=V.add(restored.pos,[0,0,-75]);scanShip(restored);const bins=restored.scanReport.magazines;
+ flight.cruise=true;restored.fire=0;restored.yaw=0;restored.pitch=0;restored.roll=0;
+ flight.pos=V.add(restored.pos,[0,0,-2400]);fireCombatSalvo(restored,flight.pos,null,.016);
+ const afterAft=restored.disruptorStock;flight.pos=V.add(restored.pos,[0,0,2400]);fireCombatSalvo(restored,flight.pos,null,.016);
+ const shot=bolts.find(b=>b.source===restored.id&&b.disrupt);`);
+ assert.ok(run('quiet&&friendly&&opposed&&deployed'));
+ assert.ok(run('U.ships[scout.hullIndex].registry==="Sabre"&&U.ships[hunter.hullIndex].registry==="Hammerhead"&&U.secondaries[scout.launcherIndex].registry==="Catapult"'));
+ assert.ok(run('scoutMounts.length===6&&hunterMounts.length===7&&U.guns[scoutMounts[0].index].registry==="Wyrm Type 2"&&U.guns[hunterMounts[0].index].registry==="Reaver Mk II"'));
+ assert.ok(run('remaining.length===1&&restored.mineStock===19&&restored.missileStock===14&&restored.cmStock===6&&restored.shield===58&&restored.health===scout.health&&savedMine.ownerId===restored.id'));
+ assert.ok(run('afterAft===5&&restored.disruptorStock===4&&shot.missileModel&&shot.missileIndex===restored.disruptorIndex&&shot.speed===secondarySpeed(U.secondaries[restored.disruptorIndex])'));
+ assert.ok(run('bins.includes("6 × Spangle")&&bins.includes("14 ×")&&bins.includes("19 × Gavel")&&bins.includes("5 × Red Needle")'));
+});
