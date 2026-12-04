@@ -498,6 +498,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   if(e.arrayInstallation){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
+  }else if(e.burialSerial&&e.kind==='wreck'){
+   skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
+    sweep=>sweep.mesh(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale));
   }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
@@ -543,8 +546,8 @@ const wreckRegistry={
  'Tau-37':[['Abandoned fighter','DARK BLOSSOM',1]],'Omicron Alpha':[['Outcast wreck','CERBERUS',1]],
  'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
 };
-function spawnWrecks(){const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');p.discovered=p.discovered||{};for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
-function searchWreck(e){if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.veilFighter&&!e.loot){notify('Empty airframe · the racks were stripped before the fleet was lost.');return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+function spawnWrecks(){p.discovered??={};if(p.system==='Omicron Alpha'&&p.dawnBurialChart||p.system==='Omicron Gamma'&&p.crownBurialChart)return;const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
+function searchWreck(e){if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter&&!e.loot){notify('Empty airframe · the racks were stripped before the fleet was lost.');return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){if(e.veilFighter){p.missiles+=5;p.mines+=20;p.cm+=20;log('Recovered ordnance · 5 missiles, 20 mines and 20 countermeasures')}tractorEffect(e);addEquipment(gun,e.amount||1);if(e.additionalGun){const extra=U.guns.findIndex(g=>g.name===e.additionalGun);if(extra>=0){addEquipment(extra,1);log('Recovered turret · '+e.additionalGun)}}notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
 

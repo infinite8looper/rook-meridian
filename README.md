@@ -33,6 +33,7 @@ For the highest rendering quality, use a WebGL-capable browser. Audio starts aft
 | Cancel maneuver or leave a lane | Esc or Free flight |
 | Interact / salvage / missile | E / B / Q |
 | Nanobots / shield battery | G / F |
+| Drop mine / launch countermeasure | H / Y |
 | Map / contacts / pause | M / L / F1 |
 | Cockpit ↔ chase / rear view | F5 / hold V |
 | Turret view (equipped hulls) | U; mouse rotates aim |
@@ -261,9 +262,9 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 20 dedicated turrets, and 13 secondary launchers.
+- 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 98 dedicated turrets, and 18 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
-- 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
+- 110 shield generators across three technologies, nine thrusters, 13 mine droppers, and six countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
@@ -1000,11 +1001,11 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 
 ### Exploring beyond the story
 
-From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 161° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
+From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 
 | Golden Hollow above its orbital ring | Amber Beacon in Uncharted Dawn |
 | --- | --- |
-| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp?capture=6ee9c2c9e2f744ff) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp?capture=9d946355d96a0371) |
+| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp?capture=6ee9c2c9e2f744ff) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp?capture=f021ba51d91947e8) |
 
 Seven more frontier worlds have distinct orbital profiles. Look down after entering Rift-11 from Copperfield to see the volcanic slopes of Silver Gate. In Drift-37, Sable Hollow’s cloud bands curve across the canopy. These planets range from 29 to 65 km in radius. Their landing rings still meet the established traffic routes.
 
@@ -1020,11 +1021,57 @@ From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and
 
 Each named planet has its own geography and weather, generated from its class and identity. Coastlines, dune fields, ice fissures, volcanic faults and gas bands persist between visits and match the globe in the notebook. Winds carry a separate cloud layer across the terrain.
 
+### Mines and countermeasures
+
+At Hearth, open **Equipment → Ship hardware → Mine droppers** to buy the Scentline. Buy its mines separately. Refitting a different dropper puts the unused rounds in your locker. Press **H** in flight to eject a mine from a tube under the hull. A Scentline will turn toward the nearest ship within 400 m, including a friendly ship. Once the four-second owner interlock expires, that can be you.
+
+Press **Y** to eject a countermeasure. A Spangle decoy has three seconds to draw incoming guided fire. Each missile within 1 km gives the decoy one chance to divert it. The equipment dealer’s ammunition tab lets you inspect the cartridge and see how many you still have aboard.
+
+| Scentline dropper | Spangle cartridge |
+| --- | --- |
+| ![The Scentline on the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-scentline-dropper.webp?capture=ffd1521dd4646f54) | ![The Spangle decoy and its ammunition counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-spangle-decoy.webp?capture=4e27bde0306ef3c8) |
+
+### The burial flights of Hollow Dawn
+
+In free flight or after the campaign, ask at a Hollow Dawn bar about the Castaway burial flights. Twenty-three cold fighters lie near the passage to Uncharted Dawn. Approach slowly in the Wake Cloud. Radiation damages the ship and reduces the time you can spend inspecting each hull. Nineteen have already been stripped. On a fighter with a sealed cradle, fire into the hull and watch for loose stores. Select one and press **Shift+B**, or use **B** to tractor everything in range. The flight recorder remembers what you left behind. A recovered Serration takes its own mines and fits at an equipment counter.
+
+| Fighter 23 at the fold | The stores from fighter 16 |
+| --- | --- |
+| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=786d643baa2439f1) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=381bd86f1d8abef3) |
+
+### Hollow Crown and the Trial Cloud
+
+Sixteen trial pilots lie around the green fold in Hollow Crown. Each left two Brasa guns and twenty cases of artifacts. Fire into the wreck to open its hold. If your ship has room for three cases, the tractor takes three and leaves seventeen at the wreck. You can return for them after selling your freight. The Ochre Walk hides a separate bounty hunter, the *Last Wager*. Its counterpart in Hollow Dawn is the *Sounding Line*.
+
+Watch the scanner on either side of both green folds. Choir interceptors travel in fours. Each flies without a shield and fires three strike emitters. A veteran pilot with a valuable ship and cargo can recover portable Choir guns from these encounters.
+
+| The trial pilot’s hold | A Choir interceptor | The Last Wager |
+| --- | --- | --- |
+| ![Loose artifacts and two guns seen through the cockpit after opening a trial wreck](https://infinite8looper.github.io/rook-meridian/previews/hollow-crown-trial-hold.webp?capture=bc24169e1807a485) | ![An unshielded interceptor banking past the cockpit in the Trial Cloud](https://infinite8looper.github.io/rook-meridian/previews/choir-interceptor-flight.webp?capture=d1f33f02ee0c65ae) | ![The bounty hunter wreck inside the Ochre Walk](https://infinite8looper.github.io/rook-meridian/previews/last-wager-wreck.webp?capture=6db591e0d002b377) |
+
+### Shield generators
+
+The **Lookout II** at Hearth has separate light-fighter, heavy-fighter and freighter casings. A Broadback takes the freighter model. On the equipment counter, switch between dealer stock, workshop fittings and your locker to inspect or install a generator. Every original shipyard hull comes with its own field generator. The Colossus carries a class-eight graviton unit available only with that hull.
+
+When a retail field falls to 15% capacity, the emitter cuts out. Incoming fire can hit the hull while the coils recharge. Protection returns after at least twelve seconds, once the coils hold more than 15% and the reactor has supplied the charge. A shield battery can bring the field back immediately.
+
+| Hearth freight generator | Vigil heavy generator |
+| --- | --- |
+| ![Four-coil freighter shield on the Hearth equipment turntable](https://infinite8looper.github.io/rook-meridian/previews/hearth-freight-shield.webp?capture=0e03db90312a7693) | ![Night Ferry heavy-fighter shield on the Juniper Beacon equipment counter](https://infinite8looper.github.io/rook-meridian/previews/vigil-field-generator.webp?capture=cca93cf20f07e312) |
+
+### Afterburners
+
+Every new Waylark carries a **Slipway**. Hold **Tab** to burn for up to 15.4 seconds. Release it to recharge. The **Long Relay** at Brass Spire Station gives the same thrust for 40 seconds. The Night Ferry quartermaster offers pilots of rank 16 a **Vigil issue** booster for 100 credits. Inspect the return lines on the equipment dealer’s turntable, or look under the keel in turret view to see the fitted booster fire.
+
+| Long Relay at Brass Spire Station | Slipway firing beneath the Waylark |
+| --- | --- |
+| ![Long Relay afterburner and its four cooling lines at the equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/relay-thruster-counter.webp?capture=2e91ca892207228a) | ![The Waylark boosting in turret view with its auxiliary nozzle lit](https://infinite8looper.github.io/rook-meridian/previews/slipway-boost.webp?capture=f35dbfb5ebd038cb) |
+
 ### Earlier gameplay captures
 
 ![The Waylark in the Meridian system](https://infinite8looper.github.io/rook-meridian/previews/meridian-flight.webp?capture=4280052932ac7794)
 
-![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=0fe1afe31a066754)
+![The Waylark flying under boost](https://infinite8looper.github.io/rook-meridian/previews/flight-reserves.webp?capture=e2ec686d43a3d71c)
 
 ![Waystation Nine concourse](https://infinite8looper.github.io/rook-meridian/previews/waystation-concourse.webp?capture=6cef9210a4d186b7)
 
@@ -1055,7 +1102,20 @@ The source repository includes an MIT license. Embedded font notices are retaine
 
 Faction standings now respond to ship losses, contracts, customs and broker settlements, with linked ally/rival consequences. The pilot log lists known relationships. The current empathy weights are provisional; the complete original faction matrix remains on the parity checklist. Ambient ships now cease fire at neutral standing, support you at friendly standing, and attack at hostile standing. Mission enemies keep their scripted hostility.
 
-The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Weapon counters and commodity markets are still being audited.
+The Hollow Choir awards ranks for story assignments and independent earnings. In the last four assignments, story rank holds at 17 until the homecoming. After the campaign, rank follows net worth up to the original rank 38 at 2,409,599 credits. Two expansion ranks extend that progression. Spending credits or losing cargo leaves the highest earned rank intact. Dealers show rank and faction-standing requirements for new equipment, and dispatch checks rank and employer standing before accepting a job. Existing equipment remains available for refitting. The 31 original hulls use their individual pilot ranks. All 80 original ship-and-yard combinations are available, including the Needlefish at Liverpool Border Station. Hardware prices, commodity markets and equipment valuation are still being audited.
+
+Hearth sells the Dead Letter EMP launcher. Its one-second firing cycle lets you strip a shield and follow up with the gun bank. The Quiet Bell and Blackout carry progressively heavier electromagnetic payloads. Galehound and Dayhound fill the gaps between the lightest and heaviest homing rounds. The dealer lists the shield and hull effects separately. A yard can sell ammunition for a launcher it does not carry.
+
+Look for the **Writ Mk II Turret** at Hearth or the **Scribe Turret** at Lantern Reach Station. The Writ has cast armor over its bearings. The Scribe uses exposed braces on either side of the breech. Both train at 90 degrees per second. Buy one to the locker, fit it to a turret hardpoint on a compatible ship, and use **U** to aim aft. The barrel direction determines where the shot goes.
+
+| Writ Mk II at Hearth | Scribe at Lantern Reach Station |
+| --- | --- |
+| ![Writ Mk II turret and cast trunnion covers on the dealer turntable](https://infinite8looper.github.io/rook-meridian/previews/writ-turret-counter.webp?capture=7cc4c7453d433818) | ![Scribe turret with exposed trunnion braces](https://infinite8looper.github.io/rook-meridian/previews/scribe-turret-counter.webp?capture=5ed7ba5d625f6378) |
+
+| Dead Letter on the Hearth counter | An EMP round hitting a shield |
+| --- | --- |
+| ![Dead Letter launcher in the Hearth equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/hearth-emp-counter.webp?capture=a8a3766489932cab) | ![EMP discharge after a live missile strike](https://infinite8looper.github.io/rook-meridian/previews/emp-shield-impact.webp?capture=2d3ea8463367afad) |
+
 
 Combat salvage can include the defeated ship’s weapon. Tractor it into the equipment locker, fit it at a dealer, or jettison spare copies from the cargo manifest. Mounted copies cannot be jettisoned. Drop rates are still provisional.
 

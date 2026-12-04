@@ -11,7 +11,8 @@
 - [x] Fly the outer wall, its four formations, sixteen gun platforms, four generators and delayed shield collapse. Restore a combat save and continue the collar descent in both renderers.
 - [x] Fly the charted interior from the receiving lock to the five supplies and fifteen eight-gun platforms. Compare the failed and successful reference runs, restore the flight at three checkpoints, let the core draw the pursuing wing away and complete both reunion choices. Verify pardons, individual standings, settlement and a reloaded post-story pilot.
 - [x] Verify the Chapter Twelve recovery release and fresh captures on GitHub Pages.
-- [ ] Verify the outer-sphere release on Pages, then promote and verify the complete finale.
+- [x] Verify all 303 published outer-sphere files against the Pages receipt.
+- [ ] Verify the complete finale release on Pages, then publish the equipment counters.
 
 ## The Vigil and the presidential rescue
 
@@ -317,7 +318,13 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 ## Equipment and faction parity pass
 
 - [x] Add 30 shield generators and symmetric weapon/shield interactions.
+- [x] Restore five retail afterburners, 198 port-and-stage offers, their individual ranks and burn curves, physical keel mounts, notebook models and a dealer turntable.
+- [x] Restore 79 sold light fighter, heavy fighter and freighter field generators and the extra Colossus package generator. Verify all 1,782 port-and-stage offers, the installed generators on all 31 retail hulls, the 15% collapse, powered recharge and mid-collapse save in both renderers.
 - [x] Add selectable thrusters, mine droppers and countermeasure dispensers.
+- [x] Restore ten retail mines and three flares, their separate feeds, ejection tubes and matching regional counters. Compare all 820 hardware sales and 2,158 ammunition sales with the source tables.
+- [x] Restore all 23 Hollow Dawn burial fighters, their sealed cradles, individual recovery saves and surrounding cloud.
+- [x] Restore the sixteen Omicron Gamma trials, both lone bounty hunters, four frontier encounter zones, and wealth-dependent portable alien gun drops.
+- [ ] Audit the remaining frontier graveyards, starting with Omicron Theta and Tau-37. Expand individual cartridge trade and notebook records.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
 - [x] Add hostile docking denial and paid reputation reconciliation.
@@ -389,7 +396,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Ensure a rank-one job appears on every refreshed board.
 - [x] Restore the original 38 net-worth ranks, retain earned promotions after losses, and carry rank 17 through the last four assignments until the homecoming.
 - [x] Restore all original ship dealer rank requirements and verify all 80 distinct hull-and-yard offers, including the moving Order carrier.
-- [ ] Audit late-campaign border permits, asset valuation, equipment dealers and commodity market requirements against the original data.
+- [x] Restore all 17 retail launcher models and their counter inventories, rank and reputation clearances, and the separate requirements for buying ammunition. Verify an EMP purchase, reload, launch and shield strike in both browser renderers.
+- [x] Restore the 78 retail turrets and individual clearance requirements for all 220 retail gun and turret models. Compare every original counter, including both career stages on the Order carrier. Buy, fit, reload and fire a retail turret in both browser renderers.
+- [ ] Audit late-campaign border permits, asset and ammunition valuation, hardware dealers, recoverable ordnance, and commodity markets against the original data.
 - [ ] Visually verify requirements in the dealer, hardware and dispatch screens.
 
 ## Campaign progression audit
@@ -410,7 +419,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
-- [ ] Audit original drop tables, rank-dependent drops and equipment cargo volume.
+- [ ] Audit remaining faction drop tables and equipment cargo volume. The four frontier Choir encounters use the original worth-dependent gun drops.
 
 ## Missile guidance pass
 

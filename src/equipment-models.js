@@ -20,7 +20,10 @@
   function ztube(m,x,y,z1,z2,r1,r2,c,n=10,e=0){frustum(m,[x,y,z1],[x,y,z2],r1,r2,c,n,e);}
   function ytube(m,x,z,y1,y2,r1,r2,c,n=10,e=0){frustum(m,[x,y1,z],[x,y2,z],r1,r2,c,n,e);}
   function ring(m,center,r,w,col,axis='y',n=20,e=0){const points=Array.from({length:n},(_,i)=>{const a=TAU*i/n;return add(center,axis==='y'?[r*Math.cos(a),0,r*Math.sin(a)]:[r*Math.cos(a),r*Math.sin(a),0]);});for(let i=0;i<n;i++)frustum(m,points[i],points[(i+1)%n],w,w,col,5,e);}
-  function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;return m;}
+  function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;
+    if(m.feedPorts)m.feedPorts=m.feedPorts.map(port=>mul(sub(port,center),k));
+    if(m.boostNozzle){m.boostNozzle.point=mul(sub(m.boostNozzle.point,center),k);m.boostNozzle.radius*=k;}
+    return m;}
   function crystal(m,base,axis,r,colors,n=6,em=0){const ortho=unit(cross(unit(axis),[0,0,1])),v=unit(cross(unit(axis),ortho)),tip=add(base,axis),center=add(base,mul(axis,.50));let A=[],B=[];for(let i=0;i<n;i++){const s=add(mul(ortho,Math.cos(i*TAU/n)*r),mul(v,Math.sin(i*TAU/n)*r));A.push(add(base,mul(s,.77)));B.push(add(add(base,mul(axis,.65)),s));}for(let i=0;i<n;i++){let j=(i+1)%n,col=colors[i%colors.length];tri(m,A[i],A[j],B[j],col,em,center);tri(m,A[i],B[j],B[i],col,em,center);tri(m,B[i],B[j],tip,colors[j%colors.length],em+.03,center);}cap(m,A,colors[0],em,center);}
   function crate(m,p,size,col,stripe){block(m,p,size,col,0,0,.97);let [x,y,z]=p,[w,h,d]=size;
     for(const s of [-1,1]){block(m,[x+w*.30*s,y,z],[.07*w,h*1.035,d*1.024],stripe);block(m,[x,y-h*.51,z+s*d*.34],[w*1.03,.055*h,.10*d],dark);}
@@ -82,16 +85,101 @@
       frustum(m,[-.2,.18,.1],[.23,.19,-.14],.045,.012,signal,6);
     }
   }
+  function mineBody(spec){
+    const m=fresh(),fast=spec.speed===80,metal=fast?'#80675e':'#667785',heavy=spec.damage>190;
+    ztube(m,0,0,-.50,-.35,.19,.32,dark,20);ztube(m,0,0,-.35,.27,.32,.30,metal,28);
+    ztube(m,0,0,.27,.49,.30,.11,steel,24);ztube(m,0,0,.49,.53,.10,.08,amber,16,.42);
+    for(const z of [-.24,0,.2])ztube(m,0,0,z,z+.035,.331,.331,heavy?gold:silver,24);
+    for(let i=0;i<(fast?4:3);i++){
+      const a=TAU*i/(fast?4:3),x=Math.cos(a),y=Math.sin(a);
+      frustum(m,[x*.26,y*.26,-.04],[x*.43,y*.43,-.32],.045,.06,metal,6);
+      frustum(m,[x*.43,y*.43,-.32],[x*.43,y*.43,-.51],.06,.038,dark,6);
+    }
+    return normalize(m);
+  }
+  function flareBody(spec){
+    const m=fresh(),band=spec.chance>=.9?gold:spec.chance>=.8?silver:'#a9654e';
+    ztube(m,0,0,-.54,.34,.16,.16,steel,24);
+    ztube(m,0,0,.34,.5,.16,.09,band,24);
+    for(const z of [-.48,-.32,.16,.25])ztube(m,0,0,z,z+.034,.168,.168,band,24);
+    for(let i=0;i<6;i++){
+      const a=TAU*i/6,x=Math.cos(a),y=Math.sin(a);
+      frustum(m,[x*.15,y*.15,-.13],[x*.23,y*.23,-.44],.017,.033,dark,5);
+    }
+    ztube(m,0,0,-.55,-.54,.102,.105,'#b9e6da',18,.22);
+    return normalize(m);
+  }
   function hardwareModel(item,type){
     const m=fresh(),tier=item.tier||1;
     if(type==='thruster'){
       ztube(m,0,0,-.7,.45,.38,.29,steel,24);ztube(m,0,0,-.77,-.69,.42,.36,dark,24);
       ztube(m,0,0,-.78,-.77,.27,.27,ice,24,.6);
       for(let i=0;i<12;i++){const a=TAU*i/12;ztube(m,.34*Math.cos(a),.34*Math.sin(a),-.48,.15,.025,.022,gold,6)}
+      if(item.jacket){
+        m.boostNozzle={point:[0,0,-.78],radius:.24};
+        const paint=item.id==='vigil'?'#716860':['#586f78','#78735d','#735b48','#506873'][item.jacket-1];
+        for(let i=0;i<item.jacket;i++){
+          const angle=(i+.5)*TAU/item.jacket,x=Math.cos(angle),y=Math.sin(angle);
+          const elbow=[x*.45,y*.45,-.23],inlet=[x*.32,y*.32,.30];
+          frustum(m,[x*.37,y*.37,-.52],elbow,.038,.048,paint,12);
+          frustum(m,elbow,inlet,.048,.035,silver,12);
+          ztube(m,inlet[0],inlet[1],.26,.36,.060,.052,gold,12);
+        }
+        for(let i=0;i<7+item.jacket;i++){
+          const z=-.57+i*.076,r=.38-(z+.57)*.08;
+          ztube(m,0,0,z,z+.024,r+.022,r+.022,i%3===0?paint:dark,36);
+        }
+        ztube(m,0,0,.41,.48,.31,.26,paint,32);
+        ztube(m,0,0,.48,.52,.19,.19,black,24);
+        for(let i=0;i<12;i++){
+          const angle=i*TAU/12;
+          ztube(m,.24*Math.cos(angle),.24*Math.sin(angle),.465,.492,.018,.016,silver,6);
+        }
+      }
     }else if(type==='shield'){
-      block(m,[0,-.32,0],[1.15,.17,.8],dark);for(const x of [-.32,0,.32]){
-        ztube(m,x,0,-.37,.37,.15,.15,steel,16);
-        for(let j=0;j<4+tier%3;j++)ring(m,[x,0,-.28+j*.10],.16,.025,item.technology==='positron'?gold:ice,'z',16,.17);
+      const freight=item.frame==='freight',heavy=item.frame==='heavy',count=freight?4:heavy?3:item.frame?2:3;
+      const width=count*.32+.18,span=freight?.56:heavy?.45:.38;
+      const alloy={graviton:'#678183',molecular:'#8d766b',positron:'#b39155'}[item.technology]||steel;
+      const band={graviton:'#82c4d2',molecular:'#b991ba',positron:'#e6b466'}[item.technology]||ice;
+      block(m,[0,-.29,0],[width,.15,span*2+.12],dark,0,0,.93);
+      for(let i=0;i<count;i++){
+        const x=(i-(count-1)/2)*.32;
+        ztube(m,x,-.055,-span,span,.138,.138,alloy,24);
+        for(let j=0;j<4+tier%3;j++){
+          const z=-span*.72+j*span*1.44/(3+tier%3);
+          ring(m,[x,-.055,z],.145,.021,band,'z',16,.14);
+        }
+        for(const end of [-1,1]){
+          const z=end*span;
+          ztube(m,x,-.055,z-.026,z+.026,.158,.158,steel,20);
+          ztube(m,x,-.055,z+end*.026,z+end*.048,.083,.078,dark,12);
+        }
+      }
+      for(const side of [-1,1]){
+        const x=side*(width*.5-.045);
+        block(m,[x,-.12,0],[.085,.16,1.75*span],alloy);
+        for(const z of [-span*.72,0,span*.72])ytube(m,x,z,-.042,-.02,.028,.024,silver,6);
+      }
+      block(m,[0,.11,span*.42],[width*.78,.045,.075],steel);
+      if(item.frame)for(let i=0;i<Math.ceil(tier/2);i++)
+        block(m,[(i-2)*.05,.139,span*.42],[.026,.009,.047],band,.22);
+    }else if(item.cartridge){
+      const mine=type==='mine',fast=mine&&item.speed===80,alloy=mine?(fast?'#75645d':'#66737a'):'#536b70';
+      const width=mine?.36:.49,row=mine?1:2;
+      block(m,[0,.23,0],[width*2+.2,.13,1.05],dark,0,0,.92);
+      m.feedPorts=[];
+      for(let i=0;i<2*row;i++){
+        const x=(i%2-.5)*(mine?.38:.29),y=.06-Math.floor(i/2)*.29,r=mine?.195:.14;
+        ztube(m,x,y,-.59,.47,r,r*.91,alloy,24);
+        ztube(m,x,y,-.605,-.58,r*1.12,r*1.12,steel,24);
+        ztube(m,x,y,-.612,-.604,r*.83,r*.83,black,24);
+        for(const z of [-.41,-.12,.17])ztube(m,x,y,z,z+.04,r*1.05,r*1.05,fast?gold:silver,20);
+        m.feedPorts.push([x,y,-.615]);
+      }
+      for(const side of [-1,1]){
+        const x=side*width;
+        block(m,[x,.12,0],[.075,.2,.78],alloy);
+        for(const z of [-.27,0,.27])ytube(m,x,z,.213,.244,.036,.032,gold,6);
       }
     }else{
       block(m,[0,-.22,0],[1.04,.28,1.12],steel);
@@ -130,7 +218,49 @@
     return normalize(m);
   }
   const familyNotes={laser:'A straight optical path ends at a recessed focusing lens.',plasma:'A broad magnetic chamber holds the discharge behind a heavily shielded muzzle.',pulse:'Two energized arms form the emitter of this shield-stripping pulse gun.',photon:'A precision optical assembly contains a multi-element photon emitter.',particle:'Staged accelerator housings surround the central particle channel.',neutron:'A thick, armored containment assembly encloses the neutron emitter.',tachyon:'Spaced field rings surround a narrow tachyon projector.',prototype:'Experimental field hardware combines exposed conductors with a reinforced firing head.',nomad:'A luminous crystalline organ grows inside the weapon’s curved alien shell.',missile:'A clustered launcher holds individual conventional missile canisters.',homing:'Seeker-equipped rounds sit in independent tracking-missile cells.',torpedo:'A large launch cradle supports a heavy anti-ship torpedo.',disruptor:'A short launch pack carries cruise-disruption rounds.'};
-  const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f'};
+  const weaponColors={laser:ice,photon:'#ffe3a1',particle:'#f9ae83',plasma:'#ff926f',pulse:'#71e8d8',neutron:'#a3e8aa',tachyon:'#c6a4ff',prototype:'#d4e7ff',nomad:'#b7a3ff',missile:gold,homing:'#85aab3',torpedo:'#e9955e',disruptor:'#a8cb6f',emp:'#88e6ed'};
+  // Cupolas share the attachment shoe. Cast naval cheeks, civilian service
+  // hatches and salvaged faction trunnions rotate with the actual gun head.
+  const workshopPaint={li:'#657a87',br:'#827962',ku:'#687660',rh:'#707883',fc_or:'#444859',
+    co:'#969485',gd_im:'#89836c',gd_gm:'#b1a175',gd_bh:'#717d82',gd_z:'#8b8374',
+    fc_c:'#996b57',fc_lr:'#79564c',fc_lh:'#677675',fc_ou:'#687b82',fc_rh:'#6d6561'};
+  function turretHousing(m,item,armor,accent){
+    const cast=['li','br','ku','rh','fc_or'].includes(item.workshop);
+    const civilian=item.workshop==='co'||item.workshop.startsWith('gd_');
+    const radius=.37+item.tier*.009,paint=workshopPaint[item.workshop]||'#81796b';
+    const wear=noise(seed(item.registry));
+
+    for(const side of [-1,1]){
+      const hinge=[side*.36,0,-.83],cap=[side*(cast?.57:.50),0,-.83];
+      frustum(m,hinge,cap,radius,radius*.82,paint,24);
+      frustum(m,cap,add(cap,[side*.025,0,0]),radius*.58,radius*.55,dark,16);
+      for(let i=0;i<6;i++){
+        const a=i*TAU/6,pin=add(cap,[side*.027,Math.cos(a)*radius*.67,Math.sin(a)*radius*.67]);
+        frustum(m,pin,add(pin,[side*.018,0,0]),.020,.020,silver,6);
+      }
+      // Maker's witness marks and rubbed paint follow the outboard cap.
+      for(let i=0;i<8;i++){
+        const a=wear()*TAU,rad=radius*(.63+.12*wear());
+        const start=add(cap,[side*.005,rad*Math.cos(a),rad*Math.sin(a)]);
+        frustum(m,start,add(start,[0,-.015*Math.sin(a),.015*Math.cos(a)]),.006,.002,armor,4);
+      }
+      const band=add(cap,[side*.03,radius*.19,0]);
+      for(let i=0;i<1+item.tier%3;i++)block(m,add(band,[0,0,i*.038]),[.012,.10,.016],i?gold:silver);
+      if(cast){
+        frustum(m,[side*.33,.17,-1.27],[side*.43,.15,-.68],.22,.20,paint,10);
+        for(let i=0;i<5;i++)block(m,[side*.43,.305,-1.16+i*.078],[.12,.028,.027],dark);
+      }else if(civilian){
+        block(m,[side*.32,.26,-.99],[.24,.15,.69],paint);
+        ztube(m,side*.32,.33,-1.14,-.82,.065,.065,dark,14);
+        ztube(m,side*.32,.33,-.82,-.798,.053,.05,accent,14,.40);
+      }else{
+        for(const y of [-.14,.14]){
+          frustum(m,[side*.42,y,-1.28],[side*.47,y,-.70],.046,.046,silver,10);
+          frustum(m,[side*.47,y,-.70],[side*.29,y,-.26],.062,.050,armor,10);
+        }
+      }
+    }
+  }
   function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
     if(kind==='nomad'){
       crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
@@ -149,18 +279,20 @@
       for(let j=0;j<4;j++){const a=j*TAU/4;const P=(r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z],pts=[P(.12,-1.45),P(.43,-.85),P(.49,-.14),P(.38,.73),P(.21,1.49+zshift)];for(let k=1;k<pts.length;k++){frustum(m,pts[k-1],pts[k],k===1?.06:.15,k===4?.018:.15,'#746e95',6);frustum(m,add(pts[k-1],[.024,.024,0]),add(pts[k],[.024,.024,0]),.018,.018,accent,5,.8);}}
       return normalize(m);
     }
-    if(['missile','homing','torpedo','disruptor'].includes(kind)){
+    if(['missile','homing','torpedo','disruptor','emp'].includes(kind)){
       const single=kind==='torpedo',hw=single?.45:.23,rows=single?1:kind==='disruptor'?1:2,cols=single?1:tier>5?3:2;
       block(m,[0,-.27,-.29],[single?.92:cols*.45,.24,1.52],steel);
       for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
         const x=(i-(cols-1)/2)*.46,y=(j-(rows-1)/2)*.45+.05+bias(i)*.021;
         ztube(m,x,y,-1.3,.84,hw,hw,armor,8);for(const z of [-1.13,-.48,.56])ztube(m,x,y,z,z+.11,hw*1.06,hw*1.06,dark,8);
         ztube(m,x,y,.84,.874,hw*.88,hw*.88,black,10);ztube(m,x,y,.88,1.22,hw*.67,hw*.60,silver,10);ztube(m,x,y,1.22,1.61+(single?.15:0),hw*.60,.024,kind==='homing'?'#324d5a':accent,10,kind==='disruptor'?.09:0);
+        if(kind==='emp')for(const z of [.96,1.08,1.20])ztube(m,x,y,z,z+.035,hw*.70,hw*.70,accent,16,.32);
       }return normalize(m);
     }
     // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
     if(!item.mounted){block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);}
     if((turret||item.turret)&&!item.mounted){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,24);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,24);}
+    if(item.workshop)turretHousing(m,item,armor,accent);
     if(name==='Registry Light'){
       for(const side of [-1,1]){
         ztube(m,side*.34,.14,-1.16,-.43,.10,.10,steel,16);
@@ -209,6 +341,7 @@
       ztube(m,0,0,a,b,ra*r,rb*r,i<3?dark:i<6?'#879196':i<8?'#a99d81':'#515d66',n);
     }
     for(const z of [-.69,-.61,-.37,.23,.29,.43])ztube(m,0,0,z,z+.014,r*(z>.3?.96:1.012),r*(z>.3?.96:1.012),z===.23?gold:steel,n);
+    if(item?.kind==='emp')for(const z of [.31,.37,.43])ztube(m,0,0,z,z+.025,r,r,'#80d6e8',n,.42);
     // Four swept stabilisers. Their roots follow the casing and the tips
     // taper to a narrow edge. The exhaust exits just behind their trailing edge.
     for(let i=0;i<4;i++){
@@ -226,5 +359,5 @@
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

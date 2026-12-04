@@ -50,7 +50,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),214);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.filter(g=>!g.npcOnly).length'),292);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -63,7 +63,7 @@ test('enemy shields use the same technology matrix',()=>{const run=game();run(`w
 test('jettisoned cargo can be recovered without duplicating units',()=>{const run=game();run(`world=[];p.cargo.Water=2;let water=U.goods.findIndex(g=>g.name==='Water');jettison(water)`);assert.equal(run('p.cargo.Water'),1);assert.equal(run(`world.filter(e=>e.kind==='salvage').length`),1);run('collect()');assert.equal(run('p.cargo.Water'),2);run(`p.port='Newark Station'`);assert.equal(run('jettison(water)'),false);});
 test('countermeasure hardware affects guidance only inside its coverage',()=>{const run=game();run(`bolts=[];launchBolt(forwardPoint(100),[0,0,0],{who:'enemy',track:1});launchBolt(forwardPoint(800),[0,0,0],{who:'enemy',track:1});useSupply('cm')`);assert.ok(run('bolts[0].decoy'));assert.equal(run('bolts[1].decoy'),undefined);run(`p.ship=4;p.hardware={countermeasure:'escort'};useSupply('cm')`);assert.ok(run('bolts[1].decoy'));assert.equal(run('bolts[0].track'),1);});
 test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=10000;reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),0);assert.equal(run('p.credits'),5800);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
-test('downgrading hull suspends incompatible hardware without losing ownership',()=>{const run=game();run(`mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
+test('legacy pilots suspend incompatible hardware without losing ownership',()=>{const run=game();run(`delete p.shipyardFittings;mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
 test('exactly depleted enemy shield does not leak damage into hull',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.shieldType='balanced';e.shield=20;let hp=e.health;hurt(e,40,20,'laser')`);assert.equal(run('e.shield'),0);assert.equal(run('e.health===hp'),true);});
 
 test('radiation damages hull through shields and scales with elapsed time',()=>{for(const hz of [30,60,144]){const run=game();run(`p.system='Omega-11';spawnLocal();enterFlight();flight.pos=hazardZones[0].pos.slice();p.shield=maxShield();let startHull=p.hull;for(let i=0;i<${hz*4};i++)updateEnvironment(1/${hz})`);assert.ok(Math.abs(run('startHull-p.hull')-5.5)<1e-8);assert.equal(run('p.shield===maxShield()'),true);}});
@@ -130,8 +130,56 @@ test('original shipyards use individual hull ranks independently of weapon class
  assert.equal(run("Regions.hullMarketRank(U.ships.find(s=>s.expansion))"),undefined);
 });
 
+test('retail turret families preserve saved gun indices and their original counter clearances',()=>{
+ const run=game();
+ assert.equal(run("U.guns[213].name"),'Registry Light');
+ assert.equal(run("U.guns[281].registry"),'Justice Mk II Turret');
+ assert.equal(run("U.guns.filter(g=>g.workshop).length"),78);
+ assert.equal(run("new Set(U.guns.filter(g=>g.workshop).map(g=>g.name)).size"),78);
+ assert.ok(run("U.guns.filter(g=>g.workshop).every(g=>g.turret&&g.turnRate===Math.PI/2&&Regions.outlets('gun',U.guns.indexOf(g)).length)"));
+ run(`let idx=U.guns.findIndex(g=>g.registry==='Justice Mk II Turret'),cupola=U.guns[idx];
+  p.system='New York';p.port='Manhattan';mode='station';p.ship=7;p.credits=10000;p.rank=2;
+  mountViewer=()=>{};const simOwner=portOwner(p.port);p.rep[simOwner]=-21;
+  counter.type='gun';counter.stock='dealer';counter.selected.gun=idx;let wallet=p.credits;
+  checkout('transact');`);
+ assert.ok(run("wallet===p.credits&&!inventoryCounts()[idx]&&dealerStock('gun').includes(idx)"));
+ run("p.rep[simOwner]=-20;checkout('transact');counter.stock='hold';counter.selected.gun=idx;checkout('fit','turret')");
+ assert.ok(run("inventoryCounts()[idx]===1&&p.turretMounts.includes(idx)&&!(p.mounts||[p.gun]).includes(idx)&&p.credits===wallet-cupola.price"));
+ assert.ok(run("Items.weapon(cupola).p.length>0&&Items.weapon(cupola).p.every(Number.isFinite)"));
+ const earlier=run("GunMarkets.stock('Hamburg','Battleship Night Ferry').includes(U.guns.findIndex(g=>g.registry==='Adv. Starbeam Turret'))");
+ const later=run("GunMarkets.stock('Omicron Minor','Battleship Night Ferry').includes(U.guns.findIndex(g=>g.registry==='Adv. Starbeam Turret'))");
+ assert.equal(earlier,true);assert.equal(later,false);
+});
+test('retail launcher sales and ammunition follow separate rank, port and standing clearances',()=>{
+ const run=game();run(`const stock=(sys,port)=>Regions.dealer(sys,port).secondaries.map(i=>U.secondaries[i].registry);
+ let seeker=U.secondaries.findIndex(s=>s.registry==='Firestalker'),emp=U.secondaries.findIndex(s=>s.registry==='Neutralizer');
+ p.slot='classic';p.chapter=0;beginStoryInterval();p.rank=30;p.system='Omicron Gamma';p.port='Crete';p.credits=120000;
+ p.rep[portOwner(p.port)]=74;mode='station';p.secondary=seeker;p.missiles=0;let wallet=p.credits;
+ mountViewer=()=>{};refreshStation=()=>{};equipAction('supply','missiles')`);
+ assert.deepEqual(Array.from(run("stock('New York','Manhattan')")),['Javelin','Stalker','Eraser']);
+ assert.ok(run("stock('Frankfurt','Bruchsal Base').includes('Sunslayer')&&!stock('Omicron Gamma','Crete').includes('Sunslayer')"));
+ assert.deepEqual(Array.from(run(`stock('Tohoku',"Takase's Arch")`)),[]);
+ assert.ok(run("stock('Tohoku','Ryuku Base').includes('Keystone')&&U.secondaries[12].registry==='Keystone'"));
+ assert.ok(run('p.missiles===0&&p.credits===wallet'));
+ assert.match(run("marketRestriction('launcher',U.secondaries[seeker])"),/standing 75/);
+ run("p.rep[portOwner(p.port)]=75;equipAction('supply','missiles')");assert.equal(run('p.missiles'),4);
+ run("p.secondary=emp;p.missiles=0;p.rep[portOwner(p.port)]=-10;equipAction('supply','missiles')");assert.equal(run('p.missiles'),4);
+ assert.match(run("marketRestriction('launcher',U.secondaries[emp])"),/standing 0/);
+ run(`p.port="Takase's Arch";p.system='Tohoku';equipAction('supply','missiles')`);assert.equal(run('p.missiles'),4);
+});
+test('an EMP rocket hits the shield from its rack, then leaves exposed armor largely intact',()=>{
+ const run=game();run(`world=[];flight.pos=[0,0,0];flight.direction=V.basis();p.secondary=U.secondaries.findIndex(s=>s.registry==='Eraser');
+ const targetShip=makeEnemy([0,0,150]);focusId=targetShip.id;targetShip.health=targetShip.maxHealth=500;targetShip.shield=100;targetShip.shieldType='graviton';
+ const shoot=()=>{flight.missileCD=0;secondary();const shot=bolts.at(-1);for(let i=0;i<120&&shot.age<shot.ttl;i++)updateProjectile(shot,1/60);return shot};
+ const shot=shoot(),shieldAfter=targetShip.shield,hullAfter=targetShip.health;targetShip.shield=0;shoot();`);
+ assert.equal(run('shot.missileKind'),'emp');assert.equal(run('flight.missileCD'),1);
+ assert.ok(run('hullAfter===500&&Math.abs(shieldAfter-(100-shot.shieldDamage))<.001'));
+ assert.ok(run('Math.abs(targetShip.health-(500-shot.damage))<.001&&eventsFX.some(f=>f.type==="emp")'));
+ assert.equal(run("secondaryLockRange(U.secondaries.find(s=>s.registry==='Hornet'))"),3000);
+});
+
 test('market clearance checks rank and seller standing separately',()=>{const run=game();run(`let high=U.guns.find(g=>g.tier===10);p.credits=6500;p.rank=1;`);assert.match(run(`marketRestriction('gun',high)`),/Pilot rank/);run('p.rank=40');assert.match(run(`marketRestriction('gun',high)`),/standing 25/);run('p.rep[portOwner(p.port)]=25');assert.equal(run(`marketRestriction('gun',high)`),'');});
-test('gun purchase mutation cannot bypass reputation restriction',()=>{const run=game();run(`mode='station';p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=-35;counter.type='gun';counter.stock='dealer';counter.selected.gun=dealerStock('gun')[0];let before=p.credits,owned=JSON.stringify(inventoryCounts());checkout('transact')`);assert.equal(run('p.credits===before'),true);assert.equal(run('JSON.stringify(inventoryCounts())===owned'),true);});
+test('gun purchase mutation cannot bypass reputation restriction',()=>{const run=game();run(`mode='station';p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=-35;counter.type='gun';counter.stock='dealer';counter.selected.gun=dealerStock('gun').find(i=>marketRequirements('gun',U.guns[i]).standing>-35);if(counter.selected.gun==null)throw Error('Missing restricted stock');let before=p.credits,owned=JSON.stringify(inventoryCounts());checkout('transact')`);assert.equal(run('p.credits===before'),true);assert.equal(run('JSON.stringify(inventoryCounts())===owned'),true);});
 test('owned hardware and guns remain refittable after standing falls',()=>{const run=game();run(`mode='station';p.ship=4;p.rank=40;p.credits=1000000;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.hardware.shield='balanced';p.rep[portOwner(p.port)]=-100;let before=p.credits;`);assert.equal(run(`fitHardware('shield','positron-10')`),true);assert.equal(run('p.credits===before'),true);assert.equal(run('refitBank(0,0)'),true);});
 test('contract acceptance enforces rank and employer standing before departure',()=>{const run=game();run(`let job={title:'Restricted',rankRequired:40,employer:'Ageira Technologies',system:p.system,reward:1,steps:[{kind:'scan',text:'Scan'}]};let previousMode=mode;startMission('job',0,job)`);assert.equal(run('p.mission'),null);assert.equal(run('mode===previousMode'),true);run(`p.rank=40;p.rep['Ageira Technologies']=-1;startMission('job',0,job)`);assert.equal(run('p.mission'),null);run(`p.rep['Ageira Technologies']=0;startMission('job',0,job)`);assert.equal(run('p.mission.def.title'),'Restricted');});
 test('every refreshed board includes a rank-one assignment',()=>{const run=game();assert.equal(run(`(()=>{p.port=sys().base;for(boardSeed=0;boardSeed<100;boardSeed++)if(!jobs().some(job=>job.rankRequired===1))return false;return true})()`),true);});
@@ -689,9 +737,9 @@ test('repair salvage preserves excess and uses no commodity space',()=>{const ru
 test('downsizing rejects excess repair supplies without charging or discarding them',()=>{const run=game();run(`mountViewer=()=>{};p.ship=26;p.bots=11;p.bats=5;p.credits=1000000;p.port=world[0].name;selectedShip=0;purchaseShip()`);assert.equal(run('p.ship'),26);assert.equal(run('p.credits'),1000000);assert.equal(run('p.bots'),11);run(`sellRepairSupply('bots');purchaseShip()`);assert.equal(run('p.ship'),0);assert.equal(run('p.bots'),10);});
 test('combat repair drops exclude structures and retain their supply type',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);let bots=dropRepairSupplies(e,.05),bats=dropRepairSupplies(e,.2);e.structure=true;let none=dropRepairSupplies(e,0)`);assert.equal(run('bots.repairSupply'),'bots');assert.equal(run('bats.repairSupply'),'bats');assert.equal(run('none'),null);});
 
-test('shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
+test('legacy shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`delete p.shipyardFittings;world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
 test('shield battery bypasses collapse recovery without wasting stock at full capacity',()=>{const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=2;useSupply('bat')`);assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.ok(run('p.shield')>0);run(`p.shield=maxShield();useSupply('bat')`);assert.equal(run('p.bats'),1);});
-test('shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
+test('legacy shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`delete p.shipyardFittings;p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
 
 test('disruptor impact cancels cruise and charging and prevents restart until lockout expires',()=>{const run=game();run(`world=[];flight.cruise=true;flight.charge=1;let shot={age:0,ttl:4,damage:1,disrupt:true,weaponKind:'explosive'};applyProjectileImpact(shot,{player:true,point:flight.pos});toggleCruise()`);assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.equal(run('p.cruiseDisabled'),5);run(`flight=newFlight();toggleCruise()`);assert.equal(run('flight.charge'),0);run(`for(let i=0;i<601;i++)updateFlight(1/120);toggleCruise()`);assert.equal(run('p.cruiseDisabled'),0);assert.ok(run('flight.charge')>0);});
 test('NPC fighters deploy finite fast disruptors against cruising players',()=>{const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200),true);e.fire=0;flight.cruise=true;updateFlight(.01)`);assert.equal(run('bolts.some(b=>b.disrupt&&b.speed===700)'),true);assert.equal(run('e.disruptorStock'),2);run(`bolts=[];e.disruptorStock=0;e.fire=0;flight.cruise=true;updateFlight(.01)`);assert.equal(run('bolts.some(b=>b.disrupt)'),false);assert.equal(run('U.secondaries.filter(s=>s.kind==="disruptor").every(s=>secondarySpeed(s)>565)'),true);});
@@ -1199,12 +1247,12 @@ test('idle NPC mounts return smoothly to rest and rotate with a banking hull',()
 });
 
 test('external missile rack empties its fired rail and feeds a replacement during cooldown',()=>{
- const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=8;let ready=missileRackRounds(),start=missileLaunchPosition();secondary();let immediate=missileRackRounds();simTime+=.85;let halfway=missileRackRounds().find(r=>r.slot===0);simTime+=.55;let loaded=missileRackRounds().find(r=>r.slot===0)`);
+ const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=8;let ready=missileRackRounds(),start=missileLaunchPosition();secondary();let immediate=missileRackRounds();simTime+=1.2;let halfway=missileRackRounds().find(r=>r.slot===0);simTime+=.8;let loaded=missileRackRounds().find(r=>r.slot===0)`);
  assert.equal(run('ready.length'),4);assert.equal(run('immediate.length'),3);assert.equal(run('immediate.some(r=>r.slot===0)'),false);assert.ok(Math.abs(run('halfway.feed')-.5)<1e-8);assert.equal(run('loaded.feed'),1);assert.ok(run('dist(start,bolts[0].pos)')<1e-10);assert.equal(run('p.missiles'),7);
 });
 test('missile racks respect remaining ammunition and single-rail torpedo launchers',()=>{
  const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200));focusId=e.id;p.missiles=1;secondary()`);assert.equal(run('missileRackRounds().length'),0);
- run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=1.4');assert.equal(run('missileRackRounds().length'),1);
+ run(`p.secondary=U.secondaries.findIndex(s=>s.kind==='torpedo');p.missiles=5;flight.missileCD=0;secondary()`);assert.equal(run('missileRackCapacity()'),1);assert.equal(run('missileRackRounds().length'),0);run('simTime+=2');assert.equal(run('missileRackRounds().length'),1);
 });
 
 test('the Foundry payment and conversation survive reload and change the next briefing',()=>{
@@ -8745,4 +8793,228 @@ test('the Meridian recovery saves the surviving escort at the gate and pays the 
  assert.equal(run("presidentialRoom()==='report'&&rescueLines('report').length===18&&p.credits===bank+10000&&p.mission.balancePaid===10000&&p.wardRecorder==='Kade'"),true);
  run("showPresidentialRoom();for(let i=0;i<18;i++)presidentialAction('next');");
  assert.equal(run("!p.mission&&p.credits===bank+10000&&!p.iversAboard&&p.wardRecorder==='Vigil'&&p.rank>=17"),true);
+});
+
+test('retail afterburners follow the berth, fit any hull and retain their purchased burn time',()=>{
+ const run=game();
+ run(`mode='station';p.port='Manhattan';p.credits=10000;p.rank=6;hardwareSection='thruster'`);
+ assert.equal(run("hardwareSpec('thruster').id"),'yard');
+ assert.equal(run("hardwareBody().includes('Towline thruster')"),false);
+ assert.equal(run("fitHardware('thruster','tug')"),false);
+ run("p.port='Kyoto Base'");
+ assert.equal(run("fitHardware('thruster','relay')"),true);
+ assert.equal(run('p.credits'),4000);
+ run(`p=JSON.parse(JSON.stringify(p));p.port='Manhattan';fitHardware('thruster','yard')`);
+ assert.equal(run("fitHardware('thruster','relay')"),true);
+ assert.equal(run('p.credits'),4000);
+ run(`launch(true);if(mode==='approach')finishApproach();world=[];ambient=()=>{};stick.boost=true;
+ for(let i=0;i<120;i++)updateFlight(1/30);const longReserve=flight.thruster;
+ stick.boost=false;for(let i=0;i<60;i++)updateFlight(1/60);const charged=flight.thruster;
+ flight.thruster=.1;stick.boost=true;for(let i=0;i<10;i++)updateFlight(.1);`);
+ assert.ok(Math.abs(run('longReserve')-90)<1e-6);
+ assert.ok(Math.abs(run('charged')-100)<1e-6);
+ assert.equal(run('flight.boost'),false);
+ run('stick.boost=false;updateFlight(.1);stick.boost=true;updateFlight(.1)');
+ assert.equal(run('flight.boost'),true);
+ run("delete p.hardware;delete p.hardwareOwned");
+ assert.equal(run("hardwareSpec('thruster').id"),'standard');
+});
+
+test('the Vigil quartermaster sells a subsidized thruster with the original rank and force',()=>{
+ const run=game();
+ run("mode='station';p=newPilot('classic');p.port='Battleship Night Ferry';p.credits=1000;p.rank=15");
+ assert.equal(run("fitHardware('thruster','vigil')"),false);
+ run("p.rank=16");
+ assert.equal(run("fitHardware('thruster','vigil')"),true);
+ assert.equal(run('p.credits'),900);
+ assert.equal(run("hardwareSpec('thruster').drain"),5);
+ assert.equal(run("Hardware.thruster.filter(s=>s.jacket).every(s=>s.speed===1&&s.tier===1)"),true);
+});
+
+test('retail shield dealers enforce three distinct casings and preserve hull-package fittings',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.rank=40;p.credits=10000`);
+ assert.equal(run("hardwareSpec('shield').id"),'graviton-1-light');
+ assert.equal(run('maxShield()'),90);
+ assert.equal(run("fitHardware('shield','graviton-2-heavy')"),false);
+ assert.equal(run("fitHardware('shield','molecular-2-light')"),false);
+ assert.equal(run("fitHardware('shield','graviton-2-light')"),true);
+ assert.equal(run('p.credits'),8280);
+ run("p.port='Ryuku Base';fitHardware('shield','graviton-1-light');p=JSON.parse(JSON.stringify(p))");
+ assert.equal(run("fitHardware('shield','graviton-2-light')"),true);
+ assert.equal(run('p.credits'),8280);
+ run('p.ship=7');assert.equal(run("hardwareSpec('shield').id"),'graviton-1-freight');
+ run('p.ship=26');assert.equal(run("hardwareSpec('shield').id"),'graviton-8-heavy');
+ assert.equal(run("localHardwareOffer('shield',hardwareSpec('shield'))"),false);
+ assert.equal(run("p.hardwareOwned.shield.length"),1);
+ assert.equal(run("U.ships.slice(0,31).every(h=>hardwareFits(ShieldMarkets.kit(h),h))"),true);
+ assert.equal(run('ShieldMarkets.models.size'),80);
+});
+
+test('a retail generator draws power while offline and restores protection at the timer and charge thresholds',()=>{
+ for(const hz of [30,60,144]){
+  const run=game();run(`p.shield=maxShield()*.14;shieldCollapsed(maxShield());const stored=p.shieldCharge;
+   p.hull=100;takeHit(5);const exposedHull=p.hull;
+   flight.energy=100;for(let i=0;i<${hz*6};i++)updateShieldRecovery(1/${hz});
+   const half=p.shieldCharge;const left=p.shieldRecovery;
+   p=JSON.parse(JSON.stringify(p));flight=newFlight();for(let i=0;i<${hz*6+1};i++)updateShieldRecovery(1/${hz});`);
+  assert.ok(run('exposedHull')<100);
+  assert.ok(Math.abs(run('left')-6)<1e-7);
+  assert.ok(Math.abs(run('half-stored')-11.97)<1e-7);
+  assert.ok(Math.abs(run('p.shield-stored')-(12+1/hz)*1.995)<1e-7);
+  assert.equal(run('p.shieldCharge'),undefined);
+ }
+ const run=game();run(`p.shield=0;shieldCollapsed(90);flight.energy=0;updateShieldRecovery(15)`);
+ assert.equal(run('p.shield'),0);
+ run('flight.energy=100;updateShieldRecovery(1);p.bats=1;useSupply("bat")');
+ assert.equal(run('p.bats'),0);assert.equal(run('p.shieldRecovery'),0);
+ assert.equal(run('p.shieldCharge'),undefined);
+ assert.ok(Math.abs(run('p.shield')-(1.995+90*.65))<1e-7);
+});
+
+test('ordnance counters keep cartridges with their own feeds across purchases, refits and saves',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.rank=10;p.credits=6500;
+ const mineCount=p.mines;fitHardware('mine','scentline');const unloaded=p.mines;
+ buyOrdnance('mine','scentline');fitHardware('mine','mooring');buyOrdnance('mine','scentline');
+ p=JSON.parse(JSON.stringify(p));fitHardware('mine','scentline');`);
+ assert.equal(run('unloaded'),0);assert.equal(run('p.mines'),6);
+ assert.equal(run('p.credits'),6500-860-500-6*43);
+ run(`fitHardware('mine','standard');p.port='Ryuku Base';let money=p.credits`);
+ assert.equal(run('p.mines'),run('mineCount'));
+ assert.equal(run("buyOrdnance('mine','scentline')"),false);
+ assert.equal(run("fitHardware('mine','scentline')"),true);
+ assert.equal(run('p.mines'),6);assert.equal(run('p.credits'),run('money'));
+ assert.equal(run("fitHardware('mine','serration')"),false);
+});
+
+test('a retail dropper ejects from the fitted tube, cycles once per second and follows the nearest ship',()=>{
+ const run=game();run(`p.hardware.mine='scentline';p.mines=3;world=[];simTime=0;
+ const rack=ordnanceRack('mine'),ally=add('traffic','Recovery tug',V.add(rack.outlet,[0,0,-38]),{model:0,scale:2,r:7,shield:1000,health:1000,gunIndex:0,faction:'Zoners'});
+ useSupply('mine');useSupply('mine');const mine=world.find(e=>e.kind==='mine'),startGap=dist(rack.outlet,mine.pos),before=p.shield;
+ let peak=0;for(let i=0;i<90&&!mine.dead;i++){simTime+=1/60;updateMine(mine,1/60);peak=Math.max(peak,V.len(mine.vel))}
+ const hit=mine.dead&&ally.shield<1000;
+ simTime=1.1;const next=ordnanceRack('mine');useSupply('mine');`);
+ assert.equal(run('startGap'),0);assert.equal(run('hit'),true);
+ assert.ok(run('peak')>20&&run('peak')<=80.001);
+ assert.equal(run('p.shield'),run('before'));assert.equal(run('p.mines'),1);
+ assert.ok(run('dist(next.outlet,rack.outlet)')>.1);
+});
+
+test('each retail flare attempts diversion once per incoming missile and enforces its ejection interval',()=>{
+ const run=game();run(`p.hardware.countermeasure='spangle';p.cm=6;world=[];bolts=[];simTime=0;
+ launchBolt(V.add(flight.pos,[0,0,100]),[0,0,10],{who:'enemy',track:1});
+ let rolls=0;Math.random=()=>{rolls++;return .8};
+ useSupply('cm');const decoy=world[0];let after=rolls;
+ for(let i=0;i<10;i++)updateCountermeasure(decoy,.01);
+ const first=bolts[0].decoy===undefined&&rolls===after;
+ useSupply('cm');const stock=p.cm;simTime=.26;Math.random=()=>.69;useSupply('cm');`);
+ assert.equal(run('first'),true);assert.equal(run('stock'),5);assert.equal(run('p.cm'),4);
+ assert.equal(run('bolts[0].decoy===world[1].id'),true);
+});
+
+test('Hollow Dawn restores the 23 burial flights, their hazardous passage and four source manifests',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();
+ const wrecks=world.filter(e=>e.burialSerial&&!e.hunterWreck),hole=laneRoutePort('hole:Unknown Alpha');
+ const cloud=environmentAt(hole.pos),hollow=environmentAt([26742,0,-19038]);
+ const loaded=wrecks.filter(e=>e.burialWeapon);
+ const hull=dawnWreckHull(wrecks[0]),other=dawnWreckHull(wrecks[1]);`);
+ assert.equal(run('wrecks.length'),23);assert.equal(run('loaded.length'),4);
+ assert.deepEqual([...run('loaded.map(e=>e.burialSerial)')],[16,17,18,23]);
+ assert.ok(run('dist(hole.pos,[0,0,0])')>28000);assert.equal(run('cloud.sensorRange'),1400);
+ assert.equal(run('hollow.sensorRange'),4000);assert.ok(run('cloud.radiation>0'));
+ assert.ok(run('hull.p===other.p&&hull.c[0]!==other.c[0]&&hull.e.every(v=>v===0)'));
+ run("p=JSON.parse(JSON.stringify(p));delete p.dawnBurialChart;p.loc={pos:[0,0,0]};p.port=null;spawnLocal(true)");
+ assert.equal(run('world.some(e=>e.burialSerial)'),false);
+});
+
+test('gunfire and beams open the sealed cradles once and each recovered lot survives a reload',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.discovered={'Omicron Alpha/Outcast wreck':true};spawnLocal();enterFlight();
+ let wreck=world.find(e=>e.burialSerial===16),axis=[0,0,1],from=V.add(wreck.pos,[0,0,-80]);
+ const shot={who:'player',age:0,ttl:1,damage:18,col:'#fff',vel:[0,0,700]};
+ const hit=projectileImpact(shot,from,V.add(wreck.pos,[0,0,65]));applyProjectileImpact(shot,hit);
+ openDawnStores(wreck,wreck.pos);const pods=world.filter(e=>e.burialSlot!==undefined);
+ const recoveredGun=dawnManifest(wreck)[0];collectDawnStore(pods[0]);collectDawnStore(pods[0]);
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===16);
+ const remaining=world.filter(e=>e.burialSlot!==undefined);remaining.forEach(collectDawnStore);
+ const dry=world.find(e=>e.burialSerial===1);openDawnStores(dry,dry.pos);
+ const second=world.find(e=>e.burialSerial===17);fireBeam(V.add(second.pos,[0,0,-80]),axis,{range:160,damage:10,beamLife:.2,beamWidth:.2,color:'#fff'},0);
+ world.filter(e=>e.burialSerial===17&&e.burialSlot!==undefined).forEach(collectDawnStore);`);
+ assert.equal(run('pods.length'),4);assert.equal(run('remaining.length'),3);
+ assert.equal(run('recoveredGun.count'),1);assert.equal(run('inventoryCounts()[recoveredGun.index]'),1);
+ assert.equal(run('p.dawnStores[16].claimed'),15);assert.equal(run('p.dawnStores[17].claimed'),15);
+ assert.equal(run('p.dawnStores[1]'),undefined);
+ assert.equal(run('p.hardwareSpares.serration'),1);assert.equal(run('p.nullRounds'),20);
+ assert.equal(run('p.ordnanceLocker.mine.serration'),10);
+});
+
+test('the Hollow Crown trial holds survive partial tractors, separate graveyards and the old expedition save',()=>{
+ const run=game();run(`p.system='Omicron Gamma';p.discovered={'Omicron Gamma/Lost expedition':true};spawnLocal();
+ const first=world.find(e=>e.burialSerial===1),hunter=world.find(e=>e.hunterWreck);
+ const counts=world.filter(e=>e.burialSerial).length,total=world.filter(e=>e.burialSerial&&!e.hunterWreck).flatMap(dawnManifest).filter(l=>l.kind==='freight').reduce((n,l)=>n+l.count,0);
+ const hunterLoads=dawnManifest(hunter),fog=environmentAt(first.pos),fix=laneRoutePort('hole:Unknown Gamma').pos;
+ openDawnStores(first,first.pos);p.cargo={'Water':holdSize()-3};
+ let box=world.find(e=>e.lotKind==='freight');collectDawnStore(box);collectDawnStore(box);
+ const partial=p.cargo.Artifacts;p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ box=world.find(e=>e.lotKind==='freight');const label=box.name;p.cargo.Water=0;collectDawnStore(box);
+ world.filter(e=>e.burialSlot===0).forEach(collectDawnStore);spawnLocal(true);
+ p.system='Omicron Alpha';spawnLocal();const dawnHunter=world.find(e=>e.hunterWreck);`);
+ assert.equal(run('counts'),17);assert.equal(run('total'),320);
+ assert.equal(run('hunterLoads[0].count'),1);assert.ok(run('U.guns[hunterLoads[1].index].turret'));
+ assert.equal(run('partial'),3);assert.equal(run('label'),'Artifacts × 17');
+ assert.equal(run('p.cargo.Artifacts'),20);assert.equal(run('p.crownStores[1].claimed'),3);
+ assert.equal(run('p.dawnStores'),undefined);assert.equal(run('dawnManifest(dawnHunter)[0].count'),2);
+ assert.equal(run('dawnHunter.burialWeapon'),'PROMETHEUS');assert.equal(run('fog.sensorRange'),2000);
+ assert.ok(run('fog.radiation')>2);assert.ok(run('V.len(fix)')>50000);
+});
+
+test('frontier crossings bring one four-ship wing with three working emitters and keep attrition on reload',()=>{
+ const run=game();run(`p.system='Omicron Gamma';spawnLocal();enterFlight();
+ const gate=laneRoutePort('hole:Unknown Gamma');flight.pos=gate.pos.slice();Math.random=()=>.1;
+ updateFrontierPatrol(24);const quiet=world.every(e=>e.frontierSlot==null);updateFrontierPatrol(1);
+ const wing=world.filter(e=>e.frontierSlot!=null),leader=wing[0],guns=npcWeaponMounts(leader);
+ const axis=V.basis(leader.yaw)[2];fireNpcGuns(leader,axis,null,false,V.add(leader.pos,V.mul(axis,300)),.016);
+ const volleys=bolts.filter(b=>b.source===leader.id);flight.pos=V.add(leader.pos,[0,0,-50]);scanShip(leader);
+ leader.health-=54;wing[2].dead=true;saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));
+ spawnLocal(true);const survivors=world.filter(e=>e.frontierSlot!=null);updateFrontierPatrol(42);`);
+ assert.equal(run('quiet'),true);assert.equal(run('wing.length'),4);assert.equal(run('guns.length'),3);
+ assert.equal(run('leader.shield'),0);assert.equal(run('volleys.length'),3);
+ assert.equal(run('leader.scanReport.ship'),'Choir interceptor');assert.equal(run('leader.scanReport.weapon'),'Choir strike emitter');
+ assert.equal(run('leader.scanReport.cargo["Choir Harmonic Bore"]'),1);
+ assert.ok(run('volleys.every(b=>Math.abs(V.len(b.vel)-750)<.01&&b.ttl===.8)'));
+ assert.equal(run('survivors.length'),3);assert.equal(run('survivors[0].health'),run('leader.health'));
+ assert.equal(run('survivors.every(e=>e.frontierSlot!==2)'),true);
+});
+
+test('alien weapon recovery rolls independently by net worth and the two prizes persist until tractored',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=[27325,0,-7711];
+ Math.random=()=>.1;updateFrontierPatrol(25);const actor=world.find(e=>e.frontierSlot===0);
+ const funds=p.credits,baseline=pilotWorth();p.credits+=646965-baseline;
+ const ineligible=releaseFrontierWeapons(actor,()=>0);
+ p.credits+=323483;let chances=[.049,.051];releaseFrontierWeapons(actor,()=>chances.shift());
+ const first=world.filter(e=>e.frontierPrize);p.credits+=646965;
+ chances=[.099,.099];releaseFrontierWeapons(actor,()=>chances.shift());
+ saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const prizes=world.filter(e=>e.frontierPrize);
+ const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
+ saveFrontierPatrol();spawnLocal(true);
+ const smuggled=U.guns.filter(g=>g.registry==='Nomad Energy Blaster'||g.registry==='Nomad Energy Cannon');`);
+ assert.equal(run('ineligible'),null);assert.equal(run('first.length'),1);
+ assert.equal(run('U.guns[first[0].equipmentIndex].registry'),'Nomad Energy Blaster');
+ assert.equal(run('prizes.length'),3);assert.equal(run('world.filter(e=>e.frontierPrize).length'),2);
+ assert.equal(run('smuggled.every(g=>g.energy===0&&g.missionLoot&&g.yards.length===0)'),true);
+ assert.equal(run('inventoryCounts()[cargo.equipmentIndex]'),1);
+});
+
+test('the four frontier encounter volumes meet the actual jump exits without embedding the pilot',()=>{
+ const run=game();run(`const visits=[];
+ for(const [system,far] of [['Omicron Gamma','Unknown Gamma'],['Omicron Alpha','Unknown Alpha']]){
+  p=newPilot('free');p.system=system;spawnLocal();enterFlight();
+  for(const destination of [far,system]){
+   const aperture=laneRoutePort('hole:'+destination);flight.pos=V.add(aperture.pos,[0,0,-40]);
+   focusId=aperture.id;interact(aperture);for(let t=0;t<100&&transit;t++)updateTransit(.05);
+   if(p.system!==destination)throw Error(system+' could not enter '+destination);
+   const area=frontierArea(),clear=world.filter(e=>e.kind==='planet').every(e=>dist(e.pos,flight.pos)>e.r+pilotModelRadius());
+   visits.push([p.system,!!area&&dist(flight.pos,area.center)<area.radius,clear]);
+  }
+ }`);
+ for(const [name,patrol,clear] of run('visits')){assert.equal(patrol,true,name);assert.equal(clear,true,name)}
 });

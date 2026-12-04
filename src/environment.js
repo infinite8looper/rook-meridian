@@ -57,6 +57,22 @@ function passageVisibility(z,pos){
  return visibility;
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
+  const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};
+  hazardZones.push({...bounds,name:'Wake Cloud',kind:'nebula',color:'#285a50',visibility:1400,
+   pockets:[{pos:[26742,0,-19038],r:7000,edge:.2,visibility:4000}]},
+   {...bounds,name:'Wake Cloud',kind:'radiation',dose:1.2});
+ }
+ if(p.system==='Unknown Alpha'&&p.deepDawnChart)hazardZones.push({name:'Uncharted Dawn radiation',kind:'radiation',pos:frontierPatrolAreas['Unknown Alpha'].center,r:50000,dose:2.4});
+ if(p.system==='Omicron Gamma'&&p.crownBurialChart){
+  const edge=Math.PI/3,walker=20*Math.PI/180;
+  const bounds={pos:[18178,0,-34037],r:50000,axes:[25000,25000,50000],cos:Math.cos(edge),sin:Math.sin(edge)};
+  hazardZones.push({...bounds,name:'Trial Cloud',kind:'nebula',color:'#507850',visibility:2000,pockets:[]},
+   {...bounds,name:'Trial Cloud',kind:'radiation',dose:.24},
+   {pos:[24406,0,-43335],r:6000,name:'Trial grounds',kind:'radiation',dose:2.4},
+   {pos:[-23049,0,5865],r:15000,axes:[10000,10000,15000],cos:Math.cos(walker),sin:Math.sin(walker),
+    name:'Ochre Walk',kind:'nebula',color:'#966414',visibility:2000,pockets:[]});
+ }
  if(p.system==='New York'&&chartedFrostline())hazardZones.push({name:'Restricted mine belt',kind:'minefield',pos:slateSurveyPoint(81640,0,2050),r:30000,frostline:true,origin:slateSurveyPoint(0,0,0)});
  if(p.system==='Magellan'&&p.wayfarerSurvey)configureWayfarerIce();
  if(p.system==='Leeds'&&p.greyhavenSurvey)placeGreyhavenSmog();

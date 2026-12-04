@@ -128,16 +128,17 @@ globalThis.Codex = (() => {
     if(table==='goods') return cargo[r.name] || 'Compare the local buy quote against the price a destination port is paying.';
     if(table==='secondaries') return Registry.text(launchers[r.registry]) || 'A guided secondary weapon. Each launch consumes one round from the ship’s stores.';
     const text=weapons[r.kind] || 'A primary weapon powered by the ship’s reactor.';
+    if(r.turret)return [text,`Fits a turret hardpoint on a class-${r.tier} or higher hull. Use turret view to aim independently of the ship’s nose.`].join(' ');
     return [gunModels[r.registry],text,`Requires a class-${r.tier} or higher gun mount.`].filter(Boolean).join(' ');
   }
   const text = (label,value) => ({label,value:String(value)});
   const reading = (label,n,max,unit='') => ({label,value:`${+Number(n).toFixed(2)}${unit}`,score:Math.max(0,Math.min(1,n/max))});
   function metrics(type,item) {
     const [table,r]=resolve(type,item); if(!r) return [];
-    if(table==='ships') return [reading('Hull integrity',r.hull,416),reading('Shield capacity',r.shield,266),reading('Top speed',r.speed,110,' m/s'),reading('Turn rate',r.turn,2.03,' rad/s'),reading('Cargo capacity',r.cargo,275,' units'),text('Gun mounts',`${r.mounts} · class ${r.weaponClass}`),text('Nanobots / batteries',`${r.repairCapacity} each`)];
+    if(table==='ships') return [reading('Hull integrity',r.hull,416),reading('Shield capacity',Math.round(ShieldMarkets.kit(r)?.shieldPoints??r.shield),1100),reading('Top speed',r.speed,110,' m/s'),reading('Turn rate',r.turn,2.03,' rad/s'),reading('Cargo capacity',r.cargo,275,' units'),text('Gun mounts',`${r.mounts} · class ${r.weaponClass}`),text('Nanobots / batteries',`${r.repairCapacity} each`)];
     if(table==='goods') return [text('Reference value',`${r.base} cr / unit`),text('Space per unit','1 hold unit'),text('Supply regions',r.supply.join(', ')),text('Demand regions',r.demand.join(', '))];
-    if(table==='secondaries') return [text('Launcher class',r.tier),reading('Impact per round',r.damage,350),text('Tracking',({missile:'Standard',homing:'Enhanced',torpedo:'Low',disruptor:'High',emp:'Standard'})[r.kind]||r.kind),text('Launch lock range',launcherLockRange.toLocaleString('en-US')+' m'),text('Projectile speed',secondarySpeed(r)+' m/s'),text('Price per round',`${r.ammoPrice} cr`)];
-    return [reading('Hull per hit',r.damage,130),reading('Shield per hit',r.shieldDamage,190),text('Fire rate',`${r.rate} shots/s`),text('Reactor draw',`${r.energy} / shot`),text('Range',`${r.range} m`),text('Projectile speed',`${r.projectileSpeed} m/s`),text('Hull output',`${+(r.damage*r.rate).toFixed(1)} / s`),text('Draw at full fire',`${+(r.energy*r.rate).toFixed(1)} / s`)];
+    if(table==='secondaries') return [text('Launcher class',r.tier),reading('Hull per round',r.damage,350),...(r.shieldDamage?[reading('Shield per round',r.shieldDamage,350)]:[]),text('Tracking',({missile:'Standard',homing:'Enhanced',torpedo:'Low',disruptor:'High',emp:'Standard'})[r.kind]||r.kind),text('Launch lock range',secondaryLockRange(r).toLocaleString('en-US')+' m'),text('Projectile speed',secondarySpeed(r)+' m/s'),text('Price per round',`${r.ammoPrice} cr`)];
+    return [reading('Hull per hit',r.damage,130),reading('Shield per hit',r.shieldDamage,190),text('Fire rate',`${+r.rate.toFixed(2)} shots/s`),...(r.turret&&r.turnRate?[text('Traverse',Math.round(r.turnRate*180/Math.PI)+'°/s')]:[]),text('Reactor draw',`${+r.energy.toFixed(2)} / shot`),text('Range',`${+r.range.toFixed(1)} m`),text('Projectile speed',`${+r.projectileSpeed.toFixed(1)} m/s`),text('Hull output',`${+(r.damage*r.rate).toFixed(1)} / s`),text('Draw at full fire',`${+(r.energy*r.rate).toFixed(1)} / s`)];
   }
   return Object.freeze({describe,metrics});
 })();

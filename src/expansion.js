@@ -158,3 +158,25 @@ Universe.guns.push({name:'Ghost Current',registry:'Ghost Current',yards:[],missi
 Universe.guns.push({name:'Registry Light',registry:'Registry Light',yards:['Juneau Shipyard'],kind:'laser',turret:true,tier:5,price:7400,
  damage:40.4,shieldDamage:20.2,energy:12.62,rate:1/.12,range:700,projectileSpeed:700,color:'#f58663',expansion:true,
  description:'A quick red tracking laser built for the Concord trials wing. There is room for one mechanic behind the traverse motor, provided someone outside holds the access cover.'});
+
+// Keystone is already saved as launcher 12. Append the restored retail models.
+// EMP yields use the retail warhead's 40:1 energy-to-hull ratio at flight scale.
+for(const [registry,kind,tier,damage,tracking,ammoPrice] of [
+ ['Windstalker','homing',3,53,2.05,95],['Sunstalker','homing',7,111,2.48,225],
+ ['Eraser','emp',1,1.63,2.90333,50],['Sweeper','emp',4,3.16,2.90333,110],
+ ['Neutralizer','emp',7,6.97,2.90333,210]
+]){
+ const launcher={registry,name:Registry.launchers[registry],kind,tier,damage,tracking,ammoPrice,price:ammoPrice*16};
+ if(kind==='emp')launcher.shieldDamage=+(damage*40+damage*.5).toFixed(3);
+ Universe.secondaries.push(launcher);
+}
+
+// These saved gun slots follow Registry Light. Append subsequent guns below.
+registerRetailTurrets(Universe.guns);
+
+// Integral interceptor hardware can be identified by the scanner. Only the
+// two portable Choir guns in the hold can survive a frontier engagement.
+Universe.guns.push({registry:'Nomad Laser D19',name:'Choir strike emitter',kind:'nomad',tier:10,
+ npcOnly:true,missionLoot:true,yards:[],price:0,energy:0,rate:1,
+ damage:1956*.15,shieldDamage:1956*.075,color:'#998bff',range:600,projectileSpeed:750,
+ description:'Three emitters share the interceptor’s hull. Each releases one violet bolt per second.'});

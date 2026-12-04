@@ -137,7 +137,8 @@ function drawContact(e,r,camera,t){
  switch(e.kind){
  case 'kesselFrame':r.mesh('slip-frame-'+slipFrameKey(e),()=>kesselFrameMesh(e),e.pos,e.r,V.basis(e.yaw,e.pitch,e.roll));break;
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
- case 'decoy':r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
+ case 'decoy':if(e.flareSpec)r.mesh('decoy-'+e.flareSpec.id,()=>Items.flare(e.flareSpec),e.pos,.22,rot);
+ r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
  case 'planet':{if(e.gasGiant)drawVesperRings(e,r);
   const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*.001);
   const globe=e.polarBasis?daily.map(axis=>mountToWorld(axis,[0,0,0],e.polarBasis,1)):daily;
@@ -173,7 +174,7 @@ function drawContact(e,r,camera,t){
    e.ice?10:e.mantleCell?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
- case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
+ case 'wreck':if(e.burialSerial){r.mesh('burial-hull-'+e.model+'-'+e.burialSerial,()=>dawnWreckHull(e),e.pos,e.scale,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.cedarGenerator){
   r.mesh('cedar-shield-generator',Landmarks.cedarGenerator,e.pos,1,rot,17);
   const tip=mountToWorld([0,22,0],e.pos,rot,1),pulse=.5+.5*Math.sin(t*5+e.archFeed*1.8);
@@ -216,7 +217,15 @@ function drawContact(e,r,camera,t){
  const portDriveOut=e.portDriveOut||e.passageRole==='lead'&&p.mission?.passage?.convoyOrders&&p.mission.passage.mineGone;
  drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash);if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.caseWing&&surveyedPursuit()&&range<1200)drawWardRail(r,e);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.frostlineCell){drawFrostlineMine(e,r,camera,range,rot,t);break}if(e.oxygenKey){drawVeilOxygen(e,r,t,range);break}if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
- case 'salvage':case 'mine':case 'beacon':if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
+ case 'salvage':case 'mine':case 'beacon':
+ if(e.burialSlot!==undefined){drawDawnLot(e,r,t);break}
+ if(e.kind==='mine'&&e.mineSpec?.cartridge){
+  const forward=V.len(e.vel)>.001?V.unit(e.vel):[0,0,1],right=V.unit(V.cross(Math.abs(forward[1])>.98?[1,0,0]:[0,1,0],forward)),basis=[right,V.cross(forward,right),forward];
+  r.mesh('live-mine-'+e.mineSpec.id,()=>Items.mine(e.mineSpec),e.pos,e.scale,basis);
+  const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
+  r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
+ }
+ if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
   if(e.warrantDrum)drawWarrantTow(r,e,t);
   r.mesh(e.borderSample?'bonded-assay':e.disposalCase!==undefined?'disposal-load-'+e.variant:e.warrantDrum?'warrant-drum':'recovery-case-'+e.variant,()=>freightCaseMesh(e),e.pos,e.scale,rot);
   const lamp=mountToWorld(e.warrantDrum?[-.06,.09,.78]:[.7,.53,.62],e.pos,rot,e.scale);
@@ -470,6 +479,7 @@ function drawCourseGuide(w,h,g=pen){
 function flightDriveStatus(){
  const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?'AWAITING CLEARANCE':f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
- if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
+ if(f.boostDrained&&!transit&&!f.cruise&&f.charge<=0)drive+=' · RELEASE BOOST';
+ else if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;
 }

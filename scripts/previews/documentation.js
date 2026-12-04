@@ -5,6 +5,27 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ const type=['thruster','shield','mine','countermeasure'].find(key=>scene[key]);
+ if(type){
+  if(scene.shieldHull)p.ship=U.ships.findIndex(h=>h.name===scene.shieldHull);
+  stationPage('outfit');
+  for(const action of ['armtab:hardware','hardwaresection:'+type,...(scene.cartridges?['hardwarestock:ammo']:[]),'inspecthardware:'+scene[type],'orbit:right']){
+   const control=ui.querySelector('[data-action="'+action+'"]');
+   if(!control)throw Error('Missing hardware control '+action+' at '+at);
+   control.click();
+  }
+  return ()=>viewerFrame(.016);
+ }
+ if(scene.launcher||scene.gun){
+  const index=scene.gun?U.guns.findIndex(s=>s.name===scene.gun):U.secondaries.findIndex(s=>s.registry===scene.launcher);
+  armTab=scene.gun?'guns':'secondary';stationPage('outfit');
+  const control=ui.querySelector('[data-action="pickware:'+index+'"]');
+  if(!control)throw Error('Missing weapon at '+at);control.click();
+  if(scene.gun){
+   ui.querySelector('[data-action="orbit:right"]').click();
+  }
+  return ()=>viewerFrame(.016);
+ }
  if(scene.repairs){p.gunWear={[p.gun]:[Math.round(fittingStrength(p.gun)*.28)]};armTab='upgrades';stationPage('outfit');return ()=>{}}
  if(scene.recruit){p=newPilot('classic');beginHearthRecruitment();p.hearthConcern=Object.keys(hearthConcerns)[0];p.recruitment.outfit=hearthMeetings.outfit.length;stationPage('outfit');return ()=>{}}
  if(scene.caseRoom){p=newPilot('classic');p.chapter=1;p.port='Manhattan';p.mission={source:'story',index:1,step:0,n:0,system:p.system,ashbyRevision:9,ashby:{room:scene.caseRoom,line:scene.caseRoom==='bar'?2:0}};spawnLocal();showAshbyRoom();return ()=>{}}
@@ -14,6 +35,36 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.frontierWing){
+  p.port=null;spawnLocal();enterFlight();const hole=laneRoutePort('hole:Unknown Gamma');
+  flight.pos=V.add(hole.pos,[150,80,0]);
+  for(let i=0;i<128&&!world.some(e=>e.frontierSlot===0);i++)updateFrontierPatrol(25);
+  const lead=world.find(e=>e.frontierSlot===0);
+  if(!lead)throw Error('The uncharted passage patrol never arrived');
+  const axes=V.basis(lead.yaw);
+  look(lead,V.sub(mountToWorld([47,17,43],lead.pos,axes,1),lead.pos));
+  flight.speed=0;flight.view='cockpit';updateEnvironment(0);
+  return frame;
+ }
+ if(scene.burial){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
+  const outward=V.unit(V.sub(wreck.pos,hole.pos));
+  look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
+  flight.view='cockpit';flight.speed=0;updateEnvironment(0);
+  if(scene.openCradle){
+   renderFlightFrame(.016);
+   const sight=renderer.project(wreck.pos);mouse.inside=true;mouse.x=sight.x*2-1;mouse.y=sight.y*2-1;
+   for(let i=0;i<90;i++)updatePlayerEquipment(1/60);
+   firePrimary();
+   for(let i=0;i<48;i++)updateFlight(1/60);
+   mouse.inside=false;
+   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===1);
+   if(!cargo)throw Error('The wreck kept its freight clamps closed after beam contact');
+   focusId=cargo.id;
+  }
+  return frame;
+ }
  if(scene.frostlineMines){
   p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(67200,1800,18470);updateEnvironment(0);
   const mines=world.filter(e=>e.frostlineCell),nearest=mines.sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
@@ -356,6 +407,15 @@ function documentationPreview(scene,pointShip){
  if(scene.weapon){
   const enemy=makeEnemy(V.add(flight.pos,[0,0,155]));focusId=enemy.id;
   look(enemy,[0,0,-155]);enemy.yaw=Math.PI;enemy.pitch=0;frame();
+  if(scene.weapon==='emp'){
+   const index=U.secondaries.findIndex(s=>s.registry==='Eraser');p.secondary=index;p.launcherOwned.push(index);
+   enemy.shield=enemy.maxShield=140;secondary();
+   const shot=bolts.find(b=>b.missileKind==='emp');if(!shot)throw Error('EMP failed to launch');
+   for(let i=0;i<130&&shot.age<shot.ttl;i++)updateProjectile(shot,1/120);
+   const pulse=eventsFX.find(e=>e.type==='emp');if(!pulse||enemy.shield>=140)throw Error('Shield contact missing');
+   for(let i=0;i<10;i++)updateFlight(1/120);
+   look(enemy,[14,5,-72]);flight.view='cockpit';return frame;
+  }
   if(scene.weapon==='missile'){secondary();if(flight.missileCD<=0)throw Error('Missile failed to launch')}
   else{
    const beam=U.guns.findIndex(g=>g.beam&&!g.turret);
@@ -387,7 +447,11 @@ function documentationPreview(scene,pointShip){
  }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
- if(scene.controls==='boost'){keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120)}
+ if(scene.controls==='boost'){
+  if(flight.view==='turret'){flight.turretYaw=.7;flight.turretPitch=.52;}
+  keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120);
+  if(!flight.boost||flight.thruster>=100)throw Error('The preview pilot did not engage the afterburner');
+ }
  if(scene.controls==='tractor'){
   const salvage=add('salvage','Scrap Metal',mountToWorld([5,2,48],flight.pos,flight.direction,1),{good:U.goods[0].name,amount:1,r:2.5});
   focusId=salvage.id;collect(true);if(!salvage.dead)throw Error('Salvage never entered the hold');

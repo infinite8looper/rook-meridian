@@ -4,6 +4,62 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The green folds and the Trial Cloud
+
+Homecoming and the restored shipyards are live on Pages. The public receipt matched `b1c529779854942dc4c35e927d5ba147c1034c53` and all 308 public files passed independent verification. The previous ordnance and Hollow Dawn checkpoint is backed up in `a1c0711`.
+
+Hollow Crown now has sixteen individual trial wrecks plus the Last Wager. Hollow Dawn adds the Sounding Line. Actual gunfire into a wreck opens its stores. The tractor accepts only the freight the hold can fit. The flight recorder preserves the remaining cases and equipment between visits. Four frontier patrol volumes produce four unshielded Choir interceptors with separate strike emitters and portable gun drops. The scanner distinguishes the three fitted emitters from cargo.
+
+Chrome WebGL and Canvas both passed the live trial. Each pilot took three cases, reloaded, cleared space, and retrieved the other seventeen. Incoming fire reduced shields from 884 to 684. All four hostiles survived a flight reload. The return trips on both folds cleared the nearest planet by 14,275, 44,814, 660 and 27,414 metres. Amber Beacon keeps its docking fix and spans about 160 degrees from the incoming ship. Six preview scenes were recaptured from browser build `98ad9fb455d8cb38`.
+
+All 750 regression tests passed. The static check verified 351 documentation media links. Promote this tested package through Pages. Continue the individual ammunition counter and cartridge notebook, then the remaining native wrecks, equipment cargo volume and the broader goals in TASKS.
+
+## December 4 · Hollow Dawn and retail ordnance
+
+Shield generators are backed up in `2699bac` with all 741 tests passing. Hollow Dawn now has the 23 original Castaway wrecks at the fold, four sealed freight cradles, persistent inventory for each lot and the original two fog distances. The equipment counter adds nine purchasable mine droppers, the Serration salvage dropper and three decoy dispensers. The market audit verified 820 fittings and 2,158 cartridge offers across 172 named counters. All 76 representative mine and decoy fittings touched their hulls across 38 player models.
+
+In WebGL and Canvas, a pilot spent 1,639 credits on a Scentline, a Spangle and their first loads. Both ejected from the model outlets. The same pilot opened fighter 16 with the mounted forward guns, tractored one lot, reloaded with three lots outside, then collected the rest. At the next dealer the recovered Serration installed with five mines. Two Scentline mines, five Spangle decoys and ten Null Letter warheads remained aboard. Four new documentation scenes were captured from current build `219dfdf7d290c595`.
+
+All 746 tests passed. The static build verified 348 documentation media links. Continue with the other frontier graveyards, alien weapon drops and ammunition trading. Check the homecoming public receipt before merging the tested development changes to main. The release watcher writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
+## December 4 · Shield markets and shipyard fittings
+
+The afterburner update is backed up at `f3265a5` with 739 passing tests. The new shield pass restores the 79 sold variants, the class-eight Colossus hull-package generator and the fitted equipment supplied with all 31 original shipyard hulls. All 1,782 historical offers match the running stock function across 172 named counter configurations. The 80 models contain 2,904 to 7,688 triangles each. Original casings fit the three distinct shield mounts. The 30 Meridian workshop generators and old saved factory shields remain usable.
+
+A Broadback bought the Lookout II freight generator at Hearth in WebGL and Canvas. Both browsers blocked purchase of the light version on the freighter mount. During flight the pilot dropped the field below the 15% cutoff, took hull damage and saved with eight seconds of rebuild time remaining. Each reloaded pilot retained 29.685 charge while exposed and brought the field back at 57.663 points. Relative capacity, charge rate, timers, battery and reactor draw are documented in RESEARCH. Five live counter and flight captures from browser build `8a4e002204e395b0` are registered for automated regeneration.
+
+The full shield suite passed all 741 tests. The static check verified 344 documentation media links.
+
+Next, audit mine and countermeasure hardware, per-dropper stores, recovery and purchase terms. Check the homecoming Pages receipt before promoting the development branch. Keep the broader campaign, navigation, procedural art, sound, mobile and post-campaign tasks active.
+
+## December 4 · Afterburner endurance and external fittings
+
+The verified turret update is on the development branch at `4ec4e55`. The equipment dealer now has interactive hardware models, including all five retail thrusters. A new pilot carries the Slipway. Saved pilots with the original factory thruster keep its tuning. Each retail thruster pulls the same boost speed on a given hull, with sustained burn times from 15.4 to 40 seconds. All 198 dealer offers match the retail source across the 172 named counter configurations. The original 100-credit campaign fitting is available from the Vigil at rank 16.
+
+In WebGL and Canvas the same pilot inspected and bought the Long Relay for 6,000 credits at Brass Spire Station, reloaded a save, launched and burned for three seconds. Both runs left 92.5% reserve. The rear jet began exactly at the model nozzle and pointed straight aft. All 38 distinct player meshes put the representative booster housing into contact with the keel. The hardware turntable, auxiliary nozzle in flight and cockpit boost screenshots were captured from browser build `82a2a6b8e1678289`. The three captures are in `/private/tmp/rook-thruster-gallery` and registered for automated release recapture.
+
+All 739 tests passed on the final afterburner code. The build verified 342 documentation media links.
+
+Next, finish the 79 retail shield generators. The source archive lists 1,782 positive-stock offers after deduplicating ports and carrier stages. Flight hardware includes 26 class/technology combinations in three hull-specific casings plus a subsidized heavy generator. Then audit mines, countermeasures, floating wreck loot and the remaining post-campaign systems. Check the homecoming Pages run and its independent receipt before promoting the development branch.
+
+## December 4 · Retail turrets in flight
+
+The 18-launcher checkpoint reached the development branch in `937d1ab`, with 736 passing tests. The last verified live build was the outer sphere, with 303 checked files. The homecoming and restored shipyards are on main at `b1c5297`. [Public capture and deployment run](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361)
+
+The gun-market pass restores all 78 retail turret models. The normal dealer function matched all 1,196 original gun and turret offers across 172 named counter configurations. Regional patrols now equip locally sold turrets when their hull and pilot class allow, and free-flight raiders break off close passes and reacquire the target with their forward guns. At Hearth both WebGL and Canvas pilots bought a Writ Mk II Turret for a Broadback, fitted it to the turret hardpoint, reloaded and launched. It trained nine degrees in 0.1 seconds, then fired aft along the actual barrel from its muzzle at 700 m/s. The new dealer photographs show the Writ’s cast cheeks and the Scribe’s exposed braces, with the display framed to fit the physical model.
+
+All 737 tests passed on the final turret code. Both renderers repeated the purchase and aft-firing check. All 156 dealer and mounted turret meshes had finite vertices and normals, between 1,436 and 3,956 triangles per model. The three updated dealer images came from browser build `2b7c59ee6b21d8ad`.
+
+Continue with the retail shield, thruster, mine and countermeasure dealers, individual fitting performance, wrecks and loot, and post-campaign exploration. Retain the broader campaign, scale, art, audio and mobile backlog in TASKS. If the homecoming release has finished, verify the public receipt and files before promoting `937d1ab` and the turret work. The watcher writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
+## December 4 · Launcher dealers and electromagnetic rounds
+
+All 303 published files for the outer sphere matched the deployed receipt. The complete finale and shipyards reached main in `b1c5297`. [Pages release and current-game captures](https://github.com/infinite8looper/rook-meridian/actions/runs/47356334361). The new independent receipt watcher is `/private/tmp/rook-verify-homecoming-deploy.py`; it writes to `/private/tmp/rook-hearth-homecoming-public.log`.
+
+The launcher pass restores five models, the retail weapon and ammunition counters, launch distances and firing cycles. The original 12 launcher assortments represent 1,147 stock rows across 171 distinct named berths, including two configured research/mining stations with no docking object in their retail systems. A direct comparison of the live dealer function at all 171 configured berths matched all 1,147 offers. This includes 166 permanently charted Rook Meridian ports. Takase's Arch maps to the empty story counter, and the moving Night Ferry carries its historical seven launchers. Expansion yards and the Keystone remain available at their existing locations. Both browser renderers bought a Dead Letter from the Hearth dealer, bought four rounds, reloaded the pilot, launched, struck a shield for 66.015 points with zero hull damage and reloaded with three rounds. Two new documentation shots were captured from game bundle `c3b2c0550bb52861`. The full suite passed all 736 tests, and the build verified 338 documentation media links.
+
+Continue into the gun markets. The retail equipment and infocard tables identify 142 sold forward guns matching existing records and 78 original turret models. Each of the 220 has one purchase rank/standing pair but its availability depends on the berth, with different equipment on the early and late Order carrier. `/private/tmp/rook-gun-design.py` checks the mapping against the archive. The class-ten EMP hardware and wreck ammunition are separate post-campaign recovery work. The wider task list is in TASKS.
+
 ## December 4 · Homecoming and post-campaign shipyards
 
 The inner city and Hearth homecoming are backed up on the development branch at `8052cb3`. Both browser renderers reached free flight, restored their saves, and settled different answers to the final offer. This version passed 732 tests. The public Chapter Twelve build was verified against all 293 published files. Main subsequently reached `32e868e`, the outer sphere. [Outer-sphere Pages run](https://github.com/infinite8looper/rook-meridian/actions/runs/47327985535)

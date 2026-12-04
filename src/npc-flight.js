@@ -4,7 +4,7 @@ function updateNpcEscape(e,dt){
  if(!['enemy','traffic'].includes(e.kind)||e.dead||e.structure||e.capital)return false;
  e.cruiseDisabled=Math.max(0,(e.cruiseDisabled||0)-dt);
  // Scripted encounters retain their authored objective and escape rules.
- if(e.mission)return false;
+ if(e.mission||e.frontierSlot!=null)return false;
  if(!e.fleeing&&e.health>0&&e.health<e.maxHealth*.3&&(isHostile(e)||e.retaliating)){
   e.fleeing=true;e.cruiseCharge=0;say('Breaking off. Emergency cruise sequence. ',e.name);
  }

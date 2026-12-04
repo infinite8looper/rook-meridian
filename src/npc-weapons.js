@@ -15,6 +15,7 @@ function regionalCombatProfile(region=localProfile||trainingMarket){
  regionalCombatProfiles.set(region,cached);return cached;
 }
 function npcCombatTier(e){
+ if(e.frontierSlot!=null)return 10;
  const local=regionalCombatProfile().tier;
  const campaign=e.mission&&p.mission?.source==='story'?1+Math.floor(p.chapter*.65):1;
  return Math.max(local,campaign);
@@ -50,7 +51,11 @@ function npcWeaponMounts(e,includeDestroyed=false){
  const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
- if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&!g.missionLoot&&g.tier<=limit?[i]:[]));
+ if(!cache.has(limit)){
+  const available=i=>U.guns[i].turret&&!U.guns[i].missionLoot&&U.guns[i].tier<=limit;
+  const local=regionalCombatProfile().guns.filter(available);
+  cache.set(limit,local.length?local:U.guns.flatMap((g,i)=>available(i)?[i]:[]));
+ }
  const turrets=cache.get(limit);
  const turretCount=e.turretLoadout?.length??Math.min(e.turretSlots??Infinity,hull?.turrets||0);
  if(!e.structure&&!e.capital&&(e.turretLoadout||turrets.length))for(let slot=0;slot<turretCount;slot++)mounts.push({index:e.turretLoadout?.[slot]??e.turretIndex??turrets[(seed+slot)%turrets.length],slot,key:'t'+slot,turret:true,label:'Turret '+(slot+1)});
@@ -141,7 +146,8 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0){
 function fireCombatSalvo(e,aimPoint,victim,dt){
  if(e.fire>0)return;
  const vec=V.sub(aimPoint,e.pos),range=V.len(vec),axis=V.unit(vec),tier=npcCombatTier(e),bank=e.weaponBank;
- const pause=()=>(e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
+ const patrol=!p.mission&&!e.mission&&!e.capital&&!e.structure;
+ const pause=()=>(patrol?1.4:e.structure?2.3:2.25-.08*tier)+Math.random()*.65;
  if(bank?.triggerUntil!==undefined&&bank.time>=bank.triggerUntil){
   delete bank.triggerUntil;e.fire=pause();return;
  }
@@ -157,8 +163,8 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
    if(V.dot(rack.basis[2],axis)<.65)return;
    origin=rack.pos;heading=rack.basis[2];e.missileStock--;e.rackFeed=1.4;
   }
-  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
-  soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
+  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
+  soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';
    if(radio?.line!==warning||radio.time<=0)say(warning,'Ship computer');
@@ -170,7 +176,7 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  if(!starting)return;
  if(!fired){e.fire=.12;return}
  if(e.structure||e.capital){e.fire=pause();return}
- e.weaponBank.triggerUntil=e.weaponBank.time+(tier>=5?.55:.30);
+ e.weaponBank.triggerUntil=e.weaponBank.time+(patrol?.75+tier*.08:tier>=5?.55:.30);
 }
 function defendNpcRetreat(e,dt){
  updateNpcEquipment(e,V.unit(V.sub(flight.pos,e.pos)),dt,flight);
