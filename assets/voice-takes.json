@@ -22738,5 +22738,175 @@
     "text": "Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors\u2019 door in sight. Hold your fire.",
     "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
     "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "7e533d3fcf2190418b39.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2119384383,
+    "speaker": "Nami Kade",
+    "text": "There\u2019s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "cd712894562f70a449a9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3446745236,
+    "speaker": "Nami Kade",
+    "text": "Three shapes, right alongside the captain. They were in the cloud with us when we left the ward.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7147b9d3e374a6ea3fb9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1900526035,
+    "speaker": "Nami Kade",
+    "text": "Two more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "22947c878e6fd39928bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 580156551,
+    "speaker": "Ellis Ward",
+    "text": "Close your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "24173460b214c73ac972.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 605500512,
+    "speaker": "Strider",
+    "text": "Follow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "be927d5f9cc505bf5c68.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3197271391,
+    "speaker": "Strider",
+    "text": "Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.",
+    "reference_sha256": "f406b4802171e71d08acbceb3b91a65f9058c980338c4e326fbcd1d41b783b3d",
+    "reference_text": "Sunward patrol to incoming convoy. I'll keep a channel open for you."
+  },
+  "9eaba3c871a11b50fc5f.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2662048712,
+    "speaker": "Nami Kade",
+    "text": "Ellis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "eb3022b234189dd0c60e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3945800370,
+    "speaker": "Nami Kade",
+    "text": "We had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "28aa17fa1c3caa35a0b2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 682235898,
+    "speaker": "Nami Kade",
+    "text": "I see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
+  },
+  "7c71d024a1dcdd2d9e7a.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2087833636,
+    "speaker": "Ellis Ward",
+    "text": "No hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "21205cec8efd2a239b34.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 555769068,
+    "speaker": "Ellis Ward",
+    "text": "Got a man down on this side of the passage. His radio\u2019s still calling for a stretcher. The voice on the other end is his own.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
+  },
+  "6b9ad02e767cea3ddac1.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1805307950,
+    "speaker": "Elias Rook",
+    "text": "That\u2019s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "f7d3f59d8425a3d976e4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4157863325,
+    "speaker": "Elias Rook",
+    "text": "I had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "e75d297288a3addf40c0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3881642354,
+    "speaker": "Elias Rook",
+    "text": "That\u2019s twice it\u2019s tried to get to her. I\u2019ll stay here until the latch catches. Take my jacket for her shoulder.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "634cdb2c98dfa3684860.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1665981228,
+    "speaker": "President Ivers",
+    "text": "Lieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "27793302a5402d67aba8.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 662254338,
+    "speaker": "President Ivers",
+    "text": "On the glass, Colonel. It\u2019s climbing again. The first shot only knocked it off his coat.",
+    "reference_sha256": "00e8cb3aeeb018ccd536c54c97c45fe1084c2ffeae9f5863d75acd3015916227",
+    "reference_text": "He gave me his seat at the table. I intend to use it."
+  },
+  "c9a68c3be601ea5daabe.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3383135291,
+    "speaker": "Chancellor Vey",
+    "text": "I used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn\u2019t bear the quiet without him.",
+    "reference_sha256": "b88b601e9fa230d4a35d2ec7ac545e057dcce3c1aee39fd20b8cc45c8f694ca8",
+    "reference_text": "Your secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important."
   }
 }

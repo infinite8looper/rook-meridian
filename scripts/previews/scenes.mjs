@@ -139,6 +139,7 @@ export const scenes={
  'choir-folio-lab':room(11,'lair','lab','net'),
  'frostline-roster':room(10,'rescue','roster','crew'),
  'frostline-ward':room(10,'rescue','ward','habit'),
+ 'prison-shutter':room(10,'rescue','ward','wardHesitate'),
  'golden-anchor-descent':{kind:'goldenGround',room:'canyon',cue:'beacon'},
  'golden-anchor-briefing':{kind:'goldenGround',room:'pad',cue:'rackRelease',briefing:true},
  'golden-anchor-collar':{kind:'goldenEscape'},

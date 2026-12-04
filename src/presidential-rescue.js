@@ -85,6 +85,17 @@ const rescueTalk={
  wardSilence:['Strider','Six kilometres. Still no answer from the duty officer. Downriver, keep the visitors’ door in sight. Hold your fire.'],
  wardLatch:['Ward','There’s heat behind that door. Somebody’s worked the lock since we came through the gate.'],
  port:['Kade','The prison’s approach lights are on. No challenge, no duty officer counting us in. I’ll take the first berth. Come in after me.'],
+ wardLanding:['Ward','No hands at the marshalling rail. One of those deck lamps is still warm. Whoever was bringing us in left while we were landing.'],
+ wardPairs:['Kade','Ellis, take the service hall. Elias, with me. If you find her first, call me on the ship channel. The station can hear our suits.'],
+ wardConsent:['President Ivers','Lieutenant, I remember you unbuttoning my sleeve so the doctor could set this shoulder. I thought I was among friends then. Did you know who you were taking me to?'],
+ wardBorrow:['Chancellor Vey','I used to sit outside that door too. The first thing I noticed was that I could hear someone breathing with my lungs. After a while I couldn’t bear the quiet without him.'],
+ wardWatch:['Ward','Got a man down on this side of the passage. His radio’s still calling for a stretcher. The voice on the other end is his own.'],
+ wardFace:['Rook','That’s Vey. My father stood on a packing case in the rain to hear that man speak. Nami, give me a second.'],
+ wardHesitate:['Kade','We had a second when we came through the door. He put his hand on her bad shoulder and you let him keep it there.'],
+ wardTrigger:['Rook','I had her in the glass behind him. Both faces were in my sight. I wanted to know which one was real before I fired.'],
+ wardTwice:['President Ivers','On the glass, Colonel. It’s climbing again. The first shot only knocked it off his coat.'],
+ wardSeal:['Kade','I see it. Madam President, stay behind the doorpost. Elias, keep your hand on that shutter.'],
+ wardAfter:['Rook','That’s twice it’s tried to get to her. I’ll stay here until the latch catches. Take my jacket for her shoulder.'],
  bedside:['President Ivers','You’ve left the price on the nightdress. Did anyone remember to ask my secretary what size I take?'],
  medic:['Chancellor Vey','Your secretary has been very cooperative. I would have preferred to receive you in my own office. The doctors tell me time is important.'],
  habit:['President Ivers','My secretary died two winters ago. Her name is still on an office door because her husband comes on Fridays and polishes it. Who have you been talking to?'],
@@ -101,6 +112,12 @@ const rescueTalk={
  dutybook:['President Ivers','Take that book. There were six occupied beds when they brought me in. I want to know where those other people went.'],
  files:['Ward','She’s through. I’ve got the duty book and the medical recorder. The man running this ward has made his last round. Let’s get the president out.'],
  cabin:['President Ivers','Your friend offered me his jacket. I’ve got a shoulder full of pins. Tell him it’s very kind and I’ll have to wear it like a cape.'],
+ wardOutbound:['Ward','Close your collar, Madam President. Nami, I have your starboard side. The prison has just taken our names off its board.'],
+ wakeLights:['Strider','Follow Greyfin. My deck lights are on. If you lose sight of my stern in the cloud, count the white lamps down the middle.'],
+ wardGunboat:['Kade','There’s a Directorate gunboat at our gate. Ellis, those are Concord recognition lights on the two big ships. How did he get past them?'],
+ wardContact:['Kade','Three shapes, right alongside the captain. They were in the cloud with us when we left the ward.'],
+ insideScreen:['Kade','Two more. I can see them through the side glass. Keep moving, Elias. We still have room to go around.'],
+ holdWakes:['Strider','Nobody goes wide. The prison wing is driving us onto those ships. Downriver, give the small craft the water between our wakes.'],
  lift:['Kade','Ivers is with me. We’re going straight back to the gate. Nobody breaks away to chase a target.'],
  blue:['Ward','Choir ships coming off the prison. I’ve got a whole screen of blue returns. Stay with the cruisers.'],
  net:['Strider','Two capital ships across the gate. Our launch has casualties and I can’t raise her engine room. Cover the launch while we clear her people off.'],
@@ -141,7 +158,7 @@ function rescueLines(room){
  const scenes={
   brief:['bunk','ashore','proof','live','terms','question','promise','roster','alive','sail','offer','lead'],
   roster:['boots','chair','crew',p.striderReply==='duty'?'duty':'frequency','choose',...(p.plateQuestion==='ticket'?['ticket','nurse']:['aunt','wall']),'ready'],
-  ward:['bedside','medic','habit','sample','orderly','intercom','corridor','latch','monday','open','veil','alarm','curtain','dutybook','files','cabin'],
+  ward:['wardLanding','wardPairs','bedside','medic','wardConsent','habit','sample','orderly','intercom','wardBorrow','corridor','wardWatch','latch','monday','open','wardFace','veil','wardHesitate','wardTrigger','wardTwice','wardSeal','alarm','curtain','wardAfter','dutybook','files','cabin'],
   report:['hand','report','name','thanks',p.plateQuestion==='ticket'?'linen':'letters','chairback','map','home']
  };
  return [...(p.mission?.rescuePending||[]),...scenes[room]];
@@ -155,7 +172,11 @@ function showPresidentialRoom(){
  if(key==='offer')actions=act('Bring the president home','sign',true)+act('Let me refit first','later');
  if(key==='alarm')actions=act('Close the visitors’ shutter','shutter',true);
  if(key==='choose')actions=act('Ask about the missing crew','aunt',true)+act('Ask about the laundry ticket','ticket');
- const scene=room==='ward'&&['monday','open','veil','alarm','curtain','dutybook','files','cabin'].includes(key)?{...presidentialRooms.ward,art:'prison-rescue'}:presidentialRooms[room];
+ let scene=presidentialRooms[room];
+ if(room==='ward'){
+  if(['wardFace','veil','wardHesitate','wardTrigger','wardTwice','wardSeal','alarm','curtain','wardAfter'].includes(key))scene={...scene,art:'prison-shutter'};
+  else if(['wardLanding','wardPairs','corridor','wardWatch','latch','monday','open','dutybook','files','cabin'].includes(key))scene={...scene,art:'prison-rescue'};
+ }
  showPortDialogue('president',scene,rescueTalk[key],actions);
 }
 function presidentialAction(action){
@@ -181,6 +202,7 @@ function plotRescueCourse(){
  notify('Orrel is waiting aboard Night Ferry.');save();
 }
 function landRescueLeg(){
+ if(p.mission.expeditionState?.prisonArrival)rememberPrisonWing(p.mission.expeditionState);
  const m=p.mission,calls=[...(m.expeditionState?.vigilAmbush?.calls||[]),...(m.expeditionCalls||[])];
  if(rescueTalk[m.rescueOnAir]?.[1]===radio?.line&&AudioDeck.isSpeaking())calls.unshift(m.rescueOnAir);
  m.rescuePending=calls;m.expeditionCalls=[];delete m.rescueOnAir;finishExpeditionLeg();
@@ -309,12 +331,12 @@ function buildRescueFlight(){
  const s=expeditionState(),phase=s.phase,leg=s.leg,home=s.checkpoint||rescueOrigin();
  const lower=s.vigilArray;
  const arrival=p.vigilSurvey&&leg==='rescueAmbush';
- const kadeSite=s.prisonArrival?[65405,0,33975]:lower?slateSurveyPoint(67767,-4690,36445):s.vigilDeparture?[-18220,0,-72425]:s.vigilFold?slateSurveyPoint(26469,248,74510):arrival?slateSurveyPoint(15425,0,83660):V.add(home,[95,75,140]);
- const wardSite=s.prisonArrival?[65355,0,33925]:lower?slateSurveyPoint(67801,-4726,36364):s.vigilDeparture?[-18120,0,-72400]:s.vigilFold?slateSurveyPoint(26235,253,74407):arrival?slateSurveyPoint(15500,0,83760):V.add(home,[-90,60,160]);
+ const kadeSite=s.prisonEscape?[65065,0,15530]:s.prisonArrival?[65405,0,33975]:lower?slateSurveyPoint(67767,-4690,36445):s.vigilDeparture?[-18220,0,-72425]:s.vigilFold?slateSurveyPoint(26469,248,74510):arrival?slateSurveyPoint(15425,0,83660):V.add(home,[95,75,140]);
+ const wardSite=s.prisonEscape?[65065,0,15630]:s.prisonArrival?[65355,0,33925]:lower?slateSurveyPoint(67801,-4726,36364):s.vigilDeparture?[-18120,0,-72400]:s.vigilFold?slateSurveyPoint(26235,253,74407):arrival?slateSurveyPoint(15500,0,83760):V.add(home,[-90,60,160]);
  const kadeBearing=lower?surveyFormation([67767,-4690,36445],[-.3,0,1,.0213]):s.vigilDeparture?tidehavenBearing([-.3,0,1,.0213]):{};
  const wardBearing=lower?surveyFormation([67801,-4726,36364],[-.3584,.0175,.9331,.0213]):s.vigilDeparture?tidehavenBearing([-.3584,.0175,.9331,.0213]):{};
- const wing=s.prisonArrival?p.mission.prisonWing:null;
- const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{...wing?.kade,yaw:wing?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0});
+ const wing=s.prisonArrival||s.prisonEscape?p.mission.prisonWing:null;
+ const kade=rescueActor('kade','Nami Kade',6,kadeSite,900,false,{...wing?.kade,yaw:s.prisonArrival?Math.PI:kadeBearing.yaw||0,pitch:kadeBearing.pitch||0});
  if(leg==='rescuePrison'&&kade){
   const prison=laneRoutePort('Prison Station Mitchell');
   if(phase==='berth'){
@@ -333,7 +355,7 @@ function buildRescueFlight(){
    }
   }
  }
- rescueActor('ward','Ellis Ward',6,wardSite,830,false,{...wing?.ward,yaw:wing?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0});
+ rescueActor('ward','Ellis Ward',6,wardSite,830,false,{...wing?.ward,yaw:s.prisonArrival?Math.PI:wardBearing.yaw||0,pitch:wardBearing.pitch||0});
  if(s.vigilAmbush||s.vigilFold)buildBadlandsWatch(s);
  else if(leg==='rescueAmbush'&&phase==='ambush')rescueWing('watch','Border picket',5,p.vigilSurvey?slateSurveyPoint(15570,300,81822):V.add(rescueSites.entry,[160,130,-450]));
  if(leg==='rescueFence'){
@@ -354,18 +376,19 @@ function buildRescueFlight(){
    if(phase!=='prototypes')rescueWing('gatewing','Gate reinforcement',5,rescueGateOffset([-350,90,-400]));
   }
  }
- if(s.prisonArrival)buildPrisonEscort(s);
+ if(s.prisonArrival||s.prisonEscape)buildPrisonEscort(s);
  else if(leg==='rescuePrison'||leg==='rescueEscape'&&!p.striderFell){
   rescueCruiser('strider','CNS Greyfin',V.add(home,[180,150,290]));
   if(!p.mission.rescueTenderLost)rescueCruiser('tender','CNS Downriver',V.add(home,[-290,120,330]));
  }
+ if(s.prisonEscape)buildPrisonBlockade(s);
  if(leg==='rescueEscape'&&['run','blockade','evacuate','sacrifice','open'].includes(phase)){
-  rescueWing('tail','Choir interceptor',4,V.add(prisonPosition(),[250,100,420]),38,{faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
+  if(!s.prisonEscape)rescueWing('tail','Choir interceptor',4,V.add(prisonPosition(),[250,100,420]),38,{faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
   if(phase==='blockade')buildEvacuationBoats();
   if(['blockade','evacuate','sacrifice','open'].includes(phase)){
-   rescueCruiser('block0','Choir gate ship · port',rescueGateOffset([-160,65,-390]),true,true);
-   rescueCruiser('block1','Choir gate ship · starboard',rescueGateOffset([150,55,-490]),true,true);
-   rescueWing('gateChoir','Choir gate wing',5,rescueGateOffset([60,125,-740]),38,{faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
+   if(!s.prisonEscape)rescueCruiser('block0','Choir gate ship · port',rescueGateOffset([-160,65,-390]),true,true);
+   if(!s.prisonEscape)rescueCruiser('block1','Choir gate ship · starboard',rescueGateOffset([150,55,-490]),true,true);
+   if(!s.prisonEscape)rescueWing('gateChoir','Choir gate wing',5,rescueGateOffset([60,125,-740]),38,{faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
   }
  }
  if(leg==='rescueHome'&&['pursuit','reveal','berth'].includes(phase)){
@@ -396,6 +419,7 @@ function rescueObjective(){
  case 'rescuePrison':if(s.prisonArrival)return s.prisonArrival.reached!=null?laneRoutePort('Prison Station Mitchell'):expeditionShip('strider');
   return rescueMark('Prison approach light',V.add(prisonPosition(),[-160,100,950]));
  case 'rescueEscape':
+  if(s.prisonEscape&&['start','run'].includes(phase))return expeditionShip('strider');
   if(['sacrifice','evacuate'].includes(phase))return expeditionShip('strider')||rescueGate();
   if(phase==='blockade')return first('gateChoir')||rescueMark('Evacuation boat rendezvous',rescueGateOffset([300,140,-1080]));
   return rescueMark('Frostline outbound corridor',rescueGateOffset([280,180,-1260]));
@@ -412,6 +436,7 @@ function buildEvacuationBoats(){
 }
 function rescueOrders(){
  const s=expeditionState();
+ if(s.prisonEscape&&['start','run'].includes(s.phase))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
  if(s.prisonArrival)return [s.phase==='berth'?'Dock at the visitors’ ward.':s.prisonArrival.reached!=null?'Hold for Kade at the visitors’ entrance.':'Escort Greyfin across the prison system.',s.prisonArrival.reached!=null?'The watch keeps the approach open.':'The four rows of beacons mark the clear passage.'];
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
@@ -460,6 +485,7 @@ function updateVigilDeparture(s,dt){
 }
 function updateRescueFlight(dt){
  const s=expeditionState(),phase=s.phase,leg=s.leg;s.age+=dt;speakExpedition();
+ if(s.prisonEscape&&updatePrisonBreakout(s,dt))return;
  if(s.prisonArrival){updatePrisonApproach(s,dt);return}
  if(s.vigilDeparture){updateVigilDeparture(s,dt);return}
  if(s.vigilAmbush){updateBadlandsWatch(s,dt);return}
@@ -538,6 +564,7 @@ function updateRescueFlight(dt){
 function rescueVictim(e){
  if(e.rescueDish)return null;
  const s=p.mission?.expeditionState;
+ if(s?.prisonEscape&&e.prisonPursuit)return prisonPursuitTarget(e);
  if(s?.vigilArray?.gateWatch&&(e.frostlineGuard||!e.expeditionFoe))return frostlineGateTarget(e,s);
  if(p.mission?.expeditionState?.vigilArray){
   if(e.arrayAce&&e.passSlot>=4)return expeditionShip(e.passSlot===4?'kade':'ward');
@@ -549,6 +576,7 @@ function rescueVictim(e){
 }
 function moveRescueShip(e,dt){
  const s=expeditionState(),role=e.expeditionRole;
+ if(s.prisonEscape){const moved=movePrisonBreakout(e,s,dt);if(moved!==null)return moved}
  if(s.prisonArrival){const moved=movePrisonEscort(e,s,dt);if(moved!==null)return moved}
  if(s.vigilAmbush)return moveBadlandsPilot(e,s,dt);
  if(s.vigilFold)return moveBadlandsFold(e,s,dt);

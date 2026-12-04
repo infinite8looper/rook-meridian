@@ -103,7 +103,8 @@ const prisonInboundTimes={wardAir:6.24,wardList:9.28,emptyBerths:8.56,wardRegist
 
 function rememberPrisonWing(s){
  const wing={};snapshotExpedition();
- for(const e of expeditionShips().filter(q=>!q.expeditionFoe)){
+ if(s.prisonArrival?.transferred&&p.mission.prisonWing.cruiserEscort0)wing.cruiserEscort0=p.mission.prisonWing.cruiserEscort0;
+ for(const e of expeditionShips().filter(q=>!q.expeditionFoe&&!q.structure)){
   const state=s.ships[e.expeditionRole],stores={};
   for(const key of ['health','shield','missileStock','mineStock','cmStock','torpedoStock','disruptorStock','rackFeed','cmCooldown','fittingHealth','batteries','batteryReload','batteryTube']){
    if(state[key]!=null)stores[key]=state[key];
@@ -115,14 +116,16 @@ function rememberPrisonWing(s){
 
 function buildPrisonEscort(s){
  const wing=p.mission.prisonWing,screen=selvedgeLoadout(false),heavy=selvedgeLoadout(true);
- const project=(x,y,z)=>[x,y,z],fleet=surveyFormation([65305,0,33825],[1,0,0,0],project),watch=surveyFormation([64850,-200,33725],[1,0,0,0],project);
+ const out=!!s.prisonEscape,heading=out?[0,0,1,0]:[1,0,0,0],project=(x,y,z)=>[x,y,z];
+ const fleet=surveyFormation(out?[65065,0,15730]:[65305,0,33825],heading,project);
+ const watch=surveyFormation(out?[64065,0,15630]:[64850,-200,33725],heading,project);
  for(const [i,role] of ['strider','tender'].entries()){
   if(!wing[role])continue;
   const e=rescueCruiser(role,i?'CNS Downriver':'CNS Greyfin',fleet.position([i?100:-100,0,0]));
   if(e&&!s.ships[role])Object.assign(e,wing[role],{yaw:fleet.yaw});
  }
  for(const [i,slot] of [[-55,50,188],[55,50,189],[-110,60,225]].entries()){
-  const role='cruiserEscort'+i;if(!wing[role]||!i&&s.prisonArrival.transferred)continue;
+  const role='cruiserEscort'+i;if(!wing[role]||!i&&s.prisonArrival?.transferred)continue;
   arrayFormationShip(role,'Greyfin escort '+(i+1),fleet,slot,285,{...screen,...wing[role]},{arrayEscort:true,escortSlot:i});
  }
  for(const [i,name] of selvedgeNames.entries()){
@@ -130,8 +133,8 @@ function buildPrisonEscort(s){
   if(wing[role])arrayFormationShip(role,name,watch,badlandsSlots[i],450,{...heavy,...wing[role]},{arrayEscort:true,watchSlot:i});
  }
  for(const [i,fix] of [[64470,50,34350],[64900,0,31690],[63925,0,35705]].entries()){
-  rescueActor('prisonBattery'+i,'Frostline interior platform '+(i+1),0,fix.slice(),i===1?270:470,false,
-   {structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
+  rescueActor('prisonBattery'+i,'Frostline interior platform '+(i+1),0,fix.slice(),i===1?270:470,out,
+   {structure:true,yardBattery:true,arrayInstallation:true,prisonWatch:true,blockadeFoe:out,scale:i===1?8:13,r:i===1?17:26,faction:'Liberty Navy',gunIndex:reliefGunIndex(true)});
  }
 }
 

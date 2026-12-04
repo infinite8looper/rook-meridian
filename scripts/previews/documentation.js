@@ -65,6 +65,16 @@ function documentationPreview(scene,pointShip){
    const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
    look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='rescueEscape'){
+   p.prisonSurvey=1;p.port='Prison Station Mitchell';p.iversAboard=true;
+   p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(role=>[role,{}]));
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   const lead=expeditionShip('strider');maneuver('formation',lead);
+   for(let i=0;i<1800&&!expeditionState().prisonEscape.secondPair;i++)updateFlight(.05);
+   if(!expeditionState().prisonEscape.secondPair)throw Error('Choir pursuit never appeared');
+   const axes=V.basis(lead.yaw,lead.pitch);
+   look(lead,V.sub(mountToWorld([110,42,-235],lead.pos,axes,1),lead.pos));flight.view='cockpit';flight.speed=0;return frame;
+  }
   if(scene.leg==='rescueShortcut'||scene.leg==='rescueFence'){
    p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';p.mission.foldCrossed=scene.leg==='rescueFence';
    const leaving=scene.leg==='rescueShortcut';if(leaving)p.port='Buffalo Base';

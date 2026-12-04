@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Prison ward and outbound convoy
+
+The twenty-kilometre prison approach, shipyard, two clearings, final formation and ward landing are backed up on the expansion branch at `de82d8e`. Its frozen source passed all 710 tests and the static build. Fresh Alaska flights start at Juneau. Pilots already airborne retain their saved position. Main is at `4fa76df`; check the public capture receipt for Pages run 47296421183 before publishing again.
+
+The next working build restores the confrontation at the infirmary shutter, including Rook hesitating and the second attack seen in the reference playthrough. Seventeen new recorded lines cover the ward and the outbound convoy. Both allied cruisers, their surviving escorts and carried equipment leave from the prison. The ward patrols, gunboat warning and staggered appearance of five Choir fighters now play on the surveyed chart. The WebGL run reached the blockade after a player loss and two airborne reloads. Canvas also reached the blockade with all five interceptors after two airborne reloads. The shutter and Greyfin stills rendered from browser bundle `850bfa1c212792f6`. Check the full suite before backing this up.
+
+Next compare the secondary cruiser’s damage calls, its destruction, the captain’s farewell and collision with the second dreadnought against the original mission and footage. Then verify the gate escape and settlement before moving to Chapter Twelve. The full campaign audit, post-campaign systems, live graphics and sound targets remain open.
+
 ## December 4 · Frostline prison approach in progress
 
 The gate release passed the 707-test suite from its frozen snapshot, including the full classic campaign. Both Chrome renderers flew a fitted ship from the listening station into the prison system, with five save restores and 25 calls. The final three formations assemble at 800, 1,000 and 1,300 metres. The published Tidehaven receipt matched all 275 public files. Gate backup `df897c4` was merged onto main as `4fa76df`. The new Pages run is 47296421183. Verify its public receipt before another main release.
