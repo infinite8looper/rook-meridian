@@ -252,7 +252,8 @@ function kesselSector(){
  Frankfurt:{'gate:New Berlin':[-28200,400,-33700],'Mannheim Station':[-9800,300,-15200],Holstein:[5200,-1200,7600],'Bruchsal Base':[11700,620,6600],'hole:Hamburg':[22600,740,15100]}
  };
  for(const [key,pos] of Object.entries(map[p.system]||{})){const e=laneRoutePort(key);if(e)e.pos=pos.slice()}
- if(p.system==='Sigma-13'){
+ if(chartedVeil())placeVeilSystem();
+ else if(p.system==='Sigma-13'){
   const rand=seeded('Ilex flotilla');
   for(let i=0;i<15;i++){
    const pos=V.add(kesselWreck,[(rand()-.5)*3450,(rand()-.5)*700,(rand()-.5)*4100]);
@@ -338,8 +339,8 @@ function buildKesselFlight(){
   }
   if(leg==='kesselVeil'&&phase!=='start'){
    const hostile=['screen','withdraw'].includes(phase);
-   for(let i=0;i<3;i++)kesselCapital('line'+i,'Directorate northern division '+(i+1),V.add(kesselFleet,[520+i*460,125,600+i*380]),hostile);
-   if(phase!=='fleet')kesselWing('picket','Fleet screening wing',6,kesselFleet,hostile);
+   for(let i=0;i<3;i++)kesselCapital('line'+i,'Directorate northern division '+(i+1),V.add(chartedVeil()?veilBattle:kesselFleet,[520+i*460,125,600+i*380]),hostile);
+   if(phase!=='fleet')kesselWing('picket','Fleet screening wing',6,chartedVeil()?veilBattle:kesselFleet,hostile);
   }
  }
  if(['kesselPapers','kesselWater'].includes(leg)){
@@ -374,9 +375,9 @@ function kesselTargets(prefix){return expeditionHostiles().filter(e=>e.expeditio
 function kesselNavFix(){
  const s=expeditionState();
  if(s.leg==='kesselVeil'){
-  if(s.phase==='fleet')return kesselLocal('Northern division crossing',kesselFleet);
-  if(s.phase==='withdraw')return kesselLocal('Gas tender approach',kesselBreak);
-  if(s.phase==='wrecks')return kesselLocal('Old gas-war anchorage',kesselWreck);
+  if(s.phase==='fleet')return kesselLocal('Northern division crossing',chartedVeil()?veilBattle:kesselFleet);
+  if(s.phase==='withdraw')return kesselLocal('Gas tender approach',chartedVeil()?veilClearing:kesselBreak);
+  if(s.phase==='wrecks')return kesselLocal('Old gas-war anchorage',chartedVeil()?veilGrave:kesselWreck);
  }
  if(s.leg==='kesselPapers')return kesselLocal('Tin Kettle inspection position',V.add(expeditionShip('inspector').pos,[-225,-35,120]));
  if(s.leg==='kesselRelief')return kesselLocal('Amber Rest distress transmission',V.add(laneRoutePort('Bruchsal Base').pos,[-200,150,-460]));

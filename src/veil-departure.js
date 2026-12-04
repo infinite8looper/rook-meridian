@@ -101,5 +101,5 @@ function holdVeilDeparture(s,e){
 function rememberVeilWing(s){
  const wing=Object.fromEntries(expeditionShips().filter(e=>e.veilSlot!=null).map(e=>[e.expeditionRole,{health:e.health,shield:e.shield}]));
  if(s.veilDeparture.scoutAcross)wing.serpent0={...s.veilDeparture.scoutAcross};
- p.mission.veilCrossing=wing;
+ p.mission.veilCrossing=wing;p.veilSurvey=1;
 }

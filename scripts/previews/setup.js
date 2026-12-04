@@ -457,6 +457,20 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='veilIndustry'){
+  p.system='Sigma-13';p.port=null;spawnLocal();enterFlight();
+  const grave=scene.shot==='grave';
+  const subject=grave?world.find(e=>e.veilPart==='cruiser bow'&&dist(e.pos,veilGrave)<450):world.find(e=>e.name==='Guild gas pump 10');
+  if(!subject)throw Error('Missing surveyed Veil installation for '+scene.shot);
+  const basis=V.basis(subject.yaw,subject.pitch,subject.roll);
+  flight.pos=mountToWorld(grave?[85,34,-72]:[44,-26,45],subject.pos,basis,1);
+  const at=mountToWorld(grave?[0,0,0]:[0,-4,0],subject.pos,basis,1);
+  pointShip(V.unit(V.sub(at,flight.pos)));focusId=subject.id;
+  updateEnvironment(0);observeContact(subject,'Visual identification');
+  // Photograph the live mesh from the pilot's inspection position.
+  const camera=lookAt(flight.pos,at,grave?.68:.66);
+  showHUD();focusId=subject.id;
+  paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
  }else if(scene.kind==='veilScout'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
   spawnLocal();stationPage('bar');kesselRoomAction('sign');

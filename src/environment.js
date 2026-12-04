@@ -106,7 +106,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
   }
  }
  if(p.system==='New York'&&(p.mission?.rescueRevision||p.striderFell))hazardZones.push({name:'Badlands repair field',kind:'haze',pos:rescueSites.buffalo,r:16600});
- if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
+ if(chartedVeil())placeVeilCloud();else if(p.system==='Sigma-13')hazardZones.push({name:'Gas-war anchorage',kind:'radiation',pos:kesselWreck,r:2700,dose:.22});
  if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:kesselYard,r:3600,dose:.095});
  if(p.system==='Chugoku'&&!chartedBrassSpire()||p.system==='Honshu'&&!chartedHeartwater())populateYardRocks();
  for(const z of hazardZones){if(z.clearIce)continue;
@@ -149,7 +149,7 @@ function scatterIce(rand,stretches,cloud){
  }
 }
 function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;if(!z.shelter||dist(pos,z.shelter.pos)>z.shelter.r)result.labels.push(z.name+' · '+z.kind);
- if(z.star){if(dist(pos,z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
+ if(z.star){if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
  if(z.pockets){
   const far=passageVisibility(z,pos);
@@ -189,12 +189,13 @@ function drawPassageIce(r,camera,t){
 }
 function sensorVisible(e){if(!e||e.dead||e.docked||(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.greyhavenExaminer||e.hiddenDefector||e.bellFoe)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
-function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
-function updateEnvironment(dt){if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
+function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.oxygenKey)(p.veilBurned??={})[e.oxygenKey]=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
+function updateEnvironment(dt){if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
  // Radiation leaks through shields; stronger active shielding reduces exposure.
  hullExposure(dt*((environment.stellarDamage||0)+environment.radiation*(1-.45*clamp(p.shield/maxShield(),0,1))));
  if(mode!=='flight')return;
- for(const e of world){if(e.kind!=='hazard'||e.dead)continue;if(dist(e.pos,flight.pos)<e.trigger||world.some(q=>q.kind==='enemy'&&!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
+ const hostiles=world.filter(e=>e.kind==='enemy'&&!e.dead);
+ for(const e of world){if(e.kind!=='hazard'||e.dead)continue;if(dist(e.pos,flight.pos)<e.trigger||hostiles.some(q=>!q.dead&&dist(q.pos,e.pos)<e.trigger))explodeHazard(e)}
  if(target()&&!sensorVisible(target()))focusId=null;
 }
 function laneOffline(e){return e?.kind==='lane'&&(cordonClosed(e)||e.convoyJammed===true||e.gridRings?.some(id=>getE(id)?.disabledUntil>simTime)||Math.max(e.disabledUntil||0,getE(e.mate)?.disabledUntil||0)>simTime)}

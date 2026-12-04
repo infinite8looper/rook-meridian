@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Veil-13 gas yards and war graves
+
+The two-sun chart has three inhabited berths, eight passages, thirteen surveyed relays, eleven working pumps, storage and assay facilities, 28 capital fragments, eleven lost fighters and a fifty-unit machinery lighter. The western anchorage leaks radiation. Three oxygen pockets have explosive condensate that stays cleared across a reload. The gas changes from 1.6 km visibility to 8 km around the fleet. A fitted ship and its shots pass through an open cruiser frame and hit the actual ribs. The paired prototype guns, ammunition and the counterfoil all use persistent discovery records.
+
+Chrome flew in from Heartwater in WebGL and from the Directorate in Canvas. Between them the pilots rode all three relay chains, docked, reloaded, launched into the cloud, recovered two Dust Adders and crossed the independent western hole. Radiation lowered hull strength during both salvage runs. The full exported chart passed 668 tests. The two documentation photographs were rendered inside browser bundle `43e6948456e3ccaf`.
+
+The western rescue, bar visit, seven-ship departure and exhaust are backed up at `c2e674b` and are in [Pages run 47259064364](https://github.com/infinite8looper/rook-meridian/actions/runs/47259064364) at `6966e45`. Check its public capture receipt before the next main release. The actual Chapter Ten battle is in progress. Finish both reserve groups, alternate victories, the scout’s return, the time-limited solo passage and failure recovery before moving inland to Eisenmark.
+
 ## December 3 · Lintel inspection and directional exhaust
 
 The wing departure is backed up at `6cfcf32`. Each operating nozzle now emits along its own thrust axis. The Lintel carries four seated guns, opening engine collars, service lines, cooling fins and landing feet. Its HUD contact uses the scout’s real hull. Chrome inspected idle, boost and engine cutoff from the nose, side and stern in WebGL and Canvas. Rebuilding the nozzle as one continuous shell removed the dark triangles at the aft rim in Canvas. All 664 tests passed on the staged build. The dealer, flight scout and external equipment photographs came from browser bundle `45d1d4a943c36641`.

@@ -14,6 +14,7 @@ export const documentationScenes={
  'quiet-landing-yard':{kind:'heartwaterRaid',shot:'station'},
  'quiet-landing-berth':{kind:'approach',port:'Yukawa Shipyard',system:'Honshu',progress:.73},
  'veil-scout-sounding':{kind:'veilScout'},
+ 'veil-intake':{kind:'veilIndustry',shot:'intake'},'veil-war-grave':{kind:'veilIndustry',shot:'grave'},
  'spire-border-offer':{kind:'spireBar'}, 'spire-border-reoffer':{kind:'spireBar',returning:true},
  'ferry-berth':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'berth',offset:[-100,-70,185]}),
  'foundry-depot-fire':story(0,'assault','Armored freight depot',{depot:true,offset:[170,65,-235]}),

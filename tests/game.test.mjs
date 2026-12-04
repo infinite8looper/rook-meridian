@@ -7578,3 +7578,57 @@ test('destruction during the Folio escape restores the cleared gallery launch an
  assert.equal(run("!!expeditionShip('cedarWing2')"),true);assert.equal(run('expeditionShips().length'),4);
  assert.equal(run('dist(flight.pos,berthFrame(archPort()).exit)'),0);
 });
+
+test('Veil pilots use eight distinct passage mouths and thirteen lane relays between two stars',()=>{
+ const run=game();run("p.system='Sigma-13';spawnLocal();enterFlight()");
+ assert.ok(run("chartedVeil()&&world.every(e=>e.kind!=='planet')&&world.filter(e=>e.kind==='station').length===3"));
+ assert.equal(run("world.filter(e=>e.destination).length"),8);
+ assert.ok(run("veilPorts.every(([name,x,z,yaw,y=0])=>dist(laneRoutePort(name).pos,[x,y,z])===0&&Math.abs(laneRoutePort(name).yaw-yaw*Math.PI/180)<1e-8)"));
+ assert.equal(run("world.filter(e=>e.kind==='lane').length"),13);
+ assert.ok(run("veilLanes.every(l=>l.rings.every(([x,z],i)=>world.some(e=>e.laneRoute===l.from+' → '+l.to&&e.gridIndex===i&&dist(e.pos,[x,0,z])===0)))"));
+ assert.ok(run("!environmentAt(flight.pos).stellarDamage&&veilSuns.every(s=>environmentAt(s.lethalCenter).stellarDamage===10000&&!environmentAt(V.add(s.lethalCenter,[s.lethalRadius+1,0,0])).stellarDamage)"));
+ assert.equal(run('environmentAt(veilBattle).sensorRange'),8000);
+ assert.equal(run('environmentAt([-35000,0,-25000]).sensorRange'),1600);
+ assert.equal(run('environmentAt(veilGrave).radiation'),.2);
+ run("delete p.veilSurvey;p.loc={pos:[40,50,60]};spawnLocal(true)");
+ assert.ok(run("!chartedVeil()&&world.some(e=>e.kind==='planet')&&flight.pos.join(',')==='40,50,60'"));
+ run("p.loc=null;p.port='Yanagi Depot';spawnLocal(true)");assert.ok(run("chartedVeil()"));
+ run("delete p.veilSurvey;p.port=sys().planet;spawnLocal(true)");assert.ok(run("!chartedVeil()&&world.some(e=>e.name===p.port)"));
+});
+
+test('the Veil gas yards rotate real intakes and offer six paired prototypes amid eleven fighters',()=>{
+ const run=game(true);run("p.system='Sigma-13';spawnLocal();enterFlight();const pump=world.find(e=>e.veilPart==='pump'),parts=[];");
+ assert.equal(run("world.filter(e=>e.veilPart==='pump').length"),11);
+ assert.equal(run("world.filter(e=>e.kind==='kesselWreck').length"),28);
+ assert.equal(run("world.filter(e=>e.veilFighter).length"),11);
+ assert.equal(run("world.filter(e=>e.veilFighter&&!e.salvaged).length"),6);
+ run("for(const t of [0,1])visitVeilSolid(pump,(k,m,at,b,s)=>parts.push({k,m,at,b,s}),t);observeContact(pump,'Survey');");
+ assert.ok(run('parts[0].m===parts[2].m&&parts[1].m===parts[3].m&&V.dot(parts[1].b[0],parts[3].b[0])<.8'));
+ assert.ok(run("Object.values(p.notebook).some(n=>n.veilPart==='pump')"));
+ assert.ok(run("strikeContact(pump,(m,at,b,size)=>orientedMeshContact(m,at,b,size,mountToWorld([12,0,-60],pump.pos,V.basis(pump.yaw),1),V.basis(pump.yaw)[2],80))"));
+ run("const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),gunSlot=U.guns.findIndex(g=>g.name===f.loot),mines=p.mines;flight.pos=V.add(f.pos,[0,20,0]);focusId=f.id;collect(true);");
+ assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ run("save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);const again=world.find(e=>e.entry===f.entry);searchWreck(again);");
+ assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ run("const lighter=world.find(e=>e.name==='Lost freight lighter');searchWreck(lighter)");
+ assert.ok(run("p.wreckCargo[lighter.entry]===50-holdSize()&&!lighter.salvaged"));
+});
+
+test('Veil oxygen clusters are local to the three pockets and burned condensate stays clear after reload',()=>{
+ const run=game();run("p.system='Sigma-13';spawnLocal();enterFlight();flight.pos=[9309,0,17064];updateVeilOxygen();const gas=nearest(world.filter(e=>e.oxygenKey));");
+ assert.ok(run("gas&&dist(gas.pos,flight.pos)<300"));
+ run("const start=p.shield;flight.pos=V.add(gas.pos,[0,0,gas.trigger/2]);updateEnvironment(.05)");
+ assert.ok(run("p.veilBurned[gas.oxygenKey]&&gas.dead&&p.shield<start"));
+ run("p.loc={pos:flight.pos.slice()};p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
+ assert.ok(run("!world.some(e=>e.oxygenKey===gas.oxygenKey)&&world.some(e=>e.oxygenKey)"));
+ run("flight.pos=veilClearing.slice();updateVeilOxygen()");assert.ok(run("world.every(e=>!e.oxygenKey)"));
+});
+
+test('a fitted ship and its shots can pass through an open cruiser frame and hit its ribs',()=>{
+ const run=game();run(`p.system='Sigma-13';spawnLocal();enterFlight();const frame=world.find(e=>e.veilPart==='cruiser spine');
+ world=[frame];frame.pos=[0,0,0];frame.yaw=frame.pitch=frame.roll=0;flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
+ const arc=x=>weaponRayContact([x,0,-65],[0,0,1],frame,130);
+ const pass=x=>{flight.pos=[x,0,65];flight.vel=[0,0,130];sweepFlightSolids([x,0,-65],flight.pos,.05);return flight.pos[2]};`);
+ assert.equal(run('arc(0)'),null);assert.ok(run('arc(15)'));
+ assert.equal(run('pass(0)'),65);assert.ok(run('pass(15)<0'));
+});
