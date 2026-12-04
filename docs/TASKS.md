@@ -7,7 +7,8 @@ For the original player requests, concrete implementation approaches and visual 
 - [ ] Jeremy reviewed the latest custody transfer and said it “still looks (really) bad”. Rework the human models, their textures, the scene objects and the parked ship together. Use the Hovis and cutscene art as the fidelity target. Compare faces, hands and garment construction on the moving people, then inspect the pod, trolley, deck fittings and ship at the same camera distance. Review the entire shot in motion, including the fallback renderer, before calling this done.
 
 - [x] Fit original face and uniform textures to the moving crew, build the perforated trolley and pod service fittings, and fit the Bale’s pressure tanks with service doors and pipework. Capture the wide shot and the medic turning the valve from the real game.
-- [ ] Improve the software renderer’s interior depth ordering. In the inspection close-up, the long wall can cover its own fittings and sections of the medic’s forearm look flat. Compare the same camera and time in both renderers. Check the clinical gesture, facial profile and uniform joints against the cutscene references after this.
+- [x] Give the software receiving deck a shared depth buffer, perspective-correct material maps and locally lit twill and metal. The wide and inspection views retain the physical wall fittings, wheel and crew in both renderers.
+- [ ] Refine the facial profile, elbow folds, wrist seals and glove silhouette against the cutscene references. Inspect the clinical gesture and the crew walking at normal speed on a phone.
 
 ## The plasma lair and Juniper Beacon
 

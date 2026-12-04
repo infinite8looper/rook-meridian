@@ -837,19 +837,29 @@ class SpaceRenderer{
    ctx.drawImage(picture.image,left,top);
   }
  }
- drawCanvasGlows(){
+ drawCanvasGlows(opaqueDepth=null){
   if(!this.particles.length)return;
   const w=this.canvas.width,h=this.canvas.height;
   const g=this.ctx;g.save();g.globalCompositeOperation='screen';
   for(let i=0;i<this.particles.length;i+=7){
    const p=this.project(this.particles.slice(i,i+3));if(p.z<=0)continue;
+   if(opaqueDepth&&p.x>=0&&p.x<1&&p.y>=0&&p.y<1){
+    const at=Math.floor(p.y*opaqueDepth.height)*opaqueDepth.width+Math.floor(p.x*opaqueDepth.width);
+    if(opaqueDepth.depth[at]>1/Math.max(.01,p.z-.025))continue;
+   }
    const size=clamp(this.particles[i+6]*h/(2*p.z),1.5,160),x=p.x*w-size/2,y=p.y*h-size/2;
    if(x+size<=0||x>=w||y+size<=0||y>=h)continue;
    g.drawImage(Art.glow(this.particles.slice(i+3,i+6)),x,y,size,size);
   }
   g.restore();
  }
- finish(){const gl=this.gl;
+ finish(opaqueDeck=false){const gl=this.gl;
+ if(!gl&&opaqueDeck){
+  const ratio=Math.min(1,960/this.canvas.width,720/this.canvas.height);
+  const w=Math.max(1,Math.round(this.canvas.width*ratio)),h=Math.max(1,Math.round(this.canvas.height*ratio));
+  if(!this.deckRaster||this.deckRaster.width!==w||this.deckRaster.height!==h)this.deckRaster=new DeckRaster(w,h);
+  this.deckRaster.draw(this);this.drawCanvasGlows(this.deckRaster);this.drawBeams();return;
+ }
  if(!gl){const ctx=this.ctx,w=this.canvas.width,h=this.canvas.height;this.faces.sort((a,b)=>b.proj.z-a.proj.z);for(let o of this.faces){if(o.jet){drawCanvasDriveJet(this,o.jet);continue}if(o.field){drawCanvasField(this,o.field);continue}if(o.proj.z<.2&&o.card)continue;const x=o.proj.x*w,y=o.proj.y*h,f=h/(2*this.lens[1]*o.proj.z);
   if(o.card){const dw=o.width*f,dh=dw*o.img.height/o.img.width;if(dw<.5||x+dw<0||x-dw>w||y+dh<0||y-dh>h)continue;ctx.save();ctx.translate(x,y);ctx.rotate(-o.angle);if(o.additive)ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(o.intensity,0,1);ctx.scale(o.flip,1);ctx.drawImage(o.img,-dw/2,-dh/2,dw,dh);ctx.restore();continue}
   const r=Math.max(.55,o.scale[0]*f);if(o.mode===1){if(o.proj.z>.2){const name=o.texture.split('/').pop().replace('planet-','disc-'),path='art/'+name,im=worldMaps.has(o.texture)||o.texture==='art/planet-greyhaven.webp'?null:Art.image(path),opacity=im?Art.opacity(path):0;if(opacity<1){let g=ctx.createRadialGradient(x-r*.45,y-r*.45,r*.1,x,y,r);g.addColorStop(0,o.color);g.addColorStop(1,'#0e1e2b');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}if(im&&opacity>0){ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(im,x-r,y-r,2*r,2*r);ctx.restore()}}drawCanvasPlanetSurface(this,o);if(this.fog?.density&&o.proj.z>.2){ctx.save();ctx.fillStyle=this.fog.color;ctx.globalAlpha=1-Math.exp(-this.fog.density*.65*Math.max(0,dist(o.pos,this.cam.eye)-o.scale[0]));ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore()}continue}

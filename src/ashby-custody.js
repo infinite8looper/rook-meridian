@@ -360,7 +360,7 @@ function renderCustodyDeck(){
   renderDeckCrew('medic',0,z-1.88,walk,0,true,check);
   renderDeckCrew('port watch',-1.65,z+.68,walk,.24,false);
   renderDeckCrew('guard',1.65,z+.98,walk,.46,false);
-  r.finish();
+  r.finish(true);
 }
 function beginCustodyHandoff(){
   const m=p.mission,d=currentDef();

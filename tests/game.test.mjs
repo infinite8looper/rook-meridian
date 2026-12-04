@@ -2128,6 +2128,31 @@ test('the photographed deck materials stay inside their atlas and leave unpainte
  assert.ok(result.every(Boolean));
 });
 
+test('intersecting deck panels occlude locally in either draw order and clip at the camera',()=>{
+ const run=game();const report=run(`(()=>{
+   const r=Object.create(DeckRaster.prototype);
+   Object.assign(r,{width:48,height:48,sx:24,sy:24,frame:{data:new Uint8ClampedArray(48*48*4)},depth:new Float32Array(48*48),vertices:Array.from({length:3},()=>new Float64Array(6))});
+   const vertex=(x,y,z)=>[(x-24)*z/24,(24-y)*z/24,z,0,0,1];
+   const flat=[vertex(4,4,4),vertex(44,4,4),vertex(24,44,4)];
+   const sloped=[vertex(4,4,2),vertex(44,4,7),vertex(24,44,4)];
+   const draw=(vs,color)=>r.triangle(...vs,color,0,null);
+   const pixel=(x,y)=>Array.from(r.frame.data.slice((48*y+x)*4,(48*y+x)*4+3)).join(',');
+   const samples=[];
+   for(const reversed of [false,true]){
+    r.depth.fill(0);r.frame.data.fill(0);
+    if(reversed)draw(sloped,[1,0,0]);
+    draw(flat,[0,0,1]);if(!reversed)draw(sloped,[1,0,0]);
+    samples.push([pixel(12,12),pixel(36,11)]);
+   }
+   r.depth.fill(0);r.frame.data.fill(0);
+   const p=[-.25,-.18,.45,.25,-.18,.45,0,.1,-.2],n=[0,0,-1,0,0,-1,0,0,-1];
+   r.mesh({obj:{m:{p,n,c:Array(9).fill(1),e:[0,0,0]}},pos:[0,0,0],basis:V.basis(),scale:[1,1,1],mode:0},{eye:[0,0,0],basis:V.basis()});
+   return {samples,clipped:r.depth.some(d=>d>0)&&r.depth.every(d=>d>=0&&d<6.667)};
+ })()`);
+ for(const sample of report.samples)assert.deepEqual(Array.from(sample),['255,0,0','0,0,255']);
+ assert.ok(report.clipped);
+});
+
 test('the Juniper rescue attempt remembers destroyed ships, damaged ships and the second patrol section',()=>{
  const run=game(true);
  run(`p=newPilot('classic');p.chapter=1;p.system='New York';
