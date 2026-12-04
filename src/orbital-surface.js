@@ -15,12 +15,12 @@ const worldMaps=new Map(),activeWorldArt=new Set();
 function planetSurfacePath(body,system){
  const kind=body.texture||'terran',identity=JSON.stringify([system,body.name]);
  const root='art/worlds/generated/'+encodeURIComponent(kind)+'/'+encodeURIComponent(identity);
- const surface=root+'/terrain',weather=root+'/weather';
+ const surface=root+'/terrain',weather=kind==='crater'?null:root+'/weather';
  if(!worldMaps.has(surface)){
-  const material=orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
+  const material=kind==='crater'?['art/orbital-stone.webp',6]:orbitalMaterials['art/planet-'+(kind==='dyson'?'volcanic':kind)+'.webp']||orbitalMaterials['art/planet-terran.webp'];
   orbitalMaterials[surface]=[...material,weather,planetWeatherOpacity[kind]??.29,.00008+(hash(identity+'|wind')/4294967296)*.00012];
   worldMaps.set(surface,{identity,kind,weather:false,width:2048,height:1024});
-  worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
+  if(weather)worldMaps.set(weather,{identity,kind,weather:true,width:1024,height:512});
  }
  return surface;
 }
@@ -138,22 +138,25 @@ function orbitalTriangle(ctx,paint,points,coords,alpha){
 }
 function drawCanvasPlanetSurface(renderer,o){
  const camera=renderer.cam,delta=V.sub(camera.eye,o.pos),distance=V.len(delta),radius=o.scale[0],ratio=distance/radius;
- const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5&&!mat[2])return;
+ const mat=orbitalMaterials[o.texture];if(!mat||ratio<=1||ratio>=2.65&&mat[1]!==5&&!worldMaps.has(o.texture))return;
  const base=orbitalPaint(renderer,o.texture,false),terrain=orbitalPaint(renderer,mat[0],true);
  if(!base)return;
  const weather=mat[1]===0||mat[1]===5?orbitalPaint(renderer,'art/orbital-weather.webp',true):null;
  const repeats=Math.max(10,radius/1050);
  const detail=smoothStep(clamp((2.65-ratio)/1.05,0,1));
  const atmosphere=mat[2]?orbitalPaint(renderer,mat[2],false):null;
- const opacity=mat[2]||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
+ const opacity=worldMaps.has(o.texture)||mat[1]===5?Art.opacity(o.texture):detail*Art.opacity(mat[0]);
  if(opacity<.005)return;
  const c=renderer.ctx,w=renderer.canvas.width,h=renderer.canvas.height,toward=V.mul(delta,1/distance);
- const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio),sun=V.unit([-.52,.68,-.49]);
+ const [right,up]=lookAt([0,0,0],toward).basis,limb=Math.acos(1/ratio);
+ const lamp=renderer.stellar&&(renderer.stellar.lightPos||renderer.stellar.pos);
+ const sun=lamp&&renderer.stellar.directional?V.unit(V.sub(lamp,camera.eye)):V.unit([-.52,.68,-.49]);
  const vertex=(angle,azimuth)=>{
   const radial=V.add(V.mul(right,Math.cos(azimuth)),V.mul(up,Math.sin(azimuth)));
   const n=V.add(V.mul(toward,Math.cos(angle)),V.mul(radial,Math.sin(angle)));
   const world=V.add(o.pos,V.mul(n,radius)),p=renderer.project(world),l=o.basis.map(axis=>V.dot(n,axis));
-  return {x:p.x*w,y:p.y*h,z:p.z,l,n,u:.5+Math.atan2(l[0],l[2])/(2*Math.PI),v:.5-Math.asin(clamp(l[1],-1,1))/Math.PI};
+  const lit=clamp(V.dot(n,lamp&&!renderer.stellar.directional?V.unit(V.sub(lamp,world)):sun),0,1);
+  return {x:p.x*w,y:p.y*h,z:p.z,l,lit,u:.5+Math.atan2(l[0],l[2])/(2*Math.PI),v:.5-Math.asin(clamp(l[1],-1,1))/Math.PI};
  };
  const draw=(a,b,d)=>{
   const p=[a,b,d];if(p.some(v=>v.z<=.2)||p.every(v=>v.x<0)||p.every(v=>v.x>w)||p.every(v=>v.y<0)||p.every(v=>v.y>h))return;
@@ -183,7 +186,7 @@ function drawCanvasPlanetSurface(renderer,o){
    orbitalTriangle(c,atmosphere,p,cloudUV,opacity*mat[3]);
   }
   // Interpolate light through the triangle for a continuous terminator.
-  const light=p.map(v=>clamp(V.dot(v.n,sun),0,1)),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
+  const light=p.map(v=>v.lit),dx=b.x-a.x,dy=b.y-a.y,ex=d.x-a.x,ey=d.y-a.y,area=dx*ey-ex*dy;
   if(Math.abs(area)<.01)return;
   const gx=((light[1]-light[0])*ey-(light[2]-light[0])*dy)/area,gy=(dx*(light[2]-light[0])-ex*(light[1]-light[0]))/area,grad=gx*gx+gy*gy;
   c.globalAlpha=opacity*.7;

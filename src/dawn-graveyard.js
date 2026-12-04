@@ -17,7 +17,8 @@ const crownBurialShips=[
  [25660,-43868],[25381,-42478],[25381,-40537],[23988,-38662]
 ];
 function graveState(wreck){
- return (wreck.crownGrave?p.crownStores:p.dawnStores)?.[wreck.burialSerial];
+ const ledger=wreck.outerWreck?p.outerWreckStores?.[p.system]:wreck.crownGrave?p.crownStores:p.dawnStores;
+ return ledger?.[wreck.burialSerial];
 }
 function addBurialShip(name,pos,model,serial,weapon,extra){
  const wreck=add('wreck',name,pos,{model,scale:pilotHullScale,r:contactTree(shipMesh(model)).radius*pilotHullScale,entry:p.system+'/'+name,
@@ -25,6 +26,7 @@ function addBurialShip(name,pos,model,serial,weapon,extra){
  const state=graveState(wreck);
  wreck.salvaged=!weapon||!!p.discovered?.[wreck.entry];
  if(state?.open&&!wreck.salvaged)spawnDawnStores(wreck);
+ return wreck;
 }
 function placeDawnGraveyard(restore,arrival){
  const crown=p.system==='Omicron Gamma';
@@ -57,6 +59,7 @@ function dawnManifest(wreck){
   const index=U.guns.findIndex(g=>g.registry===registry);
   return {name:U.guns[index].name,count,index};
  }
+ if(wreck.outerWreck)return outerWreckManifest(wreck,gunLot);
  const rounds={name:'Null Letter warheads',count:10,kind:'warheads'};
  if(wreck.hunterWreck){
   const transferred=wreck.crownGrave&&p.discovered?.['Omicron Gamma/Lost expedition'];
@@ -73,14 +76,14 @@ function spawnDawnStores(wreck){
  dawnManifest(wreck).forEach((lot,slot)=>{
   if(state.claimed&(1<<slot))return;
   const pos=mountToWorld([slot%2?8:-8,5,slot<2?-5:5],wreck.pos,axes,1);
-  const count=lot.kind==='freight'?state.remaining??lot.count:lot.count;
-  add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,
+  const count=lot.kind==='freight'?state.remaining??lot.count:state.roundsLeft?.[slot]??lot.count;
+  add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,outerWreck:wreck.outerWreck,
    burialGun:lot.index,lotKind:lot.kind,good:lot.kind==='freight'?lot.name:undefined,r:2.3,scale:.75});
  });
 }
 function openDawnStores(wreck,point){
  if(!wreck.burialWeapon||graveState(wreck)?.open)return;
- const ledger=wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
+ const ledger=wreck.outerWreck?((p.outerWreckStores??={})[p.system]??={}):wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
  ledger[wreck.burialSerial]={open:true,claimed:0};
  spawnDawnStores(wreck);burst(point,'#d9985e',10,18);
  notify('Freight clamps released · B to tractor');save();
@@ -112,28 +115,28 @@ function collectDawnStore(pod){
   }else owned.push(spec.id);
   observeHardware('mine',spec,'Burial flight salvage');
  }
- if(lot.kind==='mines')addStoredRounds('mine',Hardware.mine.find(o=>o.id==='serration'),count);
- if(lot.kind==='warheads')p.nullRounds=(p.nullRounds||0)+count;
+ if(lot.kind==='mines'||lot.kind==='warheads'){
+  const item=cartridges.get(lot.kind==='mines'?'mine/serration':'null-letter');
+  const remaining=state.roundsLeft?.[slot]??count,aboard=roundsAboard(item);
+  count=Math.min(remaining,roundLimit-aboard);
+  if(count<=0){notify('Magazine full · '+item.name);return}
+  writeRounds(item,aboard+count);observeCartridge(item,'Burial flight salvage');
+  (state.roundsLeft??={})[slot]=remaining-count;complete=count===remaining;
+  if(!complete)pod.name=lot.name+' × '+(remaining-count);
+ }
  if(complete){state.claimed|=bit;pod.dead=true}
  tractorEffect(pod);sound('tractor');flight.auto=null;
  if(state.claimed===(1<<manifest.length)-1){wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true}
  log('Recovered '+count+' × '+lot.name+' · '+wreck.name);notify(lot.name+' × '+count+' aboard');save();
 }
 function nullRoundTrade(sale){
- if(mode!=='station'||!OrdnanceMarkets.stock(p.system,p.port)?.size)return;
- if(sale){
-  if(!(p.nullRounds>0))return;
-  p.nullRounds--;p.credits+=4337;
- }else{
-  if(pilotRank()<30||p.credits<7229)return;
-  p.credits-=7229;p.nullRounds=(p.nullRounds||0)+1;
- }
- sound('select');save();refreshStation();
+ if(!tradeRounds('null-letter',1,sale))return;
+ sound('select');refreshStation();
 }
 function nullRoundCounter(){
  if(!p.nullRounds&&pilotRank()<30)return '';
  const open=!!OrdnanceMarkets.stock(p.system,p.port)?.size;
- return '<div class="equiprow"><div><b>Null Letter warheads</b><div class="small">'+(p.nullRounds||0)+' aboard · experimental EMP ammunition</div></div><div class="actions">'+button('Buy one · 7,229 cr','nullround:buy','smallBtn','',!open||pilotRank()<30||p.credits<7229)+button('Sell one · 4,337 cr','nullround:sell','smallBtn','',!open||!p.nullRounds)+'</div></div>';
+ return '<div class="equiprow"><div><b>Null Letter warheads</b><div class="small">'+(p.nullRounds||0)+' aboard · experimental EMP ammunition</div></div><div class="actions">'+button('Buy one · 7,229 cr','nullround:buy','smallBtn','',!open||pilotRank()<30||p.credits<7229||p.nullRounds>=roundLimit)+button('Sell one · 7,229 cr','nullround:sell','smallBtn','',!open||!p.nullRounds)+'</div></div>';
 }
 
 const burialHullCache=new WeakMap();

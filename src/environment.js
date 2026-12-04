@@ -57,17 +57,20 @@ function passageVisibility(z,pos){
  return visibility;
 }
 function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([name,kind,pos,r])=>({name,kind,pos:pos.slice(),r}));lastHazard='';environment={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};
+ if(chartedOuterWrecks())placeOuterWreckFields();
  if(p.system==='Omicron Alpha'&&p.dawnBurialChart){
   const angle=20*Math.PI/180,bounds={pos:[26207,0,-9522],r:25000,axes:[15000,10000,25000],cos:Math.cos(angle),sin:Math.sin(angle)};
-  hazardZones.push({...bounds,name:'Wake Cloud',kind:'nebula',color:'#285a50',visibility:1400,
+  hazardZones.push({...bounds,name:'Wake Cloud',kind:'nebula',color:'#285a50',visibility:1400,cloudScatter:true,
    pockets:[{pos:[26742,0,-19038],r:7000,edge:.2,visibility:4000}]},
    {...bounds,name:'Wake Cloud',kind:'radiation',dose:1.2});
  }
+ if(chartedDawnWorlds())hazardZones.push({name:'Hollow Dawn primary',kind:'stellar atmosphere',pos:dawnSun.pos,r:dawnSun.atmosphere,star:dawnSun});
+ if(p.system==='Omicron Alpha'&&p.dawnBurialChart)hazardZones.push({...alboradaDebris,colonyDebris:true,kind:'debris'});
  if(p.system==='Unknown Alpha'&&p.deepDawnChart)hazardZones.push({name:'Uncharted Dawn radiation',kind:'radiation',pos:frontierPatrolAreas['Unknown Alpha'].center,r:50000,dose:2.4});
  if(p.system==='Omicron Gamma'&&p.crownBurialChart){
   const edge=Math.PI/3,walker=20*Math.PI/180;
   const bounds={pos:[18178,0,-34037],r:50000,axes:[25000,25000,50000],cos:Math.cos(edge),sin:Math.sin(edge)};
-  hazardZones.push({...bounds,name:'Trial Cloud',kind:'nebula',color:'#507850',visibility:2000,pockets:[]},
+  hazardZones.push({...bounds,name:'Trial Cloud',kind:'nebula',color:'#507850',visibility:2000,cloudScatter:true,pockets:[]},
    {...bounds,name:'Trial Cloud',kind:'radiation',dose:.24},
    {pos:[24406,0,-43335],r:6000,name:'Trial grounds',kind:'radiation',dose:2.4},
    {pos:[-23049,0,5865],r:15000,axes:[10000,10000,15000],cos:Math.cos(walker),sin:Math.sin(walker),
@@ -135,7 +138,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(chartedForge())placeForgeFields();
  else if(p.system==='Frankfurt')hazardZones.push({name:'Experimental yard perimeter',kind:'radiation',pos:prototypeYardCenter(),r:3600,dose:.095});
  if(p.system==='Chugoku'&&!chartedBrassSpire()||p.system==='Honshu'&&!chartedHeartwater())populateYardRocks();
- for(const z of hazardZones){if(z.clearIce||z.forgePerimeter||z.frostline)continue;
+ for(const z of hazardZones){if(z.clearIce||z.forgePerimeter||z.frostline||z.colonyDebris)continue;
   if(z.barrier)populateWayfarerIce(z);else if(z.kind==='ice'&&p.system==='Magellan')populateLanternIce();else if(z.kind==='ice'&&p.system==='Tau-31')populateCedarIce();else if(z.kind==='ice'&&p.system==='Cambridge')populateScholarsIce(z);else if(z.kind==='ice')populateWickIce(z);if(['gas','minefield'].includes(z.kind)){const rand=seeded(p.system+z.name);for(let i=0;i<18;i++){const angle=rand()*Math.PI*2,rad=z.r*(.22+rand()*.7),pos=V.add(z.pos,[Math.cos(angle)*rad,(rand()-.5)*z.r*.45,Math.sin(angle)*rad]);if(world.some(e=>['planet','station','lane','gate'].includes(e.kind)&&dist(e.pos,pos)<e.r+100))continue;add('hazard',z.kind==='gas'?'Volatile gas pocket':'Abandoned mine',pos,{hazardType:z.kind,r:z.kind==='gas'?28:12,scale:z.kind==='gas'?4:2,health:20,damage:z.kind==='gas'?24:65,trigger:z.kind==='gas'?48:35})}}
   for(const e of world.filter(e=>e.kind==='rock'&&dist(e.pos,z.pos)<z.r)){e.ore=4;if(z.kind==='radiation'&&!e.verdantStone)e.good='Diamonds'}
  }
@@ -174,7 +177,12 @@ function scatterIce(rand,stretches,cloud){
   }
  }
 }
-function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;const sheltered=z.shelter&&dist(pos,z.shelter.pos)<=z.shelter.r||z.prisonCloud&&z.pockets.some(p=>dist(pos,p.pos)<p.r*(1-p.edge));if(!sheltered)result.labels.push(z.name+' · '+z.kind);
+function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:Infinity,labels:[],radiation:0};for(const z of hazardZones){const depth=zoneDepth(z,pos);if(depth<=0)continue;
+ if(z.colonyDebris){
+  result.density=Math.max(result.density,.00052*depth);result.color='#183e34';
+  result.cloudScatter=true;result.skyFogPath=3200;continue;
+ }
+ const sheltered=z.shelter&&dist(pos,z.shelter.pos)<=z.shelter.r||z.prisonCloud&&z.pockets.some(p=>dist(pos,p.pos)<p.r*(1-p.edge));if(!sheltered)result.labels.push(z.name+' · '+z.kind);
  if(z.star){if(dist(pos,z.star.lethalCenter||z.pos)<=z.star.lethalRadius)result.stellarDamage=10000;continue}
  if(z.forgePerimeter){result.radiation+=depth*5;continue}
  if(z.clearIce){result.crystals=Math.max(result.crystals||0,depth);continue}
@@ -215,10 +223,10 @@ function drawPassageIce(r,camera,t){
   r.glow([eye[0]+dx,eye[1]+dy,eye[2]+dz],[.65*light,.78*light,light],.9);
  }
 }
-function sensorVisible(e){if(!e||e.dead||e.docked||(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.prisonIceCell||e.juniperCell||e.mantleCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);if(e.frostlineCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?1200:260);if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
+function sensorVisible(e){if(!e||e.dead||e.docked||(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null)&&e.cloak>=.99||e.kind==='decoy')return false;if(e.prisonIceCell||e.juniperCell||e.mantleCell||e.outerRockCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?2400:260+e.r);if(e.frostlineCell)return dist(e.pos,flight.pos)<=Math.min(environment.sensorRange,e.id===focusId?1200:260);if(e.mission||e.id===objectiveId||['station','planet','gate','lane','waypoint'].includes(e.kind))return true;if(discoveryContact(e)&&!locationKnown(e)&&dist(e.pos,flight.pos)>discoveryRange(e))return false;const radius=Math.min(environment.sensorRange,environmentAt(e.pos).sensorRange);return dist(e.pos,flight.pos)<=radius}
 function hullExposure(damage){if(damage<=0||mode!=='flight')return;p.hull=Math.max(0,p.hull-damage);if(p.hull===0){flight.auto=null;mode='dead';deathPage()}}
 function explodeHazard(e){if(!e||e.dead)return;e.dead=true;if(e.forgeMine!=null)(p.forgeSpentMines??=[]).push(e.forgeMine);if(e.oxygenKey)(p.veilBurned??={})[e.oxygenKey]=true;if(e.fenceMine)(p.clearedFenceMines??=[]).push(e.fenceMine);if(e.kesselMine&&step()?.kessel)(expeditionState().spentMines??=[]).push(e.kesselMine);effect3D('detonation',e.pos,e.hazardType==='gas'?65:45);burst(e.pos,'#ffb577',18,50);soundAt('explosion',e.pos,{size:e.hazardType==='gas'?65:45});const range=e.trigger*2;if(dist(e.pos,flight.pos)<range)takeHit(e.damage*(1-dist(e.pos,flight.pos)/range),'explosive');for(const ship of world.filter(q=>!q.dead&&['enemy','traffic','escort'].includes(q.kind)&&dist(q.pos,e.pos)<range)){if(!world.includes(ship))continue;if(ship.kind==='escort')damageEscort(ship,e.damage);else hurt(ship,e.damage,undefined,'explosive',false)}}
-function updateEnvironment(dt){const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
+function updateEnvironment(dt){if(p.system==='Omicron Alpha')updateAlboradaDrift(dt);if(chartedOuterWrecks())updateOuterWreckFields();const frostline=hazardZones.find(z=>z.frostline);if(frostline)updateFrostlineMines(frostline);if(chartedPrison()){updatePrisonIce();updatePrisonDrift(dt)}if(chartedVeil())updateVeilOxygen();if(chartedBrassSpire())updateSpireRocks();if(surveyedSilentArch())updateSilverRocks();if(chartedJuniper())updateJuniperRocks();if(innerSphereActive())updateInnerDebris(dt);environment=environmentAt(flight.pos);const label=environment.labels.join(' / ');if(label!==lastHazard){if(label)say('Caution. '+label+'. Check the local chart and watch your hull.','Ship computer');lastHazard=label}
  // Radiation leaks through shields; stronger active shielding reduces exposure.
  hullExposure(dt*((environment.stellarDamage||0)+environment.radiation*(1-.45*clamp(p.shield/maxShield(),0,1))));
  if(mode!=='flight')return;

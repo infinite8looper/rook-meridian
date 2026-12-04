@@ -1031,6 +1031,14 @@ Press **Y** to eject a countermeasure. A Spangle decoy has three seconds to draw
 | --- | --- |
 | ![The Scentline on the Hearth equipment counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-scentline-dropper.webp?capture=118dc48ece61a13d) | ![The Spangle decoy and its ammunition counter](https://infinite8looper.github.io/rook-meridian/previews/hearth-spangle-decoy.webp?capture=a7d1a573ebed812b) |
 
+### Buying and selling ammunition
+
+At the equipment dealer, open **Ammunition** and choose a cartridge. Use the quantity slider to buy loose rounds, even for a launcher you plan to fit later. Each type has room for fifty. Switch to **Aboard** to sell rounds at the same unit price. Rook records the cartridge’s model in his notebook, including rounds recovered from wrecks.
+
+| Trailmark missiles at Hearth | The Heelhook in Rook’s notebook |
+| --- | --- |
+| ![A Trailmark missile on the dealer turntable beside the quantity slider](https://infinite8looper.github.io/rook-meridian/previews/hearth-missile-counter.webp?capture=4c8ca48ecec80c9d) | ![The Heelhook mine with its outer shoes and sensor glass in the notebook](https://infinite8looper.github.io/rook-meridian/previews/hearth-mine-ledger.webp?capture=77a28501782d05b3) |
+
 ### The burial flights of Hollow Dawn
 
 In free flight or after the campaign, ask at a Hollow Dawn bar about the Castaway burial flights. Twenty-three cold fighters lie near the passage to Uncharted Dawn. Approach slowly in the Wake Cloud. Radiation damages the ship and reduces the time you can spend inspecting each hull. Nineteen have already been stripped. On a fighter with a sealed cradle, fire into the hull and watch for loose stores. Select one and press **Shift+B**, or use **B** to tractor everything in range. The flight recorder remembers what you left behind. A recovered Serration takes its own mines and fits at an equipment counter.
@@ -1048,6 +1056,32 @@ Watch the scanner on either side of both green folds. Choir interceptors travel 
 | The trial pilot’s hold | A Choir interceptor | The Last Wager |
 | --- | --- | --- |
 | ![Loose artifacts and two guns seen through the cockpit after opening a trial wreck](https://infinite8looper.github.io/rook-meridian/previews/hollow-crown-trial-hold.webp?capture=e4898fe85840d4d4) | ![An unshielded interceptor banking past the cockpit in the Trial Cloud](https://infinite8looper.github.io/rook-meridian/previews/choir-interceptor-flight.webp?capture=079ca9fb8b808b41) | ![The bounty hunter wreck inside the Ochre Walk](https://infinite8looper.github.io/rook-meridian/previews/last-wager-wreck.webp?capture=6381ebd62bd8e402) |
+
+### Four wrecks beyond the green folds
+
+In Drift-37, take the northern ice field to find the *Pearl Diver*, or look five hundred metres above the plane in Ferrybank for the ore carrier *Long Winter*. In Hollow Lantern, the research ship *Gannet Survey* still carries twenty cases from its expedition to Sedge Sound. The hunter *Red Ledger* lies farther south in Reedmarsh. Both green fields expose the hull to radiation. Check the nearest bar for a bearing, fire into the wreck to release its stores, and record the fix for a return trip.
+
+| Gannet Survey’s specimen cases | Pearl Diver in the ice |
+| --- | --- |
+| ![The open freighter hold and specimen cases in green Sedge Sound](https://infinite8looper.github.io/rook-meridian/previews/gannet-survey-hold.webp?capture=7967d62d96570406) | ![The lost hunter among blue ice crystals in Glasswake](https://infinite8looper.github.io/rook-meridian/previews/pearl-diver-ice.webp?capture=e95d895da19229e6) |
+
+### Inside the Alborada
+
+The Castaways’ colony ship lies in a field of stripped heat exchangers and buckled hull plates in Hollow Dawn. Approach the *Alborada* from astern. The open drive bell leads to three rows of sleeping berths. Scan from inside to copy the register into Rook’s notebook. A breach on the starboard side gives a shorter way out. Back at port, the bartender has a story about the names on those plates.
+
+| The Alborada in the debris field | The register aboard the sleeper |
+| --- | --- |
+| ![The colony ship's breached hull and open drive bell seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/alborada-drive-bell.webp?capture=e961da95e2138fb5) | ![A cockpit scan beside three decks of sleeper berths](https://infinite8looper.github.io/rook-meridian/previews/alborada-berth-deck.webp?capture=c28e0c505bfb503c) |
+
+### Five worlds under a green sun
+
+Mauve Loom’s purple cloud bands come into view above the Hollow Lantern passage. Farther out, Pumice Cairn has overlapping impact basins, Low Orchard has oceans beneath moving cloud cover, and Kilnwake glows along its volcanic fissures. Go To will take a ship into survey range of each world. Rook can land at Copper Hollow if the Castaways grant clearance. The local chart marks four jump holes around the primary.
+
+| The outer planets from open space | Pumice Cairn’s impact basins |
+| --- | --- |
+| ![Mauve Loom beside a blue planetary limb beyond the cockpit](https://infinite8looper.github.io/rook-meridian/previews/mauve-loom-orbit.webp?capture=12cba81828161c4e) | ![The airless moon with individual impact rings and dark volcanic plains](https://infinite8looper.github.io/rook-meridian/previews/pumice-cairn-basins.webp?capture=e23235d53fe56e60) |
+
+[See the cloud belts from the Hollow Lantern route](https://infinite8looper.github.io/rook-meridian/previews/dawn-cloud-belts.webp?capture=1ea77788ba31442a).
 
 ### Shield generators
 

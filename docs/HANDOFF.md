@@ -4,6 +4,36 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Hollow Dawn orbital clearance and Canvas docking
+
+The five-world chart is backed up at `521b4a2`. A full run found two problems after the first flight. One contract origin lay inside an undockable world and the sunward limb of Copper Hollow was too close to the primary. Remote contract routes now start above the face looking toward the inhabited port. The revised Copper Hollow centre preserves the retail ring and clears the 7 km atmosphere, all debris and four fold exits. The bounty audit across every sector, five-world separation test and stellar detour test all passed. Both browsers repeated the landing and eight crossings. The exact return clearances are in BROWSER-QA.
+
+Distant opaque software-rendered meshes reuse their own raster when the projected shape and illumination stay stable. A turning Chrome cockpit at 1200 × 750 took 17–38 ms per warm frame with the cache and 63–81 ms without. Two actual Alborada orientations matched every covered pixel in the old renderer. Five current-game pictures came from `c928d5c585f8feac`. The complete suite for the final checkpoint is running in `/private/tmp/rook-dawn-canvas-final-suite.log`. The Pages watcher is still on `ed069bc`.
+
+Next compare native zero-volume equipment and critical mission cargo against the locker, tractor recovery, advertised mission capacity and shipyard transfers. Continue the remaining native wrecks and mining fields thereafter.
+
+## December 4 · Inside the Alborada
+
+The four outer wrecks are backed up at `e342d12`. Development checkpoint `ad27804` passed all 758 tests and is backed up on GitHub. It restores the colony sleeper, its 1,026-metre navigable hull, mined and drifting ship debris, inspection lamp, register and local quartet. Copper Hollow now has a 51 km radius when the pilot can safely adopt the new chart. Full regression output is in `/private/tmp/rook-alborada-full-suite.log`. The WebGL and Canvas flights each crossed the aft opening, scanned, exited through the starboard breach and reloaded at the correct spot. Two verified cockpit captures came from build `b76b24b29f50f593`. The live release watcher remains in `/private/tmp/rook-frontier-release-public.log`.
+
+The next checkpoint is in progress. Hollow Dawn has all five worlds, the native home landing ring and four jump fixes, the green primary and a surveyed berth for the expansion anchorage. The first real approach found a starward orbit inside the primary’s destruction radius. After moving Mauve Loom, all four orbital surveys stopped 1,122 m above the surface. A WebGL pilot with Castaway landing clearance docked at Copper Hollow and flew both ways through all four folds. Canvas repeated the landing and all eight jump crossings. Five current-game captures passed on build `95f70a48af12940f`. A fully drawn Canvas frame at the ring took several seconds in headless Chrome. The profiler found a distant 44-pixel wreck submitting 25,558 triangles, and individual one-pixel ships submitting over 6,000 each. Optimize the software drawing path while preserving silhouettes and live equipment. Full suite output is in `/private/tmp/rook-dawn-worlds-suite.log`. Continue the other open work in TASKS.
+
+## December 4 · Four frontier survey ships
+
+The ammunition counter passed all 753 tests and is backed up at `0a346a1`. The main-branch frontier release is still recording public previews at `ed069bc`.
+
+The four new sites use the actual fixes and orientations from EW01 and EW04. Pearl Diver and Long Winter are in Drift-37, Gannet Survey and Red Ledger in Hollow Lantern. Each has its own wreck inventory, notebook entry and local bar lead. Previously discovered placeholder hunters transfer their chart entries and give credit for the prototype already recovered. Four seeded mining fields use native cube spacing, population, ranges, rock arrangements and ore. The nearest planetary surfaces are respectively 12.6, 6.1, 9.6 and 5.8 km from the wrecks.
+
+Real WebGL and Canvas pilots opened each hull with forward gunfire, collected cargo from all four sites and reloaded the saved salvage mask each time. The public capture recipes include Gannet Survey’s open hold and Pearl Diver’s ice field. Both are verified on browser build `ea0c51e5796eca76`. All 755 tests passed on the final outer survey build. The static build verified 355 linked media references. Alborada, the original Hispania sleeper ship, is the next frontier landmark. Retail fix is [-7511, 0, 26130], rotation [-12, 40, 50]. The original supports flying inside the engine opening and changes the music in the surrounding debris. Public still reference is saved at `/private/tmp/rook-hispania-review.jpg`.
+
+## December 4 · The ammunition counter
+
+The Hollow Crown update and its 750 passing tests are backed up at `799741e`. The release reached main at `ed069bc3ab03dc7d92d39619a5b3f59690838526`. Its capture workflow is running. Wait for the independent public-file check in `/private/tmp/rook-frontier-release-public.log` before the next main release. The last verified public revision is `b1c5297` (308 files). [Frontier release](https://github.com/infinite8looper/rook-meridian/actions/runs/47371556520)
+
+The new Ammunition tab shows individual rounds, whether or not their launcher is fitted. The ship has a separate fifty-round bin for each type. The service bay sells partial top-ups, a wreck keeps overflow, and old saves retain surplus until it is fired or sold. The Veil’s six loaded fighters yield their original disruptor, mine and decoy cartridges. Rook’s notebook and the ammunition counter show the same cases as the external mount and the projectile after launch.
+
+Chrome WebGL and Canvas both bought seven Heelhook mines for 644 credits, sold two, purchased nine Trailmark missiles before owning the launcher, reloaded, and fitted it. Each pilot had five mines, nine loaded missiles and a steerable Heelhook notebook model. The ammunition cost 757 credits after resale. All 753 tests passed on the final ammunition code. Four new or updated previews came from browser build `6681cec60072587b`. The static check verified 353 linked media references. Next frontier charts are Tau-37 (EW01) and Omicron Theta (EW04), with two distinct wrecks in each.
+
 ## December 4 · The green folds and the Trial Cloud
 
 Homecoming and the restored shipyards are live on Pages. The public receipt matched `b1c529779854942dc4c35e927d5ba147c1034c53` and all 308 public files passed independent verification. The previous ordnance and Hollow Dawn checkpoint is backed up in `a1c0711`.

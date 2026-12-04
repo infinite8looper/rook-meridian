@@ -86,14 +86,38 @@
     }
   }
   function mineBody(spec){
-    const m=fresh(),fast=spec.speed===80,metal=fast?'#80675e':'#667785',heavy=spec.damage>190;
-    ztube(m,0,0,-.50,-.35,.19,.32,dark,20);ztube(m,0,0,-.35,.27,.32,.30,metal,28);
-    ztube(m,0,0,.27,.49,.30,.11,steel,24);ztube(m,0,0,.49,.53,.10,.08,amber,16,.42);
-    for(const z of [-.24,0,.2])ztube(m,0,0,z,z+.035,.331,.331,heavy?gold:silver,24);
-    for(let i=0;i<(fast?4:3);i++){
-      const a=TAU*i/(fast?4:3),x=Math.cos(a),y=Math.sin(a);
-      frustum(m,[x*.26,y*.26,-.04],[x*.43,y*.43,-.32],.045,.06,metal,6);
-      frustum(m,[x*.43,y*.43,-.32],[x*.43,y*.43,-.51],.06,.038,dark,6);
+    const m=fresh(),fast=spec.speed===80,grade=spec.ammoRank||1,heavy=grade>=22;
+    const paint=fast?'#80675e':heavy?'#676958':'#667785',radius=heavy?.35:fast?.28:.31,n=36;
+    const profile=[[-.5,.51],[-.47,.67],[-.40,.84],[-.30,.96],[-.2,1],[.03,1.02],[.19,.98],[.28,.91],[.36,.77],[.43,.57],[.46,.39]];
+    for(let i=1;i<profile.length;i++){
+      const [z0,r0]=profile[i-1],[z1,r1]=profile[i];
+      ztube(m,0,0,z0,z1,radius*r0,radius*r1,i<3?dark:paint,n);
+    }
+    const ribs=fast?4:heavy?6:3;
+    for(let i=0;i<ribs;i++){
+      const a=TAU*i/ribs,x=Math.cos(a),y=Math.sin(a);
+      const at=(r,z)=>[x*r,y*r,z];
+      // A sprung outer shoe stands clear of the casing on two cast brackets.
+      const shoe=radius+.075;
+      frustum(m,at(radius*.94,.11),at(shoe,.01),.038,.031,steel,12);
+      frustum(m,at(radius*.88,-.32),at(shoe,-.28),.042,.037,dark,12);
+      frustum(m,at(shoe,-.31),at(shoe,.03),.043,.035,paint,14);
+      frustum(m,at(shoe+.031,-.26),at(shoe+.026,-.10),.009,.009,gold,8);
+      if(fast)frustum(m,at(shoe,-.29),at(shoe+.05,-.50),.035,.014,dark,12);
+    }
+    for(const z of [-.19,.10])ring(m,[0,0,z],radius*1.01,.012,silver,'z',n);
+    for(let i=0;i<1+Math.floor(grade/6);i++){
+      const z=-.15+i*.029;ztube(m,0,0,z,z+.011,radius*1.017,radius*1.017,heavy?gold:'#c8b58a',n);
+    }
+    // The nose glass sits below the lip of a threaded retaining collar.
+    ztube(m,0,0,.45,.47,radius*.43,radius*.42,dark,n);
+    ring(m,[0,0,.473],radius*.36,.013,silver,'z',n);
+    ztube(m,0,0,.469,.481,radius*.32,radius*.26,'#46646c',n);
+    ztube(m,0,0,.481,.488,radius*.26,radius*.13,'#a2cbd1',n,.15);
+    for(let i=0;i<12;i++){
+      const a=i*TAU/12,x=Math.cos(a),y=Math.sin(a);
+      const at=r=>[x*r,y*r,-.03];
+      frustum(m,at(radius*1.004),at(radius*1.033),.01,.009,dark,8);
     }
     return normalize(m);
   }
@@ -334,14 +358,30 @@
   }
   function bias(i){return i%2?1:-1;}
   function projectile(item){
-    const m=fresh(),heavy=item?.kind==='torpedo',r=heavy?.19:.12,n=heavy?32:24;
+    const m=fresh(),kind=item?.kind||'missile',tier=item?.tier||1,heavy=kind==='torpedo';
+    const r=(heavy?.18:kind==='emp'?.145:kind==='homing'?.11:.12)*(1+tier*.012),n=32;
+    const finish=({homing:'#748790',disruptor:'#858d7a',emp:'#6d7f88',torpedo:'#716e64'})[kind]||'#8b8075';
+    const stripe=({homing:'#d7a34b',disruptor:'#c2d889',emp:'#7eb7d2',torpedo:'#cc8260'})[kind]||'#d9ccab';
     const sections=[[-.92,.68],[-.85,.89],[-.72,.96],[-.62,1],[-.15,1],[.27,.98],[.47,.94],[.62,.83],[.74,.66],[.86,.39],[.95,.06]];
     for(let i=1;i<sections.length;i++){
       const [a,ra]=sections[i-1],[b,rb]=sections[i];
-      ztube(m,0,0,a,b,ra*r,rb*r,i<3?dark:i<6?'#879196':i<8?'#a99d81':'#515d66',n);
+      ztube(m,0,0,a,b,ra*r,rb*r,i<3?dark:i<6?finish:i<8?silver:'#515d66',n);
     }
     for(const z of [-.69,-.61,-.37,.23,.29,.43])ztube(m,0,0,z,z+.014,r*(z>.3?.96:1.012),r*(z>.3?.96:1.012),z===.23?gold:steel,n);
     if(item?.kind==='emp')for(const z of [.31,.37,.43])ztube(m,0,0,z,z+.025,r,r,'#80d6e8',n,.42);
+    // The loading crew identifies families by their bands, tier by the number of ticks.
+    for(let i=0;i<Math.ceil(tier/2);i++)ztube(m,0,0,-.44+i*.034,-.426+i*.034,r*1.016,r*1.016,stripe,n);
+    for(let i=0;i<6;i++){
+      const a=i*TAU/6,x=Math.cos(a),y=Math.sin(a);
+      for(const z of [-.54,.14])frustum(m,[x*r*.985,y*r*.985,z],[x*r*1.045,y*r*1.045,z],.009,.008,dark,8);
+    }
+    if(kind==='homing'){
+      ztube(m,0,0,.735,.76,r*.69,r*.66,gold,n);
+      ztube(m,0,0,.76,.84,r*.66,r*.47,'#244957',n);
+      ztube(m,0,0,.84,.88,r*.47,r*.35,'#88b9bd',n,.15);
+    }
+    if(kind==='disruptor')for(const z of [.32,.4,.48])ring(m,[0,0,z],r*.995,.008,stripe,'z',24);
+    if(heavy)for(const x of [-r*.96,r*.96])ztube(m,x,0,-.65,.21,.028,.017,dark,12);
     // Four swept stabilisers. Their roots follow the casing and the tips
     // taper to a narrow edge. The exhaust exits just behind their trailing edge.
     for(let i=0;i<4;i++){

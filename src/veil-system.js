@@ -144,6 +144,35 @@ function placeVeilWorks(){
  add('wreck',name,[11889,0,16740],{entry,veilPart:'tank rack ruin',vesselClass:'Machinery lighter',loot:'Construction Machinery',
   amount:50,salvaged:!!p.discovered[entry],r:contactTree(veilSolidMesh('tank rack ruin')).radius,scale:1});
 }
+function recoverVeilFighter(fighter){
+ if(!fighter.loot||p.discovered?.[fighter.entry]){notify('Empty airframe · the racks were stripped');return}
+ const ledgers=p.veilMagazines??={};
+ let remaining=ledgers[fighter.entry];
+ if(!remaining){
+  const gun=U.guns.findIndex(o=>o.name===fighter.loot);
+  addEquipment(gun,fighter.amount);observeWare('gun',gun,'Gas-war wreck');
+  if(fighter.additionalGun){
+   const turret=U.guns.findIndex(o=>o.name===fighter.additionalGun);
+   if(turret>=0){addEquipment(turret,1);observeWare('gun',turret,'Gas-war wreck')}
+  }
+  const wasp=U.secondaries.findIndex(o=>o.registry==='Wasp');
+  remaining=ledgers[fighter.entry]={['launcher/'+wasp]:5,'mine/mooring':20,'countermeasure/spangle':20};
+  log('Recovered '+fighter.amount+' × '+fighter.loot+' · '+fighter.name);
+ }
+ let transferred=0;
+ for(const [id,available] of Object.entries(remaining)){
+  const item=cartridges.get(id),aboard=roundsAboard(item),take=Math.min(available,roundLimit-aboard);
+  if(take<=0)continue;
+  writeRounds(item,aboard+take);remaining[id]-=take;transferred+=take;
+  observeCartridge(item,'Gas-war wreck');log('Recovered '+take+' × '+item.name);
+ }
+ const left=Object.values(remaining).reduce((total,n)=>total+n,0);
+ if(!left){
+  (p.discovered??={})[fighter.entry]=true;fighter.salvaged=true;delete ledgers[fighter.entry];
+ }
+ if(transferred||!left){tractorEffect(fighter);sound('tractor')}
+ flight.auto=null;notify(left?left+' rounds remain aboard the wreck':'Racks cleared · '+fighter.name);save();
+}
 function veilSolidMesh(part){
  if(part==='Prison yard cradle')return Landmarks.prisonCradle();
  if(part==='Prison laboratory')return Landmarks.veilYardModule('lab');

@@ -324,7 +324,11 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore ten retail mines and three flares, their separate feeds, ejection tubes and matching regional counters. Compare all 820 hardware sales and 2,158 ammunition sales with the source tables.
 - [x] Restore all 23 Hollow Dawn burial fighters, their sealed cradles, individual recovery saves and surrounding cloud.
 - [x] Restore the sixteen Omicron Gamma trials, both lone bounty hunters, four frontier encounter zones, and wealth-dependent portable alien gun drops.
-- [ ] Audit the remaining frontier graveyards, starting with Omicron Theta and Tau-37. Expand individual cartridge trade and notebook records.
+- [x] Restore both hunters and both survey freighters in Omicron Theta and Tau-37 with four distinct mineable fields.
+- [x] Restore the Alborada colony wreck, its flyable interior, surrounding debris and change in ambient score.
+- [x] Survey the four non-landable worlds of Hollow Dawn, the green sun, home ring and all four fold clearances.
+- [ ] Complete the remaining native wreck and mining tables. Restore the Mahon dust field and compare the patrol batteries along the frontier crossings.
+- [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
 - [x] Add hostile docking denial and paid reputation reconciliation.

@@ -245,7 +245,8 @@ function drawPrisonIceCard(e,r,range){
  let card=prisonIceCards.get(e);
  if(!card||card.density!==density||V.dot(card.axis,axis)<(projected>90?.9998:.996)){
   const yaw=Math.atan2(axis[0],axis[2]),pitch=Math.asin(clamp(axis[1],-1,1)),frame=V.basis(yaw,pitch);
-  const mesh=asteroidMesh(e,projected<180),sun=axes.map(v=>V.dot(v,V.unit(V.sub(e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos))));
+  const mesh=asteroidMesh(e,projected<180),light=e.outerRockCell?[-.45,.64,.62]:V.unit(V.sub(e.mantleCell?innerSun.pos:frostlineStar.lightPos,e.pos));
+  const sun=axes.map(v=>V.dot(v,light));
   const sheet=shadePrisonIce(mesh,frame,sun,density);
   card={img:sheet,density,axis};prisonIceCards.set(e,card);
  }

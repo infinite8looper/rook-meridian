@@ -116,7 +116,7 @@ function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
  if(tab==='news')body=portNewsBody();
- if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods');if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=barBody();
+ if(tab==='dispatch')body=dispatchBody();if(tab==='market')body=counterBody('goods');if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
  if((tab==='concourse'||tab==='bar')&&krellVisit()){const d=krellRooms[krellVisit()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krellVisit','act')+'</article>'+body}
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
@@ -201,10 +201,11 @@ function purchaseShip(){let s=U.ships[selectedShip],cost=shipCost(selectedShip);
  log('New hull registered · the Warrant Guild no longer recognizes my ship.');
  }log('Acquired · '+s.name);save();sound('reward');stationPage('ships')}
 const upgrades={armor:['Armor plating','22% additional hull resilience',900],shield:['Shield generator','26% additional shield capacity',950],drive:['Drive tuning','13% additional engine speed',750],reactor:['Power plant','4 more energy units per second',850],hold:['Cargo expansion','6 extra units of cargo space',640]};
-function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
+function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades'){body='<div class="section">'+Object.entries(upgrades).map(([k,[label,detail,c]])=>{const lvl=p.up[k],price=c*(lvl+1);return '<div class="equiprow"><div><b>'+label+' · '+lvl+' / 5</b><div class="small">'+detail+'</div></div>'+button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn','',lvl>=5||price>p.credits)+'</div>'}).join('')+'</div><h2>Service bay</h2>'+Object.entries(supplies()).map(([k,[name,price,reason]])=>'<div class="equiprow"><span>'+name+(reason?' · '+esc(reason):'')+'</span>'+button(num(price)+' cr','supply:'+k,'smallBtn','',!!reason||p.credits<price||(['bots','bats'].includes(k)&&repairSupplyOffer(k).count===0)||(k==='repair'&&price===0))+(['bots','bats'].includes(k)?button('Sell one · '+repairSupplyPrice[k]+' cr','sellsupply:'+k,'smallBtn','',!p[k]):'')+'</div>').join('')}
  if(armTab==='upgrades')body=gunRepairRows()+body+nullRoundCounter();
  if(armTab==='hardware')body=hardwareBody();
+ if(armTab==='ammo')body=ammunitionBody();
  return '<h2>Equipment dealer</h2>'+tabs+body}
 function ammoRestriction(spec){
  if(spec.expansion||!p.port)return '';
@@ -215,10 +216,14 @@ function magazineSupply(type){
  const field=ordnanceFields[type],spec=hardwareSpec(type);
  if(!spec.cartridge)return type==='mine'?['3 proximity mines ('+p.mines+' aboard)',145]:['6 countermeasure decoys ('+p.cm+' aboard)',100];
  const offer=ordnanceOffer(type,spec);
- return [offer.count+' rounds · '+spec.cartridge+' ('+p[field]+' aboard)',offer.price,offer.restriction];
+ return [offer.count+' rounds · '+spec.cartridge+' ('+p[field]+' aboard)',offer.price,offer.restriction,offer.count];
 }
-function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:['4 rounds · '+U.secondaries[p.secondary].name+' ('+p.missiles+' aboard)',U.secondaries[p.secondary].ammoPrice*4,ammoRestriction(U.secondaries[p.secondary])],mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
-function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;p.credits-=q[1];if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=['bots','bats'].includes(k)?repairSupplyOffer(k).count:{missiles:4,mines:3,cm:6}[k]}
+function missileSupply(){
+ const item=cartridges.get('launcher/'+p.secondary),count=Math.min(4,Math.max(0,roundLimit-roundsAboard(item)));
+ return [count+' rounds · '+item.spec.name+' ('+p.missiles+' aboard)',item.price*count,ammoRestriction(item.spec)||(count?'':'Magazine full'),count];
+}
+function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:missileSupply(),mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
+function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;p.credits-=q[1];if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
  else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;p.credits-=price;p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
@@ -386,6 +391,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}
 
 
+ if(mode==='station'&&armTab==='ammo'&&lastPortTab==='outfit'){
+  if(a==='ammopick'||a==='ammoside'){if(a==='ammopick')ammoDesk.id=k;else ammoDesk.selling=k==='sell';ammoDesk.quantity=1;refreshCounter();setFocusAction(action);return}
+  if(a==='ammotrade'){if(tradeRounds(ammoDesk.id,ammoDesk.quantity,ammoDesk.selling))sound('select');refreshCounter();setFocusAction(action);return}
+ }
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
  if(a==='rumor'||a==='round'){if(a==='round'){if(p.credits<90)return;p.credits-=90;changeReputation(portOwner(p.port),2,'Bought a round');save()}barIndex++;stationPage('bar');return}

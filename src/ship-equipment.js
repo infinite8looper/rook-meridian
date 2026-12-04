@@ -215,7 +215,7 @@ function visitPlayerEquipment(craft,r){
    r.glow(nozzle,'#b6dfff',.52);
   }
  }
- const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),round.pos,.22,rack.basis);}
+ const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher');r.mesh('mounted-launcher-'+p.secondary,()=>Items.launcherRack(spec),rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
 function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
@@ -239,7 +239,7 @@ function visitNpcEquipment(e,r){
   r.mesh('badlands-missile-rail',()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);
   if(e.missileStock>0&&!(e.rackFeed>1.1)){
    const feed=clamp((e.rackFeed||0)/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
-   r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),pos,.26,rack.basis);
+   r.mesh('rack-round-'+spec.registry,()=>Items.projectile(spec),pos,.26,rack.basis);
   }
   if(e.torpedoStock>0){
    const tube=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);

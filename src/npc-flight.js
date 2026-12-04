@@ -22,14 +22,15 @@ function updateNpcEscape(e,dt){
 function npcSceneryDetour(e,destination,direction,distance){
  let obstacle=null,nearest=Infinity;
  const padding=(e.r||6)+35;e.orbitalDetour=false;
- for(const sun of chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
-  const hit=raySphere(e.pos,direction,sun.lethalCenter,sun.atmosphere+padding);
-  if(hit!==null&&hit<distance&&V.dot(V.sub(sun.lethalCenter,e.pos),direction)>0){
-   e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(sun.lethalCenter,sun.atmosphere,e.pos,direction,padding,true),e.pos));
+ for(const sun of chartedDawnWorlds()?[dawnSun]:chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
+  const center=sun.lethalCenter||sun.pos;
+  const hit=raySphere(e.pos,direction,center,sun.atmosphere+padding);
+  if(hit!==null&&hit<distance&&V.dot(V.sub(center,e.pos),direction)>0){
+   e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(center,sun.atmosphere,e.pos,direction,padding,true),e.pos));
   }
  }
  for(const body of world){
-  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!body.supplyArm&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
+  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!body.supplyArm&&!body.alborada&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.bellStation?berthBodyRadius(body):body.r;
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
@@ -83,7 +84,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
  for(const body of world){
-  if((body.supplyArm||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
+  if((body.supplyArm||body.alborada||body.veilPart||body.veilFighter)&&!body.dead&&dist(e.pos,body.pos)<(body.supplyArm?3.3*body.scale:strikeRadius(body))+vesselReach(e)+speed*dt){
    const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part));
    const hit=body.supplyArm?loadingArmContact(body,sweep.mesh):strikeContact(body,sweep.mesh);
    if(hit){e.pos=V.mix(from,e.pos,clamp((hit.distance-.1)/(dist(from,e.pos)||1),0,1));e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0}

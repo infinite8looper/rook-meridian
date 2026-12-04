@@ -209,3 +209,20 @@ The player rack now uses separate rail and missile meshes. Tests cover four-rail
 ![The cockpit weapons bank after a missile launch](https://infinite8looper.github.io/rook-meridian/previews/launcher-reload.webp?capture=c8b2465b42cd98a9)
 
 To exercise the Pages build locally, run `npm run build`, serve the repository, and use `ROOK_PREVIEW_URL=http://127.0.0.1:8080/dist/ node scripts/browser-smoke.mjs`. The published entry loads the gameplay scripts in one versioned request.
+
+
+## Alborada engine and berth survey
+
+In headless Chrome, both WebGL and forced Canvas flew a Maylark from 655 metres astern of the wreck to the berth deck. The exterior scan gave directions. Pressing O inside copied the two-column register and awarded zero credits. The ship flew out through the breached starboard side under engine power, and a reload restored it 173 metres off the wreck’s centreline with the register still in the notebook. The two flight legs took 11.95 simulated seconds in each renderer. The updated Hollow Dawn world measured 51 km in radius. Both current-game captures came from build `b76b24b29f50f593`.
+
+
+## Hollow Dawn orbital chart
+
+Chrome WebGL and Canvas each took Go To from 1,900 m above Mauve Loom, Pumice Cairn, Low Orchard and Kilnwake. Each stopped at 1,122 m in 6.04 simulated seconds, within notebook identification range. A pilot with Castaway clearance used the surveyed Copper Hollow ring, landed and reloaded at the same port. The return flights from Hollow Belt, Drift-37, Hollow Lantern and Uncharted Dawn cleared terrain by 18,793, 6,822, 17,743 and 21,040 m. The corresponding outbound clearances were 3,425, 3,067, 2,925 and 660 m. Both renderers returned the same numbers.
+
+The orbital and sleeper pictures were recaptured on browser build `c928d5c585f8feac`. A separate course test sent the player across a diameter of the sun’s destruction sphere. Autopilot steered around the atmosphere and reached the waypoint. A merchant plotting that course also selected a tangent clear of the stellar surface.
+
+
+### Canvas docking frame times
+
+Headless Chrome used its normal graphics backend with WebGL disabled at 1200 × 750. At the Copper Hollow approach, the Alborada’s 25,558 faces covered about 44 screen pixels across. The comparison rotated the camera by 0.002 radians and advanced the same scene clock for each frame. Eleven warm frames took 63–81 ms with the original drawing code and 17–38 ms with projected mesh reuse, including a framebuffer readback. A stationary cockpit settled at 15–18 ms. For two orientations of the sleeper, every covered pixel in the cached image matched the original. Rotation and fog each caused a fresh raster.

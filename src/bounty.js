@@ -21,7 +21,14 @@ function bountyLayout(def){
 function contractFlightSites(issuer,seed,count){
  const origin=world.find(e=>e.name===issuer),rand=seeded(seed);
  if(!origin)return null;
- const portFix=contactFix(origin);
+ // Remote surveys can use an undockable world as their geographic origin.
+ // Use the surface facing the inhabited system so a chart never starts inside it.
+ let portFix=contactFix(origin);
+ if(origin.uninhabited||origin.gasGiant){
+  const port=world.find(e=>e.kind==='planet'&&hasFixedBerth(e));
+  const radial=V.unit(V.sub(port?contactFix(port):[0,0,0],origin.pos));
+  portFix=V.add(origin.pos,V.mul(V.len(radial)>.5?radial:[0,1,0],origin.r+2200));
+ }
  const lanes=world.filter(e=>e.kind==='lane'&&getE(e.mate));
  const exits=lanes.filter(e=>dist(portFix,e.pos)>dist(portFix,getE(e.mate).pos)+600)
   .sort((a,b)=>dist(portFix,b.pos)-dist(portFix,a.pos));

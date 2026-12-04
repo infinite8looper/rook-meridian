@@ -5,6 +5,21 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.ammunition){
+  stationPage('outfit');
+  for(const action of ['armtab:ammo','ammopick:'+scene.ammunition]){
+   const control=ui.querySelector('[data-action="'+action+'"]');
+   if(!control)throw Error('Missing ammunition control '+action);
+   control.click();
+  }
+  const amount=ui.querySelector('#roundAmount');amount.value=scene.recordRound?'2':'8';amount.dispatchEvent(new Event('input',{bubbles:true}));
+  if(scene.recordRound){
+   const trade=ui.querySelector('[data-action="ammotrade"]');
+   if(trade.disabled)throw Error('Cannot buy the selected rounds');
+   trade.click();notebookGroup='cartridge';notebookChoice=JSON.stringify(['cartridge',scene.ammunition]);notebookPage();
+  }
+  return ()=>viewerFrame(.016);
+ }
  const type=['thruster','shield','mine','countermeasure'].find(key=>scene[key]);
  if(type){
   if(scene.shieldHull)p.ship=U.ships.findIndex(h=>h.name===scene.shieldHull);
@@ -35,6 +50,40 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.dawnGlobe){
+  p.port=null;spawnLocal();enterFlight();
+  const body=world.find(e=>e.name===scene.dawnGlobe),towardSun=V.unit(V.sub(dawnSun.pos,body.pos));
+  if(scene.outerLimb){
+   flight.pos=[-57539,-44570,-162974];const aim=V.add(body.pos,[0,-body.r*.32,0]);
+   pointShip(V.unit(V.sub(aim,flight.pos)));
+  }else if(body.texture==='amethyst'){
+   flight.pos=V.add(laneRoutePort('hole:Omicron Theta').pos,[0,13700,-1800]);
+   const inward=V.unit(V.sub(body.pos,flight.pos)),across=V.unit(V.cross([0,1,0],inward));
+   const limb=Math.asin(body.r/dist(body.pos,flight.pos))-.32;
+   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(across,Math.sin(limb))));
+  }else{
+   const tangent=V.unit(V.cross([0,1,0],towardSun));
+   const radial=V.unit(V.add(towardSun,V.mul(tangent,.64)));
+   flight.pos=V.add(body.pos,V.mul(radial,body.r*3.65));
+   const aim=V.add(body.pos,[0,-body.r*.28,0]);pointShip(V.unit(V.sub(aim,flight.pos)));
+  }
+  if(world.some(e=>e.kind==='planet'&&dist(e.pos,flight.pos)<=e.r))throw Error('Survey camera inside a planet');
+  flight.throttle=0;flight.vel=[0,0,0];focusId=body.id;updateEnvironment(0);
+  return frame;
+ }
+ if(scene.alborada){
+  p.port=null;spawnLocal();enterFlight();
+  const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+  const inside=scene.alborada==='berths';
+  const cameraAxes=inside?axes:V.basis(wreck.yaw);
+  const at=inside?[-34,1,-105]:[890,55,-500];
+  const aim=mountToWorld(inside?[-66,-6,-56]:[0,0,-50],wreck.pos,axes,1);
+  aim[1]-=inside?5:85;
+  flight.pos=mountToWorld(at,wreck.pos,cameraAxes,1);pointShip(V.unit(V.sub(aim,flight.pos)));
+  flight.throttle=0;flight.vel=[0,0,0];focusId=wreck.id;updateEnvironment(0);updateDiscoveries();
+  if(scene.alborada==='berths'){scanTarget();if(!p.alboradaRegister)throw Error('Could not read the berth register')}
+  return frame;
+ }
  if(scene.frontierWing){
   p.port=null;spawnLocal();enterFlight();const hole=laneRoutePort('hole:Unknown Gamma');
   flight.pos=V.add(hole.pos,[150,80,0]);
@@ -49,7 +98,7 @@ function documentationPreview(scene,pointShip){
  if(scene.burial){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
-  const outward=V.unit(V.sub(wreck.pos,hole.pos));
+  const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
   look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
@@ -59,7 +108,7 @@ function documentationPreview(scene,pointShip){
    firePrimary();
    for(let i=0;i<48;i++)updateFlight(1/60);
    mouse.inside=false;
-   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===1);
+   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===(scene.slot??1));
    if(!cargo)throw Error('The wreck kept its freight clamps closed after beam contact');
    focusId=cargo.id;
   }

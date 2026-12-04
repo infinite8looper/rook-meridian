@@ -4955,8 +4955,12 @@ test('every charted planet has reproducible individual geography and weather in 
   for(let i=0;i<20;i++)records.push([false,true].map(weather=>({identity:'Sample '+i,kind,weather})));
  }
  for(const layer of [0,1]){
-  const hashes=records.map(pair=>digest(pair[layer]));
-  assert.equal(new Set(hashes).size,records.length);
+  const active=records.filter(([surface,weather])=>{
+   assert.equal(!!weather,surface.kind!=='crater');
+   return layer===0||weather;
+  });
+  const hashes=active.map(pair=>digest(pair[layer]));
+  assert.equal(new Set(hashes).size,active.length);
   assert.equal(digest(records[0][layer]),hashes[0]);
  }
 });
@@ -8090,9 +8094,9 @@ test('the Veil gas yards rotate real intakes and offer six paired prototypes ami
  assert.ok(run("Object.values(p.notebook).some(n=>n.veilPart==='pump')"));
  assert.ok(run("strikeContact(pump,(m,at,b,size)=>orientedMeshContact(m,at,b,size,mountToWorld([12,0,-60],pump.pos,V.basis(pump.yaw),1),V.basis(pump.yaw)[2],80))"));
  run("const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),gunSlot=U.guns.findIndex(g=>g.name===f.loot),mines=p.mines;flight.pos=V.add(f.pos,[0,20,0]);focusId=f.id;collect(true);");
- assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ assert.ok(run("p.discovered[f.entry]&&inventoryCounts()[gunSlot]===2&&p.mines===mines&&roundsAboard(cartridges.get('mine/mooring'))===20"));
  run("save();p=JSON.parse(JSON.stringify(p));spawnLocal(true);const again=world.find(e=>e.entry===f.entry);searchWreck(again);");
- assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines+20"));
+ assert.ok(run("again.salvaged&&inventoryCounts()[gunSlot]===2&&p.mines===mines&&roundsAboard(cartridges.get('mine/mooring'))===20"));
  run("const lighter=world.find(e=>e.name==='Lost freight lighter');searchWreck(lighter)");
  assert.ok(run("p.wreckCargo[lighter.entry]===50-holdSize()&&!lighter.salvaged"));
 });
@@ -9017,4 +9021,195 @@ test('the four frontier encounter volumes meet the actual jump exits without emb
   }
  }`);
  for(const [name,patrol,clear] of run('visits')){assert.equal(patrol,true,name);assert.equal(clear,true,name)}
+});
+
+test('the ammunition desk trades unfitted rounds by unit and counts the active magazine only once',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.credits=80000;
+ const id='mine/heelhook',weapon=cartridges.get(id),initial=p.credits,worth=pilotWorth();
+ const bought=tradeRounds(id,7),paid=initial-p.credits,worthAfter=pilotWorth();
+ const fraction=tradeRounds(id,.5),negative=tradeRounds(id,-1),tooMany=tradeRounds(id,44);
+ p.slot='classic';p.chapter=0;beginStoryInterval();p.rank=1;p.credits=0;
+ const locked=tradeRounds(id,1),sold=tradeRounds(id,5,true),excess=tradeRounds(id,3,true);
+ const i=p.secondary,loaded=roundsAboard(cartridges.get('launcher/'+i));(p.ammo??={})[i]=9999;
+ const before=pilotWorth();p.ammo[i]=0;const after=pilotWorth();`);
+ assert.equal(run('bought'),true);assert.equal(run('paid'),7*92);assert.equal(run('worthAfter'),run('worth'));
+ assert.ok(run('!fraction&&!negative&&!tooMany&&!locked&&!excess&&sold'));
+ assert.equal(run('p.credits'),460);assert.equal(run('roundsAboard(weapon)'),2);
+ assert.equal(run('before'),run('after'));
+ assert.ok(run("p.notebook[JSON.stringify(['cartridge',id])].name===weapon.name&&!p.hardwareOwned?.mine?.includes('heelhook')"));
+ run(`mode='flight';p.port=null;const forged=tradeRounds(id,1,true);`);assert.equal(run('forged'),false);
+});
+
+test('service bay and wreck recovery respect each ammunition bin and preserve uncollected rounds',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.credits=100000;p.missiles=49;refreshStation=()=>{};
+ const wallet=p.credits,unit=U.secondaries[p.secondary].ammoPrice;equipAction('supply','missiles');equipAction('supply','missiles');
+ const loaded=p.missiles,charge=wallet-p.credits;p.port=null;p.system='Omicron Alpha';spawnLocal();enterFlight();
+ p.nullRounds=48;const m=cartridges.get('mine/serration');writeRounds(m,49);
+ let wreck=world.find(e=>e.burialSerial===16);openDawnStores(wreck,wreck.pos);
+ world.filter(e=>e.burialSerial===16&&['mines','warheads'].includes(e.lotKind)).forEach(collectDawnStore);
+ const left={...p.dawnStores[16].roundsLeft},afterMines=roundsAboard(m),afterHeads=p.nullRounds;
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const recover=world.filter(e=>e.burialSerial===16&&['mines','warheads'].includes(e.lotKind));
+ const labels=recover.map(e=>e.name);writeRounds(m,43);p.nullRounds=41;recover.forEach(collectDawnStore);
+ recordPilotInventory();const entry=p.notebook[JSON.stringify(['cartridge','null-letter'])];`);
+ assert.equal(run('loaded'),50);assert.equal(run('charge'),run('unit'));
+ assert.deepEqual({...run('left')},{2:4,3:8});assert.equal(run('afterMines'),50);assert.equal(run('afterHeads'),50);
+ assert.deepEqual(Array.from(run('labels')),['Serration mines × 4','Null Letter warheads × 8']);
+ assert.equal(run('roundsAboard(m)'),47);assert.equal(run('p.nullRounds'),49);
+ assert.ok(run('validNotebookEntry(entry)&&notebookModel(entry,renderer).mesh.p.length>0&&recover.every(e=>e.dead)'));
+});
+
+test('the Veil leaves full-bin ammunition in the wreck without awarding its prototype twice',()=>{
+ const run=game();run(`p.system='Sigma-13';spawnLocal();enterFlight();
+ const f=world.find(e=>e.entry==='Sigma-13/Old Imperial wreck'),index=U.guns.findIndex(g=>g.name===f.loot);
+ const mine=cartridges.get('mine/mooring');writeRounds(mine,49);
+ recoverVeilFighter(f);const first=roundsAboard(mine),waiting=p.veilMagazines[f.entry][mine.id];
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);const here=world.find(e=>e.entry===f.entry);
+ writeRounds(mine,2);recoverVeilFighter(here);recoverVeilFighter(here);`);
+ assert.equal(run('first'),50);assert.equal(run('waiting'),19);assert.equal(run('roundsAboard(mine)'),21);
+ assert.ok(run('here.salvaged&&p.discovered[f.entry]&&inventoryCounts()[index]===2&&!p.veilMagazines[f.entry]'));
+});
+
+test('the two outer survey charts preserve historical holds, old finds and separate saved records',()=>{
+ const run=game();run(`p.system='Omicron Theta';p.port=null;
+ const old='Omicron Theta/Abandoned prototype',oldKey=locationKey({entry:old});p.discovered={[old]:true};
+ p.localDiscoveries={[oldKey]:{system:p.system,kind:'wreck',name:'Abandoned prototype',position:[0,0,0]}};
+ recordObservation('wreck',[p.system,'Abandoned prototype'],'Abandoned prototype','Old survey');
+ spawnLocal();enterFlight();const gannet=world.find(e=>e.name==='Gannet Survey'),ledger=world.find(e=>e.name==='Red Ledger');
+ const historicFix=p.localDiscoveries[locationKey(ledger)],note=p.notebook[JSON.stringify(['wreck',[p.system,ledger.name]])];
+ const remainingGun=dawnManifest(ledger)[0].count;openDawnStores(gannet,gannet.pos);const pod=world.find(e=>e.outerWreck&&e.lotKind==='freight');
+ p.cargo.Water=holdSize()-4;collectDawnStore(pod);const cases=graveState(gannet).remaining;
+ p.system='Tau-37';spawnLocal();const pearl=world.find(e=>e.name==='Pearl Diver'),winter=world.find(e=>e.name==='Long Winter');
+ const independent=!graveState(pearl);openDawnStores(pearl,pearl.pos);
+ const headings=[pearl.pitch,pearl.yaw,pearl.roll].map(n=>Math.round(n*180/Math.PI));
+ const wload=dawnManifest(winter).map(l=>l.count),pfix=pearl.pos.slice();
+ p.system='Omicron Theta';spawnLocal(true);const again=world.find(e=>e.name===gannet.name);
+ const freight=world.find(e=>e.outerWreck&&e.lotKind==='freight');`);
+ assert.equal(run('remainingGun'),1);assert.equal(run('cases'),16);assert.equal(run('independent'),true);
+ assert.ok(run("note.outerWreck&&historicFix.name===ledger.name&&historicFix.position.join()===ledger.pos.join()&&!p.localDiscoveries[oldKey]"));
+ assert.deepEqual(Array.from(run('wload')),[2,2]);assert.deepEqual(Array.from(run('pfix')),[363,74,-26430]);
+ assert.deepEqual(Array.from(run('headings')),[40,30,20]);assert.equal(run('freight.name'),'Artifacts × 16');
+});
+
+test('survey mining fields stream persistent native cells and leave each wreck clear',()=>{
+ const run=game();run(`const results=[];for(const system of ['Omicron Theta','Tau-37']){
+  p=newPilot('free');p.system=system;spawnLocal();enterFlight();
+  for(const w of world.filter(e=>e.outerWreck&&e.kind==='wreck')){
+   flight.pos=V.add(w.pos,[0,0,-50]);updateEnvironment(0);
+   const n=world.filter(e=>e.outerRockCell),sample=n[0],coords=sample.pos.join(),key=sample.spireStone;
+   const distinct=new Set(n.map(e=>e.geologySeed)).size,open=n.every(e=>dist(w.pos,e.pos)>w.r+e.r+60);
+   (p.spireMined??={})[key]=true;
+   const neighbors=n.slice(1,8).map(e=>e.spireStone+' '+e.pos.join()).sort().join('|');
+   flight.pos=[-95000,50000,-95000];updateEnvironment(0);const left=world.some(e=>e.outerRockCell);
+   flight.pos=V.add(w.pos,[0,0,-50]);updateEnvironment(0);
+   results.push(n.length>100&&distinct===n.length&&open&&!left&&environment.sensorRange<1900&&environment.cloudScatter&&
+    !world.some(e=>e.spireStone===key)&&neighbors===world.filter(e=>e.outerRockCell).slice(0,7).map(e=>e.spireStone+' '+e.pos.join()).sort().join('|'));
+  }
+ }`);
+ assert.deepEqual(Array.from(run('results')),[true,true,true,true]);
+});
+
+test('the colony sleeper has a navigable drive bell, breached flank and intact pressure hull',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;spawnLocal();enterFlight();
+ const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);
+ const at=(x,y,z)=>mountToWorld([x,y,z],wreck.pos,axes,1);
+ const cast=(from,to)=>weaponRayContact(from,V.unit(V.sub(to,from)),wreck,dist(from,to));
+ const aft=at(0,0,-645),deck=at(0,0,0),outside=at(200,0,0);
+ const nose=cast(aft,at(0,0,560)),port=cast(deck,at(-210,0,0));
+ const travel=(a,b)=>{flight.pos=b.slice();sweepFlightSolids(a,b);return dist(flight.pos,b)};
+ const drive=travel(aft,deck),breach=travel(deck,outside),wall=travel(deck,at(-210,0,0));
+ focusId=wreck.id;flight.pos=aft;scanTarget();const distant=p.alboradaRegister;
+ flight.pos=deck;const funds=p.credits;scanTarget();const member=Object.values(p.notebook).find(e=>e.alborada);
+ const note=notebookNote(member);p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const restored=world.find(e=>e.alborada),settlement=laneRoutePort('Malta');`);
+ assert.ok(run('nose.distance>1100&&nose.distance<1145'));
+ assert.ok(run('port.distance>45&&port.distance<110'));
+ assert.equal(run('drive'),0);assert.equal(run('breach'),0);assert.ok(run('wall>100'));
+ assert.equal(run('distant'),undefined);assert.match(run('note'),/Two columns/);
+ assert.ok(run('p.alboradaRegister&&p.credits===funds&&restored.entry===wreck.entry'));
+ assert.equal(run('settlement.r'),51000);
+});
+
+test('colony debris follows its seeded metal field and legacy pilots retain their current horizon',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;p.loc={pos:[400,50,-1300]};
+ spawnLocal(true);const legacy=laneRoutePort('Malta').r,missing=!world.some(e=>e.alborada);
+ spawnLocal(false);enterFlight();const plates=world.filter(e=>e.colonyPlate);
+ const piece=plates[0],neighbors=plates.slice(1,7).map(e=>e.spireStone+' '+e.pos.join());
+ const haze=environmentAt(alboradaSite);
+ (p.spireMined??={})[piece.spireStone]=true;flight.pos=piece.pos.slice();updateAlboradaDrift(.01);
+ const drifting=flight.alboradaDrift.length;
+ flight.pos=alboradaSite.slice();updateAlboradaDrift(.01);
+ p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const saved=world.filter(e=>e.colonyPlate);`);
+ assert.ok(run('legacy<3000&&missing&&p.copperHorizon===1'));
+ assert.ok(run('plates.length>100&&new Set(plates.map(e=>e.model)).size>=24&&plates.every(e=>e.good==="Scrap Metal")'));
+ assert.ok(run('haze.cloudScatter&&haze.density>0&&haze.sensorRange===Infinity&&!haze.labels.length'));
+ assert.equal(run('drifting'),10);assert.ok(run('!flight.alboradaDrift'));
+ assert.ok(run('!saved.some(e=>e.spireStone===piece.spireStone)&&neighbors.every((s,i)=>s===saved[i].spireStone+" "+saved[i].pos.join())'));
+});
+
+test('Hollow Dawn has five clear horizons, a working landing ring and four charted jump passages',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;spawnLocal();enterFlight();
+ const worlds=world.filter(e=>e.kind==='planet'),home=laneRoutePort('Malta'),ring=berthFrame(home);
+ const clearances=[];
+ for(let i=0;i<worlds.length;i++)for(const b of worlds.slice(i+1))clearances.push(dist(worlds[i].pos,b.pos)-worlds[i].r-b.r);
+ const portals=world.filter(e=>e.kind==='hole'),wrecks=world.filter(e=>e.kind==='wreck');
+ const approach=world.filter(e=>!e.dead&&e.kind!=='planet').every(e=>dist(e.pos,dawnSun.pos)>dawnSun.lethalRadius+e.r);
+ const arrivalClear=dist(flight.pos,dawnSun.pos)>dawnSun.atmosphere;
+ const coronal=environmentAt([5999,0,0]),outer=environmentAt([6100,0,0]);
+ const openings=[ring.mouth,...portals.map(e=>e.pos),...wrecks.map(e=>e.pos)];
+ const contact=worlds.filter(e=>e.uninhabited).map(e=>{
+  flight.pos=V.add(e.pos,[0,0,-e.r-900]);flight.notebookCheck=0;updateEnvironment(0);updateNotebookSightings();
+  const record=p.notebook[JSON.stringify(['planet',[p.system,e.name]])],surface=planetSurfacePath(e,p.system);
+  return [e.name,!!record&&notebookModel(record,{sphere:sphereMesh()}).texture===surface,
+   Math.round(dist(navigationPoint(e),e.pos)-e.r),!hasFixedBerth(e),notebookNote(record)];
+ });`);
+ assert.equal(run('worlds.length'),5);assert.ok(run('clearances.every(d=>d>2500)'),JSON.stringify(run('clearances')));
+ assert.deepEqual(Array.from(run('ring.mouth')).map(Math.round),[-13794,0,10658]);
+ assert.ok(run('arrivalClear&&approach&&coronal.stellarDamage===10000&&!outer.stellarDamage'));
+ assert.ok(run('worlds.every(e=>dist(e.pos,dawnSun.pos)-e.r>dawnSun.atmosphere+2500)'));
+ assert.equal(run('portals.length'),4);assert.ok(run('openings.every(pt=>worlds.every(w=>dist(w.pos,pt)-w.r>180))'));
+ for(const [name,registered,clearance,remote,note] of run('contact')){
+  assert.ok(registered,name);assert.equal(clearance,1100,name);assert.ok(remote,name);assert.ok(note.length>85,name);
+ }
+});
+
+test('a pilot in the older Alborada chart finishes the saved flight before adopting the new world fixes',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;p.dawnBurialChart=1;p.copperHorizon=1;
+ p.loc={pos:[-7511,20,26090]};spawnLocal(true);
+ const before=world.filter(e=>e.kind==='planet').length,oldRing=berthFrame(laneRoutePort('Malta')).mouth;
+ const position=flight.pos.slice(),jump=laneRoutePort('hole:Omicron Theta');rememberLocation(jump);
+ p.port='Alborada Anchorage';spawnLocal(true);
+ const next=world.filter(e=>e.kind==='planet').length,after=laneRoutePort('hole:Omicron Theta');
+ const saved=p.localDiscoveries[locationKey(after)];`);
+ assert.equal(run('before'),1);assert.equal(run('next'),5);
+ assert.deepEqual(Array.from(run('position')),[-7511,20,26090]);
+ assert.deepEqual(Array.from(run('saved.position')),[29920,0,10442]);
+});
+
+test('pilot and merchant plot a tangent when the Hollow Dawn primary lies across their course',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();const goal=add('waypoint','Starward chart fix',[11000,0,0],{r:1});
+ flight.pos=[-11000,0,0];flight.yaw=Math.PI/2;flight.direction=V.basis(flight.yaw);flight.throttle=0;
+ spawnClock=1e8;maneuver('goto',goal);const bearing=V.unit(V.sub(goal.pos,flight.pos));
+ const tangent=autopilotObstacle(goal,flight,goal.pos);
+ const merchant={pos:flight.pos.slice(),r:8},course=npcSceneryDetour(merchant,goal,bearing,22000);
+ const entry=raySphere(merchant.pos,course,dawnSun.pos,dawnSun.lethalRadius);
+ let closest=V.len(flight.pos);for(let t=0;t<5500&&flight.auto&&mode==='flight';t++){
+  updateFlight(.05);closest=Math.min(closest,V.len(flight.pos));
+ }`);
+ assert.ok(run('!!tangent&&merchant.orbitalDetour&&entry===null'));
+ assert.ok(run('closest>=dawnSun.lethalRadius&&mode==="flight"&&!flight.auto&&dist(flight.pos,goal.pos)<125'),
+  JSON.stringify(run('[closest,mode,flight.auto,dist(flight.pos,goal.pos)]')));
+});
+
+test('distant software hulls reuse the projected mesh and repaint changed poses, light and fog',()=>{
+ const run=game();run(`const r=Object.create(SpaceRenderer.prototype),canvas=document.createElement('canvas');
+ canvas.width=240;canvas.height=160;r.canvas=canvas;r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.66];
+ let copies=0;r.ctx={drawImage(){copies++}};r.fog={density:0};
+ const mesh=Landmarks.alborada(),owner={},geometry={m:mesh,radius:550};
+ const o={obj:geometry,owner,pos:[0,0,3000],scale:[1,1,1],basis:V.basis(.89,.2,.09),mode:21,color:'#ffffff'};
+ const captured=()=>{r.drawCanvasMesh(o);return r.canvasMeshViews.get(owner).get(geometry)};
+ const a=captured();o.pos=[.2,0,3000];const b=captured();
+ o.basis=V.basis(.1,.7,.9);const c=captured();r.stellar={pos:[400,0,3000]};const d=captured();
+ r.fog={density:.0003,color:'#244366'};const e=captured();`);
+ assert.ok(run('copies===5&&a===b&&a!==c&&c!==d&&d!==e'));
 });

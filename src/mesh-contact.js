@@ -50,8 +50,8 @@ function meshContact(mesh,origin,axis,limit=Infinity){
   if(node.children){for(const child of node.children)visit(child);return}
   for(const [a,b,c] of node.faces){
    const ab=V.sub(b,a),ac=V.sub(c,a),h=V.cross(axis,ac),det=V.dot(ab,h);if(Math.abs(det)<1e-8)continue;
-   const q=V.sub(origin,a),u=V.dot(q,h)/det;if(u<0||u>1)continue;
-   const cross=V.cross(q,ab),v=V.dot(axis,cross)/det;if(v<0||v+u>1)continue;
+   const q=V.sub(origin,a),u=V.dot(q,h)/det;if(u< -1e-9||u>1+1e-9)continue;
+   const cross=V.cross(q,ab),v=V.dot(axis,cross)/det;if(v< -1e-9||v+u>1+1e-9)continue;
    const t=V.dot(ac,cross)/det;if(t<0||t>best)continue;best=t;normal=V.unit(V.cross(ab,ac));if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
   }
  }
@@ -222,9 +222,9 @@ function sweepHullSphere(hull,from,to,basis,scale,center,radius){
 }
 
 const asteroidVariants=new WeakMap();
-function asteroidTemplate(e){if(e.mantleCell)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
+function asteroidTemplate(e){if(e.colonyPlate)return Landmarks.alboradaScrap(e.model);if(e.mantleCell||e.organicStone)return Landmarks.mantleFragment(e.model);if(e.prisonIceCell||e.outerRockCell&&e.ice)return Landmarks.prisonIce(e.model);return Models.rock((e.model??0)+11,e.ice,e.wagerTailings,e.verdantStone)}
 function asteroidVariant(e){
- if(e.geologySeed==null)return null;
+ if(e.geologySeed==null||e.colonyPlate)return null;
  let variant=asteroidVariants.get(e);
  if(!variant){
   const rand=seeded('geology/'+e.geologySeed),angle=rand()*Math.PI*2,y=rand()*2-1,xz=Math.sqrt(1-y*y);
@@ -239,7 +239,7 @@ function cleavedRockPoint(point,v){
  return point.map((x,k)=>(x-cut*v.plane[k])*v.axes[k]);
 }
 function asteroidMesh(e,coarse=false){
- const base=coarse&&e.prisonIceCell?Landmarks.prisonIce(e.model,false):asteroidTemplate(e),v=asteroidVariant(e),key=coarse?'coarse':'mesh';
+ const base=coarse&&(e.prisonIceCell||e.outerRockCell&&e.ice)?Landmarks.prisonIce(e.model,false):asteroidTemplate(e),v=asteroidVariant(e),key=coarse?'coarse':'mesh';
  if(!v)return base;
  if(v[key])return v[key];
  // Same fault, bedding and inverse-transpose normal as the GPU. Generate the
@@ -257,7 +257,7 @@ function asteroidMesh(e,coarse=false){
  }
  return v[key]={p,n,c,e:base.e};
 }
-function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.prisonIceCell?e.roll:0);}
+function asteroidBasis(e){return V.basis(e.yaw+worldClock*(e.spin||0),e.shelfPitch??e.yaw*.5,e.prisonIceCell||e.outerRockCell||e.colonyPlate?e.roll:0);}
 // Prepare the current hull and yard hardware between frames while the pilot
 // is in the system. Collision still builds any missing tree on first use.
 function warmFlightContacts(craft){
