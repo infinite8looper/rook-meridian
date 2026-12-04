@@ -23,6 +23,7 @@ function documentationPreview(scene,pointShip){
   if(revision)p.mission[revision+'Revision']=1;
   if(p.chapter===0)p.mission.foundryRevision=4;
   if(p.chapter===1)p.mission.ashbyRevision=12;
+  if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
   if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}

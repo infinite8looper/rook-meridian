@@ -305,7 +305,7 @@ function sweepFlightSolids(from,to,dt=0){
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
   const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder;
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
-  if(!e.supplyArm&&!trial&&!collar&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isBorderHardware(e)&&!isFreightCase(e))continue;
+  if(!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!e.recoveryLog&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):ring?e.scale*2.7:rock?e.scale*1.6:e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(!moving&&!port)continue;
@@ -313,6 +313,7 @@ function sweepFlightSolids(from,to,dt=0){
   let hit;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
   if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(e.cedarGenerator)hit=sweep.mesh(Landmarks.cedarGenerator(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.supplyArm)hit=loadingArmContact(e,sweep.mesh);
   else if(strike)hit=strikeContact(e,sweep.mesh);
   else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0);

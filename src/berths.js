@@ -6,9 +6,10 @@ function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
  if(port.kind==='planet')return !port.gasGiant&&!port.uninhabited;
  if(port.kind!=='station')return false;
- return port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
+ return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
+ if(port.cedarRetreat)return 2800;
  if(port.kind==='planet')return port.r;
  if(port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire)return port.r;
  if(port.collectorBerth)return port.r*.82*1.42;
@@ -33,6 +34,8 @@ function berthFrame(port){
   const axis=chart?chart.axis:port.landingRing?V.unit(V.sub(port.landingRing,port.pos)):V.len(port.pos)>1?V.unit(V.mul(port.pos,-1)):stern[2];
   basis=lookAt([0,0,0],axis).basis;mouthRadius=chart?chart.mouthRadius:port.landingRing?dist(port.pos,port.landingRing):body+80;depth=40;mesh=Landmarks.landingRing;key='landing-ring';bound=48;
   if(port.digBerth){mesh=p.digRingLost?null:Landmarks.surveyCollar;scale=38;bound=45}
+ }else if(port.cedarRetreat){
+  origin=cedarLock(port);mouthRadius=0;
  }else if(port.silverSpire){
   mouthRadius=112;
  }else if(port.brassSpire){
@@ -73,7 +76,7 @@ function berthFrame(port){
  return {planet,axis,basis,body,origin,mouthRadius,mouth:at(mouthRadius),inside:at(mouthRadius-depth),exit:at(mouthRadius+105),scale,mesh,key,bound};
 }
 // A planet broadcasts the range and bearing to its orbital landing ring.
-function contactFix(e){return e.landingRing||e.pos}
+function contactFix(e){return e.cedarRetreat?cedarLock(e):e.landingRing||e.pos}
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
@@ -97,7 +100,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.cedarRetreat||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -186,13 +189,14 @@ function galleryCarPose(port,t){
 function berthBodyContact(port,against,includeHoists=true){
  const basis=V.basis(port.yaw,port.pitch,port.roll);
  if(port.collectorBerth)return against(Landmarks.collectionStation(),port.pos,basis,port.r*.82);
- if(port.yardGantry||port.bellStation||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire){
+ if(port.cedarRetreat||port.yardGantry||port.bellStation||port.slateLanding||port.lanternMine||port.hollowRelay||port.verdantGate||port.silverSpire||port.brassSpire){
   let first=null;
   const visitor={mesh(key,build,pos,size,axes){
    const hit=against(build(),pos,axes,size);
    if(hit&&(!first||hit.distance<first.distance))first=hit;
   }};
-  if(port.slateLanding)visitSlateLanding(port,visitor,basis);
+  if(port.cedarRetreat)visitCedarRetreat(port,visitor,basis);
+  else if(port.slateLanding)visitSlateLanding(port,visitor,basis);
   else if(port.silverSpire)visitSilverSpire(port,visitor,basis);
   else if(port.brassSpire)visitBrassSpire(port,visitor,basis);
   else if(port.verdantGate)visitVerdantGate(port,visitor,basis);
@@ -310,7 +314,7 @@ function dockingRoute(port,craft){
  const side=V.len(V.sub(radial,V.mul(axis,V.dot(radial,axis))));
  const onAxis=cos>0&&side<.0001&&radius<frame.mouthRadius+45;
  const close=cos>0&&side<(frame.planet?20:12)&&radius<frame.mouthRadius+45;
- const approachClearance=port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
+ const approachClearance=port.cedarRetreat?78:port.orbitalChart?.body??(frame.body+dist(frame.origin,port.pos));
  const orbit=Math.max(frame.mouthRadius+45,approachClearance+24);
  const stand=onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
  const arcTime=onAxis?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);

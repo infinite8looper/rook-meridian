@@ -4101,8 +4101,8 @@ test('shipyard retries retain rescued workers and lost wingmates and blend the r
  assert.equal(run('dist(originCamera.eye,initialShot.eye)'),0);assert.ok(run('dist(fullShot.eye,originCamera.eye)')>50);
  assert.equal(run('heronCameraActive()'),false);assert.ok(run('!!flight.broadcastReturn'));
 });
-test('Arch surface sweeps hit the rock and leave the vertical service bore open',()=>{
- const run=game();run("p.system='Tohoku';spawnLocal();const port=archPort(),bottom=V.add(port.pos,[0,-720,archBoreZ]),up=[0,1,0]");
+test('older Arch charts retain solid rock and an open vertical service bore',()=>{
+ const run=game();run("delete p.retreatSurvey;p.system='Tohoku';spawnLocal();const port=archPort(),bottom=V.add(port.pos,[0,-720,archBoreZ]),up=[0,1,0]");
  assert.equal(run('entityRayHit(bottom,up,port)'),null);
  assert.ok(Math.abs(run('entityRayHit(V.add(bottom,[100,0,0]),up,port)')-110)<.001);
  assert.ok(Math.abs(run("entityRayHit(V.add(port.pos,[0,-390,archBoreZ]),[1,0,0],port)")-78)<.001);
@@ -7386,4 +7386,44 @@ test('delivering the Folio at Brass Spire pays once and updates the 23 named fac
  save();startPilot('classic');`);
  assert.equal(run('p.chapter'),9);assert.equal(run('p.credits-initial'),10000);assert.equal(run('p.folioCustody'),'Kade');
  assert.equal(run("p.rep['Kusari Naval Forces']"),-80);assert.equal(run("p.rep['Blood Dragons']"),65);assert.equal(run('spireCommercialFactions.filter(f=>p.rep[f]===-65).length'),17);
+});
+
+test('the governor’s roof, open service bore, receiving lock and watch windows share the surveyed rock',()=>{
+ const run=game();
+ run(`p=newPilot('free');p.system='Tohoku';p.port="Takase's Arch";spawnLocal();
+ const retreat=archPort(),lock=berthFrame(retreat),basis=V.basis(retreat.yaw,retreat.pitch,retreat.roll);
+ const at=point=>cedarLocalPoint(retreat,point,basis);const shaft=[0,-650,archBoreZ],base=at(shaft),up=basis[1];
+ stationPage('cedarWindow-terrace');const patio=renderer.cam.eye.slice();stationPage('cedarWindow-roof');const turret=renderer.cam.eye.slice();`);
+ assert.equal(run('lock.mouth.join(",")'),'-38037,2849,20609');
+ assert.equal(run("inInteractionRange(retreat,retreat.pos)"),false);assert.equal(run('inInteractionRange(retreat,lock.exit)'),true);
+ assert.ok(run('dist(patio,turret)')>80);assert.equal(run('hasShutters(retreat)&&hasFixedBerth(retreat)'),true);
+ assert.equal(run('berthSurface(retreat,base,up,500*cedarRockScale)'),null);
+ assert.ok(run('berthSurface(retreat,at([200,-650,archBoreZ]),up,600*cedarRockScale)?.distance')>25);
+ run(`enterFlight();p.ship=U.ships.findIndex(h=>h.name==='Bale');flight.pos=lock.exit.slice();flight.vel=[0,0,0];flight.direction=lookAt(lock.exit,lock.inside).basis;
+ reserveShutters(retreat,30);worldClock+=2;const route=dockingRoute(retreat,flight);let previous=flight.pos.slice(),obstruction=null;
+ for(let i=1;i<=80&&!obstruction;i++){let next=dockingRoutePose(route,route.duration*i/80).pos;
+ if(dist(previous,next)>.001)obstruction=berthPilotContact(retreat,previous,next,dist(previous,next),fittedPilotSweep(previous,next));previous=next}`);
+ assert.equal(run('obstruction'),null);assert.ok(run('dist(previous,lock.inside)')<.01);assert.ok(run('route.duration')<12);
+ run("delete p.retreatSurvey;spawnLocal(true)");assert.equal(run('hasFixedBerth(archPort())'),false);
+});
+test('the governor’s defenders hold their posts and replenish each reserve flight separately until landing',()=>{
+ const run=silverInterceptTest();
+ assert.equal(run("expeditionShips().filter(e=>e.cedarDefense).length"),11);assert.equal(run("archActors('feed').length"),4);
+ assert.equal(run("expeditionShip('feed1').pos.join(',')"),'-37885,2782,20240');
+ run("const watch=expeditionShip('galleryGuard0'),before=watch.pos.slice();moveArchShip(watch,10);");
+ assert.equal(run('dist(watch.pos,before)'),0);
+ run("for(const e of archActors('advance'))hurt(e,9999,9999,'pulse',false);tick();expeditionShip('onda').pos=V.add(archPort().pos,[-11000,0,0]);flight.pos=V.add(archPort().pos,[-6240,0,0]);tick();");
+ assert.equal(run("archActors('galleryWing').length"),0);
+ run("for(let i=0;i<12;i++)tick();let b=r.battle;const first=b.screens[0];");
+ assert.ok(Math.abs(run('dist(flight.pos,first.pos)')-2600)<.001);
+ assert.equal(run("archActors('galleryWing0/').filter(e=>e.model===12).length"),3);assert.equal(run("archActors('galleryWing1/').length"),0);
+ run("for(let i=0;i<3;i++)hurt(expeditionShip('galleryGuard'+i),9999,9999,'pulse',false);tick();");
+ assert.equal(run("archActors('galleryWing1/').length"),0);
+ run("hurt(expeditionShip('galleryGuard3'),9999,9999,'pulse',false);tick();for(const e of archActors('galleryWing0/'))hurt(e,9999,9999,'pulse',false);tick();save();startPilot('classic');restored();b=r.battle;");
+ assert.equal(run('b.screens[0].wave'),2);assert.equal(run('b.screens[1].wave'),1);assert.equal(run("archActors('galleryWing1/').filter(e=>e.model===12).length"),1);
+ assert.equal(run("archActors('galleryGuard').length"),0);assert.equal(run("archActors('galleryWing').length"),8);
+ run("for(const e of archActors('feed'))hurt(e,9999,9999,'pulse',false);tick();tick(25);");
+ assert.equal(run('s.phase'),'berth');assert.equal(run("r.calls.includes('retreatWait')"),true);
+ run("maneuver('dock',archPort());const wing=archActors('galleryWing0/');for(const e of wing)hurt(e,9999,9999,'pulse',false);tick();");
+ assert.equal(run('b.landing'),true);assert.equal(run("archActors('galleryWing0/').length"),0);assert.equal(run("isHostile(expeditionShip('capital'))"),false);
 });

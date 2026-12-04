@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Cedar Spire siege and receiving gallery
+
+The cloud battle is on the expansion branch at `0188d92` with 654 passing tests. The governor’s combined defense now starts on system entry. The four generators power the receiving shutters. A gunboat, cruiser, battleship and eight regular fighters occupy their original stations. The first reserve squad jumps 2.6 km behind Rook on Kaoru’s shield call. The second waits for four defender losses. Each group replaces all four members independently. Docking ends the attacks. The gallery keeps its own roof watch, shutters, outgoing mail and a matching logbook model. The source chart position continues to drive the flight triggers. The actual receiving berth is 1,849 m higher.
+
+WebGL flew over the roof, while Canvas used each of the three lower-route waypoints. Both restored the two surviving generators in flight, shot down all four and docked at the gallery. The second flight saw the first reserve wing return. The Bale’s fitted clearance, roof positions, damage and wave behavior have focused regression checks. Both routes reached the gallery with 116 confirmed generator hits each. All 656 tests passed on the staged build, including the legacy bore and the independent mail flight. Four fresh browser views came from bundle 2f9c29445aa6fe6c. Verify the Pages receipt before publishing the next build.
+
+Next trace the three separate ground scenes and launch with Hasumi’s four-ship wing. The western-hole approach triggers Kade’s three ships and two escorted Directorate gunboats at 17 km. Check the five-call exchange, Rook’s 2.5 km arrival at Kade, the post-battle seven-line exchange, Hasumi’s 1 km clearance and the seven surviving ships’ crossing. Then fly the return to the 2.5 km sighting and the two independent four-point patrols above Brass Spire. Preserve new story work and all outstanding system, ship, art, soundtrack and free-flight tasks.
+
 ## December 3 · Silver Spire cloud battle
 
 Silver Spire is backed up at `928b005`. [Pages run for the ore lift and quay repair](https://github.com/infinite8looper/rook-meridian/actions/runs/47247134703) is rebuilding from `149d943`. Verify its public capture receipt before the next deployment.

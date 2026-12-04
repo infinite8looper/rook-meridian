@@ -58,6 +58,7 @@ function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
  if((tab==='concourse'||tab==='wickDeck')&&atWickDeck()){showWickDeck();return}
+ if(tab.startsWith('cedarWindow-')&&p.port==="Takase's Arch"&&archPort()?.cedarRetreat){showCedarWindow(tab.slice('cedarWindow-'.length));return}
  if(tab.startsWith('silverWindow-')&&surveyedSilentArch()&&p.port==='Ryuku Base'){showSilverWindow(tab.slice('silverWindow-'.length));return}
  if(tab.startsWith('spireWindow-')&&p.port==='Kyoto Base'){showSpireWindow(tab.slice('spireWindow-'.length));return}
  if(tab.startsWith('bellWindow-')&&p.port==='Bellwether Mine'){showBellWindow(tab.slice('bellWindow-'.length));return}
@@ -94,6 +95,7 @@ function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='
  if(tab==='concourse'&&yardRoom()){const d=yardRooms[yardRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:yard','act primary')+'</article>'+body}
  if(tab==='concourse'&&krellRoom()){const d=krellRooms[krellRoom()];body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:krell','act primary')+'</article>'+body}
  if(tab==='concourse'&&bellRoom())body='<article class="leftcard section"><h2>'+(bellRoom()==='mine'?'Someone on the loading apron wants a word':'Tobin is waiting at the shop')+'</h2>'+(bellRoom()==='home'&&p.mission.balancePaid?'<p>Transport delivery payment received · '+num(p.mission.balancePaid)+' cr</p>':'')+button(bellRoom()==='mine'?'Meet the mine crew':'Go to the equipment shop','dock:bell','act primary')+'</article>'+body;
+ if(tab==='concourse'&&p.port==="Takase's Arch"&&archPort()?.cedarRetreat)body=button('Visit the receiving gallery','dock:cedarWindow-terrace','act')+body;
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;

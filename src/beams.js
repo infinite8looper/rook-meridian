@@ -4,6 +4,7 @@ function raySphere(origin,axis,center,radius){const q=V.sub(origin,center),b=V.d
 // A shield intercepts incoming fire outside the hull. Once it falls, the
 // first triangle along the ray decides whether armor or an exposed gun is hit.
 function weaponRayContact(from,axis,e,limit,margin=0){
+ if(e.cedarGenerator&&e.shield<=0)return orientedMeshContact(Landmarks.cedarGenerator(),e.pos,V.basis(e.yaw,e.pitch,e.roll),1,from,axis,limit);
  if(e.supplyArm){
   const entry=raySphere(from,axis,e.pos,3.3*e.scale);if(entry===null||entry>limit)return null;
   return loadingArmContact(e,(mesh,pos,basis,size)=>orientedMeshContact(mesh,pos,basis,size,from,axis,limit));
@@ -15,7 +16,7 @@ function weaponRayContact(from,axis,e,limit,margin=0){
  if(isBorderHardware(e))return orientedMeshContact(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(isFreightCase(e))return orientedMeshContact(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
  if(e.recoveryLog)return orientedMeshContact(shipMesh(e.model),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,from,axis,limit);
- if(e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun&&e.shield<=0){
+ if((e.expeditionRole==='flag'&&p.mission?.expeditionState?.margravineRun||e.cedarDefense&&e.capital)&&e.shield<=0){
   const entry=raySphere(from,axis,e.pos,vesselReach(e));
   if(entry===null||entry>limit)return null;
   let nearest=null;

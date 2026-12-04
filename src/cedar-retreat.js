@@ -1,0 +1,147 @@
+'use strict';
+
+// The published chart marks the rock deep below the inhabited gallery.
+const cedarLockOffset=[-49,1849,31],cedarLockLocal=[0,-98,-36],cedarRockScale=2.25;
+const cedarFeedSites=[[-38214,2771,20915],[-37885,2782,20240],[-37713,2788,20742],[-38386,2765,20413]];
+const cedarFeedYaw=[-26,154,64,-116].map(n=>n*Math.PI/180);
+function cedarLock(port){return V.add(port.pos,cedarLockOffset)}
+function cedarLocalPoint(port,point,basis=V.basis(port.yaw,port.pitch,port.roll)){
+ return mountToWorld(V.sub(point,cedarLockLocal),cedarLock(port),basis,cedarRockScale);
+}
+function cedarPilotLocal(port){
+ const basis=V.basis(port.yaw,port.pitch,port.roll);
+ return V.add(cedarLockLocal,V.mul(localWeaponAxis(V.sub(flight.pos,cedarLock(port)),basis),1/cedarRockScale));
+}
+function cedarFeedPoint(port,i){return V.add(port.pos,V.sub(cedarFeedSites[i],archChart.gallery))}
+function visitCedarRetreat(port,r,basis){
+ const roof=cedarLocalPoint(port,[0,-157,0],basis);
+ r.mesh('cedar-stone-span',Landmarks.cedarSpan,roof,cedarRockScale,basis,16,'#ffffff','art/material-rock.webp');
+ r.mesh('cedar-pavilions',Landmarks.cedarPavilions,roof,cedarRockScale,basis,17);
+ r.mesh('cedar-strata',Landmarks.cedarFoundation,cedarLocalPoint(port,[0,archStoneMid,archBoreZ],basis),cedarRockScale,basis,16,'#ffffff','art/material-rock.webp');
+ r.mesh('cedar-receiving-hall',Landmarks.cedarHall,cedarLock(port),1,basis,17);
+ for(let i=0;i<4;i++){
+  const at=cedarFeedPoint(port,i),axes=V.basis(cedarFeedYaw[i],0,port.roll);
+  r.mesh('arch-feed-plinth',Landmarks.archFeedPlinth,V.add(at,V.mul(axes[1],-4)),29,axes,9);
+ }
+}
+function populateCedarGallery(port){
+ if(step()?.arch)return;
+ if(!p.ondaFell)for(const [i,pos] of cedarFeedSites.entries()){
+  const stored=p.cedarFeedDamage?.[i];if(stored?.down)continue;
+  add('traffic',archFeedNames[i]+' shield generator',pos.slice(),{cedarGenerator:true,cedarIndependentFeed:i,archFeed:i,structure:true,
+   faction:'Kusari Naval Forces',r:24,scale:1,model:35,yaw:cedarFeedYaw[i],roll:port.roll,maxHealth:380,health:380,shield:35,...stored});
+ }
+ const basis=V.basis(port.yaw,port.pitch,port.roll),at=mountToWorld([160,130,-610],cedarLock(port),basis,1);
+ add('traffic','Ginkgo Post · gallery mail',at,{model:11,scale:3,r:9,faction:'Kishiro Technologies',
+  cedarMail:true,home:at.slice(),routeDestination:port.id,routeWait:0,pace:46,personality:'merchant',cargo:{'Consumer Goods':3}});
+}
+function drawRetreatDamage(port,r,t){
+ if(!p.ondaFell||expeditionLeg()!=='archEscape')return;
+ const basis=V.basis(port.yaw,port.pitch,port.roll);
+ for(const [i,local] of [[18,4,-23],[-41,-13,16],[58,-5,28],[-65,-14,-31]].entries()){
+  const at=cedarLocalPoint(port,local,basis),beat=.5+.5*Math.cos(t*4.6+i*2+Math.sin(t*2+i));
+  r.glow(at,'#ee6c35',13+8*beat);
+  for(let k=0;k<4;k++){
+   const f=(t*.33+k*.25+i*.14)%1,jet=mountToWorld([Math.sin(f*4+i)*4,8+f*32,-f*(12+i*2)],at,basis,1);
+   r.glow(jet,f<.38?'#ffac58':'#a74632',(1-f)*(8+4*beat));
+  }
+ }
+}
+function drawCedarCurtain(port,r,t){
+ if(expeditionLeg()!=='archAttack'||p.mission?.galleryOpen)return;
+ const frame=berthFrame(port),at=local=>mountToWorld(local,frame.mouth,frame.basis,1);
+ const arc=archDischarge(simTime);
+ if(arc){const joint=V.add(V.mix(...arc,.5),[0,4*Math.sin(t*30),4*Math.cos(t*25)]);r.beam(arc[0],joint,'#9fb7ff',2);r.beam(joint,arc[1],'#c7e5ff',2.4)}
+ for(let i=0;i<4;i++){
+  if(expeditionState().lost.includes('feed'+i))continue;
+  const coil=V.add(cedarFeedPoint(port,i),[0,21,0]),corner=at([i%2?21:-21,i<2?12:-12,4]);
+  r.beam(coil,corner,'#5795e6',1.1);r.glow(coil,'#8bbefa',6);
+ }
+ for(let row=0;row<=12;row++){
+  const y=-10+row*1.8,z=2.4+.5*Math.sin(row*.3+t*3);
+  r.beam(at([-18,y,z]),at([18,y,z]),row%3?'#5984d2':'#9dcdf5',.28);
+ }
+ const scan=-10+22*((t*.51)%1);r.beam(at([-18,scan,3]),at([18,scan,3]),'#c4ecff',.55);
+}
+const cedarDefenseGroups=[
+ {role:'capital',name:'JFS Morning Bell',at:[-38764,3000,20756],model:36,hull:6400,size:72},
+ {role:'gunship',name:'Jade gunboat Midwatch',at:[-38411,3000,21552],model:35,hull:1050,size:15},
+ {role:'escortCruiser',name:'JFS Crown Finch',at:[-39907,2000,17128],model:37,hull:3150,size:40}
+];
+const cedarScreenSlots=[[0,0,0],[-78,22,-76],[78,22,-76],[0,-42,-134]];
+function cedarGuard(role,name,heavy,at,i,extra={}){
+ return archActor(role,name,heavy?12:11,at,heavy?285:185,{foe:true,cedarDefense:true,vesselClass:heavy?'Naval heavy fighter':'Naval light fighter',gunIndex:heavy?8:6,passSlot:i,...extra});
+}
+function buildRetreatDefenders(s){
+ const b=s.silverFlight.battle;
+ for(let i=0;i<4;i++)archActor('feed'+i,archFeedNames[i]+' shield generator',35,cedarFeedSites[i].slice(),380,
+  {foe:true,archFeed:i,cedarGenerator:true,structure:true,r:24,scale:1,shield:35,yaw:cedarFeedYaw[i],roll:2*Math.PI/180});
+ for(const [index,group] of cedarDefenseGroups.entries()){
+  const gunboat=group.role==='gunship';
+  archActor(group.role,group.name,group.model,group.at.slice(),group.hull,{foe:true,cedarDefense:true,cedarPost:group.at,capital:true,blockadeFoe:true,
+   archCruiser:!gunboat,gunboat,scale:group.size,r:group.size*1.7,yaw:.87,gunIndex:reliefGunIndex(true)});
+  if(!index)continue;
+  for(let i=0;i<2;i++){
+   const at=V.add(group.at,[(i?1:-1)*130,48,-150]);
+   cedarGuard('escort'+index+'-'+i,group.name+' escort '+(i+1),false,at,i,{cedarPost:at});
+  }
+ }
+ for(let i=0;i<4;i++){
+  const at=V.add([-41844,2000,20296],cedarScreenSlots[i]);
+  cedarGuard('galleryGuard'+i,'Cedar gallery guard '+(i+1),true,at,i,{cedarPost:at});
+ }
+ for(let group=0;group<2;group++)if(b.screens?.[group])buildCedarScreen(group,b.screens[group]);
+}
+function cedarScreenPrefix(group,wave){return 'galleryWing'+group+'/'+wave+'/'}
+function buildCedarScreen(group,record){
+ const prefix=cedarScreenPrefix(group,record.wave),basis=V.basis(record.yaw,record.pitch,record.roll);
+ for(let i=0;i<4;i++)cedarGuard(prefix+i,(group?'Jade east watch ':'Jade roof watch ')+(i+1),group===0?i>0:i===0,
+  mountToWorld(cedarScreenSlots[i],record.pos,basis,1),i,{cedarWave:group});
+}
+function updateCedarScreens(s){
+ const r=s.silverFlight,b=r.battle;
+ if(b.landing||!r.heard.includes('silverShield'))return;
+ b.screens??={};
+ for(let group=0;group<2;group++){
+  const previous=b.screens[group];
+  if(group===1&&!previous&&(b.defendersLost||0)<4)continue;
+  if(previous&&archActors(cedarScreenPrefix(group,previous.wave)).length)continue;
+  const record=b.screens[group]={wave:(previous?.wave||0)+1,pos:V.add(flight.pos,V.mul(flight.direction[2],-2600)),yaw:flight.yaw,pitch:flight.pitch,roll:flight.roll};
+  buildCedarScreen(group,record);save();
+ }
+}
+function cedarFleetVictim(e){
+ const s=expeditionState(),b=s.silverFlight.battle;
+ if(b.landing)return null;
+ const nearby=expeditionShips().filter(q=>!q.expeditionFoe).sort((a,b)=>dist(e.pos,a.pos)-dist(e.pos,b.pos));
+ if(e.capital)return nearby[0]&&dist(e.pos,nearby[0].pos)<dist(e.pos,flight.pos)?nearby[0]:null;
+ const inRange=expeditionHostiles().filter(q=>q.cedarDefense&&!q.capital&&dist(q.pos,flight.pos)<3000);
+ inRange.sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos));
+ return inRange.indexOf(e)>=0&&inRange.indexOf(e)<3?null:nearby[0];
+}
+function moveCedarDefender(e,s,dt){
+ const b=s.silverFlight.battle;
+ if(b.landing){e.vel=[0,0,0];return true}
+ if(e.cedarPost&&!b.sighted&&dist(flight.pos,e.cedarPost)>3200){e.vel=[0,0,0];return true}
+ const victim=cedarFleetVictim(e)||flight,gap=dist(e.pos,victim.pos);
+ if(e.capital){if(gap<1800)updateDefenseBattery(e,victim,dt);return true}
+ if(e.cedarPost&&dist(victim.pos,e.cedarPost)>2400){
+  steerPatrol(e,e.cedarPost,210,dt);return true;
+ }
+ if(e.cedarWave!=null&&dist(e.pos,flight.pos)>2480){steerPatrol(e,flight.pos,380,dt);return true}
+ if(gap>850){steerPatrol(e,victim.pos,245,dt);return true}
+ return false;
+}
+
+const cedarWindows={terrace:'Receiving terrace',roof:'Roof watch'};
+function showCedarWindow(view){
+ if(!Object.hasOwn(cedarWindows,view))return;
+ showPortWindow('cedarWindow-',view,cedarWindows,'Cedar Spire','Receiving gallery','Landing deck','concourse');renderCedarWindow();
+}
+function renderCedarWindow(){
+ const port=archPort(),basis=V.basis(port.yaw,port.pitch,port.roll);
+ const roof=lastPortTab==='cedarWindow-roof';
+ const eye=mountToWorld(roof?[-40,26,-34]:[39,5,-3],cedarLock(port),basis,1);
+ const aim=roof?cedarFeedPoint(port,1):mountToWorld([2,0,-105],cedarLock(port),basis,1);
+ renderWorld(lookAt(eye,aim,1.15,basis[1]),true);
+}

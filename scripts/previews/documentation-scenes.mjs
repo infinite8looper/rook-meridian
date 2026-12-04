@@ -46,6 +46,8 @@ export const documentationScenes={
  'arch-reoffer':{kind:'archPassage',shot:'reoffer'}, 'arch-yard-channel':{kind:'archPassage',shot:'passage'},
  'spire-watch':{kind:'spireHome',shot:'watch'}, 'spire-rock-berth':{kind:'spireHome',shot:'berth'}, 'spire-quay-window':{kind:'spireHome',shot:'window'},
  'heron-wheelhouse':{kind:'heartwaterRaid',shot:'convoy'}, 'heron-pursuit':{kind:'heartwaterRaid',shot:'pursuit'},
+ 'cedar-receiving-terrace':{kind:'cedarWindow',shot:'roof'},
+ 'cedar-roof-generators':{kind:'cedarFortress'},
  'arch-scouts':expedition(8,'archAttack','JFS Morning Bell',{phase:'siege',age:3.6,offset:[140,75,-360]}), 'arch-rendezvous':expedition(8,'archEscape','Lord Hasumi'),
  'kessel-strike':expedition(9,'kesselYard','Experimental battleship 2',{phase:'attack',age:4,offset:[235,105,-420]}), 'kessel-extraction':expedition(9,'kesselFerry','Battleship Night Ferry',{phase:'reveal',age:5,offset:[210,105,-450]}),
  'frostline-fence':expedition(10,'rescueFence','Nami Kade'), 'greyfin-escape':expedition(10,'rescueEscape','CNS Greyfin'),

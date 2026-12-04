@@ -61,6 +61,9 @@ const archTalk={
  silverFourthLoss:['Aki Noda','I make four gone from the circuit. My shield is starting to cycle. If I drop out, take your bearing from Onda.'],
  silverFifthLoss:['Onda','Five names. I’ve written them on the back of the survey chart. Bring the ships we have left around to my light.'],
  silverSight:['Onda','See that pale line over the ridge? My father laid heating pipes along that gallery. I kept thinking it would be smaller when I saw it again.'],
+ retreatFirstFeed:['Onda','I can see daylight through the field over the left shutter. That was one. The others are still feeding it.'],
+ retreatWait:['Onda','Elias, my landing light is green. Get your ship inside the receiving gallery while we still hold the roof.'],
+ retreatComeIn:['Onda','Put your nose on my light. Their gunners have lost the firing order. I’ll meet you at the inner door.'],
  silverShield:['Kaoru Imai','Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.'],
  silverFight:['Onda','Seven heavy fighters coming in on our flank. Keep them in the cloud with us. The shift desk has a clean frequency; I want to leave it that way.'],
  fight:['Onda','Eight naval fighters. Break formation. Get them out here before they can double back on the base.'],
@@ -194,6 +197,9 @@ function archSector(){
  if(relief)relief.pos=archSites().refuge.slice();
  if(port){
   port.pos=archSites().gallery.slice();port.r=46;port.scale=115;port.yaw=port.pitch=port.roll=0;
+  if(surveyedSilentArch()&&p.retreatSurvey){
+   Object.assign(port,{cedarRetreat:true,r:85,yaw:-71*Math.PI/180,roll:2*Math.PI/180});populateCedarGallery(port);return;
+  }
   const seed=seeded('Cedar Spire escarpment');
   for(let i=0;i<35;i++){
    const angle=i*2.39996,r=i<19?285+85*seed():150+140*seed(),size=13+seed()**2*50;
@@ -235,7 +241,8 @@ function buildArchFlight(){
    const ambush=s.silverFlight?.ambushAt;
    archWing('advance',ambush?7:8,ambush||archSites().patrol,true);
   }
-  if(['siege','berth'].includes(phase)){
+  if(s.silverFlight?.battle&&archPort().cedarRetreat)buildRetreatDefenders(s);
+  else if(['siege','berth'].includes(phase)){
    const pos=archPort().pos;
    for(let i=0;i<4;i++)archActor('feed'+i,archFeedNames[i]+' shield generator',35,V.add(pos,archFeeds[i]),380,
     {foe:true,archFeed:i,structure:true,r:16,scale:10,shield:35});
@@ -282,7 +289,7 @@ function archPhase(phase,...calls){
 const boreFixes=[
  ['Lower approach light',[-700,-735,-335]],['Service bore entrance',[0,-685,archBoreZ]],['Upper shaft light',[0,-105,archBoreZ]]
 ];
-function archRouteFix(i){const [name,offset]=boreFixes[i];const fix=expeditionMark(name,V.add(archSites().gallery,offset));fix.archRoute=true;return fix}
+function archRouteFix(i){const [name,offset]=boreFixes[i],port=archPort();const fix=expeditionMark(name,port.cedarRetreat?cedarLocalPoint(port,offset):V.add(port.pos,offset));fix.archRoute=true;return fix}
 function steerArchApproach(){
  if(mode!=='flight'||expeditionLeg()!=='archAttack'||expeditionState().phase!=='siege')return;
  const s=expeditionState();if(s.boreLeg==null){s.boreLeg=0;const e=archRouteFix(0);maneuver('goto',e);focusId=objectiveId=e.id}
@@ -342,10 +349,11 @@ function updateArchFlight(dt){
     else{s.boreLeg++;maneuver('goto',archRouteFix(s.boreLeg))}
     selectExpedition();save();
    }
-   const remaining=archActors('feed').length,local=V.sub(flight.pos,archSites().gallery),arc=archDischarge(simTime);
+   const remaining=archActors('feed').length,local=archPort().cedarRetreat?cedarPilotLocal(archPort()):V.sub(flight.pos,archSites().gallery),arc=archDischarge(simTime);
    if(arc&&segmentGap(arc[0],arc[1],flight.pos)<12&&simTime-(s.lastArc??-8)>1.5){s.lastArc=simTime;takeHit(32,'pulse');notify('Service shaft · electrical discharge')}
    if(local[1]<-180&&Math.hypot(local[0],local[2]-95)<80){p.mission.archBore=true;queueExpedition('bore')}
    else if(local[1]>-65&&Math.hypot(local[0],local[2])<450&&!p.mission.archBore)queueExpedition('outside');
+   if(s.silverFlight?.battle&&archPort().cedarRetreat&&remaining<4)queueFlightOrders(s.silverFlight,'retreatFirstFeed');
    if(remaining===1)queueExpedition('last');
    if(!remaining){delete s.boreLeg;p.mission.galleryOpen=true;archPhase('berth','dock')}
   }
@@ -376,13 +384,14 @@ function moveArchShip(e,dt){
  followWingSlot(e,dt,offset);return true;
 }
 function archVictim(e){
- const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser&&(q.silverPatrol==null||silverContactHostile(q)));
+ const hostile=expeditionHostiles().filter(q=>q.archFeed===undefined&&!q.archCruiser&&(!q.cedarDefense||isHostile(q))&&(q.silverPatrol==null||silverContactHostile(q)));
  if(e.expeditionRole.startsWith('advance')&&p.mission?.expeditionState?.silverFlight?.battle){
   const order=archActors('advance').sort((a,b)=>a.passSlot%3-b.passSlot%3||a.passSlot-b.passSlot);
   if(order.indexOf(e)<3)return null;
   const allies=expeditionShips().filter(q=>!q.expeditionFoe);
   return allies.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  }
+ if(e.cedarDefense)return cedarFleetVictim(e);
  if(!e.expeditionFoe)return hostile.filter(q=>dist(e.pos,q.pos)<800).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
  if(e.archFeed!==undefined||e.archCruiser||e.silverPatrol!=null&&!silverContactHostile(e))return null;
  const n=e.passSlot||0;if(n%3===0)return null;
@@ -448,7 +457,9 @@ function collideArchRock(port){
 }
 function archDischarge(time){
  const beat=time%5.6;if(beat>1.35)return null;
- const a=Math.floor(time/5.6)*2.39996,offset=[Math.cos(a)*76,0,Math.sin(a)*76],center=V.add(archSites().gallery,[0,-365,archBoreZ]);
+ const a=Math.floor(time/5.6)*2.39996,offset=[Math.cos(a)*76,0,Math.sin(a)*76],local=[0,-365,archBoreZ],port=archPort();
+ if(port?.cedarRetreat)return [cedarLocalPoint(port,V.add(local,offset)),cedarLocalPoint(port,V.sub(local,offset))];
+ const center=V.add(archSites().gallery,local);
  return [V.add(center,offset),V.sub(center,offset)];
 }
 function drawArchFortress(port,r,b,t){
@@ -484,7 +495,8 @@ function archCameraActive(){
  return !!(s?.leg==='archAttack'&&s.phase==='siege'&&s.age<8&&!s.manualCamera&&p.system==='Tohoku');
 }
 function archCamera(chase){
- const age=expeditionState().age,eye=V.add(archSites().gallery,[-560+age*11,230,740-age*19]),aim=V.add(archSites().gallery,[65,-135,0]);
+ const age=expeditionState().age,port=archPort(),at=local=>port.cedarRetreat?cedarLocalPoint(port,local):V.add(port.pos,local);
+ const eye=at([-560+age*11,230,740-age*19]),aim=at([65,-135,0]);
  const mix=smoothStep(clamp(age/1.5,0,1))*smoothStep(clamp((8-age)/1.5,0,1));
  return blendCamera(chase,lookAt(eye,aim,.95),mix);
 }

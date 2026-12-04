@@ -21348,5 +21348,35 @@
     "text": "Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
     "reference_sha256": "db29fbb41e69d89505c9e68e68acf2235baed9fd326162d1ec1c22f17cc042f1",
     "reference_text": "Night shift calling the tram conductor. You passed my window with your work light off. Everything all right?"
+  },
+  "1536a55e47f7934d3f3e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 355902814,
+    "speaker": "Onda",
+    "text": "I can see daylight through the field over the left shutter. That was one. The others are still feeding it.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "c9b2871d7bcb7a17f996.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3383920413,
+    "speaker": "Onda",
+    "text": "Elias, my landing light is green. Get your ship inside the receiving gallery while we still hold the roof.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "c121f1104cf85d2b27b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3240227088,
+    "speaker": "Onda",
+    "text": "Put your nose on my light. Their gunners have lost the firing order. I\u2019ll meet you at the inner door.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
   }
 }

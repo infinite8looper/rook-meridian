@@ -77,6 +77,7 @@ function drawContact(e,r,camera,t){
  if(e.bellCharge){
   if(range<4800){r.mesh('bell-charge',Landmarks.miningCharge,e.pos,e.scale,rot);r.glow(e.pos,'#e76035',2+Math.max(0,Math.sin(t*2+e.id)))}return;
  }
+ if(e.cedarRetreat){visitCedarRetreat(e,r,rot);drawCedarCurtain(e,r,t);drawRetreatDamage(e,r,t);return}
  if(e.silverSpire){visitSilverSpire(e,r,rot);return}
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
@@ -134,7 +135,11 @@ function drawContact(e,r,camera,t){
  case 'rock':if(e.fieldRock&&range>(fallback?2800:8500))break;r.mesh((e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model,()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),e.ice?10:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':null);break;
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
  case 'wreck':if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
- case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.archFeed!==undefined){r.mesh('arch-feed',Landmarks.yardBattery,e.pos,e.scale,rot);r.mesh('arch-field-emitter',Landmarks.archCoil,V.add(e.pos,[0,6,0]),1,rot);r.glow(V.add(e.pos,[0,17,0]),'#91c7ff',4);break}
+ case 'racer':case 'escort':case 'enemy':case 'traffic':if(e.cedarGenerator){
+  r.mesh('cedar-shield-generator',Landmarks.cedarGenerator,e.pos,1,rot,17);
+  const tip=mountToWorld([0,22,0],e.pos,rot,1),pulse=.5+.5*Math.sin(t*5+e.archFeed*1.8);
+  r.glow(tip,'#a6caff',4+2.2*pulse);break;
+ }if(e.archFeed!==undefined){r.mesh('arch-feed',Landmarks.yardBattery,e.pos,e.scale,rot);r.mesh('arch-field-emitter',Landmarks.archCoil,V.add(e.pos,[0,6,0]),1,rot);r.glow(V.add(e.pos,[0,17,0]),'#91c7ff',4);break}
  if(e.rescueDish){r.mesh('wake-tracker',Landmarks.trackingDish,e.pos,e.scale,V.basis(e.yaw+t*.06,.46));break}
  if(e.kesselHull){
   drawShip(39,e.pos,e.scale,rot,null,0,r);

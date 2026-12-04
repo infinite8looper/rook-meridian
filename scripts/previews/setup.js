@@ -443,6 +443,21 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='cedarWindow'){
+  p.system='Tohoku';p.port="Takase's Arch";spawnLocal();stationPage('concourse');
+  const door=ui.querySelector('[data-action="dock:cedarWindow-terrace"]');if(!door)throw Error('Receiving gallery is missing');door.click();
+  const change=ui.querySelector('[data-action="dock:cedarWindow-'+scene.shot+'"]');if(!change)throw Error('Missing roof watch');change.click();
+  if(lastPortTab!=='cedarWindow-'+scene.shot)throw Error('Wrong receiving window');paint=renderCedarWindow;
+ }else if(scene.kind==='cedarFortress'){
+  mission(8,'expedition','archAttack');p.mission.archRevision=2;p.rep={'Blood Dragons':65};
+  spawnLocal();enterFlight();const state=expeditionState(),port=archPort();
+  Object.assign(state.silverFlight,{marked:true,half:true,near:true,inside:true,joined:true,heard:spireFlightCalls.slice()});archPhase('ridge');
+  expeditionShip('onda').pos=V.add(archSites().gallery,[-6150,0,0]);flight.pos=expeditionShip('onda').pos.slice();updateArchFlight(.05);
+  if(state.phase!=='siege')throw Error('Roof defenders did not engage');
+  const fix=cedarLocalPoint(port,[-610,185,-865]);flight.pos=fix;flight.vel=[0,0,0];
+  const generator=expeditionShip('feed1');if(!port.cedarRetreat||!generator)throw Error('Missing live terrace generator');
+  focusId=generator.id;flight.view='cockpit';pointShip(V.unit(V.sub(cedarLocalPoint(port,[0,-235,30]),fix)));state.manualCamera=true;
+  showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='silverDesk'){
   p.system='Tohoku';p.port='Ryuku Base';spawnLocal();stationPage('concourse');
   const enter=ui.querySelector('[data-action="dock:silverWindow-lift"]');if(!enter)throw Error('Missing public lift desk');enter.click();

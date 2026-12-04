@@ -7,6 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.silverSpire)entry.silverSpire=true;
   if(details.brassSpire)entry.brassSpire=true;
   return false;
@@ -71,7 +72,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -102,6 +103,7 @@ function notebookNote(e){
  if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
  if(e.name==='Blue Lantern'&&e.uninhabited)return 'A blue ice moon at the head of the southern line. In the sunlight you can see fractures running clear across the cap.';
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
+ if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
@@ -162,6 +164,14 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.cedarRetreat){
+  const port={...e,kind:'station',pos:[49,-1849,-31],yaw:-71*Math.PI/180,pitch:0,roll:2*Math.PI/180},basis=V.basis(port.yaw,port.pitch,port.roll),b=berthFrame(port);
+  const size=.0038,visitor={mesh:(key,build,pos,k,axes,...mat)=>r.mesh(key,build,V.mul(V.add(pos,[0,310,0]),size),size*k,axes,...mat)};
+  return {mesh:Landmarks.arch(),fieldOnly:true,size,position:[0,0,0],extra:()=>{
+   visitCedarRetreat(port,visitor,basis);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+   shutterLeaves(port,b,(mesh,pos,axes,k)=>visitor.mesh('cedar-book-shutter',()=>mesh,pos,k,axes,9));
+  }};
+ }
  if(e.slateLanding||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire){
   const scale=e.silverSpire ? .017 : e.brassSpire ? .014 : e.verdantGate ? .016 : .026,port={...e,kind:'station',pos:[0,0,0],r:e.silverSpire?228:e.brassSpire?238:e.verdantGate?200:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
   const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};

@@ -614,7 +614,14 @@ function holdExpedition(e){
  }
  if(step()?.arch){
   if(expeditionState().archDeparture&&e===archPortal())return holdArchDeparture(e);
-  if(e===archBerth())return false;
+  if(e===archBerth()){
+   const b=p.mission.expeditionState?.silverFlight?.battle;
+   if(e.cedarRetreat&&b&&!b.landing){
+    const r=p.mission.expeditionState.silverFlight;b.landing=true;
+    r.calls=r.calls.filter(k=>k!=='retreatWait');queueFlightOrders(r,'retreatComeIn');selectExpedition();save();
+   }
+   return false;
+  }
   if(['gate','hole','station','planet','lane'].includes(e.kind)&&!expeditionCrossing(e)){
    flight.auto=null;flight.throttle=0;notify(archOrders()[0]);return true;
   }
@@ -828,6 +835,7 @@ function expeditionLoss(e,credit){
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
  if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
+ if(e.cedarDefense&&s.silverFlight?.battle){const b=s.silverFlight.battle;b.defendersLost=(b.defendersLost||0)+1}
  if(s.heartwaterFlight&&e.yardScreen)checkHeartwaterScreen(s);
  if(s.driftBlockade)driftGateLoss(s,role);
  if(e.cobaltInterceptor)cobaltLoss(s);

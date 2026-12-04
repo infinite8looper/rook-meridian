@@ -120,6 +120,7 @@ function silverContactHostile(e){
 }
 function moveSilverShip(e,s,dt){
  const run=s.silverFlight;
+ if(e.cedarDefense)return moveCedarDefender(e,s,dt);
  if(run.battle&&moveSilverBattleShip(e,s,dt))return true;
  if(e.silverWing!=null&&!run.joined){e.vel=[0,0,0];return true}
  if(e.silverPatrol==null)return false;
@@ -171,7 +172,7 @@ const silverClipSeconds={
  silverArrive:7.04,silverCount:9.2,silverBearing:8.0,silverLead:8.0,
  silverWires:9.44,silverQuiet:6.88,silverDesk:8.72,silverStaff:7.92,
  silverRadar:8.56,silverDeadline:8.08,silverChart:7.76,silverPlan:7.04,
- silverBore:9.04,
+ silverBore:9.04,retreatFirstFeed:7.44,retreatWait:6.24,retreatComeIn:5.68,
  silverReserve:7.44,silverOwnShip:8.16,silverRecall:8.4,
  silverLastCall:6.8,silverAbort:6.56,silverConfirm:5.76,
  silverFifthLoss:6.64,silverSight:8.48,silverFirstLoss:7.04,
@@ -224,7 +225,7 @@ function reportSilverLosses(s){
 function moveSilverBattleShip(e,s,dt){
  const role=e.expeditionRole,b=s.silverFlight.battle;
  if(s.phase==='ridge'&&role==='onda'){
-  steerPatrol(e,archSites().gallery,380,dt);return true;
+  const port=archPort();steerPatrol(e,port.cedarRetreat?cedarLock(port):port.pos,380,dt);return true;
  }
  if(s.phase!=='patrol'||!b.hold)return false;
  if(role==='onda'){
@@ -273,7 +274,9 @@ function updateSilverBattle(s,dt){
   }
   return true;
  }
- if(['ridge','siege','berth'].includes(s.phase))reportSilverLosses(s);
+ if(['ridge','siege','berth'].includes(s.phase)&&!b.landing)reportSilverLosses(s);
+ if((s.phase==='siege'||s.phase==='berth')&&archPort().cedarRetreat)updateCedarScreens(s);
+ if(s.phase==='berth'&&archPort().cedarRetreat&&!b.landing&&s.age>=25)queueFlightOrders(r,'retreatWait');
  if(s.phase!=='ridge')return false;
  if(!b.sighted&&onda&&dist(onda.pos,site)<11750){b.sighted=true;queueFlightOrders(r,'silverSight');save()}
  if(b.sighted&&dist(flight.pos,site)<6250){

@@ -13374,6 +13374,54 @@
     }
   },
   {
+    "key": "Onda\nI can see daylight through the field over the left shutter. That was one. The others are still feeding it.",
+    "line": "I can see daylight through the field over the left shutter. That was one. The others are still feeding it.",
+    "speaker": "Onda",
+    "text": "I can see daylight through the field over the left shutter. That was one. The others are still feeding it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nElias, my landing light is green. Get your ship inside the receiving gallery while we still hold the roof.",
+    "line": "Elias, my landing light is green. Get your ship inside the receiving gallery while we still hold the roof.",
+    "speaker": "Onda",
+    "text": "Elias, my landing light is green. Get your ship inside the receiving gallery while we still hold the roof.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Onda\nPut your nose on my light. Their gunners have lost the firing order. I’ll meet you at the inner door.",
+    "line": "Put your nose on my light. Their gunners have lost the firing order. I’ll meet you at the inner door.",
+    "speaker": "Onda",
+    "text": "Put your nose on my light. Their gunners have lost the firing order. I’ll meet you at the inner door.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
     "key": "Kaoru Imai\nOnda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
     "line": "Onda, I have four power feeds around the roof and a curtain over the landing lock. I can keep the fighters off that first pass.",
     "speaker": "Kaoru Imai",
