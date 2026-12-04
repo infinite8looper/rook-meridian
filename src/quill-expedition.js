@@ -445,9 +445,9 @@ function snapshotExpedition(){
  if(s.escapeCollar?.formation&&mode==='flight')s.escapeCollar.following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
-  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
+  ...((s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch)&&e.gunLoadout?{missileStock:e.missileStock,mineStock:e.mineStock,torpedoStock:e.torpedoStock,disruptorStock:e.disruptorStock,nextMine:e.nextMine,cmStock:e.cmStock,cmCooldown:e.cmCooldown,rackFeed:e.rackFeed,fittingHealth:e.fittingHealth}:{}),
   ...((s.amberDefense||s.tidalFlight)&&e.npcPort?{pressBerth:escortPortVisit(e)}:{}),
-  ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn)&&(e.capital||e.yardBattery)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
+  ...((s.veilFleet||s.tidalFlight||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch)&&(e.capital||e.yardBattery||e.plasmaBattery)?{batteries:e.batteries,batteryReload:e.batteryReload,batteryTube:e.batteryTube}:{}),
   pendingLane:e.pendingLane?{...e.pendingLane}:null,lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
  else delete s.transit;
@@ -897,6 +897,7 @@ function expeditionLoss(e,credit){
  }
  s.lost.push(role);delete s.ships[role];const paid=p.mission.expeditionPaid??=[],key=s.leg+'/'+role;
  if(credit&&!paid.includes(key)){paid.push(key);p.kills++;dropShipEquipment(e);dropRepairSupplies(e)}
+ if(e.plasmaGuard&&s.plasmaWatch)reinforcePlasmaSector(e,s);
  if(s.cedarFlight&&role.startsWith('rearGun')&&!s.cedarFlight.debrief)queueFlightOrders(s.cedarFlight,'cedarKill');
  if(e.cedarDefense&&s.silverFlight?.battle){const b=s.silverFlight.battle;b.defendersLost=(b.defendersLost||0)+1}
  if(s.heartwaterFlight&&e.yardScreen)checkHeartwaterScreen(s);

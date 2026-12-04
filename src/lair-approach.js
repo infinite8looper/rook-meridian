@@ -1,7 +1,8 @@
 'use strict';
 
 // Source survey metres, translated so the vent axis coincides with the rendered lair.
-function plasmaPoint(x,y,z){return lairOffset([x+1372.87,y,z+1237.02])}
+function plasmaLocal(x,y,z){return [x+1372.87,y,z+1237.02]}
+function plasmaPoint(x,y,z){return lairOffset(plasmaLocal(x,y,z))}
 const plasmaLaunchFix=[-5773,9663,4274],plasmaExitFix=[-969,0,10849];
 const plasmaWingFixes=[[-5920,9595,4138],[-5964,9595,4333]];
 function cellDrop(){return p.mission?.lairChart?plasmaPoint(...plasmaLaunchFix):cellLaunch}
@@ -17,7 +18,11 @@ function buildPlasmaEscorts(){
  }
 }
 function movePlasmaEscort(e,s,dt){
- if(!s.plasmaWatch||!['kade','ward'].includes(e.expeditionRole)||!['start','approach'].includes(s.phase))return false;
+ if(s.plasmaWatch.revealAt!=null&&s.plasmaWatch.clock-s.plasmaWatch.revealAt>=1){
+  const target=plasmaVictim(e,s);
+  if(target&&dist(e.pos,target.pos)>650){steerPatrol(e,target.pos,370,dt);return true}
+  return false;
+ }
  if(s.plasmaWatch.clock<19){e.vel=[0,0,0];return true}
  followWingSlot(e,dt,[e.expeditionRole==='ward'?-20:20,0,-40]);return true;
 }
@@ -42,7 +47,8 @@ function updatePlasmaApproach(s,dt){
    r.contactAt=r.clock;flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
    queueFlightOrders(r,'pulse','awake','dropTop');save();
   }
-  if(r.contactAt!=null&&r.heard.includes('dropTop'))cellPhase('feeds');
+  if(r.contactAt!=null&&r.revealAt==null&&r.heard.includes('pulse')&&gap<=3000){r.revealAt=r.clock;save()}
+  if(r.revealAt!=null&&r.heard.includes('dropTop'))cellPhase('feeds');
  }
  playFlightOrders(r,lairTalk,plasmaCallSeconds);
 }

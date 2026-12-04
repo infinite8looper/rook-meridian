@@ -115,11 +115,21 @@ function drawContact(e,r,camera,t){
  if(e.wick||e.wickPart!==undefined){const part=e.wickPart??null;r.mesh('wick-survey-'+(part??'whole'),()=>Landmarks.wickSurvey(part),e.pos,48,rot);return}
  if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
  if(e.lairCell){r.mesh('choir-cell',Landmarks.lairCell,e.pos,1,V.basis(t*.3));r.glow(e.pos,'#b697e5',8);return}
- if(e.lairFeed){r.mesh('lair-emitter',Landmarks.lairEmitter,e.pos,1,rot);r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);return}
+ if(e.plasmaBattery){
+  r.mesh('choir-shell-battery',Landmarks.shellBattery,e.pos,e.scale,rot,7,'#ffffff','art/material-choir.webp');drawDefenseBattery(e,r,t);return;
+ }
+ if(e.lairFeed){
+  const watch=p.mission?.expeditionState?.plasmaWatch;
+  const powered=!watch||watch.contactAt!=null&&watch.clock-watch.contactAt>=1;
+  r.mesh(powered?'lair-emitter':'lair-emitter-dormant',()=>Landmarks.lairEmitter(powered),e.pos,1,rot);
+  if(powered)r.glow(V.add(e.pos,[0,20,0]),'#c7a8ff',10);
+  return;
+ }
  if(e.spherePart){drawSpherePart(e,r,t);return}
  if(e.kind==='lairHull'){
-  r.mesh('living-lair',Landmarks.choirLair,e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
-  if(lairSealActive())r.mesh('lair-membrane',Landmarks.lairSeal,V.add(e.pos,[0,214,0]),1,V.basis(t*.045));
+  const chart=!!p.mission?.lairChart;
+  r.mesh(chart?'surveyed-lair':'living-lair',()=>Landmarks.choirLair(chart),e.pos,1,V.basis(0),6,'#ffffff','art/material-choir.webp');
+  for(const lower of (chart?[false,true]:[false]))if(lairSealActive(lower))r.mesh('lair-membrane',Landmarks.lairSeal,V.add(e.pos,[0,lairSealHeight(lower),0]),1,V.basis(t*.045,0,lower?Math.PI:0));
   return;
  }
  switch(e.kind){

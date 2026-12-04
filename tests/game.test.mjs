@@ -4455,6 +4455,29 @@ test('charted recovery flight holds the original carrier and wing fixes, cloaks 
  run("flight.pos=lairOffset([0,2699,0]);tick(.1);for(let i=0;i<200&&lairState().phase==='approach';i++)tick(.5)");
  assert.ok(run("!flight.cruise&&lairState().phase==='feeds'&&lairFoes('feed').length===3&&lairState().timeLeft<550"));
 });
+test('the plasma shell wakes by proximity, calls reserves by sector and restores surviving hardware',()=>{
+ const run=game(true);
+ run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+
+  enterLair.replace('lairRevision:1','lairRevision:1,lairChart:1')+`
+  const guards=()=>expeditionShips().filter(e=>e.plasmaGuard),battery=()=>expeditionShip('shellPlatform6');
+  const s=lairState(),r=s.plasmaWatch,first=guards()[0],health=first.health;hurt(first,1e5);
+  const field=hazardZones[0];`);
+ assert.deepEqual([...run("['U','D','S'].map(key=>guards().filter(e=>e.plasmaGuard===key).length)")],[9,9,12]);
+ assert.equal(run("expeditionShips().filter(e=>e.plasmaBattery).length"),12);
+ assert.ok(run("first.health===health&&!sensorVisible(first)&&!isHostile(battery())"));
+ assert.ok(run("field.r===50000&&passageVisibility(field,lairCenter)===7000&&passageVisibility(field,cellDrop())===3000"));
+ run("r.foldAt=0;cellPhase('approach');r.clock=28;r.contactAt=26;r.heard.push('pulse','dropTop');flight.pos=lairOffset([0,4000,0]);updatePlasmaApproach(s,.1)");
+ assert.ok(run("s.phase==='approach'&&r.revealAt==null&&!isHostile(battery())"));
+ run("flight.pos=lairOffset([0,2600,0]);updatePlasmaApproach(s,1.1);r.clock+=3;guards().forEach(e=>movePlasmaDefense(e,s,.05));");
+ assert.ok(run("s.phase==='feeds'&&lairSealActive()&&lairSealActive(true)&&isHostile(battery())&&isHostile(first)&&first.cloak===0"));
+ run("const role=first.expeditionRole;hurt(first,1e5);hurt(guards().find(e=>e.plasmaGuard==='U'),1e5);const reinforcement=expeditionShip('shell-U-reserve0-0');");
+ assert.ok(run("r.reserves.U===1&&!r.reserves.D&&!r.reserves.S&&reinforcement.plasmaGunboat&&guards().filter(e=>e.plasmaReserve).length===5"));
+ run("reinforcement.health-=99;battery().batteryReload=[.25,1.2];battery().batteries=[[1,0,0],[0,0,1]];save();startPilot('classic')");
+ assert.ok(run("!expeditionShip(role)&&guards().filter(e=>e.plasmaReserve).length===5&&expeditionShip('shell-U-reserve0-0').health===1551&&battery().batteryReload[1]===1.2&&battery().batteries[0][0]===1"));
+ run("lairFoes('feed').forEach(e=>hurt(e,1e5));updateLairFlight(.05);updateLairFlight(5.1)");
+ assert.ok(run("lairState().phase==='climb'&&!lairSealActive()&&lairSealActive(true)"));
+ run("updateLairFlight(10)");assert.equal(run("lairSealActive(true)"),false);
+});
 test('the folding passage timer, carrier and feed target survive reload and reset together on expiry',()=>{
  const run=game(true);run(`const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);`+enterLair);
  run("cellPhase('approach');updateLairFlight(.5);const pos=lairState().carrierPos.slice();save();startPilot('classic')");

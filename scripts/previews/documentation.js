@@ -150,6 +150,19 @@ function documentationPreview(scene,pointShip){
    flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
    flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
   }
+  if(scene.leg==='cellRaid'&&scene.phase==='feeds'){
+   p.mission.lairChart=1;p.ship=U.ships.findIndex(q=>q.registry==='Anubis');p.hull=maxHull();p.shield=maxShield();
+   stationFerry(p.system);spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   flight.pos=V.add(cellDrop(),[0,110,190]);flight.vel=[0,0,0];
+   for(let i=0;i<5500&&lairState().phase!=='feeds';i++){
+    const s=lairState();
+    if(s.phase==='approach'&&p.mission.ferryClear&&s.plasmaWatch.contactAt==null&&!flight.auto)maneuver('goto',lairObjective());
+    updateFlight(.05);
+   }
+   if(lairState().phase!=='feeds'||!lairFoes('feed').length||!isHostile(expeditionShip('shellPlatform6')))throw Error('Lair defenses did not awaken');
+   const feed=lairFoes('feed')[0],out=V.unit(V.sub(feed.pos,lairCenter));
+   look(feed,V.add(V.mul(out,550),[0,270,0]));updateEnvironment(0);return frame;
+  }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
   if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}

@@ -155,16 +155,19 @@ function setupLairSector(){
  if(p.slot!=='classic')return;
  if(!p.mission&&p.chapter===11&&p.system===lairCarrierSystem()&&!laneRoutePort(ferryName))campaignDockTarget({carrier:true,targetName:ferryName});
  if(inLairPocket()){
-  world=[];hazardZones=[{name:'Silent plasma bank',kind:'mist',pos:lairCenter,r:18700}];
+  world=[];hazardZones=[p.mission.lairChart?{name:'Silent plasma bank',kind:'nebula',pos:plasmaPoint(-941,0,-1476),
+   r:50000,color:'#1e3728',visibility:3000,cloudScatter:true,
+   pockets:[{pos:plasmaPoint(-1441,0,-1406),r:7000,edge:.1,visibility:7000}]}:
+   {name:'Silent plasma bank',kind:'mist',pos:lairCenter,r:18700}];
   add('hole','Folding passage',cellAperture().slice(),{r:55,scale:25,portalIndex:96,destination:'Omicron Minor',cellPortal:true});
   const carrier=add('station',ferryName,(lairState().carrierPos||cellDrop()).slice(),{r:88,scale:43,model:37,carrier:true,owner:'The Order',cellCarrier:true,...(p.mission.lairChart?tidehavenBearing([.75,0,.6,0]):{})});
   if(p.mission.ferryClear){carrier.dead=true;world=world.filter(q=>q!==carrier)}
-  add('lairHull','Choir lair',lairCenter.slice(),{r:850,scale:1});
+  add('lairHull','Choir lair',lairCenter.slice(),{r:lairExtent(),scale:1});
   const rand=seeded('Cold hearth plasma scree');
   for(let i=0;i<100;i++){
    const mid=V.mix(cellDrop(),lairCenter,rand()),a=rand()*Math.PI*2,d=680+rand()*4200,r=14+80*rand()**2;
    const pos=V.add(mid,[Math.cos(a)*d,(rand()-.5)*2100,Math.sin(a)*d]);
-   if(dist(pos,lairCenter)>1000)add('rock','Plasma scree',pos,{fieldRock:true,model:i%12,r,scale:r,yaw:rand()*6,spin:.01*rand(),ore:2});
+   if((!p.mission.lairChart||dist(pos,hazardZones[0].pockets[0].pos)>7000+r)&&dist(pos,lairCenter)>lairExtent()+150)add('rock','Plasma scree',pos,{fieldRock:true,model:i%12,r,scale:r,yaw:rand()*6,spin:.01*rand(),ore:2});
   }
  }
  if(p.system==='Omicron Minor'&&(p.mission?.lairRevision||p.folioAwake)){
@@ -181,7 +184,10 @@ function lairFoes(prefix){return expeditionHostiles().filter(e=>e.expeditionRole
 function lairScreen(prefix,count,anchor){
  rescueWing(prefix,'Choir pursuit wing',count,anchor,38,{hull:185,faction:'Nomads',gunIndex:U.guns.findIndex(g=>g.kind==='nomad')});
 }
-function lairFeedPosition(i){const a=i*Math.PI*2/3;return lairOffset([Math.sin(a)*791,12,Math.cos(a)*791])}
+function lairFeedPosition(i){
+ if(p.mission?.lairChart)return plasmaPoint(...shellFeeds[i]);
+ const a=i*Math.PI*2/3;return lairOffset([Math.sin(a)*791,12,Math.cos(a)*791]);
+}
 function buildLairFlight(){
  const s=lairState(),raid=s.leg==='cellRaid',phase=s.phase,home=s.checkpoint||(raid?cellDrop():cellExit);
  if(s.plasmaWatch)buildPlasmaEscorts();else{
@@ -189,7 +195,8 @@ function buildLairFlight(){
   rescueActor('ward','Ellis Ward',5,V.add(home,[-95,30,110]),830);
  }
  if(raid){
-  if(!['start','approach'].includes(phase)){
+  if(s.plasmaWatch)buildShellDefense(s);
+  else if(!['start','approach'].includes(phase)){
    for(let i=0;i<3;i++)rescueActor('feed'+i,'Lair shield generator '+(i+1),0,lairFeedPosition(i),485,true,{structure:true,lairFeed:true,r:31,scale:1,faction:'Nomads'});
    for(let i=0;i<=(s.wave||0);i++)lairScreen('sentinel'+i+'-',3,lairOffset([370,410,-490]));
   }
@@ -269,15 +276,19 @@ function updateLairFlight(dt){
  if(!s.plasmaWatch&&phase==='approach'&&near(lairObjective(),750))cellPhase('feeds','shadow','pulse','awake');
  if(phase==='feeds'){
   const left=lairFoes('feed').length;if(left<=2)queueExpedition('two');if(left<=1)queueExpedition('one');
-  if(!left){const q=V.sub(flight.pos,lairCenter),a=Math.atan2(q[0],q[2]);s.climb=lairOffset([Math.sin(a)*880,439,Math.cos(a)*880]);cellPhase('climb','vent')}
+  if(!left){
+   if(s.plasmaWatch)s.plasmaWatch.shieldsDown??=s.plasmaWatch.clock;
+   const q=V.sub(flight.pos,lairCenter),a=Math.atan2(q[0],q[2]),radius=lairExtent()+30;
+   s.climb=lairOffset([Math.sin(a)*radius,439,Math.cos(a)*radius]);cellPhase('climb','vent');
+  }
  }
- if(!['start','approach','open'].includes(phase)&&s.timeLeft>50){
+ if(!s.plasmaWatch&&!['start','approach','open'].includes(phase)&&s.timeLeft>50){
   s.reinforce=(s.reinforce||0)+dt;if(s.reinforce>42&&lairFoes('sentinel').length<3){
    s.reinforce=0;s.wave=(s.wave||0)+1;lairScreen('sentinel'+s.wave+'-',3,lairOffset([330,420,-470]));save();
   }
  }
  if(phase==='climb'&&near(lairObjective(),120))cellPhase('lip');
- if(phase==='lip'&&near(lairObjective(),75))cellPhase('throat','ribs');
+ if(phase==='lip'&&near(lairObjective(),75)&&!lairSealActive())cellPhase('throat','ribs');
  if(phase==='throat'&&near(lairObjective(),55))cellPhase('core','coil');
  if(phase==='rise'&&near(lairObjective(),55))cellPhase('clear');
  if(phase==='clear'&&near(lairObjective(),74))cellPhase('open','out');
@@ -285,13 +296,18 @@ function updateLairFlight(dt){
 function lairVictim(e){
  const role=e.expeditionRole;
  if(e.lairFeed)return null;
+ const s=expeditionState();
+ if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery||role==='kade'||role==='ward')){
+  const victim=plasmaVictim(e,s);return victim===flight?null:victim;
+ }
  if(e.cellGunboat)return lairFoes('heavy')[0]||lairFoes('pursuer')[0];
  if(role.startsWith('sentinel')&&['throat','core','rise','clear'].includes(expeditionState().phase))return expeditionShip(e.passSlot%2?'ward':'kade');
  return rescueVictim(e);
 }
 function moveLairShip(e,dt){
  const s=lairState(),phase=s.phase,role=e.expeditionRole;
- if(movePlasmaEscort(e,s,dt))return true;
+ if(s.plasmaWatch&&(e.plasmaGuard||e.plasmaBattery))return movePlasmaDefense(e,s,dt);
+ if(s.plasmaWatch&&['kade','ward'].includes(role)&&['start','approach'].includes(phase))return movePlasmaEscort(e,s,dt);
  if(e.lairFeed)return true;
  if(e.cellGunboat||e.rescueCapital){
   const victim=lairVictim(e)||flight;
@@ -324,24 +340,33 @@ function migrateLairContract(){
  m.ferryClear=true;stationFerry('Omicron Minor');learnMissionRoutes();
 }
 
+function lairExtent(){return p.mission?.lairChart?2380:850}
+function lairSealHeight(lower){return p.mission?.lairChart?(lower?-284.47:284.47):214}
 function lairSurface(from,axis,limit=Infinity){
- if(raySphere(from,axis,lairCenter,850)===null)return null;
- const origin=V.sub(from,lairCenter),hit=meshContact(Landmarks.choirLair(),origin,axis,limit);
- if(lairSealActive()&&Math.abs(axis[1])>1e-8){
-  const t=(214-origin[1])/axis[1];if(t>=0&&t<=(hit?.distance??limit)&&Math.hypot(origin[0]+axis[0]*t,origin[2]+axis[2]*t)<136)return {distance:t,normal:[0,-Math.sign(axis[1]),0]};
+ if(raySphere(from,axis,lairCenter,lairExtent())===null)return null;
+ const origin=V.sub(from,lairCenter);
+ let hit=meshContact(Landmarks.choirLair(!!p.mission?.lairChart),origin,axis,limit);
+ if(Math.abs(axis[1])>1e-8)for(const lower of (p.mission?.lairChart?[false,true]:[false])){
+  if(!lairSealActive(lower))continue;
+  const t=(lairSealHeight(lower)-origin[1])/axis[1];
+  if(t>=0&&t<=(hit?.distance??limit)&&Math.hypot(origin[0]+axis[0]*t,origin[2]+axis[2]*t)<136)hit={distance:t,normal:[0,-Math.sign(axis[1]),0]};
  }
  return hit;
 }
-function lairSealActive(){return ['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start')}
+function lairSealActive(lower=false){
+ const r=p.mission?.expeditionState?.plasmaWatch;
+ if(r)return shellBatteryAwake(r)&&(r.shieldsDown==null||r.clock-r.shieldsDown<(lower?15:5));
+ return !lower&&['start','approach','feeds'].includes(p.mission?.expeditionState?.phase||'start');
+}
 function lairFeedDetour(target,pos,axis,distance){
  if(!target.lairFeed||!lairSurface(pos,axis,distance))return null;
  const at=V.sub(pos,lairCenter),goal=V.sub(target.pos,lairCenter);
  const bearing=Math.atan2(at[0],at[2]),turn=normAngle(Math.atan2(goal[0],goal[2])-bearing);
  const next=bearing+clamp(turn,-.52,.52);
- return lairOffset([Math.sin(next)*965,Math.max(at[1],290),Math.cos(next)*965]);
+ const radius=lairExtent()+115;return lairOffset([Math.sin(next)*radius,Math.max(at[1],290),Math.cos(next)*radius]);
 }
 function sweepLairHull(from,to){
- if(!inLairPocket()||dist(from,lairCenter)>850+dist(from,to)+10)return;
+ if(!inLairPocket()||dist(from,lairCenter)>lairExtent()+dist(from,to)+10)return;
  sweepShipAgainst(from,to,lairSurface);
 }
 function holdLairCourse(e){
