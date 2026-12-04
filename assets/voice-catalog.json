@@ -9731,6 +9731,141 @@
     }
   },
   {
+    "key": "Kade\nI have the bearing. Who got the other half of that laundry ticket to you?",
+    "line": "I have the bearing. Who got the other half of that laundry ticket to you?",
+    "speaker": "Kade",
+    "text": "I have the bearing. Who got the other half of that laundry ticket to you?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Orrel\nA woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "line": "A woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "speaker": "Orrel",
+    "text": "A woman who mends the steam pipes. She made us promise to ask for all six names on the duty book.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.015,
+      "pitch": 1,
+      "id": "Orrel",
+      "slot": 76467126,
+      "direction": "An adult male voice with a deep dry register, crisp American English, unhurried command presence and short emphatic phrases."
+    }
+  },
+  {
+    "key": "Ward\nNami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "line": "Nami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "speaker": "Ward",
+    "text": "Nami, when we lost Strider, somebody sent his cap to my office. I had no idea where to send it on.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThere’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "line": "There’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "speaker": "Kade",
+    "text": "There’s a white stitch under the peak. He used to tuck his daughter’s school pictures in there.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nThen I’ve got a parcel to deliver. I hope it still fits him.",
+    "line": "Then I’ve got a parcel to deliver. I hope it still fits him.",
+    "speaker": "Ward",
+    "text": "Then I’ve got a parcel to deliver. I hope it still fits him.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nI have the far beacon now, Elias. Bring us in on your heading.",
+    "line": "I have the far beacon now, Elias. Bring us in on your heading.",
+    "speaker": "Kade",
+    "text": "I have the far beacon now, Elias. Bring us in on your heading.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nFive kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "line": "Five kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "speaker": "Kade",
+    "text": "Five kilometres. The dust is heavier on the far side. Hold your course until you see the lamps.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI make three ship lights in the glass. Nobody’s going through there alone.",
+    "line": "I make three ship lights in the glass. Nobody’s going through there alone.",
+    "speaker": "Ward",
+    "text": "I make three ship lights in the glass. Nobody’s going through there alone.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
     "key": "Ward\nThe last time we went through that way you had your whole business in one suitcase. I remember thinking it was a funny place to keep a spare shirt.",
     "line": "The last time we went through that way you had your whole business in one suitcase. I remember thinking it was a funny place to keep a spare shirt.",
     "speaker": "Ward",
@@ -9752,6 +9887,56 @@
     "line": "There’s a flight sitting right on the exit. They’ve turned across us. Ellis, cover the slow ship until Rook gets some room.",
     "speaker": "Kade",
     "text": "There’s a flight sitting right on the exit. They’ve turned across us. Ellis, cover the slow ship until Rook gets some room.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThat was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "line": "That was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "speaker": "Kade",
+    "text": "That was the last one. Close up, both of you. I can see a weld flashing in the rock. That’s our berth.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Lane control\nSelvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "line": "Selvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "speaker": "Lane control",
+    "text": "Selvedge Two to the three arrivals. You’ll see red lamps along the rail. The crane swings over that upper door, so take the lower one.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nLower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
+    "line": "Lower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
+    "speaker": "Kade",
+    "text": "Lower door, red lamps. Thank you, Two. Tell the man in the machine shop we’ve brought his parcel.",
     "profile": {
       "names": [
         "Samantha",
@@ -9996,6 +10181,40 @@
     }
   },
   {
+    "key": "Kade\nCaptain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "line": "Captain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "speaker": "Kade",
+    "text": "Captain, Ellis left something for you in the machine shop. Did you find it before they shut the airlock?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nI can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "line": "I can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "speaker": "Kade",
+    "text": "I can see the peak under your helmet strap. You’ll bend it like that. All right, Captain. Bring them home.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
     "key": "Kade\nThere’s a new listening station in Meridian. The dish picks up the cooling wake of a cloaked ship. As long as it’s working, Night Ferry can’t come in to collect us.",
     "line": "There’s a new listening station in Meridian. The dish picks up the cooling wake of a cloaked ship. As long as it’s working, Night Ferry can’t come in to collect us.",
     "speaker": "Kade",
@@ -10017,6 +10236,159 @@
     "line": "The two returns on that screen are the ends of the same hole. I knew a fellow who went through twice because he wanted to see himself coming.",
     "speaker": "Ward",
     "text": "The two returns on that screen are the ends of the same hole. I knew a fellow who went through twice because he wanted to see himself coming.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThe listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "line": "The listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "speaker": "Kade",
+    "text": "The listening crew bolted their receiver to a gas collector. The collectors used to send out weather warnings on that band.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nIf they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "line": "If they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "speaker": "Kade",
+    "text": "If they get our engine traces they’ll find the carrier as well. We need to leave them with nothing to send.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nThere’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "line": "There’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "speaker": "Kade",
+    "text": "There’s our fold. The far mouth is five kilometres below us. Check the height on your scope when you come through.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nEllis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "line": "Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "speaker": "Kade",
+    "text": "Ellis, I have your light again. Elias, the collector should be below your right wing. Take us in.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nSee the three scoops? The one on top of the works is new. Watch it turn when I open my transmitter.",
+    "line": "See the three scoops? The one on top of the works is new. Watch it turn when I open my transmitter.",
+    "speaker": "Kade",
+    "text": "See the three scoops? The one on top of the works is new. Watch it turn when I open my transmitter.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nSix more contacts. They’ve dropped their cloaks. Those fighters have our markings, Ellis.",
+    "line": "Six more contacts. They’ve dropped their cloaks. Those fighters have our markings, Ellis.",
+    "speaker": "Kade",
+    "text": "Six more contacts. They’ve dropped their cloaks. Those fighters have our markings, Ellis.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI was on the pay run the last time that gate opened. They made me sign a receipt for each of the nine men who went through.",
+    "line": "I was on the pay run the last time that gate opened. They made me sign a receipt for each of the nine men who went through.",
+    "speaker": "Ward",
+    "text": "I was on the pay run the last time that gate opened. They made me sign a receipt for each of the nine men who went through.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nDid you get nine signatures when you came back?",
+    "line": "Did you get nine signatures when you came back?",
+    "speaker": "Kade",
+    "text": "Did you get nine signatures when you came back?",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Ward\nI brought back an empty launch. The clerk said to leave the bottom half of the form blank.",
+    "line": "I brought back an empty launch. The clerk said to leave the bottom half of the form blank.",
+    "speaker": "Ward",
+    "text": "I brought back an empty launch. The clerk said to leave the bottom half of the form blank.",
     "profile": {
       "names": [
         "Daniel",
@@ -10078,6 +10450,72 @@
       "id": "Ellis Ward",
       "slot": 2,
       "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nIs that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "line": "Is that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "speaker": "Kade",
+    "text": "Is that really the Greyfin, Captain? Somebody’s painted over the letters. I used to be able to read them from half a dock away.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nMy aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "line": "My aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "speaker": "Kade",
+    "text": "My aunt thinks she sent you fuel for a heating co-operative. She keeps your thank-you letter in the kitchen.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nIt heated the mess for twenty-seven people. You tell her I meant every word.",
+    "line": "It heated the mess for twenty-seven people. You tell her I meant every word.",
+    "speaker": "Strider",
+    "text": "It heated the mess for twenty-seven people. You tell her I meant every word.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Strider\nSee those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "line": "See those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "speaker": "Strider",
+    "text": "See those two white lights on the stern? When one covers the other you’re lined up with the passage. There’s room for both cruisers.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
     }
   },
   {
@@ -10143,6 +10581,139 @@
       "id": "Strider",
       "slot": 4077851801,
       "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Directorate examiner\nGreyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.",
+    "line": "Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.",
+    "speaker": "Directorate examiner",
+    "text": "Greyfin, your pennant was struck from the register on Tuesday. Shut down both cruisers. I have your officers’ names in front of me.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Directorate examiner",
+      "slot": 354727083,
+      "direction": "A middle-aged man with a light German accent and remarkably polite, deliberate English. Conversational pace, a smooth middle-register voice, quietly threatening."
+    }
+  },
+  {
+    "key": "Lane control\nGate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.",
+    "line": "Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.",
+    "speaker": "Lane control",
+    "text": "Gate watch to all stations. The ships alongside Greyfin are carrying live ammunition. Close the iris.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.06,
+      "pitch": 1.04,
+      "id": "Lane control",
+      "slot": 1590704969,
+      "direction": "An adult voice with a smooth middle register, neutral English, brisk air-traffic-control cadence and clear friendly diction."
+    }
+  },
+  {
+    "key": "Kade\nEllis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
+    "line": "Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
+    "speaker": "Kade",
+    "text": "Ellis, take my left wing. Elias, those two on the gate have turned their guns on the cruiser. Break them off.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Kade\nSix heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
+    "line": "Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
+    "speaker": "Kade",
+    "text": "Six heavy fighters behind the watch. See the white flash? I saw it over the receiving deck the night Hearth burned.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
+    }
+  },
+  {
+    "key": "Strider\nThe test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.",
+    "line": "The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.",
+    "speaker": "Strider",
+    "text": "The test ships are mine to answer for. My signature is on the order that let those guns aboard. Greyfin, give the fighters everything forward.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Strider",
+      "slot": 4077851801,
+      "direction": "An adult voice with a smoky low register, clipped British English, dry humor and a guarded conversational tone."
+    }
+  },
+  {
+    "key": "Ward\nLast one’s down. Nami, can you open it from out here? There’s no air in that control booth.",
+    "line": "Last one’s down. Nami, can you open it from out here? There’s no air in that control booth.",
+    "speaker": "Ward",
+    "text": "Last one’s down. Nami, can you open it from out here? There’s no air in that control booth.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Ward\nSomething’s coming up the passage behind us. Take your time with the numbers. I’ll keep them off your back.",
+    "line": "Something’s coming up the passage behind us. Take your time with the numbers. I’ll keep them off your back.",
+    "speaker": "Ward",
+    "text": "Something’s coming up the passage behind us. Take your time with the numbers. I’ll keep them off your back.",
+    "profile": {
+      "names": [
+        "Daniel",
+        "Google UK English Male"
+      ],
+      "rate": 1.02,
+      "pitch": 0.93,
+      "id": "Ellis Ward",
+      "slot": 2,
+      "direction": "An adult male voice with a resonant lower register, calm British English and reassuring, measured delivery."
+    }
+  },
+  {
+    "key": "Kade\nThank you, Ellis. There’s a little green window for each digit. I used to count them in my father’s launch.",
+    "line": "Thank you, Ellis. There’s a little green window for each digit. I used to count them in my father’s launch.",
+    "speaker": "Kade",
+    "text": "Thank you, Ellis. There’s a little green window for each digit. I used to count them in my father’s launch.",
+    "profile": {
+      "names": [
+        "Samantha",
+        "Google US English"
+      ],
+      "rate": 1.04,
+      "pitch": 1.05,
+      "id": "Nami Kade",
+      "slot": 1,
+      "direction": "An adult female voice with a clear middle register, decisive articulation, brisk American English and controlled urgency."
     }
   },
   {

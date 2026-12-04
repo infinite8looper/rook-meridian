@@ -1,0 +1,146 @@
+'use strict';
+
+const frostlineGateTimes={fenceChallenge:8.8,fenceReply:6.48,fenceBreak:5.60,fenceGlass:6.08,fenceGuns:8.48,
+ fenceWire:7.12,codes:8.08,fenceDigits:6.88,fenceCover:4.56,accepted:4.56};
+function placeFrostlinePlatforms(s){
+ for(const [slot,fix] of [[79077,0,12058],[79435,0,13600]].entries()){
+  const saved=p.frostlinePlatforms?.[slot],role='gatePlatform'+slot;
+  if(saved?.down||s?.lost.includes(role))continue;
+  const post=world.find(e=>e.frostlinePlatform===slot&&!e.dead);
+  if(post&&(!s||post.expeditionRole))continue;
+  const name='Frostline gate platform '+(slot+1),pos=slateSurveyPoint(...fix);
+  const gear={frostlinePlatform:slot,arrayInstallation:true,yardBattery:true,structure:true,r:22,scale:11,
+   faction:'Liberty Navy',gunIndex:reliefGunIndex(true),shield:140,...saved};
+  if(!s)add('traffic',name,pos,{...gear,model:0,health:saved?.health??420,maxHealth:420});
+  else{
+   if(post)world=world.filter(e=>e!==post);
+   rescueActor(role,name,0,pos,420,true,{...gear,blockadeFoe:true,frostlineGuard:true});
+  }
+ }
+}
+function buildFrostlineWatch(s){
+ const r=s.vigilArray,slots=[...badlandsSlots,[-135,0,40]],light=selvedgeLoadout(false);
+ const pulse=U.guns.findIndex(g=>g.name==='Ghost Current'),turret=U.guns.findIndex(g=>g.name==='Registry Light');
+ const heavy={...selvedgeLoadout(true),gunIndex:pulse,gunLoadout:Array(4).fill(pulse),turretIndex:turret,launcherIndex:null,missileStock:0,torpedoStock:0};
+ const guard=surveyFormation([79750,100,13012],[.75,0,.75,0]),test=surveyFormation([78051,319,13230],[-.35,0,.85,0]);
+ const reserve=surveyFormation([76445,0,13765],[.7,0,-.7,0]);
+ function wing(prefix,name,count,formation,gear,health,first=0){
+  for(let i=0;i<count;i++)rescueActor(prefix+(first+i),name+' '+(first+i+1),U.ships[gear.hullIndex].model,formation.position(slots[i]),health,true,
+   {...gear,frostlineGuard:true,gateOriginal:prefix!=='gatewing',passSlot:first+i,yaw:formation.yaw,pitch:formation.pitch});
+ }
+ wing('gateWatch','Frostline gate watch',2,guard,light,235);
+ wing('prototype','Directorate trials flight',6,test,heavy,350);
+ if(r.hackAt!=null)wing('gatewing','Frostline relief',4,reserve,light,235);
+ if(r.secondRelief)wing('gatewing','Frostline relief',4,reserve,light,235,4);
+ placeFrostlinePlatforms(s);
+}
+
+function updateFrostlineWatch(s,dt){
+ const r=s.vigilArray;r.clock+=dt;
+ const cruiser=expeditionShip('strider');
+ if(cruiser&&dist(cruiser.pos,rescueGate().pos)<=12000)r.inRange=true;
+ if(s.phase==='prototypes'){
+  queueFlightOrders(r,'fenceChallenge','fenceReply');
+  if(r.heard.includes('fenceChallenge')){
+   r.challengeEnded??=r.clock;
+   if(r.clock-r.challengeEnded>=10)queueFlightOrders(r,'fenceBreak');
+  }
+  if(r.heard.includes('fenceBreak')){
+   r.breakAt??=r.clock;
+   if(r.clock-r.breakAt>=7)queueFlightOrders(r,'fenceGlass','fenceGuns');
+  }
+  if(r.inRange&&!expeditionShips().some(e=>e.gateOriginal)){
+   r.hackAt=r.clock;queueFlightOrders(r,'fenceWire','codes','fenceDigits','fenceCover');rescuePhase('codes');
+  }
+ }
+ if(r.hackAt!=null){
+  if(!r.secondRelief&&[0,1,2,3].every(i=>s.lost.includes('gatewing'+i))){
+   r.secondRelief=true;buildFrostlineWatch(s);save();
+  }
+  if(r.clock-r.hackAt>=50){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
+ }
+ playFlightOrders(r,rescueTalk,frostlineGateTimes);
+ if(s.phase==='codes'&&r.heard.includes('accepted')){
+  rescuePhase('open');
+  if(r.requested&&inInteractionRange(rescueGate(),flight.pos))maneuver('dock',rescueGate());
+ }
+}
+
+function holdFrostlineGate(s){
+ if(s.phase==='open')return false;
+ const r=s.vigilArray;
+ if(s.phase==='codes'&&inInteractionRange(rescueGate(),flight.pos)){
+  if(!r.requested)notify('Holding at the gate for Kade’s clearance.');
+  r.requested=true;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;save();
+ }else{flight.auto=null;notify(rescueOrders()[0])}
+ return true;
+}
+
+function assembleFrostlineFlight(e,r,gate,dt){
+ const role=e.expeditionRole,leader=expeditionShip('strider'),watch=expeditionShip('selvedge0');
+ const axis=V.unit(V.sub(slateSurveyPoint(63990,150,18110),gate.pos));
+ if(role==='kade'||role==='ward'){
+  const point=V.add(gate.pos,V.mul(axis,1000));if(role==='ward')point[1]+=65;
+  steerPatrol(e,point,340,dt);return;
+ }
+ if(e.watchSlot!=null&&watch){
+  if(e===watch)steerPatrol(e,V.add(gate.pos,V.mul(axis,800)),340,dt);
+  else followWingSlot(e,dt,[badlandsSlots[e.watchSlot][0],0,-badlandsSlots[e.watchSlot][2]],watch);
+  return;
+ }
+ if(!leader||r.clock-r.unlockedAt<4)return;
+ if(e===leader)steerPatrol(e,V.add(gate.pos,V.mul(axis,1300)),200,dt);
+ else followWingSlot(e,dt,role==='tender'?[200,0,0]:[[-55,50,-188],[55,50,-189],[-110,60,-225]][e.escortSlot],leader);
+}
+
+function frostlineGateTarget(e,s){
+ if(e.frostlineGuard){
+  if(!isHostile(e))return null;
+  if(e.yardBattery)return expeditionShip(e.expeditionRole==='gatePlatform0'?'strider':'tender');
+  // Four fighters can concentrate on Rook. The remaining pilots split between the escorts.
+  if(e.expeditionRole.startsWith('prototype')&&e.passSlot>=2)return expeditionShip(['kade','ward','strider','tender'][e.passSlot-2]);
+  if(e.expeditionRole.startsWith('gatewing')&&e.passSlot%4>=2)return expeditionShip(e.passSlot%4===2?'ward':'selvedge0');
+  return null;
+ }
+ if(e.expeditionFoe||s.vigilArray.breakAt==null)return null;
+ const targets=expeditionHostiles().filter(q=>q.frostlineGuard&&isHostile(q)&&(!q.yardBattery||e.capital));
+ return targets.sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||null;
+}
+
+function moveFrostlineWatch(e,s,dt){
+ const r=s.vigilArray,role=e.expeditionRole,gate=rescueGate(),toGate=dist(gate.pos,e.pos);
+ if(e.frostlineGuard){
+  if(!isHostile(e)){e.vel=[0,0,0];return true}
+  const target=frostlineGateTarget(e,s)||flight;
+  if(e.yardBattery){if(dist(target.pos,e.pos)<=1200)updateDefenseBattery(e,target,dt);return true}
+  if(e.gateOriginal&&r.breakAt==null){e.vel=[0,0,0];return true}
+  if(toGate>2550||dist(target.pos,gate.pos)>3800){
+   const post=V.add(gate.pos,V.mul(V.unit(V.sub(e.pos,gate.pos)),e.gateOriginal?1500:2200));
+   steerPatrol(e,post,325,dt);return true;
+  }
+  if(dist(e.pos,target.pos)>850){steerPatrol(e,target.pos,315,dt);return true}
+  releaseBadlandsMine(e,r);return false;
+ }
+ if(e.expeditionFoe)return null;
+ if(r.unlockedAt!=null){assembleFrostlineFlight(e,r,gate,dt);return true}
+ if(s.phase==='codes'&&role==='kade'){
+  const approach=V.unit(V.sub(slateSurveyPoint(78051,319,13230),gate.pos));
+  steerPatrol(e,V.add(gate.pos,V.mul(approach,900)),360,dt);return true;
+ }
+ if(r.breakAt==null||s.phase==='fence'){
+  if(e.arrayEscort||e.rescueCapital)return moveFrostlineConvoy(e,s,dt);
+  followWingSlot(e,dt,role==='kade'?[-45,0,-14]:[45,0,-14]);return true;
+ }
+ const target=frostlineGateTarget(e,s);
+ if(e.rescueCapital){
+  const offset=role==='strider'?0:205;
+  const axis=V.unit(V.sub(slateSurveyPoint(63990,150,18110),gate.pos));
+  const goal=V.add(V.add(gate.pos,V.mul(axis,1450)),[0,offset,0]);steerPatrol(e,goal,255,dt);
+  if(target&&dist(e.pos,target.pos)<1300)updateDefenseBattery(e,target,dt);return true;
+ }
+ if(target){
+  if(dist(e.pos,target.pos)>850){steerPatrol(e,target.pos,375,dt);return true}
+  return false;
+ }
+ followWingSlot(e,dt,[-45+(e.escortSlot??e.watchSlot??0)*40,45,-100],expeditionShip('strider'));return true;
+}

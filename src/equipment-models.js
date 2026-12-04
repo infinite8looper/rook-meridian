@@ -134,6 +134,18 @@
   function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
     if(kind==='nomad'){
       crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
+      if(name==='Ghost Current'){
+        // A Concord-built cradle lets the trials wing attach the recovered crystal to its gun sockets.
+        block(m,[0,-.28,-.78],[.59,.22,1.13],dark);
+        for(const z of [-1.08,-.39]){
+          ztube(m,0,0,z,z+.10,.41,.41,silver,24);
+          for(const sign of [-1,1]){
+            block(m,[sign*.38,.02,z+.05],[.14,.24,.22],steel);
+            frustum(m,[sign*.38,.02,z+.16],[sign*.32,-.22,z+.31],.045,.045,gold,8);
+          }
+        }
+        for(let i=0;i<6;i++)block(m,[-.30,-.14,-1.02+i*.12],[.13,.12,.048],silver);
+      }
       for(let j=0;j<4;j++){const a=j*TAU/4;const P=(r,z)=>[Math.cos(a)*r,Math.sin(a)*r,z],pts=[P(.12,-1.45),P(.43,-.85),P(.49,-.14),P(.38,.73),P(.21,1.49+zshift)];for(let k=1;k<pts.length;k++){frustum(m,pts[k-1],pts[k],k===1?.06:.15,k===4?.018:.15,'#746e95',6);frustum(m,add(pts[k-1],[.024,.024,0]),add(pts[k],[.024,.024,0]),.018,.018,accent,5,.8);}}
       return normalize(m);
     }
@@ -148,7 +160,14 @@
     }
     // Common attachment shoe with replaceable optics, cooling, and focusing hardware.
     if(!item.mounted){block(m,[0,-.30,-.48],[.53,.19,1.10],dark);block(m,[0,-.435,-.53],[.70,.10,.73],steel);}
-    if(turret&&!item.mounted){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,12);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,12);}
+    if((turret||item.turret)&&!item.mounted){ytube(m,0,-.46,-.61,-.42,.57,.45,steel,24);ytube(m,0,-.46,-.67,-.61,.58,.58,dark,24);}
+    if(name==='Registry Light'){
+      for(const side of [-1,1]){
+        ztube(m,side*.34,.14,-1.16,-.43,.10,.10,steel,16);
+        ztube(m,side*.34,.14,-.43,-.405,.086,.076,side===1?accent:ice,16,.42);
+        for(let i=0;i<5;i++)block(m,[side*.34,.24,-1.03+i*.09],[.095,.035,.018],silver);
+      }
+    }
     ztube(m,0,0,-1.64,-1.36,.17,.36*bulk,dark,8);ztube(m,0,0,-1.36,-.18,.36*bulk,.39*bulk,armor,8);ztube(m,0,0,-.18,.10,.41*bulk,.29*bulk,steel,8);
     for(const s of [-1,1]){
       block(m,[s*.31*bulk,.04,-.77],[.13,.30,.84],dark);block(m,[s*.384*bulk,.05,-.86],[.027,.109,.37],accent,.33);

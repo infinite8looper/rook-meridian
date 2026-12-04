@@ -10,6 +10,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.cedarRetreat)entry.cedarRetreat=true;
   if(details.silverSpire)entry.silverSpire=true;
+  if(details.badlandsQuay)entry.badlandsQuay=true;
   if(details.amberRest)entry.amberRest=true;
   if(details.brassSpire)entry.brassSpire=true;
   return false;
@@ -44,6 +45,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
  if(e.verdantBattery)return recordObservation('installation',[system,e.name],e.name,source,{verdantBattery:true},system);
@@ -75,7 +77,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -109,6 +111,7 @@ function notebookNote(e){
  if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
+ if(e.badlandsQuay)return "Two doors cut into the same rock. The red lamps lead under the crane. I saw Strider watching from the machine shop.";
  if(e.amberRest)return "Two press halls in a cleft in the ironstone. The ink smells like home heating oil. They take the rollers in through the ship lock.";
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';
  if(e.spireBattery)return 'Two gun crews share each marked passage. I could see the footing below the barrels before I could see the crew windows in the mist.';
@@ -122,6 +125,7 @@ function notebookNote(e){
  if(e.veilPart==='pump')return 'I watched the impeller turn below the pressure bottles. The workboats unload at the guild office. There is nowhere to berth out here.';
  if(e.veilPart)return e.veilPart.startsWith('flag')||e.veilPart.startsWith('cruiser')?'You can see clean through the split frames. The bow and stern have been drifting apart longer than I have been alive.':'The tank bands are still visible through the gas. I kept the bearing with the chart so I could find my way back.';
  if(e.veilFighter)return 'There were eleven fighters out here. A few still had both guns locked to their rails. The rest had been picked clean before we came.';
+ if(e.arrayInstallation)return e.yardBattery?'Two gun mounts. When one turned toward Ellis I could see the other one still following me.':'The old scoops are stained brown. Someone ran a fresh cable up past them to a listening dish on the roof.';
  if(e.type==='installation')return e.result||'I took my bearing off the installation itself. The listening buoy is several kilometres back along the approach.';
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
@@ -174,6 +178,10 @@ function isLanternNotebookEntry(e){
  return e.type==='station'&&e.system==='Magellan'&&e.name==='Mactan Base'&&p.wayfarerSurvey;
 }
 function notebookModel(e,r){
+ if(e.arrayInstallation){
+  const actor={...e,pos:[0,0,0],scale:1.65,yaw:0,pitch:0,roll:0};
+  return {mesh:e.yardBattery?Landmarks.yardBattery():Landmarks.collectionStation(),size:1.65,position:actor.pos,fieldOnly:true,extra:()=>visitArrayHardware(actor,r,gameClock)};
+ }
  if(e.veilPart){
   const mesh=veilSolidMesh(e.veilPart),tree=contactTree(mesh),size=4.4/Math.max(...V.sub(tree.hi,tree.lo)),position=V.mul(V.mix(tree.lo,tree.hi,.5),-size);
   return {mesh,size,position,fieldOnly:true,extra:()=>visitVeilSolid({...e,pos:position,scale:size},(key,m,pos,basis,k)=>r.mesh(key,m,pos,k,basis,17),gameClock)};
@@ -186,11 +194,11 @@ function notebookModel(e,r){
    shutterLeaves(port,b,(mesh,pos,axes,k)=>visitor.mesh('cedar-book-shutter',()=>mesh,pos,k,axes,9));
   }};
  }
- if(e.slateLanding||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest){
-  const scale=e.silverSpire ? .017 : e.brassSpire||e.amberRest ? .014 : e.verdantGate ? .016 : .026,port={...e,kind:'station',pos:[0,0,0],r:e.silverSpire?228:e.amberRest?242:e.brassSpire?238:e.verdantGate?200:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
+ if(e.slateLanding||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.badlandsQuay||e.amberRest){
+  const scale=e.silverSpire ? .017 : e.brassSpire||e.badlandsQuay||e.amberRest ? .014 : e.verdantGate ? .016 : .026,port={...e,kind:'station',pos:[0,0,0],r:e.silverSpire?228:e.badlandsQuay?266:e.amberRest?242:e.brassSpire?238:e.verdantGate?200:125,yaw:0,pitch:0,roll:0},b=berthFrame(port);
   const visitor={mesh:(key,build,pos,size,basis,...material)=>r.mesh(key,build,V.mul(pos,scale),size*scale,basis,...material)};
-  return {mesh:e.amberRest?Landmarks.amberRock():e.silverSpire?Landmarks.silverOutcrop():e.brassSpire?Landmarks.spireRock():e.slateLanding?Landmarks.slateLandingWorks():e.verdantGate?Landmarks.verdantColony():Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
-   (e.amberRest?visitAmberRest:e.silverSpire?visitSilverSpire:e.brassSpire?visitBrassSpire:e.slateLanding?visitSlateLanding:e.verdantGate?visitVerdantGate:visitHollowRelay)(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
+  return {mesh:e.badlandsQuay?Landmarks.badlandsRock():e.amberRest?Landmarks.amberRock():e.silverSpire?Landmarks.silverOutcrop():e.brassSpire?Landmarks.spireRock():e.slateLanding?Landmarks.slateLandingWorks():e.verdantGate?Landmarks.verdantColony():Landmarks.hollowProcessingWorks(),size:scale,position:[0,0,0],fieldOnly:true,extra:()=>{
+   (e.badlandsQuay?visitBadlandsQuay:e.amberRest?visitAmberRest:e.silverSpire?visitSilverSpire:e.brassSpire?visitBrassSpire:e.slateLanding?visitSlateLanding:e.verdantGate?visitVerdantGate:visitHollowRelay)(port,visitor,V.basis(),gameClock);visitor.mesh(b.key,b.mesh,b.mouth,b.scale,b.basis,9);
    shutterLeaves(port,b,(mesh,pos,basis,size)=>visitor.mesh('juniper-book-shutter',()=>mesh,pos,size,basis,9));
   }};
  }

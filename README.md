@@ -261,7 +261,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 
 - 49 connected systems with renamed locations and factions, regional markets, patrols, and salvage.
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
-- 59 ship configurations (including regional refits using existing hull geometry), 193 forward weapons, 19 dedicated turrets, and 13 secondary launchers.
+- 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 20 dedicated turrets, and 13 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
 - 30 shield generators across three technologies, four thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
@@ -896,9 +896,19 @@ Return to the market when you can. Marta leaves a letter, and Emil remembers wha
 
 A laundry ticket reaches Night Ferry with President Ivers’s signature on it. In the Badlands repair berth, Strider explains how his crew disappeared from the naval register. Ask about the missing sailors or the nurse who got the ticket out. Rook remembers the answer when he meets the president again.
 
+You take the lead from Night Ferry. Kade and Ward form on your wings for the 15.7 km run to the Meridian jump hole. Kade listens for the far beacon while Ward tells her what happened to Strider’s cap. If you reach the hole early, one docking request holds your place until the wing is cleared. [The two escorts leaving Night Ferry](https://infinite8looper.github.io/rook-meridian/previews/vigil-departure.webp)
+
 | Strider’s repair berth | The listening station |
 | --- | --- |
 | ![Rook and Strider talking about the crew nameplates in the Badlands](https://infinite8looper.github.io/rook-meridian/previews/frostline-roster.webp?capture=6e040647e8cdf22f) | ![Kade on the Frostline approach to the listening station](https://infinite8looper.github.io/rook-meridian/previews/frostline-fence.webp?capture=d6e49c96f6a69a54) |
+
+Five Concord light fighters hold the exit. Strider has posted four heavy fighters around the old repair quay. Selvedge Two works the approach frequency from her cockpit. Look for the red lamps below the crane. [The picket at the jump hole](https://infinite8looper.github.io/rook-meridian/previews/badlands-picket.webp) · [The repair quay from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/badlands-repair-quay.webp)
+
+Strider takes four fighters to collect the cruisers. Kade leads Rook through a shortcut whose far end is five kilometres below its entrance. Across it, a listening dish turns on the roof of a gas collector. Its guards fly Concord hulls with Choir weapons. [Selvedge flight leaving the berth](https://infinite8looper.github.io/rook-meridian/previews/selvedge-departure.webp) · [The gas collector and its platforms](https://infinite8looper.github.io/rook-meridian/previews/badlands-listening-station.webp)
+
+On the approach to Frostline, the Greyfin and Downriver turn into an eighteen-kilometre opening through the mine belt. Four fighters follow from a separate holding point. In free flight you can explore the belt and find the same opening on the chart. [Cruisers entering the passage](https://infinite8looper.github.io/rook-meridian/previews/frostline-cruiser-passage.webp) · [Mines seen from the cockpit](https://infinite8looper.github.io/rook-meridian/previews/frostline-mine-belt.webp)
+
+Two gate sentries challenge the convoy. Behind them wait six naval test ships with four captured pulse guns and a tracking turret each. Once the defenders fall, Kade needs fifty seconds to work through the old gate code while reserve fighters arrive from the mine passage. [Trials flight on the Frostline approach](https://infinite8looper.github.io/rook-meridian/previews/frostline-trials-flight.webp)
 
 Follow the strobes through the exclusion mines and keep the three Morrowglass interceptors off Kade. She needs 48 seconds at the gate controls. The Badlands dealer sells the same four-gun hull and its violet class 8 **Afterimage** beam. Inside Frostline, an abandoned courier launch near the prison carries a recording of six names.
 

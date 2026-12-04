@@ -39,7 +39,7 @@ function gateRunIn(gate,axis,from){
 }
 function transitStart(e){if(transit||warp)return;const restriction=concordGateRestriction(e);if(restriction){flight.auto=null;notify(restriction);return}if(holdWagerCall(e)||borderLaneHold(e)||holdReturnPort(e)||holdRecoveryDeparture(e)||holdBell(e)||holdExpedition(e)||holdOutlawRoute(e)||holdAtAshbyGate(e)||holdBlockadeLane(e))return;rememberLocation(e);if(laneOffline(e)){flight.auto=null;notify(e.convoyJammed?'Lane jammed · raider signal active':'Lane offline · awaiting automatic repair');return}flight.cruise=false;flight.charge=0;flight.auto=null;flight.engineKill=false;flight.controlBank=0;const lane=e.kind==='lane',hole=e.kind==='hole';const mate=coupledExit(e,V.sub(e.pos,flight.pos)),approach=V.unit(V.sub(lane&&mate?mate.pos:e.pos,lane&&mate?e.pos:flight.pos));
  const motion=Math.abs(V.dot(flight.vel,V.basis(e.yaw,e.pitch,e.roll)[2]))>.01?flight.vel:flight.direction[2];
- const d=e.kind==='gate'?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
+ const d=e.kind==='gate'||e.chartedFold?gateTravelAxis(e,V.sub(e.pos,flight.pos),motion):approach;
  const from=flight.pos.slice(),to=lane&&mate?mate.pos:e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  if(lane){boardExpeditionLane(e);boardBellLane(e);followEscapeLane(e);transit.align=0;transit.end=V.add(to,V.mul(d,95));transit.duration=1+dist(from,transit.end)/1200;transit.startVelocity=flight.vel.slice();transit.startYaw=flight.yaw;transit.startPitch=flight.pitch;transit.startRoll=flight.roll;
@@ -115,10 +115,11 @@ function placeJumpArrival({e,previous,axis}){
   world.find(g=>g.destination===previous&&g.portalIndex===e.portalIndex);
  if(!reciprocal)return;
  const inward=V.unit(V.mul(reciprocal.pos,-1));
- const direction=reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
+ const direction=reciprocal.chartedFold?V.basis(reciprocal.yaw)[2]:reciprocal.kind==='gate'?gateTravelAxis(reciprocal,inward,axis):inward;
  const wickReturn=previous==='Omega-3'&&p.system==='Cambridge'&&e.kind==='hole'&&p.mission?.wickPassage&&expeditionLeg()==='defectors';
  const tideArrival=chartedTidehaven()&&previous==='Frankfurt'&&e.portalIndex===1&&expeditionLeg()==='kesselFerry';
- flight.pos=tideArrival?[70390,100,-28142]:wickReturn?[67162,78,-49450]:portalReleasePosition(reciprocal,direction);
+ const vigilArrival=p.vigilSurvey&&e.rescueMouth==='departure'&&expeditionLeg()==='rescueAmbush';
+ flight.pos=vigilArrival?slateSurveyPoint(15325,50,83760):tideArrival?[70390,100,-28142]:wickReturn?[67162,78,-49450]:portalReleasePosition(reciprocal,direction);
  const heading=tideArrival?V.basis(tidehavenEntry.yaw,tidehavenEntry.pitch)[2]:direction;
  flight.yaw=Math.atan2(heading[0],heading[2]);flight.pitch=Math.asin(heading[1]);
  flight.vel=V.mul(heading,60);flight.speed=60;flight.throttle=clamp(60/ship().speed,0,1);
@@ -380,6 +381,9 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;advanceCourierCl
 function maneuver(kind,e=target(),keepCourse=false){
  if(p.mission?.expeditionState?.fieldDeparture?.waiting&&(kind!=='dock'||e!==krellPortal()))delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,berthQueue=state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
+ const dispatch=state?.vigilDeparture||state?.vigilFold;
+ if(dispatch?.waiting&&(kind!=='dock'||e!==rescuePortal()))delete dispatch.waiting;
+ if(state?.vigilAmbush?.waiting&&(kind!=='dock'||e!==laneRoutePort('Buffalo Base')))delete state.vigilAmbush.waiting;
  if(state?.forgeConvoy?.waiting&&(kind!=='dock'||e!==kesselBerth()))delete state.forgeConvoy.waiting;
  if(berthQueue?.waiting&&(kind!=='dock'||e!==krellPort()))delete berthQueue.waiting;
  const veil=state?.veilDeparture||state?.veilFleet;if(veil?.waiting&&(kind!=='dock'||e!==kesselPortal()))delete veil.waiting;
@@ -399,6 +403,7 @@ function maneuver(kind,e=target(),keepCourse=false){
  if(kind==='dock'&&!['station','planet','lane','gate','hole'].includes(e.kind)){notify('Docking requires a port, trade lane, jump gate or jump hole.');return}
  if(kind==='formation'&&e.outlawRole==='kade'&&p.mission?.outlaw?.raid&&p.mission.outlaw.open){notify('Kade has a separate jump clearance');return}
  if(kind==='formation'&&!['traffic','escort','racer'].includes(e.kind)){notify('Select a friendly ship to join formation.');return}
+ if(kind==='formation'&&dispatch&&['kade','ward'].includes(e.expeditionRole)){notify('You lead this flight. Kade and Ward will follow you.');return}
  if(flight.portRequest&&(kind!=='dock'||flight.portRequest.port!==e.id))clearPortRequest();
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
@@ -415,6 +420,9 @@ function manualFlight(){
  if(transit?.lane&&p.mission?.expeditionState?.eisenmarkApproach&&!p.mission.expeditionState.eisenmarkApproach.cleared){notify('Receiving lane coupled · hold for the inner approach');return}
  if(p.mission?.expeditionState?.fieldDeparture)delete p.mission.expeditionState.fieldDeparture.waiting;
  const state=p.mission?.expeditionState,queue=state?.hollowFlight||state?.verdantApproach||state?.coastGuide||state?.azureFlight;
+ if(state?.vigilDeparture)delete state.vigilDeparture.waiting;
+ if(state?.vigilFold)delete state.vigilFold.waiting;
+ if(state?.vigilAmbush)delete state.vigilAmbush.waiting;
  if(queue)delete queue.waiting;
  if(state?.veilDeparture)delete state.veilDeparture.waiting;if(state?.veilFleet)delete state.veilFleet.waiting;
  if(state?.cedarEscort)delete state.cedarEscort.waiting;
@@ -486,7 +494,9 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.supplyArm){
+  if(e.arrayInstallation){
+   skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
+  }else if(e.supplyArm){
    skirt(e.pos,3.3*e.scale,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>loadingArmContact(e,sweep.mesh));
   }else if(hasStrikeGeometry(e)){
    skirt(e.pos,strikeRadius(e),(from,axis,limit)=>weaponRayContact(from,axis,e,limit),sweep=>strikeContact(e,sweep.mesh));
@@ -510,7 +520,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(hall,span,office,sweep=>sweep.mesh(Landmarks.quietLandingHub(),e.pos,basis,e.scale));
    const gantry={...e,pos:works,shipyardHub:false};
    skirt(works,e.scale*6.15,(from,axis,limit)=>berthSurface(gantry,from,axis,limit),sweep=>berthBodyContact(gantry,sweep.mesh));
-  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.cedarRetreat){
+  }else if(e.yardGantry||e.hollowRelay||e.verdantGate||e.silverSpire||e.brassSpire||e.amberRest||e.badlandsQuay||e.cedarRetreat){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit),sweep=>berthBodyContact(e,sweep.mesh));
   }else if(e===auto&&e.kind==='station'&&hasFixedBerth(e)){
    skirt(e.pos,berthBodyRadius(e),(from,axis,limit)=>berthSurface(e,from,axis,limit));

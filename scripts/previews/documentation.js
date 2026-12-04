@@ -14,6 +14,13 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(entity.pos,flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.frostlineMines){
+  p.port=null;spawnLocal();enterFlight();flight.pos=slateSurveyPoint(67200,1800,18470);updateEnvironment(0);
+  const mines=world.filter(e=>e.frostlineCell),nearest=mines.sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0];
+  if(!nearest)throw Error('The outer belt has no generated mines');
+  const gate=laneRoutePort('gate:Alaska'),back=V.unit(V.sub(nearest.pos,gate.pos));
+  look(nearest,V.add(V.mul(back,45),[0,8,0]));flight.speed=0;flight.view='cockpit';return frame;
+ }
  if(scene.chapter!==undefined){
   const def=ClassicStory[scene.chapter],stage=def.steps.find(s=>scene.leg&&s.expedition===scene.leg||!scene.leg&&s.kind===scene.stage&&(!scene.target||s.targetName===scene.target));
   if(!stage)throw Error('Missing story stage for '+scene.subject);
@@ -25,6 +32,66 @@ function documentationPreview(scene,pointShip){
   if(p.chapter===1)p.mission.ashbyRevision=12;
   if(p.chapter===8)p.mission.archRevision=2;
   if(p.chapter===9)p.mission.kesselRevision=2;
+  if(scene.convoy){
+   p.vigilSurvey=p.zone21Survey=p.hearthSurvey=1;p.mission.foldCrossed=true;p.mission.ferryOrigin='Texas';
+   spawnLocal();enterFlight();AudioDeck.setVoice(false);
+   const s=expeditionState(),r=s.vigilArray;
+   // The post-combat save starts with the receiver and interceptors destroyed.
+   Object.assign(r,{clock:160,departed:159,deployed:8,watchArrived:10,weapons:54,sighted:true});
+   s.lost=['dish',...Array.from({length:6},(_,i)=>'screen'+i)];rescuePhase('muster');
+   const leader=expeditionShip('strider');flight.pos=V.add(leader.pos,[700,0,0]);
+   maneuver('formation',leader);
+   for(let i=0;i<3800&&!(s.phase==='fence'&&r.cruiserTurn);i++)updateFlight(.05);
+   if(!r.cruiserTurn)throw Error('Greyfin never made the turn into the mine passage');
+   if(scene.gateWatch){
+    for(let i=0;i<2000&&r.contactAt==null;i++)updateFlight(.05);
+    const fighter=expeditionShip('prototype0');
+    if(!fighter||!isHostile(fighter))throw Error('The gate watch never challenged the convoy');
+    const back=V.unit(V.sub(fighter.pos,rescueGate().pos));
+    look(fighter,V.add(V.mul(back,45),[0,11,0]));flight.speed=0;flight.view='cockpit';return frame;
+   }
+   const axes=V.basis(leader.yaw,leader.pitch),eye=mountToWorld([95,29,-220],leader.pos,axes,1);
+   look(leader,V.sub(eye,leader.pos));flight.speed=0;flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='rescueShortcut'||scene.leg==='rescueFence'){
+   p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';p.mission.foldCrossed=scene.leg==='rescueFence';
+   const leaving=scene.leg==='rescueShortcut';if(leaving)p.port='Buffalo Base';
+   spawnLocal();AudioDeck.setVoice(false);
+   if(leaving){stationPage('concourse');launch();finishApproach()}
+   else{enterFlight();flight.pos=rescueMouth('shortOut').pos.slice()}
+   for(let i=0;i<1300;i++){
+    updateFlight(.05);const s=expeditionState();
+    if(leaving?s.vigilFold.clearedQuay&&s.age>=6:s.phase==='dish')break;
+   }
+   if(leaving){
+    const lead=expeditionShip('striderFighter'),wing=expeditionShip('selvedge0');
+    if(!lead||!wing||!expeditionState().vigilFold.splitAt)throw Error('Missing the departing Selvedge flight');
+    const middle=V.mix(lead.pos,wing.pos,.15),axes=V.basis(lead.yaw,lead.pitch);
+    flight.pos=mountToWorld([15,8,-37],middle,axes,1);pointShip(V.unit(V.sub(middle,flight.pos)));focusId=lead.id;
+   }else{
+    const receiver=expeditionShip('dish');if(!receiver?.arrayInstallation||!expeditionShip('battery1'))throw Error('Missing gas collector installation');
+    look(receiver,[112,68,-174]);
+   }
+   flight.speed=0;flight.throttle=0;flight.vel=[0,0,0];flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='rescueAmbush'){
+   p.vigilSurvey=p.hearthSurvey=1;p.mission.ferryOrigin='Texas';
+   spawnLocal();enterFlight();flight.pos=slateSurveyPoint(15325,50,83760);flight.throttle=0;AudioDeck.setVoice(false);
+   for(let i=0;i<90;i++)updateFlight(.05);
+   const picket=expeditionShip('watch0'),axis=V.unit(V.sub(rescueMouth('entry').pos,picket.pos));
+   look(picket,V.add(V.mul(axis,50),[16,6,0]));flight.view='cockpit';return frame;
+  }
+  if(scene.leg==='rescueDeparture'){
+   p.ferryCrossed=true;p.vigilSurvey=1;p.system=p.mission.system=p.mission.ferryOrigin='Texas';
+   p.port=ferryName;p.campaignPorts=[{name:ferryName,system:p.system,type:'station',owner:'The Order',carrier:true}];
+   spawnLocal();stationPage('concourse');AudioDeck.setVoice(false);launch();finishApproach();
+   for(let i=0;i<700&&expeditionState().phase==='start';i++)updateFlight(.05);
+   if(expeditionState().phase!=='course')throw Error('Kade never gave Rook the dispatch bearing');
+   const leader=expeditionShip('kade'),ward=expeditionShip('ward'),center=V.mix(leader.pos,ward.pos,.5);
+   const away=V.unit(V.sub(center,laneRoutePort(ferryName).pos));
+   flight.pos=V.add(V.add(center,V.mul(away,185)),[0,33,0]);pointShip(V.unit(V.sub(center,flight.pos)));
+   flight.vel=[0,0,0];flight.throttle=0;focusId=leader.id;flight.view='cockpit';return frame;
+  }
   if(p.chapter===12)p.mission.sphereRevision=1;
   spawnLocal();enterFlight();
   if(scene.depot){const s=p.mission.assault;delete s.rally;Object.assign(s,{approach:'base',engaged:true,inbound:true});buildStage(false)}
@@ -102,6 +169,12 @@ function documentationPreview(scene,pointShip){
  }
  if(scene.controls==='saves'){save();pilotSavesPage();return ()=>{}}
  const body=scene.subject==='hole'?world.find(e=>e.kind==='hole'):scene.subject==='wreck'?world.find(e=>e.kind==='wreck'):laneRoutePort(scene.subject||at);
+ if(scene.repairQuay){
+  if(!body.badlandsQuay)throw Error('Missing Badlands repair quay');
+  const b=berthFrame(body);flight.pos=mountToWorld([-82,54,244],b.mouth,b.basis,1);
+  pointShip(V.unit(V.sub(mountToWorld([4,-10,12],b.mouth,b.basis,1),flight.pos)));
+  flight.vel=[0,0,0];flight.throttle=0;focusId=body.id;flight.view='cockpit';return frame;
+ }
  look(body,scene.offset||[32,25,-Math.max(115,body.r*2.8)]);
  flight.view=scene.view||'cockpit';
  if(scene.controls==='boost'){keys.add('Tab');for(let i=0;i<70;i++)updateFlight(1/120)}

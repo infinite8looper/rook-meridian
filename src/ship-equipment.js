@@ -193,6 +193,19 @@ function renderNpcEquipment(e,r=renderer){
  visitNpcEquipment(e,r);
 }
 function visitNpcEquipment(e,r){
+ if(e.launcherIndex!=null){
+  const spec=U.secondaries[e.launcherIndex],rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
+  r.mesh('badlands-missile-rail',()=>Items.launcherRack(spec),rack.pos,.39,rack.basis);
+  if(e.missileStock>0&&!(e.rackFeed>1.1)){
+   const feed=clamp((e.rackFeed||0)/1.1,0,1),pos=V.add(rack.pos,V.mul(rack.basis[2],-.72*feed));
+   r.mesh('rack-missile-'+spec.kind,()=>missileBody(spec.kind),pos,.26,rack.basis);
+  }
+  if(e.torpedoStock>0){
+   const tube=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,true);
+   r.mesh('selvedge-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),tube.pos,.47,tube.basis);
+   r.mesh('rack-missile-torpedo',()=>missileBody('torpedo'),tube.pos,.34,tube.basis);
+  }
+ }
  if(e.shearRail){
   const rack=shearRack(e);
   r.mesh('shear-torpedo-rail',()=>Items.launcherRack({kind:'torpedo'}),rack.pos,.69,rack.basis);

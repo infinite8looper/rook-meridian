@@ -47,7 +47,7 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
  const hull=U.ships[e.hullIndex??e.model],count=e.structure||e.capital?1:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
- const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]);
+ const seed=hash(e.loadoutName||e.name),indices=Array.from({length:count},(_,slot)=>e.gunLoadout?.[slot]??(slot===0||!pool.length?primary:pool[(seed+slot)%pool.length]));
  const mounts=indices.map((index,slot)=>({index,slot,key:String(slot),turret:false,label:'Gun '+(slot+1)}));
  const cache=regionalCombatProfile().turrets,limit=Math.min(e.fitClass??10,hull?.weaponClass||1,npcCombatTier(e));
  if(!cache.has(limit))cache.set(limit,U.guns.flatMap((g,i)=>g.turret&&!g.missionLoot&&g.tier<=limit?[i]:[]));
@@ -146,11 +146,17 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
  }
  const starting=bank?.triggerUntil===undefined;
  const disrupt=starting&&!victim&&!e.structure&&!e.capital&&range<=1200&&(flight.cruise||flight.charge>0)&&(e.disruptorStock??3)>0;
- const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&Math.random()<.10;
+ const missile=disrupt||starting&&!e.structure&&victim?.kind!=='lane'&&range<560&&(e.missileStock??1)>0&&Math.random()<.10;
  if(missile){
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
-  const speed=disrupt?700:190,damage=disrupt?2:12+tier*1.8;
-  launchBolt(e.pos,V.mul(axis,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:.8,speed,victim:victim?.id,source:e.id});
+  const launcher=!disrupt&&U.secondaries[e.launcherIndex],speed=disrupt?700:190,damage=disrupt?2:launcher?.damage??12+tier*1.8;
+  let origin=e.pos,heading=axis;
+  if(launcher){
+   const rack=hullMissileRack(e.model,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale,'starboard');
+   if(V.dot(rack.basis[2],axis)<.65)return;
+   origin=rack.pos;heading=rack.basis[2];e.missileStock--;e.rackFeed=1.4;
+  }
+  launchBolt(origin,V.mul(heading,speed),{who:'enemy',ttl:4,radius:3,disrupt,damage,col:'#ef9355',weaponKind:'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt?2.6:launcher?.tracking??.8,speed,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':'missile'});
   if(!victim){
    const warning='Incoming missile. Deploy countermeasures.';

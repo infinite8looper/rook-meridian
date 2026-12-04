@@ -1,5 +1,17 @@
 # Work tracker
 
+## The Vigil and the presidential rescue
+
+- [x] Move Night Ferry during the debrief and preserve the drawings, standings and pay on arrival.
+- [x] Lead Kade and Ward to the charted jump hole. Match the radio order, both formation slots, the five-kilometre call and the held jump request across reloads.
+- [x] Rebuild the five-fighter ambush, four-ship watch, 3.5 km hail and clearance to the excavated repair berth.
+- [x] Trace Strider and his four fighters after the separate departure. WebGL and Canvas restored the split formation and the selected inner fold on reload.
+- [x] Rebuild the gas collector, both platforms, six cloaked aces, two cruiser groups and both combat completion orders. Restore mid-fight saves in both renderers.
+- [x] Restore Strider’s six-part exchange, the surveyed mine corridor and the staggered departure of both cruiser groups. Verify formation flight and a reload during the turn.
+- [x] Recover from a loss in the mine passage at the surveyed cruiser rendezvous, with the pilot's entry supplies and both named wingmates. Verify a second retry after reloading the pilot.
+- [x] Restore two gate sentries, six experimental heavy fighters, two optional platforms, the conditional second reserve, fifty seconds of gate code entry and the player-first departure. Verify both completion and interrupted saves.
+- [ ] Survey the prison system, restore its approach, boarding and evacuation, then verify the Chapter Eleven settlement.
+
 ## Eisenmark orbital approaches
 
 - [x] Place the capital, landing ring, moon, seven station berths, four gates, three holes and 66 lane relays. Keep old in-flight saves on their original chart until a safe arrival.
