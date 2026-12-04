@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Original freight markets
+
+The excavator checkpoint passed all 781 tests, and the interrupted Chrome launch recovery is backed up at `381102b`. Both are merged into `main` at `47f6529`. Replacement Pages run `47406414905` is monitored in `/private/tmp/rook-saffron-public.log`. Verify the public receipt before the following promotion.
+
+All 38 ordinary commodities now carry their original reference values. The exchange uses the 844 sale listings and 1,150 special bids from 178 original counter records. The original 15 mobile mining counter records are present in the table; their physical access is separate. Existing expansion commodities still appear where the expansion economy supplies them. All 6,764 combinations of original counter and commodity were compared with the source tables, including the standard price at unlisted destinations.
+
+Chrome pilots bought four units of copper at Slate Gate for 320 credits, reloaded, launched, flew the 28.62 km to Indigo Anchor and docked. After a three-unit sale for 300 credits and a second reload, they still had the fourth unit at its original cost basis. Both renderers completed the route in 124.9 simulated seconds. See `/private/tmp/rook-copper-exchange-{gl,canvas}.log`. Continue with the two external mooring classes on the four guild miners, their real counter and a launch after reloading alongside. Then restore the commercial, hunter and pirate routes in BW03. The regional lookup scripts and source tables remain under `/private/tmp/rook-*`.
+
 ## December 4 · Working shifts in the Saffron Bank
 
 The freight train and its chart are backed up at `a6c2239` and passed all 779 tests. Ten mine vessels now occupy the three claims. Eight work individual faces with two articulated and collidable cutters each. Two tenders have their arms stowed. Each ship has ten functional turrets and a distinct worn hull. The adjacent maintenance platform has seven guns. Eleven tank and processing buildings restore the three working sites. Vera Keene, Tomas Renn and Luz Arroyo have seventeen prerecorded calls, including a salvage lead from each shift. Hail the same crew twice and look in Rook’s log.

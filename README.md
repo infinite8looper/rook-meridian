@@ -1099,6 +1099,12 @@ Take the eastern gate into the amber cloud. The freight train *Aster Chain* lies
 | --- | --- |
 | ![Blue engine-component pods releasing from Aster Chain in the amber cloud](https://infinite8looper.github.io/rook-meridian/previews/aster-chain-pods.webp?capture=f3f20e8badfdc4d8) | ![Five Bells seen from the cockpit in the Saffron Bank](https://infinite8looper.github.io/rook-meridian/previews/five-bells-silver.webp?capture=501b4891481c3cb9) |
 
+### Copper from Slate Gate to Indigo Anchor
+
+At the Slate Gate exchange in Rift-7, copper costs 80 credits per unit. Fly it to Indigo Anchor and the station pays 100. Your cargo hold shows the average you paid and the best bid in systems you have visited. Markets across the original sectors have their own stock and prices. Some stations pay well for supplies they never put on sale.
+
+![Copper, cobalt and locally available salvage robotics at Indigo Anchor](https://infinite8looper.github.io/rook-meridian/previews/east-furnace-copper-counter.webp?capture=df84604c3392b32b)
+
 ### Working the Saffron claims
 
 Fly south from the guild station and hail Union Silver One. Vera Keene can tell you where she last saw the missing silver hauler. Tomas Renn works the assay claim, and Luz Arroyo runs the East Furnace shift. Scan their ships to identify the working mineral and individual gun ranges. A second hail asks for news and records the lead in Rook’s log.

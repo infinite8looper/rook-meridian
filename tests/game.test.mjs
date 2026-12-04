@@ -9531,3 +9531,33 @@ test('Saffron crews identify their work and defend it from individual mounted ba
  assert.equal(run('JSON.stringify(results.map(row=>row.slice(0,2)))'),JSON.stringify([[10,'1111222233'],[7,'3333333']]));
  assert.ok(run("results.every(r=>r[2]&&r[3].length>20&&r[4]&&r[5]===10000&&r[6]>0&&r[7])&&angry"));
 });
+
+test('the Saffron commodity desk distinguishes ore on its shelves from offers for incoming freight',()=>{
+ const run=game();run(`p.system='Omega-7';p.port='Freistadt Base';spawnLocal();
+ const stock=()=>dealerStock('goods').map(i=>U.goods[i]).filter(g=>!g.expansion).map(g=>g.name).sort();
+ const quote=name=>quoteAt(U.goods.find(g=>g.name===name));const guild=stock(),prices=[quote('Cobalt'),quote('Silver'),quote('Copper')];
+ const silver=U.goods.findIndex(g=>g.name==='Silver');mode='station';lastPortTab='market';refreshCounter=()=>{};
+ counter.stock='dealer';counter.type='goods';counter.selected.goods=silver;counter.qty=4;const opening=p.credits;
+ checkout('transact');const purchased=[opening-p.credits,p.cargo.Silver,p.basis.Silver];
+ p.port='Briesen Mining Facility';const east=stock(),eastern=quote('Silver').sell;counter.stock='dealer';counter.selected.goods=silver;counter.qty=1;checkout('transact');
+ const hidden=p.cargo.Silver;counter.stock='hold';counter.selected.goods=silver;counter.qty=3;checkout('transact');
+ const settlement=p.credits;const nativeDefault=quote('Boron').sell,minerOffer=CommodityMarkets.price('Omega-7','Union Copper Two','Mining Machinery');
+ `);
+ assert.equal(run('JSON.stringify(guild)'),JSON.stringify(['Cobalt','Consumer Goods','Copper','Engine Components','Food Rations','H-Fuel','Oxygen','Pharmaceuticals','Silver','Water']));
+ assert.equal(run('JSON.stringify(prices)'),JSON.stringify([{buy:120,sell:120},{buy:140,sell:140},{buy:80,sell:80}]));
+ assert.equal(run('JSON.stringify(purchased)'),JSON.stringify([560,4,140]));
+ assert.equal(run('east.join()'),'Cobalt,Copper');
+ assert.ok(run('hidden===4&&eastern===140&&p.cargo.Silver===1&&settlement===opening-140&&nativeDefault===120&&minerOffer===1000'));
+});
+
+test('native ports retain their specialist expansion cargo and distant prices form the published smuggling run',()=>{
+ const run=game();run(`const good=U.goods.find(g=>g.name==='Cardamine'),malta=systemByName('Omicron Alpha'),hearth=systemByName('New York');
+ const source=Regions.dealer(malta,'Malta').goods,dest=Regions.dealer(hearth,'Manhattan').goods;
+ const regionalStock=U.goods.find(g=>g.expansion&&g.supply.includes(malta.house));
+ const a=quoteAt(good,malta,'Malta'),b=quoteAt(good,hearth,'Manhattan');
+ const legacy=U.goods.find(g=>g.artifact);
+ const other=quoteAt(legacy,hearth,'Manhattan');
+ `);
+ assert.ok(run('source.includes(U.goods.indexOf(good))&&!dest.includes(U.goods.indexOf(good))&&source.includes(U.goods.indexOf(regionalStock))'));
+ assert.ok(run('a.buy===300&&b.sell===1500&&Number.isFinite(other.sell)&&other.sell>0'));
+});

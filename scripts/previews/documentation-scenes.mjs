@@ -16,6 +16,7 @@ export const documentationScenes={
  'alborada-drive-bell':flight({system:'Omicron Alpha',alborada:'exterior'}),
  'silt-sound-crossing':flight({system:'Omicron Alpha',silt:'crossing'}), 'silt-sound-patrol':flight({system:'Omicron Alpha',silt:'scout'}),
  'alborada-berth-deck':flight({system:'Omicron Alpha',alborada:'berths'}),
+ 'east-furnace-copper-counter':flight({system:'Omega-7',port:'Briesen Mining Facility',commodity:'Copper'}),
  'saffron-cutters':flight({system:'Omega-7',walkerRig:0}),
  'east-furnace-platform':flight({system:'Omega-7',walkerPlatform:true}),
  'aster-chain-pods':flight({system:'Omega-7',burial:5,openCradle:true,slot:3}),

@@ -5,6 +5,12 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
+ if(scene.commodity){
+  stationPage('market');const item=U.goods.findIndex(g=>g.name===scene.commodity);
+  const select=ui.querySelector('[data-action="pickware:'+item+'"]');
+  if(!select)throw Error('Missing commodity at '+at);
+  select.click();return ()=>viewerFrame(.016);
+ }
  if(scene.ammunition){
   stationPage('outfit');
   for(const action of ['armtab:ammo','ammopick:'+scene.ammunition]){

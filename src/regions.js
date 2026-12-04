@@ -1,6 +1,6 @@
 /* Sirius regional simulation.
    Canonical settlement, factions and shipyard locations follow the underlying atlas
-   and the 2003 ship/dealer tables. Prices, traffic densities, new civilian services,
+   and the 2003 ship/dealer tables. Expansion prices, traffic densities, new civilian services,
    radio writing and music are original tuning for this flight simulation.
    Reference: https://gamefaqs.gamespot.com/pc/913966-freelancer/faqs/23875
    https://www.cheatbook.de/wfiles/freelancerc.htm (ship and trade tables)
@@ -326,6 +326,8 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
       if(/battleship|shipyard|freeport/i.test(p.name)||black)secondaries.push(3,8,11);
       if(["Crete","Tripoli Shipyard","Ruiz Base","Freeport 9","Order Anchorage","Toledo"].includes(p.name))secondaries.push(4,7,9);
     }
+    const surveyedGoods=CommodityMarkets.stock(s.name,p.name);
+    if(surveyedGoods)stock=surveyedGoods.slice();
     // Local refit yards stock the new scout; major markets offer heavier variants.
     U.ships.forEach((ship,index)=>{if(!ship.yards&&ship.expansion&&(!ship.region||ship.region===s.house)&&(ship.role==='Scout'||military||p.type==='planet'))ships.push(index)});
     U.guns.forEach((gun,index)=>{if(!gun.yards&&gun.expansion&&(!gun.region||gun.region===s.house)&&(gun.tier<=2||military||black||p.type==='planet'))guns.push(index)});
@@ -339,6 +341,8 @@ Omicron Major|Tight formation. Keep the bright seam in the structure on your lef
     const s=systemObject(system),d=profile(s),{p,special}=portSituation(s,port);
     const name=typeof good==="number"?U.goods[good]?.name:typeof good==="string"?good:good?.name;
     if(!name)return 1;
+    const posted=CommodityMarkets.price(s.name,p.name,name);
+    if(posted!=null)return posted/U.goods.find(g=>g.name===name).base;
     const localBias=(hash(p.name+'|'+name)%11-5)*.008;
     const ex=special.exports.includes(name),im=special.imports.includes(name);
     if(ex)return .53+localBias;
