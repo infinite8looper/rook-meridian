@@ -104,6 +104,7 @@ function notebookReconcile(){
 }
 function notebookNote(e){
  if(e.uninhabited){
+  const dawn=e.system==='Omicron Alpha'&&dawnWorlds.find(w=>w.name===e.name);if(dawn)return dawn.note;
   if(e.name==='Reed Crown')return 'A green storm front rolls past the night shift windows. Onda says the rings on the time cards are coffee. They look just like the swirls on this thing.';
   if(e.name==='Glass Tern')return 'The little ice moon over the loading bay. Its reflection drifts across the tiles at the noodle counter every shift.';
   if(e.name==='Indigo Sound')return 'The yard pilots watch this blue giant from the northern line. Its storms are big enough to swallow the dock where they built my ship.';

@@ -326,7 +326,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Restore the sixteen Omicron Gamma trials, both lone bounty hunters, four frontier encounter zones, and wealth-dependent portable alien gun drops.
 - [x] Restore both hunters and both survey freighters in Omicron Theta and Tau-37 with four distinct mineable fields.
 - [x] Restore the Alborada colony wreck, its flyable interior, surrounding debris and change in ambient score.
-- [ ] Complete the remaining native wreck and mining tables. Survey the four missing non-landable worlds of Hollow Dawn and their flight clearances.
+- [x] Survey the four non-landable worlds of Hollow Dawn, the green sun, home ring and all four fold clearances.
+- [ ] Complete the remaining native wreck and mining tables. Restore the Mahon dust field and compare the patrol batteries along the frontier crossings.
 - [x] Trade individual missile, mine and countermeasure rounds, keep their bins and resale value across refits and saves, and record cartridge models in the notebook.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

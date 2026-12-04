@@ -145,7 +145,7 @@ function spawnLocal(restore=false,arrival=null){
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');
  if(battleship){battleship.carrier=true;battleship.model=36;battleship.scale=74;battleship.r=162;battleship.pos=V.mul(V.unit(battleship.pos),34500)}
- placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);visitFrontier(restore,arrival);spawnWrecks();
+ placeTwinWorlds(restore,arrival);placeOuterHorizon(restore,arrival);placeDawnGraveyard(restore,arrival);placeDawnWorlds(restore,arrival);placeAlborada();placeOuterWrecks(restore,arrival);visitFrontier(restore,arrival);spawnWrecks();
  if(s.name==='New York'){
   const academy=laneRoutePort('West Point Military Academy'),sunwardGate=laneRoutePort('gate:California');
   if(academy)academy.pos=[-13200,620,-18500];
@@ -163,6 +163,9 @@ function spawnLocal(restore=false,arrival=null){
   if(!hasPosition||!p.riftStellarSurvey&&dist(flight.pos,riftSun.pos)<=riftSun.lethalRadius)
    flight.pos=V.add(laneRoutePort('Rugen Station').pos,[0,115,350]);
   p.riftStellarSurvey=1;
+ }
+ if(chartedDawnWorlds()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite))){
+  const frame=berthFrame(p.port&&laneRoutePort(p.port)||laneRoutePort('Alborada Anchorage'));flight.pos=V.add(frame.exit,V.mul(frame.axis,270));
  }
  if(chartedPrison()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite)))flight.pos=V.add(laneRoutePort('Juneau Shipyard').pos,[0,125,350]);
  if(surveyedSilentArch()&&!arrival&&!(restore&&p.loc?.pos?.every(Number.isFinite)))flight.pos=V.add(archSites().refuge,[0,90,310]);

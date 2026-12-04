@@ -50,6 +50,27 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.dawnGlobe){
+  p.port=null;spawnLocal();enterFlight();
+  const body=world.find(e=>e.name===scene.dawnGlobe),towardSun=V.unit(V.sub(dawnSun.pos,body.pos));
+  if(scene.outerLimb){
+   flight.pos=[-57539,-44570,-162974];const aim=V.add(body.pos,[0,-body.r*.32,0]);
+   pointShip(V.unit(V.sub(aim,flight.pos)));
+  }else if(body.texture==='amethyst'){
+   flight.pos=V.add(laneRoutePort('hole:Omicron Theta').pos,[0,13700,-1800]);
+   const inward=V.unit(V.sub(body.pos,flight.pos)),across=V.unit(V.cross([0,1,0],inward));
+   const limb=Math.asin(body.r/dist(body.pos,flight.pos))-.32;
+   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(across,Math.sin(limb))));
+  }else{
+   const tangent=V.unit(V.cross([0,1,0],towardSun));
+   const radial=V.unit(V.add(towardSun,V.mul(tangent,.64)));
+   flight.pos=V.add(body.pos,V.mul(radial,body.r*3.65));
+   const aim=V.add(body.pos,[0,-body.r*.28,0]);pointShip(V.unit(V.sub(aim,flight.pos)));
+  }
+  if(world.some(e=>e.kind==='planet'&&dist(e.pos,flight.pos)<=e.r))throw Error('Survey camera inside a planet');
+  flight.throttle=0;flight.vel=[0,0,0];focusId=body.id;updateEnvironment(0);
+  return frame;
+ }
  if(scene.alborada){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.alborada),axes=V.basis(wreck.yaw,wreck.pitch,wreck.roll);

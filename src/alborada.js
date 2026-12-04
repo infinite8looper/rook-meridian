@@ -44,3 +44,41 @@ function updateAlboradaDrift(dt){
 function drawAlboradaDrift(r){
  for(const p of flight.alboradaDrift||[])r.mesh('alborada-scrap-'+p.model,()=>Landmarks.alboradaScrap(p.model),p.pos,p.size,V.basis(p.yaw,0,p.roll),0);
 }
+
+// The rocky colony world keeps its surveyed ring in the traffic plane. Grow
+// the four outer globes toward open sky so the fold and debris passages stay
+// flyable. Their diameters retain the proportions in the original infocards.
+const dawnSun={pos:[0,0,0],radius:2000,atmosphere:7000,lethalRadius:6000,color:'#96de8c'};
+const dawnAnchorage=[-12470,480,22380];
+function chartedDawnWorlds(){return p.system==='Omicron Alpha'&&!!p.dawnWorldSurvey}
+const dawnWorlds=[
+ {name:'Mauve Loom',texture:'amethyst',fix:[3937,0,21508],offset:[0,86600,0],radius:73300,pole:[.26,-.47],
+  note:'The Alborada watch could tell the time from the pale oval under the violet bands. I looked for it twice. By the second pass it had run ahead of me.'},
+ {name:'Pumice Cairn',texture:'crater',fix:[11308,0,24626],offset:[42200,-3000,50500],radius:32000,pole:[-.14,.21],
+  note:'An old impact basin almost touches a younger one. Its bright rim ends at the younger rim like a road washed out overnight. No wind here to cover the join.'},
+ {name:'Low Orchard',texture:'terran',fix:[26776,0,-19121],offset:[80000,6500,-74000],radius:82500,pole:[.66,.19],
+  note:'Three patches of open water between the clouds. I wondered which would have looked most like home to someone standing watch on the sleeper.'},
+ {name:'Kilnwake',texture:'volcanic',fix:[-10676,0,17565],offset:[-56300,-1700,47900],radius:33300,pole:[-.42,-.31],
+  note:'The first Castaway charts call that red seam a bay. From the dark side you can see its light reach up the walls. The charts were drawn from very far away.'}
+];
+function placeDawnWorlds(restore,arrival){
+ if(!p.dawnBurialChart||p.system!=='Omicron Alpha')return;
+ if(!p.dawnWorldSurvey&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ p.dawnWorldSurvey=1;
+ const home=laneRoutePort('Malta');
+ const anchorage=laneRoutePort('Alborada Anchorage');
+ const shift=V.sub(dawnAnchorage,anchorage.pos);anchorage.pos=dawnAnchorage.slice();
+ for(const e of world){
+  if(e.kind==='traffic'&&e.home){e.pos=V.add(e.pos,shift);e.home=V.add(e.home,shift)}
+  if(e.kind==='rock')e.pos=V.add(e.pos,shift);
+ }
+ home.pos=[-12261,0,12181];home.r=home.scale=2000;home.landingRing=[-13794,0,10658];home.texture='desert';
+ placeSurveyPorts([['hole:Tau-37',-29680,11767,-45],['hole:Omicron Beta',29231,2769,90],['hole:Omicron Theta',29920,10442,65]]);
+ for(const hole of world.filter(e=>e.kind==='hole')){
+  const record=p.localDiscoveries?.[locationKey(hole)];if(record)record.position=hole.pos.slice();
+ }
+ for(const [i,w] of dawnWorlds.entries()){
+  add('planet',w.name,V.add(w.fix,w.offset),{uninhabited:true,texture:w.texture,
+   r:w.radius,scale:w.radius,spin:i*.84,polarBasis:V.basis(0,...w.pole)});
+ }
+}

@@ -214,3 +214,10 @@ To exercise the Pages build locally, run `npm run build`, serve the repository, 
 ## Alborada engine and berth survey
 
 In headless Chrome, both WebGL and forced Canvas flew a Maylark from 655 metres astern of the wreck to the berth deck. The exterior scan gave directions. Pressing O inside copied the two-column register and awarded zero credits. The ship flew out through the breached starboard side under engine power, and a reload restored it 173 metres off the wreck’s centreline with the register still in the notebook. The two flight legs took 11.95 simulated seconds in each renderer. The updated Hollow Dawn world measured 51 km in radius. Both current-game captures came from build `b76b24b29f50f593`.
+
+
+## Hollow Dawn orbital chart
+
+Chrome WebGL and Canvas each took Go To from 1,900 m above Mauve Loom, Pumice Cairn, Low Orchard and Kilnwake. Each stopped at 1,122 m in 6.04 simulated seconds, within notebook identification range. A pilot with Castaway clearance used the surveyed Copper Hollow ring, landed and reloaded at the same port. The return flights from Hollow Belt, Drift-37, Hollow Lantern and Uncharted Dawn cleared terrain by 16,690, 4,543, 16,487 and 17,991 m. The corresponding outbound clearances were 3,425, 3,067, 2,925 and 660 m. Both renderers returned the same numbers.
+
+The orbital and sleeper pictures were recaptured on browser build `95f70a48af12940f`. A separate course test sent the player across a diameter of the sun’s destruction sphere. Autopilot steered around the atmosphere and reached the waypoint. A merchant plotting that course also selected a tangent clear of the stellar surface.

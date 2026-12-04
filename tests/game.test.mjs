@@ -4955,8 +4955,12 @@ test('every charted planet has reproducible individual geography and weather in 
   for(let i=0;i<20;i++)records.push([false,true].map(weather=>({identity:'Sample '+i,kind,weather})));
  }
  for(const layer of [0,1]){
-  const hashes=records.map(pair=>digest(pair[layer]));
-  assert.equal(new Set(hashes).size,records.length);
+  const active=records.filter(([surface,weather])=>{
+   assert.equal(!!weather,surface.kind!=='crater');
+   return layer===0||weather;
+  });
+  const hashes=active.map(pair=>digest(pair[layer]));
+  assert.equal(new Set(hashes).size,active.length);
   assert.equal(digest(records[0][layer]),hashes[0]);
  }
 });
@@ -9141,4 +9145,58 @@ test('colony debris follows its seeded metal field and legacy pilots retain thei
  assert.ok(run('haze.cloudScatter&&haze.density>0&&haze.sensorRange===Infinity&&!haze.labels.length'));
  assert.equal(run('drifting'),10);assert.ok(run('!flight.alboradaDrift'));
  assert.ok(run('!saved.some(e=>e.spireStone===piece.spireStone)&&neighbors.every((s,i)=>s===saved[i].spireStone+" "+saved[i].pos.join())'));
+});
+
+test('Hollow Dawn has five clear horizons, a working landing ring and four charted jump passages',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;spawnLocal();enterFlight();
+ const worlds=world.filter(e=>e.kind==='planet'),home=laneRoutePort('Malta'),ring=berthFrame(home);
+ const clearances=[];
+ for(let i=0;i<worlds.length;i++)for(const b of worlds.slice(i+1))clearances.push(dist(worlds[i].pos,b.pos)-worlds[i].r-b.r);
+ const portals=world.filter(e=>e.kind==='hole'),wrecks=world.filter(e=>e.kind==='wreck');
+ const approach=world.filter(e=>!e.dead&&e.kind!=='planet').every(e=>dist(e.pos,dawnSun.pos)>dawnSun.lethalRadius+e.r);
+ const arrivalClear=dist(flight.pos,dawnSun.pos)>dawnSun.atmosphere;
+ const coronal=environmentAt([5999,0,0]),outer=environmentAt([6100,0,0]);
+ const openings=[ring.mouth,...portals.map(e=>e.pos),...wrecks.map(e=>e.pos)];
+ const contact=worlds.filter(e=>e.uninhabited).map(e=>{
+  flight.pos=V.add(e.pos,[0,0,-e.r-900]);flight.notebookCheck=0;updateEnvironment(0);updateNotebookSightings();
+  const record=p.notebook[JSON.stringify(['planet',[p.system,e.name]])],surface=planetSurfacePath(e,p.system);
+  return [e.name,!!record&&notebookModel(record,{sphere:sphereMesh()}).texture===surface,
+   Math.round(dist(navigationPoint(e),e.pos)-e.r),!hasFixedBerth(e),notebookNote(record)];
+ });`);
+ assert.equal(run('worlds.length'),5);assert.ok(run('clearances.every(d=>d>2500)'),JSON.stringify(run('clearances')));
+ assert.deepEqual(Array.from(run('ring.mouth')).map(Math.round),[-13794,0,10658]);
+ assert.ok(run('arrivalClear&&approach&&coronal.stellarDamage===10000&&!outer.stellarDamage'));
+ assert.ok(run('worlds.every(e=>dist(e.pos,dawnSun.pos)-e.r>dawnSun.atmosphere+2500)'));
+ assert.equal(run('portals.length'),4);assert.ok(run('openings.every(pt=>worlds.every(w=>dist(w.pos,pt)-w.r>180))'));
+ for(const [name,registered,clearance,remote,note] of run('contact')){
+  assert.ok(registered,name);assert.equal(clearance,1100,name);assert.ok(remote,name);assert.ok(note.length>85,name);
+ }
+});
+
+test('a pilot in the older Alborada chart finishes the saved flight before adopting the new world fixes',()=>{
+ const run=game();run(`p.system='Omicron Alpha';p.port=null;p.dawnBurialChart=1;p.copperHorizon=1;
+ p.loc={pos:[-7511,20,26090]};spawnLocal(true);
+ const before=world.filter(e=>e.kind==='planet').length,oldRing=berthFrame(laneRoutePort('Malta')).mouth;
+ const position=flight.pos.slice(),jump=laneRoutePort('hole:Omicron Theta');rememberLocation(jump);
+ p.port='Alborada Anchorage';spawnLocal(true);
+ const next=world.filter(e=>e.kind==='planet').length,after=laneRoutePort('hole:Omicron Theta');
+ const saved=p.localDiscoveries[locationKey(after)];`);
+ assert.equal(run('before'),1);assert.equal(run('next'),5);
+ assert.deepEqual(Array.from(run('position')),[-7511,20,26090]);
+ assert.deepEqual(Array.from(run('saved.position')),[29920,0,10442]);
+});
+
+test('pilot and merchant plot a tangent when the Hollow Dawn primary lies across their course',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();const goal=add('waypoint','Starward chart fix',[11000,0,0],{r:1});
+ flight.pos=[-11000,0,0];flight.yaw=Math.PI/2;flight.direction=V.basis(flight.yaw);flight.throttle=0;
+ spawnClock=1e8;maneuver('goto',goal);const bearing=V.unit(V.sub(goal.pos,flight.pos));
+ const tangent=autopilotObstacle(goal,flight,goal.pos);
+ const merchant={pos:flight.pos.slice(),r:8},course=npcSceneryDetour(merchant,goal,bearing,22000);
+ const entry=raySphere(merchant.pos,course,dawnSun.pos,dawnSun.lethalRadius);
+ let closest=V.len(flight.pos);for(let t=0;t<5500&&flight.auto&&mode==='flight';t++){
+  updateFlight(.05);closest=Math.min(closest,V.len(flight.pos));
+ }`);
+ assert.ok(run('!!tangent&&merchant.orbitalDetour&&entry===null'));
+ assert.ok(run('closest>=dawnSun.lethalRadius&&mode==="flight"&&!flight.auto&&dist(flight.pos,goal.pos)<125'),
+  JSON.stringify(run('[closest,mode,flight.auto,dist(flight.pos,goal.pos)]')));
 });

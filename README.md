@@ -1071,7 +1071,17 @@ The Castaways’ colony ship lies in a field of stripped heat exchangers and buc
 
 | The Alborada in the debris field | The register aboard the sleeper |
 | --- | --- |
-| ![The colony ship's breached hull and open drive bell seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/alborada-drive-bell.webp?capture=6be3c928fdd8220c) | ![A cockpit scan beside three decks of sleeper berths](https://infinite8looper.github.io/rook-meridian/previews/alborada-berth-deck.webp?capture=4335663a6e2aa3a0) |
+| ![The colony ship's breached hull and open drive bell seen from Rook’s cockpit](https://infinite8looper.github.io/rook-meridian/previews/alborada-drive-bell.webp?capture=4b8367f581aa0975) | ![A cockpit scan beside three decks of sleeper berths](https://infinite8looper.github.io/rook-meridian/previews/alborada-berth-deck.webp?capture=0a6196ab37465b30) |
+
+### Five worlds under a green sun
+
+Mauve Loom’s purple cloud bands come into view above the Hollow Lantern passage. Farther out, Pumice Cairn has overlapping impact basins, Low Orchard has oceans beneath moving cloud cover, and Kilnwake glows along its volcanic fissures. Go To will take a ship into survey range of each world. Rook can land at Copper Hollow if the Castaways grant clearance. The local chart marks four jump holes around the primary.
+
+| The outer planets from open space | Pumice Cairn’s impact basins |
+| --- | --- |
+| ![Mauve Loom beside a blue planetary limb beyond the cockpit](https://infinite8looper.github.io/rook-meridian/previews/mauve-loom-orbit.webp?capture=1008e9d1a79c19e1) | ![The airless moon with individual impact rings and dark volcanic plains](https://infinite8looper.github.io/rook-meridian/previews/pumice-cairn-basins.webp?capture=0d1bb0a3309dcea7) |
+
+[See the cloud belts from the Hollow Lantern route](https://infinite8looper.github.io/rook-meridian/previews/dawn-cloud-belts.webp?capture=1ea77788ba31442a).
 
 ### Shield generators
 
