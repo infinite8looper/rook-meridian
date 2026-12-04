@@ -63,7 +63,7 @@ test('enemy shields use the same technology matrix',()=>{const run=game();run(`w
 test('jettisoned cargo can be recovered without duplicating units',()=>{const run=game();run(`world=[];p.cargo.Water=2;let water=U.goods.findIndex(g=>g.name==='Water');jettison(water)`);assert.equal(run('p.cargo.Water'),1);assert.equal(run(`world.filter(e=>e.kind==='salvage').length`),1);run('collect()');assert.equal(run('p.cargo.Water'),2);run(`p.port='Newark Station'`);assert.equal(run('jettison(water)'),false);});
 test('countermeasure hardware affects guidance only inside its coverage',()=>{const run=game();run(`bolts=[];launchBolt(forwardPoint(100),[0,0,0],{who:'enemy',track:1});launchBolt(forwardPoint(800),[0,0,0],{who:'enemy',track:1});useSupply('cm')`);assert.ok(run('bolts[0].decoy'));assert.equal(run('bolts[1].decoy'),undefined);run(`p.ship=4;p.hardware={countermeasure:'escort'};useSupply('cm')`);assert.ok(run('bolts[1].decoy'));assert.equal(run('bolts[0].track'),1);});
 test('hostile docking is denied and broker settlement restores access',()=>{const run=game();run(`let port=world.find(e=>e.kind==='station');let owner=portOwner(port);p.rep[owner]=-60;maneuver('dock',port)`);assert.equal(run('flight.auto'),null);assert.equal(run('dockingAllowed(port)'),false);run(`mode='station';p.credits=10000;reconcileFaction(owner)`);assert.equal(run('p.rep[owner]'),0);assert.equal(run('p.credits'),5800);assert.equal(run('dockingAllowed(port)'),true);assert.equal(run('reconcileFaction(owner)'),false);});
-test('downgrading hull suspends incompatible hardware without losing ownership',()=>{const run=game();run(`mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
+test('legacy pilots suspend incompatible hardware without losing ownership',()=>{const run=game();run(`delete p.shipyardFittings;mode='station';p.ship=4;p.credits=100000;p.rank=40;p.rep[portOwner(p.port)]=50;fitHardware('shield','positron-10');p.ship=0`);assert.equal(run(`hardwareSpec('shield').id`),'balanced');assert.equal(run(`p.hardwareOwned.shield.includes('positron-10')`),true);run('p.ship=4');assert.equal(run(`hardwareSpec('shield').id`),'positron-10');});
 test('exactly depleted enemy shield does not leak damage into hull',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);e.shieldType='balanced';e.shield=20;let hp=e.health;hurt(e,40,20,'laser')`);assert.equal(run('e.shield'),0);assert.equal(run('e.health===hp'),true);});
 
 test('radiation damages hull through shields and scales with elapsed time',()=>{for(const hz of [30,60,144]){const run=game();run(`p.system='Omega-11';spawnLocal();enterFlight();flight.pos=hazardZones[0].pos.slice();p.shield=maxShield();let startHull=p.hull;for(let i=0;i<${hz*4};i++)updateEnvironment(1/${hz})`);assert.ok(Math.abs(run('startHull-p.hull')-5.5)<1e-8);assert.equal(run('p.shield===maxShield()'),true);}});
@@ -737,9 +737,9 @@ test('repair salvage preserves excess and uses no commodity space',()=>{const ru
 test('downsizing rejects excess repair supplies without charging or discarding them',()=>{const run=game();run(`mountViewer=()=>{};p.ship=26;p.bots=11;p.bats=5;p.credits=1000000;p.port=world[0].name;selectedShip=0;purchaseShip()`);assert.equal(run('p.ship'),26);assert.equal(run('p.credits'),1000000);assert.equal(run('p.bots'),11);run(`sellRepairSupply('bots');purchaseShip()`);assert.equal(run('p.ship'),0);assert.equal(run('p.bots'),10);});
 test('combat repair drops exclude structures and retain their supply type',()=>{const run=game();run(`world=[];let e=makeEnemy([0,0,100]);let bots=dropRepairSupplies(e,.05),bats=dropRepairSupplies(e,.2);e.structure=true;let none=dropRepairSupplies(e,0)`);assert.equal(run('bots.repairSupply'),'bots');assert.equal(run('bats.repairSupply'),'bats');assert.equal(run('none'),null);});
 
-test('shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
+test('legacy shield recharge continues under fire until collapse and subsequent hull hits do not restart recovery',()=>{const run=game();run(`delete p.shipyardFittings;world=[];p.hull=100;p.shield=50;takeHit(1);let damaged=p.shield;updateShieldRecovery(1)`);assert.ok(run('p.shield>damaged'));run(`p.shield=1;takeHit(2);updateShieldRecovery(3);takeHit(1)`);assert.equal(run('p.shield'),0);assert.equal(run('p.shieldRecovery'),7);run('updateShieldRecovery(7)');assert.equal(run('p.shield'),0);run('updateShieldRecovery(1)');assert.ok(run('p.shield')>0);});
 test('shield battery bypasses collapse recovery without wasting stock at full capacity',()=>{const run=game();run(`p.shield=0;p.shieldRecovery=10;p.bats=2;useSupply('bat')`);assert.equal(run('p.shieldRecovery'),0);assert.equal(run('p.bats'),1);assert.ok(run('p.shield')>0);run(`p.shield=maxShield();useSupply('bat')`);assert.equal(run('p.bats'),1);});
-test('shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
+test('legacy shield recovery survives flight reconstruction and is frame-rate independent',()=>{for(const hz of [30,60,144]){const run=game();run(`delete p.shipyardFittings;p.shield=0;p.shieldRecovery=2;flight=newFlight();for(let i=0;i<${hz*3};i++)updateShieldRecovery(1/${hz})`);assert.ok(Math.abs(run('p.shield-maxShield()*hardwareSpec("shield").regen'))<1e-8);assert.equal(run('p.shieldRecovery'),0);}});
 
 test('disruptor impact cancels cruise and charging and prevents restart until lockout expires',()=>{const run=game();run(`world=[];flight.cruise=true;flight.charge=1;let shot={age:0,ttl:4,damage:1,disrupt:true,weaponKind:'explosive'};applyProjectileImpact(shot,{player:true,point:flight.pos});toggleCruise()`);assert.equal(run('flight.cruise'),false);assert.equal(run('flight.charge'),0);assert.equal(run('p.cruiseDisabled'),5);run(`flight=newFlight();toggleCruise()`);assert.equal(run('flight.charge'),0);run(`for(let i=0;i<601;i++)updateFlight(1/120);toggleCruise()`);assert.equal(run('p.cruiseDisabled'),0);assert.ok(run('flight.charge')>0);});
 test('NPC fighters deploy finite fast disruptors against cruising players',()=>{const run=game();run(`world=[];let e=makeEnemy(forwardPoint(200),true);e.fire=0;flight.cruise=true;updateFlight(.01)`);assert.equal(run('bolts.some(b=>b.disrupt&&b.speed===700)'),true);assert.equal(run('e.disruptorStock'),2);run(`bolts=[];e.disruptorStock=0;e.fire=0;flight.cruise=true;updateFlight(.01)`);assert.equal(run('bolts.some(b=>b.disrupt)'),false);assert.equal(run('U.secondaries.filter(s=>s.kind==="disruptor").every(s=>secondarySpeed(s)>565)'),true);});
@@ -8829,4 +8829,44 @@ test('the Vigil quartermaster sells a subsidized thruster with the original rank
  assert.equal(run('p.credits'),900);
  assert.equal(run("hardwareSpec('thruster').drain"),5);
  assert.equal(run("Hardware.thruster.filter(s=>s.jacket).every(s=>s.speed===1&&s.tier===1)"),true);
+});
+
+test('retail shield dealers enforce three distinct casings and preserve hull-package fittings',()=>{
+ const run=game();run(`mode='station';p.port='Manhattan';p.rank=40;p.credits=10000`);
+ assert.equal(run("hardwareSpec('shield').id"),'graviton-1-light');
+ assert.equal(run('maxShield()'),90);
+ assert.equal(run("fitHardware('shield','graviton-2-heavy')"),false);
+ assert.equal(run("fitHardware('shield','molecular-2-light')"),false);
+ assert.equal(run("fitHardware('shield','graviton-2-light')"),true);
+ assert.equal(run('p.credits'),8280);
+ run("p.port='Ryuku Base';fitHardware('shield','graviton-1-light');p=JSON.parse(JSON.stringify(p))");
+ assert.equal(run("fitHardware('shield','graviton-2-light')"),true);
+ assert.equal(run('p.credits'),8280);
+ run('p.ship=7');assert.equal(run("hardwareSpec('shield').id"),'graviton-1-freight');
+ run('p.ship=26');assert.equal(run("hardwareSpec('shield').id"),'graviton-8-heavy');
+ assert.equal(run("localHardwareOffer('shield',hardwareSpec('shield'))"),false);
+ assert.equal(run("p.hardwareOwned.shield.length"),1);
+ assert.equal(run("U.ships.slice(0,31).every(h=>hardwareFits(ShieldMarkets.kit(h),h))"),true);
+ assert.equal(run('ShieldMarkets.models.size'),80);
+});
+
+test('a retail generator draws power while offline and restores protection at the timer and charge thresholds',()=>{
+ for(const hz of [30,60,144]){
+  const run=game();run(`p.shield=maxShield()*.14;shieldCollapsed(maxShield());const stored=p.shieldCharge;
+   p.hull=100;takeHit(5);const exposedHull=p.hull;
+   flight.energy=100;for(let i=0;i<${hz*6};i++)updateShieldRecovery(1/${hz});
+   const half=p.shieldCharge;const left=p.shieldRecovery;
+   p=JSON.parse(JSON.stringify(p));flight=newFlight();for(let i=0;i<${hz*6+1};i++)updateShieldRecovery(1/${hz});`);
+  assert.ok(run('exposedHull')<100);
+  assert.ok(Math.abs(run('left')-6)<1e-7);
+  assert.ok(Math.abs(run('half-stored')-11.97)<1e-7);
+  assert.ok(Math.abs(run('p.shield-stored')-(12+1/hz)*1.995)<1e-7);
+  assert.equal(run('p.shieldCharge'),undefined);
+ }
+ const run=game();run(`p.shield=0;shieldCollapsed(90);flight.energy=0;updateShieldRecovery(15)`);
+ assert.equal(run('p.shield'),0);
+ run('flight.energy=100;updateShieldRecovery(1);p.bats=1;useSupply("bat")');
+ assert.equal(run('p.bats'),0);assert.equal(run('p.shieldRecovery'),0);
+ assert.equal(run('p.shieldCharge'),undefined);
+ assert.ok(Math.abs(run('p.shield')-(1.995+90*.65))<1e-7);
 });

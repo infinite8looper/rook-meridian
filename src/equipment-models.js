@@ -112,10 +112,32 @@
         }
       }
     }else if(type==='shield'){
-      block(m,[0,-.32,0],[1.15,.17,.8],dark);for(const x of [-.32,0,.32]){
-        ztube(m,x,0,-.37,.37,.15,.15,steel,16);
-        for(let j=0;j<4+tier%3;j++)ring(m,[x,0,-.28+j*.10],.16,.025,item.technology==='positron'?gold:ice,'z',16,.17);
+      const freight=item.frame==='freight',heavy=item.frame==='heavy',count=freight?4:heavy?3:item.frame?2:3;
+      const width=count*.32+.18,span=freight?.56:heavy?.45:.38;
+      const alloy={graviton:'#678183',molecular:'#8d766b',positron:'#b39155'}[item.technology]||steel;
+      const band={graviton:'#82c4d2',molecular:'#b991ba',positron:'#e6b466'}[item.technology]||ice;
+      block(m,[0,-.29,0],[width,.15,span*2+.12],dark,0,0,.93);
+      for(let i=0;i<count;i++){
+        const x=(i-(count-1)/2)*.32;
+        ztube(m,x,-.055,-span,span,.138,.138,alloy,24);
+        for(let j=0;j<4+tier%3;j++){
+          const z=-span*.72+j*span*1.44/(3+tier%3);
+          ring(m,[x,-.055,z],.145,.021,band,'z',16,.14);
+        }
+        for(const end of [-1,1]){
+          const z=end*span;
+          ztube(m,x,-.055,z-.026,z+.026,.158,.158,steel,20);
+          ztube(m,x,-.055,z+end*.026,z+end*.048,.083,.078,dark,12);
+        }
       }
+      for(const side of [-1,1]){
+        const x=side*(width*.5-.045);
+        block(m,[x,-.12,0],[.085,.16,1.75*span],alloy);
+        for(const z of [-span*.72,0,span*.72])ytube(m,x,z,-.042,-.02,.028,.024,silver,6);
+      }
+      block(m,[0,.11,span*.42],[width*.78,.045,.075],steel);
+      if(item.frame)for(let i=0;i<Math.ceil(tier/2);i++)
+        block(m,[(i-2)*.05,.139,span*.42],[.026,.009,.047],band,.22);
     }else{
       block(m,[0,-.22,0],[1.04,.28,1.12],steel);
       const n=type==='mine'?2:4;for(let i=0;i<n;i++){const x=(i%2-.5)*.43,y=.02+Math.floor(i/2)*.26;

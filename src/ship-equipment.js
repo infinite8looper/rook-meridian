@@ -37,12 +37,13 @@ function fixedSocket(model,slot,launcher=false){
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
- const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
+ const x=launcher?lo[0]+width*(launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
+ const z=launcher?lo[2]+depth*(launcher==='thruster'?.15:launcher==='shield'?.4:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
  // A ventral rack on a thin wing still needs clearance from the gun feet above it.
  const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;
  const previous=Array.from({length:gunCount},(_,i)=>fixedSocket(model,i).surface);
+ if(launcher==='shield')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
  function probe(px,pz){
   const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
   if(!hit)return;
@@ -173,6 +174,14 @@ function visitPlayerEquipment(craft,r){
  r.fitting?.(mount.label,mount);
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
+ }
+ const generator=hardwareSpec('shield');
+ if(generator.frame){
+  const mount=fixedSocket(ship().model,0,'shield'),model=Items.hardware(generator,'shield');
+  const scale=generator.frame==='freight'?.36:.29,foot=mountToWorld(mount.surface,craft.pos,craft.direction,pilotHullScale);
+  const basis=mount.basis.map(axis=>worldWeaponAxis(axis,craft.direction));
+  const center=V.add(foot,V.mul(basis[1],-contactTree(model).lo[1]*scale-.02));
+  r.fitting?.('Shield generator');r.mesh('mounted-shield-'+generator.id,()=>model,center,scale,basis);
  }
  const boost=hardwareSpec('thruster');
  if(boost.jacket){

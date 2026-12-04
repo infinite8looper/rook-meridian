@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Shield markets and shipyard fittings
+
+The afterburner update is backed up at `f3265a5` with 739 passing tests. The new shield pass restores the 79 sold variants, the class-eight Colossus hull-package generator and the fitted equipment supplied with all 31 original shipyard hulls. All 1,782 historical offers match the running stock function across 172 named counter configurations. The 80 models contain 2,904 to 7,688 triangles each. Original casings fit the three distinct shield mounts. The 30 Meridian workshop generators and old saved factory shields remain usable.
+
+A Broadback bought the Lookout II freight generator at Hearth in WebGL and Canvas. Both browsers blocked purchase of the light version on the freighter mount. During flight the pilot dropped the field below the 15% cutoff, took hull damage and saved with eight seconds of rebuild time remaining. Each reloaded pilot retained 29.685 charge while exposed and brought the field back at 57.663 points. Relative capacity, charge rate, timers, battery and reactor draw are documented in RESEARCH. Five live counter and flight captures from browser build `8a4e002204e395b0` are registered for automated regeneration.
+
+The full shield suite passed all 741 tests. The static check verified 344 documentation media links.
+
+Next, audit mine and countermeasure hardware, per-dropper stores, recovery and purchase terms. Check the homecoming Pages receipt before promoting the development branch. Keep the broader campaign, navigation, procedural art, sound, mobile and post-campaign tasks active.
+
 ## December 4 · Afterburner endurance and external fittings
 
 The verified turret update is on the development branch at `4ec4e55`. The equipment dealer now has interactive hardware models, including all five retail thrusters. A new pilot carries the Slipway. Saved pilots with the original factory thruster keep its tuning. Each retail thruster pulls the same boost speed on a given hull, with sustained burn times from 15.4 to 40 seconds. All 198 dealer offers match the retail source across the 172 named counter configurations. The original 100-credit campaign fitting is available from the Vigil at rank 16.

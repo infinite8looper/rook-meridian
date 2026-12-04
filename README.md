@@ -263,7 +263,7 @@ On a **Survey**, measure the time standard and both repeaters. Compare their fre
 - Two 13-chapter campaigns and twelve contract types: bounty, salvage, escort, courier, survey, recon sweep, installation strike, time trial, assassination, prisoner recovery, contraband destruction, and cross-border interdiction.
 - 59 ship configurations (including regional refits using existing hull geometry), 194 forward weapons, 98 dedicated turrets, and 18 secondary launchers.
 - Seven forward beam-weapon families, NPC forward guns and defensive turrets with visible beam volleys, visible tractor tethers, eight expedition trade goods, and 16 unique recoverable artifacts with a persistent discovery archive.
-- 30 shield generators across three technologies, nine thrusters, three mine droppers, and three countermeasure dispensers.
+- 110 shield generators across three technologies, nine thrusters, three mine droppers, and three countermeasure dispensers.
 - Radiation, nebula interference, explosive minefields/gas, and disruptable trade lanes.
 - Cargo jettison/recovery, inspectable cargo/equipment scan reports, hostile docking restrictions, and reputation brokers.
 - Continuous geometric rendering through flight, docking, launch, and dealer inspection.
@@ -1020,13 +1020,23 @@ From Hollow Crown, take the outer jump hole to Uncharted Crown. Slate Beacon and
 
 Each named planet has its own geography and weather, generated from its class and identity. Coastlines, dune fields, ice fissures, volcanic faults and gas bands persist between visits and match the globe in the notebook. Winds carry a separate cloud layer across the terrain.
 
+### Shield generators
+
+The **Lookout II** at Hearth has separate light-fighter, heavy-fighter and freighter casings. A Broadback takes the freighter model. On the equipment counter, switch between dealer stock, workshop fittings and your locker to inspect or install a generator. Every original shipyard hull comes with its own field generator. The Colossus carries a class-eight graviton unit available only with that hull.
+
+When a retail field falls to 15% capacity, the emitter cuts out. Incoming fire can hit the hull while the coils recharge. Protection returns after at least twelve seconds, once the coils hold more than 15% and the reactor has supplied the charge. A shield battery can bring the field back immediately.
+
+| Hearth freight generator | Vigil heavy generator |
+| --- | --- |
+| ![Four-coil freighter shield on the Hearth equipment turntable](https://infinite8looper.github.io/rook-meridian/previews/hearth-freight-shield.webp?capture=0e03db90312a7693) | ![Night Ferry heavy-fighter shield on the Juniper Beacon equipment counter](https://infinite8looper.github.io/rook-meridian/previews/vigil-field-generator.webp?capture=cca93cf20f07e312) |
+
 ### Afterburners
 
 Every new Waylark carries a **Slipway**. Hold **Tab** to burn for up to 15.4 seconds. Release it to recharge. The **Long Relay** at Brass Spire Station gives the same thrust for 40 seconds. The Night Ferry quartermaster offers pilots of rank 16 a **Vigil issue** booster for 100 credits. Inspect the return lines on the equipment dealer’s turntable, or look under the keel in turret view to see the fitted booster fire.
 
 | Long Relay at Brass Spire Station | Slipway firing beneath the Waylark |
 | --- | --- |
-| ![Long Relay afterburner and its four cooling lines at the equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/relay-thruster-counter.webp?capture=355c82836a0a3b85) | ![The Waylark boosting in turret view with its auxiliary nozzle lit](https://infinite8looper.github.io/rook-meridian/previews/slipway-boost.webp?capture=71bdb45615a30091) |
+| ![Long Relay afterburner and its four cooling lines at the equipment dealer](https://infinite8looper.github.io/rook-meridian/previews/relay-thruster-counter.webp?capture=2e91ca892207228a) | ![The Waylark boosting in turret view with its auxiliary nozzle lit](https://infinite8looper.github.io/rook-meridian/previews/slipway-boost.webp?capture=f35dbfb5ebd038cb) |
 
 ### Earlier gameplay captures
 

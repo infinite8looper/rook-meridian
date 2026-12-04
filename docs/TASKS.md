@@ -319,7 +319,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 
 - [x] Add 30 shield generators and symmetric weapon/shield interactions.
 - [x] Restore five retail afterburners, 198 port-and-stage offers, their individual ranks and burn curves, physical keel mounts, notebook models and a dealer turntable.
-- [ ] Restore the 79 sold light fighter, heavy fighter and freighter shield generators, including the Vigil issue unit. Check mount class, resistance, recharge, collapse, price and dealer stock.
+- [x] Restore 79 sold light fighter, heavy fighter and freighter field generators and the extra Colossus package generator. Verify all 1,782 port-and-stage offers, the installed generators on all 31 retail hulls, the 15% collapse, powered recharge and mid-collapse save in both renderers.
 - [x] Add selectable thrusters, mine droppers and countermeasure dispensers.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.

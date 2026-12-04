@@ -5,9 +5,11 @@ function documentationPreview(scene,pointShip){
  const at=scene.port||'Newark Station';
  p=newPilot('free');p.port=at;p.system=scene.system||'New York';p.rank=22;
  spawnLocal();stationPage('concourse');
- if(scene.thruster){
+ if(scene.thruster||scene.shield){
+  const type=scene.shield?'shield':'thruster';
+  if(scene.shieldHull)p.ship=U.ships.findIndex(h=>h.name===scene.shieldHull);
   stationPage('outfit');
-  for(const action of ['armtab:hardware','hardwaresection:thruster','inspecthardware:'+scene.thruster,'orbit:right']){
+  for(const action of ['armtab:hardware','hardwaresection:'+type,'inspecthardware:'+(scene.shield||scene.thruster),'orbit:right']){
    const control=ui.querySelector('[data-action="'+action+'"]');
    if(!control)throw Error('Missing hardware control '+action+' at '+at);
    control.click();
