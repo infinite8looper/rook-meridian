@@ -65,7 +65,7 @@ function recruitmentPage(tab){
     actions=button('Accept the convoy assignment','hearth:accept','act primary')+button('Come back later','dock:bar');
   }
   if(bar||invited){const art=bar?'hearth-bar':'hearth-handover';setStoryBackdrop(art);frameStorySpeaker(art,speaker)}
-  else setBackdrop('dock');
+  else setBackdrop('landing');
   ui.className='hearth-meeting';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':'Equipment bay')+'</h1></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+

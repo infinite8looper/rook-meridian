@@ -5,7 +5,7 @@ let storyBackdrop=null;
 function frameStorySpeaker(art,speaker){
  const shot=backdrop.querySelector('.story-camera');if(!shot)return;
  const cast=art==='spire-border-papers'?{'Elias Rook':28,Hasumi:53,Kade:84}:art==='cedar-receiving-corridor'?{'Elias Rook':55,Onda:27}:art==='arch-supper-chart'?{'Elias Rook':27,Onda:69}:art==='hearth-afterwatch'?{'Elias Rook':23,'Nami Kade':51,'Ellis Ward':83}:art==='hearth-last-booth'?{'Elias Rook':22,Orrel:78}:{};
- const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',cast[speaker]?1.10:1.035);
+ const focus=cast[speaker]??50;shot.style.setProperty('--subject',focus+'%');shot.style.setProperty('--framing',art==='cedar-receiving-corridor'?1.01:cast[speaker]?1.10:1.035);
 }
 function showPortWindow(prefix,view,labels,place,title,returnLabel,returnTab){
  mode='station';page='station';lastPortTab=prefix+view;
@@ -18,14 +18,22 @@ function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
- backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+Art.url('art/'+art+'.webp')+'")';
+ const shade=art==='cedar-receiving-corridor'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
+ backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(previous&&backdrop.animate&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
   const still=document.createElement('div');still.className='story-dissolve';still.style.backgroundImage=previous;backdrop.appendChild(still);
   const animation=still.animate([{opacity:1},{opacity:0}],{duration:560,easing:'ease-out'});animation.onfinish=()=>still.remove();
  }
 }
-function setBackdrop(cls){storyBackdrop=null;backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame').forEach(el=>el.remove());backdrop.className=cls;backdrop.style.backgroundImage='';if(cls==='dock'&&p){let h=sys().house.toLowerCase();if(!['liberty','kusari','bretonia','rheinland'].includes(h))h='frontier';if(h!=='liberty')backdrop.style.backgroundImage='linear-gradient(90deg,#061019ed,#06101990 54%,#07101a38),url("'+Art.url('art/port-'+h+'.webp')+'")'}backdrop.style.display=cls?'block':'none';overlay.style.display=cls?'none':'block';$('#space').style.visibility=cls==='home'||cls==='dock'||cls==='bar'?'hidden':'visible'}
+function setBackdrop(cls){
+ storyBackdrop=null;dockVista=null;
+ backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
+ backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
+ overlay.style.display=cls?'none':'block';
+ $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
+ if(cls==='landing')openPortVista();
+}
 function fullscreen(){const el=document.documentElement;try{let v;if(document.fullscreenElement||document.webkitFullscreenElement){v=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen()}else if(el.requestFullscreen)v=el.requestFullscreen();else if(el.webkitRequestFullscreen)v=el.webkitRequestFullscreen();else notify('Use the green fullscreen button on your Mac window.');if(v?.catch)v.catch(()=>notify('Use the green fullscreen button on your Mac window.'))}catch{notify('Use the green fullscreen button on your Mac window.')}}
 function showHome(){mode='home';page='home';stack.length=0;flight&&(flight.auto=null);resetFlightPointer();setBackdrop('home');ui.className='';ui.innerHTML='<div class="shell"><div class="topline"><div class="mark"><i></i>SIRIUS SECTOR</div><div class="util">'+button(prefs.music?'♪  Music on':'♪  Music off','musichome','iconbtn','Toggle music')+button(prefs.voice?'Voices on':'Voices off','voicehome','iconbtn','Toggle dialogue voices')+button('⛶  Fullscreen','full','iconbtn','Toggle fullscreen')+'</div></div><div class="homebody"><div class="overline">Spaceflight simulator</div><h1 class="wordmark">Rook Meridian</h1><div class="menustack">'+[['Campaign','campaigns','▸',true],['Free flight','slot:free','✧'],['Saved pilots','saves','≡'],['Flight manual','manual','≡'],['Options','options','⚙']].map(([s,a,g,pri])=>'<button class="menubtn '+(pri?'primary':'')+'" data-action="'+a+'"><span class="glyph">'+g+'</span>'+s+'</button>').join('')+'</div></div><footer class="footline"><div><i class="led"></i> <a class="studio-credit" href="https://infinite8looper.github.io/" target="_blank" rel="noopener">infinite8looper studios</a></div><div id="inputstatus">'+(padActive?'CONTROLLER CONNECTED':'MOUSE + KEYBOARD')+' &nbsp; '+button('About','about','smallBtn')+'</div></footer></div>';ensurePadFocus()}
 function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
@@ -117,7 +125,8 @@ function stationPage(tab){if(tab!=='outfit'&&finishGreyhavenShop())return;mode='
  if(['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
- shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?'bar':'dock');
+ shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?'bar':'landing');
+ if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='dispatch')paintBountyCharts();
  mountViewer();
 }

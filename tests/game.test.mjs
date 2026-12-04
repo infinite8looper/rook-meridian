@@ -5043,9 +5043,9 @@ test('contact warmup yields between meshes and abandons a previous flight',()=>{
 
 test('the Waylark launcher catches a crane cable on a pass where its hull clears',()=>{
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
-  const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis();
+  const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis(0,1.55,0);
   const rot=V.basis(yard.yaw,yard.pitch,yard.roll),cable=mountToWorld([4.7604,1.57,2.506],yardWorksCenter(yard,rot),rot,yard.scale);
-  const from=V.add(cable,[1,-2,-11.5]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
+  const from=V.add(cable,[1,-3.5,-10.37]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
   const avoid=autopilotObstacle({pos:end},flight),sight=berthSurface(yard,from,[0,0,1],10);flight.pos=end;
   const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
    sweepHullMesh(part,V.sub(anchor,[0,0,10]),anchor,axes,size,fixed,pos,basis,scale));
@@ -5059,7 +5059,7 @@ test('the Waylark launcher catches a crane cable on a pass where its hull clears
  assert.equal(run('hull'),null);assert.equal(run('sight'),null);assert.ok(run('!!avoid'));assert.ok(run('launcher.distance>8&&launcher.distance<10'));
  assert.ok(run("fitted.fitting==='Launcher'&&stop<=fitted.distance&&stop>fitted.distance-.6&&damaged"));
  assert.ok(run('dist(clear,flight.pos)<.0001&&sparks.length>0&&nearCable'));
- run(`const gunStart=V.add(cable,[2.68,-.35,-9.5]);flight.pos=V.add(gunStart,[0,0,10]);
+ run(`flight.direction=V.basis();const gunStart=V.add(cable,[2.68,-.35,-9.5]);flight.pos=V.add(gunStart,[0,0,10]);
   const graze=()=>berthBodyContact(yard,fittedPilotSweep(gunStart,flight.pos).mesh);
   flight.mountAim={0:{axis:[0,0,1]}};const barrel=graze();
   flight.mountAim[0].axis=V.unit([.7,0,.714]);const slewed=graze();`);
@@ -7735,4 +7735,76 @@ test('the two Veil battleships have individual plating and carry their flight hu
  assert.ok(run("first.e.filter(v=>v>.55).length>500&&Math.abs((contactTree(first).hi[2]-contactTree(first).lo[2])*flags[0].scale-490)<20"));
  run("snapshotExpedition();p=JSON.parse(JSON.stringify(p));spawnLocal(true)");
  assert.ok(run("expeditionShips().filter(e=>e.veilFlagship).every(e=>vesselHullMesh(e)===(e.name===flags[0].name?first:second))"));
+});
+
+test('every dock has a repeatable interior fitted to its physical setting',()=>{
+ const run=game();
+ const result=JSON.parse(run(`JSON.stringify((()=>{
+  const interiors=new Set(),names=new Set(),frames=new Set();
+  let worlds=0,ships=0;
+  for(const system of systems){
+   p.system=system.name;p.mission=null;p.port=null;spawnLocal();
+   for(const port of world.filter(e=>['station','planet'].includes(e.kind)&&!e.gasGiant&&!e.uninhabited)){
+    const record=(system.ports||[]).find(e=>e.name===port.name);
+    const plan=portVistaPlan(system,port,record),camera=portApronCamera(port,plan);
+    if(JSON.stringify(plan)!==JSON.stringify(portVistaPlan(system,port,record)))throw Error(port.name+' changed between visits');
+    if(!SIRIUS_ART[plan.plate]||plan.horizon&&!SIRIUS_ART[plan.horizon])throw Error(port.name+' has missing artwork');
+    if(!camera.eye.concat(camera.basis.flat()).every(Number.isFinite))throw Error(port.name+' has no valid view');
+    if(port.kind==='planet'){
+     worlds++;if(!plan.horizon||plan.structure!=='surface')throw Error(port.name+' has no surface');
+    }else{
+     const dock=berthFrame(port);
+     if(plan.horizon||camera.interiorPort!==port||dist(camera.eye,dock.inside)>1e-6||V.dot(camera.basis[2],dock.axis)<.70)throw Error(port.name+' is viewed from outside');
+     if(plan.structure!=='asteroid'&&plan.frame==='rock')throw Error(port.name+' has an unsupported rock face');
+     if(port.name.startsWith('Battleship ')){
+      ships++;if(plan.structure!=='ship'||!['race','naval'].includes(plan.frame)||!port.carrier||!hasFixedBerth(port)||![36,37].includes(port.model))throw Error(port.name+' is missing its ship hull or receiving lock');
+     }
+    }
+    names.add(system.name+'/'+port.name);frames.add(plan.frame);
+    interiors.add(JSON.stringify([plan.plate,plan.frameScale,plan.frameX,plan.pan,plan.face,plan.berthNumber]));
+   }
+  }
+  return {locations:names.size,unique:interiors.size,worlds,ships,frames:[...frames]};
+ })())`));
+ assert.equal(result.unique,result.locations);assert.ok(result.locations>=190&&result.worlds>25&&result.ships>=12);
+ assert.ok(['naval','race','rock','lab','trade','surface'].every(frame=>result.frames.includes(frame)));
+});
+
+test('a hangar aperture omits its host while independent contacts and the flight exterior remain visible',()=>{
+ const run=game();
+ const views=JSON.parse(run(`JSON.stringify((()=>{
+  p.system='Dublin';p.port='Battleship Wager';spawnLocal();mode='station';
+  const port=laneRoutePort(p.port),cam=portApronCamera(port,portVistaPlan(sys(),port));
+  let seen=[];const original=drawContact;drawContact=e=>seen.push(e.id);
+  renderWorld(cam,true);const inside=seen.includes(port.id),contacts=seen.length;
+  seen=[];renderWorld(lookAt(berthFrame(port).exit,port.pos),true);drawContact=original;
+  return {inside,contacts,exterior:seen.includes(port.id)};
+ })())`));
+ assert.equal(views.inside,false);assert.ok(views.contacts>1);assert.equal(views.exterior,true);
+});
+
+test('landing gear touches each hull and fitted ship footprints fit the photographed floors',()=>{
+ const run=game();
+ assert.equal(run(`(()=>{
+  const aspects=[390/844,16/10,21/9],ports=Object.keys(hangarDecks);
+  for(const [i,s] of U.ships.entries()){
+   p.ship=i;const hull=shipMesh(s.model),sockets=parkedGearSockets(hull);
+   if(sockets.length!==3)throw Error(s.name+' lacks three landing supports');
+   for(const socket of sockets){
+    const local=V.mul(socket,1/pilotHullScale);
+    if(!meshContact(hull,V.sub(local,[0,.035,0]),[0,1,0],.036))throw Error(s.name+' has a detached strut');
+   }
+   for(const [j,aspect] of aspects.entries()){
+    const plan={...portVistaPlan(sys(),world[0]),frame:ports[(i+j)%ports.length],mirror:!!(i%2)};
+    const layout=parkedLayout({plan},aspect);
+    if(!layout)throw Error(s.name+' cannot fit '+plan.frame+' at '+aspect);
+    const {cam,pad,floor,envelope}=layout,ly=Math.tan(cam.fov/2);
+    for(const x of [envelope.lo[0],envelope.hi[0]])for(const z of [envelope.lo[2],envelope.hi[2]]){
+     const screen=SpaceRenderer.prototype.project.call({cam,lens:[ly*aspect,ly]},V.add(floor,[x,0,z]));
+     if(screen.x<pad.left||screen.x>pad.right||screen.y<pad.back||screen.y>pad.front)throw Error(s.name+' crosses a fixed prop');
+    }
+   }
+  }
+  return true;
+ })()`),true);
 });

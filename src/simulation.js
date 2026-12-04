@@ -122,6 +122,14 @@ function spawnLocal(restore=false,arrival=null){world=[];bolts=[];beamShots=[];d
  // Keep solid bodies disjoint: small ports must not spawn inside a planet.
  const works=p.reachWorks&&s.name==='Colorado'&&watchPort();
  if(works){works.model=4;works.scale=76;works.r=210}
+ // Named fleet berths use the same capital hull in flight, at the dock and in
+ // the pilot's notebook. Some early charts list only the port's station type.
+ for(const e of world){
+  if(e.kind!=='station'||!e.name.startsWith('Battleship '))continue;
+  e.carrier=true;e.model=e.name==='Battleship Night Ferry'?37:36;
+  e.scale=51+(hash(e.name)%17);e.r=e.scale*2.28;
+  e.fleetBerth=!['Battleship Wager','Battleship Platte','Battleship Broadland','Battleship Night Ferry'].includes(e.name);
+ }
  const solids=[];for(const e of world.filter(e=>['planet','station','rock'].includes(e.kind))){let tries=0;while(solids.some(other=>dist(e.pos,other.pos)<e.r+other.r+35)&&tries++<40){const theta=tries*.73+(hash(e.name)%6283)/1000;e.pos=[Math.sin(theta)*(2200+tries*160),e.pos[1],Math.cos(theta)*(2200+tries*160)]}solids.push(e)}
  // The Navy prisoner handoff takes place aboard the moored dreadnought.
  const battleship=world.find(e=>e.name==='Battleship Platte');

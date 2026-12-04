@@ -135,19 +135,70 @@
     }
     m.exhaust.push({x,y,z:back-.18*radius,r:radius*.59,fuel:rgb(core)});
   }
-  function cockpit(m,x,y,z,scale,glazing='glass') {
-    const R=(zz,w,h,cy)=>[z+zz*scale,w*scale,h*scale,y+cy*scale];
-    const rings=[R(-.68,.22,.075,-.02),R(-.41,.292,.20,.058),R(.07,.275,.25,.06),R(.55,.16,.11,.014),R(.73,.10,.05,-.04)];
-    body(m,x,rings,'#577d83',glazing,'dark');
-    // Raised cockpit framing tracks the cross section and divides the leading windscreen.
-    for(const i of [1,2,3]) {
-      const [zz,w,h,cy]=rings[i];
-      const rim=[[-w,cy+h*.34],[-w*.63,cy+h],[w*.63,cy+h],[w,cy+h*.34]];
-      for(let s=0;s<3;s++) tube(m,[x+rim[s][0],rim[s][1]+.003,zz],[x+rim[s+1][0],rim[s+1][1]+.003,zz],scale*.012,scale*.012,'edge',4);
+  // Loft an elliptical shell through the designer's bulkhead sections. The
+  // radius derivatives also give the canopy and cowling continuous normals.
+  function curvedShell(m,x,rings,canopy,finish){
+    const last=rings.length-1,steps=canopy?14:24,arc=canopy?Math.PI:TAU;
+    function sample(i,t){
+      const a=rings[i],b=rings[i+1],dz=b[0]-a[0],prev=rings[Math.max(0,i-1)],next=rings[Math.min(last,i+2)];
+      const row=[a[0]+dz*t];
+      for(let k=1;k<4;k++){
+        const da=dz*(b[k]-prev[k])/(b[0]-prev[0]),db=dz*(next[k]-a[k])/(next[0]-a[0]);
+        row[k]=a[k]+t*(da+t*(3*(b[k]-a[k])-2*da-db+t*(da+db-2*(b[k]-a[k]))));
+      }
+      return row;
     }
-    for(const sx of [-1,1])for(let j=1;j<rings.length-1;j++) {
-      const a=rings[j],b=rings[j+1];
-      tube(m,[x+sx*a[1]*.63,a[3]+a[2]+.003,a[0]],[x+sx*b[1]*.63,b[3]+b[2]+.003,b[0]],.010*scale,.010*scale,'gun',4);
+    function vertex(row,angle){return [x+row[1]*Math.cos(angle),row[3]+row[2]*Math.sin(angle),row[0]]}
+    function band(i,t){
+      const row=sample(i,t),before=sample(i,Math.max(0,t-.001)),after=sample(i,Math.min(1,t+.001));
+      return Array.from({length:steps+1},(_,k)=>{
+        const angle=k*arc/steps,along=sub(vertex(after,angle),vertex(before,angle));
+        const across=[-row[1]*Math.sin(angle),row[2]*Math.cos(angle),0];
+        return {p:vertex(row,angle),n:unit(cross(across,along))};
+      });
+    }
+    function face(a,b,c,color){
+      const col=rgb(color);
+      for(const v of [a,b,c]){m.p.push(...v.p);m.n.push(...v.n);m.c.push(...col);m.e.push(canopy?-1:0)}
+    }
+    for(let i=0;i<last;i++){
+      let a=band(i,0);
+      for(const t of [.5,1]){
+        const b=band(i,t);
+        for(let k=0;k<steps;k++){
+          const color=finish(i,k,steps);
+          face(a[k],a[k+1],b[k+1],color);face(a[k],b[k+1],b[k],color);
+        }
+        a=b;
+      }
+    }
+    const inside=[x,rings[0][3],(rings[0][0]+rings[last][0])/2];
+    for(const end of [0,last]){
+      const rim=Array.from({length:canopy?steps+1:steps},(_,k)=>vertex(rings[end],k*arc/steps));
+      cap(m,rim,'gun',0,inside);
+    }
+    return vertex;
+  }
+  function cockpit(m,x,y,z,scale,glazing='glass') {
+    const profile=[[-.68,.18,.055,-.04],[-.42,.285,.24,-.02],[-.08,.293,.31,.0],[.19,.255,.285,-.012],[.52,.17,.166,-.027],[.73,.07,.072,-.046]];
+    const rings=profile.map(([zz,w,h,cy])=>[z+zz*scale,w*scale,h*scale,y+cy*scale]);
+    const point=curvedShell(m,x,rings,true,()=>glazing);
+    // The coaming and structural bows follow the actual glazing surface.
+    for(const i of [1,4]){
+      for(let k=0;k<14;k++){
+        const a=point(rings[i],Math.PI*k/14),b=point(rings[i],Math.PI*(k+1)/14);
+        tube(m,a,b,scale*.014,scale*.014,'gun',6);
+      }
+    }
+    for(const angle of [0,.76*Math.PI,Math.PI]){
+      for(let i=1;i<rings.length;i++){
+        const a=point(rings[i-1],angle),b=point(rings[i],angle);
+        tube(m,a,b,scale*.012,scale*.012,'edge',6);
+      }
+    }
+    for(const row of rings.slice(1,-1))for(const side of [-1,1]){
+      const p=point(row,side<0?Math.PI:0);
+      tube(m,p,add(p,[side*.012*scale,0,0]),scale*.015,scale*.012,'steel',8);
     }
   }
   const families={
@@ -170,6 +221,15 @@
     const point=(t,chord,h=0)=>[s*(root+length*t),y(t)+h,back(t)+(front(t)-back(t))*chord];
     const plate=(a,b,c,d,h,th,col,edge) => slab(m,[point(a,c,h),point(a,d,h),point(b,d,h),point(b,c,h)],th,col,edge);
     plate(0,1,0,1,0,.12,'dark','seam');
+    // The leading-edge extrusion rolls from the upper skin into the lower
+    // spar. Breaks between its sections line up with the removable panels.
+    for(const [a,b] of [[.018,.325],[.333,.571],[.579,.893],[.902,.983]]){
+      const lip=(t,angle)=>point(t,.959+.055*Math.sin(angle),-.044+.064*Math.cos(angle));
+      for(let j=0;j<7;j++){
+        const p=j*Math.PI/7,q=(j+1)*Math.PI/7;
+        quad(m,lip(a,p),lip(b,p),lip(b,q),lip(a,q),j<4?mix(hull,'edge',.24):'steel',0,point((a+b)/2,.87,-.04));
+      }
+    }
     // Separate upper-surface metal tiles leave real recessed panel gaps.
     for(const [a,b] of [[.01,.32],[.33,.57],[.58,.89],[.90,.987]]){
       plate(a,b,.20,.956,.026,.03,b>.9?accent:hull,'gun');
@@ -181,6 +241,14 @@
       const a=.37+i*.056;
       plate(a,a+.017,.38,.55,.031,.006,'gun','dark');
     }
+    for(const t of [.36,.547,.62,.865]){
+      for(const chord of [.26,.89]){
+        const foot=point(t,chord,.027);
+        tube(m,foot,point(t,chord,.033),.009,.010,'gun',8);
+      }
+    }
+    // Small safety bars are painted within a panel seam near the wing root.
+    for(let j=0;j<3;j++)plate(.12+j*.032,.14+j*.032,.74,.81,.027,.002,accent,accent);
     const p=point(.96,.45,.035);box(m,p,[.046,.04,.068],s>0?'green':'red',.92);
     (m.runningLights??=[]).push({pos:p,side:s});
     const hinge=point(.53,.095,.015);
@@ -214,7 +282,11 @@
     for(const s of [-1,1]) {
       const podX=s*(pairDist+level*.04);
       const [outer,gunPos]=wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
-      body(m,podX,[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]],hull,'steel','dark');
+      const cowling=[[back,radius*.93,radius*.87,.035],[back+.30,radius*1.16,radius*1.02,.035],[-.51,radius*1.32,radius*1.12,.036],[.05,radius*1.14,radius*.94,.04],[.52+level*.10,radius*.57,radius*.59,.04],[.77+level*.08,radius*.23,radius*.25,.035]];
+      const skin=curvedShell(m,podX,cowling,false,(station,k,n)=>k>n*.53?mix(hull,'gun',.55):k===0||k===n/2?mix(hull,'steel',.48):station===0?mix(hull,'gun',.32):hull);
+      for(const row of [cowling[1],cowling[3]]){
+        for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
+      }
       // Engine-side cowling with thermal strips and staged inlet vents.
       for(let n=0;n<4;n++){
         const z=back+.43+n*.11;

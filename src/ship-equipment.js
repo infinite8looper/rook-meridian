@@ -40,7 +40,9 @@ function fixedSocket(model,slot,launcher=false){
  const x=launcher?lo[0]+width*(launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32);
  const z=launcher?lo[2]+depth*.66:preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
- const previous=launcher?[]:Array.from({length:slot},(_,i)=>fixedSocket(model,i).surface);
+ // A ventral rack on a thin wing still needs clearance from the gun feet above it.
+ const gunCount=launcher?Math.max(0,...U.ships.filter(h=>h.model===model).map(h=>h.mounts)):slot;
+ const previous=Array.from({length:gunCount},(_,i)=>fixedSocket(model,i).surface);
  function probe(px,pz){
   const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
   if(!hit)return;

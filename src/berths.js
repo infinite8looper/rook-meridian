@@ -1,12 +1,13 @@
 'use strict';
 // All distances here are flight metres. Positive local Z points out of the mouth.
 function isFerryBerth(port){return port.carrier&&port.name==='Battleship Night Ferry';}
+function usesFleetHangar(port){return port.fleetBerth||isFerryBerth(port)}
 function hasSideReceivingLock(port){return port.carrier&&(port.name==='Battleship Platte'||port.name==='Battleship Broadland');}
 function isResearchBerth(port){return port.name==='Willard Research Station';}
 function hasFixedBerth(port){
  if(port.kind==='planet')return !port.gasGiant&&!port.uninhabited;
  if(port.kind!=='station')return false;
- return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
+ return port.cedarRetreat||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port)||(!port.carrier&&!port.special&&!port.beckford&&!port.wick&&!port.evacHeavy);
 }
 function berthBodyRadius(port){
  if(port.cedarRetreat)return 2800;
@@ -18,7 +19,7 @@ function berthBodyRadius(port){
  if(port.bellStation)return port.scale*2.75;
  if(port.wagerShip)return port.scale*2.3;
  if(port.yardGantry)return port.shipyardHub?port.r:port.scale*6.15;
- return port.scale*(isFerryBerth(port)?2.4:2.22);
+ return port.scale*(usesFleetHangar(port)?2.4:2.22);
 }
 function berthOuterRadius(port){
  const body=berthBodyRadius(port);
@@ -53,7 +54,7 @@ function berthFrame(port){
   basis=[rotation[2],rotation[1],V.mul(rotation[0],-1)];
   origin=mountToWorld([0,.18,.98],yardWorksCenter(port,rotation),rotation,port.scale);
   mouthRadius=.74*port.scale+34;depth=22;mesh=Landmarks.yardVisitorBerth;key='yard-visitor-berth';bound=47;
- }else if(isFerryBerth(port)){
+ }else if(usesFleetHangar(port)){
   scale=clamp(port.scale/43,.76,1.45);
   origin=V.add(origin,V.mul(rotation[1],-.26*port.scale-8.6*scale));
   mouthRadius=1.7*port.scale;depth=20*scale;mesh=Landmarks.carrierHangar;key='carrier-hangar';bound=45*scale;
@@ -100,7 +101,7 @@ function deckRoll(basis){
  return Math.atan2(V.dot(basis[0],upright[1]),V.dot(basis[0],upright[0]));
 }
 const shutterTravelTime=1.35;
-function hasShutters(port){return port.cedarRetreat||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||isFerryBerth(port)||isResearchBerth(port);}
+function hasShutters(port){return port.cedarRetreat||port.slateLanding||port.verdantGate||port.silverSpire||port.brassSpire||port.lanternMine||port.collectorBerth||port.yardGantry||port.prisonWard||port.wagerShip||port.bellStation||hasSideReceivingLock(port)||usesFleetHangar(port)||isResearchBerth(port);}
 function shutterOpening(port){
  const cycle=port.shutterCycle;if(!cycle)return 0;
  if(worldClock>cycle.until)return 1-smoothStep(clamp((worldClock-cycle.until)/shutterTravelTime,0,1));
@@ -161,7 +162,7 @@ function renderBerth(port,r,t){
    if(port.prisonWard)local=V.mul([sign*12,-10.5,-5-i*7],b.scale);
    if(port.wagerShip)local=[sign*15.6,-7.9,-1-i*6.3];
    if(port.yardGantry)local=[sign*15.5,-6.96,-2-i*6.2];
-   if(isFerryBerth(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
+   if(usesFleetHangar(port))local=V.mul([sign*15.5,-6.35,-2-i*6.2],b.scale);
    if(usesInsetShutter(port))local=V.mul(port.bellStation?[sign*.31,-.168,-.06-i*.126]:[sign*.32,-.12,-.07-i*.12],b.scale);
    const light=mountToWorld(local,b.mouth,b.basis,1),phase=t*1.4+(outbound?-i:i)/5;
    r.glow(light,activeColor,(usesInsetShutter(port)?.46:1)*((reserved?1.35:1)+1.4*Math.max(0,Math.cos(phase*Math.PI*2))**6));

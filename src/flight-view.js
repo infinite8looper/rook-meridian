@@ -214,6 +214,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
  r.projectorContacts=scan?new Map():null;
  for(const e of world){
+  if(e===camera.interiorPort)continue;
   r.projectorContact=scan?e:null;
   drawContact(e,r,camera,t);
  }

@@ -1,0 +1,243 @@
+'use strict';
+// Lay out a receiving quay in local metres. The landing camera stays on this
+// deck when changing counters, and returns to the same spot on the next visit.
+function portVistaPlan(system,port,record={}){
+ const rand=seeded(JSON.stringify([system.name,port.name])),surface=port.kind==='planet';
+ const name=port.name.toLowerCase(),owner=String(port.owner||record.owner||'').toLowerCase();
+ const structure=surface?'surface':port.carrier?'ship':
+  port.cedarRetreat||port.special==='arch'||port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||port.verdantGate||isResearchBerth(port)?'asteroid':'built';
+ let role='freight';
+ if(structure==='ship')role=port.wagerShip?'racing':'naval';
+ else if(port.prisonWard||/prison|penitentiary/.test(name))role='custody';
+ else if(port.yardGantry||/shipyard|dockyard|construction/.test(name))role='yard';
+ else if(port.beckford||/research|laborator|observatory|institute|university|survey/.test(name))role='research';
+ else if(port.lanternMine||port.bellStation||port.silverSpire||port.brassSpire||/mine|mining|quarry|excavation|gas miner/.test(name+' '+owner))role='mine';
+ else if(port.carrier||record.carrier||/battleship|military|barracks|fort |army|navy|police|border|outpost|academy/.test(name+' '+owner))role='naval';
+ else if(/farm|food|agricult|terraform/.test(name+' '+owner))role='grower';
+ else if(/refin|foundry|industrial|chemical|fuel|smelt/.test(name+' '+owner)||port.texture==='greyhaven'||name==='pittsburgh'||name==='leeds')role='refinery';
+ const surfaceType=name==='manhattan'?'capital':name==='leeds'?'industrial':({greyhaven:'industrial',dyson:'sphere',gas:'cloud',jade:'cloud',cobalt:'cloud',amethyst:'cloud',terran:'terran',ice:'ice',volcanic:'volcanic',desert:'desert'})[port.texture]||'terran';
+ let frame=({custody:'naval',naval:'naval',racing:'race',research:'lab',grower:'grower',yard:'yard',mine:'ore',refinery:'ore'})[role]||'trade';
+ if(structure==='asteroid'&&role!=='research')frame='rock';
+ if(surface)frame=role==='refinery'&&surfaceType!=='cloud'?'ore':'surface';
+ const fleet=Regions.profile(system)[role==='naval'||role==='custody'?'policeModels':'civilianModels'];
+ const face=rand(),mirror=rand()<.5,frameScale=1+rand()*.19,frameX=.42+.16*rand(),pan=rand(),zoom=.75+rand()*.22;
+ const handed=rand()<.5?-1:1;
+ const near=47+rand()*28;
+ return {structure,surface,role,frame,pan,zoom,face,mirror,frameScale,frameX,handed,
+  horizon:surfaceType==='sphere'&&surface?'art/sky-dyson.webp':surface?'art/horizon-'+surfaceType+'.webp':null,plate:'art/apron-'+frame+'.webp',
+  ship:fleet[Math.floor(rand()*fleet.length)],berthNumber:1+Math.floor(rand()*68),shipZ:near+rand()*12,trafficPhase:rand()};
+}
+
+function portApronCamera(port,plan){
+ if(plan.surface&&port.texture==='dyson')return {eye:[0,0,0],basis:V.basis(plan.face*2*Math.PI,.08,0),fov:1.03};
+ if(plan.surface)return {eye:[0,0,0],basis:V.basis(),fov:1.03,surfacePan:plan.pan,surfaceZoom:plan.zoom};
+ const berth=port.unmapped?{axis:flight.direction[2],basis:flight.direction,inside:flight.pos}:berthFrame(port),eye=berth.inside.slice();
+ // The coaming is the interior surface of this berth. Look out through the
+ // mouth, with enough latitude to keep large nearby planets at the periphery.
+ const bodies=world.filter(e=>e.kind==='planet'&&e.r/dist(eye,e.pos)>.18);
+ let direction=berth.axis,best=-Infinity;
+ for(const offset of [0,.32,-.32,.58,-.58]){
+  const angle=(plan.face-.5)*.35+offset;
+  const ray=V.unit(mountToWorld([Math.sin(angle),(plan.pan-.4)*.13,Math.cos(angle)],[0,0,0],berth.basis,1));
+  let clearance=.7;
+  for(const body of bodies){
+   const delta=V.sub(body.pos,eye);
+   clearance=Math.min(clearance,Math.acos(clamp(V.dot(ray,V.unit(delta)),-1,1))-Math.asin(clamp(body.r/V.len(delta),0,1)));
+  }
+  if(clearance>best){direction=ray;best=clearance}
+  if(clearance>=.7)break;
+ }
+ return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port};
+}
+
+let dockVista=null,hangarRenderer=null;
+function openPortVista(){
+ const name=p.port||sys().base,record=[...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
+ // Old saves can still name a planetary port since removed from the flight chart.
+ const port=world.find(e=>e.name===name&&['planet','station'].includes(e.kind))||{
+  name,kind:record?.type||record?.kind||(name===sys().planet?'planet':'station'),texture:'terran',
+  pos:flight.pos,r:50,scale:20,carrier:!!record?.carrier,unmapped:true
+ };
+ const plan=portVistaPlan(sys(),port,record),camera=portApronCamera(port,plan);
+ const frame=document.createElement('div');frame.className='port-apron';
+ frame.style.backgroundImage='url("'+Art.url(plan.plate)+'")';
+ frame.style.backgroundPosition=(plan.frameX*100)+'% 94%';
+ frame.style.transform='scale('+(plan.mirror?-plan.frameScale:plan.frameScale)+','+plan.frameScale+')';
+ backdrop.appendChild(frame);
+ const sign=document.createElement('span');sign.className='apron-stencil';
+ const registry=DisplayNames.text(port.name).replace(/^Battleship /,'').split(/[ ’'-]+/).map(word=>word[0]).join('').slice(0,3).toUpperCase();
+ sign.textContent=registry+' / '+String(plan.berthNumber).padStart(2,'0');
+ sign.setAttribute('aria-hidden','true');backdrop.appendChild(sign);
+ backdrop.style.setProperty('--hangar-exposure',plan.surface?'.92':plan.structure==='asteroid'?'.73':'.81');
+ const shadows=document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
+ if(renderer?.canvas?.getContext){
+  if(!hangarRenderer){
+   const canvas=document.createElement('canvas');canvas.className='apron-craft';canvas.setAttribute('aria-hidden','true');
+   hangarRenderer=new SpaceRenderer(canvas,true);hangarRenderer.showroom=true;
+  }
+  backdrop.appendChild(hangarRenderer.canvas);
+ }
+ Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
+ dockVista={plan,camera,port,shadows,elapsed:0,clock:0};
+ renderPortVista();
+}
+function drawSurfaceTraffic(r,v){
+ const {plan,camera}=v,basis=camera.basis;
+ const at=(x,y,z)=>mountToWorld([x,y,z],camera.eye,basis,1);
+ // An assigned lighter makes a slow transfer behind the outer quay.
+ const phase=(plan.trafficPhase+v.elapsed/79)%1;
+ const dir=plan.handed;
+ const shipBasis=[V.mul(basis[2],-dir),basis[1],V.mul(basis[0],dir)];
+ drawShip(plan.ship,at(dir*(phase-.5)*355,3+Math.sin(phase*Math.PI)*2,plan.shipZ+80),2.2,shipBasis,null,.24,r);
+}
+// Clear deck rectangles and floor vanishing heights, measured on the 1672 × 941
+// plates. Stay inside the cable runs, planter, rails and pit equipment at the edges.
+const hangarDecks={
+ yard:[.30,.80,.76,.95,.65],ore:[.28,.80,.76,.94,.66],grower:[.30,.80,.77,.95,.64],
+ trade:[.32,.78,.84,.95,.63],naval:[.18,.75,.82,.94,.62],lab:[.27,.79,.78,.96,.64],
+ race:[.20,.80,.75,.96,.68],rock:[.38,.83,.82,.965,.71],surface:[.27,.76,.79,.94,.62]
+};
+function hangarDeckOnScreen(plan,aspect){
+ const [left,back,right,front,horizon]=hangarDecks[plan.frame];
+ const imageAspect=1672/941,w=Math.max(1,imageAspect/aspect),h=Math.max(1,aspect/imageAspect);
+ const x=u=>.5+(plan.mirror?-1:1)*plan.frameScale*((1-w)*plan.frameX+w*u-.5);
+ const y=v=>.5+plan.frameScale*((1-h)*.94+h*v-.5);
+ const a=x(left),b=x(right);
+ return {left:Math.max(.035,Math.min(a,b)),right:Math.min(.965,Math.max(a,b)),
+  back:Math.max(.04,y(back)),front:Math.min(.975,y(front)),horizon:y(horizon)};
+}
+const gearSockets=new WeakMap();
+function parkedGearSockets(mesh){
+ if(gearSockets.has(mesh))return gearSockets.get(mesh);
+ const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],length=hi[2]-lo[2],sockets=[];
+ for(const [side,along] of [[0,.71],[-1,.31],[1,.31]]){
+  let point;
+  for(const shift of [0,.065,-.065,.15,-.15]){
+   const z=lo[2]+length*(along+shift);
+   for(const spread of [.24,.18,.13,.085,.05,0]){
+    const start=[(lo[0]+hi[0])*.5+side*width*spread,lo[1]-.2,z];
+    const hit=meshContact(mesh,start,[0,1,0]);
+    if(hit){point=V.mul(V.add(start,[0,hit.distance,0]),pilotHullScale);break}
+   }
+   if(point)break;
+  }
+  if(point)sockets.push(point);
+ }
+ gearSockets.set(mesh,sockets);return sockets;
+}
+function parkedEnvelope(direction){
+ let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+ function include(mesh,origin,k,axes){
+  const box=contactTree(mesh);
+  for(const x of [box.lo[0],box.hi[0]])for(const y of [box.lo[1],box.hi[1]])for(const z of [box.lo[2],box.hi[2]]){
+   const q=mountToWorld([x,y,z],origin,axes,k);
+   for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],q[j]);hi[j]=Math.max(hi[j],q[j])}
+  }
+ }
+ const craft={pos:[0,0,0],direction};
+ include(shipMesh(ship().model),craft.pos,pilotHullScale,direction);
+ visitPlayerEquipment(craft,{mesh(key,build,pos,k,axes){include(build(),pos,k,axes)}});
+ const clearance=Math.max(1.45,.58-lo[1]);
+ lo[1]+=clearance;hi[1]+=clearance;
+ return {lo,hi,clearance};
+}
+function parkedLayout(v,aspect){
+ const {plan}=v,pad=hangarDeckOnScreen(plan,aspect);
+ const fov=.84,ly=Math.tan(fov/2),lx=ly*aspect;
+ const basis=lookAt([0,0,0],[0,(pad.horizon*2-1)*ly,1]).basis;
+ const direction=V.basis((plan.mirror?-1:1)*(.82+plan.face*.66),0,0);
+ const envelope=parkedEnvelope(direction),{lo,hi}=envelope;
+ const cx=pad.left+(pad.right-pad.left)*.56,cy=(pad.back+pad.front)*.5;
+ const ray=mountToWorld([(2*cx-1)*lx,(1-2*cy)*ly,1],[0,0,0],basis,1);
+ // Fit the entire fitted hull and its ground footprint to the marked area.
+ // Moving the viewpoint with the pad preserves the plate's vanishing line.
+ let depth=16;
+ for(let i=0;i<70;i++,depth*=1.06){
+  const eye=[0,-ray[1]*depth,0],floor=V.add(eye,V.mul(ray,depth));
+  const cam={eye,basis,fov},project=pt=>SpaceRenderer.prototype.project.call({cam,lens:[lx,ly]},pt);
+  let fits=true;
+  for(const x of [lo[0],hi[0]])for(const z of [lo[2],hi[2]]){
+   const foot=project(V.add(floor,[x,0,z])),top=project(V.add(floor,[x,hi[1],z]));
+   if(foot.x<pad.left||foot.x>pad.right||top.x<pad.left||top.x>pad.right||
+    foot.y<pad.back||foot.y>pad.front||top.y<.22)fits=false;
+  }
+  if(fits)return {cam,floor,direction,envelope,pad};
+ }
+ return null;
+}
+function drawHangarShadow(canvas,r,placement,sockets,light){
+ const {floor,direction,envelope,pad}=placement,scale=Math.min(1,900/r.canvas.clientWidth);
+ canvas.width=Math.max(1,Math.round(r.canvas.clientWidth*scale));canvas.height=Math.max(1,Math.round(r.canvas.clientHeight*scale));
+ const w=canvas.width,h=canvas.height,g=canvas.getContext('2d');
+ const pos=V.add(floor,[0,envelope.clearance,0]);
+ g.save();g.beginPath();g.rect(pad.left*w,pad.back*h,(pad.right-pad.left)*w,(pad.front-pad.back)*h);g.clip();
+ const silhouette=new Path2D();
+ function cast(mesh,origin,size,basis){
+  const pts=mesh.p;
+  for(let i=0;i<pts.length;i+=9){
+   const tri=[];
+   for(let j=i;j<i+9;j+=3){
+    const p=mountToWorld([pts[j],pts[j+1],pts[j+2]],origin,basis,size);
+    const q=r.project([p[0]-p[1]*light[0]/light[1],0,p[2]-p[1]*light[2]/light[1]]);
+    tri.push([q.x*w,q.y*h]);
+   }
+   const [a,b,c]=tri;
+   // One winding is enough for a solid silhouette in the floor plane.
+   if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0)continue;
+   silhouette.moveTo(...a);silhouette.lineTo(...b);silhouette.lineTo(...c);silhouette.closePath();
+  }
+ }
+ cast(shipMesh(ship().model),pos,pilotHullScale,direction);
+ visitPlayerEquipment({pos,direction},{mesh(key,build,p,k,axes){cast(build(),p,k,axes)}});
+ g.filter='blur('+Math.max(.8,h*.0024)+'px)';g.fillStyle='rgba(8,12,17,.38)';g.fill(silhouette);
+ g.filter='none';
+ function shadow(point,rx,ry,strength){
+  const q=r.project(point);g.save();g.translate(w*q.x,h*q.y);
+  g.scale(w*.5*rx/(r.lens[0]*q.z),h*.5*ry/(r.lens[1]*q.z));
+  const tone=g.createRadialGradient(0,0,0,0,0,1);tone.addColorStop(0,'rgba(6,8,10,'+strength+')');tone.addColorStop(1,'transparent');
+  g.fillStyle=tone;g.fillRect(-1,-1,2,2);g.restore();
+ }
+ shadow(floor,(envelope.hi[0]-envelope.lo[0])*.56,1,.47);
+ for(const [x,,z] of sockets)shadow(mountToWorld([x*1.08,0,z*1.035],floor,direction,1),.64,.15,.92);
+ g.restore();
+}
+function drawHangarInterior(v){
+ const r=hangarRenderer;if(!r)return;
+ const width=r.canvas.clientWidth,height=r.canvas.clientHeight;if(!width||!height)return;
+ const key=[width,height,p.ship,prefs.quality,Art.image(v.plan.plate)!=null,Art.image('art/material-hull-surface.webp')!=null,Art.image('art/material-hull.webp')!=null].join('/');
+ if(v.interiorKey===key)return;
+ v.interiorKey=key;
+ const placement=parkedLayout(v,width/height);
+ if(!placement){r.canvas.style.visibility='hidden';v.shadows.width=1;return}
+ r.canvas.style.visibility='visible';v.parked=placement;
+ const {cam,floor,direction,envelope}=placement,up=V.add(floor,[0,envelope.clearance,0]);
+ r.roomPlate=v.plan.plate;
+ const side=v.plan.mirror?-1:1,light=[side*-8,15,-3];r.roomLight=side*(v.plan.surface?2:1);
+ r.begin(cam,null,'#778998',prefs.quality,null,{pos:V.add(cam.eye,light),directional:true});
+ const sockets=parkedGearSockets(shipMesh(ship().model));
+ const gearKey='landed-'+ship().model+'-'+envelope.clearance.toFixed(3);
+ r.mesh(gearKey,()=>Landmarks.parkedUndercarriage(sockets,envelope.clearance),floor,1,direction);
+ drawShip(ship().model,up,pilotHullScale,direction,ship().livery||null,0,r);
+ visitPlayerEquipment({pos:up,direction},r);
+ drawHangarShadow(v.shadows,r,placement,sockets,light);r.finish();
+}
+function renderPortVista(){
+ const v=dockVista;if(!v||!renderer)return;
+ if(v.plan.surface){
+  renderer.fog=null;renderer.spaceDust=null;
+  renderer.begin(v.camera,v.plan.horizon,sys().color||'#8196a1',prefs.quality);
+  drawSurfaceTraffic(renderer,v);renderer.finish();
+ }else renderWorld(v.camera,true);
+ drawHangarInterior(v);
+}
+function updatePortVista(dt,advanceTraffic){
+ if(!dockVista)return;
+ if(advanceTraffic&&!dockVista.plan.surface){
+  worldClock+=dt;
+  for(const npc of world){
+   if(npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!npc.dead&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+  }
+ }
+ dockVista.elapsed+=dt;dockVista.clock+=dt;
+ if(dockVista.clock>=.125){dockVista.clock%=.125;renderPortVista()}
+}

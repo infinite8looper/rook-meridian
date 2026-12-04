@@ -28,6 +28,10 @@ async function preparePreview(scene){
   pointShip(V.add(V.mul(inward,Math.cos(limb)),V.mul(tangent,Math.sin(limb))));
   flight.view='cockpit';focusId=body.id;
   paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
+ }else if(scene.kind==='portApron'){
+  p=newPilot('free');Object.assign(p,{system:scene.system,port:scene.port});spawnLocal();stationPage('concourse');
+  if(dockVista?.port.name!==scene.port)throw Error('Did not reach the landing concourse at '+scene.port);
+  paint=renderPortVista;
  }else if(scene.kind==='projectorLaunch'){
   p=newPilot('free');p.system='New York';p.port='Newark Station';p.hearthSurvey=1;
   spawnLocal();flight.view='cockpit';stationPage('concourse');
@@ -1012,7 +1016,7 @@ async function preparePreview(scene){
  await Promise.all([...Art.images.values()].map(im=>im.decode()));
  // Art.opacity fades freshly decoded maps in over 450 ms of wall time.
  await new Promise(resolve=>setTimeout(resolve,500));
- paint();await document.fonts.ready;
+ paint();if(dockVista)renderPortVista();await document.fonts.ready;
  if(scene.signal){
   for(const control of [...ui.deck.lamps,ui.deck.throttle]){
    const b=control.getBoundingClientRect();
