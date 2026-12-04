@@ -22,6 +22,13 @@ function scanShip(e){
  });
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ if(e.frontierSlot!=null){
+  Object.assign(e.scanReport,{ship:'Choir interceptor',role:'Assault fighter',shieldType:'No shield fitted'});
+  for(const registry of ['Nomad Energy Blaster','Nomad Energy Cannon']){
+   const index=U.guns.findIndex(g=>g.registry===registry);
+   e.scanReport.cargo[U.guns[index].name]=1;observeWare('gun',index,'Scanned interceptor hold');
+  }
+ }
  if(e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&arrestJob().variant===1)e.scanReport.cargo['Occupied custody capsule']=1;
  if(e.disposalRole&&p.mission?.disposal?.phase==='carrier'&&e.disposalRole===p.mission.disposal.owner){
   e.scanReport.cargo[disposalFreight[step().variant]]=1;

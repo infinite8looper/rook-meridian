@@ -323,7 +323,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Add selectable thrusters, mine droppers and countermeasure dispensers.
 - [x] Restore ten retail mines and three flares, their separate feeds, ejection tubes and matching regional counters. Compare all 820 hardware sales and 2,158 ammunition sales with the source tables.
 - [x] Restore all 23 Hollow Dawn burial fighters, their sealed cradles, individual recovery saves and surrounding cloud.
-- [ ] Audit the other frontier graveyards, including the Omicron Gamma crossing, and rank-dependent alien weapon drops. Expand the ammunition locker, individual cartridge trade and notebook records.
+- [x] Restore the sixteen Omicron Gamma trials, both lone bounty hunters, four frontier encounter zones, and wealth-dependent portable alien gun drops.
+- [ ] Audit the remaining frontier graveyards, starting with Omicron Theta and Tau-37. Expand individual cartridge trade and notebook records.
 - [x] Retain purchased hardware while enforcing hull equipment class.
 - [x] Add cargo manifest, jettison, and recovery without duplication.
 - [x] Add hostile docking denial and paid reputation reconciliation.
@@ -418,7 +419,7 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Show spare weapons in the manifest and allow jettison/tractor recovery.
 - [x] Protect mounted copies and preserve recovered inventory across save/reload.
 - [ ] Visually check floating weapon meshes, pickup tethers and manifest controls.
-- [ ] Audit original drop tables, rank-dependent drops and equipment cargo volume.
+- [ ] Audit remaining faction drop tables and equipment cargo volume. The four frontier Choir encounters use the original worth-dependent gun drops.
 
 ## Missile guidance pass
 

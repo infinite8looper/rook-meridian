@@ -1,6 +1,6 @@
 'use strict';
 
-const notebookGroups={ship:'Ships',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
+const notebookGroups={ship:'Ships',encounterHull:'Encountered hulls',capital:'Capital ships',installation:'Installations',consignment:'Mission cargo',gun:'Guns',launcher:'Launchers',hardware:'Hardware',goods:'Cargo',artifact:'Artifacts',planet:'Planets',station:'Stations',wreck:'Wrecks',gate:'Passages',hole:'Jump holes',lane:'Trade lanes'};
 let notebookGroup='all',notebookChoice='',notebookRows=[];
 
 function recordObservation(type,id,name,source,details={},system=p.system){
@@ -46,6 +46,7 @@ function recordPilotInventory(){
 }
 function observeContact(e,source,system=p.system){
  if(!e||e.dead||e.docked)return false;
+ if(e.frontierSlot!=null)return recordObservation('encounterHull','choir-interceptor','Choir interceptor',source,{model:e.model},system);
  if(e.arrayInstallation)return recordObservation('installation',[system,e.name],e.name,source,{arrayInstallation:true,yardBattery:!!e.yardBattery},system);
  if(e.veilPart&&e.kind!=='wreck')return recordObservation('installation',[system,e.name],e.name,source,{veilPart:e.veilPart},system);
  if(e.spireBattery)return recordObservation('installation',[system,e.name],e.name,source,{spireBattery:true},system);
@@ -78,7 +79,7 @@ function observeContact(e,source,system=p.system){
   const known=p.notebook?.[JSON.stringify(['planet',[system,e.name]])];
   if(known&&e.texture)known.texture=e.texture;
  }
- for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
+ for(const field of ['texture','uninhabited','gasGiant','carrier','wagerShip','prisonWard','yardGantry','shipyardHub','cedarRetreat','badlandsQuay','amberRest','brassSpire','silverSpire','slateLanding','verdantGate','hollowRelay','bellStation','crownGrave','hunterWreck','burialSerial','collectorFragment','supplyArm','veilPart','veilFighter','destination','laneRoute','wick','beckford'])if(e[field])details[field]=e[field];
  return recordObservation(e.kind,[system,e.laneRoute||e.name],e.laneRoute||e.name,source,details,system);
 }
 function updateNotebookSightings(){
@@ -141,6 +142,7 @@ function notebookNote(e){
   if(item.role.toLowerCase().includes('freighter'))return 'The hold takes '+item.cargo+' units. I counted '+item.mounts+' forward mounts. Coming up astern, I look for the turret before I close on a freighter like this.';
   return 'I sketched the '+item.role.toLowerCase()+' profile beside the cargo figures. '+item.cargo+' units in the hold, '+item.mounts+' forward mounts. That is the combination I want to remember at the dealer.';
  }
+ if(e.type==='encounterHull')return 'The scope showed bare hull on all four returns. Three emitters up front, all on the same one-second beat. The two guns in the hold gave different readings.';
  if(e.type==='gun')return 'My range mark for this '+item.kind+' is '+Math.round(item.range)+' m. '+(item.turret?'The yoke can follow a crossing target.':'I have to point the nose before the barrel can follow.');
  if(e.type==='launcher')return 'I wrote the reload price on the magazine cover. '+num(item.ammoPrice)+' credits a round for the '+item.name+'.';
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
@@ -159,7 +161,11 @@ function notebookNote(e){
  if(e.type==='station'&&e.landed)return 'I have landed here. I marked the final approach on the outside of my chart so I can find the berth again on the return leg.';
  if(e.type==='station')return e.carrier?'I took a bearing off the flight deck. The hull extends well beyond the landing mouth.':'I marked the berth approach separately from the station center. The running lights give me the inbound line.';
  if(e.type==='wreck'&&e.burialSerial){
-  const state=p.dawnStores?.[e.burialSerial];
+  const state=graveState(e);
+  if(e.hunterWreck)return 'The hunter died a long way from the other fighters. I copied the number on the turret collar before opening the equipment register.';
+  if(e.crownGrave){
+   return state?.remaining>0?'The tractor filled my hold before the cradle was empty. I left '+state.remaining+' cases on the fix.':'Every trial ship has the same pair of mounts. Inside the broken rail I could still see the packing marks from the relic trade.';
+  }
   if(state?.claimed===15)return 'I took the stores and left the frame where I found it. The nose still points into the ring of dead ships.';
   if(state?.open)return 'The cradle came apart at the clamps. I marked its position so I could come back for the other stores.';
   return 'No engine heat and no running lights. Someone stopped the spin before leaving this fighter beside the fold.';
@@ -223,6 +229,7 @@ function notebookModel(e,r){
  }
  const item=wares(e.type)?.[e.id];let mesh,mode=0,texture=null;
  if(e.type==='ship')mesh=item.livery?Models.ship(item.model,item.livery):shipMesh(item.model);
+ else if(e.type==='encounterHull')mesh=shipMesh(e.model);
  else if(e.type==='gun'||e.type==='launcher')mesh=Items.weapon(item);
  else if(e.type==='goods')mesh=Items.commodity(item);
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}

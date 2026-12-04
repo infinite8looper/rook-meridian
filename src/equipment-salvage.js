@@ -4,7 +4,10 @@ function equipmentCanister(index,position,wear=0){
  const gun=U.guns[index];if(!gun)return null;
  return add('salvage',gun.name+' · equipment',position.slice(),{equipmentIndex:index,weaponWear:wear,r:4,scale:2.5});
 }
-function dropShipEquipment(e,roll=Math.random()){
+function dropShipEquipment(e,roll){
+ if(e.frontierSlot!=null)return releaseFrontierWeapons(e,roll==null?Math.random:()=>roll);
+ if(e.model===38&&e.mission)return null;
+ roll??=Math.random();
  if(e.structure||e.capital||roll>=.25)return null;
  const mounts=npcWeaponMounts(e),slot=Math.min(mounts.length-1,Math.floor(Math.max(0,roll)*4*mounts.length)),mount=mounts[slot];
  if(!mount)return null;

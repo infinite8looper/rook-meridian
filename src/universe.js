@@ -413,6 +413,13 @@ Wyrm Type 2|tachyon|9|3.3`;
     "GUARDIAN","IRON HAMMER","JADE","ONYX","PROMETHEUS","SILVER FIRE","THOR'S HAMMER","WILDFIRE","Nomad Energy Blaster","Nomad Energy Cannon"];
   for (const [index,name] of prototypes.entries()) {
     const kind = name.startsWith("Nomad") ? "nomad" : "prototype";
+    if(kind==='nomad'){
+      const blaster=name==='Nomad Energy Blaster',yieldPoints=blaster?635.700012:847.599976;
+      guns.push({name:Registry.guns[name],registry:name,kind,tier:10,damage:yieldPoints*.15,shieldDamage:yieldPoints*.075,
+        energy:0,rate:blaster?4:1/.33,price:14460,color:colors.nomad,projectileSpeed:600.299988,range:600.299988*1.166,
+        missionLoot:true,yards:[]});
+      continue;
+    }
     const rate = [2,3.03,4][index%3];
     const damage = Math.round((207+index*1.9)/rate);
     guns.push({name:Registry.guns[name],registry:name,kind,tier:10,damage,shieldDamage:Math.round(damage*0.91),energy:kind === "nomad" ? 0 : Math.round(7+damage*0.22),

@@ -15,6 +15,7 @@ function regionalCombatProfile(region=localProfile||trainingMarket){
  regionalCombatProfiles.set(region,cached);return cached;
 }
 function npcCombatTier(e){
+ if(e.frontierSlot!=null)return 10;
  const local=regionalCombatProfile().tier;
  const campaign=e.mission&&p.mission?.source==='story'?1+Math.floor(p.chapter*.65):1;
  return Math.max(local,campaign);

@@ -50,7 +50,7 @@ test('port headers and radio use the same Pale Reach names',()=>{
 test('cursor movement alone does not steer; left drag does',()=>{const run=game();run(`mouse.inside=true;mouse.x=.8;let initialYaw=flight.yaw;updateFlight(.1)`);assert.equal(run('flight.yaw'),run('initialYaw'));run('mouse.steer=true;updateFlight(.1)');assert.notEqual(run('flight.yaw'),run('initialYaw'));});
 test('survey contract requires all three scans before its return objective',()=>{const run=game();run(`p.mission={source:'job',index:0,step:0,n:0,system:p.system,def:{title:'Test sweep',reward:1000,steps:[{kind:'scan',count:3,text:'Scan three'},{kind:'dock',targetName:world[0].name,text:'Return'}]}};buildStage(false);for(let i=0;i<2;i++){flight.pos=obj().pos.slice();interact(obj())}`);assert.equal(run('p.mission.step'),0);assert.equal(run('p.mission.n'),2);run('flight.pos=obj().pos.slice();interact(obj())');assert.equal(run('p.mission.step'),1);assert.equal(run('obj().kind'),'station');});
 
-test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.length'),292);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
+test('regional expansion stock and artifact systems are reachable',()=>{const run=game();assert.equal(run('U.ships.length'),59);assert.equal(run('U.guns.filter(g=>!g.npcOnly).length'),292);assert.equal(run('U.artifacts.every(a=>systemByName(a.system)&&systemPath(homeSys,a.system).length>0)'),true);assert.equal(run(`U.ships.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).ships.includes(i))))`),true);assert.equal(run(`U.guns.every((o,i)=>!o.expansion||systems.some(s=>(s.ports||[]).some(port=>Regions.dealer(s,port).guns.includes(i)))===!o.missionLoot)`),true);});
 test('artifact recovery requires space, persists, and produces a tractor beam',()=>{const run=game();run(`let artifact=world.find(e=>e.artifact);p.cargo.Water=holdSize();searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),0);run(`p.cargo.Water=0;searchWreck(artifact)`);assert.equal(run('Object.keys(p.artifacts).length'),1);assert.equal(run('beamShots.filter(b=>b.tractor).length'),1);run(`searchWreck(artifact);spawnLocal()`);assert.equal(run('p.cargo[U.artifacts[0].name]'),1);assert.equal(run('world.some(e=>e.artifact===U.artifacts[0].id)'),false);});
 test('partial wreck recovery retains remaining cargo across system reload',()=>{const run=game();run(`let wreck=world.find(e=>e.kind==='wreck'&&!e.artifact);let wreckKey=wreck.entry;p.cargo.Water=holdSize()-2;searchWreck(wreck)`);assert.equal(run('p.wreckCargo[wreck.entry]'),6);assert.equal(run('!!p.discovered[wreck.entry]'),false);run(`p.cargo={};spawnLocal();wreck=world.find(e=>e.entry===wreckKey);searchWreck(wreck)`);assert.equal(run('p.cargo.Cardamine'),6);assert.equal(run('p.discovered[wreck.entry]'),true);});
 test('loose salvage creates a visible tractor effect only when recovered',()=>{const run=game();run(`world=[];let cargo=add('salvage','Water',flight.pos.slice(),{good:'Water',r:3});p.cargo.Water=holdSize();interact(cargo)`);assert.equal(run('beamShots.length'),0);run('p.cargo.Water=0;interact(cargo)');assert.equal(run('beamShots[0].tractor'),true);assert.equal(run('p.cargo.Water'),1);});
@@ -8913,7 +8913,7 @@ test('each retail flare attempts diversion once per incoming missile and enforce
 
 test('Hollow Dawn restores the 23 burial flights, their hazardous passage and four source manifests',()=>{
  const run=game();run(`p.system='Omicron Alpha';spawnLocal();
- const wrecks=world.filter(e=>e.burialSerial),hole=laneRoutePort('hole:Unknown Alpha');
+ const wrecks=world.filter(e=>e.burialSerial&&!e.hunterWreck),hole=laneRoutePort('hole:Unknown Alpha');
  const cloud=environmentAt(hole.pos),hollow=environmentAt([26742,0,-19038]);
  const loaded=wrecks.filter(e=>e.burialWeapon);
  const hull=dawnWreckHull(wrecks[0]),other=dawnWreckHull(wrecks[1]);`);
@@ -8944,4 +8944,77 @@ test('gunfire and beams open the sealed cradles once and each recovered lot surv
  assert.equal(run('p.dawnStores[1]'),undefined);
  assert.equal(run('p.hardwareSpares.serration'),1);assert.equal(run('p.nullRounds'),20);
  assert.equal(run('p.ordnanceLocker.mine.serration'),10);
+});
+
+test('the Hollow Crown trial holds survive partial tractors, separate graveyards and the old expedition save',()=>{
+ const run=game();run(`p.system='Omicron Gamma';p.discovered={'Omicron Gamma/Lost expedition':true};spawnLocal();
+ const first=world.find(e=>e.burialSerial===1),hunter=world.find(e=>e.hunterWreck);
+ const counts=world.filter(e=>e.burialSerial).length,total=world.filter(e=>e.burialSerial&&!e.hunterWreck).flatMap(dawnManifest).filter(l=>l.kind==='freight').reduce((n,l)=>n+l.count,0);
+ const hunterLoads=dawnManifest(hunter),fog=environmentAt(first.pos),fix=laneRoutePort('hole:Unknown Gamma').pos;
+ openDawnStores(first,first.pos);p.cargo={'Water':holdSize()-3};
+ let box=world.find(e=>e.lotKind==='freight');collectDawnStore(box);collectDawnStore(box);
+ const partial=p.cargo.Artifacts;p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ box=world.find(e=>e.lotKind==='freight');const label=box.name;p.cargo.Water=0;collectDawnStore(box);
+ world.filter(e=>e.burialSlot===0).forEach(collectDawnStore);spawnLocal(true);
+ p.system='Omicron Alpha';spawnLocal();const dawnHunter=world.find(e=>e.hunterWreck);`);
+ assert.equal(run('counts'),17);assert.equal(run('total'),320);
+ assert.equal(run('hunterLoads[0].count'),1);assert.ok(run('U.guns[hunterLoads[1].index].turret'));
+ assert.equal(run('partial'),3);assert.equal(run('label'),'Artifacts × 17');
+ assert.equal(run('p.cargo.Artifacts'),20);assert.equal(run('p.crownStores[1].claimed'),3);
+ assert.equal(run('p.dawnStores'),undefined);assert.equal(run('dawnManifest(dawnHunter)[0].count'),2);
+ assert.equal(run('dawnHunter.burialWeapon'),'PROMETHEUS');assert.equal(run('fog.sensorRange'),2000);
+ assert.ok(run('fog.radiation')>2);assert.ok(run('V.len(fix)')>50000);
+});
+
+test('frontier crossings bring one four-ship wing with three working emitters and keep attrition on reload',()=>{
+ const run=game();run(`p.system='Omicron Gamma';spawnLocal();enterFlight();
+ const gate=laneRoutePort('hole:Unknown Gamma');flight.pos=gate.pos.slice();Math.random=()=>.1;
+ updateFrontierPatrol(24);const quiet=world.every(e=>e.frontierSlot==null);updateFrontierPatrol(1);
+ const wing=world.filter(e=>e.frontierSlot!=null),leader=wing[0],guns=npcWeaponMounts(leader);
+ const axis=V.basis(leader.yaw)[2];fireNpcGuns(leader,axis,null,false,V.add(leader.pos,V.mul(axis,300)),.016);
+ const volleys=bolts.filter(b=>b.source===leader.id);flight.pos=V.add(leader.pos,[0,0,-50]);scanShip(leader);
+ leader.health-=54;wing[2].dead=true;saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));
+ spawnLocal(true);const survivors=world.filter(e=>e.frontierSlot!=null);updateFrontierPatrol(42);`);
+ assert.equal(run('quiet'),true);assert.equal(run('wing.length'),4);assert.equal(run('guns.length'),3);
+ assert.equal(run('leader.shield'),0);assert.equal(run('volleys.length'),3);
+ assert.equal(run('leader.scanReport.ship'),'Choir interceptor');assert.equal(run('leader.scanReport.weapon'),'Choir strike emitter');
+ assert.equal(run('leader.scanReport.cargo["Choir Harmonic Bore"]'),1);
+ assert.ok(run('volleys.every(b=>Math.abs(V.len(b.vel)-750)<.01&&b.ttl===.8)'));
+ assert.equal(run('survivors.length'),3);assert.equal(run('survivors[0].health'),run('leader.health'));
+ assert.equal(run('survivors.every(e=>e.frontierSlot!==2)'),true);
+});
+
+test('alien weapon recovery rolls independently by net worth and the two prizes persist until tractored',()=>{
+ const run=game();run(`p.system='Omicron Alpha';spawnLocal();enterFlight();flight.pos=[27325,0,-7711];
+ Math.random=()=>.1;updateFrontierPatrol(25);const actor=world.find(e=>e.frontierSlot===0);
+ const funds=p.credits,baseline=pilotWorth();p.credits+=646965-baseline;
+ const ineligible=releaseFrontierWeapons(actor,()=>0);
+ p.credits+=323483;let chances=[.049,.051];releaseFrontierWeapons(actor,()=>chances.shift());
+ const first=world.filter(e=>e.frontierPrize);p.credits+=646965;
+ chances=[.099,.099];releaseFrontierWeapons(actor,()=>chances.shift());
+ saveFrontierPatrol();p=JSON.parse(JSON.stringify(p));spawnLocal(true);
+ const prizes=world.filter(e=>e.frontierPrize);
+ const cargo=prizes[0];flight.pos=V.add(cargo.pos,[0,0,-12]);focusId=cargo.id;collect(true);
+ saveFrontierPatrol();spawnLocal(true);
+ const smuggled=U.guns.filter(g=>g.registry==='Nomad Energy Blaster'||g.registry==='Nomad Energy Cannon');`);
+ assert.equal(run('ineligible'),null);assert.equal(run('first.length'),1);
+ assert.equal(run('U.guns[first[0].equipmentIndex].registry'),'Nomad Energy Blaster');
+ assert.equal(run('prizes.length'),3);assert.equal(run('world.filter(e=>e.frontierPrize).length'),2);
+ assert.equal(run('smuggled.every(g=>g.energy===0&&g.missionLoot&&g.yards.length===0)'),true);
+ assert.equal(run('inventoryCounts()[cargo.equipmentIndex]'),1);
+});
+
+test('the four frontier encounter volumes meet the actual jump exits without embedding the pilot',()=>{
+ const run=game();run(`const visits=[];
+ for(const [system,far] of [['Omicron Gamma','Unknown Gamma'],['Omicron Alpha','Unknown Alpha']]){
+  p=newPilot('free');p.system=system;spawnLocal();enterFlight();
+  for(const destination of [far,system]){
+   const aperture=laneRoutePort('hole:'+destination);flight.pos=V.add(aperture.pos,[0,0,-40]);
+   focusId=aperture.id;interact(aperture);for(let t=0;t<100&&transit;t++)updateTransit(.05);
+   if(p.system!==destination)throw Error(system+' could not enter '+destination);
+   const area=frontierArea(),clear=world.filter(e=>e.kind==='planet').every(e=>dist(e.pos,flight.pos)>e.r+pilotModelRadius());
+   visits.push([p.system,!!area&&dist(flight.pos,area.center)<area.radius,clear]);
+  }
+ }`);
+ for(const [name,patrol,clear] of run('visits')){assert.equal(patrol,true,name);assert.equal(clear,true,name)}
 });

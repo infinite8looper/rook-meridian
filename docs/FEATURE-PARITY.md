@@ -157,7 +157,7 @@ Automated tests advance all objectives in both thirteen-chapter campaigns throug
 
 ## Equipment salvage pass
 
-Destroyed non-capital ships can release their actual gun as recoverable equipment. Tractor recovery adds one inventory copy, never a commodity with a weapon name. The cargo manifest lists unmounted weapons and permits jettisoning spares while protecting mounted copies. Weapon wreck recovery honors authored quantities and persistent one-time discovery records. Floating weapons use the existing equipment meshes. Drop probability is provisional (25 percent for eligible ships); original loot tables, Nomad rank-dependent drop rules and equipment cargo-volume accounting remain to be audited. The equipment locker remains separate from commodity hold capacity.
+Destroyed non-capital ships can release their actual gun as recoverable equipment. Tractor recovery adds one inventory copy, never a commodity with a weapon name. The cargo manifest lists unmounted weapons and permits jettisoning spares while protecting mounted copies. Weapon wreck recovery honors authored quantities and persistent one-time discovery records. Floating weapons use the existing equipment meshes. Ordinary NPC gun drops still use a provisional 25% chance. The four native frontier patrol zones now roll each of two portable Choir guns independently using pilot worth. Each chance rises from zero at 646,965 credits to 10% at 1,293,930. Equipment cargo volume and the other faction drop tables still need comparison. The equipment locker remains separate from commodity hold capacity.
 
 ## Missile guidance pass
 

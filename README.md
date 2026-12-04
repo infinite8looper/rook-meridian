@@ -1001,11 +1001,11 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 
 ### Exploring beyond the story
 
-From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 161° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
+From Hollow Lantern, Golden Hollow used to span 24° of sky on arrival. It now spans 132°. Its orbital ring is still 4.3 km from the jump exit. Amber Beacon fills 160° of sky as you enter Uncharted Dawn from Hollow Dawn. Select the ring and engage **Dock** to land.
 
 | Golden Hollow above its orbital ring | Amber Beacon in Uncharted Dawn |
 | --- | --- |
-| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp?capture=c808770dd1840537) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp?capture=fb4d26607b575eab) |
+| ![The tan surface of Golden Hollow curving across the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/golden-hollow-horizon.webp?capture=c808770dd1840537) | ![The blue limb and distant clouds of Amber Beacon from orbit](https://infinite8looper.github.io/rook-meridian/previews/amber-beacon-horizon.webp?capture=f021ba51d91947e8) |
 
 Seven more frontier worlds have distinct orbital profiles. Look down after entering Rift-11 from Copperfield to see the volcanic slopes of Silver Gate. In Drift-37, Sable Hollow’s cloud bands curve across the canopy. These planets range from 29 to 65 km in radius. Their landing rings still meet the established traffic routes.
 
@@ -1037,7 +1037,17 @@ In free flight or after the campaign, ask at a Hollow Dawn bar about the Castawa
 
 | Fighter 23 at the fold | The stores from fighter 16 |
 | --- | --- |
-| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=21b07dc8a2a0a4c9) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=a2189e9eca6352fd) |
+| ![Castaway fighter 23 with the passage visible through the canopy](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-burial.webp?capture=786d643baa2439f1) | ![The released dropper, mines, and other stores around fighter 16](https://infinite8looper.github.io/rook-meridian/previews/hollow-dawn-open-cradle.webp?capture=381bd86f1d8abef3) |
+
+### Hollow Crown and the Trial Cloud
+
+Sixteen trial pilots lie around the green fold in Hollow Crown. Each left two Brasa guns and twenty cases of artifacts. Fire into the wreck to open its hold. If your ship has room for three cases, the tractor takes three and leaves seventeen at the wreck. You can return for them after selling your freight. The Ochre Walk hides a separate bounty hunter, the *Last Wager*. Its counterpart in Hollow Dawn is the *Sounding Line*.
+
+Watch the scanner on either side of both green folds. Choir interceptors travel in fours. Each flies without a shield and fires three strike emitters. A veteran pilot with a valuable ship and cargo can recover portable Choir guns from these encounters.
+
+| The trial pilot’s hold | A Choir interceptor | The Last Wager |
+| --- | --- | --- |
+| ![Loose artifacts and two guns seen through the cockpit after opening a trial wreck](https://infinite8looper.github.io/rook-meridian/previews/hollow-crown-trial-hold.webp?capture=bc24169e1807a485) | ![An unshielded interceptor banking past the cockpit in the Trial Cloud](https://infinite8looper.github.io/rook-meridian/previews/choir-interceptor-flight.webp?capture=d1f33f02ee0c65ae) | ![The bounty hunter wreck inside the Ochre Walk](https://infinite8looper.github.io/rook-meridian/previews/last-wager-wreck.webp?capture=6db591e0d002b377) |
 
 ### Shield generators
 

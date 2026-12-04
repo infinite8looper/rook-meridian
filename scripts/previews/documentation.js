@@ -35,15 +35,30 @@ function documentationPreview(scene,pointShip){
   flight.pos=V.add(entity.pos,offset);pointShip(V.unit(V.sub(V.add(entity.pos,aimOffset),flight.pos)));
   flight.throttle=0;flight.vel=[0,0,0];focusId=entity.id;
  };
+ if(scene.frontierWing){
+  p.port=null;spawnLocal();enterFlight();const hole=laneRoutePort('hole:Unknown Gamma');
+  flight.pos=V.add(hole.pos,[150,80,0]);
+  for(let i=0;i<128&&!world.some(e=>e.frontierSlot===0);i++)updateFrontierPatrol(25);
+  const lead=world.find(e=>e.frontierSlot===0);
+  if(!lead)throw Error('The uncharted passage patrol never arrived');
+  const axes=V.basis(lead.yaw);
+  look(lead,V.sub(mountToWorld([47,17,43],lead.pos,axes,1),lead.pos));
+  flight.speed=0;flight.view='cockpit';updateEnvironment(0);
+  return frame;
+ }
  if(scene.burial){
   p.port=null;spawnLocal();enterFlight();
-  const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort('hole:Unknown Alpha');
+  const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
   const outward=V.unit(V.sub(wreck.pos,hole.pos));
   look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
-   const axis=V.unit(V.sub(wreck.pos,flight.pos)),spec=U.guns.find(g=>g.beam);
-   fireBeam(flight.pos,axis,spec,0);
+   renderFlightFrame(.016);
+   const sight=renderer.project(wreck.pos);mouse.inside=true;mouse.x=sight.x*2-1;mouse.y=sight.y*2-1;
+   for(let i=0;i<90;i++)updatePlayerEquipment(1/60);
+   firePrimary();
+   for(let i=0;i<48;i++)updateFlight(1/60);
+   mouse.inside=false;
    const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===1);
    if(!cargo)throw Error('The wreck kept its freight clamps closed after beam contact');
    focusId=cargo.id;

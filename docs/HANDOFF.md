@@ -4,6 +4,16 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · The green folds and the Trial Cloud
+
+Homecoming and the restored shipyards are live on Pages. The public receipt matched `b1c529779854942dc4c35e927d5ba147c1034c53` and all 308 public files passed independent verification. The previous ordnance and Hollow Dawn checkpoint is backed up in `a1c0711`.
+
+Hollow Crown now has sixteen individual trial wrecks plus the Last Wager. Hollow Dawn adds the Sounding Line. Actual gunfire into a wreck opens its stores. The tractor accepts only the freight the hold can fit. The flight recorder preserves the remaining cases and equipment between visits. Four frontier patrol volumes produce four unshielded Choir interceptors with separate strike emitters and portable gun drops. The scanner distinguishes the three fitted emitters from cargo.
+
+Chrome WebGL and Canvas both passed the live trial. Each pilot took three cases, reloaded, cleared space, and retrieved the other seventeen. Incoming fire reduced shields from 884 to 684. All four hostiles survived a flight reload. The return trips on both folds cleared the nearest planet by 14,275, 44,814, 660 and 27,414 metres. Amber Beacon keeps its docking fix and spans about 160 degrees from the incoming ship. Six preview scenes were recaptured from browser build `98ad9fb455d8cb38`.
+
+All 750 regression tests passed. The static check verified 351 documentation media links. Promote this tested package through Pages. Continue the individual ammunition counter and cartridge notebook, then the remaining native wrecks, equipment cargo volume and the broader goals in TASKS.
+
 ## December 4 · Hollow Dawn and retail ordnance
 
 Shield generators are backed up in `2699bac` with all 741 tests passing. Hollow Dawn now has the 23 original Castaway wrecks at the fold, four sealed freight cradles, persistent inventory for each lot and the original two fog distances. The equipment counter adds nine purchasable mine droppers, the Serration salvage dropper and three decoy dispensers. The market audit verified 820 fittings and 2,158 cartridge offers across 172 named counters. All 76 representative mine and decoy fittings touched their hulls across 38 player models.

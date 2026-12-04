@@ -10,74 +10,114 @@ const dawnBurialShips=[
  [28922,-7615,135,'GUARDIAN'],[28705,-8457,135,'Wyrm Type 2'],[27743,-9169,145],
  [27092,-8910,160],[26968,-8230,-175],[27774,-7874,105],[28023,-7195,45,'Wyrm Type 2']
 ];
+const crownBurialShips=[
+ [26249,-40376],[22129,-42348],[21665,-44547],[23028,-47231],
+ [24762,-47296],[26868,-43610],[26125,-42995],[24762,-42607],
+ [23988,-42413],[23244,-43157],[23306,-44386],[24019,-45517],
+ [25660,-43868],[25381,-42478],[25381,-40537],[23988,-38662]
+];
+function graveState(wreck){
+ return (wreck.crownGrave?p.crownStores:p.dawnStores)?.[wreck.burialSerial];
+}
+function addBurialShip(name,pos,model,serial,weapon,extra){
+ const wreck=add('wreck',name,pos,{model,scale:pilotHullScale,r:contactTree(shipMesh(model)).radius*pilotHullScale,entry:p.system+'/'+name,
+  burialSerial:serial,burialWeapon:weapon,...extra});
+ const state=graveState(wreck);
+ wreck.salvaged=!weapon||!!p.discovered?.[wreck.entry];
+ if(state?.open&&!wreck.salvaged)spawnDawnStores(wreck);
+}
 function placeDawnGraveyard(restore,arrival){
- if(p.system!=='Omicron Alpha'||(p.slot!=='free'&&p.chapter<13))return;
- if(!p.dawnBurialChart&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
- const hole=laneRoutePort('hole:Unknown Alpha');
+ const crown=p.system==='Omicron Gamma';
+ if((!crown&&p.system!=='Omicron Alpha')||(p.slot!=='free'&&p.chapter<13))return;
+ const survey=crown?'crownBurialChart':'dawnBurialChart';
+ if(!p[survey]&&(p.mission||restore&&p.loc&&!p.port&&!arrival))return;
+ const hole=laneRoutePort(crown?'hole:Unknown Gamma':'hole:Unknown Alpha');
  if(!hole)return;
- p.dawnBurialChart=1;hole.pos=[27360,0,-7431];
+ p[survey]=1;hole.pos=crown?[24336,0,-44216]:[27360,0,-7431];
+ hole.yaw=(crown?130:125)*Math.PI/180;hole.chartedFold=true;
  const charted=p.localDiscoveries?.[locationKey(hole)];
  if(charted)charted.position=hole.pos.slice();
+ if(crown){
+  const model=U.ships.find(h=>h.registry==='Legionnaire').model;
+  crownBurialShips.forEach(([x,z],i)=>addBurialShip('Trial flight · '+String(i+1).padStart(2,'0'),
+   [x,0,z],model,i+1,'Salamanca 1',{crownGrave:true}));
+  addBurialShip('Last Wager',[-21295,0,3134],U.ships.find(h=>h.registry==='Hammerhead').model,17,
+   'GUARDIAN',{hunterWreck:true,crownGrave:true,pitch:-Math.PI/6,yaw:Math.PI/4,roll:50*Math.PI/180});
+  return;
+ }
  const model=U.ships.find(h=>h.registry==='Sabre').model;
- dawnBurialShips.forEach(([x,z,heading,weapon],i)=>{
-  const serial=i+1,name='Castaway fighter · '+String(serial).padStart(2,'0');
-  const state=p.dawnStores?.[serial],empty=!weapon||state?.claimed===15;
-  const wreck=add('wreck',name,[x,0,z],{model,scale:pilotHullScale,r:10,entry:p.system+'/'+name,
-   burialSerial:serial,burialWeapon:weapon,salvaged:empty,yaw:heading*Math.PI/180});
-  if(state?.open&&!empty)spawnDawnStores(wreck);
- });
+ dawnBurialShips.forEach(([x,z,heading,weapon],i)=>addBurialShip('Castaway fighter · '+String(i+1).padStart(2,'0'),
+  [x,0,z],model,i+1,weapon,{yaw:heading*Math.PI/180}));
+ addBurialShip('Sounding Line',[-8164,50,24762],U.ships.find(h=>h.registry==='Hammerhead').model,24,
+  'PROMETHEUS',{hunterWreck:true,pitch:20*Math.PI/180,yaw:40*Math.PI/180,roll:20*Math.PI/180});
 }
 function dawnManifest(wreck){
  if(!wreck.burialWeapon)return [];
- const gun=U.guns.find(g=>g.registry===wreck.burialWeapon);
+ function gunLot(registry,count){
+  const index=U.guns.findIndex(g=>g.registry===registry);
+  return {name:U.guns[index].name,count,index};
+ }
+ const rounds={name:'Null Letter warheads',count:10,kind:'warheads'};
+ if(wreck.hunterWreck){
+  const transferred=wreck.crownGrave&&p.discovered?.['Omicron Gamma/Lost expedition'];
+  return [gunLot(wreck.burialWeapon,transferred?1:2),gunLot('Gunslinger Mk I Turret',1),rounds];
+ }
+ if(wreck.crownGrave)return [gunLot('Salamanca 1',2),{name:'Artifacts',count:20,kind:'freight'}];
  const transferred=wreck.burialWeapon==='CERBERUS'&&p.discovered?.['Omicron Alpha/Outcast wreck'];
- return [
-  {name:gun.name,count:transferred?1:2,index:U.guns.indexOf(gun)},
-  {name:'Serration homing dropper',count:1},
-  {name:'Serration mines',count:5},
-  {name:'Null Letter warheads',count:10}
- ];
+ return [gunLot(wreck.burialWeapon,transferred?1:2),
+  {name:'Serration homing dropper',count:1,kind:'dropper'},
+  {name:'Serration mines',count:5,kind:'mines'},rounds];
 }
 function spawnDawnStores(wreck){
- const state=p.dawnStores[wreck.burialSerial],axes=V.basis(wreck.yaw);
+ const state=graveState(wreck),axes=V.basis(wreck.yaw, wreck.pitch, wreck.roll);
  dawnManifest(wreck).forEach((lot,slot)=>{
   if(state.claimed&(1<<slot))return;
   const pos=mountToWorld([slot%2?8:-8,5,slot<2?-5:5],wreck.pos,axes,1);
-  add('salvage',lot.name+' × '+lot.count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,
-   burialGun:lot.index,r:2.3,scale:.75});
+  const count=lot.kind==='freight'?state.remaining??lot.count:lot.count;
+  add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,
+   burialGun:lot.index,lotKind:lot.kind,good:lot.kind==='freight'?lot.name:undefined,r:2.3,scale:.75});
  });
 }
 function openDawnStores(wreck,point){
- if(!wreck.burialWeapon||p.dawnStores?.[wreck.burialSerial]?.open)return;
- (p.dawnStores??={})[wreck.burialSerial]={open:true,claimed:0};
+ if(!wreck.burialWeapon||graveState(wreck)?.open)return;
+ const ledger=wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
+ ledger[wreck.burialSerial]={open:true,claimed:0};
  spawnDawnStores(wreck);burst(point,'#d9985e',10,18);
  notify('Freight clamps released · B to tractor');save();
 }
 function inspectDawnWreck(wreck){
- const state=p.dawnStores?.[wreck.burialSerial];
  if(!wreck.burialWeapon){notify('Cold frame · missing freight clamps and empty rails');return}
- if(state?.claimed===15){notify('The freight cradle is empty');return}
- notify(state?.open?'Open cradle · tractor the loose stores':'Sealed freight cradle · fire on the hull to release its stores',4500);
+ if(wreck.salvaged){notify('The freight cradle is empty');return}
+ notify(graveState(wreck)?.open?'Open cradle · tractor the loose stores':'Sealed freight cradle · fire on the hull to release its stores',4500);
 }
 function collectDawnStore(pod){
- const state=p.dawnStores?.[pod.burialSerial],slot=pod.burialSlot,bit=1<<slot;
+ const state=graveState(pod),slot=pod.burialSlot,bit=1<<slot;
  if(!state?.open||state.claimed&bit||pod.dead)return;
  const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===pod.burialSerial);
  if(!wreck)return;
- const lot=dawnManifest(wreck)[slot],spec=Hardware.mine.find(o=>o.id==='serration');
- if(slot===0){addEquipment(lot.index,lot.count);observeWare('gun',lot.index,'Burial flight salvage')}
- if(slot===1){
-  const locker=p.hardwareOwned??={},owned=locker.mine??=[];
+ const manifest=dawnManifest(wreck),lot=manifest[slot];
+ let count=lot.count,complete=true;
+ if(Number.isInteger(lot.index)){addEquipment(lot.index,count);observeWare('gun',lot.index,'Burial flight salvage')}
+ if(lot.kind==='freight'){
+  const remaining=state.remaining??count;count=Math.min(remaining,holdSize()-load());
+  if(count<=0){notify('Make space in your cargo hold.');return}
+  p.cargo[lot.name]=(p.cargo[lot.name]||0)+count;observeCargo(lot.name,'Burial flight salvage');
+  state.remaining=remaining-count;complete=state.remaining===0;
+  if(!complete)pod.name=lot.name+' × '+state.remaining;
+ }
+ if(lot.kind==='dropper'){
+  const spec=Hardware.mine.find(o=>o.id==='serration'),locker=p.hardwareOwned??={},owned=locker.mine??=[];
   if(owned.includes(spec.id)){
    const spares=p.hardwareSpares??={};spares[spec.id]=(spares[spec.id]||0)+1;
   }else owned.push(spec.id);
   observeHardware('mine',spec,'Burial flight salvage');
  }
- if(slot===2)addStoredRounds('mine',spec,lot.count);
- if(slot===3)p.nullRounds=(p.nullRounds||0)+lot.count;
- state.claimed|=bit;pod.dead=true;tractorEffect(pod);sound('tractor');flight.auto=null;
- if(state.claimed===15){wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true}
- log('Recovered '+lot.count+' × '+lot.name+' · '+wreck.name);notify(lot.name+' × '+lot.count+' aboard');save();
+ if(lot.kind==='mines')addStoredRounds('mine',Hardware.mine.find(o=>o.id==='serration'),count);
+ if(lot.kind==='warheads')p.nullRounds=(p.nullRounds||0)+count;
+ if(complete){state.claimed|=bit;pod.dead=true}
+ tractorEffect(pod);sound('tractor');flight.auto=null;
+ if(state.claimed===(1<<manifest.length)-1){wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true}
+ log('Recovered '+count+' × '+lot.name+' · '+wreck.name);notify(lot.name+' × '+count+' aboard');save();
 }
 function nullRoundTrade(sale){
  if(mode!=='station'||!OrdnanceMarkets.stock(p.system,p.port)?.size)return;
@@ -118,7 +158,8 @@ function dawnWreckHull(wreck){
 }
 function drawDawnLot(e,r,t){
  const slot=e.burialSlot,spec=Hardware.mine.find(o=>o.id==='serration');
- const build=slot===0?()=>Items.weapon(U.guns[e.burialGun]):slot===1?()=>Items.hardware(spec,'mine'):slot===2?()=>Items.mine(spec):()=>Items.projectile({name:'Null Letter',kind:'emp'});
- r.mesh('burial-lot-'+slot+'-'+(e.burialGun??''),build,e.pos,e.scale,V.basis(e.burialSerial+t*.085,.25));
+ const build=Number.isInteger(e.burialGun)?()=>Items.weapon(U.guns[e.burialGun]):e.lotKind==='freight'?()=>Items.commodity(e.good):
+  e.lotKind==='dropper'?()=>Items.hardware(spec,'mine'):e.lotKind==='mines'?()=>Items.mine(spec):()=>Items.projectile({name:'Null Letter',kind:'emp'});
+ r.mesh('burial-lot-'+(e.lotKind||'gun')+'-'+(e.burialGun??''),build,e.pos,e.scale,V.basis(e.burialSerial+t*.085,.25));
  r.glow(V.add(e.pos,[0,e.scale,0]),'#9be9c7',.44+.13*Math.sin(t*2+slot));
 }
