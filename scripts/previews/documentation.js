@@ -11,7 +11,9 @@ function documentationPreview(scene,pointShip){
   flight.pos=b.exit.slice();pointShip(V.mul(b.axis,-1));maneuver('dock',rig);
   for(let i=0;i<400&&mode==='flight';i++)updateFlight(.05);
   if(mode!=='approach')throw Error('No clearance at '+rig.name);
-  while(mode==='approach')approachFrame(.2);
+  // This still shows the transfer window. Advance the real approach to its last frame
+  // without queuing dozens of unseen 3D frames on a software GPU.
+  approachFrame(flight.sequence.duration-flight.sequence.t);
   if(p.port!==rig.name)throw Error('Failed to moor to '+rig.name);
   stationPage('moorWindow');return ()=>renderWalkerTransfer(rig,1/60);
  }
