@@ -21378,5 +21378,95 @@
     "text": "Put your nose on my light. Their gunners have lost the firing order. I\u2019ll meet you at the inner door.",
     "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
     "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "77b34c3ff7d279019512.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2008239167,
+    "speaker": "Onda",
+    "text": "His thumb shook. He could never make a straight line with the punch. Sumi used to tease him about those three dots.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "296c9feac5528f74e0b5.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 694984682,
+    "speaker": "Onda",
+    "text": "Right. The museum steward left his stool out. We\u2019d have seen him if he\u2019d gone down these stairs. Check the case.",
+    "reference_sha256": "509601d61433125e740d171d0ebe95c5c525f887f75d24df41aed2645bf35d24",
+    "reference_text": "A museum signs a receipt when it lends a work. The governor moved the Tome under heavy escort in the middle of the night."
+  },
+  "722d67e691f9b2aeed75.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1915578342,
+    "speaker": "Elias Rook",
+    "text": "There\u2019s a little white tag under the valve. Three dots punched beside the test date. Is that a workshop mark?",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "549e848e595095933b90.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1419674766,
+    "speaker": "Elias Rook",
+    "text": "Hold your light there a second. Sumi can have a picture of it with the valve still in the wall.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "0f91f356cb9e953fe0a6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 261223254,
+    "speaker": "Elias Rook",
+    "text": "I\u2019ll remember which valve it was. If she wants to see it, she can come up here herself.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "63aa3a1df1bc8a4467fa.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1672100381,
+    "speaker": "Elias Rook",
+    "text": "The Folio fits under the harness beside me. I\u2019m leaving his channel up until we reach the cloud.",
+    "reference_sha256": "02b5da6e4bb143884a5cb8aa204f644ab6f3221fbf9ecd51469181da315ce4d6",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
+  },
+  "d3eb9248707a8f916b36.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3555430984,
+    "speaker": "Hasumi",
+    "text": "Your ship is in the receiving lock. Three pilots stayed with me at the roof. I gave the rest somewhere to go before the glass came in.",
+    "reference_sha256": "6313740c31d210c73d5f2f58d396101541834fb9380af2e78a96ebaf5285ac98",
+    "reference_text": "The museum can wait. Governor Takase has taken an interest in its collection. We must learn exactly what he removed."
+  },
+  "c79f2ccf61dcf899be03.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3349097679,
+    "speaker": "Sumi Hara",
+    "text": "He punched those dots in the wrong order once and threw six perfectly good tags in the bin. Let me have the picture. I know where his daughter keeps the rest.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
+  },
+  "a1e43ab688ee4158f0c4.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2716089014,
+    "speaker": "Sumi Hara",
+    "text": "The return valve by the steward\u2019s desk. I can find that. His daughter has asked me twice what her grandfather left up there.",
+    "reference_sha256": "17f7cd23b57c8d62608e0b731e389b8664fa44b7f488e4aceb567284982c979f",
+    "reference_text": "Quiet Landing night office. All three Serpent pilots checked in on the old company frequency. I have their coats hanging here like they\u2019re still on shift."
   }
 }

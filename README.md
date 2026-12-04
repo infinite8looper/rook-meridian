@@ -820,13 +820,15 @@ Beyond Silver Spire, the governor’s receiving gallery stands on a basalt arch.
 
 Free pilots can dock at Silver Spire and visit the lift desk. Both windows overlook the working station. [View from the lift desk](https://infinite8looper.github.io/rook-meridian/previews/silver-lift-desk.webp)
 
-Approach the gallery with the surviving flight. The Jade battleship and its two gunboats cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
+Approach the gallery with the surviving flight. A Jade battleship, a cruiser and a gunboat cover four separate field generators. You can go over the rim, or select **Plot lower service bore** on the HUD and fly up through the asteroid. Watch the discharge across the shaft.
 
-| The shielded gallery | Cockpit view inside the service bore |
+| The shielded gallery | Rendezvous with Hasumi |
 | --- | --- |
 | ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=5fb9c76e25cf7b74) | ![Rook rendezvousing with Hasumi beyond the retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7120be9d687f479b) |
 
-Board the gallery once the field falls. The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
+Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
+
+The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
 
 | The gallery’s pressure door | Back at Brass Spire |
 | --- | --- |

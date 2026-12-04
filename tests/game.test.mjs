@@ -141,7 +141,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    const before=p.mission.step;showKesselRoom();while(p.mission?.step===before)kesselRoomAction(kesselCurrent(kesselRoom())==='read'?'yes':'next');
    completedSteps++;continue;
   }if(archRoom()&&p.mission?.index===8){
-   const before=p.mission.step;showArchRoom();for(let i=0;i<35&&p.mission?.step===before;i++){const key=archLines(archRoom())[p.mission.archLine||0];archRoomAction(key==='choose'?'handle':'next')}
+   const before=p.mission.step;showArchRoom();for(let i=0;i<35&&p.mission?.step===before;i++){const key=archLines(archRoom())[p.mission.archLine||0];const action=({choose:'handle',cedarMark:'photograph',cedarDesk:'galleryDoor',cedarRestraint:'release'})[key]||(key==='shut'&&p.mission.cedarVisit?'backLift':'next');archRoomAction(action)}
    if(!p.mission||p.mission.step!==before)completedSteps++;continue;
   }if(yardRoom()&&p.mission?.index===7){
    const before=p.mission.step;showYardRoom();
@@ -7426,4 +7426,26 @@ test('the governor’s defenders hold their posts and replenish each reserve fli
  assert.equal(run('s.phase'),'berth');assert.equal(run("r.calls.includes('retreatWait')"),true);
  run("maneuver('dock',archPort());const wing=archActors('galleryWing0/');for(const e of wing)hurt(e,9999,9999,'pulse',false);tick();");
  assert.equal(run('b.landing'),true);assert.equal(run("archActors('galleryWing0/').length"),0);assert.equal(run("isHostile(expeditionShip('capital'))"),false);
+});
+
+test('Onda’s valve, the museum door and the escape deck retain both choices through a pilot reload',()=>{
+ for(const choice of ['photograph','remember']){
+  const run=game(true);
+  run(`const memory=new Map();localStorage.getItem=k=>memory.get(k)||null;localStorage.setItem=(k,v)=>memory.set(k,v);
+  p=newPilot('classic');Object.assign(p,{chapter:8,system:'Tohoku',port:"Takase's Arch",mission:{source:'story',index:8,step:3,n:0,system:'Tohoku',archRevision:2,cedarVisit:{location:'corridor'}}});
+  spawnLocal();stationPage('arch');
+  const cue=()=>archLines('chamber')[p.mission.archLine||0],to=key=>{for(let i=0;i<30&&cue()!==key;i++)archRoomAction('next');if(cue()!==key)throw Error('Did not reach '+key)};
+  to('cedarMark');archRoomAction('next');save();startPilot('classic');`);
+  assert.equal(run('cue()'),'cedarMark');assert.match(run('ui.innerHTML'),/Photograph the service tag/);
+  run(`archRoomAction('${choice}');archRoomAction('next');archRoomAction('galleryDoor');save();startPilot('classic');`);
+  assert.equal(run('p.mission.cedarVisit.location'),'museum');assert.equal(run('cue()'),'glass');
+  run("to('take');archRoomAction('next');to('shut');archRoomAction('next')");
+  assert.equal(run('cue()'),'shut');assert.equal(run('p.folioCustody'),'Rook');
+  run("archRoomAction('backLift');to('cedarRestraint');save();startPilot('classic');");
+  assert.equal(run('p.mission.cedarVisit.location'),'deck');assert.match(run('ui.innerHTML'),/Latch the Folio and launch/);
+  assert.equal(run('archLines("home").includes("cedarPrint")'),choice==='photograph');
+  assert.match(run('notebookNote(archPort())'),choice==='photograph'?/photograph/:/remember/);
+  run("archRoomAction('release');finishApproach();");
+  assert.equal(run('mode'),'flight');assert.equal(run('p.ondaFell'),true);assert.equal(run('expeditionLeg()'),'archEscape');
+ }
 });

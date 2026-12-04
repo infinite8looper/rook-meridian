@@ -76,6 +76,15 @@ const archTalk={
  dock:['Onda','The field is down. Go straight to the landing gallery. I’ll meet you inside.'],
  hall:['Elias Rook','The floor is warm. I could feel it through my boots all the way up the stairs. Nobody’s on duty at the desk.'],
  father:['Onda','My father worked on this heating circuit the winter they opened the retreat. He’d have had a word about leaving both doors open.'],
+ cedarTag:['Elias Rook','There’s a little white tag under the valve. Three dots punched beside the test date. Is that a workshop mark?'],
+ cedarMark:['Onda','His thumb shook. He could never make a straight line with the punch. Sumi used to tease him about those three dots.'],
+ cedarPhotograph:['Elias Rook','Hold your light there a second. Sumi can have a picture of it with the valve still in the wall.'],
+ cedarLeaveTag:['Elias Rook','I’ll remember which valve it was. If she wants to see it, she can come up here herself.'],
+ cedarDesk:['Onda','Right. The museum steward left his stool out. We’d have seen him if he’d gone down these stairs. Check the case.'],
+ cedarHatch:['Hasumi','Your ship is in the receiving lock. Three pilots stayed with me at the roof. I gave the rest somewhere to go before the glass came in.'],
+ cedarRestraint:['Elias Rook','The Folio fits under the harness beside me. I’m leaving his channel up until we reach the cloud.'],
+ cedarPrint:['Sumi Hara','He punched those dots in the wrong order once and threw six perfectly good tags in the bin. Let me have the picture. I know where his daughter keeps the rest.'],
+ cedarDirections:['Sumi Hara','The return valve by the steward’s desk. I can find that. His daughter has asked me twice what her grandfather left up there.'],
  glass:['Elias Rook','That’s the case behind the glass. The seal is still on it. I can get the lid if you can keep an eye on the stairs.'],
  hiss:['Onda','Leave it. See the little silver drops down by the sill? Somebody’s put gas in the return air. Elias, put your sleeve over your mouth.'],
  waking:['Elias Rook','I woke up in a chair. There was a cup of water where my hand ought to have been. You even set out a saucer.'],
@@ -138,8 +147,9 @@ function archRoom(){
 function archLines(room){
  if(room==='map'&&p.archDeferred)return ['returnChart','returnNames','offer','ask','alone','reply','pocket'];
  if(room==='map')return ['sheet',p.yardSlip==='copy'?'rubbing':'original','news','price','seat','offer','ask','alone','reply','pocket'];
+ if(room==='chamber'&&p.mission?.cedarVisit)return ['hall','father','cedarTag','cedarMark',p.cedarTagPhoto?'cedarPhotograph':'cedarLeaveTag','cedarDesk','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence','cedarHatch','cedarRestraint'];
  if(room==='chamber')return ['hall','father','glass','hiss','waking','aloneNow','chair','demand','trade','wound','order','still','host','take','stay','hand','gauge','end','shut','silence'];
- return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names','fury','debt','read','contact','lead'];
+ return [...(p.mission?.archRecalled||[]),'table','tell','listen','choose',p.ondaAccount||'handle','names',...(p.cedarTagChoice?[p.cedarTagPhoto?'cedarPrint':'cedarDirections']:[]),'fury','debt','read','contact','lead'];
 }
 function showArchRoom(){
  const room=archRoom();if(!room)return;
@@ -152,6 +162,17 @@ function showArchRoom(){
  if(key==='read')buttons=act('Give the Folio to Kade','next',true);
  if(key==='offer')buttons=act('Fly with Onda','sign',true)+act('Finish business here','later');
  if(key==='choose')buttons=act('Tell them about the door','handle',true)+act('Tell them what he asked','hearing');
+ if(room==='chamber'&&p.mission.cedarVisit){
+  if(key==='cedarMark')buttons=act('Photograph the service tag','photograph',true)+act('Remember the valve’s location','remember');
+  if(key==='cedarDesk')buttons=act('Open the museum door','galleryDoor',true);
+  if(key==='shut')buttons=act('Take the service lift to the deck','backLift',true);
+  if(key==='cedarRestraint')buttons=act('Latch the Folio and launch','release',true);
+  const location=p.mission.cedarVisit.location;
+  if(location==='deck'){showCedarEscapeDeck(key,buttons);return}
+  if(location==='corridor'){
+   showPortDialogue('arch',{place:'Cedar Spire · receiving deck',title:'The test mark',art:'cedar-receiving-corridor'},archTalk[key],buttons);return;
+  }
+ }
  const roomArt=room==='chamber'&&i>=keys.indexOf('take')?{...d,art:'arch-pressure-door'}:d;
  showPortDialogue('arch',roomArt,archTalk[key],buttons);
 }
@@ -162,7 +183,15 @@ function archRoomAction(action){
   if(action==='later'){if(p.brassSpireSurvey){if(!p.archDeferred)log('Brass Spire · Asked Onda to hold the chart while I finish my work.');p.archDeferred=true;p.archBookmark=0}else p.archBookmark=i;AudioDeck.stopVoice();stationPage('concourse');save()}
   if(action==='sign'&&!m)startMission('story',8,{signed:true});return;
  }
- if(key==='choose'){if(!['handle','hearing'].includes(action))return;p.ondaAccount=action}
+ if(room==='chamber'&&m.cedarVisit&&['cedarMark','cedarDesk','shut','cedarRestraint'].includes(key)){
+  if(key==='cedarMark'){
+   if(!['photograph','remember'].includes(action))return;
+   p.cedarTagChoice=action;p.cedarTagPhoto=action==='photograph';
+   log(p.cedarTagPhoto?'Cedar Spire · photographed the three punch marks on the heating valve.':'Cedar Spire · marked the receiving-deck valve on Sumi’s chart.');
+  }else if(key==='cedarDesk'&&action==='galleryDoor'){m.cedarVisit.location='museum'}
+  else if(key==='shut'&&action==='backLift'){m.cedarVisit.location='deck'}
+  else if(key!=='cedarRestraint'||action!=='release')return;
+ }else if(key==='choose'){if(!['handle','hearing'].includes(action))return;p.ondaAccount=action}
  else if(action!=='next')return;
  if(key==='take'){p.archFolio=true;p.folioCustody='Rook';log('The Meridian Folio · received from Lieutenant Onda.')}
  if(key==='read'){p.folioCustody='Kade';log('The Meridian Folio · Kade accepted custody for the scientists.')}

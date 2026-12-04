@@ -443,6 +443,18 @@ async function preparePreview(scene){
   ui.querySelector('[data-mode=dock]').click();
   const r=flight.sequence.berthRoute;approachFrame(r.brake+r.hold+r.arcTime+r.final.duration*(scene.progress??.27));
   paint=()=>approachFrame(0);
+ }else if(scene.kind==='cedarAudience'){
+  mission(8,'archRoom','chamber');
+  Object.assign(p.mission,{archRevision:2,cedarVisit:{location:'corridor'}});
+  spawnLocal();stationPage('arch');
+  const keys=()=>archLines('chamber'),line=()=>keys()[p.mission.archLine||0];
+  for(let i=0;i<keys().length&&line()!==scene.cue;i++){
+   const key=line(),action=({cedarMark:'photograph',cedarDesk:'galleryDoor',shut:'backLift'})[key]||'next';
+   const control=ui.querySelector('[data-action="arch:'+action+'"]');
+   if(!control)throw Error('Missing gallery action at '+key);control.click();
+  }
+  if(line()!==scene.cue||!ui.querySelector('.hearth-dialogue p'))throw Error('Gallery visit did not reach '+scene.cue);
+  paint=p.mission.cedarVisit.location==='deck'?renderCedarEscapeDeck:()=>{};
  }else if(scene.kind==='cedarWindow'){
   p.system='Tohoku';p.port="Takase's Arch";spawnLocal();stationPage('concourse');
   const door=ui.querySelector('[data-action="dock:cedarWindow-terrace"]');if(!door)throw Error('Receiving gallery is missing');door.click();

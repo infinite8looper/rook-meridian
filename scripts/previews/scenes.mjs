@@ -122,7 +122,7 @@ export const scenes={
  'mainspring-dealer':dealer('Mainspring','Dublin','Battleship Wager'),
  'sounder-dealer':dealer('Sounder','Leeds','Leeds'),
  'arch-empty-chair':room(8,'arch','home','choose'),
- 'arch-pressure-door':room(8,'arch','chamber','hand'),
+ 'arch-pressure-door':{kind:'cedarAudience',cue:'hand'},
  'bellwether-interrogation':room(5,'bell','mine','stop'),
  'brass-spire-cargo':room(7,'yard','hold','empty'),
  'choir-folio-lab':room(11,'lair','lab','net'),

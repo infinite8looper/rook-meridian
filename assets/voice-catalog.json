@@ -13620,6 +13620,158 @@
     }
   },
   {
+    "key": "Elias Rook\nThere’s a little white tag under the valve. Three dots punched beside the test date. Is that a workshop mark?",
+    "line": "There’s a little white tag under the valve. Three dots punched beside the test date. Is that a workshop mark?",
+    "speaker": "Elias Rook",
+    "text": "There’s a little white tag under the valve. Three dots punched beside the test date. Is that a workshop mark?",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nHis thumb shook. He could never make a straight line with the punch. Sumi used to tease him about those three dots.",
+    "line": "His thumb shook. He could never make a straight line with the punch. Sumi used to tease him about those three dots.",
+    "speaker": "Onda",
+    "text": "His thumb shook. He could never make a straight line with the punch. Sumi used to tease him about those three dots.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Elias Rook\nHold your light there a second. Sumi can have a picture of it with the valve still in the wall.",
+    "line": "Hold your light there a second. Sumi can have a picture of it with the valve still in the wall.",
+    "speaker": "Elias Rook",
+    "text": "Hold your light there a second. Sumi can have a picture of it with the valve still in the wall.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Elias Rook\nI’ll remember which valve it was. If she wants to see it, she can come up here herself.",
+    "line": "I’ll remember which valve it was. If she wants to see it, she can come up here herself.",
+    "speaker": "Elias Rook",
+    "text": "I’ll remember which valve it was. If she wants to see it, she can come up here herself.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Onda\nRight. The museum steward left his stool out. We’d have seen him if he’d gone down these stairs. Check the case.",
+    "line": "Right. The museum steward left his stool out. We’d have seen him if he’d gone down these stairs. Check the case.",
+    "speaker": "Onda",
+    "text": "Right. The museum steward left his stool out. We’d have seen him if he’d gone down these stairs. Check the case.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 1.04,
+      "id": "Onda",
+      "slot": 2462396,
+      "direction": "An adult male voice with a clear middle register, lightly Japanese-accented English, quick decisive phrasing and youthful intensity."
+    }
+  },
+  {
+    "key": "Hasumi\nYour ship is in the receiving lock. Three pilots stayed with me at the roof. I gave the rest somewhere to go before the glass came in.",
+    "line": "Your ship is in the receiving lock. Three pilots stayed with me at the roof. I gave the rest somewhere to go before the glass came in.",
+    "speaker": "Hasumi",
+    "text": "Your ship is in the receiving lock. Three pilots stayed with me at the roof. I gave the rest somewhere to go before the glass came in.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Hasumi",
+      "slot": 2154422295,
+      "direction": "An older adult male voice, soft low register, lightly Japanese-accented English, patient pauses and quiet authority."
+    }
+  },
+  {
+    "key": "Elias Rook\nThe Folio fits under the harness beside me. I’m leaving his channel up until we reach the cloud.",
+    "line": "The Folio fits under the harness beside me. I’m leaving his channel up until we reach the cloud.",
+    "speaker": "Elias Rook",
+    "text": "The Folio fits under the harness beside me. I’m leaving his channel up until we reach the cloud.",
+    "profile": {
+      "names": [
+        "Rishi",
+        "Alex",
+        "Google US English"
+      ],
+      "rate": 1.02,
+      "pitch": 0.96,
+      "id": "Elias Rook",
+      "slot": 0,
+      "direction": "An adult male voice with a warm mid-low register, understated dry wit, clear American English and measured conversational delivery."
+    }
+  },
+  {
+    "key": "Sumi Hara\nHe punched those dots in the wrong order once and threw six perfectly good tags in the bin. Let me have the picture. I know where his daughter keeps the rest.",
+    "line": "He punched those dots in the wrong order once and threw six perfectly good tags in the bin. Let me have the picture. I know where his daughter keeps the rest.",
+    "speaker": "Sumi Hara",
+    "text": "He punched those dots in the wrong order once and threw six perfectly good tags in the bin. Let me have the picture. I know where his daughter keeps the rest.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
+    "key": "Sumi Hara\nThe return valve by the steward’s desk. I can find that. His daughter has asked me twice what her grandfather left up there.",
+    "line": "The return valve by the steward’s desk. I can find that. His daughter has asked me twice what her grandfather left up there.",
+    "speaker": "Sumi Hara",
+    "text": "The return valve by the steward’s desk. I can find that. His daughter has asked me twice what her grandfather left up there.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 0.94,
+      "id": "Sumi Hara",
+      "slot": 3341989962,
+      "direction": "A woman in her early fifties, Japanese English, a warm low alto with a slight rasp. Quiet, fluent and conversational. Speak like a tired shift supervisor telling a friend what she just saw."
+    }
+  },
+  {
     "key": "Elias Rook\nThat’s the case behind the glass. The seal is still on it. I can get the lid if you can keep an eye on the stairs.",
     "line": "That’s the case behind the glass. The seal is still on it. I can get the lid if you can keep an eye on the stairs.",
     "speaker": "Elias Rook",

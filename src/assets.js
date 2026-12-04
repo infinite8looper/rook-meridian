@@ -20,6 +20,7 @@ globalThis.SIRIUS_ART={
   "art/night-ferry-letter.webp": "assets/art/night-ferry-letter.webp",
   "art/prison-ward.webp": "assets/art/prison-ward.webp",
   "art/night-ferry-deck.webp": "assets/art/night-ferry-deck.webp",
+  "art/cedar-receiving-corridor.webp": "assets/art/cedar-receiving-corridor.webp",
   "art/arch-audience.webp": "assets/art/arch-audience.webp",
   "art/arch-pressure-door.webp": "assets/art/arch-pressure-door.webp",
   "art/slate-noodle-counter.webp": "assets/art/slate-noodle-counter.webp",

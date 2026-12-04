@@ -103,6 +103,7 @@ function notebookNote(e){
  if(e.gasGiant)return 'Kade calls it the tide clock. From the ferry lane, the planet’s shadow eats a wedge out of its ice rings. Her father taught her which side to watch.';
  if(e.name==='Blue Lantern'&&e.uninhabited)return 'A blue ice moon at the head of the southern line. In the sunlight you can see fractures running clear across the cap.';
  if(e.slateLanding)return 'That line of windows above arrivals is the concourse. You can hear the freight trolley pass under your feet while you wait for a bowl.';
+ if(e.cedarRetreat&&p.cedarTagChoice)return p.cedarTagPhoto?'Three punch marks on a heating valve, under the enamel. Onda showed me where his father left them. I kept the photograph for Sumi.':'Onda found his father’s mark on the receiving-deck valve. Third pipe past the desk. I promised myself I would remember the way.';
  if(e.cedarRetreat)return 'Onda remembered the old heating pipes. From the pilot seat they look like handrails, right up to the point where a whole fighter fits underneath one.';
  if(e.silverSpire)return 'You can find Yae’s window by following the ore cage to the top of the rails. When the lift stops, the whole station seems to go quiet.';
  if(e.brassSpire)return 'The watchtower is easier to find than the doors. Three lamps mean someone ashore has put the kettle on. The galleries disappear straight into a cut in the basalt.';

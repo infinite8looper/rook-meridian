@@ -145,3 +145,24 @@ function renderCedarWindow(){
  const aim=roof?cedarFeedPoint(port,1):mountToWorld([2,0,-105],cedarLock(port),basis,1);
  renderWorld(lookAt(eye,aim,1.15,basis[1]),true);
 }
+
+function renderCedarEscapeDeck(){
+ const port=archPort(),b=berthFrame(port);
+ const at=local=>mountToWorld(local,b.mouth,b.basis,1);
+ // The tiled hall spans the standard lock floor. Its upper surface supports the ship and cart.
+ const floor=-8.4,pad=at([0,floor+Landmarks.custodyPad[1],-19]),eye=at([9,-2,-8]);
+ const basis=b.basis;
+ renderWorld(lookAt(eye,at([0,-6.7,-19]),.94,basis[1]),true,r=>{
+  drawCustodyGear(pad,basis,1);
+  drawShip(ship().model,pad,pilotHullScale,basis,ship().livery||null,0,r);
+  visitPlayerEquipment({pos:pad,direction:basis,mountFired:{}},r);
+  drawTransferCart(r,at([-6,floor,-20]),basis,1.2,0);
+  r.mesh('cedar-deck-service-case',()=>Landmarks.recoveryCase(0),at([-6,floor+.865,-20]),.36,basis);
+ });
+}
+function showCedarEscapeDeck(key,buttons){
+ mode='station';page='station';lastPortTab='arch';setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
+ const [speaker,line]=archTalk[key];
+ ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Cedar Spire · receiving lock</span><h1>The service lift</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ renderCedarEscapeDeck();ensurePadFocus();AudioDeck.speak(line,speaker);save();
+}

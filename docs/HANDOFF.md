@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 3 · Onda’s service tag and the escape deck
+
+The fortress and receiving gallery are on GitHub at `1333e44`. The next ground visit follows Onda through the empty corridor into the museum, then takes the back lift to Rook’s fitted ship. Both ways of recording the heating-valve mark survive a reload, change Rook’s notebook and give Sumi a different line at home. Older saves inside the museum retain their place. Nine prerecorded Qwen voice takes and an original corridor illustration accompany the visit. All 657 tests passed on the staged build. WebGL and Canvas each followed the 26 ground cues and reloaded the actual page at the valve and the service lift. The photographic and remembered accounts both reached launch with Rook holding the Folio. Three documentation views were captured from browser bundle 1404554c891562c7. The service-tag, pressure-door and launch documentation scenes run the actual ground controls. The landing gear and service trolley stand on the tiled floor 8.4 m below the receiving axis.
+
+Continue through Hasumi’s escape and return with Kade, including both escorted gunboats, the western hole clearance and the two independent circuits at home. The wider campaign, optional systems and visual work remain tracked below and in TASKS.md.
+
 ## December 3 · Cedar Spire siege and receiving gallery
 
 The cloud battle is on the expansion branch at `0188d92` with 654 passing tests. The governor’s combined defense now starts on system entry. The four generators power the receiving shutters. A gunboat, cruiser, battleship and eight regular fighters occupy their original stations. The first reserve squad jumps 2.6 km behind Rook on Kaoru’s shield call. The second waits for four defender losses. Each group replaces all four members independently. Docking ends the attacks. The gallery keeps its own roof watch, shutters, outgoing mail and a matching logbook model. The source chart position continues to drive the flight triggers. The actual receiving berth is 1,849 m higher.
