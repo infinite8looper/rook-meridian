@@ -838,7 +838,7 @@ Approach the gallery with the surviving flight. A Jade battleship, a cruiser and
 | --- | --- |
 | ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=5fb9c76e25cf7b74) | ![Hasumi’s roof watch outside the receiving lock after launch](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7120be9d687f479b) |
 
-Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
+Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [Portrait](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-portrait.webp) · [Landscape phone](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-landscape.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
 
 The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
 
@@ -869,6 +869,8 @@ Hasumi’s seven ships meet two battleships, four cruisers and eight interceptor
 Rook crosses into Eisenmark alone. Relay 50 carries him through a naval inspection wall toward the planet’s receiving ring. Hasumi’s call changes whom Rook must look for in the market below. The capital’s eight trade lines, four mining fields and two quarantined wrecks remain available after the campaign. [Fly past the receiving patrol](https://infinite8looper.github.io/rook-meridian/previews/eisenmark-receiving-patrol.webp)
 
 Marta takes Tin Kettle through seven freight relays. Two battleships straddle the waterworks gate, with twelve cruisers on station. Wait for Marta to give her manifest and for Salt Wren to clear both ships before jumping. [At the gate with Tin Kettle](https://infinite8looper.github.io/rook-meridian/previews/tin-kettle-inspection.webp)
+
+At the Eisenmark ship dealer you can turn the Bale on its stand. Its offset bridge leaves the starboard deck clear for three removable water tanks. A service line runs along the port catwalk beside the tanks. [Inspect the Bale at the ship dealer](https://infinite8looper.github.io/rook-meridian/previews/bale-dealer.webp)
 
 At the landing market, Greta speaks for her husband Emil. Rook can ask Emil what he’ll remember after he lets go, or take his hand back. Their freight pilot, Marta Seifert, has a manifest for pump seals and an explanation for the empty fighter beside her. Stay with her for the inspection and the two lanes past Brass Rest. Her ship, **Tin Kettle**, is a **Bale** utility freighter with two **Pilot Light** turrets. Both the hull and the turrets are available locally.
 

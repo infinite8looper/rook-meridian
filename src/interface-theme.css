@@ -391,7 +391,26 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 .apron-craft{filter:brightness(var(--hangar-exposure,.85))}
 
-@media(min-width:850px){
+.cedar-room-frame{display:none}
+@media(min-width:850px) and (min-height:521px) and (orientation:landscape){
  .cedar-corridor .hearth-top,.cedar-corridor .hearth-dialogue{width:min(36%,530px);align-self:flex-end}
  .cedar-corridor .hearth-top{gap:.5rem;flex-wrap:wrap}
+}
+
+@media(orientation:portrait),(max-width:849px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
+ #ui.cedar-corridor{display:grid;grid-template-rows:auto minmax(110px,1fr) auto;gap:10px;padding:clamp(10px,3vmin,24px);background:#0b1117}
+ .cedar-corridor .hearth-top{flex-wrap:wrap}
+ .cedar-corridor .cedar-room-frame{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+ .cedar-corridor .hearth-dialogue{width:100%;padding:12px 14px}
+}
+@media(orientation:portrait){
+ .cedar-corridor .cedar-room-frame{align-self:center;max-height:88vw;object-fit:cover;object-position:12% center}
+}
+@media(max-width:849px) and (orientation:landscape),(max-height:520px) and (orientation:landscape){
+ #ui.cedar-corridor{grid-template-columns:minmax(0,1.4fr) minmax(230px,1fr);grid-template-rows:auto 1fr;align-items:center}
+ .cedar-corridor .cedar-room-frame{grid-area:1/1/3/2}
+ .cedar-corridor .hearth-top{grid-area:1/2;gap:5px}
+ .cedar-corridor .hearth-top h1{font-size:20px;margin:0}
+ .cedar-corridor .hearth-dialogue{grid-area:2/2}
+ .cedar-corridor .hearth-dialogue p{font-size:15px;line-height:1.3}
 }

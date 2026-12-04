@@ -6,6 +6,8 @@ const landscape={width:844,height:390,deviceScaleFactor:2,mobile:true,screenOrie
 const portrait={width:390,height:844,deviceScaleFactor:2,mobile:true,screenOrientation:{type:'portraitPrimary',angle:0}};
 export const scenes={
  ...documentationScenes,
+ 'cedar-service-tag-portrait':{kind:'cedarAudience',cue:'cedarMark',viewport:portrait},
+ 'cedar-service-tag-landscape':{kind:'cedarAudience',cue:'cedarMark',viewport:landscape},
  'aft-courier':{kind:'twinWorld',port:'Gammu',rear:'courier'},
  'aft-fighter':{kind:'twinWorld',port:'Gammu',rear:'fighter'},
  'aft-scout':{kind:'twinWorld',port:'Primus',rear:'scout'},
@@ -122,6 +124,7 @@ export const scenes={
  'wager-finish-window':{kind:'window'},
  'hollis-wager':room(5,'wager','offer','door'),
  'capstan-dealer':dealer('Capstan','Leeds','Leeds'),
+ 'bale-dealer':dealer('Bale','New Berlin','New Berlin'),
  'glasswing-dealer':dealer('Glasswing','Honshu','Yukawa Shipyard'),
  'lintel-dealer':dealer('Lintel','Tohoku','Ryuku Base'),
  'mainspring-dealer':dealer('Mainspring','Dublin','Battleship Wager'),

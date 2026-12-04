@@ -265,6 +265,13 @@
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
     const cockpitZ=family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
     body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]],hull,mix(hull,'steel',.61),'gun');
+    // A bolted access cover and paired cooling slots on the aft pressure bulkhead.
+    body(m,0,[[-1.807,width*.34,height*.38,-.02],[-1.793,width*.37,height*.41,-.02],[-1.778,width*.37,height*.41,-.02]],'gun','dark');
+    body(m,0,[[-1.814,width*.30,height*.34,-.02],[-1.806,width*.32,height*.36,-.02]],'steel',mix(hull,'steel',.65));
+    for(const side of [-1,1]){
+      for(const h of [-.20,.20])cylinderZ(m,side*width*.22,-.02+h*height,-1.822,-1.813,.009,.009,'edge',6);
+      for(const h of [-.17,0,.17])box(m,[side*width*.47,-.02+h*height,-1.782],[width*.15,.012,.008],'seam');
+    }
     body(m,0,[[-1.56,width*.36,height*.70,-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
     cockpit(m,0,height*.83,cockpitZ,.80+level*.06);
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
@@ -359,17 +366,53 @@
   function bale(stripe='#7d9a95'){
     const m=mesh(),hull='#beac83';
     body(m,0,[[-2.05,.38,.22,-.10],[-1.57,.77,.30,-.08],[1.60,.78,.28,-.08],[2.10,.49,.21,-.06]],hull,'steel','gun');
-    for(const z of [-1.18,-.08,1.02]){
-      cylinderZ(m,.20,.35,z-.47,z+.47,.52,.52,stripe,14);
-      for(const offset of [-.34,.34])cylinderZ(m,.20,.35,z+offset-.04,z+offset+.04,.56,.56,'gun',14);
-      box(m,[.2,.89,z],[.23,.08,.29],hull);
-      box(m,[-.56,.05,z],[.24,.12,.9],'steel');
+    const enamel=mix(stripe,'steel',.52),collar=mix(enamel,'gun',.56);
+    for(const [index,z] of [-1.18,-.08,1.02].entries()){
+      // Dished pressure heads and a straight welded barrel between the cradles.
+      const stations=[[-.52,.12],[-.49,.28],[-.42,.43],[-.32,.51],[-.21,.52],[.21,.52],[.32,.51],[.42,.43],[.49,.28],[.52,.12]];
+      const rings=stations.map(([offset,r])=>[z+offset,r,r,.35]);
+      curvedShell(m,.20,rings,false,(j,k,n)=>k>n*.52?mix(enamel,'gun',.24):j===4&&k===3+index?mix(enamel,hull,.24):enamel);
+      for(const offset of [-.26,.26]){
+        ring(m,.535,.026,.048,24,collar,'z',[.20,.35,z+offset]);
+        for(const side of [-1,1])tube(m,[.2+side*.46,.13,z+offset],[.20+side*.55,.065,z+offset],.041,.057,'gun',6);
+      }
+      // The removable service flanges meet the next tank through a short coupling.
+      for(const end of [-1,1]){
+        const tip=z+end*.52;
+        cylinderZ(m,.20,.35,tip,tip+end*.014,.15,.144,'gun',20);
+        cylinderZ(m,.20,.35,tip+end*.014,tip+end*.027,.11,.093,'edge',16);
+      }
+      tube(m,[.20,.857,z],[.20,.915,z],.109,.097,'gun',14);
+      tube(m,[.20,.915,z],[.20,.932,z],.115,.111,'edge',14);
+      box(m,[-.56,.06,z],[.24,.13,.99],'steel');
+      tube(m,[-.48,.25,z],[-.36,.51,z],.035,.035,'#996644',8);
+      tube(m,[-.36,.51,z],[-.264,.59,z],.035,.052,'#b18359',8);
     }
+    const intake=[.2,.35,-1.77];
+    cylinderZ(m,.20,.35,-1.73,intake[2],.054,.054,'gun',12);
+    ring(m,.097,.019,.018,18,'#ac6642','z',intake);
+    for(let i=0;i<3;i++){
+      const a=TAU*i/3;
+      tube(m,intake,[.2+Math.cos(a)*.085,.35+Math.sin(a)*.085,intake[2]],.010,.009,'#ac6642',5);
+    }
+    tube(m,[-.48,.25,-1.48],[-.48,.25,1.29],.045,.045,'#876953',10);
+    for(const z of [-1.38,-.57,.45,1.19]){
+      cylinderZ(m,-.48,.25,z-.024,z+.024,.058,.058,'edge',10);
+      box(m,[-.48,.164,z],[.087,.14,.048],'gun');
+    }
+    for(const x of [-.57,-.39])tube(m,[x,.24,-1.53],[x,.72,-1.53],.017,.017,'edge',8);
+    for(const y of [.30,.44,.58,.71])tube(m,[-.57,y,-1.53],[-.39,y,-1.53],.014,.014,'gun',8);
+    for(const x of [-.57,-.39])tube(m,[x,.24,-1.53],[x,.13,-1.43],.020,.025,'gun',8);
     body(m,-.69,[[.60,.27,.27,.22],[1.22,.32,.34,.27],[1.87,.23,.26,.21],[2.05,.12,.16,.15]],hull,'edge','steel');
     cockpit(m,-.69,.56,1.27,.67);
     for(const side of [-1,1]){
-      body(m,side*.79,[[-2.14,.23,.27,-.1],[-1.73,.29,.33,-.08],[-.84,.17,.18,-.07]],'steel',hull,'gun');
-      engine(m,side*.79,-.10,-2.15,.22,'gun','amber');gun(m,side*.67,-.04,1.75);
+      const x=side*.79,pod=[[-2.14,.239,.238,-.1],[-2.03,.26,.255,-.1],[-1.73,.29,.30,-.08],[-1.20,.23,.24,-.07],[-.84,.17,.18,-.07]];
+      curvedShell(m,x,pod,false,(row,k,n)=>row===0?'#555152':k<n/2?mix(hull,'steel',.46):'gun');
+      for(let i=0;i<8;i++){
+        const angle=TAU*i/8,dx=Math.cos(angle),dy=Math.sin(angle);
+        tube(m,[x+.242*dx,-.10+.242*dy,-2.11],[x+.291*dx,-.08+.301*dy,-1.73],.012,.019,'gun',6);
+      }
+      engine(m,x,-.10,-2.16,.244,'gun','amber');gun(m,side*.67,-.04,1.75);
     }
     return m;
   }

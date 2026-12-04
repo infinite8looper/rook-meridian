@@ -4,6 +4,12 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Cedar on phones and the tanker’s working deck
+
+The gate inspection passed all 682 tests and was pushed to the expansion branch at `555b450`. The next art pass replaces the Bale’s flat tank heads with domed steel ends, hardware for filling and servicing them, a port catwalk line and rounded engine casings. Fighter sterns now have a removable maintenance hatch. Rotate the Bale at the Eisenmark dealer and inspect the aft tank again in the gate escort. The dealer and notebook fit the camera to the measured outline of the ship at the chosen tilt.
+
+Cedar’s service-tag dialogue gives the artwork its own space on phones. The portrait frame keeps the tagged valve alongside Onda and Rook. Landscape carries the choices beside the full scene. Dedicated phone captures are registered alongside the desktop frame. The prior Pages build spent over twenty minutes fetching FFmpeg dependencies. Future builds use FFmpeg and ffprobe already present on the runner when available and bound the network waits for installation.
+
 ## December 4 · Tin Kettle at the gate
 
 Inbound checkpoint `92955df` is on the expansion branch. Marta now escorts Rook from Eisenmark through relays 40–46 to a manifest check between two battleships and twelve cruisers. Three new cast recordings complete the exchange. In both Chrome renderers, the production game restored one save during the lane ride and another during the hail. The flight heard all seven lines, received clearance after 44 simulation seconds and reached Forge Vale with Marta. The fresh exterior capture is `tin-kettle-inspection`. Inspect the Bale’s exposed pressure vessel and the fighter’s stern at this angle, then continue the waterworks system and its two convoy lines. The Cedar public gallery receipt is still being checked.
