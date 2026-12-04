@@ -31,6 +31,44 @@ const profile=await mkdtemp(path.join(tmpdir(),'rook-capture-'));
 await mkdir(path.dirname(path.resolve(values.output)),{recursive:true});
 const drafts=await mkdtemp(path.join(path.dirname(path.resolve(values.output)),'.rook-previews-'));
 let chrome,endpoint;
+async function closeCaptureBrowser(browser){
+ if(!browser)return;
+ if(browser.process.exitCode===null&&browser.process.signalCode===null&&browser.process.pid){
+  browser.process.kill();
+  const force=setTimeout(()=>browser.process.kill('SIGKILL'),2500);
+  try{await browser.closed}finally{clearTimeout(force)}
+ }else await browser.closed;
+}
+async function launchCaptureBrowser(bin){
+ // Keep diagnostics from a signalled process as well as an ordinary nonzero exit.
+ let lastError;
+ for(let attempt=1;attempt<=2;attempt++){
+  const dir=await mkdtemp(path.join(profile,'browser-'));
+  const child=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  let tail='',launchError;
+  child.stderr.setEncoding('utf8');child.stderr.on('data',chunk=>{tail=(tail+chunk).slice(-3500)});
+  child.on('error',err=>{launchError=err});
+  chrome={process:child,closed:new Promise(resolve=>child.once('close',resolve))};
+  const deadline=Date.now()+45000;
+  while(Date.now()<deadline&&!launchError&&child.signalCode===null&&child.exitCode===null){
+   const file=await readFile(path.join(dir,'DevToolsActivePort'),'utf8').catch(()=>null);
+   const port=Number(file?.split('\n')[0]);
+   if(port>0){
+    const address='http://127.0.0.1:'+port;
+    try{
+     const reply=await fetch(address+'/json/version',{signal:AbortSignal.timeout(2000)});
+     if(reply.ok&&(await reply.json()).webSocketDebuggerUrl)return address;
+    }catch{}
+   }
+   await delay(100);
+  }
+  const reason=launchError?.message||child.signalCode||(child.exitCode==null?'startup timed out':'exit '+child.exitCode);
+  await closeCaptureBrowser(chrome);chrome=null;
+  lastError=new Error('Chrome capture launch '+attempt+' failed ('+reason+'). '+tail.trim());
+  if(attempt<2){console.warn(lastError.message);await delay(500)}
+ }
+ throw lastError;
+}
 async function capture(name,url,take){
  const page=await(await fetch(endpoint+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)})).json();
  const ws=new WebSocket(page.webSocketDebuggerUrl),jobs=new Map(),errors=[];
@@ -136,14 +174,7 @@ try{
  endpoint=process.env.ROOK_CDP_URL;
  if(!endpoint){
   const bin=process.env.CHROME_BIN||(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'google-chrome');
-  chrome=spawn(bin,['--headless=new','--no-first-run','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
-  let launchError;chrome.on('error',e=>{launchError=e});
-  for(let i=0;i<200;i++){
-   if(launchError)throw launchError;if(chrome.exitCode!==null)throw Error('Chrome exited '+chrome.exitCode);
-   const port=await readFile(path.join(profile,'DevToolsActivePort'),'utf8').catch(()=>null);
-   if(port){endpoint='http://127.0.0.1:'+port.split('\n')[0];break}await delay(100);
-  }
-  if(!endpoint)throw Error('Chrome did not open its debugging port');
+  endpoint=await launchCaptureBrowser(bin);
  }
  const url='http://127.0.0.1:'+server.address().port+'/';
  if(values.audio){
@@ -171,6 +202,6 @@ try{
  await mkdir(values.output,{recursive:true});
  for(const name of names)await rename(path.join(drafts,previewFilename(name)),path.join(values.output,previewFilename(name)));
 }finally{
- if(chrome&&chrome.exitCode===null&&chrome.pid){const closed=new Promise(r=>chrome.once('exit',r));chrome.kill();await closed}
+ await closeCaptureBrowser(chrome);
  server.close();server.closeAllConnections();await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:200});await rm(drafts,{recursive:true,force:true});
 }
