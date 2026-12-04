@@ -6320,10 +6320,11 @@ test('short-port escorts need a remote seal check before they can enter the rece
  assert.equal(run("world.filter(e=>e.kind==='lane').every(e=>escortRing(escortLaneKey(e))===e)"),true);
 });
 
-test('each contract title can appear on the board regardless of its card position',()=>{
+test('the three original titles in each contract family still rotate alongside named consignments',()=>{
  const run=game();
  const counts=run(`(()=>{p.port=world[0].name;const offers=new Map();
   for(boardSeed=0;boardSeed<700;boardSeed++)for(const job of jobs()){
+   if(job.steps[0].criticalId)continue;
    if(!offers.has(job.kind))offers.set(job.kind,new Set());
    offers.get(job.kind).add(job.title);
   }
