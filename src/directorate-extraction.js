@@ -267,6 +267,7 @@ function kesselSector(){
  Frankfurt:{'gate:New Berlin':[-28200,400,-33700],'Mannheim Station':[-9800,300,-15200],Holstein:[5200,-1200,7600],'Bruchsal Base':[11700,620,6600],'hole:Hamburg':[22600,740,15100]}
  };
  for(const [key,pos] of Object.entries(map[p.system]||{})){const e=laneRoutePort(key);if(e)e.pos=pos.slice()}
+ if(chartedEisenmark())placeEisenmark();
  if(chartedVeil())placeVeilSystem();
  else if(p.system==='Sigma-13'){
   const rand=seeded('Ilex flotilla');
@@ -293,10 +294,13 @@ function kesselBerth(){
 }
 function kesselLane(){
  const s=expeditionState(),route=kesselRoute[s.leg]?.lanes?.[s.route];
+ if(s.leg==='kesselCapital'&&chartedEisenmark())return s.phase==='lane'?eisenmarkInboundRelay():null;
  return s.phase==='lane'&&route?escapeLane(route,s.section):null;
 }
 function exitKesselLane(){
- const s=expeditionState();s.section++;
+ const s=expeditionState();
+ if(s.eisenmarkApproach){clearEisenmarkApproach(s);return true}
+ s.section++;
  if(!kesselLane()){s.section=0;s.route++;if(!kesselLane()){
   if(s.leg==='kesselPapers')kesselPhase('open');
   else kesselPhase('berth',...(s.leg==='kesselWater'?['newPort','wetFarewell']:['house']));
@@ -309,7 +313,7 @@ function kesselPhase(phase,...calls){
 function kesselAnchor(){
  const s=expeditionState();if(!s.origin){
   const port=laneRoutePort(kesselRoute[s.leg].start);
-  s.origin=V.add(port.pos,[0,port.r+85,-110]);
+  s.origin=port.orbitalChart?berthFrame(port).exit:V.add(port.pos,[0,port.r+85,-110]);
  }
  return s.origin;
 }
@@ -344,6 +348,7 @@ function makeKesselCarrier(){
 }
 function buildKesselFlight(){
  const s=expeditionState(),leg=s.leg,phase=s.phase,start=kesselAnchor(),home=s.checkpoint||start;
+ if(s.eisenmarkApproach?.deployed)buildEisenmarkWatch();
  if(['kesselDepart','kesselVeil'].includes(leg)){
   if(s.veilDeparture||leg==='kesselVeil'&&p.mission.veilCrossing)buildVeilWing(s);
   else{
@@ -361,7 +366,7 @@ function buildKesselFlight(){
  }
  if(['kesselPapers','kesselWater'].includes(leg)){
   kesselActor('marta','Marta Seifert · Tin Kettle',45,V.add(home,[80,35,140]),870,{scale:5,r:15,turretIndex:U.guns.findIndex(g=>g.registry==='Pilot Light'),hullIndex:U.ships.findIndex(h=>h.model===45),faction:'Daumann Heavy Construction'});
-  if(leg==='kesselPapers')kesselCapital('inspector','IDS Salt Wren',V.add(laneRoutePort('New Berlin').pos,[1450,250,-2300]),false);
+  if(leg==='kesselPapers')kesselCapital('inspector','IDS Salt Wren',V.add(chartOrigin(laneRoutePort('New Berlin')),[1450,250,-2300]),false);
  }
  if(['kesselRelief','kesselYard','kesselFerry'].includes(leg))kesselActor('otto','Otto von Kessel',15,V.add(home,[-95,55,135]),950);
  if(leg==='kesselRelief'&&['attack','reinforce'].includes(phase)){
@@ -422,6 +427,7 @@ function kesselObjective(){
 }
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
+ if(s.eisenmarkApproach)return eisenmarkOrders(s);
  if(s.veilDeparture)return veilDepartureOrders(s);
  if(s.veilFleet)return veilFightOrders(s);
  const orders={start:step().text,lane:'Dock with the marked trade lane.',open:'Take the marked passage.',berth:'Dock at the cleared berth.',
@@ -431,7 +437,7 @@ function kesselOrders(){
  return [s.phase==='reveal'?'Hold outside the carrier’s gun line.':orders[s.phase],s.phase==='attack'&&s.leg==='kesselYard'?kesselTargets('prototype').length+' experimental ships at berth':e?.name||''];
 }
 function updateKesselFlight(dt){
- const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
+ const s=expeditionState(),leg=s.leg,phase=s.phase;s.age+=dt;if(s.eisenmarkApproach){updateEisenmarkApproach(s,dt);return}if(s.veilDeparture){updateVeilDeparture(s,dt);return}if(s.veilFleet){updateVeilFleet(s,dt);return}speakExpedition();
  const near=(e,r)=>e&&dist(e.pos,flight.pos)<r;
  if(leg==='kesselDepart'&&phase==='start'){
   queueExpedition('apart','change','path');
@@ -500,6 +506,10 @@ function kesselVictim(e){
 function moveKesselShip(e,dt){
  const s=expeditionState();if(s.veilFleet)return moveVeilBattleShip(e,s,dt);
  if(e.veilSlot!=null&&s.veilDeparture)return moveVeilDeparture(e,s,dt);
+ if(e.eisenmarkWatch){
+  if(e.retaliating&&dist(e.pos,flight.pos)<2400)updateDefenseBattery(e,flight,dt);
+  return true;
+ }
  if(e.kesselHull)return true;
  if(e.kesselCapital){
   if(e.expeditionRole==='pursuit'){

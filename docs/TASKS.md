@@ -1,5 +1,12 @@
 # Work tracker
 
+## Eisenmark orbital approaches
+
+- [x] Place the capital, landing ring, moon, seven station berths, four gates, three holes and 66 lane relays. Keep old in-flight saves on their original chart until a safe arrival.
+- [x] Fly the lone inbound approach through the real mid-line relay. Keep the naval watch neutral, open the receiving ring eight kilometres from the relay and restore the arrival checkpoint if the window closes.
+- [x] Survey the four mining belts, two marked radiation zones and two salvageable fighters. Review the six gunboats alongside the orbital platework, their physical meshes and notebook entries.
+- [ ] Rebuild Marta’s outbound convoy with the customs ships at the far gate. Continue into the fleet-occupied waterworks system and preserve Rook’s conversations with the Vahls.
+
 ## Docked interiors and visual continuity
 
 - [x] Fit each concourse to its port and its actual exterior construction. Look outward from the receiving bay. Keep the host vessel or station out of its own view and show a fitted ship on the deck. Reserve exposed rock for installations physically built into rock.

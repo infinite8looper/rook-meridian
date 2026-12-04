@@ -356,6 +356,7 @@ function expeditionState(){
  const m=p.mission,leg=expeditionLeg();
  if(m.expeditionState?.leg!==leg){
   m.expeditionState={leg,phase:'start',age:0,route:0,section:0,ships:{},lost:[],heard:[]};
+  if(leg==='kesselCapital'&&chartedEisenmark())m.expeditionState.eisenmarkApproach={elapsed:0};
   if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
@@ -400,6 +401,7 @@ function expeditionAnchor(){
 }
 function snapshotExpedition(){
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
+ if(s.eisenmarkApproach)saveFieldHelm(s.eisenmarkApproach);
  const ships=expeditionShips();if(!ships.length)return;
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
@@ -426,6 +428,7 @@ function snapshotExpedition(){
  else delete s.transit;
 }
 function resumeExpeditionLane(){
+ if(p.mission?.expeditionState?.eisenmarkApproach)resumeFieldHelm(p.mission.expeditionState.eisenmarkApproach);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
  if(p.mission?.expeditionState?.cedarEscort)resumeFieldHelm(p.mission.expeditionState.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
@@ -696,7 +699,7 @@ function boardExpeditionLane(e){
   if(s.route===0)queueFlightOrders(s.departure,p.vossQuestion==='paper'?'radioPaper':'radioPilot','border','borderReply');
   else queueFlightOrders(s.departure,'embargo');
  }
- for(const q of expeditionShips())if(!q.expeditionFoe&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);
+ for(const q of expeditionShips())if(!q.expeditionFoe&&!q.eisenmarkWatch&&!q.npcLane&&!(s.cedarFlight?.revealed&&(q.expeditionRole.startsWith('tug')||cedarLeadRoles.includes(q.expeditionRole))))q.pendingLane=escortLaneMarker(e);
 }
 function exitExpeditionLane(e){
  if(!expeditionLeg()||e!==expeditionEntrance())return false;
@@ -910,7 +913,7 @@ function drawPhasingShip(e,r,b){
  const flag=e.expeditionRole==='flag',tint=skinFor(e);
  const key=e.evacHeavy?'choir-launch-vessel':e.krellFlag?'sundial-battleship':flag?'ids-margravine':e.gunboat?'directorate-gunboat':'h'+e.model+(tint||'');
  let hull=r.cache.get(key)?.m;
- if(!hull)hull=e.evacHeavy?Landmarks.choirLaunchVessel():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat():imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
+ if(!hull)hull=e.evacHeavy?Landmarks.choirLaunchVessel():e.krellFlag?Landmarks.sundial():flag?Landmarks.margravine():e.gunboat?Landmarks.directorateGunboat(e.name):imported?.meshes?.get(Models.names[e.model]?.toLowerCase())||Models.ship(e.model,tint||undefined);
  const bounds=contactTree(hull),cut=bounds.lo[2]+(bounds.hi[2]-bounds.lo[2])*smoothStep(clamp(e.cloak,0,1));
  r.mesh(key,hull,e.pos,e.scale,b,0,'#ffffff',null,0,cut);
  if(e.sundialScreen){drawSundialCloak(e,r,b,hull,cut);return}

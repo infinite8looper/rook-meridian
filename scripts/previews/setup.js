@@ -483,6 +483,22 @@ async function preparePreview(scene){
   const camera=lookAt(flight.pos,at,grave?.68:.66);
   showHUD();focusId=subject.id;
   paint=()=>{renderWorld(camera,true);pen.clearRect(0,0,overlay.width,overlay.height);updateHUD()};
+ }else if(scene.kind==='eisenmarkPatrol'){
+  mission(9,'expedition','kesselCapital');p.mission.kesselRevision=2;
+  spawnLocal(false,{previous:'Sigma-13',e:{kind:'hole',portalIndex:0},axis:[0,0,1]});enterFlight();
+  const approach=expeditionState();
+  while(approach.eisenmarkApproach.elapsed<5.1)updateFlight(.05);
+  const relay=eisenmarkInboundRelay();maneuver('dock',relay);let rode=false;
+  for(let i=0;i<1600;i++){
+   updateFlight(.05);rode||=!!transit?.lane;
+   if(rode&&!transit)break;
+  }
+  const lead=expeditionShip('customsWall0');
+  if(!rode||!approach.eisenmarkApproach.cleared||!lead)throw Error('Capital receiving lane did not release at the fleet');
+  maneuver('goto',lead);
+  for(let i=0;i<1400&&dist(flight.pos,lead.pos)>285;i++)updateFlight(.05);
+  manualFlight();pointShip(V.unit(V.sub(lead.pos,flight.pos)));focusId=lead.id;
+  flight.view='cockpit';showHUD();paint=()=>{renderWorld(flightCamera(0));overlayFlight();updateHUD()};
  }else if(scene.kind==='veilScout'||scene.kind==='veilBattle'){
   Object.assign(p,{chapter:9,system:'Chugoku',port:'Kyoto Base',kesselBookmark:'offer'});
   spawnLocal();stationPage('bar');kesselRoomAction('sign');

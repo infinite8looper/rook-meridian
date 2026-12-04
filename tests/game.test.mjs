@@ -7808,3 +7808,45 @@ test('landing gear touches each hull and fitted ship footprints fit the photogra
   return true;
  })()`),true);
 });
+
+test('Eisenmark has eight surveyed lines, a separate landing ring and a safe entry outside the primary',()=>{
+ const run=game();run("p.system='New Berlin';spawnLocal();const capital=laneRoutePort('New Berlin'),ring=eisenmarkInboundRelay()");
+ assert.equal(run("world.filter(e=>e.kind==='lane').length"),66);
+ assert.equal(run("new Set(world.filter(e=>e.kind==='lane').map(e=>e.laneRoute)).size"),8);
+ assert.equal(run("ring.pos.join()"),'31815,0,22613');
+ assert.equal(run("berthFrame(capital).mouth.join()"),'51956,0,9796');
+ assert.ok(run("capital.r===58000&&laneRoutePort('Kiln Moon').uninhabited&&environmentAt([0,0,0]).stellarDamage>0&&!environmentAt(flight.pos).stellarDamage"));
+ run("delete p.eisenmarkSurvey;p.loc={pos:[200,50,-800]};p.port=null;spawnLocal(true)");
+ assert.ok(run("!chartedEisenmark()&&flight.pos.join()==='200,50,-800'"));
+});
+
+test('Eisenmark gives a solo inbound pilot a timed receiving window and a repeatable patrol checkpoint',()=>{
+ const run=game(true);run(`p=newPilot('classic');p.chapter=9;p.system='New Berlin';
+ p.mission={source:'story',index:9,kesselRevision:2,step:3,n:0,system:p.system};
+ spawnLocal();enterFlight();const hole=laneRoutePort('hole:Sigma-13'),relay=eisenmarkInboundRelay();
+ flight.pos=V.add(hole.pos,[0,0,130]);updateKesselFlight(4.9);`);
+ assert.ok(run("!expeditionShips().length&&expeditionState().phase==='start'"));
+ run("updateKesselFlight(.2);const watch=expeditionShips().filter(e=>e.eisenmarkWatch);");
+ assert.ok(run("watch.length===9&&watch.filter(e=>e.gunboat).length===6&&watch.every(e=>!isHostile(e)&&!isFriendly(e))"));
+ assert.ok(run("kesselObjective()===relay&&coupledExit(relay,[0,0,1]).gridIndex===0"));
+ run("boardExpeditionLane(relay)");assert.ok(run("watch.every(e=>!e.pendingLane&&!e.npcLane)"));
+ run("updateKesselFlight(40);const elapsed=expeditionState().eisenmarkApproach.elapsed;save();spawnLocal(true);enterFlight()");
+ assert.ok(run("expeditionState().eisenmarkApproach.elapsed===elapsed&&expeditionState().heard.includes('house')&&expeditionShips().length===9"));
+ run("updateKesselFlight(140);const failed=mode==='dead'&&expeditionState().eisenmarkApproach.failed;respawn();");
+ assert.ok(run("failed&&mode==='flight'&&!expeditionState().eisenmarkApproach.failed&&dist(flight.pos,hole.pos)<300"));
+ run("flight.pos=V.add(relay.pos,[8200,0,0]);updateKesselFlight(9);const worldPort=laneRoutePort('New Berlin');");
+ assert.ok(run("kesselBerth()===worldPort&&kesselObjective()===worldPort&&dockingAllowed(worldPort)"));
+ run("mountViewer=()=>{};dockAt(worldPort)");assert.ok(run("p.port==='New Berlin'&&step().kesselRoom==='scales'"));
+});
+
+test('quarantine buoys enclose both Eisenmark wrecks and their equipment survives a return visit',()=>{
+ const run=game();
+ run(`p.system='New Berlin';spawnLocal();
+ const wreck=world.find(e=>e.name==='Breaker squadron wreck'),union=world.find(e=>e.name==='Union tender Seven');
+ const count=name=>inventoryCounts()[U.guns.findIndex(g=>g.name===name)]||0;
+ const guns=count(wreck.loot),turrets=count(wreck.additionalGun),unionGuns=count(union.loot);
+ const radioactive=[wreck,union].every(w=>environmentAt(w.pos).radiation>0);
+ searchWreck(wreck);searchWreck(union);spawnLocal();searchWreck(world.find(e=>e.name===wreck.name));`);
+ assert.equal(run("world.filter(e=>e.quarantineLight).length"),64);
+ assert.ok(run("radioactive&&count(wreck.loot)===guns+2&&count(wreck.additionalGun)===turrets+1&&count(union.loot)===unionGuns+2"));
+});

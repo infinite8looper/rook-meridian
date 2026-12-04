@@ -58,6 +58,7 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(p.system==='Kyushu'&&p.azureSurvey)placeAzureClouds();
  if(p.system==='New Tokyo'&&p.hoshinSurvey)placeHoshinFields();
  if(chartedHeartwater())placeHeartwaterClouds();
+ if(chartedEisenmark())placeEisenmarkFields();
  if(chartedBrassSpire())placeSpireCloud();
  if(surveyedSilentArch())placeSilentArchCloud();
  if(p.system==='Tau-23'&&p.verdantSurvey)placeVerdantBelt();

@@ -22,7 +22,7 @@ function updateNpcEscape(e,dt){
 function npcSceneryDetour(e,destination,direction,distance){
  let obstacle=null,nearest=Infinity;
  const padding=(e.r||6)+35;e.orbitalDetour=false;
- if(chartedVeil())for(const sun of veilSuns){
+ for(const sun of chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
   const hit=raySphere(e.pos,direction,sun.lethalCenter,sun.atmosphere+padding);
   if(hit!==null&&hit<distance&&V.dot(V.sub(sun.lethalCenter,e.pos),direction)>0){
    e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(sun.lethalCenter,sun.atmosphere,e.pos,direction,padding,true),e.pos));

@@ -215,7 +215,10 @@ function barBody(){const owner=sys().ports?.find(o=>o.name===p.port)?.owner||loc
 function logPage(){let d=currentDef(),aff=Object.entries(p.rep);shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?aff.map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · '):'Neutral in all recorded jurisdictions.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+ashbyLogEntry()+clippingArchive()+folioLog()+kesselLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
-function deathPage(){if(p.mission?.expeditionState?.veilBattleCheckpoint){
+function deathPage(){if(p.mission?.expeditionState?.eisenmarkCheckpoint){
+ const missed=p.mission.expeditionState.eisenmarkApproach?.failed;
+ page='loss';shell('Eisenmark approach recorder',missed?'The Vahls’ receiving window closed':'Ship lost on the capital approach',button('Retry from the Eisenmark passage','respawn','act primary'));return
+ }if(p.mission?.expeditionState?.veilBattleCheckpoint){
  const reason=p.mission.expeditionState.veilFleet?.failed;
  page='loss';shell('Veil-13 flight recorder',reason==='closed'?'The Directorate closed the Eisenmark passage':reason==='separated'?'Hasumi was lost beyond fighter cover':'Ship lost in the gas field',button('Retry from the Veil crossing','respawn','act primary'));return
  }if(p.mission?.expeditionState?.veilCheckpoint){
