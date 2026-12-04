@@ -17,7 +17,8 @@ const crownBurialShips=[
  [25660,-43868],[25381,-42478],[25381,-40537],[23988,-38662]
 ];
 function graveState(wreck){
- return (wreck.crownGrave?p.crownStores:p.dawnStores)?.[wreck.burialSerial];
+ const ledger=wreck.outerWreck?p.outerWreckStores?.[p.system]:wreck.crownGrave?p.crownStores:p.dawnStores;
+ return ledger?.[wreck.burialSerial];
 }
 function addBurialShip(name,pos,model,serial,weapon,extra){
  const wreck=add('wreck',name,pos,{model,scale:pilotHullScale,r:contactTree(shipMesh(model)).radius*pilotHullScale,entry:p.system+'/'+name,
@@ -25,6 +26,7 @@ function addBurialShip(name,pos,model,serial,weapon,extra){
  const state=graveState(wreck);
  wreck.salvaged=!weapon||!!p.discovered?.[wreck.entry];
  if(state?.open&&!wreck.salvaged)spawnDawnStores(wreck);
+ return wreck;
 }
 function placeDawnGraveyard(restore,arrival){
  const crown=p.system==='Omicron Gamma';
@@ -57,6 +59,7 @@ function dawnManifest(wreck){
   const index=U.guns.findIndex(g=>g.registry===registry);
   return {name:U.guns[index].name,count,index};
  }
+ if(wreck.outerWreck)return outerWreckManifest(wreck,gunLot);
  const rounds={name:'Null Letter warheads',count:10,kind:'warheads'};
  if(wreck.hunterWreck){
   const transferred=wreck.crownGrave&&p.discovered?.['Omicron Gamma/Lost expedition'];
@@ -74,13 +77,13 @@ function spawnDawnStores(wreck){
   if(state.claimed&(1<<slot))return;
   const pos=mountToWorld([slot%2?8:-8,5,slot<2?-5:5],wreck.pos,axes,1);
   const count=lot.kind==='freight'?state.remaining??lot.count:state.roundsLeft?.[slot]??lot.count;
-  add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,
+  add('salvage',lot.name+' × '+count,pos,{burialSerial:wreck.burialSerial,burialSlot:slot,crownGrave:wreck.crownGrave,outerWreck:wreck.outerWreck,
    burialGun:lot.index,lotKind:lot.kind,good:lot.kind==='freight'?lot.name:undefined,r:2.3,scale:.75});
  });
 }
 function openDawnStores(wreck,point){
  if(!wreck.burialWeapon||graveState(wreck)?.open)return;
- const ledger=wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
+ const ledger=wreck.outerWreck?((p.outerWreckStores??={})[p.system]??={}):wreck.crownGrave?(p.crownStores??={}):(p.dawnStores??={});
  ledger[wreck.burialSerial]={open:true,claimed:0};
  spawnDawnStores(wreck);burst(point,'#d9985e',10,18);
  notify('Freight clamps released · B to tractor');save();

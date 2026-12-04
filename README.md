@@ -1057,6 +1057,14 @@ Watch the scanner on either side of both green folds. Choir interceptors travel 
 | --- | --- | --- |
 | ![Loose artifacts and two guns seen through the cockpit after opening a trial wreck](https://infinite8looper.github.io/rook-meridian/previews/hollow-crown-trial-hold.webp?capture=bc24169e1807a485) | ![An unshielded interceptor banking past the cockpit in the Trial Cloud](https://infinite8looper.github.io/rook-meridian/previews/choir-interceptor-flight.webp?capture=d1f33f02ee0c65ae) | ![The bounty hunter wreck inside the Ochre Walk](https://infinite8looper.github.io/rook-meridian/previews/last-wager-wreck.webp?capture=6db591e0d002b377) |
 
+### Four wrecks beyond the green folds
+
+In Drift-37, take the northern ice field to find the *Pearl Diver*, or look five hundred metres above the plane in Ferrybank for the ore carrier *Long Winter*. In Hollow Lantern, the research ship *Gannet Survey* still carries twenty cases from its expedition to Sedge Sound. The hunter *Red Ledger* lies farther south in Reedmarsh. Both green fields expose the hull to radiation. Check the nearest bar for a bearing, fire into the wreck to release its stores, and record the fix for a return trip.
+
+| Gannet Survey’s specimen cases | Pearl Diver in the ice |
+| --- | --- |
+| ![The open freighter hold and specimen cases in green Sedge Sound](https://infinite8looper.github.io/rook-meridian/previews/gannet-survey-hold.webp?capture=7967d62d96570406) | ![The lost hunter among blue ice crystals in Glasswake](https://infinite8looper.github.io/rook-meridian/previews/pearl-diver-ice.webp?capture=e95d895da19229e6) |
+
 ### Shield generators
 
 The **Lookout II** at Hearth has separate light-fighter, heavy-fighter and freighter casings. A Broadback takes the freighter model. On the equipment counter, switch between dealer stock, workshop fittings and your locker to inspect or install a generator. Every original shipyard hull comes with its own field generator. The Colossus carries a class-eight graviton unit available only with that hull.

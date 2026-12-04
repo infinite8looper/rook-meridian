@@ -9064,3 +9064,42 @@ test('the Veil leaves full-bin ammunition in the wreck without awarding its prot
  assert.equal(run('first'),50);assert.equal(run('waiting'),19);assert.equal(run('roundsAboard(mine)'),21);
  assert.ok(run('here.salvaged&&p.discovered[f.entry]&&inventoryCounts()[index]===2&&!p.veilMagazines[f.entry]'));
 });
+
+test('the two outer survey charts preserve historical holds, old finds and separate saved records',()=>{
+ const run=game();run(`p.system='Omicron Theta';p.port=null;
+ const old='Omicron Theta/Abandoned prototype',oldKey=locationKey({entry:old});p.discovered={[old]:true};
+ p.localDiscoveries={[oldKey]:{system:p.system,kind:'wreck',name:'Abandoned prototype',position:[0,0,0]}};
+ recordObservation('wreck',[p.system,'Abandoned prototype'],'Abandoned prototype','Old survey');
+ spawnLocal();enterFlight();const gannet=world.find(e=>e.name==='Gannet Survey'),ledger=world.find(e=>e.name==='Red Ledger');
+ const historicFix=p.localDiscoveries[locationKey(ledger)],note=p.notebook[JSON.stringify(['wreck',[p.system,ledger.name]])];
+ const remainingGun=dawnManifest(ledger)[0].count;openDawnStores(gannet,gannet.pos);const pod=world.find(e=>e.outerWreck&&e.lotKind==='freight');
+ p.cargo.Water=holdSize()-4;collectDawnStore(pod);const cases=graveState(gannet).remaining;
+ p.system='Tau-37';spawnLocal();const pearl=world.find(e=>e.name==='Pearl Diver'),winter=world.find(e=>e.name==='Long Winter');
+ const independent=!graveState(pearl);openDawnStores(pearl,pearl.pos);
+ const headings=[pearl.pitch,pearl.yaw,pearl.roll].map(n=>Math.round(n*180/Math.PI));
+ const wload=dawnManifest(winter).map(l=>l.count),pfix=pearl.pos.slice();
+ p.system='Omicron Theta';spawnLocal(true);const again=world.find(e=>e.name===gannet.name);
+ const freight=world.find(e=>e.outerWreck&&e.lotKind==='freight');`);
+ assert.equal(run('remainingGun'),1);assert.equal(run('cases'),16);assert.equal(run('independent'),true);
+ assert.ok(run("note.outerWreck&&historicFix.name===ledger.name&&historicFix.position.join()===ledger.pos.join()&&!p.localDiscoveries[oldKey]"));
+ assert.deepEqual(Array.from(run('wload')),[2,2]);assert.deepEqual(Array.from(run('pfix')),[363,74,-26430]);
+ assert.deepEqual(Array.from(run('headings')),[40,30,20]);assert.equal(run('freight.name'),'Artifacts × 16');
+});
+
+test('survey mining fields stream persistent native cells and leave each wreck clear',()=>{
+ const run=game();run(`const results=[];for(const system of ['Omicron Theta','Tau-37']){
+  p=newPilot('free');p.system=system;spawnLocal();enterFlight();
+  for(const w of world.filter(e=>e.outerWreck&&e.kind==='wreck')){
+   flight.pos=V.add(w.pos,[0,0,-50]);updateEnvironment(0);
+   const n=world.filter(e=>e.outerRockCell),sample=n[0],coords=sample.pos.join(),key=sample.spireStone;
+   const distinct=new Set(n.map(e=>e.geologySeed)).size,open=n.every(e=>dist(w.pos,e.pos)>w.r+e.r+60);
+   (p.spireMined??={})[key]=true;
+   const neighbors=n.slice(1,8).map(e=>e.spireStone+' '+e.pos.join()).sort().join('|');
+   flight.pos=[-95000,50000,-95000];updateEnvironment(0);const left=world.some(e=>e.outerRockCell);
+   flight.pos=V.add(w.pos,[0,0,-50]);updateEnvironment(0);
+   results.push(n.length>100&&distinct===n.length&&open&&!left&&environment.sensorRange<1900&&environment.cloudScatter&&
+    !world.some(e=>e.spireStone===key)&&neighbors===world.filter(e=>e.outerRockCell).slice(0,7).map(e=>e.spireStone+' '+e.pos.join()).sort().join('|'));
+  }
+ }`);
+ assert.deepEqual(Array.from(run('results')),[true,true,true,true]);
+});

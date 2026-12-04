@@ -64,7 +64,7 @@ function documentationPreview(scene,pointShip){
  if(scene.burial){
   p.port=null;spawnLocal();enterFlight();
   const wreck=world.find(e=>e.kind==='wreck'&&e.burialSerial===scene.burial),hole=laneRoutePort(scene.system==='Omicron Gamma'?'hole:Unknown Gamma':'hole:Unknown Alpha');
-  const outward=V.unit(V.sub(wreck.pos,hole.pos));
+  const outward=wreck.outerWreck?V.basis(wreck.yaw+.65,0)[2]:V.unit(V.sub(wreck.pos,hole.pos));
   look(wreck,V.add(V.mul(outward,scene.openCradle?38:49),[0,9,0]));
   flight.view='cockpit';flight.speed=0;updateEnvironment(0);
   if(scene.openCradle){
@@ -74,7 +74,7 @@ function documentationPreview(scene,pointShip){
    firePrimary();
    for(let i=0;i<48;i++)updateFlight(1/60);
    mouse.inside=false;
-   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===1);
+   const cargo=world.find(e=>e.burialSerial===scene.burial&&e.burialSlot===(scene.slot??1));
    if(!cargo)throw Error('The wreck kept its freight clamps closed after beam contact');
    focusId=cargo.id;
   }

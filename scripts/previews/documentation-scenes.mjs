@@ -10,6 +10,8 @@ export const documentationScenes={
  'hearth-scentline-dropper':flight({port:'Manhattan',mine:'scentline'}),
  'hearth-spangle-decoy':flight({port:'Manhattan',countermeasure:'spangle',cartridges:true}),
  'hollow-crown-trial-hold':flight({system:'Omicron Gamma',burial:8,openCradle:true}),
+ 'gannet-survey-hold':flight({system:'Omicron Theta',burial:1,openCradle:true,slot:2}),
+ 'pearl-diver-ice':flight({system:'Tau-37',burial:1}),
  'last-wager-wreck':flight({system:'Omicron Gamma',burial:17}),
  'choir-interceptor-flight':flight({system:'Omicron Gamma',frontierWing:true}),
  'hollow-dawn-burial':flight({system:'Omicron Alpha',burial:23}),

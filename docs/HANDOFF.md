@@ -4,6 +4,14 @@
 
 Keep working toward full Freelancer parity until Jeremy explicitly asks to pause. After context compaction, read the newest handoff entry, check the branch and working tree, and take the next unfinished step. Keep this file current as work proceeds. Once Jeremy resumes work, a suspend request quoted in older history is historical and does not carry forward.
 
+## December 4 · Four frontier survey ships
+
+The ammunition counter passed all 753 tests and is backed up at `0a346a1`. The main-branch frontier release is still recording public previews at `ed069bc`.
+
+The four new sites use the actual fixes and orientations from EW01 and EW04. Pearl Diver and Long Winter are in Drift-37, Gannet Survey and Red Ledger in Hollow Lantern. Each has its own wreck inventory, notebook entry and local bar lead. Previously discovered placeholder hunters transfer their chart entries and give credit for the prototype already recovered. Four seeded mining fields use native cube spacing, population, ranges, rock arrangements and ore. The nearest planetary surfaces are respectively 12.6, 6.1, 9.6 and 5.8 km from the wrecks.
+
+Real WebGL and Canvas pilots opened each hull with forward gunfire, collected cargo from all four sites and reloaded the saved salvage mask each time. The public capture recipes include Gannet Survey’s open hold and Pearl Diver’s ice field. Both are verified on browser build `ea0c51e5796eca76`. All 755 tests passed on the final outer survey build. The static build verified 355 linked media references. Alborada, the original Hispania sleeper ship, is the next frontier landmark. Retail fix is [-7511, 0, 26130], rotation [-12, 40, 50]. The original supports flying inside the engine opening and changes the music in the surrounding debris. Public still reference is saved at `/private/tmp/rook-hispania-review.jpg`.
+
 ## December 4 · The ammunition counter
 
 The Hollow Crown update and its 750 passing tests are backed up at `799741e`. The release reached main at `ed069bc3ab03dc7d92d39619a5b3f59690838526`. Its capture workflow is running. Wait for the independent public-file check in `/private/tmp/rook-frontier-release-public.log` before the next main release. The last verified public revision is `b1c5297` (308 files). [Frontier release](https://github.com/infinite8looper/rook-meridian/actions/runs/47371556520)
